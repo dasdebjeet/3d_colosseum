@@ -4,6 +4,17 @@ This file records notable project, application, and deployment changes in revers
 
 ## 2026-11-26
 
+### Crepidine foundation and interior circulation refinement
+- Replaced the three hollow, open-ended podium cylinder skins and narrow tread rings with a continuous elliptical annular masonry core. The two-tier crepidine now overlaps the first arcade's pier footprint and provides a continuous bearing course from the foundation slab to the facade, addressing the visible gap between the base and the outer structure.
+- Added finished travertine ledges at the inner and outer edges of the plinth and staggered ashlar relief courses around its exposed outer face.
+- Added radial barrel-vaulted entrance tunnels at the two main cavea circulation levels, with voussoir ribs at their intersections with the annular galleries. These passages align with the existing radial bay and stair grid.
+- Added white-marble parapets, copings and balusters at the vomitoria mouths to make spectator circulation safer and architecturally legible.
+- Added a small set of interpretive hypogeum holding/service bays at selected corridor termini, with barred gates, plastered wall panels, red dado bands and stone troughs. These are illustrative spaces, not a claim of exact surviving room locations.
+- Architectural basis: the official Colosseum architecture guide documents the two-tier travertine crepidine, five cavea sectors, white-plastered upper galleries with red wall bases, and marble-clad privileged routes. The Archaeological Park's southern ambulatory report describes the foundation slab, travertine pillar bases and ambulatory paving; its balustrade record documents white-marble parapets and handrails at vomitoria. The Archaeological Park's stucco restoration notes white and red painted internal passage finishes and marble cavea surfaces.
+- References: https://colosseo-roma.it/en/explore/coliseum/architecture/ ; https://colosseo.it/en/southern-ambulatories/ ; https://colosseo.it/en/opere/barriers-and-balustrades/ ; https://colosseo.it/en/event/the-colosseums-stucco-decorations-live-restoration/
+- Validation status: development production build and Chromium runtime smoke test pending; visual inspection of the plinth-to-facade junction, radial vault intersections and holding-bay clearances remains required.
+
+
 ### Interior galleries, radial stairs and circulation geometry
 - Replaced the former single-slab aisle markers with individually modelled stone stair treads and risers, bounded by low cheek walls. The seating-riser meshes now have real openings at the radial aisle positions, so the stairs connect through the cavea rather than sitting on top of uninterrupted circular risers.
 - Added elliptical annular gallery floors at the two major seating breaks and custom curved barrel-vault soffits that follow the Colosseum's elliptical plan. Repeated transverse ribs articulate the vaults and connect visually to the radial structural bays.
