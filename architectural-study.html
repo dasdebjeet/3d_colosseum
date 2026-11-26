@@ -1,5 +1,63 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171916"><title>Colosseum | Architectural Section Study</title>
-<style>
-:root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#171916;color:#e8e2d5}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 55% 30%,#303329,#171916 75%)}header{display:flex;justify-content:space-between;align-items:center;padding:20px 28px;border-bottom:1px solid #ffffff20}.eyebrow{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#bda77d}h1{font:400 clamp(22px,3vw,32px) Georgia,serif;margin:5px 0 0}a{color:#d8c39a;text-decoration:none;font-size:13px}main{max-width:1500px;margin:auto;padding:22px}.meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.meta span{border:1px solid #ffffff25;padding:6px 9px;font-size:10px;color:#c5c0b5}#viewport{height:min(72vh,780px);min-height:470px;position:relative;border:1px solid #ffffff28;background:linear-gradient(#343a34,#171a17 72%);overflow:hidden}#viewport canvas{display:block;width:100%;height:100%}#status{position:absolute;right:16px;top:14px;background:#111c;padding:8px 10px;font-size:11px;color:#d6c7a9}.overlay{position:absolute;left:18px;bottom:16px;pointer-events:none;color:#d4c8b2;text-shadow:0 1px 8px #000;font-size:11px;line-height:1.7}.notes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}.note{padding:14px;border:1px solid #ffffff20;background:#ffffff08}.note strong{display:block;font-size:12px;color:#e5d7bd;margin-bottom:5px}.note p{font-size:12px;line-height:1.55;color:#aaa99e;margin:0}@media(max-width:760px){header{padding:16px}main{padding:12px}#viewport{min-height:430px;height:64vh}.notes{grid-template-columns:1fr}}
-</style></head><body><header><div><div class="eyebrow">3D Colosseum · Geometry development</div><h1>Architectural section study</h1></div><a href="./">← Return to the Colosseum</a></header><main><div class="meta"><span>BLENDER-AUTHORED GEOMETRY</span><span>METRIC DIMENSIONS</span><span>ONE REPRESENTATIVE CUNEUS BAY</span><span>PROTOTYPE — NOT FULL STADIUM</span></div><section id="viewport" aria-label="Interactive three-dimensional architectural section"><div id="status">Loading model…</div><div class="overlay">Drag to orbit · Scroll to zoom · Right-drag to pan</div></section><div class="notes"><article class="note"><strong>Human-scale circulation</strong><p>Vomitorium treads use a 180 mm rise and 420 mm going, with continuous retaining walls and a sloping barrel vault.</p></article><article class="note"><strong>Five cavea registers</strong><p>Podium, maenianum primum, secundum imum, secundum summum and upper timber seating are separated by level praecinctiones.</p></article><article class="note"><strong>Load-bearing galleries</strong><p>Thick vault solids, springing imposts and masonry piers are modelled as connected architectural elements.</p></article></div></main><script type="module" src="/src/architectural-study.js"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#171916">
+  <title>Colosseum | Blender Structural Bay</title>
+  <style>
+    :root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#171916;color:#e8e2d5}
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(ellipse at 55% 30%,#303329,#171916 75%)}
+    header{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:18px 28px;border-bottom:1px solid #ffffff20}
+    .eyebrow{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#bda77d}
+    h1{font:400 clamp(22px,3vw,32px) Georgia,serif;margin:5px 0 0}
+    a{color:#d8c39a;text-decoration:none;font-size:13px}
+    main{max-width:1500px;margin:auto;padding:22px}
+    .meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+    .meta span{border:1px solid #ffffff25;padding:6px 9px;font-size:10px;color:#c5c0b5}
+    .toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+    .toolbar-label{font:10px Arial,sans-serif;letter-spacing:.14em;color:#aaa99e;margin-right:5px}
+    button{border:1px solid #ffffff30;background:#ffffff0c;color:#e8e2d5;padding:8px 12px;border-radius:3px;font:11px Arial,sans-serif;cursor:pointer}
+    button:hover,button[aria-pressed="true"]{border-color:#d8c39a;background:#d8c39a20;color:#f4dfb9}
+    #viewport{height:min(70vh,760px);min-height:440px;position:relative;border:1px solid #ffffff28;background:linear-gradient(#343a34,#171a17 72%);overflow:hidden}
+    #viewport canvas{display:block;width:100%;height:100%}
+    #status{position:absolute;right:16px;top:14px;background:#111c;padding:8px 10px;font-size:11px;color:#d6c7a9;z-index:2}
+    .overlay{position:absolute;left:18px;bottom:16px;pointer-events:none;color:#d4c8b2;text-shadow:0 1px 8px #000;font-size:11px;line-height:1.7}
+    .notes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+    .note{padding:14px;border:1px solid #ffffff20;background:#ffffff08}
+    .note strong{display:block;font-size:12px;color:#e5d7bd;margin-bottom:5px}
+    .note p{font-size:12px;line-height:1.55;color:#aaa99e;margin:0}
+    @media(max-width:760px){header{padding:16px;align-items:flex-start}main{padding:12px}#viewport{min-height:410px;height:62vh}.notes{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header>
+    <div><div class="eyebrow">3D Colosseum · Blender geometry development</div><h1>Radial structural bay</h1></div>
+    <a href="https://dasdebjeet.github.io/3d_colosseum/">← Production Colosseum</a>
+  </header>
+  <main>
+    <div class="meta">
+      <span>BLENDER-AUTHORED GLB</span><span>80-BAY PERIMETER STUDY</span>
+      <span>INTERACTIVE 3D VIEW</span><span>PROVISIONAL DIMENSIONS</span>
+    </div>
+    <nav class="toolbar" aria-label="Camera views">
+      <span class="toolbar-label">CAMERA</span>
+      <button type="button" data-view="perspective" aria-pressed="true">Perspective</button>
+      <button type="button" data-view="plan" aria-pressed="false">Plan</button>
+      <button type="button" data-view="elevation" aria-pressed="false">Elevation</button>
+      <button type="button" data-view="reset" aria-pressed="false">Reset</button>
+    </nav>
+    <section id="viewport" aria-label="Interactive Blender-generated radial structural bay">
+      <div id="status" role="status">Loading Blender model…</div>
+      <div class="overlay">Drag to orbit · Scroll to zoom · Right-drag to pan</div>
+    </section>
+    <div class="notes">
+      <article class="note"><strong>Radial and annular structure</strong><p>Five concentric bearing-wall lines are tied together by two radial boundary partitions across three storeys.</p></article>
+      <article class="note"><strong>Floors and vaults</strong><p>Closed gallery floor slabs and radial barrel-vault solids form the structural shell of one wedge-shaped bay.</p></article>
+      <article class="note"><strong>Evidence status</strong><p>The eighty-bay rhythm is documented. This first 4.5° sector, its radii and storey dimensions remain provisional pending plan registration.</p></article>
+    </div>
+  </main>
+  <script type="module" src="/src/architectural-study.js"></script>
+</body>
+</html>
