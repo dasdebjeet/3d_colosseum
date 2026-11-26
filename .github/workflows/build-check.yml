@@ -8,6 +8,7 @@ on:
     branches:
       - main
       - development
+      - feature/blender-cavea-prototype
 permissions:
   contents: read
 
@@ -189,6 +190,17 @@ jobs:
       - name: Verify Blender GLB and inspect generated HTML entries
         run: |
           test -s public/models/cavea-prototype.glb
+          test -s artifacts/geometry-audit.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          audit = json.loads(Path("artifacts/geometry-audit.json").read_text())
+          assert audit["retaining_cheek_count"] == 6, audit
+          assert len(audit["flight_endpoints"]) == 3, audit
+          assert len(audit["gallery_datums"]) == 3, audit
+          assert audit["geometry_status"].startswith("continuity checks passed"), audit
+          print("Geometry audit validated:", audit["geometry_status"])
+          PY
           test -s dist/models/cavea-prototype.glb
           ls -lh public/models/cavea-prototype.glb dist/models/cavea-prototype.glb
           echo "Architectural study production HTML:"
@@ -209,6 +221,7 @@ jobs:
           path: |
             artifacts/cavea-prototype.png
             artifacts/cavea-section-elevation.png
+            artifacts/geometry-audit.json
             artifacts/browser-cavea-preview.png
             public/models/cavea-prototype.glb
             dist/models/cavea-prototype.glb
