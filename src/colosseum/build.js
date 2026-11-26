@@ -286,7 +286,6 @@ for(let gi=0;gi<bowlGalleries.length;gi++) {
     archRing(root,p.x,vaultSpring,p.z,a,gallery.depth*.47,.16,gallery.depth,paleStone,14,true);
   }
 }
-}
 const bowlCut=.63,bowlStartTheta=-(brokenCenter+bowlCut),bowlArc=2*Math.PI-2*bowlCut;
 const aisleCount=18;
 const riserMaterial=new THREE.MeshStandardMaterial({map:stoneMap,bumpMap:stoneMap,bumpScale:.035,color:0xb9a889,roughness:1,side:THREE.DoubleSide});
