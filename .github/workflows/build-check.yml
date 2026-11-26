@@ -1,4 +1,4 @@
-name: Build and verify
+name: Development build and verify
 on:
   push:
     branches:
