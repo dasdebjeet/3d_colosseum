@@ -13,7 +13,7 @@ PNG=ROOT/"artifacts/cavea-prototype.png"
 PNG_SIDE=ROOT/"artifacts/cavea-section-elevation.png"
 CFG={"aisle_width":2.45,"seat_width":4.25,"seat_depth":.68,
      "gallery_width":6.0,"gallery_depth":4.4,"vault_thickness":.34,
-     "stair_run":.42,"stair_rise":.18}
+     "stair_run":.42,"stair_rise":.18,"section_center_y":8.7}
 
 def mat(name,color,rough=.9):
     m=bpy.data.materials.new(name); m.diffuse_color=(*color,1); m.use_nodes=True
@@ -121,15 +121,15 @@ def stair_flight(name,x0,z0,count,ycenter=0):
 def build_stair_system():
     # The lower flight rises from arena datum to the lower ambulacrum. A broad
     # landing then feeds a second, shorter flight to the upper ambulacrum.
-    x1,z1=stair_flight("Lower vomitorium",.8,0,26,1.5)
+    x1,z1=stair_flight("Lower vomitorium",.8,0,26,CFG["section_center_y"])
     landing_start=16.12; landing_end=16.80
-    box("Lower ambulacrum landing",((landing_start+landing_end)/2,1.5,z1-.12),
+    box("Lower ambulacrum landing",((landing_start+landing_end)/2,CFG["section_center_y"],z1-.12),
         (landing_end-landing_start,CFG["aisle_width"]+.5,.24),marble)
-    x2,z2=stair_flight("Middle vomitorium",16.80,z1,13,1.5)
+    x2,z2=stair_flight("Middle vomitorium",16.80,z1,13,CFG["section_center_y"])
     second_landing_start=26.66; second_landing_end=27.37
-    box("Upper ambulacrum landing",((second_landing_start+second_landing_end)/2,1.5,z2-.12),
+    box("Upper ambulacrum landing",((second_landing_start+second_landing_end)/2,CFG["section_center_y"],z2-.12),
         (second_landing_end-second_landing_start,CFG["aisle_width"]+.5,.24),marble)
-    x3,z3=stair_flight("Upper vomitorium",27.37,z2,13,1.5)
+    x3,z3=stair_flight("Upper vomitorium",27.37,z2,13,CFG["section_center_y"])
     return (x1,z1),(x2,z2),(x3,z3)
 
 def build_seating():
@@ -143,12 +143,18 @@ def build_seating():
     for name,count,material,pitch,rise in sectors:
         for _ in range(count):
             row+=1; x+=pitch; z+=rise
-            for side in (1,):
-                y=side*bank_y
-                box("%s bench row %02d bank %s"%(name,row,side),(x,y,z),
-                    (CFG["seat_depth"],CFG["seat_width"],.16),material,.018)
-                box("%s vertical riser %02d bank %s"%(name,row,side),
-                    (x+pitch*.39,y,z-rise/2),(0.12,CFG["seat_width"],rise),stone,.012)
+            # Keep the radial vomitorium physically open through every seating
+            # register. Each cross-row bench is split into two blocks either
+            # side of the shared aisle centreline instead of covering the stair.
+            aisle_width=CFG["aisle_width"]
+            seat_segment_width=(CFG["seat_width"]-aisle_width)/2
+            section_center=CFG["section_center_y"]
+            for bank_side in (-1,1):
+                y=section_center+bank_side*(aisle_width/2+seat_segment_width/2)
+                box("%s bench row %02d bank %s"%(name,row,bank_side),(x,y,z),
+                    (CFG["seat_depth"],seat_segment_width,.16),material,.018)
+                box("%s vertical riser %02d bank %s"%(name,row,bank_side),
+                    (x+pitch*.39,y,z-rise/2),(0.12,seat_segment_width,rise),stone,.012)
         if name!="Summum in ligneis":
             box("Praecinctio after "+name,(x+1.25,5.4,z+.12),(2.5,18.4,.30),cut,.025)
             # Low balteus marks the front edge of the level circulation terrace.
@@ -165,19 +171,20 @@ def build_galleries():
            ("Upper ambulacrum",32.83,37.23,9.36,2.05)]
     for name,x0,x1,floor,radius in specs:
         width=CFG["gallery_width"]
-        box(name+" floor",((x0+x1)/2,3.0,floor-.17),(x1-x0,width,.34),cut,.025)
+        section_center=CFG["section_center_y"]
+        box(name+" floor",((x0+x1)/2,section_center,floor-.17),(x1-x0,width,.34),cut,.025)
         for side in (-1,1):
-            y=3.0+side*(width/2-.38)
+            y=section_center+side*(width/2-.38)
             for x in (x0,x1):
                 box(name+" bearing pier "+str(side)+" "+str(x),(x,y,floor+radius/2),
                     (.78,.78,radius),stone,.035)
         # Continuous springing imposts now directly underlie the vault edges.
         for x in (x0,x1):
-            box(name+" springing impost "+str(x),(x,3.0,floor+radius),
+            box(name+" springing impost "+str(x),(x,section_center,floor+radius),
                 (.48,width,.30),marble,.025)
         barrel_vault(name+" thick barrel vault",x0,x1,width/2,floor+radius,
-                     radius,.34,tufa,3.0)
-        for rib_index,y in enumerate((.75,2.25,3.75,5.25),1):
+                     radius,.34,tufa,section_center)
+        for rib_index,y in enumerate((section_center-2.25,section_center-.75,section_center+.75,section_center+2.25),1):
             barrel_vault(name+" transverse voussoir rib "+str(rib_index),x0,x1,.13,
                          floor+radius,radius,.22,cut,y)
 
