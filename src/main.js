@@ -10,6 +10,19 @@ import './style.css';
 const skyCanvas=document.createElement('canvas');skyCanvas.width=768;skyCanvas.height=384;
 const skyCtx=skyCanvas.getContext('2d');
 const skyTexture=new THREE.CanvasTexture(skyCanvas);skyTexture.colorSpace=THREE.SRGBColorSpace;
+const skyFrames=[
+  {p:0,top:'#101d35',upper:'#253651',horizon:'#53667c',lower:'#697282'},
+  {p:.16,top:'#304765',upper:'#7a8290',horizon:'#e3a47d',lower:'#c9a17e'},
+  {p:.24,top:'#4d789e',upper:'#a0c4dc',horizon:'#f4c49b',lower:'#dac0a0'},
+  {p:.42,top:'#2774b4',upper:'#61a8dd',horizon:'#d2efff',lower:'#b9dced'},
+  {p:.62,top:'#2774b4',upper:'#61a8dd',horizon:'#d2efff',lower:'#b9dced'},
+  {p:.72,top:'#5a718e',upper:'#b88b81',horizon:'#f2a16f',lower:'#d6ad8e'},
+  {p:.81,top:'#3d506d',upper:'#696c7b',horizon:'#b77b70',lower:'#93807b'},
+  {p:.89,top:'#172238',upper:'#303b54',horizon:'#50505e',lower:'#71685f'},
+  {p:1,top:'#172238',upper:'#303b54',horizon:'#50505e',lower:'#71685f'},
+];
+const skyStars=Array.from({length:150},()=>({x:Math.random()*768,y:Math.random()*175,r:.35+Math.random()*1.15,a:.3+Math.random()*.7}));
+let skyLastPaint=-1;
 function skyColor(key,phase) {
   let index=0;while(index<skyFrames.length-2&&skyFrames[index+1].p<phase)index++;
   const a=skyFrames[index],b=skyFrames[index+1],amount=THREE.MathUtils.clamp((phase-a.p)/(b.p-a.p),0,1);
