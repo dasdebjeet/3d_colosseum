@@ -35,7 +35,11 @@ try{
   if(!favicon.ok())recordError('Favicon returned HTTP '+favicon.status());
   const study=await page.goto(origin+basePath+'architectural-study.html',{waitUntil:'domcontentloaded',timeout:30000});
   if(!study||!study.ok())throw new Error('Architectural study page failed to load.');
-  await page.waitForTimeout(2200);
+  await page.waitForFunction(
+    () => document.querySelector('#status')?.textContent !== 'Loading model…',
+    null,
+    { timeout: 20000 }
+  );
   await mkdir('artifacts',{recursive:true});
   await page.screenshot({path:'artifacts/browser-cavea-preview.png',fullPage:true});
   const studyState=await page.locator('#status').textContent();
