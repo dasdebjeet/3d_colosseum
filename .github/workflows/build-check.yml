@@ -71,7 +71,7 @@ jobs:
                 *.md)
                   DOCS_CHANGED=true
                   ;;
-                scripts/blender/*|scripts/validate_access_topology.py|public/models/*)
+                scripts/blender/*|scripts/validate_access_topology.py|public/models/*|data/*)
                   GEOMETRY_CHANGED=true
                   ;;
                 .github/workflows/*)
