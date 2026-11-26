@@ -177,10 +177,7 @@ def main():
     # The roof/upper floor ring caps the structural cell; open top remains visible.
     floor_sector("Upper gallery deck",r[0],r[-1],levels[-1],P["floor_thickness"])
     box("Ground datum",(0,0,-.38),(190,190,.35),ground_mat)
-    # Camera and light rig.
-    bpy.ops.object.light_add(type="AREA",location=(20,-80,110))
-    key=bpy.context.object; key.data.energy=12000; key.data.shape="DISK"; key.data.size=65
-    key.rotation_euler=(Vector((0,0,7))-key.location).to_track_quat("-Z","Y").to_euler()
+    # Camera and light rig. The bay occupies x=40..78 m but only about 6 m\n    # tangentially because it is a narrow 4.5-degree sector. Aim at its actual\n    # centroid rather than the global origin; otherwise the cameras frame empty\n    # space and the bay collapses to a tiny sliver.\n    scene=bpy.context.scene\n    scene.render.engine="BLENDER_EEVEE_NEXT"\n    scene.world.color=(0.22,0.22,0.22)\n    scene.view_settings.view_transform="Standard"\n    scene.view_settings.look="Medium High Contrast"\n    scene.view_settings.exposure=0\n    scene.view_settings.gamma=1\n    bpy.ops.object.light_add(type="AREA",location=(42,-48,82))\n    key=bpy.context.object; key.data.energy=18000; key.data.shape="DISK"; key.data.size=48\n    key.rotation_euler=(Vector((59,0,7))-key.location).to_track_quat("-Z","Y").to_euler()
     AUDIT.parent.mkdir(parents=True,exist_ok=True); OUT.parent.mkdir(parents=True,exist_ok=True)
     # Structural contract: five annular bearing lines, two bounding radial
     # partitions per level, and two vault tiers.
