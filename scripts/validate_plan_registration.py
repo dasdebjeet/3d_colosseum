@@ -17,7 +17,7 @@ def main():
         assert sources[key]["orientation_transform"] == "identity_after_page_rectification"
     for key in ("ashby_3", "ashby_5"):
         assert sources[key]["side"] == "verso"
-        assert sources[key]["orientation_transform"] == "horizontal_reflection_after_page_rectification"
+        assert sources[key]["orientation_transform"] == "determine_handedness_from_architectural_landmarks"
     assert data["geometric_constraints"]["peripheral_bay_count"] == 80
     assert data["geometric_constraints"]["focus_count"] == 4
     method = data["registration_method"]
@@ -28,7 +28,7 @@ def main():
     assert data["status"] == "orientation_resolved_geometry_not_fitted"
     print("Codex plan-registration metadata validated.")
     print("  4 source drawings: 2 recto, 2 verso")
-    print("  Verso reflection explicitly required for Ashby 3 and Ashby 5")
+    print("  Verso handedness must be verified against architectural landmarks")
     print("  Metric fit: pending manually verified control points (no fabricated coordinates)")
 
 if __name__ == "__main__":
