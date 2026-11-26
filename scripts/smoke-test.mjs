@@ -33,25 +33,30 @@ try{
   if(await page.locator('#app canvas[data-engine^="three.js"]').count()!==1)throw new Error('Main Three.js canvas did not initialize.');
   const favicon=await page.request.get(origin+basePath+'favicon.svg');
   if(!favicon.ok())recordError('Favicon returned HTTP '+favicon.status());
-  const study=await page.goto(origin+basePath+'architectural-study.html',{waitUntil:'domcontentloaded',timeout:30000});
+  const studyPage=await browser.newPage({viewport:{width:1280,height:900},deviceScaleFactor:1});
+  studyPage.on('pageerror',e=>recordError('Study uncaught exception: '+(e.stack||e.message)));
+  studyPage.on('console',m=>{if(m.type()==='error')recordError('Study console error: '+m.text());});
+  studyPage.on('response',r=>{if(r.status()>=400)recordError('Study HTTP '+r.status()+' '+r.url());});
+  studyPage.on('requestfailed',r=>recordError('Study request failed '+r.url()+' '+r.failure()?.errorText));
+  const study=await studyPage.goto(origin+basePath+'architectural-study.html',{waitUntil:'domcontentloaded',timeout:30000});
   if(!study||!study.ok())throw new Error('Architectural study page failed to load.');
-  await page.waitForFunction(
+  await studyPage.waitForFunction(
     () => document.querySelector('#status')?.textContent !== 'Loading model…',
     null,
     { timeout: 20000 }
   );
   await mkdir('artifacts',{recursive:true});
-  await page.screenshot({path:'artifacts/browser-cavea-preview.png',fullPage:true});
-  const studyState=await page.locator('#status').textContent();
-  const studyScripts=await page.locator('script').evaluateAll(nodes=>nodes.map(node=>node.src||'[inline module]'));
-  const studyResources=await page.evaluate(()=>performance.getEntriesByType('resource').map(entry=>entry.name));
+  await studyPage.screenshot({path:'artifacts/browser-cavea-preview.png',fullPage:true});
+  const studyState=await studyPage.locator('#status').textContent();
+  const studyScripts=await studyPage.locator('script').evaluateAll(nodes=>nodes.map(node=>node.src||'[inline module]'));
+  const studyResources=await studyPage.evaluate(()=>performance.getEntriesByType('resource').map(entry=>entry.name));
   console.log('[browser-smoke] Architectural viewer status:',studyState);
   console.log('[browser-smoke] Architectural viewer script tags:',studyScripts);
   console.log('[browser-smoke] Architectural viewer resources:',studyResources.filter(url=>url.includes('architecturalStudy')||url.includes('OrbitControls')||url.includes('cavea-prototype')));
   if(studyState!=='Model loaded · orbit to inspect')throw new Error('Blender GLB viewer did not reach loaded state; status was: '+studyState);
   const glbResource=studyResources.find(url=>url.includes('/models/cavea-prototype.glb'));
   if(!glbResource)throw new Error('The browser never requested the generated cavea GLB.');
-  if(await page.locator('#viewport canvas').count()!==1)throw new Error('Architectural study canvas did not initialize.');
+  if(await studyPage.locator('#viewport canvas').count()!==1)throw new Error('Architectural study canvas did not initialize.');
   await page.waitForTimeout(800);await mkdir('artifacts',{recursive:true});
   await page.screenshot({path:'artifacts/browser-cavea-preview.png',fullPage:true});
   if(errors.length)throw new Error('Browser checks captured '+errors.length+' error(s).');
