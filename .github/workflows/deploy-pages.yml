@@ -10,9 +10,7 @@ on:
     types:
       - completed
     branches:
-      - feature/blender-cavea-prototype
-      - feature/radial-bay-foundation
-      - feature/first-radial-bay
+      - 'feature/**'
   workflow_dispatch:
 
 permissions:
