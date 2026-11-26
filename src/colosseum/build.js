@@ -242,18 +242,72 @@ for(let gi=0;gi<bowlGalleries.length;gi++) {
   const course=new THREE.Curve();
   course.getPoint=(t,target=new THREE.Vector3())=>{const a=start+length*t;return target.set((gallery.rx+1)*Math.cos(a),gallery.y+gallery.h-.2,(gallery.rz+1)*Math.sin(a));};
   const band=new THREE.Mesh(new THREE.TubeGeometry(course,160,.24,6,false),paleStone);band.castShadow=true;root.add(band);
+
+  // Annular gallery floor: a continuous elliptical ambulacrum, rather than
+  // isolated balcony fragments between the radial supports.
+  const floorInner=(gallery.rx-gallery.depth/2)/(gallery.rx+gallery.depth/2);
+  const floor=new THREE.Mesh(
+    new THREE.RingGeometry(floorInner,1,256,1,start,length),
+    new THREE.MeshStandardMaterial({map:stoneMap,color:0xbcae92,roughness:1,side:THREE.DoubleSide})
+  );
+  floor.scale.set(gallery.rx+gallery.depth/2,1,(gallery.rz+gallery.depth/2));
+  floor.rotation.x=-Math.PI/2;floor.position.y=gallery.y+.025;
+  floor.receiveShadow=true;root.add(floor);
+
+  // A true annular barrel vault spans the width of the ambulacrum. Its
+  // curved soffit follows the ellipse and stops at the open ruined sector.
+  const along=192,across=24,positions=[],indices=[];
+  const vaultSpring=gallery.y+gallery.h*.56,vaultRadius=gallery.depth*.48;
+  for(let i=0;i<=along;i++) {
+    const a=start+length*i/along;
+    for(let j=0;j<=across;j++) {
+      const phi=Math.PI*j/across,radialOffset=Math.cos(phi)*vaultRadius;
+      const x=(gallery.rx+radialOffset)*Math.cos(a);
+      const z=(gallery.rz+radialOffset)*Math.sin(a);
+      positions.push(x,vaultSpring+Math.sin(phi)*vaultRadius,z);
+      if(i<along&&j<across) {
+        const n=i*(across+1)+j;
+        indices.push(n,n+across+1,n+1,n+1,n+across+1,n+across+2);
+      }
+    }
+  }
+  const vaultGeometry=new THREE.BufferGeometry();
+  vaultGeometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+  vaultGeometry.setIndex(indices);vaultGeometry.computeVertexNormals();
+  const annularVault=new THREE.Mesh(vaultGeometry,vaultMaterial);
+  annularVault.material= vaultMaterial;
+  annularVault.castShadow=true;annularVault.receiveShadow=true;root.add(annularVault);
+
+  // Transverse ribs articulate the concrete vault at regular structural bays.
+  for(let i=0;i<gallery.count;i++) {
+    const a=i*2*Math.PI/gallery.count;
+    if(Math.abs(Math.atan2(Math.sin(a-brokenCenter),Math.cos(a-brokenCenter)))<gallery.gap)continue;
+    const p=ellipsoidPoint(a,gallery.rx,gallery.rz);
+    archRing(root,p.x,vaultSpring,p.z,a,gallery.depth*.47,.16,gallery.depth,paleStone,14,true);
+  }
 }
 const bowlCut=.63,bowlStartTheta=-(brokenCenter+bowlCut),bowlArc=2*Math.PI-2*bowlCut;
+const aisleCount=18;
 const riserMaterial=new THREE.MeshStandardMaterial({map:stoneMap,bumpMap:stoneMap,bumpScale:.035,color:0xb9a889,roughness:1,side:THREE.DoubleSide});
-function ellipseRiser(rx,rz,y,height) {
-  const segments=160,positions=[],indices=[];
+function ellipseRiser(rx,rz,y,height,cutAisles=true) {
+  const segments=720,positions=[],indices=[];
   for(let i=0;i<=segments;i++) {
     const a=brokenCenter+bowlCut+(2*Math.PI-2*bowlCut)*i/segments,x=Math.cos(a)*rx,z=Math.sin(a)*rz;
     positions.push(x,y,z,x,y+height,z);
-    if(i<segments){const n=i*2;indices.push(n,n+2,n+1,n+1,n+2,n+3);}
+    if(i<segments) {
+      const mid=brokenCenter+bowlCut+(2*Math.PI-2*bowlCut)*(i+.5)/segments;
+      const laneAngle=Math.round(mid/(Math.PI*2/aisleCount))*(Math.PI*2/aisleCount);
+      const laneGap=Math.abs(Math.atan2(Math.sin(mid-laneAngle),Math.cos(mid-laneAngle)));
+      if(!cutAisles||laneGap>.95/rx) {
+        const n=i*2;indices.push(n,n+2,n+1,n+1,n+2,n+3);
+      }
+    }
   }
-  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setIndex(indices);geo.computeVertexNormals();
-  const mesh=new THREE.Mesh(geo,riserMaterial);mesh.receiveShadow=true;mesh.castShadow=true;root.add(mesh);
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+  geo.setIndex(indices);geo.computeVertexNormals();
+  const mesh=new THREE.Mesh(geo,riserMaterial);
+  mesh.receiveShadow=true;mesh.castShadow=true;root.add(mesh);
 }
 for(let row=0;row<bowlRows;row++) {
   if(galleryRows.has(row))continue;
@@ -262,22 +316,32 @@ for(let row=0;row<bowlRows;row++) {
   tread.scale.set(outer,outer*RZ/RX,1);tread.rotation.x=-Math.PI/2;tread.position.y=y;tread.receiveShadow=true;root.add(tread);
   ellipseRiser(outer,outer*RZ/RX,y,bowlRise-.035);
 }
-// Narrow radial stair runs interrupt the rings, matching the access aisles in the ruin.
-const aisleGeo=new THREE.BoxGeometry(bowlDepth-.12,.14,1.25),aisleMat=new THREE.MeshStandardMaterial({map:stoneMap,color:0xb6a486,roughness:1});
-const aisleCount=18,aisleInstances=new THREE.InstancedMesh(aisleGeo,aisleMat,bowlRows*aisleCount);
-const aislePosition=new THREE.Vector3(),aisleRotation=new THREE.Quaternion(),aisleScale=new THREE.Vector3(1,1,1),aisleMatrix=new THREE.Matrix4();
-let aisleIndex=0;
+// Radial stair flights are built as individual treads and risers, with
+// low stone cheek walls. Their lanes are also cut out of the circular seat
+// risers so each stair genuinely connects the arena-side podium to upper tiers.
+const stairMaterial=new THREE.MeshStandardMaterial({map:stoneMap,color:0xb6a486,roughness:1});
 for(let lane=0;lane<aisleCount;lane++) {
   const a=lane*Math.PI*2/aisleCount;
+  if(brokenAngle(a,3))continue;
   for(let row=0;row<bowlRows;row++) {
     if(galleryRows.has(row))continue;
-    const r=bowlStart+(row+.5)*bowlDepth,y=bowlY+row*bowlRise+.055;
-    aislePosition.set(Math.cos(a)*r,y,Math.sin(a)*r*RZ/RX);
-    aisleRotation.setFromAxisAngle(new THREE.Vector3(0,1,0),-a);
-    aisleMatrix.compose(aislePosition,aisleRotation,aisleScale);aisleInstances.setMatrixAt(aisleIndex++,aisleMatrix);
+    const inner=bowlStart+row*bowlDepth;
+    const y=bowlY+row*bowlRise;
+    const centerRadius=inner+bowlDepth/2;
+    addBox(root,bowlDepth-.06,.17,1.62,stairMaterial,
+      Math.cos(a)*centerRadius,y+.09,Math.sin(a)*centerRadius*RZ/RX,-a);
+    // The vertical riser closes the step above the tread below it.
+    addBox(root,.13,bowlRise-.08,1.62,paleStone,
+      Math.cos(a)*(inner+bowlDepth-.08),y+bowlRise/2,Math.sin(a)*(inner+bowlDepth-.08)*RZ/RX,-a);
+    for(const side of [-1,1]) {
+      const sideRadius=inner+bowlDepth/2;
+      const sideOffset=side*.91;
+      const x=Math.cos(a)*sideRadius+Math.sin(a)*sideOffset;
+      const z=Math.sin(a)*sideRadius*RZ/RX-Math.cos(a)*sideOffset;
+      addBox(root,bowlDepth-.08,.48,.14,paleStone,x,y+.31,z,-a);
+    }
   }
 }
-aisleInstances.castShadow=true;aisleInstances.receiveShadow=true;root.add(aisleInstances);
 // Individual worn limestone bench slabs sit on the continuous seating tiers.
 // One instanced draw keeps thousands of seat divisions inexpensive to render.
 const seatGeo=new THREE.BoxGeometry(.88,.18,1.62);
@@ -657,13 +721,7 @@ for(const batch of archBatches.values()) {
   batch.matrices.forEach((matrix,i)=>mesh.setMatrixAt(i,matrix));
   mesh.castShadow=true;mesh.receiveShadow=true;root.add(mesh);
 }
-// The inner arcade supports the stone seating bowl; this keeps the cutaway readable.
-// Repeated voussoirs share geometry and render as instances for smooth interaction.
-for(const batch of archBatches.values()) {
-  const mesh=new THREE.InstancedMesh(batch.geometry,batch.material,batch.matrices.length);
-  batch.matrices.forEach((matrix,i)=>mesh.setMatrixAt(i,matrix));
-  mesh.castShadow=true; mesh.receiveShadow=true; root.add(mesh);
-}
+// All arch batches were emitted once immediately above; do not duplicate their meshes.
 // Broken end: expose the interior and leave irregular stumps at either edge.
 for (const side of [-1,1]) {
   for (let tier=0;tier<4;tier++) {

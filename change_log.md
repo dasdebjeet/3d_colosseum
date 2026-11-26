@@ -4,6 +4,15 @@ This file records notable project, application, and deployment changes in revers
 
 ## 2026-11-26
 
+### Interior galleries, radial stairs and circulation geometry
+- Replaced the former single-slab aisle markers with individually modelled stone stair treads and risers, bounded by low cheek walls. The seating-riser meshes now have real openings at the radial aisle positions, so the stairs connect through the cavea rather than sitting on top of uninterrupted circular risers.
+- Added elliptical annular gallery floors at the two major seating breaks and custom curved barrel-vault soffits that follow the Colosseum's elliptical plan. Repeated transverse ribs articulate the vaults and connect visually to the radial structural bays.
+- Removed a duplicate arch-batch emission pass that had added every voussoir mesh to the scene twice, increasing overdraw and shadow work without adding detail.
+- Architectural basis: the official Colosseum architecture guide documents five cavea sectors and elliptical praecinctiones; Open Yale Courses describes the annular vaulted corridors, radial barrel-vaulted ramps/passages and upper groin/ribbed vaults; the structural study describes radial masonry walls tied by concentric annular walls and inclined concrete vaults.
+- References: https://colosseo-roma.it/en/explore/coliseum/architecture/ ; https://oyc.yale.edu/history-art/hsar-252/lecture-12 ; https://www.ilasl.org/Scienze/article/download/872/884 ; https://colosseo.it/en/opere/barriers-and-balustrades/
+- Validation status: development production build and Chromium runtime smoke test pending; visual review of gallery intersections and stair-to-riser alignment remains required.
+
+
 ### Interior cavea, circulation and attic aperture refinement
 - Rebuilt the attic window bays as actual openings through the wall, rather than dark rectangles placed on a solid panel. The 40 openings are now small, rectangular apertures in alternating bays, with deep reveals, jambs, lintels and sills.
 - Added four shallow marble podium tiers and a low balteus separating the privileged seating zone from the wider cavea.
