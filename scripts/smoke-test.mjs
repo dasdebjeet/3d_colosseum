@@ -101,10 +101,34 @@ try {
       }
     }
 
+    const projection = studyPage.locator('[data-tool="projection"]');
+    await projection.click();
+    if (await projection.getAttribute('aria-pressed') !== 'true') throw new Error('Orthographic projection did not activate.');
+    await projection.click();
+    if (await projection.getAttribute('aria-pressed') !== 'false') throw new Error('Perspective projection did not restore.');
+
+    const grid = studyPage.locator('[data-tool="grid"]');
+    await grid.click();
+    if (await grid.getAttribute('aria-pressed') !== 'false') throw new Error('Grid visibility did not turn off.');
+    await grid.click();
+    if (await grid.getAttribute('aria-pressed') !== 'true') throw new Error('Grid visibility did not turn on.');
+
+    const wireframe = studyPage.locator('[data-tool="wireframe"]');
+    await wireframe.click();
+    if (await wireframe.getAttribute('aria-pressed') !== 'true') throw new Error('Wireframe mode did not activate.');
+    await wireframe.click();
+    if (await wireframe.getAttribute('aria-pressed') !== 'false') throw new Error('Wireframe mode did not restore.');
+
+    const rotate = studyPage.locator('[data-tool="rotate"]');
+    await rotate.click();
+    if (await rotate.getAttribute('aria-pressed') !== 'true') throw new Error('Auto-rotate did not activate.');
+    await rotate.click();
+    if (await rotate.getAttribute('aria-pressed') !== 'false') throw new Error('Auto-rotate did not deactivate.');
+
     await mkdir('artifacts', { recursive: true });
     await studyPage.screenshot({ path: 'artifacts/browser-radial-bay-preview.png', fullPage: true });
     if (errors.length) throw new Error('Browser checks captured ' + errors.length + ' error(s).');
-    console.log('[browser-smoke] PASS: production Three.js scene starts; Blender radial-bay GLB loads and camera presets work.');
+    console.log('[browser-smoke] PASS: production Three.js scene starts; Blender radial-bay GLB loads; camera presets and inspection tools work.');
   } finally {
     await browser.close();
   }
