@@ -235,7 +235,7 @@ function makeFlutedShaft(height, radius, flutes=20) {
     const modulation=1-.025*fade*(.5+.5*Math.cos(angle*flutes));
     position.setXYZ(i,x*modulation,y,z*modulation);
   }
-  geometry.computeVertexNormals();return geometry;
+  geometry.computeVertexNormals();geometry.translate(0,-height/2,0);return geometry;
 }
 function makeDoricCapital() {
   return new THREE.LatheGeometry([
@@ -278,7 +278,7 @@ function addOrderDetails(level, x, y, z, angle, shaftHeight) {
   // as a handful of instanced meshes rather than hundreds of separate draw calls.
   const radius=level===0?.43:level===1?.39:.36;
   const shaftScale=shaftHeight/6.5;
-  orderParts.shaft[level].push(instanceMatrix(x,y+shaftHeight/2,z,0,radius/.43,shaftScale,1));
+  orderParts.shaft[level].push(instanceMatrix(x,y+shaftHeight/2,z,0,1,shaftScale,1));
   orderParts.base[level].push(instanceMatrix(x,y+.11,z));
   orderParts.capital[level].push(instanceMatrix(x,y+shaftHeight-.03,z,0,1,1,1));
   if(level===1) for(const side of [-1,1]) {
