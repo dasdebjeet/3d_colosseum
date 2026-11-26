@@ -107,6 +107,12 @@ def stair_flight(name,x0,z0,count,ycenter=0):
                       (run*5+.05,.42,.16),cut,.018)
             block.rotation_euler[1]=-math.atan(slope)
     sloped_vault(name+" continuous barrel vault",x0-.18,x1+.18,ycenter,width/2+.12,z0,slope)
+    # Transverse ribs stiffen the vault and expose its Roman masonry rhythm.
+    for rib_index in range(5,count,5):
+        rib_x0=x0+rib_index*run-.09
+        rib_base=z0+(rib_x0-x0)*slope
+        sloped_vault(name+" transverse vault rib "+str(rib_index),rib_x0,rib_x0+.18,
+                     ycenter,width/2+.12,rib_base,slope,.16)
     box(name+" lower threshold",(x0-.38,ycenter,z0-.02),(.62,width+.55,.22),marble)
     box(name+" upper threshold",(x1+.34,ycenter,z1+.02),(.72,width+.55,.24),marble)
     return x1,z1
@@ -118,8 +124,12 @@ def build_stair_system():
     landing_start=x1+.40; landing_end=16.80
     box("Lower ambulacrum landing",((landing_start+landing_end)/2,1.5,z1-.12),
         (landing_end-landing_start,CFG["aisle_width"]+.5,.24),marble)
-    x2,z2=stair_flight("Upper vomitorium",16.80,z1,13,1.5)
-    return (x1,z1),(x2,z2)
+    x2,z2=stair_flight("Middle vomitorium",16.80,z1,13,1.5)
+    second_landing_start=x2+.40; second_landing_end=27.37
+    box("Upper ambulacrum landing",((second_landing_start+second_landing_end)/2,1.5,z2-.12),
+        (second_landing_end-second_landing_start,CFG["aisle_width"]+.5,.24),marble)
+    x3,z3=stair_flight("Upper vomitorium",27.37,z2,13,1.5)
+    return (x1,z1),(x2,z2),(x3,z3)
 
 def build_seating():
     # Five historic seating registers. Counts and elevations are visual model
@@ -150,7 +160,8 @@ def build_galleries():
     # The vault springing beams are placed on the same X datums as the bearing
     # piers. Earlier independent placements left the vaults visibly unsupported.
     specs=[("Lower ambulacrum",11.72,16.12,4.68,2.05),
-           ("Upper ambulacrum",22.26,26.66,7.02,2.05)]
+           ("Middle ambulacrum",22.26,26.66,7.02,2.05),
+           ("Upper ambulacrum",32.83,37.23,9.36,2.05)]
     for name,x0,x1,floor,radius in specs:
         width=CFG["gallery_width"]
         box(name+" floor",((x0+x1)/2,3.0,floor-.17),(x1-x0,width,.34),cut,.025)
@@ -165,11 +176,27 @@ def build_galleries():
                 (.48,width,.30),marble,.025)
         barrel_vault(name+" thick barrel vault",x0,x1,width/2,floor+radius,
                      radius,.34,tufa,3.0)
+        for rib_index,y in enumerate((.75,2.25,3.75,5.25),1):
+            barrel_vault(name+" transverse voussoir rib "+str(rib_index),x0,x1,.13,
+                         floor+radius,radius,.22,cut,y)
+
+def build_colonnade():
+    # The upper timber register terminates beneath a restrained stone colonnade.
+    for index,y in enumerate((6.75,7.80,8.85,9.90,10.95),1):
+        bpy.ops.mesh.primitive_cylinder_add(vertices=24,radius=.17,depth=2.70,
+                                            location=(37.3,y,12.17))
+        column=bpy.context.object; column.name="Summum in ligneis colonnade shaft %02d"%index
+        column.data.materials.append(stone)
+        bevel=column.modifiers.new("Column arris","BEVEL"); bevel.width=.018; bevel.segments=2
+        box("Colonnade base %02d"%index,(37.3,y,10.82),(.52,.52,.18),cut,.02)
+        box("Colonnade capital %02d"%index,(37.3,y,13.52),(.52,.52,.20),marble,.02)
+    box("Colonnade entablature",(37.3,8.85,13.68),(.66,4.95,.34),stone,.025)
+    box("Colonnade cornice",(37.3,8.85,13.90),(.88,5.18,.16),marble,.02)
 
 def setup_camera():
-    bpy.ops.object.camera_add(location=(29,-37,22)); cam=bpy.context.object
-    cam.rotation_euler=(Vector((17,5.4,6.5))-cam.location).to_track_quat("-Z","Y").to_euler()
-    cam.data.type="ORTHO"; cam.data.ortho_scale=50; bpy.context.scene.camera=cam
+    bpy.ops.object.camera_add(location=(33,-22,25)); cam=bpy.context.object
+    cam.rotation_euler=(Vector((19.5,5.4,7.0))-cam.location).to_track_quat("-Z","Y").to_euler()
+    cam.data.type="ORTHO"; cam.data.ortho_scale=55; bpy.context.scene.camera=cam
     bpy.ops.object.light_add(type="AREA",location=(4,-20,28)); key=bpy.context.object
     key.data.energy=4800; key.data.shape="DISK"; key.data.size=20
     key.rotation_euler=(math.radians(25),0,math.radians(-20))
@@ -207,8 +234,9 @@ def main():
     meshes=[o for o in bpy.context.scene.objects if o.type=="MESH"]
     assert len(meshes)>=150,"Expected detailed section geometry; got %d"%len(meshes)
     assert any("lower vomitorium continuous barrel vault" in o.name.lower() for o in meshes)
+    assert any("middle vomitorium continuous barrel vault" in o.name.lower() for o in meshes)
     assert any("upper vomitorium continuous barrel vault" in o.name.lower() for o in meshes)
-    assert any("lower ambulacrum thick barrel vault" in o.name.lower() for o in meshes)
+    assert any("upper ambulacrum thick barrel vault" in o.name.lower() for o in meshes)
     setup_camera()
     scene=bpy.context.scene; scene.render.engine="CYCLES"; scene.cycles.device="CPU"
     scene.cycles.samples=32; scene.cycles.use_denoising=False
