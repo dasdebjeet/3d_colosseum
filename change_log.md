@@ -126,3 +126,9 @@ This file records notable project, application, and deployment changes in revers
 - Updated build and Pages deployment workflows to generate the Blender asset deterministically. CI preserves the Blender render, browser screenshot and GLB as review artifacts.
 - This is one representative prototype bay, not the finished full Colosseum interior. CI checks generation and browser loading; architectural acceptance still requires inspecting the saved renders against the supplied reference.
 
+
+
+### Architectural visual QA — section elevation
+- Added a true orthographic section-elevation render alongside the three-quarter Blender render. The elevation removes perspective distortion so stair pitch, landings, gallery headroom, vault springings and support continuity can be judged against the supplied section reference.
+- Preserved both rendered views and the browser preview with the generated GLB as the development workflow artifact. A passing build remains a technical gate only; architectural acceptance requires reviewing these views.
+- Validation status: awaiting the updated development workflow and visual review of the elevation render.
