@@ -7,7 +7,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
-const host='127.0.0.1',port=4173,basePath='/3d_colosseum/';
+const host='127.0.0.1',port=4173,basePath=process.env.BASE_PATH || '/3d_colosseum/';
 const origin='http://'+host+':'+port,errors=[];
 let server;
 function recordError(message){errors.push(message);console.error('[browser-smoke] '+message);}
@@ -17,7 +17,7 @@ async function waitForPreview(){
  throw new Error('Vite preview did not become ready within 30 seconds.');
 }
 try{
- server=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--host',host,'--port',String(port),'--strictPort'],{stdio:['ignore','pipe','pipe']});
+ server=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--host',host,'--port',String(port),'--strictPort','--base',basePath],{stdio:['ignore','pipe','pipe']});
  server.stdout.on('data',c=>process.stdout.write(c));server.stderr.on('data',c=>process.stderr.write(c));
  await waitForPreview();
  const browser=await chromium.launch({headless:true,args:['--enable-webgl','--use-gl=angle','--use-angle=swiftshader','--disable-dev-shm-usage']});

@@ -2,6 +2,16 @@
 
 ## 2026-11-26
 
+### Isolated GitHub Pages development preview
+- Extended the Pages deployment artifact to contain the production build from `main` at the site root and a separate build from `feature/blender-cavea-prototype` under `/dev/`.
+- The preview build uses Vite's `/3d_colosseum/dev/` base path so JavaScript chunks, the architectural-study page and the generated Blender GLB resolve from the nested route.
+- The Pages workflow refreshes the preview after the prototype branch's `Build and verify` workflow succeeds, and on production pushes or a manual dispatch. Both versions are included in one deployment so the preview cannot replace the production homepage.
+- Parameterized the Chromium smoke test's base path and run it against both production and nested preview builds, checking the main Three.js scene and Blender GLB viewer.
+- Validation status: pending GitHub Actions checks and the first combined Pages deployment.
+
+
+## 2026-11-26
+
 ### Descending vomitoria and cavea access passages
 - Reworked the two principal radial vomitoria so their floor elevations descend inward from the elliptical praecinctiones toward the lower seating aisles, rather than continuing as level passages.
 - Added eight individually modelled stone treads per passage, stepped cheek walls, aligned portal thresholds and end voussoirs. The sloping barrel-vault soffits now track the stair-flight gradient while maintaining consistent headroom.
