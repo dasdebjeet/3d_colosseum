@@ -27,7 +27,7 @@ concurrency:
 
 jobs:
   build-and-deploy:
-    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && startsWith(github.event.workflow_run.head_branch, 'feature/') && github.event.workflow_run.head_repository.full_name == github.repository)
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -135,6 +135,10 @@ jobs:
             number="$(jq -r '.number' <<< "$pr")"
             branch="$(jq -r '.head.ref' <<< "$pr")"
             title="PR #${number}"
+            if [[ "$branch" == "feature/per-pr-pages-previews" ]]; then
+              echo "Skipping the preview-infrastructure PR itself."
+              continue
+            fi
 
             echo "Building ${title} from branch ${branch}"
             git -C main-src fetch origin "refs/heads/${branch}:refs/remotes/origin/${branch}"
