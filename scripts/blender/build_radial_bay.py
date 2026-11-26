@@ -169,9 +169,9 @@ def main():
                          a+P["wall_thickness"]/2,b-P["wall_thickness"]/2,
                          zbase,P["floor_thickness"])
             if level < 2:
-                radial_barrel_vault("Inclined bearing vault | level %d | span %d"%(level+1,j),
+                radial_barrel_vault("Radial barrel vault | level %d | span %d"%(level+1,j),
                                     a+P["wall_thickness"]/2,b-P["wall_thickness"]/2,
-                                    ztop-.15,P["vault_rise"],P["vault_thickness"])
+                                    ztop-P["floor_thickness"]-P["vault_thickness"]-P["vault_rise"],P["vault_rise"],P["vault_thickness"])
     # The roof/upper floor ring caps the structural cell; open top remains visible.
     floor_sector("Upper gallery deck",r[0],r[-1],levels[-1],P["floor_thickness"])
     box("Ground datum",(0,0,-.38),(190,190,.35),ground_mat)
@@ -185,7 +185,7 @@ def main():
     objs=[o for o in bpy.context.scene.objects if o.type=="MESH"]
     rings=sum(o.name.startswith("Concentric bearing wall") for o in objs)
     partitions=sum(o.name.startswith("Radial partition") for o in objs)
-    vaults=sum(o.name.startswith("Inclined bearing vault") for o in objs)
+    vaults=sum(o.name.startswith("Radial barrel vault") for o in objs)
     floors=sum("gallery floor" in o.name.lower() for o in objs)
     assert rings==15 and partitions==6 and vaults==8 and floors==12, (rings,partitions,vaults,floors)
     audit={"units":"metres","bay_count":80,"bay_angle_deg":round(360/80,3),
@@ -196,7 +196,7 @@ def main():
                                 "vaults":vaults,
                                 "gallery_floors":floors},
            "checks":["80-bay angular rhythm","connected radial/concentric topology",
-                     "vault spans terminate at concentric bearing walls"],
+                     "vault extrados meets underside of the next gallery floor"],
            "status":"structural topology generated; dimensions and access routes remain provisional"}
     AUDIT.write_text(json.dumps(audit,indent=2)+"\n",encoding="utf-8")
     render(PLAN,(0,0,145),(0,0,5),190, (1400,1400))
