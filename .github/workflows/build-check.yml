@@ -5,6 +5,7 @@ on:
       - development
       - feature/blender-cavea-prototype
       - feature/first-radial-bay
+      - feature/radial-bay-foundation
   pull_request:
     branches:
       - main
