@@ -11,7 +11,7 @@ the development paths into the Pages artifact.
 
 - `/dev/` — development landing page, with the Blender structural-bay viewer.
 - `/previews/` — preview index.
-- `/previews/development/` — latest Blender preview built from the merged development branch.
+- `/previews/development/` — stable URL for the latest Blender preview built from the merged development branch. Each successful development merge replaces this latest snapshot.
 
 The preview build regenerates `public/models/radial-bay.glb` with
 `scripts/blender/build_radial_bay.py` and verifies that the GLB and geometry audit
