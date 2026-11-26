@@ -6,19 +6,9 @@ import { renderer } from './core/renderer.js';
 import { controls } from './core/controls.js';
 import { DAY_LENGTH, dayState, formatClock } from './environment/day-cycle.js';
 import { paintSky, skyDome, skyLastPaint } from './environment/sky.js';
+import { updateLighting } from './environment/lighting.js';
 
 import './style.css';
-
-const hemisphere=new THREE.HemisphereLight(0xe9eff4,0x6e5a48,1.05);scene.add(hemisphere);
-const sun = new THREE.DirectionalLight(0xffdfbd, 2.15);
-sun.position.set(-120, 180, 90); sun.castShadow = true;
-sun.shadow.mapSize.set(1024, 1024);
-sun.shadow.camera.left = -150; sun.shadow.camera.right = 150;
-sun.shadow.camera.top = 150; sun.shadow.camera.bottom = -150;
-sun.shadow.bias = -.0001;sun.shadow.normalBias=.025;sun.target.position.y=5.5;scene.add(sun);
-const moonFill=new THREE.DirectionalLight(0x9bb7e4,0);moonFill.position.set(90,170,-120);scene.add(moonFill);
-const clearSun=new THREE.Color('#fff0d8'),goldSun=new THREE.Color('#ff9c5c'),cloudySun=new THREE.Color('#bdcbd7');
-const clearFog=new THREE.Color('#a8cee0'),dawnFog=new THREE.Color('#c49a80'),nightFog=new THREE.Color('#465064');
 
 // Warm travertine with subtle, locally generated stone variation.
 const texCanvas = document.createElement('canvas'); texCanvas.width = texCanvas.height = 512;
@@ -740,7 +730,7 @@ const movingPeople=[...visitors,...parkPeople];
 // Keep static shadow maps between slow sun updates to preserve ordinary-laptop frame rates.
 renderer.shadowMap.autoUpdate=false;
 renderer.shadowMap.needsUpdate=true;
-let lastWeatherLabel='',lastSunUpdate=0;
+let lastWeatherLabel='';
 function animate(){
   requestAnimationFrame(animate); const t=clock.getElapsedTime();
   skyDome.position.copy(camera.position);
@@ -749,17 +739,7 @@ function animate(){
   timeDial.value=String(Math.floor(dayMinute));clockReadout.textContent=formatClock(dayMinute);
   const day=dayState(dayMinute),cloudiness=.075+.065*(.5+.5*Math.sin(t*.018));
   if(t-skyLastPaint>.016)paintSky(t,day.phase,cloudiness,day.daylight,day.sunAltitude);
-  const sunAzimuth=day.phase*Math.PI*2;
-  sun.intensity=(.035+day.daylight*1.95+day.golden*.46)*(1-cloudiness*.34);
-  sun.color.copy(clearSun).lerp(cloudySun,cloudiness*.5).lerp(goldSun,day.golden*.88);
-  hemisphere.intensity=.14+day.daylight*.8+day.night*.38+day.golden*.1;
-  moonFill.intensity=day.night*.72;
-  scene.fog.color.copy(nightFog).lerp(clearFog,day.daylight).lerp(dawnFog,day.golden*.45);
-  // Align the sun path to the Roman south-west sky so late-morning light grazes
-  // the principal facade instead of leaving the visitor-facing arc in shade.
-  const facadeAzimuth=sunAzimuth-2.25;
-  sun.position.set(Math.cos(facadeAzimuth)*320,Math.max(-35,24+day.sunAltitude*245),Math.sin(facadeAzimuth)*320);
-  if(t-lastSunUpdate>.14) {sun.target.updateMatrixWorld();renderer.shadowMap.needsUpdate=true;lastSunUpdate=t;}
+  updateLighting(day,cloudiness,t,renderer);
   for(let i=0;i<parkLamps.length;i++){parkLamps[i].intensity=day.night*15;lampGlowMats[i].emissiveIntensity=day.night*2.8;}
   for(const lamp of headlampMats)lamp.emissiveIntensity=day.night*1.1;
   const phaseName=day.phase<.20||day.phase>=.84?'NIGHT':day.phase<.25?'DAWN':day.phase<.34?'SUNRISE':day.phase<.66?'DAYLIGHT':day.phase<.77?'SUNSET':'DUSK';
