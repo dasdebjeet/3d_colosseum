@@ -32,7 +32,7 @@ async function waitForPreview() {
 }
 
 try {
-  server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--host', host, '--port', String(port), '--strictPort], {
+  server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--host', host, '--port', String(port), '--strictPort'], {
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   server.stdout.on('data', chunk => process.stdout.write(chunk));
