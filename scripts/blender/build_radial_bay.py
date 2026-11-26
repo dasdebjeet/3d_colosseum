@@ -209,9 +209,28 @@ def main():
                      "vault extrados meets underside of the next gallery floor"],
            "status":"structural topology generated; dimensions and access routes remain provisional"}
     AUDIT.write_text(json.dumps(audit,indent=2)+"\n",encoding="utf-8")
+    # QA views are deliberate cutaways: the upper deck and floor slabs
+    # otherwise occlude the bearing-wall plan and vault geometry.
+    for obj in bpy.context.scene.objects:
+        if obj.type != "MESH":
+            continue
+        if obj.name == "Upper gallery deck" or "gallery floor" in obj.name.lower():
+            obj.hide_render = True
+        if obj.name.startswith("Radial barrel vault"):
+            obj.hide_render = True
+        if obj.name.endswith("edge 0"):
+            obj.hide_render = True
     render(PLAN,(59,0,145),(59,0,5),46,(1400,1400))
-    render(SECTION,(59,-105,16),(59,0,8),48)
-    render(VIEW,(112,-88,78),(59,0,8),72)
+    # Section looks radially through the cell so concentric walls read as
+    # successive bearing lines rather than a single broad radial partition.
+    for obj in bpy.context.scene.objects:
+        if obj.type == "MESH" and obj.name.startswith("Radial barrel vault"):
+            obj.hide_render = False
+    render(SECTION,(150,0,18),(59,0,8),48)
+    # Oblique cutaway from the radial axis exposes the inner wall/vault system.
+    render(VIEW,(118,-34,62),(59,0,8),72)
+    for obj in bpy.context.scene.objects:
+        obj.hide_render = False
     meshes=[o for o in bpy.context.scene.objects if o.type=="MESH"]
     bpy.ops.object.select_all(action="DESELECT")
     for o in meshes: o.select_set(True)
