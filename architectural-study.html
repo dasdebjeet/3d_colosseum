@@ -16,10 +16,11 @@
     main{max-width:1500px;margin:auto;padding:22px}
     .meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
     .meta span{border:1px solid #ffffff25;padding:6px 9px;font-size:10px;color:#c5c0b5}
-    .toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+    .toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
     .toolbar-label{font:10px Arial,sans-serif;letter-spacing:.14em;color:#aaa99e;margin-right:5px}
     button{border:1px solid #ffffff30;background:#ffffff0c;color:#e8e2d5;padding:8px 12px;border-radius:3px;font:11px Arial,sans-serif;cursor:pointer}
     button:hover,button[aria-pressed="true"]{border-color:#d8c39a;background:#d8c39a20;color:#f4dfb9}
+    button:focus-visible{outline:2px solid #e5bd80;outline-offset:2px}
     #viewport{height:min(70vh,760px);min-height:440px;position:relative;border:1px solid #ffffff28;background:linear-gradient(#343a34,#171a17 72%);overflow:hidden}
     #viewport canvas{display:block;width:100%;height:100%}
     #status{position:absolute;right:16px;top:14px;background:#111c;padding:8px 10px;font-size:11px;color:#d6c7a9;z-index:2}
@@ -46,10 +47,17 @@
       <button type="button" data-view="perspective" aria-pressed="true">Perspective</button>
       <button type="button" data-view="plan" aria-pressed="false">Plan</button>
       <button type="button" data-view="elevation" aria-pressed="false">Elevation</button>
-      <button type="button" data-view="reset" aria-pressed="false">Reset</button>
+      <button type="button" data-view="reset" aria-pressed="false">Reset view</button>
+    </nav>
+    <nav class="toolbar" aria-label="Model inspection tools">
+      <span class="toolbar-label">INSPECT</span>
+      <button type="button" data-tool="projection" aria-pressed="false">Orthographic</button>
+      <button type="button" data-tool="grid" aria-pressed="true">Grid</button>
+      <button type="button" data-tool="wireframe" aria-pressed="false">Wireframe</button>
+      <button type="button" data-tool="rotate" aria-pressed="false">Auto-rotate</button>
     </nav>
     <section id="viewport" aria-label="Interactive Blender-generated radial structural bay">
-      <div id="status" role="status">Loading Blender model…</div>
+      <div id="status" role="status" aria-live="polite">Loading Blender model…</div>
       <div class="overlay">Drag to orbit · Scroll to zoom · Right-drag to pan</div>
     </section>
     <div class="notes">
