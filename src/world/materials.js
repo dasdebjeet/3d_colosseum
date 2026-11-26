@@ -1,56 +1,138 @@
 import * as THREE from 'three';
 
-// Reusable procedural surface maps and base materials for the Roman site.
-// Texture generation stays deterministic for the lifetime of this page load.
-// Warm travertine with subtle, locally generated stone variation.
-const texCanvas = document.createElement('canvas'); texCanvas.width = texCanvas.height = 512;
-const ctx = texCanvas.getContext('2d');
-ctx.fillStyle = '#b7a487'; ctx.fillRect(0, 0, 512, 512);
-// Large, irregular ashlar blocks with softened mortar and age staining.
-let masonryY=-18, row=0;
-while(masonryY<530) {
-  const rowH=30+Math.random()*17, offset=row%2?0:38;
-  for(let x=-110+offset;x<620;) {
-    const w=54+Math.random()*56, shade=Math.round(Math.random()*24-12), y=masonryY+Math.random()*2;
-    const g=ctx.createLinearGradient(x,y,x+w,y+rowH);
-    g.addColorStop(0,`rgb(${207+shade},${192+shade},${164+shade})`);
-    g.addColorStop(.55,`rgb(${194+shade},${178+shade},${149+shade})`);
-    g.addColorStop(1,`rgb(${174+shade},${157+shade},${130+shade})`);
-    ctx.fillStyle=g;ctx.fillRect(x+1,y+1,w-2,rowH-2);
-    ctx.fillStyle='rgba(72,58,43,.22)';ctx.fillRect(x,y,w,1.25);ctx.fillRect(x,y,1.1,rowH);
-    ctx.fillStyle='rgba(255,238,207,.16)';ctx.fillRect(x+2,y+2,w-4,1);
-    if(Math.random()<.28) {
-      ctx.beginPath();ctx.moveTo(x+8+Math.random()*(w-16),y+5);
-      ctx.lineTo(x+10+Math.random()*(w-20),y+rowH*.52);
-      ctx.lineTo(x+5+Math.random()*(w-10),y+rowH-4);
-      ctx.strokeStyle='rgba(93,69,48,.18)';ctx.lineWidth=.8;ctx.stroke();
+// Build reusable, tileable travertine maps locally so the scene has no external
+// texture dependency and remains usable offline. A seeded random source keeps
+// the stone pattern stable between page loads and across all shared materials.
+function seededRandom(seed) {
+  let state=seed>>>0;
+  return () => {
+    state=(state*1664525+1013904223)>>>0;
+    return state/4294967296;
+  };
+}
+
+function makeCanvas(size) {
+  const canvas=document.createElement('canvas');
+  canvas.width=canvas.height=size;
+  return canvas;
+}
+
+function drawStoneMaps(size=1024) {
+  const random=seededRandom(0xC01105E),colorCanvas=makeCanvas(size),reliefCanvas=makeCanvas(size),roughCanvas=makeCanvas(size);
+  const color=colorCanvas.getContext('2d'),relief=reliefCanvas.getContext('2d'),rough=roughCanvas.getContext('2d');
+
+  // Warm limestone base; the block courses deliberately vary in height and width.
+  color.fillStyle='#b9a487';color.fillRect(0,0,size,size);
+  relief.fillStyle='rgb(128,128,128)';relief.fillRect(0,0,size,size);
+  rough.fillStyle='rgb(218,218,218)';rough.fillRect(0,0,size,size);
+
+  let y=-24,row=0;
+  while(y<size+24) {
+    const rowHeight=48+random()*34,stagger=row%2?0:76;
+    for(let x=-150+stagger;x<size+150;) {
+      const width=92+random()*105,tone=random()*24-12,top=y+random()*3;
+      const baseR=190+tone,baseG=174+tone,baseB=146+tone;
+      const stoneGradient=color.createLinearGradient(x,top,x+width,top+rowHeight);
+      stoneGradient.addColorStop(0,`rgb(${baseR+12},${baseG+12},${baseB+10})`);
+      stoneGradient.addColorStop(.22,`rgb(${baseR+4},${baseG+4},${baseB+3})`);
+      stoneGradient.addColorStop(.78,`rgb(${baseR-4},${baseG-5},${baseB-5})`);
+      stoneGradient.addColorStop(1,`rgb(${baseR-14},${baseG-14},${baseB-12})`);
+      color.fillStyle=stoneGradient;color.fillRect(x+2,top+2,width-4,rowHeight-4);
+
+      // Darkened joints and a narrow highlight create the impression of set-back mortar.
+      color.fillStyle='rgba(67,53,39,.34)';color.fillRect(x,top,width,2.4);color.fillRect(x,top,2,rowHeight);
+      color.fillStyle='rgba(255,239,211,.2)';color.fillRect(x+3,top+3,width-6,1.5);
+
+      // Height variation in the relief map gives the stone courses real grazing-light response.
+      const reliefValue=Math.round(139+tone*.55);
+      relief.fillStyle=`rgb(${reliefValue},${reliefValue},${reliefValue})`;
+      relief.fillRect(x+2,top+2,width-4,rowHeight-4);
+      relief.fillStyle='rgb(77,77,77)';relief.fillRect(x,top,width,2.5);relief.fillRect(x,top,2,rowHeight);
+      relief.fillStyle='rgb(164,164,164)';relief.fillRect(x+3,top+3,width-6,1.5);
+
+      rough.fillStyle=`rgb(${190+Math.round(random()*35)},${190+Math.round(random()*35)},${190+Math.round(random()*35)})`;
+      rough.fillRect(x+2,top+2,width-4,rowHeight-4);
+
+      // Mineral streaks, pores and occasional shallow chips break up the block faces.
+      if(random()<.42) {
+        const sx=x+10+random()*(width-20),sy=top+5+random()*(rowHeight-10);
+        color.strokeStyle='rgba(91,70,49,.12)';color.lineWidth=.7+random()*1.4;
+        color.beginPath();color.moveTo(sx,sy);color.bezierCurveTo(sx-4,sy+8,sx+5,sy+15,sx-2,sy+25);color.stroke();
+        relief.strokeStyle='rgba(90,90,90,.35)';relief.lineWidth=1;color.beginPath();color.moveTo(sx,sy);color.lineTo(sx-2,sy+20);color.stroke();
+      }
+      if(random()<.18) {
+        const chipX=x+5+random()*(width-10),chipY=top+5+random()*(rowHeight-10);
+        color.fillStyle='rgba(91,70,48,.16)';color.beginPath();color.ellipse(chipX,chipY,2+random()*4,1+random()*2,random(),0,Math.PI*2);color.fill();
+        relief.fillStyle='rgb(91,91,91)';relief.beginPath();relief.ellipse(chipX,chipY,2+random()*3,1+random()*2,random(),0,Math.PI*2);relief.fill();
+      }
+      x+=width;
     }
-    x+=w;
+    y+=rowHeight;row++;
   }
-  masonryY+=rowH;row++;
+
+  // Broad, translucent deposits suggest rain streaks, dust and old soot.
+  for(let i=0;i<170;i++) {
+    const x=random()*size,y=random()*size,w=8+random()*54,h=18+random()*150;
+    color.fillStyle=random()<.55?'rgba(91,72,52,.035)':'rgba(245,225,190,.055)';
+    color.fillRect(x,y,w,h);
+    relief.fillStyle=`rgba(128,128,128,${.025+random()*.055})`;
+    relief.fillRect(x,y,w,h);
+    rough.fillStyle=`rgba(105,105,105,${.025+random()*.06})`;
+    rough.fillRect(x,y,w,h);
+  }
+
+  // Fine grain adds a subtle, non-repeating finish without a large texture download.
+  for(let i=0;i<42000;i++) {
+    const x=random()*size,y=random()*size,r=.35+random()*1.5,shade=random()<.5?52:245,alpha=.025+random()*.075;
+    color.fillStyle=`rgba(${shade},${shade===52?42:235},${shade===52?31:214},${alpha})`;
+    color.fillRect(x,y,r,r);
+    const height=Math.round(118+random()*25);
+    relief.fillStyle=`rgba(${height},${height},${height},.2)`;relief.fillRect(x,y,r,r);
+  }
+
+  const colorMap=new THREE.CanvasTexture(colorCanvas);
+  colorMap.colorSpace=THREE.SRGBColorSpace;
+  colorMap.wrapS=colorMap.wrapT=THREE.RepeatWrapping;
+  colorMap.repeat.set(2.4,2.4);
+  colorMap.anisotropy=4;
+
+  const bumpMap=new THREE.CanvasTexture(reliefCanvas);
+  bumpMap.wrapS=bumpMap.wrapT=THREE.RepeatWrapping;
+  bumpMap.repeat.copy(colorMap.repeat);
+  bumpMap.anisotropy=4;
+
+  const roughnessMap=new THREE.CanvasTexture(roughCanvas);
+  roughnessMap.wrapS=roughnessMap.wrapT=THREE.RepeatWrapping;
+  roughnessMap.repeat.copy(colorMap.repeat);
+  roughnessMap.anisotropy=4;
+
+  return {colorMap,bumpMap,roughnessMap};
 }
-// Fine mineral grain and soot-like mottling keep the stone from reading as clean tile.
-for(let i=0;i<18000;i++) {
-  const v=Math.random()<.52?48:255, alpha=.025+Math.random()*.08;
-  ctx.fillStyle=`rgba(${v},${v===48?39:244},${v===48?27:224},${alpha})`;
-  ctx.fillRect(Math.random()*512,Math.random()*512,.5+Math.random()*2,.5+Math.random()*2);
-}
-export const stoneMap = new THREE.CanvasTexture(texCanvas); stoneMap.colorSpace = THREE.SRGBColorSpace;
-stoneMap.wrapS = stoneMap.wrapT = THREE.RepeatWrapping; stoneMap.repeat.set(2.4, 2.4);
-export const stone = new THREE.MeshStandardMaterial({ map: stoneMap, bumpMap: stoneMap, bumpScale: .06, color: 0xd7c4a5, roughness: .98 });
-export const facadeMats=[0xd7c4a5,0xc8b394,0xe0ceb0,0xcdbb9c].map(color=>new THREE.MeshStandardMaterial({map:stoneMap,bumpMap:stoneMap,bumpScale:.055,color,roughness:.98}));
-export const paleStone = new THREE.MeshStandardMaterial({ map:stoneMap,bumpMap:stoneMap,bumpScale:.045,color:0xe4d4b9,roughness:.96 });
-export const shadowStone = new THREE.MeshStandardMaterial({ map:stoneMap,bumpMap:stoneMap,bumpScale:.05,color:0x88745d,roughness:.98 });
-export const innerStone = new THREE.MeshStandardMaterial({ color: 0x74604d, roughness: 1 });
-const grassCanvas=document.createElement('canvas');grassCanvas.width=grassCanvas.height=512;
-const grassCtx=grassCanvas.getContext('2d');grassCtx.fillStyle='#84916a';grassCtx.fillRect(0,0,512,512);
+
+const {colorMap:stoneMap,bumpMap:stoneBumpMap,roughnessMap:stoneRoughnessMap}=drawStoneMaps();
+const stoneOptions={map:stoneMap,bumpMap:stoneBumpMap,bumpScale:.035,roughnessMap:stoneRoughnessMap,roughness:.97};
+
+export { stoneMap };
+export const stone=new THREE.MeshStandardMaterial({...stoneOptions,color:0xd7c4a5});
+export const facadeMats=[0xd7c4a5,0xc8b394,0xe0ceb0,0xcdbb9c].map(color=>new THREE.MeshStandardMaterial({...stoneOptions,color}));
+export const paleStone=new THREE.MeshStandardMaterial({...stoneOptions,bumpScale:.025,color:0xe4d4b9,roughness:.96});
+export const shadowStone=new THREE.MeshStandardMaterial({...stoneOptions,bumpScale:.03,color:0x88745d,roughness:.99});
+export const innerStone=new THREE.MeshStandardMaterial({color:0x74604d,roughness:1});
+
+const grassCanvas=makeCanvas(512),grassCtx=grassCanvas.getContext('2d'),grassRandom=seededRandom(0x6A455);
+grassCtx.fillStyle='#84916a';grassCtx.fillRect(0,0,512,512);
 for(let i=0;i<24000;i++) {
-  const light=Math.random()<.54,alpha=.025+Math.random()*.12;
+  const light=grassRandom()<.54,alpha=.025+grassRandom()*.12;
   grassCtx.fillStyle=light?`rgba(188,180,129,${alpha})`:`rgba(37,57,40,${alpha})`;
-  grassCtx.beginPath();grassCtx.ellipse(Math.random()*512,Math.random()*512,.6+Math.random()*2.6,.35+Math.random()*1.5,Math.random()*Math.PI,0,Math.PI*2);grassCtx.fill();
+  grassCtx.beginPath();
+  grassCtx.ellipse(grassRandom()*512,grassRandom()*512,.6+grassRandom()*2.6,.35+grassRandom()*1.5,grassRandom()*Math.PI,0,Math.PI*2);
+  grassCtx.fill();
 }
-export const grassMap=new THREE.CanvasTexture(grassCanvas);grassMap.colorSpace=THREE.SRGBColorSpace;grassMap.wrapS=grassMap.wrapT=THREE.RepeatWrapping;grassMap.repeat.set(270,270);
-export const groundMat = new THREE.MeshStandardMaterial({ map:grassMap,color:0xd1d0b3,roughness:1 });
+export const grassMap=new THREE.CanvasTexture(grassCanvas);
+grassMap.colorSpace=THREE.SRGBColorSpace;
+grassMap.wrapS=grassMap.wrapT=THREE.RepeatWrapping;
+grassMap.repeat.set(270,270);
+export const groundMat=new THREE.MeshStandardMaterial({map:grassMap,color:0xd1d0b3,roughness:1});
 
 // Shared weathered timber used by the exposed arena machinery.
 export const timber=new THREE.MeshStandardMaterial({color:0x69513a,roughness:.94});
