@@ -14,11 +14,11 @@ function inlinePageAssets() {
         if (output.type !== 'chunk' && output.type !== 'asset') continue;
         const path = `/${fileName}`;
         if (fileName.endsWith('.js') && output.type === 'chunk') {
-          html = html.replace(new RegExp(`<script type="module" crossorigin src="${path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"></script>`), `<script type="module">${output.code}</script>`);
+          html = html.replace(/<script type="module" crossorigin src="[^"]+"><\/script>/, `<script type="module">${output.code}</script>`);
           delete bundle[fileName];
         } else if (fileName.endsWith('.css') && output.type === 'asset') {
           const css = typeof output.source === 'string' ? output.source : new TextDecoder().decode(output.source);
-          html = html.replace(new RegExp(`<link rel="stylesheet" crossorigin href="${path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}">?`), `<style>${css}</style>`);
+          html = html.replace(/<link rel="stylesheet" crossorigin href="[^"]+">?/, `<style>${css}</style>`);
           delete bundle[fileName];
         }
       }
@@ -28,6 +28,8 @@ function inlinePageAssets() {
 }
 
 export default defineConfig({
+  // GitHub Pages serves this project from /3d_colosseum/ rather than the domain root.
+  base: '/3d_colosseum/',
   plugins: [inlinePageAssets()],
   build: { assetsInlineLimit: 100000000, cssCodeSplit: false },
 });
