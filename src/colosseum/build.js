@@ -8,7 +8,7 @@ import { stone, stoneMap, facadeMats, paleStone, shadowStone, innerStone, timber
 // The returned geometry references are shared with the surrounding Roman site.
 export function createColosseum() {
   const root = new THREE.Group(); scene.add(root);
-const RX = 86, RZ = 70, wallH = 58, levels = 4, count = 80;
+const RX = 94, RZ = 78, wallH = 48.5, levels = 4, count = 80;
 // Aim the ruined south-east quadrant toward the initial viewing position.
 const brokenCenter = Math.atan2(190, 150);
 const brokenWidthAt = level => .50 + level*.04;
@@ -221,6 +221,96 @@ for(let bayIndex=0;bayIndex<radialBays.length;bayIndex++) {
   }
 }
 
+
+function makeFlutedShaft(height, radius, flutes=20) {
+  // A lathed profile with shallow periodic flutes gives the engaged shafts
+  // carved vertical channels instead of a featureless cylinder.
+  const points=[];
+  for(const [y,r] of [[0,radius*.91],[.035*height,radius],[.10*height,radius*.98],[.88*height,radius*.82],[.96*height,radius*.84],[height,radius*.92]]) points.push(new THREE.Vector2(r,y));
+  const geometry=new THREE.LatheGeometry(points,96);
+  const position=geometry.attributes.position;
+  for(let i=0;i<position.count;i++) {
+    const x=position.getX(i),z=position.getZ(i),y=position.getY(i);
+    const angle=Math.atan2(z,x),fade=Math.min(1,Math.max(0,(y/height)*8),Math.max(0,(1-y/height)*8));
+    const modulation=1-.025*fade*(.5+.5*Math.cos(angle*flutes));
+    position.setXYZ(i,x*modulation,y,z*modulation);
+  }
+  geometry.computeVertexNormals();geometry.translate(0,-height/2,0);return geometry;
+}
+function makeDoricCapital() {
+  return new THREE.LatheGeometry([
+    new THREE.Vector2(.34,0),new THREE.Vector2(.36,.07),new THREE.Vector2(.43,.12),
+    new THREE.Vector2(.53,.19),new THREE.Vector2(.57,.23),new THREE.Vector2(.57,.28),
+    new THREE.Vector2(.49,.32),new THREE.Vector2(.42,.34)
+  ].map(p=>new THREE.Vector2(p.x*1.0,p.y)),48);
+}
+function makeIonicCapital() {
+  return new THREE.LatheGeometry([
+    new THREE.Vector2(.36,0),new THREE.Vector2(.4,.07),new THREE.Vector2(.48,.13),
+    new THREE.Vector2(.58,.18),new THREE.Vector2(.61,.23),new THREE.Vector2(.55,.27),
+    new THREE.Vector2(.42,.31)
+  ],48);
+}
+function makeCorinthianCapital() {
+  // Bell-shaped core and a stepped abacus; acanthus leaves are added as
+  // repeated, curved relief blades around the bell in the facade pass.
+  return new THREE.LatheGeometry([
+    new THREE.Vector2(.34,0),new THREE.Vector2(.39,.06),new THREE.Vector2(.43,.14),
+    new THREE.Vector2(.48,.23),new THREE.Vector2(.58,.31),new THREE.Vector2(.64,.38),
+    new THREE.Vector2(.67,.42),new THREE.Vector2(.48,.46)
+  ],64);
+}
+const orderParts={
+  shaft:[[],[],[]],base:[[],[],[]],capital:[[],[],[]],ionicScroll:[[],[]],corinthianLeaf:[[],[],[],[],[],[],[],[]]
+};
+const orderGeometries={
+  shaft:[makeFlutedShaft(6.5,.43,16),makeFlutedShaft(6.5,.39,20),makeFlutedShaft(6.5,.36,20)],
+  base:new THREE.CylinderGeometry(.52,.56,.22,32),
+  capital:[makeDoricCapital(),makeIonicCapital(),makeCorinthianCapital()],
+  ionicScroll:new THREE.TorusGeometry(.17,.045,8,20),
+  corinthianLeaf:new THREE.ConeGeometry(.105,.42,5,1)
+};
+function instanceMatrix(x,y,z,rotationY=0,scaleX=1,scaleY=1,scaleZ=1) {
+  const object=new THREE.Object3D();object.position.set(x,y,z);object.rotation.y=rotationY;object.scale.set(scaleX,scaleY,scaleZ);object.updateMatrix();return object.matrix.clone();
+}
+function addOrderDetails(level, x, y, z, angle, shaftHeight) {
+  // Collect shared transforms; the 240 decorative column assemblies are emitted
+  // as a handful of instanced meshes rather than hundreds of separate draw calls.
+  const radius=level===0?.43:level===1?.39:.36;
+  const shaftScale=shaftHeight/6.5;
+  orderParts.shaft[level].push(instanceMatrix(x,y+shaftHeight/2,z,0,1,shaftScale,1));
+  orderParts.base[level].push(instanceMatrix(x,y+.11,z));
+  orderParts.capital[level].push(instanceMatrix(x,y+shaftHeight-.03,z,0,1,1,1));
+  if(level===1) for(const side of [-1,1]) {
+    const sx=x+Math.cos(angle+Math.PI/2)*side*.38,sz=z+Math.sin(angle+Math.PI/2)*side*.38;
+    orderParts.ionicScroll[side===-1?0:1].push(instanceMatrix(sx,y+shaftHeight+.13,sz,0,1,1,1));
+  }
+  if(level===2) for(let leaf=0;leaf<8;leaf++) {
+    const a=leaf*Math.PI/4+angle;
+    const lx=x+Math.cos(a)*.43,lz=z+Math.sin(a)*.43;
+    orderParts.corinthianLeaf[leaf].push(instanceMatrix(lx,y+shaftHeight+.16,lz,-a,1,1,1));
+  }
+}
+function flushOrderDetails() {
+  const shaftMaterial=paleStone;
+  for(let level=0;level<3;level++) {
+    const shaft=new THREE.InstancedMesh(orderGeometries.shaft[level],shaftMaterial,orderParts.shaft[level].length);
+    orderParts.shaft[level].forEach((m,i)=>shaft.setMatrixAt(i,m));shaft.castShadow=true;shaft.receiveShadow=true;root.add(shaft);
+    const base=new THREE.InstancedMesh(orderGeometries.base,paleStone,orderParts.base[level].length);
+    orderParts.base[level].forEach((m,i)=>base.setMatrixAt(i,m));base.castShadow=true;root.add(base);
+    const capital=new THREE.InstancedMesh(orderGeometries.capital[level],paleStone,orderParts.capital[level].length);
+    orderParts.capital[level].forEach((m,i)=>capital.setMatrixAt(i,m));capital.castShadow=true;capital.receiveShadow=true;root.add(capital);
+  }
+  for(let side=0;side<2;side++) {
+    const scrolls=new THREE.InstancedMesh(orderGeometries.ionicScroll,paleStone,orderParts.ionicScroll[side].length);
+    orderParts.ionicScroll[side].forEach((m,i)=>scrolls.setMatrixAt(i,m));scrolls.castShadow=true;root.add(scrolls);
+  }
+  const leaves=new THREE.InstancedMesh(orderGeometries.corinthianLeaf,paleStone,orderParts.corinthianLeaf.reduce((n,a)=>n+a.length,0));
+  let index=0;
+  for(const batch of orderParts.corinthianLeaf) for(const matrix of batch) leaves.setMatrixAt(index++,matrix);
+  leaves.castShadow=true;root.add(leaves);
+}
+
 // The four-storey perimeter arcade: columns, shadowed arch openings, and continuous entablatures.
 const levelHeights=[12.5,12.5,12.5,11];
 let yBase=1.5;
@@ -238,16 +328,15 @@ for(let lev=0;lev<levels;lev++) {
       const pierW=Math.max(1.35,bayW-openingW);
       addBox(root,pierW,h*.60,5,facade,p.x,yBase+h*.30,p.z,Math.PI/2-a);
       addMasonryPanel(a,p,pierW,yBase+.05,springY-.08,lev,i);
-      archRing(root,p.x,springY,p.z,a,archR,.82,5,stone,10);
-      const pilaster=new THREE.Mesh(new THREE.CylinderGeometry(.32,.4,h*.54,16,1),paleStone);
-      pilaster.position.set(p.x+Math.cos(a)*2.72,yBase+h*.29,p.z+Math.sin(a)*2.72);
-      pilaster.castShadow=true;pilaster.receiveShadow=true;root.add(pilaster);
+      archRing(root,p.x,springY,p.z,a,archR,.82,5,stone,16);
+      // A raised central keystone locks the voussoir ring and gives each arch
+      // the characteristic Roman wedge-stone crown.
+      addBox(root,.62,.82,.46,paleStone,p.x,springY+archR+.36,p.z,Math.PI/2-a);
       const columnX=p.x+Math.cos(a)*2.72,columnZ=p.z+Math.sin(a)*2.72;
-      const base=new THREE.Mesh(new THREE.CylinderGeometry(.48,.52,.28,16),paleStone);
-      base.position.set(columnX,yBase+.16,columnZ);base.castShadow=true;root.add(base);
-      const capital=new THREE.Mesh(new THREE.CylinderGeometry(.39,.48,.28,16),paleStone);
-      capital.position.set(columnX,springY-.18,columnZ);capital.castShadow=true;root.add(capital);
-      addBox(root,.92,.26,.92,paleStone,columnX,springY-.36,columnZ,Math.PI/2-a);
+      const shaftHeight=h*.54-.07;
+      addOrderDetails(lev,columnX,yBase+.28,columnZ,Math.PI/2-a,shaftHeight);
+      // Abacus slab above each capital supports the projecting entablature visually.
+      addBox(root,.98,.22,.98,paleStone,columnX,springY-.12,columnZ,Math.PI/2-a);
       addBox(root,pierW*1.3,.85,5.8,paleStone,p.x,springY+.4,p.z,Math.PI/2-a);
       // Masonry above each arch closes the spandrel up to the next floor course.
       const spandrelBottom=springY+archR+.82;
@@ -258,12 +347,34 @@ for(let lev=0;lev<levels;lev++) {
       // The fourth storey is an attic wall with small rectangular windows.
       addBox(root,bayW-.08,h-.55,5,facade,p.x,yBase+h/2,p.z,Math.PI/2-a);
       addMasonryPanel(a,p,bayW-.08,yBase+.22,yBase+h-.38,lev+8,i);
+      // The attic changes from open arcades to a solid Corinthian-pilastered
+      // register. Shallow flutes and a moulded cap articulate every pier.
+      const pilasterX=p.x+Math.cos(a)*2.68,pilasterZ=p.z+Math.sin(a)*2.68;
+      addBox(root,.66,h-.82,.42,paleStone,pilasterX,yBase+h/2,pilasterZ,Math.PI/2-a);
+      for(let flute=-2;flute<=2;flute++) {
+        const offset=flute*.105;
+        addBox(root,.025,h-.98,.025,shadowStone,
+          pilasterX+Math.cos(a+Math.PI/2)*offset,yBase+h/2,
+          pilasterZ+Math.sin(a+Math.PI/2)*offset,Math.PI/2-a);
+      }
+      addBox(root,.94,.34,.58,paleStone,pilasterX,yBase+h-.58,pilasterZ,Math.PI/2-a);
       const wx=p.x+Math.cos(a)*2.56, wz=p.z+Math.sin(a)*2.56;
       const windowY=yBase+h*.52,windowWidth=.78,windowHeight=1.32;
-      addBox(root,windowWidth,windowHeight,.12,innerStone,wx,windowY,wz,Math.PI/2-a);
-      for(const side of [-1,1])addBox(root,.14,windowHeight+.24,.2,paleStone,wx-Math.sin(a)*side*(windowWidth/2+.07),windowY,wz+Math.cos(a)*side*(windowWidth/2+.07),Math.PI/2-a);
-      addBox(root,windowWidth+.28,.14,.2,paleStone,wx,windowY+windowHeight/2+.07,wz,Math.PI/2-a);
-      addBox(root,windowWidth+.34,.18,.28,paleStone,wx,windowY-windowHeight/2-.08,wz,Math.PI/2-a);
+      // Forty square attic windows alternate with solid bays, matching the
+      // historic upper register rather than repeating a window in every bay.
+      if(i%2===0) {
+        addBox(root,windowWidth,windowHeight,.12,innerStone,wx,windowY,wz,Math.PI/2-a);
+        for(const side of [-1,1])addBox(root,.14,windowHeight+.24,.2,paleStone,wx-Math.sin(a)*side*(windowWidth/2+.07),windowY,wz+Math.cos(a)*side*(windowWidth/2+.07),Math.PI/2-a);
+        addBox(root,windowWidth+.28,.14,.2,paleStone,wx,windowY+windowHeight/2+.07,wz,Math.PI/2-a);
+        addBox(root,windowWidth+.34,.18,.28,paleStone,wx,windowY-windowHeight/2-.08,wz,Math.PI/2-a);
+      }
+      // Three projecting travertine consoles between the pilasters carry the
+      // sockets for the wooden velarium masts.
+      for(let bracket=0;bracket<3;bracket++) {
+        const bx=p.x+Math.cos(a)*(2.62+.18*bracket),bz=p.z+Math.sin(a)*(2.62+.18*bracket);
+        addBox(root,.46,.34,.62,paleStone,bx,yBase+h-.82,bz,Math.PI/2-a);
+        addBox(root,.24,.24,.42,shadowStone,bx,yBase+h-.56,bz,Math.PI/2-a);
+      }
     }
   }
   // Belt courses stop at the collapsed end instead of drawing a stripe across the gap.
@@ -273,8 +384,14 @@ for(let lev=0;lev<levels;lev++) {
     const a=arcStart+arcLength*t;
     return target.set((rx+1.1)*Math.cos(a),yBase+h-.25,(rz+1.1)*Math.sin(a));
   };
-  const ring=new THREE.Mesh(new THREE.TubeGeometry(course,144,.26,6,false),lev===3?paleStone:stone);
-  ring.castShadow=true;root.add(ring);
+  // Multi-step cornice/entablature: fascia, projecting drip moulding and
+  // narrow upper fillet. These continuous profiles separate the classical orders.
+  for(const [height,radius,material] of [[yBase+h-.48,.20,stone],[yBase+h-.23,.34,paleStone],[yBase+h-.02,.15,paleStone]]) {
+    const profile=new THREE.Curve();
+    profile.getPoint=(t,target=new THREE.Vector3())=>{const a=arcStart+arcLength*t;return target.set((rx+1.1)*Math.cos(a),height,(rz+1.1)*Math.sin(a));};
+    const moulding=new THREE.Mesh(new THREE.TubeGeometry(profile,144,radius,8,false),material);
+    moulding.castShadow=true; moulding.receiveShadow=true;root.add(moulding);
+  }
   yBase+=h;
 }
 // The inner arcade supports the stone seating bowl; this keeps the cutaway readable.
@@ -296,6 +413,7 @@ for (const side of [-1,1]) {
   }
 }
 flushBoxBatches();
+flushOrderDetails();
 // Fallen travertine blocks gather below the opening, without joining into a false wall.
 for(let i=0;i<48;i++) {
   const a=brokenCenter+(Math.random()-.5)*brokenWidthAt(3)*1.5, r=RX+8+Math.random()*8, p=ellipsoidPoint(a,r,(RZ/RX)*r);
