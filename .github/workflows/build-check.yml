@@ -4,11 +4,13 @@ on:
     branches:
       - development
       - feature/blender-cavea-prototype
+      - feature/first-radial-bay
   pull_request:
     branches:
       - main
       - development
       - feature/blender-cavea-prototype
+      - feature/first-radial-bay
 permissions:
   contents: read
 
@@ -183,6 +185,8 @@ jobs:
           sudo DEBIAN_FRONTEND=noninteractive apt-get -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold install -y --no-install-recommends blender libegl1 libgl1-mesa-dri libxkbcommon0 python3-numpy
       - name: Generate and validate Blender cavea prototype
         run: blender --background --python scripts/blender/build_cavea_prototype.py
+      - name: Generate and validate first radial structural bay
+        run: blender --background --python scripts/blender/build_radial_bay.py
       - name: Install dependencies
         run: npm ci
       - name: Build production bundle
@@ -200,6 +204,21 @@ jobs:
           assert len(audit["gallery_datums"]) == 3, audit
           assert audit["geometry_status"].startswith("continuity checks passed"), audit
           print("Geometry audit validated:", audit["geometry_status"])
+          PY
+          test -s public/models/radial-bay.glb
+          test -s artifacts/radial-bay-audit.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          audit = json.loads(Path('artifacts/radial-bay-audit.json').read_text())
+          counts = audit['structural_counts']
+          assert audit['bay_count'] == 80, audit
+          assert counts['annular_walls'] == 15, counts
+          assert counts['boundary_partitions'] == 6, counts
+          assert counts['vaults'] == 8, counts
+          assert counts['gallery_floors'] == 12, counts
+          assert audit['provisional_parameters'] is True, audit
+          print('Radial bay audit validated:', audit['status'])
           PY
           test -s dist/models/cavea-prototype.glb
           ls -lh public/models/cavea-prototype.glb dist/models/cavea-prototype.glb
@@ -222,6 +241,11 @@ jobs:
             artifacts/cavea-prototype.png
             artifacts/cavea-section-elevation.png
             artifacts/geometry-audit.json
+            artifacts/radial-bay-audit.json
+            artifacts/radial-bay-plan.png
+            artifacts/radial-bay-section.png
+            artifacts/radial-bay-three-quarter.png
+            public/models/radial-bay.glb
             artifacts/browser-cavea-preview.png
             public/models/cavea-prototype.glb
             dist/models/cavea-prototype.glb
