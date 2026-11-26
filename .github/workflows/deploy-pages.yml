@@ -10,9 +10,7 @@ on:
     types:
       - completed
     branches:
-      - feature/blender-cavea-prototype
-      - feature/radial-bay-foundation
-      - feature/first-radial-bay
+      - 'feature/**'
   workflow_dispatch:
 
 permissions:
@@ -42,7 +40,7 @@ jobs:
       - name: Check out development preview source
         uses: actions/checkout@v4
         with:
-          ref: feature/blender-cavea-prototype
+          ref: feature/first-radial-bay
           path: dev-src
 
       - name: Set up Node.js
@@ -77,6 +75,7 @@ jobs:
         run: |
           npm ci
           blender --background --python scripts/blender/build_cavea_prototype.py
+          blender --background --python scripts/blender/build_radial_bay.py
           npm run build -- --base=/3d_colosseum/dev/
 
       - name: Verify development preview in Chromium
@@ -86,17 +85,17 @@ jobs:
         run: |
           rm -rf dist
           cp -a ../dev-src/dist dist
-          npm run test:smoke
+          cp ../dev-src/scripts/smoke-test.mjs scripts/smoke-test-dev.mjs
+          BASE_PATH=/3d_colosseum/dev/ node scripts/smoke-test-dev.mjs
 
       - name: Add development preview without replacing production
         run: |
           mkdir -p site/dev
           cp -a dev-src/dist/. site/dev/
 
-      - name: Make the Blender study the development preview landing page
+      - name: Make the Blender radial-bay viewer the development landing page
         run: |
           cp site/dev/architectural-study.html site/dev/index.html
-          sed -i 's|href="./"|href="/3d_colosseum/"|' site/dev/index.html
 
       - name: Build browser previews for every open same-repository PR
         env:
@@ -152,14 +151,24 @@ jobs:
             worktree="$GITHUB_WORKSPACE/preview-src-${number}"
             git -C main-src worktree add "$worktree" "refs/remotes/origin/${branch}"
 
+            if [[ ! -f "$worktree/scripts/blender/build_radial_bay.py" ]]; then
+              echo "Skipping ${title}: this branch has no Blender radial-bay model to preview."
+              git -C main-src worktree remove --force "$worktree"
+              continue
+            fi
+
             (
+              # Keep every eligible PR on the same canonical Blender viewer,
+              # while generating its geometry from that PR's own Blender script.
+              cp dev-src/architectural-study.html "$worktree/architectural-study.html"
+              cp dev-src/src/architectural-study.js "$worktree/src/architectural-study.js"
               cd "$worktree"
               npm ci
               blender --background --python scripts/blender/build_cavea_prototype.py
-              if [[ -f scripts/blender/build_radial_bay.py ]]; then
-                blender --background --python scripts/blender/build_radial_bay.py
-              fi
+              blender --background --python scripts/blender/build_radial_bay.py
               npm run build -- --base="/3d_colosseum/previews/pr-${number}/"
+              test -s dist/models/radial-bay.glb
+              cp dist/architectural-study.html dist/index.html
               test -s dist/index.html
             )
 
