@@ -1,22 +1,17 @@
-name: Deploy GitHub Pages
+name: Deploy production with development Blender previews
 
 on:
-  # Publish a fresh site whenever a commit reaches the default branch.
   push:
     branches:
-      - main
-  # Allow a deployment to be started manually from the Actions tab.
+      - feature/radial-bay-foundation
   workflow_dispatch:
 
-# GitHub Pages deployment requires these repository-level permissions.
-# Actions read permission lets the workflow verify artifact visibility before deployment.
 permissions:
   actions: read
   contents: read
   pages: write
   id-token: write
 
-# Prevent overlapping deployments from publishing out of order.
 concurrency:
   group: github-pages
   cancel-in-progress: false
@@ -26,45 +21,109 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-
+    runs-on: ubuntu-24.04
     steps:
-      - name: Check out source
+      - name: Check out production source
         uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main-src
+
+      - name: Check out merged development source
+        uses: actions/checkout@v4
+        with:
+          ref: feature/radial-bay-foundation
+          path: dev-src
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: npm
+          cache-dependency-path: main-src/package-lock.json
 
-      - name: Install Blender for the authored architectural asset
+      - name: Install Blender
         run: |
           sudo DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 update -qq
           sudo DEBIAN_FRONTEND=noninteractive apt-get -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold install -y --no-install-recommends blender libegl1 libgl1-mesa-dri libxkbcommon0 python3-numpy
 
-      - name: Generate the cavea architectural model
-        run: blender --background --python scripts/blender/build_cavea_prototype.py
+      - name: Build the unchanged production site from main
+        working-directory: main-src
+        run: |
+          npm ci
+          blender --background --python scripts/blender/build_cavea_prototype.py
+          npm run build
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Build Blender geometry from the merged development branch
+        working-directory: dev-src
+        run: |
+          blender --background --python scripts/blender/build_cavea_prototype.py
+          blender --background --python scripts/blender/build_radial_bay.py
+          test -s public/models/radial-bay.glb
+          test -s artifacts/radial-bay-audit.json
+          npm ci
 
-      - name: Build production site
-        run: npm run build
+      - name: Assemble production root and development landing page
+        run: |
+          mkdir -p site
+          cp -a main-src/dist/. site/
+          cd dev-src
+          npm run build -- --base=/3d_colosseum/dev/
+          mkdir -p ../site/dev
+          cp -a dist/. ../site/dev/
+          cp ../site/dev/architectural-study.html ../site/dev/index.html
 
-      # Read the Pages configuration after it has been enabled once in repository settings.
+      - name: Publish the latest merged Blender preview under previews
+        working-directory: dev-src
+        env:
+          DEVELOPMENT_SHA: ${{ github.sha }}
+          DEVELOPMENT_REF: ${{ github.ref_name }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          npm run build -- --base=/3d_colosseum/previews/development/
+          mkdir -p ../site/previews/development
+          cp -a dist/. ../site/previews/development/
+          cp ../site/previews/development/architectural-study.html ../site/previews/development/index.html
+          cat > ../site/previews/index.html <<EOF
+          <!doctype html>
+          <html lang="en">
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width,initial-scale=1">
+            <meta name="theme-color" content="#171916">
+            <title>Colosseum — Blender previews</title>
+            <style>
+              :root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#171916;color:#e8e2d5}
+              body{max-width:900px;margin:4rem auto;padding:0 1.5rem;line-height:1.6}
+              a{color:#d8c39a}article{border:1px solid #ffffff28;background:#ffffff08;padding:1.4rem;margin:1.5rem 0}
+              code{color:#c5c0b5;overflow-wrap:anywhere}.eyebrow{font-size:11px;letter-spacing:.16em;color:#bda77d;text-transform:uppercase}
+            </style>
+          </head>
+          <body>
+            <p class="eyebrow">3D Colosseum · Blender development builds</p>
+            <h1>Blender previews</h1>
+            <p>Successful merges into the development branch publish the latest Blender-authored model here. Production remains separately built from <code>main</code>.</p>
+            <article>
+              <h2><a href="./development/">Latest merged development preview</a></h2>
+              <p>Interactive Blender radial structural bay — orbit, zoom, and inspect the generated GLB.</p>
+              <p>Branch: <code>${DEVELOPMENT_REF}</code><br>Commit: <code>${DEVELOPMENT_SHA}</code><br>Pages build: <code>#${RUN_NUMBER}</code></p>
+            </article>
+            <p><a href="../dev/">Development landing page</a> · <a href="../">Production site</a></p>
+          </body>
+          </html>
+          EOF
+          test -s ../site/previews/development/models/radial-bay.glb
+          test -s ../site/previews/development/index.html
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload Pages artifact
+      - name: Upload combined Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          # A unique name per attempt prevents stale artifacts colliding on workflow retries.
           name: github-pages-${{ github.run_attempt }}
-          path: ./dist
+          path: ./site
 
-      # The Pages deployment API can briefly lag behind artifact upload.
-      # Poll the run's artifact list so deploy-pages does not query before metadata is visible.
       - name: Wait for Pages artifact to become visible
         env:
           GH_TOKEN: ${{ github.token }}
@@ -72,20 +131,17 @@ jobs:
         run: |
           for attempt in {1..12}; do
             artifact_count="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts" --jq "[.artifacts[] | select(.name == \"${ARTIFACT_NAME}\" and .expired == false)] | length")"
-
             if [ "${artifact_count}" -eq 1 ]; then
               echo "Found exactly one Pages artifact: ${ARTIFACT_NAME}"
               exit 0
             fi
-
-            echo "Waiting for ${ARTIFACT_NAME} to become visible (attempt ${attempt}/12; found ${artifact_count})..."
+            echo "Waiting for Pages artifact (attempt ${attempt}/12; found ${artifact_count})..."
             sleep 5
           done
-
-          echo "::error::Pages artifact ${ARTIFACT_NAME} did not become visible in this workflow run."
+          echo "::error::Pages artifact ${ARTIFACT_NAME} did not become visible."
           exit 1
 
-      - name: Deploy to GitHub Pages
+      - name: Deploy combined site to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
         with:
