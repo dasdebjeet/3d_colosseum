@@ -1,6 +1,39 @@
+## 2026-11-26
+
+### First bounded radial-bay structural shell
+- Added a separate Blender generator for one wedge-shaped structural cell constrained by the documented eighty-bay perimeter rhythm.
+- Generated three storey levels of concentric annular bearing walls, two bounding radial partitions per level, closed annular gallery floor slabs, and radial barrel vaults aligned to the underside of the next gallery floor.
+- Added plan, section/elevation and three-quarter QA renders plus a machine-readable geometry audit. CI checks the structural component counts and preserves the GLB and QA images.
+- Scope note: the eighty-bay angular rhythm is documented, but the current radii, wall thicknesses, storey heights and vault dimensions are provisional reconstruction parameters. This is a structural-shell milestone, not a completed circulation bay; stair and passage routes still need to be traced from the level-specific Codex Coner plans.
+
 # Change Log
 
 ## 2026-11-26
+
+### Radial access geometry baseline and continuity audit
+- Centralized the three vomitorium flights, three ambulacrum datums and intermediate landings so the stair generator and gallery generator share the same architectural coordinates.
+- Added build-time continuity checks for each flight's end position and elevation against the adjoining ambulacrum floor. A mismatch now fails the Blender build instead of silently producing disconnected geometry.
+- Completed both flanking retaining cheeks and their coping blocks on all three sloping vomitoria; the previous prototype modelled only one cheek per passage.
+- Exported a machine-readable geometry audit with flight endpoints, gallery springing/crown levels, landing datums and cheek-wall count. CI validates and preserves this audit alongside the rendered section previews.
+- Scope note: these dimensions remain explicit reconstruction parameters, not archaeological survey measurements. The Soane Museum's Codex Coner records a one-bay plan at approximately 1:190 and level plans that show an irregular mixture of open passages, inward/outward stair flights and transverse stairs. The famous composite section combines three adjacent wedges, so the current three-flight section must not be treated as a verified single historical route.
+- The next radial-bay model will use the one-bay plan and level-specific circulation drawings as its geometry references, alongside the documented radial/concentric structural system and polycentric plan construction.
+
+## 2026-11-26
+
+### Change-aware CI for documentation-only updates
+- Split the previous all-in-one validation job into change classification, lightweight Markdown validation, and the full Blender + Vite production build + Chromium smoke-test path.
+- Markdown-only changes now run checks for non-empty content, a final newline and balanced fenced code blocks without installing Blender, Node dependencies or Chromium. Any non-Markdown change—including workflow, application, asset, test or configuration changes—continues to run the full production validation.
+- Mixed documentation and source changes run both validation paths. Empty or unavailable diffs fail closed into the full build path rather than silently skipping validation.
+- Kept the historical `Build and verify / production-build` check identity as a final aggregator so the required check can report success only after the appropriate validation path succeeds.
+- Validation status: workflow syntax and event-specific diff behavior must be confirmed by the GitHub Actions run on this branch; repository branch-protection settings could not be inspected with the current GitHub connection.
+
+### Cavea and vomitorium coordinate integration
+- Unified the prototype's radial access, seating banks and annular gallery geometry on one shared section centreline. The previous model placed stairs, benches and galleries at three different Y coordinates, so their matching radial/elevation datums did not create a physically connected circulation system.
+- Split every seating bench and riser into two blocks around the 2.45 m vomitorium opening, keeping the radial stair passage clear through all five seating registers.
+- Re-centred all three descending stair flights, both intermediate landings, the three gallery floors, bearing piers, springing imposts and voussoir ribs on the same 8.7 m section datum.
+- This is a geometry-connectivity correction, not a claim of surveyed dimensions. The updated Blender render and browser preview must be inspected before architectural acceptance.
+- Validation status: updated Blender generation, production build and Chromium smoke test pending.
+
 
 ### Descending vomitoria and cavea access passages
 - Reworked the two principal radial vomitoria so their floor elevations descend inward from the elliptical praecinctiones toward the lower seating aisles, rather than continuing as level passages.
