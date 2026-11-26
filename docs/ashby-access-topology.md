@@ -42,6 +42,24 @@ Sources:
 - [Ashby 2 — ground-level plan](https://collections.soane.org/ARC10192)
 - [Ashby 3 — one-bay ground-level plan](https://collections.soane.org/ARC18330)
 
+## Sections — Ashby 39 and 39A
+
+The sectional drawings explain how the level plans relate vertically, but neither should be copied as a single ordinary section.
+
+**Ashby 39** is a longitudinal section combined with a perspectival arena view. The catalogue states that its sectional part combines staircases from three adjacent plan wedges:
+
+- One route occupies **two wedges**. It starts at the inner of the paired external annular corridors, rises inward towards the arena, reaches a vaulted mezzanine landing, turns back, then rises outward to an outer annular corridor on the first floor. The upper return flight crosses a stair moving in the opposite direction.
+- A second route occupies **one adjacent wedge**. It starts at the central annular corridor and rises outward in a much steeper single flight to the same first-floor outer corridor.
+- The drawing omits some steps and a half landing. Its arena view is perspectival reconstruction, not a strict section.
+
+Source: [Sir John Soane's Museum — Ashby 39](https://collections.soane.org/OBJECT5505).
+
+**Ashby 39A** is a complementary cross-section, also composed from three adjacent wedges. It shows two ground-level stairways: one occupying two wedges and turning back after an inward ascent, and another occupying one adjacent wedge with a steeper outward ascent. The catalogue notes omitted landings and steps, corrections to the steep flight, and incomplete treatment above the second storey.
+
+Source: [Sir John Soane's Museum — Ashby 39A](https://collections.soane.org/ARC14528).
+
+The practical modelling consequence is important: **these are two separate circulation routes distributed across three adjacent wedges**, not one stair stack to be repeated inside a single bay. Ashby 39/39A should constrain route topology and vertical relationships; exact wedge IDs and coordinates still need plan registration.
+
 ## Implementation rules
 
 1. Keep `C` and `E` distinct; they ascend in opposite directions.
