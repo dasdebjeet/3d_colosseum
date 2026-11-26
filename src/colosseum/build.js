@@ -280,9 +280,13 @@ for(let lane=0;lane<aisleCount;lane++) {
 aisleInstances.castShadow=true;aisleInstances.receiveShadow=true;root.add(aisleInstances);
 // Individual worn limestone bench slabs sit on the continuous seating tiers.
 // One instanced draw keeps thousands of seat divisions inexpensive to render.
-const seatGeo=new THREE.BoxGeometry(.88,.18,1.62),seatMat=new THREE.MeshStandardMaterial({map:stoneMap,bumpMap:stoneMap,bumpScale:.025,color:0xcbb99b,roughness:1});
-const seats=new THREE.InstancedMesh(seatGeo,seatMat,bowlRows*340),seatDummy=new THREE.Object3D();
-let seatIndex=0;
+const seatGeo=new THREE.BoxGeometry(.88,.18,1.62);
+const seatMat=new THREE.MeshStandardMaterial({map:stoneMap,bumpMap:stoneMap,bumpScale:.025,color:0xcbb99b,roughness:1});
+const timberSeatMat=new THREE.MeshStandardMaterial({color:0x76583a,roughness:.92});
+const seats=new THREE.InstancedMesh(seatGeo,seatMat,bowlRows*340);
+const timberSeats=new THREE.InstancedMesh(seatGeo,timberSeatMat,bowlRows*340);
+const seatDummy=new THREE.Object3D();
+let seatIndex=0,timberSeatIndex=0;
 for(let row=0;row<bowlRows;row++) {
   if(galleryRows.has(row))continue;
   const radius=bowlStart+(row+.5)*bowlDepth, y=bowlY+row*bowlRise+.125;
@@ -292,11 +296,108 @@ for(let row=0;row<bowlRows;row++) {
     const aisleGap=Math.abs(Math.atan2(Math.sin(a*aisleCount),Math.cos(a*aisleCount)))*radius/aisleCount;
     if(aisleGap<1.15)continue;
     seatDummy.position.set(Math.cos(a)*(radius+bowlDepth*.58),y,Math.sin(a)*(radius+bowlDepth*.58)*RZ/RX);
-    seatDummy.rotation.set(0,-a,0);seatDummy.updateMatrix();seats.setMatrixAt(seatIndex,seatDummy.matrix);
-    const wear=.88+Math.random()*.18;seats.setColorAt(seatIndex,new THREE.Color(wear,wear*.98,wear*.94));seatIndex++;
+    seatDummy.rotation.set(0,-a,0);seatDummy.updateMatrix();
+    // The highest seating register is represented with timber benches,
+    // reflecting the maenianum summum in ligneis beneath the upper colonnade.
+    if(row>=14) timberSeats.setMatrixAt(timberSeatIndex++,seatDummy.matrix);
+    else {
+      seats.setMatrixAt(seatIndex,seatDummy.matrix);
+      const wear=.88+Math.random()*.18;
+      seats.setColorAt(seatIndex,new THREE.Color(wear,wear*.98,wear*.94));
+      seatIndex++;
+    }
   }
 }
-seats.count=seatIndex;seats.instanceMatrix.needsUpdate=true;if(seats.instanceColor)seats.instanceColor.needsUpdate=true;seats.receiveShadow=true;root.add(seats);
+seats.count=seatIndex;seats.instanceMatrix.needsUpdate=true;
+if(seats.instanceColor)seats.instanceColor.needsUpdate=true;
+seats.receiveShadow=true;root.add(seats);
+timberSeats.count=timberSeatIndex;timberSeats.instanceMatrix.needsUpdate=true;
+timberSeats.receiveShadow=true;root.add(timberSeats);
+
+// Four marble podium tiers reserved for the senatorial and highest-status seats.
+// Their shallow radial rise separates the podium from the broader cavea.
+for(let row=0;row<4;row++) {
+  const inner=39.7+row*1.55,outer=inner+1.48,y=6.12+row*.24;
+  const tread=new THREE.Mesh(
+    new THREE.RingGeometry(inner/outer,1,160,1,bowlStartTheta,bowlArc),
+    row%2===0?paleStone:stone
+  );
+  tread.scale.set(outer,outer*RZ/RX,1);
+  tread.rotation.x=-Math.PI/2;tread.position.y=y;
+  tread.receiveShadow=true;root.add(tread);
+  ellipseRiser(outer,outer*RZ/RX,y,.20);
+}
+// Low balteus/parapet defines the upper edge of the podium without obscuring
+// sightlines from the first cavea rows.
+ellipseRiser(46.15,46.15*RZ/RX,6.28,.52);
+ 
+// Elliptical praecinctiones are the horizontal circulation walks separating
+// the seating sectors. They remain continuous around the bowl except at the
+// intentionally ruined cutaway.
+for(const [radius,y,width] of [[54.5,10.55,2.15],[64.6,16.25,2.15]]) {
+  const outer=radius+width/2,inner=radius-width/2;
+  const walkway=new THREE.Mesh(
+    new THREE.RingGeometry(inner/outer,1,192,1,bowlStartTheta,bowlArc),
+    new THREE.MeshStandardMaterial({map:stoneMap,color:0xc8b99e,roughness:1})
+  );
+  walkway.scale.set(outer,outer*RZ/RX,1);
+  walkway.rotation.x=-Math.PI/2;walkway.position.y=y;
+  walkway.receiveShadow=true;root.add(walkway);
+}
+
+// Vomitoria are framed as real radial entrances from the circulation galleries
+// into the seating aisles. Their angular positions follow the 18 stair lanes
+// already cut through the cavea, so the openings and steps read as one system.
+for(const gallery of [
+  {radius:54.5,y:11.2,opening:.92},
+  {radius:64.6,y:16.9,opening:1.02}
+]) {
+  for(let lane=0;lane<aisleCount;lane++) {
+    const a=lane*Math.PI*2/aisleCount;
+    if(Math.abs(Math.atan2(Math.sin(a-brokenCenter),Math.cos(a-brokenCenter)))<bowlCut)continue;
+    const p=ellipsoidPoint(a,gallery.radius,gallery.radius*RZ/RX);
+    const spring=gallery.y;
+    archRing(root,p.x,spring,p.z,a,gallery.opening,.22,2.35,paleStone,12,true);
+    const normalX=Math.cos(a),normalZ=Math.sin(a);
+    for(const side of [-1,1]) {
+      const x=p.x+normalX*.16,z=p.z+normalZ*.16;
+      const tangentX=Math.sin(a)*side*(gallery.opening+.20);
+      const tangentZ=Math.cos(a)*side*(gallery.opening+.20);
+      addBox(root,.34,1.95,2.35,paleStone,
+        x+tangentX,spring-.98,z+tangentZ,-a);
+      addBox(root,.46,.18,2.55,paleStone,
+        x+tangentX,spring-1.88,z+tangentZ,-a);
+    }
+    // A darkened passage throat gives the vomitorium visible depth instead of
+    // reading as a decorative arch pasted onto the seating surface.
+    addBox(root,1.55,1.62,.10,innerStone,
+      p.x+normalX*.92,spring-.83,p.z+normalZ*.92,-a);
+  }
+}
+
+// The upper wooden maenianum is capped by a light colonnade, not a solid stone
+// seating wall. The posts support the inner edge of the upper covered gallery.
+const upperColumnGeometry=new THREE.CylinderGeometry(.22,.29,4.2,12);
+const upperColumnBase=new THREE.CylinderGeometry(.38,.42,.22,16);
+const upperColumnCapital=new THREE.BoxGeometry(.72,.24,.72);
+const upperColumnCount=48,upperColumnMatrices=[],upperBaseMatrices=[],upperCapitalMatrices=[];
+const upperDummy=new THREE.Object3D();
+for(let i=0;i<upperColumnCount;i++) {
+  const a=i*Math.PI*2/upperColumnCount;
+  if(Math.abs(Math.atan2(Math.sin(a-brokenCenter),Math.cos(a-brokenCenter)))<bowlCut)continue;
+  const p=ellipsoidPoint(a,82.2,82.2*RZ/RX);
+  upperDummy.position.set(p.x,21.45,p.z);upperDummy.rotation.set(0,-a,0);upperDummy.updateMatrix();upperColumnMatrices.push(upperDummy.matrix.clone());
+  upperDummy.position.y=19.45;upperDummy.updateMatrix();upperBaseMatrices.push(upperDummy.matrix.clone());
+  upperDummy.position.y=23.55;upperDummy.updateMatrix();upperCapitalMatrices.push(upperDummy.matrix.clone());
+}
+const upperColumns=new THREE.InstancedMesh(upperColumnGeometry,paleStone,upperColumnMatrices.length);
+upperColumnMatrices.forEach((matrix,i)=>upperColumns.setMatrixAt(i,matrix));
+upperColumns.castShadow=true;upperColumns.receiveShadow=true;root.add(upperColumns);
+const upperBases=new THREE.InstancedMesh(upperColumnBase,paleStone,upperBaseMatrices.length);
+upperBaseMatrices.forEach((matrix,i)=>upperBases.setMatrixAt(i,matrix));upperBases.castShadow=true;root.add(upperBases);
+const upperCapitals=new THREE.InstancedMesh(upperColumnCapital,paleStone,upperCapitalMatrices.length);
+upperCapitalMatrices.forEach((matrix,i)=>upperCapitals.setMatrixAt(i,matrix));upperCapitals.castShadow=true;root.add(upperCapitals);
+
 
 // Repeated radial vaults join the concentric gallery rings without closing their passages.
 const radialBays=[
@@ -470,20 +571,39 @@ for(let lev=0;lev<levels;lev++) {
       const a=(i+.5)*bayStep;
       if(brokenAngle(a,lev)) continue;
       const p=ellipsoidPoint(a,rx,rz);
-      addBox(root,bayW+.04,h-.5,5,facadeAt(i),p.x,yBase+h/2,p.z,Math.PI/2-a);
-      addMasonryPanel(a,p,bayW-.04,yBase+.22,yBase+h-.34,lev+8,i);
-
+      // The attic wall is built around a genuine small aperture in every
+      // second bay (40 openings around the complete perimeter), rather than
+      // placing a dark rectangle on an otherwise solid wall.
       if(i%2===0) {
-        const wx=p.x+Math.cos(a)*2.56,wz=p.z+Math.sin(a)*2.56;
-        const windowY=yBase+h*.52,windowWidth=.82,windowHeight=1.34;
-        addBox(root,windowWidth,windowHeight,.14,innerStone,wx,windowY,wz,Math.PI/2-a);
+        const windowWidth=.48,windowHeight=.72;
+        const sideWidth=(bayW+.04-windowWidth)/2;
+        const windowY=yBase+h*.52;
+        const tangentX=Math.sin(a),tangentZ=Math.cos(a);
+        const outerX=Math.cos(a)*2.56,outerZ=Math.sin(a)*2.56;
         for(const side of [-1,1]) {
-          const sx=wx-Math.sin(a)*side*(windowWidth/2+.07);
-          const sz=wz+Math.cos(a)*side*(windowWidth/2+.07);
-          addBox(root,.14,windowHeight+.24,.22,paleStone,sx,windowY,sz,Math.PI/2-a);
+          const offset=side*(windowWidth/2+sideWidth/2);
+          addBox(root,sideWidth,h-.5,5,facadeAt(i),
+            p.x+tangentX*offset,yBase+h/2,p.z+tangentZ*offset,Math.PI/2-a);
         }
-        addBox(root,windowWidth+.28,.14,.22,paleStone,wx,windowY+windowHeight/2+.07,wz,Math.PI/2-a);
-        addBox(root,windowWidth+.34,.18,.3,paleStone,wx,windowY-windowHeight/2-.08,wz,Math.PI/2-a);
+        const lowerHeight=windowY-windowHeight/2-(yBase+.22);
+        const upperHeight=(yBase+h-.34)-(windowY+windowHeight/2);
+        addBox(root,bayW+.04,lowerHeight,5,facadeAt(i),p.x,yBase+.22+lowerHeight/2,p.z,Math.PI/2-a);
+        addBox(root,bayW+.04,upperHeight,5,facadeAt(i),p.x,windowY+windowHeight/2+upperHeight/2,p.z,Math.PI/2-a);
+
+        // Deep jambs, sill and lintel make the opening legible from both the
+        // exterior and the cavea, with a recessed dark reveal behind it.
+        const wx=p.x+outerX,wz=p.z+outerZ;
+        addBox(root,windowWidth-.08,windowHeight-.08,.08,innerStone,
+          p.x+Math.cos(a)*2.38,windowY,p.z+Math.sin(a)*2.38,Math.PI/2-a);
+        for(const side of [-1,1]) {
+          const sx=wx-Math.sin(a)*side*(windowWidth/2+.025);
+          const sz=wz+Math.cos(a)*side*(windowWidth/2+.025);
+          addBox(root,.055,windowHeight+.10,.34,paleStone,sx,windowY,sz,Math.PI/2-a);
+        }
+        addBox(root,windowWidth+.12,.07,.34,paleStone,wx,windowY+windowHeight/2+.035,wz,Math.PI/2-a);
+        addBox(root,windowWidth+.16,.09,.38,paleStone,wx,windowY-windowHeight/2-.045,wz,Math.PI/2-a);
+      } else {
+        addBox(root,bayW+.04,h-.5,5,facadeAt(i),p.x,yBase+h/2,p.z,Math.PI/2-a);
       }
 
       // Three stone consoles are distributed across each attic bay for the
