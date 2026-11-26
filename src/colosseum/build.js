@@ -330,6 +330,75 @@ for(let row=0;row<4;row++) {
 // Low balteus/parapet defines the upper edge of the podium without obscuring
 // sightlines from the first cavea rows.
 ellipseRiser(46.15,46.15*RZ/RX,6.28,.52);
+ 
+// Elliptical praecinctiones are the horizontal circulation walks separating
+// the seating sectors. They remain continuous around the bowl except at the
+// intentionally ruined cutaway.
+for(const [radius,y,width] of [[54.5,10.55,2.15],[64.6,16.25,2.15]]) {
+  const outer=radius+width/2,inner=radius-width/2;
+  const walkway=new THREE.Mesh(
+    new THREE.RingGeometry(inner/outer,1,192,1,bowlStartTheta,bowlArc),
+    new THREE.MeshStandardMaterial({map:stoneMap,color:0xc8b99e,roughness:1})
+  );
+  walkway.scale.set(outer,outer*RZ/RX,1);
+  walkway.rotation.x=-Math.PI/2;walkway.position.y=y;
+  walkway.receiveShadow=true;root.add(walkway);
+}
+
+// Vomitoria are framed as real radial entrances from the circulation galleries
+// into the seating aisles. Their angular positions follow the 18 stair lanes
+// already cut through the cavea, so the openings and steps read as one system.
+for(const gallery of [
+  {radius:54.5,y:11.2,opening:.92},
+  {radius:64.6,y:16.9,opening:1.02}
+]) {
+  for(let lane=0;lane<aisleCount;lane++) {
+    const a=lane*Math.PI*2/aisleCount;
+    if(Math.abs(Math.atan2(Math.sin(a-brokenCenter),Math.cos(a-brokenCenter)))<bowlCut)continue;
+    const p=ellipsoidPoint(a,gallery.radius,gallery.radius*RZ/RX);
+    const spring=gallery.y;
+    archRing(root,p.x,spring,p.z,a,gallery.opening,.22,2.35,paleStone,12,true);
+    const normalX=Math.cos(a),normalZ=Math.sin(a);
+    for(const side of [-1,1]) {
+      const x=p.x+normalX*.16,z=p.z+normalZ*.16;
+      const tangentX=Math.sin(a)*side*(gallery.opening+.20);
+      const tangentZ=Math.cos(a)*side*(gallery.opening+.20);
+      addBox(root,.34,1.95,2.35,paleStone,
+        x+tangentX,spring-.98,z+tangentZ,-a);
+      addBox(root,.46,.18,2.55,paleStone,
+        x+tangentX,spring-1.88,z+tangentZ,-a);
+    }
+    // A darkened passage throat gives the vomitorium visible depth instead of
+    // reading as a decorative arch pasted onto the seating surface.
+    addBox(root,1.55,1.62,.10,innerStone,
+      p.x+normalX*.92,spring-.83,p.z+normalZ*.92,-a);
+  }
+}
+
+// The upper wooden maenianum is capped by a light colonnade, not a solid stone
+// seating wall. The posts support the inner edge of the upper covered gallery.
+const upperColonnade=new THREE.Group();
+const upperColumnGeometry=new THREE.CylinderGeometry(.22,.29,4.2,12);
+const upperColumnBase=new THREE.CylinderGeometry(.38,.42,.22,16);
+const upperColumnCapital=new THREE.BoxGeometry(.72,.24,.72);
+const upperColumnCount=48,upperColumnMatrices=[],upperBaseMatrices=[],upperCapitalMatrices=[];
+const upperDummy=new THREE.Object3D();
+for(let i=0;i<upperColumnCount;i++) {
+  const a=i*Math.PI*2/upperColumnCount;
+  if(Math.abs(Math.atan2(Math.sin(a-brokenCenter),Math.cos(a-brokenCenter)))<bowlCut)continue;
+  const p=ellipsoidPoint(a,82.2,82.2*RZ/RX);
+  upperDummy.position.set(p.x,21.45,p.z);upperDummy.rotation.set(0,-a,0);upperDummy.updateMatrix();upperColumnMatrices.push(upperDummy.matrix.clone());
+  upperDummy.position.y=19.45;upperDummy.updateMatrix();upperBaseMatrices.push(upperDummy.matrix.clone());
+  upperDummy.position.y=23.55;upperDummy.updateMatrix();upperCapitalMatrices.push(upperDummy.matrix.clone());
+}
+const upperColumns=new THREE.InstancedMesh(upperColumnGeometry,paleStone,upperColumnMatrices.length);
+upperColumnMatrices.forEach((matrix,i)=>upperColumns.setMatrixAt(i,matrix));
+upperColumns.castShadow=true;upperColumns.receiveShadow=true;root.add(upperColumns);
+const upperBases=new THREE.InstancedMesh(upperColumnBase,paleStone,upperBaseMatrices.length);
+upperBaseMatrices.forEach((matrix,i)=>upperBases.setMatrixAt(i,matrix));upperBases.castShadow=true;root.add(upperBases);
+const upperCapitals=new THREE.InstancedMesh(upperColumnCapital,paleStone,upperCapitalMatrices.length);
+upperCapitalMatrices.forEach((matrix,i)=>upperCapitals.setMatrixAt(i,matrix));upperCapitals.castShadow=true;root.add(upperCapitals);
+
 
 // Repeated radial vaults join the concentric gallery rings without closing their passages.
 const radialBays=[
