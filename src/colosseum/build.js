@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 import { scene } from '../core/scene.js';
-import { stone, facadeMats, paleStone, shadowStone, innerStone, timber } from '../world/materials.js';
+import { stone, stoneMap, facadeMats, paleStone, shadowStone, innerStone, timber } from '../world/materials.js';
 
 // Build the amphitheatre, seating bowl, hypogeum, arcades, and ruined shell.
 // The returned geometry references are shared with the surrounding Roman site.
