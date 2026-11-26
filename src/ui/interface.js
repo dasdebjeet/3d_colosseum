@@ -9,7 +9,7 @@ weatherBadge.innerHTML='<div class="weather-top"><span class="weather-mark"></sp
 document.querySelector('#app').appendChild(weatherBadge);
 const weatherStatus=weatherBadge.querySelector('small');
 const timeDial=weatherBadge.querySelector('.time-dial'),clockReadout=weatherBadge.querySelector('.clock-time'),cycleToggle=weatherBadge.querySelector('.cycle-toggle');
-timeDial.addEventListener('input',()=>onTimeChange(Number(timeDial.value)));
+timeDial.addEventListener('input',()=>{onTimeChange(Number(timeDial.value));cycleToggle.textContent='PLAY';});
 cycleToggle.addEventListener('click',()=>{cycleToggle.textContent=onCycleToggle()?'PAUSE':'PLAY';});
 
   return { weatherStatus, timeDial, clockReadout, cycleToggle };
