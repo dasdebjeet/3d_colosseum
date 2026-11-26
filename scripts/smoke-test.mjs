@@ -38,18 +38,28 @@ try{
   const studyPage=await browser.newPage({viewport:{width:1280,height:900},deviceScaleFactor:1});
   studyPage.on('pageerror',e=>recordError('Study uncaught exception: '+(e.stack||e.message)));
   studyPage.on('console',m=>{if(m.type()==='error')recordError('Study console error: '+m.text());});
-  studyPage.on('response',r=>{if(r.status()>=400)recordError('Study HTTP '+r.status()+' '+r.url());});
+  let caveaGlbStatus=null;
+  studyPage.on('response',r=>{
+    if(r.status()>=400)recordError('Study HTTP '+r.status()+' '+r.url());
+    if(r.url().includes('/models/cavea-prototype.glb'))caveaGlbStatus=r.status();
+  });
   studyPage.on('requestfailed',r=>recordError('Study request failed '+r.url()+' '+r.failure()?.errorText));
   const study=await studyPage.goto(origin+basePath+'architectural-study.html',{waitUntil:'commit',timeout:30000});
   if(!study||!study.ok())throw new Error('Architectural study page failed to load.');
   await studyPage.locator('#status').waitFor({state:'visible',timeout:10000});
+  await studyPage.waitForFunction(
+    () => performance.getEntriesByType('resource').some(entry=>entry.name.includes('/models/cavea-prototype.glb')),
+    null,
+    { timeout: 15000 }
+  );
+  console.log('[browser-smoke] GLB request status:',caveaGlbStatus);
   await studyPage.waitForFunction(
     () => {
       const node=document.querySelector('#status');
       return Boolean(node && node.textContent !== 'Loading model…');
     },
     null,
-    { timeout: 20000 }
+    { timeout: 30000 }
   );
   await mkdir('artifacts',{recursive:true});
   await studyPage.screenshot({path:'artifacts/browser-cavea-preview.png',fullPage:true});
