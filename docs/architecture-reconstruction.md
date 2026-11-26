@@ -14,7 +14,7 @@ Three.js remains the runtime renderer. Blender is an authoring and geometry-gene
 
 ## First prototype
 
-The initial asset is one representative radial section, not a claim that the full Colosseum has been rebuilt. It includes five named seating registers, level praecinctiones, three connected descending vomitorium flights, 180 mm stair rises, 420 mm goings, an open cutaway stair vault, three supported ambulacra with transverse voussoir ribs, an upper timber register and a stone colonnade. A rear retaining wall and ashlar course joints complete the section edge.
+The initial asset is one representative radial section, not a claim that the full Colosseum has been rebuilt. It includes five named seating registers, level praecinctiones, three connected descending vomitorium flights, 180 mm stair rises, 420 mm goings, an open cutaway stair vault, three supported ambulacra with transverse voussoir ribs, ground-to-springing piers, a continuous sloping tufa core beneath the cavea, an upper timber register and a stone colonnade. A rear retaining wall and exposed ashlar courses complete the section edge.
 
 The Blender script uses metres and documents its coordinate convention. Row counts and elevations are reconstruction parameters, not exact archaeological survey dimensions.
 
