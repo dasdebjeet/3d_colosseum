@@ -115,7 +115,7 @@ def build_stair_system():
     # The lower flight rises from arena datum to the lower ambulacrum. A broad
     # landing then feeds a second, shorter flight to the upper ambulacrum.
     x1,z1=stair_flight("Lower vomitorium",.8,0,26,1.5)
-    landing_start=x1+.40; landing_end=16.12
+    landing_start=x1+.40; landing_end=16.80
     box("Lower ambulacrum landing",((landing_start+landing_end)/2,1.5,z1-.12),
         (landing_end-landing_start,CFG["aisle_width"]+.5,.24),marble)
     x2,z2=stair_flight("Upper vomitorium",16.80,z1,13,1.5)
@@ -139,7 +139,7 @@ def build_seating():
                 box("%s vertical riser %02d bank %s"%(name,row,side),
                     (x+pitch*.39,y,z-rise/2),(0.12,CFG["seat_width"],rise),stone,.012)
         if name!="Summum in ligneis":
-            box("Praecinctio after "+name,(x+1.25,0,z+.12),(2.5,18.4,.30),cut,.025)
+            box("Praecinctio after "+name,(x+1.25,5.4,z+.12),(2.5,18.4,.30),cut,.025)
             # Low balteus marks the front edge of the level circulation terrace.
             for side in (-1,1):
                 box("Praecinctio balteus "+name+" "+str(side),(x+1.25,side*11.0,z+.55),
