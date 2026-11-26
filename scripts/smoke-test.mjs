@@ -40,8 +40,12 @@ try{
   studyPage.on('requestfailed',r=>recordError('Study request failed '+r.url()+' '+r.failure()?.errorText));
   const study=await studyPage.goto(origin+basePath+'architectural-study.html',{waitUntil:'commit',timeout:30000});
   if(!study||!study.ok())throw new Error('Architectural study page failed to load.');
+  await studyPage.locator('#status').waitFor({state:'visible',timeout:10000});
   await studyPage.waitForFunction(
-    () => document.querySelector('#status')?.textContent !== 'Loading model…',
+    () => {
+      const node=document.querySelector('#status');
+      return Boolean(node && node.textContent !== 'Loading model…');
+    },
     null,
     { timeout: 20000 }
   );
