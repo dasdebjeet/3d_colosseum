@@ -114,11 +114,11 @@ def stair_flight(name,x0,z0,count,ycenter=0):
 def build_stair_system():
     # The lower flight rises from arena datum to the lower ambulacrum. A broad
     # landing then feeds a second, shorter flight to the upper ambulacrum.
-    x1,z1=stair_flight("Lower vomitorium",.8,0,26)
+    x1,z1=stair_flight("Lower vomitorium",.8,0,26,-4.5)
     landing_start=x1+.40; landing_end=16.12
-    box("Lower ambulacrum landing",((landing_start+landing_end)/2,0,z1-.12),
+    box("Lower ambulacrum landing",((landing_start+landing_end)/2,-4.5,z1-.12),
         (landing_end-landing_start,CFG["aisle_width"]+.5,.24),marble)
-    x2,z2=stair_flight("Upper vomitorium",16.80,z1,13)
+    x2,z2=stair_flight("Upper vomitorium",16.80,z1,13,-4.5)
     return (x1,z1),(x2,z2)
 
 def build_seating():
@@ -168,7 +168,7 @@ def build_galleries():
 
 def setup_camera():
     bpy.ops.object.camera_add(location=(29,-37,22)); cam=bpy.context.object
-    cam.rotation_euler=(Vector((17,3.5,6.5))-cam.location).to_track_quat("-Z","Y").to_euler()
+    cam.rotation_euler=(Vector((17,0,6.5))-cam.location).to_track_quat("-Z","Y").to_euler()
     cam.data.type="ORTHO"; cam.data.ortho_scale=44; bpy.context.scene.camera=cam
     bpy.ops.object.light_add(type="AREA",location=(4,-20,28)); key=bpy.context.object
     key.data.energy=4800; key.data.shape="DISK"; key.data.size=20
