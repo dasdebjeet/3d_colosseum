@@ -221,6 +221,10 @@ jobs:
           assert counts['vaults'] == 8, counts
           assert counts['gallery_floors'] == 12, counts
           assert audit['provisional_parameters'] is True, audit
+          alignment = audit['vault_floor_alignment']
+          assert len(alignment) == 8, alignment
+          assert all(item['absolute_gap_m'] < 1e-5 for item in alignment), alignment
+          assert 'generated vault extrados coordinates' in audit['checks'][-1], audit['checks']
           print('Radial bay audit validated:', audit['status'])
           PY
           test -s dist/models/cavea-prototype.glb
