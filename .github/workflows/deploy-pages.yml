@@ -38,6 +38,14 @@ jobs:
           node-version: 20
           cache: npm
 
+      - name: Install Blender for the authored architectural asset
+        run: |
+          sudo DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold install -y --no-install-recommends blender libegl1 libgl1-mesa-dri libxkbcommon0 python3-numpy
+
+      - name: Generate the cavea architectural model
+        run: blender --background --python scripts/blender/build_cavea_prototype.py
+
       - name: Install dependencies
         run: npm ci
 
