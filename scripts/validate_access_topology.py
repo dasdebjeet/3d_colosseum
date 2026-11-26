@@ -26,6 +26,14 @@ def main():
     assert level3["seat_stair_flights_shown"] == 4
     assert level3["registration"]["opening_to_level_2_bay_mapping"] is None
 
+    sections = data["sectional_evidence"]
+    assert sections["ashby_39"]["composite_sections"] == 3
+    assert sections["ashby_39"]["stair_a"]["plan_footprint_wedges"] == 2
+    assert sections["ashby_39"]["stair_b"]["plan_footprint_wedges"] == 1
+    assert sections["ashby_39"]["stair_a"]["starts_at"] != sections["ashby_39"]["stair_b"]["starts_at"]
+    assert sections["ashby_39a"]["footprint_wedges"] == [2, 1]
+    assert "three adjacent" in sections["ashby_39"]["interpretation"]
+
     print("Ashby access topology validated:")
     print(f"  Level 2: {len(sequence)} entries/quadrant × 4 = 80 peripheral bays")
     print(f"  Level 3: {level3['access_point_circuits']} circuits × 16 = 48 access openings")
