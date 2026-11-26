@@ -9,9 +9,8 @@ weatherBadge.innerHTML='<div class="weather-top"><span class="weather-mark"></sp
 document.querySelector('#app').appendChild(weatherBadge);
 const weatherStatus=weatherBadge.querySelector('small');
 const timeDial=weatherBadge.querySelector('.time-dial'),clockReadout=weatherBadge.querySelector('.clock-time'),cycleToggle=weatherBadge.querySelector('.cycle-toggle');
-let dayMinute=660,cyclePlaying=true,lastFrameTime=0;
-timeDial.addEventListener('input',()=>{dayMinute=Number(timeDial.value);cyclePlaying=false;cycleToggle.textContent='PLAY';clockReadout.textContent=formatClock(dayMinute);});
-cycleToggle.addEventListener('click',()=>{cyclePlaying=!cyclePlaying;cycleToggle.textContent=cyclePlaying?'PAUSE':'PLAY';});
+timeDial.addEventListener('input',()=>onTimeChange(Number(timeDial.value)));
+cycleToggle.addEventListener('click',()=>{cycleToggle.textContent=onCycleToggle()?'PAUSE':'PLAY';});
 
   return { weatherStatus, timeDial, clockReadout, cycleToggle };
 }
