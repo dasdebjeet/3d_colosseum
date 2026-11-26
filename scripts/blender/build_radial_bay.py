@@ -198,6 +198,25 @@ def main():
     vaults=sum(o.name.startswith("Radial barrel vault") for o in objs)
     floors=sum("gallery floor" in o.name.lower() for o in objs)
     assert rings==15 and partitions==6 and vaults==8 and floors==12, (rings,partitions,vaults,floors)
+
+    # Validate the generated vault meshes against the actual next-level floor
+    # meshes. This checks exported geometry coordinates, not just the formula.
+    vault_alignment=[]
+    for level in range(2):
+        floor_name="Annular gallery floor | level %d | span 0"%(level+2)
+        next_floor=next((o for o in objs if o.name==floor_name),None)
+        assert next_floor is not None, "Missing next-level floor: "+floor_name
+        floor_underside=min(v.co.z for v in next_floor.data.vertices)
+        for obj in objs:
+            if obj.name.startswith("Radial barrel vault | level %d |"%(level+1)):
+                vault_extrados=max(v.co.z for v in obj.data.vertices)
+                delta=abs(vault_extrados-floor_underside)
+                assert delta < 1e-5, (obj.name,vault_extrados,floor_underside,delta)
+                vault_alignment.append({"vault":obj.name,"extrados_z_m":round(vault_extrados,6),
+                                        "next_floor_underside_z_m":round(floor_underside,6),
+                                        "absolute_gap_m":round(delta,9)})
+    assert len(vault_alignment)==8, len(vault_alignment)
+
     audit={"units":"metres","bay_count":80,"nominal_sector_angle_deg":round(360/80,3),
            "angular_model":"nominal equal-sector placeholder; replace with measured polycentric edge bearings",
            "radial_extent_m":[P["r_inner"],P["r_outer"]],
@@ -205,8 +224,9 @@ def main():
            "provisional_parameters":True,
            "structural_counts":{"annular_walls":rings,"boundary_partitions":partitions,
                                 "vaults":vaults,"gallery_floors":floors},
-           "checks":["80-bay angular rhythm","connected radial/concentric topology",
-                     "vault extrados meets underside of the next gallery floor"],
+           "checks":["80-bay angular rhythm","structural component counts",
+                     "generated vault extrados coordinates match next-level floor undersides"],
+           "vault_floor_alignment":vault_alignment,
            "status":"structural topology generated; dimensions and access routes remain provisional",
            "web_viewer":{"asset":"radial-bay.glb","presentation":"open-top cutaway",
                          "omitted_from_glb":["upper gallery deck","one radial boundary partition per level"],
@@ -224,12 +244,13 @@ def main():
         if obj.name.endswith("edge 0"):
             obj.hide_render = True
     render(PLAN,(59,0,145),(59,0,5),46,(1400,1400))
-    # Section looks radially through the cell so concentric walls read as
-    # successive bearing lines rather than a single broad radial partition.
+    # Radial-vertical section/elevation: look tangentially through the bay
+    # centreline so the arch profiles spanning between concentric walls are
+    # visible in profile. This is a view, not a boolean-clipped section cut.
     for obj in bpy.context.scene.objects:
         if obj.type == "MESH" and obj.name.startswith("Radial barrel vault"):
             obj.hide_render = False
-    render(SECTION,(150,0,18),(59,0,8),48)
+    render(SECTION,(59,-150,18),(59,0,8),48)
     # Oblique cutaway from the radial axis exposes the inner wall/vault system.
     render(VIEW,(118,-34,62),(59,0,8),72)
     for obj in bpy.context.scene.objects:
