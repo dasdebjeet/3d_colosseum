@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "status": "orientation_resolved_geometry_not_fitted",
+  "coordinate_frame": {
+    "origin": "intersection of the Colosseum long and cross axes, estimated from Ashby 2",
+    "x_axis": "cross-axis, positive east",
+    "y_axis": "long-axis, positive north",
+    "units": "metres",
+    "handedness": "right-handed",
+    "note": "The four construction foci are not the coordinate origin; they are separate geometric control points."
+  },
+  "common_sheet": {
+    "paper_width_mm": 164,
+    "paper_height_mm": 231,
+    "source_catalogue_dimensions_mm": [
+      231,
+      164
+    ],
+    "note": "Catalogue dimensions describe the paper, not the outer photographed image. Rectify the paper boundary before measuring drawing features."
+  },
+  "sources": {
+    "ashby_2": {
+      "url": "https://collections.soane.org/ARC10192",
+      "image": "https://collections.soane.org/assets/object_images/9/21/62/126129/v0_soane_fullview.jpg?_m=1474296737",
+      "reference": "SM volume 115/2; folio 2 recto",
+      "scale": "approximately 1:1000",
+      "side": "recto",
+      "orientation_transform": "identity_after_page_rectification",
+      "role": "master ground plan; four construction foci, concentric oval arcs, radial-wall bearings, north/south orientation"
+    },
+    "ashby_3": {
+      "url": "https://collections.soane.org/ARC18330",
+      "image": "https://collections.soane.org/assets/object_images/0/31/62/126130/v0_soane_fullview.jpg?_m=1474296760",
+      "reference": "SM volume 115/3b; folio 2 verso",
+      "scale": "approximately 1:190",
+      "side": "verso",
+      "orientation_transform": "horizontal_reflection_after_page_rectification",
+      "role": "local one-bay detail; side walls incomplete; dimensions are on Ashby 2"
+    },
+    "ashby_4": {
+      "url": "https://collections.soane.org/ARC18331",
+      "image": "https://collections.soane.org/assets/object_images/1/31/62/126131/v0_soane_fullview.jpg?_m=1474296783",
+      "reference": "SM volume 115/4; folio 3 recto",
+      "scale": "approximately 1:1000",
+      "side": "recto",
+      "orientation_transform": "identity_after_page_rectification",
+      "role": "second-level plan; register radial/concentric structure and the irregular circulation sequence"
+    },
+    "ashby_5": {
+      "url": "https://collections.soane.org/ARC18332",
+      "image": "https://collections.soane.org/assets/object_images/2/31/62/126132/v0_soane_fullview.jpg?_m=1474296804",
+      "reference": "SM volume 115/5; folio 3 verso",
+      "scale": "approximately 1:1000",
+      "side": "verso",
+      "orientation_transform": "horizontal_reflection_after_page_rectification",
+      "role": "third-level seating and access openings; register after recto/verso correction"
+    }
+  },
+  "registration_method": {
+    "steps": [
+      "Rectify each photographed sheet to its 164 x 231 mm paper rectangle using the four paper corners.",
+      "For verso drawings Ashby 3 and Ashby 5, reflect the rectified sheet horizontally into the recto coordinate frame.",
+      "Register Ashby 4 and Ashby 5 to the Ashby 2 plan using at least four non-collinear corresponding architectural control points; prefer the arena/cavea boundaries, annular corridor intersections and entrance-axis geometry.",
+      "Fit a projective transform for image-to-image alignment, then fit the drawing geometry into the metric coordinate frame using dimensions and the Ashby 2 scale evidence.",
+      "Use Ashby 3 only for local bay refinement; do not infer its truncated side-wall geometry as complete.",
+      "Report residuals and retain each control point's provenance. Do not silently force mismatched features to align."
+    ],
+    "required_control_points_per_source": 4,
+    "max_rms_residual_px": null,
+    "control_points": [],
+    "fitted_transforms": {},
+    "note": "No pixel coordinates or measured control points are populated yet. The web catalogue exposes low-resolution image previews; inventing pixel picks would create false precision."
+  },
+  "geometric_constraints": {
+    "peripheral_bay_count": 80,
+    "equal_bay_angle_deg": null,
+    "angular_bearings_source": "Ashby 2 four-focus construction, not uniform 4.5-degree division",
+    "focus_count": 4,
+    "focus_configuration": "two foci on the long axis within the arena; two foci on the cross axis just outside the arena; together forming a notional rhombus",
+    "exceptions": "radial cavea walls immediately either side of the long-axis entrances use separate focal points at the opposite end of the arena perimeter",
+    "plan_shape": "concentric ovals generated from four sets of concentric circles",
+    "source_caveats": [
+      "Ashby 2 records the arena boundary as undetermined and intentionally omits it.",
+      "Ashby 2's two tighter-end exterior arches are drawn equal to most others; the catalogue notes they were probably slightly wider.",
+      "The two walls beside the long-axis entrances are nearly parallel in the drawing and parallel in modern surveys."
+    ]
+  }
+}
