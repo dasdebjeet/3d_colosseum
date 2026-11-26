@@ -30,6 +30,12 @@ jobs:
         run: npm ci
       - name: Build production bundle
         run: npm run build
+
+      - name: Verify Blender GLB is present in the Pages bundle
+        run: |
+          test -s public/models/cavea-prototype.glb
+          test -s dist/models/cavea-prototype.glb
+          ls -lh public/models/cavea-prototype.glb dist/models/cavea-prototype.glb
       - name: Install Chromium smoke-test runtime
         run: |
           npm install --no-save --package-lock=false playwright@1.56.1
@@ -45,4 +51,5 @@ jobs:
             artifacts/cavea-prototype.png
             artifacts/browser-cavea-preview.png
             public/models/cavea-prototype.glb
+            dist/models/cavea-prototype.glb
           if-no-files-found: warn
