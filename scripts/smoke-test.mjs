@@ -25,6 +25,8 @@ try{
   const page=await browser.newPage({viewport:{width:1280,height:900},deviceScaleFactor:1});
   page.on('pageerror',e=>recordError('Uncaught exception: '+(e.stack||e.message)));
   page.on('console',m=>{if(m.type()==='error')recordError('Console error: '+m.text());});
+  page.on('response',r=>{if(r.status()>=400)recordError('HTTP '+r.status()+' '+r.url());});
+  page.on('requestfailed',r=>recordError('Request failed '+r.url()+' '+r.failure()?.errorText));
   const main=await page.goto(origin+basePath,{waitUntil:'networkidle',timeout:30000});
   if(!main||!main.ok())throw new Error('Main application failed to load.');
   await page.waitForTimeout(1800);
