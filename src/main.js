@@ -1,13 +1,14 @@
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import './style.css';
 
-const scene = new THREE.Scene();
-scene.fog = new THREE.Fog('#a8cee0', 340, 1250);
+import { scene } from './core/scene.js';
+import { camera } from './core/camera.js';
+import { renderer } from './core/renderer.js';
+import { controls } from './core/controls.js';
+
+import './style.css';
 const skyCanvas=document.createElement('canvas');skyCanvas.width=768;skyCanvas.height=384;
 const skyCtx=skyCanvas.getContext('2d');
 const skyTexture=new THREE.CanvasTexture(skyCanvas);skyTexture.colorSpace=THREE.SRGBColorSpace;
-scene.background=new THREE.Color('#172238');
 const DAY_LENGTH=160;
 const skyFrames=[
   {p:0,top:'#101d35',upper:'#253651',horizon:'#53667c',lower:'#697282'},
@@ -66,25 +67,10 @@ function paintSky(time,phase,cloudiness,daylight,sunAltitude) {
 }
 function goldenTint(phase){return phase>.66&&phase<.82?'247,187,153':'235,239,238';}
 const initialDay=dayState(660);paintSky(0,initialDay.phase,.11,initialDay.daylight,initialDay.sunAltitude);
-const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 1.5, 1900);
-// A slightly elevated three-quarter view reveals the city fabric around the oval.
-camera.position.set(245, 360, 182);
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setSize(innerWidth, innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.0;
-document.querySelector('#app').appendChild(renderer.domElement);
 // A camera-centered UV dome keeps the procedural weather panorama live while orbiting.
 const skyDome=new THREE.Mesh(new THREE.SphereGeometry(1500,48,32),new THREE.MeshBasicMaterial({map:skyTexture,side:THREE.BackSide,depthTest:false,depthWrite:false,fog:false,toneMapped:false}));
 skyDome.frustumCulled=false;skyDome.renderOrder=-1;scene.add(skyDome);
 
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(0, 24, 0); controls.enableDamping = true; controls.dampingFactor = .055;
-controls.minDistance = 78; controls.maxDistance = 560; controls.maxPolarAngle = Math.PI * .49;
 
 const hemisphere=new THREE.HemisphereLight(0xe9eff4,0x6e5a48,1.05);scene.add(hemisphere);
 const sun = new THREE.DirectionalLight(0xffdfbd, 2.15);
@@ -217,8 +203,7 @@ for(let side of [-1,1]) addBox(root,26.5,1.85,.34,shadowStone,0,4.57,side*4.15);
 for(let side of [-1,1]) addBox(root,.34,1.85,8.3,shadowStone,side*13.1,4.57,0);
 for(let i=-5;i<=5;i++) addBox(root,25,.22,.32,timber,0,4.82,i*.74);
 for(let i=-3;i<=3;i++) addBox(root,.32,.2,8.1,shadowStone,i*3.5,4.99,0);
-// Low service partitions and four timber hoists make the hypogeum read as a
-// working system of rooms and lifts rather than a dark, empty rectangular pit.
+// Low service partitions and four timber hoists make the hypogeum read as a// working system of rooms and lifts rather than a dark, empty rectangular pit.
 for(let bay=-3;bay<=3;bay++) {
   const x=bay*3.45;
   for(const side of [-1,1]) addBox(root,.28,.92,2.45,shadowStone,x,4.08,side*2.75);
@@ -437,8 +422,7 @@ const walkShape=new THREE.Shape();walkShape.absellipse(0,0,145,145,0,Math.PI*2,f
 const walkHole=new THREE.Path();walkHole.absellipse(0,0,128,128,0,Math.PI*2,true,0);walkShape.holes.push(walkHole);
 const parkWalk=new THREE.Mesh(new THREE.ExtrudeGeometry(walkShape,{depth:.18,bevelEnabled:false,curveSegments:160}),plazaMat);parkWalk.scale.set(1,RZ/RX,1);parkWalk.rotation.x=-Math.PI/2;parkWalk.position.y=-.34;parkWalk.receiveShadow=true;scene.add(parkWalk);
 // A quiet Roman access road loops around the park beyond the pedestrian paths.
-const asphaltCanvas=document.createElement('canvas');asphaltCanvas.width=asphaltCanvas.height=256;
-const asphaltCtx=asphaltCanvas.getContext('2d');asphaltCtx.fillStyle='#494844';asphaltCtx.fillRect(0,0,256,256);
+const asphaltCanvas=document.createElement('canvas');asphaltCanvas.width=asphaltCanvas.height=256;const asphaltCtx=asphaltCanvas.getContext('2d');asphaltCtx.fillStyle='#494844';asphaltCtx.fillRect(0,0,256,256);
 for(let i=0;i<13000;i++){const v=74+Math.random()*48;asphaltCtx.fillStyle=`rgba(${v},${v},${v-3},${.025+Math.random()*.075})`;asphaltCtx.fillRect(Math.random()*256,Math.random()*256,.7+Math.random()*2,.7+Math.random()*2);}
 const asphaltMap=new THREE.CanvasTexture(asphaltCanvas);asphaltMap.colorSpace=THREE.SRGBColorSpace;asphaltMap.wrapS=asphaltMap.wrapT=THREE.RepeatWrapping;asphaltMap.repeat.set(24,3);
 const roadMat=new THREE.MeshStandardMaterial({map:asphaltMap,color:0xb6b4ae,roughness:1});
@@ -657,8 +641,7 @@ for(let i=0;i<96;i++) {
   let a=near?localIndex*Math.PI*2/36+(i>=36?Math.PI/36:0)+(Math.random()-.5)*.11:1.82+localIndex*.055+(Math.random()-.5)*.13;
   const r=near?(i<36?148+(i%4)*7:169+(i%5)*7):246+(i%5)*18;
   for(let attempt=0;attempt<6;attempt++){const candidate=ellipsoidPoint(a,r,(RZ/RX)*r);if(roadClearance(candidate.x,candidate.z)>12)break;a+=.19;}
-  const p=ellipsoidPoint(a,r,(RZ/RX)*r),tree=new THREE.Group();
-  tree.position.set(p.x,-.34,p.z);
+  const p=ellipsoidPoint(a,r,(RZ/RX)*r),tree=new THREE.Group();  tree.position.set(p.x,-.34,p.z);
   if(i%4===0) {
     const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.38,.62,9,16),barkMat);trunk.position.y=4.5;trunk.castShadow=true;tree.add(trunk);
     const crown=new THREE.Group();crown.position.y=6.7;
