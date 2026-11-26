@@ -2,6 +2,13 @@
 
 ## 2026-11-26
 
+### Change-aware CI for documentation-only updates
+- Split the previous all-in-one validation job into change classification, lightweight Markdown validation, and the full Blender + Vite production build + Chromium smoke-test path.
+- Markdown-only changes now run checks for non-empty content, a final newline and balanced fenced code blocks without installing Blender, Node dependencies or Chromium. Any non-Markdown change—including workflow, application, asset, test or configuration changes—continues to run the full production validation.
+- Mixed documentation and source changes run both validation paths. Empty or unavailable diffs fail closed into the full build path rather than silently skipping validation.
+- Kept the historical `Build and verify / production-build` check identity as a final aggregator so the required check can report success only after the appropriate validation path succeeds.
+- Validation status: pending GitHub Actions validation on this pull request; repository branch-protection settings could not be inspected with the current GitHub connection.
+
 ### Descending vomitoria and cavea access passages
 - Reworked the two principal radial vomitoria so their floor elevations descend inward from the elliptical praecinctiones toward the lower seating aisles, rather than continuing as level passages.
 - Added eight individually modelled stone treads per passage, stepped cheek walls, aligned portal thresholds and end voussoirs. The sloping barrel-vault soffits now track the stair-flight gradient while maintaining consistent headroom.
