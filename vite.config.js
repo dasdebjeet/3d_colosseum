@@ -18,7 +18,7 @@ function inlinePageAssets() {
           // JavaScript. A callback returns the bundle verbatim and avoids corrupting
           // the inline script with the original matched HTML tag.
           html = html.replace(
-            /<script type="module" crossorigin src="[^"]+"><\\/script>/,
+            /<script type="module" crossorigin src="[^"]+"><\/script>/,
             () => `<script type="module">${output.code}</script>`
           );
           delete bundle[fileName];
