@@ -130,3 +130,18 @@ This file records notable project, application, and deployment changes in revers
 - Added matching relief and roughness maps so directional lighting responds to surface variation instead of relying on colour alone.
 - Kept textures generated locally at runtime; no external assets or network downloads were introduced. Shared materials and existing instanced geometry remain in place to protect draw-call and loading performance.
 - Validation: development production-build workflow passed for the material and changelog commits, and the final development head before this merge (run 45776612439). Runtime visual verification in a browser is still outstanding.
+
+### Blender-authored architectural section prototype
+- Added a reproducible Blender Python pipeline that builds a metric representative radial section instead of independently positioning another set of stair and corridor primitives in Three.js.
+- The study bay contains five named cavea registers, level praecinctiones, 180 mm stair rises, 420 mm goings, an open cutaway stair vault, three connected vomitorium flights, thick sloping barrel vaults with transverse ribs, three supported ambulacra with voussoir ribs, springing imposts, ground-to-springing piers, a continuous sloping tufa seating core with ashlar joints and an upper stone colonnade.
+- Added a separate Three.js architectural-study page to orbit and inspect the generated GLB without disturbing the current live scene while geometry is being validated.
+- Added the coordinate convention, modelling assumptions, historical references and visual acceptance gates in docs/architecture-reconstruction.md.
+- Updated build and Pages deployment workflows to generate the Blender asset deterministically. CI preserves the Blender render, browser screenshot and GLB as review artifacts.
+- This is one representative prototype bay, not the finished full Colosseum interior. CI checks generation and browser loading; architectural acceptance still requires inspecting the saved renders against the supplied reference.
+
+
+
+### Architectural visual QA — section elevation
+- Added a true orthographic section-elevation render alongside the three-quarter Blender render. The elevation removes perspective distortion so stair pitch, landings, gallery headroom, vault springings and support continuity can be judged against the supplied section reference.
+- Preserved both rendered views and the browser preview with the generated GLB as the development workflow artifact. A passing build remains a technical gate only; architectural acceptance requires reviewing these views.
+- Validation status: awaiting the updated development workflow and visual review of the elevation render.
