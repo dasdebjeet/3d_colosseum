@@ -121,11 +121,11 @@ def build_stair_system():
     # The lower flight rises from arena datum to the lower ambulacrum. A broad
     # landing then feeds a second, shorter flight to the upper ambulacrum.
     x1,z1=stair_flight("Lower vomitorium",.8,0,26,1.5)
-    landing_start=x1+.40; landing_end=16.80
+    landing_start=16.12; landing_end=16.80
     box("Lower ambulacrum landing",((landing_start+landing_end)/2,1.5,z1-.12),
         (landing_end-landing_start,CFG["aisle_width"]+.5,.24),marble)
     x2,z2=stair_flight("Middle vomitorium",16.80,z1,13,1.5)
-    second_landing_start=x2+.40; second_landing_end=27.37
+    second_landing_start=26.66; second_landing_end=27.37
     box("Upper ambulacrum landing",((second_landing_start+second_landing_end)/2,1.5,z2-.12),
         (second_landing_end-second_landing_start,CFG["aisle_width"]+.5,.24),marble)
     x3,z3=stair_flight("Upper vomitorium",27.37,z2,13,1.5)
@@ -179,6 +179,34 @@ def build_galleries():
         for rib_index,y in enumerate((.75,2.25,3.75,5.25),1):
             barrel_vault(name+" transverse voussoir rib "+str(rib_index),x0,x1,.13,
                          floor+radius,radius,.22,cut,y)
+
+def build_seating_support():
+    # A sloping tufa core ties the stepped cavea to the radial gallery structure.
+    # It sits behind the cutaway galleries, leaving the circulation passages visible.
+    x0,x1=0.0,34.5
+    z0,z1=1.08,10.65
+    y0,y1=6.0,10.95
+    verts=[
+        (x0,y0,0),(x1,y0,0),(x1,y0,z1),(x0,y0,z0),
+        (x0,y1,0),(x1,y1,0),(x1,y1,z1),(x0,y1,z0),
+    ]
+    faces=[(0,1,2,3),(4,7,6,5),(0,4,5,1),(3,2,6,7),(0,3,7,4),(1,5,6,2)]
+    mesh=bpy.data.meshes.new("Stepped cavea structural core mesh")
+    mesh.from_pydata(verts,[],faces); mesh.update()
+    core=bpy.data.objects.new("Continuous sloping tufa support beneath cavea",mesh)
+    bpy.context.scene.collection.objects.link(core); core.data.materials.append(tufa)
+
+    # Exposed horizontal joints follow the sloping profile; vertical joints are staggered.
+    for course in [0.72*i for i in range(1,15)]:
+        if course<=z0: continue
+        start=x0+(course-z0)/(z1-z0)*(x1-x0)
+        if start<x1:
+            box("Cavea core horizontal ashlar course %.2f"%course,
+                ((start+x1)/2,y0-.025,course),(x1-start,.035,.028),cut,.002)
+    for x in (2.6,5.4,8.2,11.0,13.8,16.6,19.4,22.2,25.0,27.8,30.6,33.4):
+        top=z0+(z1-z0)*(x-x0)/(x1-x0)
+        box("Cavea core vertical ashlar joint %.1f"%x,
+            (x,y0-.028,top/2),(.028,.035,top),cut,.002)
 
 def build_colonnade():
     # The upper timber register terminates beneath a restrained stone colonnade.
