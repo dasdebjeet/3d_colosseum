@@ -328,9 +328,12 @@ for(let lev=0;lev<levels;lev++) {
       const pierW=Math.max(1.35,bayW-openingW);
       addBox(root,pierW,h*.60,5,facade,p.x,yBase+h*.30,p.z,Math.PI/2-a);
       addMasonryPanel(a,p,pierW,yBase+.05,springY-.08,lev,i);
-      archRing(root,p.x,springY,p.z,a,archR,.82,5,stone,10);
+      archRing(root,p.x,springY,p.z,a,archR,.82,5,stone,16);
+      // A raised central keystone locks the voussoir ring and gives each arch
+      // the characteristic Roman wedge-stone crown.
+      addBox(root,.62,.82,.46,paleStone,p.x,springY+archR+.36,p.z,Math.PI/2-a);
       const columnX=p.x+Math.cos(a)*2.72,columnZ=p.z+Math.sin(a)*2.72;
-      const shaftHeight=h*.54-.48;
+      const shaftHeight=h*.54-.07;
       addOrderDetails(lev,columnX,yBase+.28,columnZ,Math.PI/2-a,shaftHeight);
       // Abacus slab above each capital supports the projecting entablature visually.
       addBox(root,.98,.22,.98,paleStone,columnX,springY-.12,columnZ,Math.PI/2-a);
@@ -344,6 +347,17 @@ for(let lev=0;lev<levels;lev++) {
       // The fourth storey is an attic wall with small rectangular windows.
       addBox(root,bayW-.08,h-.55,5,facade,p.x,yBase+h/2,p.z,Math.PI/2-a);
       addMasonryPanel(a,p,bayW-.08,yBase+.22,yBase+h-.38,lev+8,i);
+      // The attic changes from open arcades to a solid Corinthian-pilastered
+      // register. Shallow flutes and a moulded cap articulate every pier.
+      const pilasterX=p.x+Math.cos(a)*2.68,pilasterZ=p.z+Math.sin(a)*2.68;
+      addBox(root,.66,h-.82,.42,paleStone,pilasterX,yBase+h/2,pilasterZ,Math.PI/2-a);
+      for(let flute=-2;flute<=2;flute++) {
+        const offset=flute*.105;
+        addBox(root,.025,h-.98,.025,shadowStone,
+          pilasterX+Math.cos(a+Math.PI/2)*offset,yBase+h/2,
+          pilasterZ+Math.sin(a+Math.PI/2)*offset,Math.PI/2-a);
+      }
+      addBox(root,.94,.34,.58,paleStone,pilasterX,yBase+h-.58,pilasterZ,Math.PI/2-a);
       const wx=p.x+Math.cos(a)*2.56, wz=p.z+Math.sin(a)*2.56;
       const windowY=yBase+h*.52,windowWidth=.78,windowHeight=1.32;
       // Forty square attic windows alternate with solid bays, matching the
