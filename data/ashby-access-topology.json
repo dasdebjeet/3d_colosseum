@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "source_set": "Codex Coner, Bernardo della Volpaia, c.1513/14",
+  "coordinate_status": "not_registered_to_global_bay_indices",
+  "level_2": {
+    "source": "https://collections.soane.org/ARC18331",
+    "source_identifier": "Ashby 4 / SM volume 115/4",
+    "scale": "approximately 1:1000",
+    "sequence_scope": "one quadrant; begins at and includes the bay on the cross axis, continuing downwards",
+    "quadrant_count": 4,
+    "bays_per_quadrant": 20,
+    "sequence_codes": ["O", "O", "C", "E", "O", "O", "O", "C", "O", "E", "O", "C", "O", "E", "O", "T", "TO", "E", "O", "O"],
+    "code_legend": {
+      "O": "open passage; no stairs",
+      "C": "stairs ascending towards the cavea",
+      "E": "stairs ascending towards the exterior",
+      "T": "transverse stairs running parallel with the seating",
+      "TO": "transverse stairs cutting across and bridging an open passage"
+    },
+    "special_transverse_stairs": {
+      "count": 4,
+      "relationship": "close to the long-axis entrances; symmetrically disposed in relation to them",
+      "note": "The catalogue describes four transverse stairways overall; two are shown in the lower half of Ashby 4."
+    },
+    "registration": {
+      "global_bay_indices": null,
+      "angular_bearings": null,
+      "status": "requires registration of Ashby 4 against Ashby 2 and the selected one-bay drawing"
+    }
+  },
+  "level_3": {
+    "source": "https://collections.soane.org/ARC18332",
+    "source_identifier": "Ashby 5 / SM volume 115/5",
+    "scale": "approximately 1:1000",
+    "access_point_circuits": 3,
+    "openings_per_circuit": 16,
+    "opening_count_per_circuit": [16, 16, 16],
+    "seat_stair_flights_total": 8,
+    "seat_stair_flights_shown": 4,
+    "registration": {
+      "opening_to_level_2_bay_mapping": null,
+      "flight_bay_indices": null,
+      "status": "counts are documented; individual openings and flights are not yet registered to the level-2 bay sequence"
+    }
+  },
+  "interpretation_constraints": [
+    "Do not replace the level-2 sequence with a repeated identical stair in every bay.",
+    "Do not treat C and E as interchangeable: their ascent directions are opposite.",
+    "Do not treat T or TO as radial stairs.",
+    "Do not infer a one-to-one mapping between the three level-3 opening circuits and the level-2 sequence until the drawings are registered.",
+    "Do not treat the four seat-stair flights drawn in Ashby 5 as the complete set; the catalogue identifies eight in total.",
+    "Ashby 4 is a horizontal slice through the second level and does not by itself supply the vertical dimensions needed to build stairs."
+  ]
+}
