@@ -19,7 +19,7 @@ concurrency:
 jobs:
   build-and-deploy:
     environment:
-      name: github-pages
+      name: github-pages-development
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-24.04
     steps:
