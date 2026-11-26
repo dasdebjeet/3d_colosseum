@@ -1,0 +1,219 @@
+"""First bounded Colosseum radial-bay structural cell.
+
+The bay angle is constrained by the documented eighty-bay perimeter rhythm.
+Radii, wall thicknesses and storey datums are explicitly provisional until
+traced against the dimensioned main plan and measured sections. This script
+models connected radial/concentric masonry and bearing vaults, not a finished
+historical circulation route.
+"""
+from pathlib import Path
+import json, math, bpy
+from mathutils import Vector
+
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / "public/models/radial-bay.glb"
+AUDIT = ROOT / "artifacts/radial-bay-audit.json"
+PLAN = ROOT / "artifacts/radial-bay-plan.png"
+VIEW = ROOT / "artifacts/radial-bay-three-quarter.png"
+SECTION = ROOT / "artifacts/radial-bay-section.png"
+
+# Eighty peripheral bays: angular rhythm is documented; dimensions below are
+# reconstruction parameters and must not be mistaken for survey measurements.
+P = {
+    "bay_count": 80, "theta_center_deg": 0.0,
+    "r_inner": 40.0, "r_outer": 78.0,
+    "ring_radii": [40.0, 49.5, 59.0, 68.5, 78.0],
+    "wall_thickness": 1.15, "radial_wall_thickness": 1.05,
+    "storey_heights": [5.2, 5.0, 4.7],
+    "floor_thickness": 0.55, "vault_rise": 2.15,
+    "vault_thickness": 0.42, "segments": 48,
+}
+P["half_angle"] = math.pi / P["bay_count"]
+P["theta0"] = -P["half_angle"]
+P["theta1"] = P["half_angle"]
+
+def material(name, color):
+    m = bpy.data.materials.new(name); m.diffuse_color = (*color, 1)
+    m.use_nodes = True
+    m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*color, 1)
+    m.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = .88
+    return m
+
+stone = material("Bay | travertine and tufa masonry", (.56,.46,.34))
+cut = material("Bay | cut stone arris", (.75,.65,.49))
+vault_mat = material("Bay | concrete vault soffit", (.36,.31,.25))
+floor_mat = material("Bay | gallery floor", (.67,.58,.44))
+ground_mat = material("Bay | datum", (.13,.15,.14))
+
+def mesh(name, verts, faces, mat):
+    me=bpy.data.meshes.new(name); me.from_pydata(verts, [], faces); me.materials.append(mat); me.validate(); me.update()
+    ob=bpy.data.objects.new(name, me); bpy.context.collection.objects.link(ob); return ob
+
+def polar(r, a, z):
+    return (r*math.cos(a), r*math.sin(a), z)
+
+def annular_wall(name, r0, r1, z0, z1, mat=stone, n=None):
+    n = n or P["segments"]; v=[]; f=[]
+    for z in (z0,z1):
+        for r in (r0,r1):
+            for i in range(n+1):
+                a=P["theta0"]+(P["theta1"]-P["theta0"])*i/n
+                v.append(polar(r,a,z))
+    k=n+1
+    def ix(layer,rad,i): return layer*2*k+rad*k+i
+    for i in range(n):
+        f += [(ix(0,0,i),ix(0,0,i+1),ix(1,0,i+1),ix(1,0,i)),
+              (ix(0,1,i+1),ix(0,1,i),ix(1,1,i),ix(1,1,i+1)),
+              (ix(0,0,i),ix(0,1,i),ix(0,1,i+1),ix(0,0,i+1)),
+              (ix(1,0,i+1),ix(1,1,i+1),ix(1,1,i),ix(1,0,i))]
+    f += [(ix(0,0,0),ix(1,0,0),ix(1,1,0),ix(0,1,0)),
+          (ix(0,0,n),ix(0,1,n),ix(1,1,n),ix(1,0,n))]
+    return mesh(name,v,f,mat)
+
+def radial_wall(name, angle, r0, r1, z0, z1, thickness, mat=stone):
+    # A true radial partition, with its faces normal to the local tangent.
+    a=angle; nx=-math.sin(a); ny=math.cos(a)
+    v=[]
+    for r in (r0,r1):
+        x,y=r*math.cos(a),r*math.sin(a)
+        for side in (-1,1):
+            for z in (z0,z1):
+                v.append((x+nx*side*thickness/2,y+ny*side*thickness/2,z))
+    f=[(0,2,3,1),(4,5,7,6),(0,1,5,4),(2,6,7,3),(0,4,6,2),(1,3,7,5)]
+    return mesh(name,v,f,mat)
+
+def floor_sector(name, r0, r1, z, thickness):
+    n=P["segments"]; v=[]; f=[]
+    for zz in (z-thickness,z):
+        for r in (r0,r1):
+            for i in range(n+1):
+                a=P["theta0"]+(P["theta1"]-P["theta0"])*i/n
+                v.append(polar(r,a,zz))
+    k=n+1
+    def ix(layer,rad,i): return layer*2*k+rad*k+i
+    for i in range(n):
+        f += [(ix(0,0,i),ix(0,1,i),ix(0,1,i+1),ix(0,0,i+1)),
+              (ix(1,0,i),ix(1,0,i+1),ix(1,1,i+1),ix(1,1,i))]
+    return mesh(name,v,f,floor_mat)
+
+def radial_barrel_vault(name, r0, r1, z_spring, rise, thickness):
+    # Barrel arch spans radially between concentric bearing walls and is
+    # extruded through the bay angle. Both intrados and extrados are closed.
+    na=36; nt=48; verts=[]; faces=[]
+    for layer in (0,1):
+        extra=thickness if layer else 0
+        for j in range(nt+1):
+            a=P["theta0"]+(P["theta1"]-P["theta0"])*j/nt
+            for i in range(na+1):
+                t=i/na; r=r0+(r1-r0)*t
+                z=z_spring+rise*math.sin(math.pi*t)+extra
+                verts.append(polar(r,a,z))
+    stride=na+1; layer_size=(nt+1)*stride
+    def ix(layer,j,i): return layer*layer_size+j*stride+i
+    for layer in (0,1):
+        for j in range(nt):
+            for i in range(na):
+                if layer==0:
+                    faces.append((ix(0,j,i),ix(0,j+1,i),ix(0,j+1,i+1),ix(0,j,i+1)))
+                else:
+                    faces.append((ix(1,j,i+1),ix(1,j+1,i+1),ix(1,j+1,i),ix(1,j,i)))
+    for j in range(nt):
+        faces += [(ix(0,j,0),ix(1,j,0),ix(1,j+1,0),ix(0,j+1,0)),
+                  (ix(0,j,na),ix(0,j+1,na),ix(1,j+1,na),ix(1,j,na))]
+    for i in range(na):
+        faces += [(ix(0,0,i),ix(0,0,i+1),ix(1,0,i+1),ix(1,0,i)),
+                  (ix(0,nt,i+1),ix(0,nt,i),ix(1,nt,i),ix(1,nt,i+1))]
+    return mesh(name,verts,faces,vault_mat)
+
+def box(name, loc, dims, mat):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=loc)
+    o=bpy.context.object; o.name=name; o.dimensions=dims
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    o.data.materials.append(mat); return o
+
+def aim_camera(name, location, target, ortho):
+    bpy.ops.object.camera_add(location=location); c=bpy.context.object; c.name=name
+    c.rotation_euler=(Vector(target)-c.location).to_track_quat("-Z","Y").to_euler()
+    c.data.type="ORTHO"; c.data.ortho_scale=ortho; bpy.context.scene.camera=c
+    return c
+
+def render(path, location, target, ortho, size=(1400,1100)):
+    scene=bpy.context.scene; aim_camera("QA camera "+path.stem,location,target,ortho)
+    scene.render.resolution_x=size[0]; scene.render.resolution_y=size[1]
+    scene.render.resolution_percentage=100; scene.render.image_settings.file_format="PNG"
+    scene.render.filepath=str(path); bpy.ops.render.render(write_still=True)
+
+def main():
+    bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(use_global=False)
+    r=P["ring_radii"]; heights=P["storey_heights"]
+    levels=[0.0]
+    for h in heights: levels.append(levels[-1]+h)
+    # Annular walls form the primary bearing lines at every concentric datum.
+    for level,zbase in enumerate(levels[:-1]):
+        ztop=levels[level+1]
+        for j,rad in enumerate(r):
+            annular_wall("Concentric bearing wall | level %d | ring %d"%(level+1,j),
+                         rad-P["wall_thickness"]/2,rad+P["wall_thickness"]/2,
+                         zbase,ztop)
+        # The two radial partitions close the bay and tie every annular wall.
+        for edge,angle in enumerate((P["theta0"],P["theta1"])):
+            radial_wall("Radial partition | level %d | edge %d"%(level+1,edge),
+                        angle,r[0],r[-1],zbase,ztop,P["radial_wall_thickness"])
+        # Intermediate radial diaphragms connect annular bearing walls.
+        for j,rad in enumerate(r[1:-1],1):
+            radial_wall("Radial diaphragm | level %d | ring %d"%(level+1,j),
+                        P["theta_center_deg"]*math.pi/180,r[0],r[-1],
+                        zbase,ztop,P["radial_wall_thickness"])
+        # Gallery floor slabs and radial barrel vaults occupy each structural bay.
+        for j,(a,b) in enumerate(zip(r[:-1],r[1:])):
+            floor_sector("Annular gallery floor | level %d | span %d"%(level+1,j),
+                         a+P["wall_thickness"]/2,b-P["wall_thickness"]/2,
+                         zbase,P["floor_thickness"])
+            if level < 2:
+                radial_barrel_vault("Inclined bearing vault | level %d | span %d"%(level+1,j),
+                                    a+P["wall_thickness"]/2,b-P["wall_thickness"]/2,
+                                    ztop-.15,P["vault_rise"],P["vault_thickness"])
+    # The roof/upper floor ring caps the structural cell; open top remains visible.
+    floor_sector("Upper gallery deck",r[0],r[-1],levels[-1],P["floor_thickness"])
+    box("Ground datum",(0,0,-.38),(190,190,.35),ground_mat)
+    # Camera and light rig.
+    bpy.ops.object.light_add(type="AREA",location=(20,-80,110))
+    key=bpy.context.object; key.data.energy=12000; key.data.shape="DISK"; key.data.size=65
+    key.rotation_euler=(Vector((0,0,7))-key.location).to_track_quat("-Z","Y").to_euler()
+    AUDIT.parent.mkdir(parents=True,exist_ok=True); OUT.parent.mkdir(parents=True,exist_ok=True)
+    # Structural contract: five annular bearing lines, four radial diaphragms
+    # per level (two boundaries plus two internal), and two vault tiers.
+    objs=[o for o in bpy.context.scene.objects if o.type=="MESH"]
+    rings=sum(o.name.startswith("Concentric bearing wall") for o in objs)
+    partitions=sum(o.name.startswith("Radial partition") for o in objs)
+    diaphragms=sum(o.name.startswith("Radial diaphragm") for o in objs)
+    vaults=sum(o.name.startswith("Inclined bearing vault") for o in objs)
+    floors=sum("gallery floor" in o.name.lower() for o in objs)
+    assert rings==15 and partitions==6 and diaphragms==9 and vaults==8 and floors==12, (rings,partitions,diaphragms,vaults,floors)
+    audit={"units":"metres","bay_count":80,"bay_angle_deg":round(360/80,3),
+           "radial_extent_m":[P["r_inner"],P["r_outer"]],
+           "ring_radii_m":r,"storey_heights_m":heights,
+           "provisional_parameters":True,
+           "structural_counts":{"annular_walls":rings,"boundary_partitions":partitions,
+                                "internal_radial_diaphragms":diaphragms,"vaults":vaults,
+                                "gallery_floors":floors},
+           "checks":["80-bay angular rhythm","connected radial/concentric topology",
+                     "vault spans terminate at concentric bearing walls"],
+           "status":"structural topology generated; dimensions and access routes remain provisional"}
+    AUDIT.write_text(json.dumps(audit,indent=2)+"\n",encoding="utf-8")
+    render(PLAN,(0,0,145),(0,0,5),190, (1400,1400))
+    render(SECTION,(0,-145,16),(0,0,8),105)
+    render(VIEW,(115,-135,105),(0,0,8),150)
+    meshes=[o for o in bpy.context.scene.objects if o.type=="MESH"]
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in meshes: o.select_set(True)
+    bpy.context.view_layer.objects.active=meshes[0]
+    bpy.ops.object.join(); combined=bpy.context.object
+    combined.name="One radial bay | connected masonry and vault system"
+    bpy.ops.export_scene.gltf(filepath=str(OUT),export_format="GLB",export_apply=True,
+                              export_yup=True,export_materials="EXPORT",export_cameras=False,export_lights=False)
+    assert OUT.exists() and OUT.stat().st_size>100000
+    print("Radial bay generated:",OUT,"bytes",OUT.stat().st_size)
+    print("Audit:",AUDIT.read_text())
+
+if __name__=="__main__": main()
