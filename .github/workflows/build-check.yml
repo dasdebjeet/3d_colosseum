@@ -54,6 +54,7 @@ jobs:
           name: cavea-architectural-preview
           path: |
             artifacts/cavea-prototype.png
+            artifacts/cavea-section-elevation.png
             artifacts/browser-cavea-preview.png
             public/models/cavea-prototype.glb
             dist/models/cavea-prototype.glb
