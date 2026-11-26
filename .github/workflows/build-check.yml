@@ -1,41 +1,48 @@
 name: Build and verify
-
 on:
   push:
     branches:
       - development
+      - feature/blender-cavea-prototype
   pull_request:
     branches:
       - main
-
 permissions:
   contents: read
-
 jobs:
   production-build:
     runs-on: ubuntu-24.04
     steps:
       - name: Check out source
         uses: actions/checkout@v4
-
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: npm
-
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y blender
+      - name: Generate and validate Blender cavea prototype
+        run: blender --background --python scripts/blender/build_cavea_prototype.py
       - name: Install dependencies
         run: npm ci
-
       - name: Build production bundle
         run: npm run build
-
-      # Install Playwright only in CI so the app's runtime smoke test does not
-      # add a heavyweight browser automation dependency to the shipped website.
       - name: Install Chromium smoke-test runtime
         run: |
           npm install --no-save --package-lock=false playwright@1.56.1
           npx playwright install --with-deps chromium
-
-      - name: Exercise the production build in Chromium
+      - name: Exercise both production pages in Chromium
         run: npm run test:smoke
+      - name: Preserve architectural preview
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cavea-architectural-preview
+          path: |
+            artifacts/cavea-prototype.png
+            artifacts/browser-cavea-preview.png
+            public/models/cavea-prototype.glb
+          if-no-files-found: warn
