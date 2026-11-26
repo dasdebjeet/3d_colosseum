@@ -2,6 +2,13 @@
 
 ## 2026-11-26
 
+### Change-aware CI for documentation-only updates
+- Split the previous all-in-one validation job into change classification, lightweight Markdown validation, and the full Blender + Vite production build + Chromium smoke-test path.
+- Markdown-only changes now run checks for non-empty content, a final newline and balanced fenced code blocks without installing Blender, Node dependencies or Chromium. Any non-Markdown change—including workflow, application, asset, test or configuration changes—continues to run the full production validation.
+- Mixed documentation and source changes run both validation paths. Empty or unavailable diffs fail closed into the full build path rather than silently skipping validation.
+- Kept the historical `Build and verify / production-build` check identity as a final aggregator so the required check can report success only after the appropriate validation path succeeds.
+- Validation status: workflow syntax and event-specific diff behavior must be confirmed by the GitHub Actions run on this branch; repository branch-protection settings could not be inspected with the current GitHub connection.
+
 ### Cavea and vomitorium coordinate integration
 - Unified the prototype's radial access, seating banks and annular gallery geometry on one shared section centreline. The previous model placed stairs, benches and galleries at three different Y coordinates, so their matching radial/elevation datums did not create a physically connected circulation system.
 - Split every seating bench and riser into two blocks around the 2.45 m vomitorium opening, keeping the radial stair passage clear through all five seating registers.
