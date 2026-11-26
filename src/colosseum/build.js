@@ -468,33 +468,32 @@ for(const [radius,y,width] of [[54.5,10.55,2.15],[64.6,16.25,2.15]]) {
   walkway.receiveShadow=true;root.add(walkway);
 }
 
-// Vomitoria are framed as real radial entrances from the circulation galleries
-// into the seating aisles. Their angular positions follow the 18 stair lanes
-// already cut through the cavea, so the openings and steps read as one system.
+// Vomitoria now open from the annular circulation walks into the radial
+// stair aisles. The portal thresholds are set to the ambulatory floor datum;
+// the passage beyond them descends inward beneath a matching inclined vault.
 for(const gallery of [
-  {radius:54.5,y:11.2,opening:.92},
-  {radius:64.6,y:16.9,opening:1.02}
+  {radius:53.2,y:10.55,opening:.92},
+  {radius:63.2,y:16.25,opening:1.02}
 ]) {
   for(let lane=0;lane<aisleCount;lane++) {
     const a=lane*Math.PI*2/aisleCount;
-    if(Math.abs(Math.atan2(Math.sin(a-brokenCenter),Math.cos(a-brokenCenter)))<bowlCut)continue;
+    if(brokenAngle(a,3))continue;
     const p=ellipsoidPoint(a,gallery.radius,gallery.radius*RZ/RX);
-    const spring=gallery.y;
-    archRing(root,p.x,spring,p.z,a,gallery.opening,.22,2.35,paleStone,12,true);
+    const spring=gallery.y+2.35;
+    archRing(root,p.x,spring,p.z,a,gallery.opening,.22,2.35,paleStone,14,true);
     const normalX=Math.cos(a),normalZ=Math.sin(a);
     for(const side of [-1,1]) {
-      const x=p.x+normalX*.16,z=p.z+normalZ*.16;
       const tangentX=Math.sin(a)*side*(gallery.opening+.20);
       const tangentZ=Math.cos(a)*side*(gallery.opening+.20);
-      addBox(root,.34,1.95,2.35,paleStone,
-        x+tangentX,spring-.98,z+tangentZ,-a);
+      addBox(root,.34,2.35,2.35,paleStone,
+        p.x+tangentX,spring-1.18,p.z+tangentZ,-a);
       addBox(root,.46,.18,2.55,paleStone,
-        x+tangentX,spring-1.88,z+tangentZ,-a);
+        p.x+tangentX,gallery.y+.04,p.z+tangentZ,-a);
     }
-    // A darkened passage throat gives the vomitorium visible depth instead of
-    // reading as a decorative arch pasted onto the seating surface.
-    addBox(root,1.55,1.62,.10,innerStone,
-      p.x+normalX*.92,spring-.83,p.z+normalZ*.92,-a);
+    // A dark recessed throat remains behind the arch, but its base is aligned
+    // to the walkway rather than suspended at the old arbitrary spring height.
+    addBox(root,1.55,1.9,.10,innerStone,
+      p.x+normalX*.92,gallery.y+.95,p.z+normalZ*.92,-a);
   }
 }
 
@@ -508,10 +507,14 @@ const passageVaultMaterial=new THREE.MeshStandardMaterial({
   map:stoneMap,bumpMap:stoneMap,bumpScale:.025,color:0xc1b49a,
   roughness:1,side:THREE.DoubleSide
 });
-function addRadialPassageVault(startRadius,endRadius,angle,spring,halfWidth) {
-  const along=40,across=16,positions=[],indices=[];
+function addRadialPassageVault(startRadius,endRadius,startSpring,endSpring,angle,halfWidth) {
+  // The vomitorium soffit follows the same incline as its stair flight. Keeping
+  // a constant headroom above the sloping floor avoids the old level tunnel
+  // that visually floated across the cavea instead of descending into it.
+  const along=48,across=18,positions=[],indices=[];
   for(let i=0;i<=along;i++) {
-    const r=startRadius+(endRadius-startRadius)*i/along;
+    const t=i/along,r=startRadius+(endRadius-startRadius)*t;
+    const spring=startSpring+(endSpring-startSpring)*t;
     for(let j=0;j<=across;j++) {
       const phi=Math.PI*j/across;
       const tangent=Math.cos(phi)*halfWidth;
@@ -531,19 +534,48 @@ function addRadialPassageVault(startRadius,endRadius,angle,spring,halfWidth) {
   vault.castShadow=true;vault.receiveShadow=true;root.add(vault);
 }
 const radialPassageLevels=[
-  {start:47.5,end:53.2,spring:11.12,halfWidth:.92},
-  {start:57.1,end:63.2,spring:16.92,halfWidth:.92}
+  // Each passage descends inward from its annular ambulatory toward the arena.
+  // Values are floor elevations; the vault spring is kept 2.35 m above them.
+  {start:53.2,end:47.7,startFloor:10.55,endFloor:8.35,halfWidth:.92},
+  {start:63.2,end:57.0,startFloor:16.25,endFloor:12.55,halfWidth:.92}
 ];
 for(const passage of radialPassageLevels) {
   for(let lane=0;lane<aisleCount;lane++) {
     const a=lane*Math.PI*2/aisleCount;
     if(brokenAngle(a,3))continue;
-    addRadialPassageVault(passage.start,passage.end,a,passage.spring,passage.halfWidth);
-    // Voussoir ribs frame both ends of each radial tunnel where it meets the
-    // annular ambulatory, making the structural junction readable in section.
-    for(const radius of [passage.start,passage.end]) {
+    const startSpring=passage.startFloor+2.35,endSpring=passage.endFloor+2.35;
+    addRadialPassageVault(passage.start,passage.end,startSpring,endSpring,a,passage.halfWidth);
+
+    // Individual stone steps descend inward through the vomitorium. The upper
+    // tread begins flush with the ambulatory and the last tread lands at the
+    // lower seating aisle; each riser is visible in the cutaway.
+    const steps=8,radialLength=(passage.start-passage.end)/steps;
+    for(let step=0;step<steps;step++) {
+      const t=(step+.5)/steps;
+      const radius=passage.start+(passage.end-passage.start)*t;
+      const floorY=passage.startFloor+(passage.endFloor-passage.startFloor)*t;
+      const treadDepth=radialLength+.035;
+      addBox(root,treadDepth,.18,passage.halfWidth*2,
+        step%2===0?paleStone:stone,
+        Math.cos(a)*radius,floorY-.09,
+        Math.sin(a)*radius*(RZ/RX),-a);
+
+      // Low cheek walls retain the stepped passage and tie its sloping sides
+      // into the adjacent radial masonry instead of leaving floating treads.
+      for(const side of [-1,1]) {
+        const offset=side*(passage.halfWidth+.12);
+        const x=Math.cos(a)*radius+Math.sin(a)*offset;
+        const z=(Math.sin(a)*radius-Math.cos(a)*offset)*(RZ/RX);
+        addBox(root,treadDepth,.78,.22,facadeMats[(lane+step)%facadeMats.length],
+          x,floorY+.30,z,-a);
+      }
+    }
+
+    // Inclined side returns and voussoir portals articulate both ends. Their
+    // spring heights differ, so the entrance arches visibly follow the slope.
+    for(const [radius,spring] of [[passage.start,startSpring],[passage.end,endSpring]]) {
       const p=ellipsoidPoint(a,radius,(RZ/RX)*radius);
-      archRing(root,p.x,passage.spring,p.z,a,passage.halfWidth,.15,2.0,paleStone,14,true);
+      archRing(root,p.x,spring,p.z,a,passage.halfWidth,.15,2.0,paleStone,14,true);
     }
   }
 }
