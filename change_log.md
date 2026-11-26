@@ -7,7 +7,8 @@
 - Added build-time continuity checks for each flight's end position and elevation against the adjoining ambulacrum floor. A mismatch now fails the Blender build instead of silently producing disconnected geometry.
 - Completed both flanking retaining cheeks and their coping blocks on all three sloping vomitoria; the previous prototype modelled only one cheek per passage.
 - Exported a machine-readable geometry audit with flight endpoints, gallery springing/crown levels, landing datums and cheek-wall count. CI validates and preserves this audit alongside the rendered section previews.
-- Scope note: these dimensions remain explicit reconstruction parameters, not archaeological survey measurements. The next radial-bay model must use the documented radial/concentric structural system and a polycentric plan baseline rather than treating a simple ellipse and uniform radial spokes as proven geometry.
+- Scope note: these dimensions remain explicit reconstruction parameters, not archaeological survey measurements. The Soane Museum's Codex Coner records a one-bay plan at approximately 1:190 and level plans that show an irregular mixture of open passages, inward/outward stair flights and transverse stairs. The famous composite section combines three adjacent wedges, so the current three-flight section must not be treated as a verified single historical route.
+- The next radial-bay model will use the one-bay plan and level-specific circulation drawings as its geometry references, alongside the documented radial/concentric structural system and polycentric plan construction.
 
 ## 2026-11-26
 
