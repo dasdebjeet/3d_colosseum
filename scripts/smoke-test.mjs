@@ -33,6 +33,8 @@ try{
   if(await page.locator('#app canvas[data-engine^="three.js"]').count()!==1)throw new Error('Main Three.js canvas did not initialize.');
   const favicon=await page.request.get(origin+basePath+'favicon.svg');
   if(!favicon.ok())recordError('Favicon returned HTTP '+favicon.status());
+  // Free the main scene's WebGL context before testing the second renderer.
+  await page.close();
   const studyPage=await browser.newPage({viewport:{width:1280,height:900},deviceScaleFactor:1});
   studyPage.on('pageerror',e=>recordError('Study uncaught exception: '+(e.stack||e.message)));
   studyPage.on('console',m=>{if(m.type()==='error')recordError('Study console error: '+m.text());});
