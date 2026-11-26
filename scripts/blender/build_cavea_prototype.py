@@ -10,6 +10,7 @@ from mathutils import Vector
 ROOT=Path(__file__).resolve().parents[2]
 GLB=ROOT/"public/models/cavea-prototype.glb"
 PNG=ROOT/"artifacts/cavea-prototype.png"
+PNG_SIDE=ROOT/"artifacts/cavea-section-elevation.png"
 CFG={"aisle_width":2.45,"seat_width":4.25,"seat_depth":.68,
      "gallery_width":6.0,"gallery_depth":4.4,"vault_thickness":.34,
      "stair_run":.42,"stair_rise":.18}
@@ -274,6 +275,20 @@ def main():
     scene.view_settings.look="Medium High Contrast"
     PNG.parent.mkdir(parents=True,exist_ok=True); GLB.parent.mkdir(parents=True,exist_ok=True)
     bpy.ops.render.render(write_still=True)
+
+    # A second orthographic elevation removes perspective distortion. This is
+    # the primary QA view for checking seat rake, stair pitch, landing levels,
+    # gallery headroom and whether each vault actually meets its supports.
+    bpy.ops.object.camera_add(location=(19.5,-48,7.0))
+    elevation_camera=bpy.context.object
+    elevation_camera.name="Architectural QA | true section elevation"
+    elevation_camera.rotation_euler=(Vector((19.5,5.4,7.0))-elevation_camera.location).to_track_quat("-Z","Y").to_euler()
+    elevation_camera.data.type="ORTHO"
+    elevation_camera.data.ortho_scale=43
+    scene.camera=elevation_camera
+    scene.render.filepath=str(PNG_SIDE)
+    bpy.ops.render.render(write_still=True)
+
     optimize_for_web()
     bpy.ops.export_scene.gltf(filepath=str(GLB),export_format="GLB",export_apply=True,
                               export_yup=True,export_materials="EXPORT",export_cameras=False,export_lights=False)
