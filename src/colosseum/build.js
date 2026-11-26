@@ -260,35 +260,55 @@ function makeCorinthianCapital() {
     new THREE.Vector2(.67,.42),new THREE.Vector2(.48,.46)
   ],64);
 }
-function addOrderDetails(level, x, y, z, angle, shaftHeight, material) {
-  // Carved engaged-column assembly: shaft fluting, a moulded base and a
-  // level-specific capital. All parts are shared geometry; instances keep
-  // the 240-bay arcade inexpensive to draw.
+const orderParts={
+  shaft:[[],[],[]],base:[[],[],[]],capital:[[],[],[]],ionicScroll:[[],[]],corinthianLeaf:[[],[],[],[],[],[],[],[]]
+};
+const orderGeometries={
+  shaft:[makeFlutedShaft(6.5,.43,16),makeFlutedShaft(6.5,.39,20),makeFlutedShaft(6.5,.36,20)],
+  base:new THREE.CylinderGeometry(.52,.56,.22,32),
+  capital:[makeDoricCapital(),makeIonicCapital(),makeCorinthianCapital()],
+  ionicScroll:new THREE.TorusGeometry(.17,.045,8,20),
+  corinthianLeaf:new THREE.ConeGeometry(.105,.42,5,1)
+};
+function instanceMatrix(x,y,z,rotationY=0,scaleX=1,scaleY=1,scaleZ=1) {
+  const object=new THREE.Object3D();object.position.set(x,y,z);object.rotation.y=rotationY;object.scale.set(scaleX,scaleY,scaleZ);object.updateMatrix();return object.matrix.clone();
+}
+function addOrderDetails(level, x, y, z, angle, shaftHeight) {
+  // Collect shared transforms; the 240 decorative column assemblies are emitted
+  // as a handful of instanced meshes rather than hundreds of separate draw calls.
   const radius=level===0?.43:level===1?.39:.36;
-  const shaft=new THREE.Mesh(makeFlutedShaft(shaftHeight,radius,level===0?16:20),material);
-  shaft.position.set(x,y,z);shaft.rotation.y=angle;shaft.castShadow=true;shaft.receiveShadow=true;root.add(shaft);
-  const base=new THREE.Mesh(new THREE.CylinderGeometry(radius*1.22,radius*1.32,.22,32),paleStone);
-  base.position.set(x,y+.11,z);base.castShadow=true;root.add(base);
-  const capitalGeometry=level===0?makeDoricCapital():level===1?makeIonicCapital():makeCorinthianCapital();
-  const capital=new THREE.Mesh(capitalGeometry,paleStone);
-  capital.position.set(x,y+shaftHeight-.03,z);capital.castShadow=true;capital.receiveShadow=true;root.add(capital);
-  if(level===1) {
-    // Ionic volutes: paired carved scrolls flanking the echinus.
-    for(const side of [-1,1]) {
-      const scroll=new THREE.Mesh(new THREE.TorusGeometry(.17,.045,8,20),paleStone);
-      scroll.position.set(x+Math.cos(angle+Math.PI/2)*side*.38,y+shaftHeight+.13,z+Math.sin(angle+Math.PI/2)*side*.38);
-      scroll.rotation.x=Math.PI/2;scroll.castShadow=true;root.add(scroll);
-    }
+  const shaftScale=shaftHeight/6.5;
+  orderParts.shaft[level].push(instanceMatrix(x,y+shaftHeight/2,z,0,radius/.43,shaftScale,1));
+  orderParts.base[level].push(instanceMatrix(x,y+.11,z));
+  orderParts.capital[level].push(instanceMatrix(x,y+shaftHeight-.03,z,0,1,1,1));
+  if(level===1) for(const side of [-1,1]) {
+    const sx=x+Math.cos(angle+Math.PI/2)*side*.38,sz=z+Math.sin(angle+Math.PI/2)*side*.38;
+    orderParts.ionicScroll[side===-1?0:1].push(instanceMatrix(sx,y+shaftHeight+.13,sz,0,1,1,1));
   }
-  if(level===2) {
-    // Eight stylised acanthus leaves form a distinct Corinthian crown.
-    for(let leaf=0;leaf<8;leaf++) {
-      const a=leaf*Math.PI/4+angle;
-      const blade=new THREE.Mesh(new THREE.ConeGeometry(.105,.42,5,1),paleStone);
-      blade.position.set(x+Math.cos(a)*.43,y+shaftHeight+.16,z+Math.sin(a)*.43);
-      blade.rotation.z=-.24;blade.rotation.y=-a;blade.castShadow=true;root.add(blade);
-    }
+  if(level===2) for(let leaf=0;leaf<8;leaf++) {
+    const a=leaf*Math.PI/4+angle;
+    const lx=x+Math.cos(a)*.43,lz=z+Math.sin(a)*.43;
+    orderParts.corinthianLeaf[leaf].push(instanceMatrix(lx,y+shaftHeight+.16,lz,-a,1,1,1));
   }
+}
+function flushOrderDetails() {
+  const shaftMaterial=paleStone;
+  for(let level=0;level<3;level++) {
+    const shaft=new THREE.InstancedMesh(orderGeometries.shaft[level],shaftMaterial,orderParts.shaft[level].length);
+    orderParts.shaft[level].forEach((m,i)=>shaft.setMatrixAt(i,m));shaft.castShadow=true;shaft.receiveShadow=true;root.add(shaft);
+    const base=new THREE.InstancedMesh(orderGeometries.base,paleStone,orderParts.base[level].length);
+    orderParts.base[level].forEach((m,i)=>base.setMatrixAt(i,m));base.castShadow=true;root.add(base);
+    const capital=new THREE.InstancedMesh(orderGeometries.capital[level],paleStone,orderParts.capital[level].length);
+    orderParts.capital[level].forEach((m,i)=>capital.setMatrixAt(i,m));capital.castShadow=true;capital.receiveShadow=true;root.add(capital);
+  }
+  for(let side=0;side<2;side++) {
+    const scrolls=new THREE.InstancedMesh(orderGeometries.ionicScroll,paleStone,orderParts.ionicScroll[side].length);
+    orderParts.ionicScroll[side].forEach((m,i)=>scrolls.setMatrixAt(i,m));scrolls.castShadow=true;root.add(scrolls);
+  }
+  const leaves=new THREE.InstancedMesh(orderGeometries.corinthianLeaf,paleStone,orderParts.corinthianLeaf.reduce((n,a)=>n+a.length,0));
+  let index=0;
+  for(const batch of orderParts.corinthianLeaf) for(const matrix of batch) leaves.setMatrixAt(index++,matrix);
+  leaves.castShadow=true;root.add(leaves);
 }
 
 // The four-storey perimeter arcade: columns, shadowed arch openings, and continuous entablatures.
@@ -311,7 +331,7 @@ for(let lev=0;lev<levels;lev++) {
       archRing(root,p.x,springY,p.z,a,archR,.82,5,stone,10);
       const columnX=p.x+Math.cos(a)*2.72,columnZ=p.z+Math.sin(a)*2.72;
       const shaftHeight=h*.54-.48;
-      addOrderDetails(lev,columnX,yBase+.28,columnZ,Math.PI/2-a,shaftHeight,paleStone);
+      addOrderDetails(lev,columnX,yBase+.28,columnZ,Math.PI/2-a,shaftHeight);
       // Abacus slab above each capital supports the projecting entablature visually.
       addBox(root,.98,.22,.98,paleStone,columnX,springY-.12,columnZ,Math.PI/2-a);
       addBox(root,pierW*1.3,.85,5.8,paleStone,p.x,springY+.4,p.z,Math.PI/2-a);
@@ -379,6 +399,7 @@ for (const side of [-1,1]) {
   }
 }
 flushBoxBatches();
+flushOrderDetails();
 // Fallen travertine blocks gather below the opening, without joining into a false wall.
 for(let i=0;i<48;i++) {
   const a=brokenCenter+(Math.random()-.5)*brokenWidthAt(3)*1.5, r=RX+8+Math.random()*8, p=ellipsoidPoint(a,r,(RZ/RX)*r);
