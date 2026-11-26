@@ -506,14 +506,20 @@ function addRadialPassageVault(startRadius,endRadius,angle,spring,halfWidth) {
   vault.castShadow=true;vault.receiveShadow=true;root.add(vault);
 }
 const radialPassageLevels=[
-  {start:47.5,end:53.2,spring:8.72,halfWidth:.92},
-  {start:57.1,end:63.2,spring:14.45,halfWidth:.92}
+  {start:47.5,end:53.2,spring:11.12,halfWidth:.92},
+  {start:57.1,end:63.2,spring:16.92,halfWidth:.92}
 ];
 for(const passage of radialPassageLevels) {
   for(let lane=0;lane<aisleCount;lane++) {
     const a=lane*Math.PI*2/aisleCount;
     if(brokenAngle(a,3))continue;
     addRadialPassageVault(passage.start,passage.end,a,passage.spring,passage.halfWidth);
+    // Voussoir ribs frame both ends of each radial tunnel where it meets the
+    // annular ambulatory, making the structural junction readable in section.
+    for(const radius of [passage.start,passage.end]) {
+      const p=ellipsoidPoint(a,radius,(RZ/RX)*radius);
+      archRing(root,p.x,passage.spring,p.z,a,passage.halfWidth,.15,2.0,paleStone,14,true);
+    }
   }
 }
 
