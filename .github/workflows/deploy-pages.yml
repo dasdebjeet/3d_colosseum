@@ -11,6 +11,8 @@ on:
       - completed
     branches:
       - feature/blender-cavea-prototype
+      - feature/radial-bay-foundation
+      - feature/first-radial-bay
   workflow_dispatch:
 
 permissions:
@@ -25,7 +27,7 @@ concurrency:
 
 jobs:
   build-and-deploy:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -40,7 +42,7 @@ jobs:
       - name: Check out development preview source
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha || 'feature/blender-cavea-prototype' }}
+          ref: feature/blender-cavea-prototype
           path: dev-src
 
       - name: Set up Node.js
@@ -91,12 +93,74 @@ jobs:
           mkdir -p site/dev
           cp -a dev-src/dist/. site/dev/
 
-      # The dev root should open the Blender-authored section, not the unchanged
-      # application homepage. The regular homepage remains available in production.
       - name: Make the Blender study the development preview landing page
         run: |
           cp site/dev/architectural-study.html site/dev/index.html
           sed -i 's|href="./"|href="/3d_colosseum/"|' site/dev/index.html
+
+      - name: Build browser previews for every open same-repository PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p site/previews
+          cat > site/previews/index.html <<'HTML'
+          <!doctype html>
+          <html lang="en">
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>Colosseum feature previews</title>
+            <style>
+              body { max-width: 900px; margin: 3rem auto; padding: 0 1.25rem; font: 16px/1.6 system-ui, sans-serif; background: #111318; color: #e8eaf0; }
+              a { color: #9bbcff; } li { margin: .8rem 0; } code { color: #c6d0e1; }
+            </style>
+          </head>
+          <body>
+            <h1>3D Colosseum — feature previews</h1>
+            <p>Each preview is built from the latest successful push to its open pull request branch.</p>
+            <ul id="previews">
+              <li>Preview links are generated during deployment.</li>
+            </ul>
+            <p><a href="/3d_colosseum/dev/">Development preview</a> · <a href="/3d_colosseum/">Production</a></p>
+          </body>
+          </html>
+          HTML
+
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls?state=open&per_page=100"             | jq -c '.[] | select(.head.repo != null) | select(.head.repo.full_name == env.GITHUB_REPOSITORY)'             > "$RUNNER_TEMP/open-prs.jsonl"
+
+          while IFS= read -r pr; do
+            [[ -z "$pr" ]] && continue
+            number="$(jq -r '.number' <<< "$pr")"
+            branch="$(jq -r '.head.ref' <<< "$pr")"
+            title="PR #${number}"
+
+            echo "Building ${title} from branch ${branch}"
+            git -C main-src fetch origin "refs/heads/${branch}:refs/remotes/origin/${branch}"
+            worktree="$GITHUB_WORKSPACE/preview-src-${number}"
+            git -C main-src worktree add "$worktree" "refs/remotes/origin/${branch}"
+
+            (
+              cd "$worktree"
+              npm ci
+              blender --background --python scripts/blender/build_cavea_prototype.py
+              if [[ -f scripts/blender/build_radial_bay.py ]]; then
+                blender --background --python scripts/blender/build_radial_bay.py
+              fi
+              npm run build -- --base="/3d_colosseum/previews/pr-${number}/"
+              test -s dist/index.html
+            )
+
+            mkdir -p "site/previews/pr-${number}"
+            cp -a "$worktree/dist/." "site/previews/pr-${number}/"
+            printf '<li><a href="/3d_colosseum/previews/pr-%s/">%s</a> — <code>%s</code></li>\n'               "$number" "$title" "$branch" >> "$RUNNER_TEMP/preview-links.html"
+          done < "$RUNNER_TEMP/open-prs.jsonl"
+
+          if [[ -s "$RUNNER_TEMP/preview-links.html" ]]; then
+            sed -i '/<li>Preview links are generated during deployment.<\/li>/d' site/previews/index.html
+            sed -i '/<ul id="previews">/r '"$RUNNER_TEMP/preview-links.html" site/previews/index.html
+          fi
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
