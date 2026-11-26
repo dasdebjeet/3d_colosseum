@@ -132,3 +132,10 @@ This file records notable project, application, and deployment changes in revers
 - Added a true orthographic section-elevation render alongside the three-quarter Blender render. The elevation removes perspective distortion so stair pitch, landings, gallery headroom, vault springings and support continuity can be judged against the supplied section reference.
 - Preserved both rendered views and the browser preview with the generated GLB as the development workflow artifact. A passing build remains a technical gate only; architectural acceptance requires reviewing these views.
 - Validation status: awaiting the updated development workflow and visual review of the elevation render.
+
+
+### Blender section prototype — restore cavea support and colonnade visibility
+- Corrected the prototype assembly sequence so the continuous sloping tufa backing core and upper colonnade are actually instantiated in the exported scene; both builders existed but were not called by the main build.
+- Moved the backing core behind the seating register instead of allowing it to overlap and visually bury the benches in the orthographic section.
+- Added a camera-side area fill light so the orthographic QA render exposes the stair, vault and support junctions more clearly.
+- Validation status: awaiting the development production build, Blender generation and Chromium smoke test; the new render still requires architectural review.
