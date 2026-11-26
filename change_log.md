@@ -145,3 +145,8 @@ This file records notable project, application, and deployment changes in revers
 - Added a true orthographic section-elevation render alongside the three-quarter Blender render. The elevation removes perspective distortion so stair pitch, landings, gallery headroom, vault springings and support continuity can be judged against the supplied section reference.
 - Preserved both rendered views and the browser preview with the generated GLB as the development workflow artifact. A passing build remains a technical gate only; architectural acceptance requires reviewing these views.
 - Validation status: awaiting the updated development workflow and visual review of the elevation render.
+
+### Revert of superseded PR #19 draft
+- Closed PR #19 without merging it.
+- Restored `src/colosseum/build.js` on `development` to the stable `main` implementation; the earlier primitive-based cavea rewrite is no longer active.
+- Preserved the earlier PR #19 changelog entry for history. The Blender-authored section workflow is the active reconstruction path.
