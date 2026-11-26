@@ -128,7 +128,7 @@ def build_seating():
              ("Secundum imum",6,stone,.82,.38),("Secundum summum",6,stone,.82,.38),
              ("Summum in ligneis",5,wood,.82,.38)]
     x,z=.35,0; row=0
-    bank_y=CFG["aisle_width"]/2+.35+CFG["seat_width"]/2
+    bank_y=CFG["aisle_width"]/2+.35+CFG["seat_width"]/2+5.0
     for name,count,material,pitch,rise in sectors:
         for _ in range(count):
             row+=1; x+=pitch; z+=rise
@@ -139,10 +139,10 @@ def build_seating():
                 box("%s vertical riser %02d bank %s"%(name,row,side),
                     (x+pitch*.39,y,z-rise/2),(0.12,CFG["seat_width"],rise),stone,.012)
         if name!="Summum in ligneis":
-            box("Praecinctio after "+name,(x+1.25,0,z+.12),(2.5,13.2,.30),cut,.025)
+            box("Praecinctio after "+name,(x+1.25,0,z+.12),(2.5,18.4,.30),cut,.025)
             # Low balteus marks the front edge of the level circulation terrace.
             for side in (-1,1):
-                box("Praecinctio balteus "+name+" "+str(side),(x+1.25,side*6.35,z+.55),
+                box("Praecinctio balteus "+name+" "+str(side),(x+1.25,side*8.9,z+.55),
                     (2.5,.28,.55),marble,.025)
             x+=2.5; z+=.12
 
@@ -168,8 +168,8 @@ def build_galleries():
 
 def setup_camera():
     bpy.ops.object.camera_add(location=(29,-37,22)); cam=bpy.context.object
-    cam.rotation_euler=(Vector((17,0,6.5))-cam.location).to_track_quat("-Z","Y").to_euler()
-    cam.data.type="ORTHO"; cam.data.ortho_scale=44; bpy.context.scene.camera=cam
+    cam.rotation_euler=(Vector((17,4,6.5))-cam.location).to_track_quat("-Z","Y").to_euler()
+    cam.data.type="ORTHO"; cam.data.ortho_scale=50; bpy.context.scene.camera=cam
     bpy.ops.object.light_add(type="AREA",location=(4,-20,28)); key=bpy.context.object
     key.data.energy=4800; key.data.shape="DISK"; key.data.size=20
     key.rotation_euler=(math.radians(25),0,math.radians(-20))
