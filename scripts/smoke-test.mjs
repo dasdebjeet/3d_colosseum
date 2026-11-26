@@ -58,11 +58,18 @@ try {
     const response = await page.goto(`${origin}${basePath}`, { waitUntil: 'networkidle', timeout: 30_000 });
     if (!response?.ok()) throw new Error(`Application returned HTTP ${response?.status() ?? 'no response'}.`);
 
-    await page.waitForSelector('#app canvas', { state: 'attached', timeout: 15_000 });
+    // The scene intentionally creates thousands of instanced architectural details;
+    // allow slower hosted CI CPUs more time for synchronous scene construction.
+    try {
+      await page.waitForSelector('#app canvas', { state: 'attached', timeout: 60_000 });
+    } catch (error) {
+      const appMarkup = await page.locator('#app').innerHTML().catch(() => '<unavailable>');
+      throw new Error(`3D canvas was not attached. Captured browser errors: ${errors.join(' | ') || 'none'}; app markup: ${appMarkup.slice(0, 500)}; ${error.message}`);
+    }
     await page.waitForFunction(() => {
       const canvas = document.querySelector('#app canvas');
       return canvas && canvas.width > 0 && canvas.height > 0;
-    }, { timeout: 10_000 });
+    }, undefined, { timeout: 15_000 });
 
     const faviconResponse = await page.request.get(`${origin}${basePath}favicon.svg`);
     if (!faviconResponse.ok()) recordError(`Favicon request failed with HTTP ${faviconResponse.status()}.`);
