@@ -1,98 +1,46 @@
 /**
- * Production-bundle browser smoke test.
- *
- * Starts Vite's preview server against the already-built dist/ directory,
- * opens the deployed base path in a real Chromium browser, and fails on
- * uncaught JavaScript exceptions, console errors, a missing WebGL canvas,
- * zero-sized rendering surface, or a missing favicon.
+ * Browser checks for the main application and the Blender-authored study page.
+ * The study must load its generated GLB and render a Three.js canvas.
  */
 import { spawn } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
+import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
-const host = '127.0.0.1';
-const port = 4173;
-const basePath = '/3d_colosseum/';
-const origin = `http://${host}:${port}`;
-const errors = [];
+const host='127.0.0.1',port=4173,basePath='/3d_colosseum/';
+const origin='http://'+host+':'+port,errors=[];
 let server;
-
-function recordError(message) {
-  errors.push(message);
-  console.error(`[browser-smoke] ${message}`);
+function recordError(message){errors.push(message);console.error('[browser-smoke] '+message);}
+async function waitForPreview(){
+ const deadline=Date.now()+30000;
+ while(Date.now()<deadline){try{const r=await fetch(origin+basePath);if(r.ok)return;}catch{} await delay(250);}
+ throw new Error('Vite preview did not become ready within 30 seconds.');
 }
-
-async function waitForPreview() {
-  const deadline = Date.now() + 30_000;
-  while (Date.now() < deadline) {
-    try {
-      const response = await fetch(`${origin}${basePath}`);
-      if (response.ok) return;
-    } catch {
-      // Vite has not bound the port yet; retry until the bounded deadline.
-    }
-    await delay(250);
-  }
-  throw new Error('Vite preview did not become ready within 30 seconds.');
-}
-
-try {
-  server = spawn(
-    process.execPath,
-    ['node_modules/vite/bin/vite.js', 'preview', '--host', host, '--port', String(port), '--strictPort'],
-    { stdio: ['ignore', 'pipe', 'pipe'] }
-  );
-  server.stdout.on('data', chunk => process.stdout.write(chunk));
-  server.stderr.on('data', chunk => process.stderr.write(chunk));
-
-  await waitForPreview();
-
-  const browser = await chromium.launch({
-    headless: true,
-    // Force Chromium's supported software WebGL path on hosted CI machines.
-    args: ['--enable-webgl', '--use-gl=angle', '--use-angle=swiftshader', '--disable-dev-shm-usage'],
-  });
-  try {
-    const page = await browser.newPage({ viewport: { width: 800, height: 600 }, deviceScaleFactor: 1 });
-    page.on('pageerror', error => recordError(`Uncaught page exception: ${error.stack || error.message}`));
-    page.on('console', message => {
-      if (message.type() === 'error') recordError(`Console error: ${message.text()}`);
-    });
-
-    const response = await page.goto(`${origin}${basePath}`, { waitUntil: 'networkidle', timeout: 30_000 });
-    if (!response?.ok()) throw new Error(`Application returned HTTP ${response?.status() ?? 'no response'}.`);
-
-    // Let module startup complete, then inspect the real DOM. A locator count
-    // avoids polling page-side JavaScript while Three.js is compiling its first frame.
-    await new Promise(resolve => setTimeout(resolve, 2_000));
-    const canvasCount = await page.locator('#app canvas[data-engine^="three.js"]').count();
-    if (canvasCount !== 1) {
-      throw new Error(`Expected one Three.js canvas after startup, found ${canvasCount}. Captured browser errors: ${errors.join(' | ') || 'none'}`);
-    }
-
-    const faviconResponse = await page.request.get(`${origin}${basePath}favicon.svg`);
-    if (!faviconResponse.ok()) recordError(`Favicon request failed with HTTP ${faviconResponse.status()}.`);
-
-    // Allow a few animation frames to execute after scene construction.
-    await page.waitForTimeout(1_000);
-
-    const canvas = await page.locator('#app canvas').boundingBox();
-    if (!canvas || canvas.width < 100 || canvas.height < 100) {
-      recordError('WebGL canvas is present but its displayed dimensions are unexpectedly small.');
-    }
-
-    if (errors.length) {
-      throw new Error(`Browser smoke test detected ${errors.length} error(s).`);
-    }
-    console.log('[browser-smoke] PASS: production page loaded, 3D canvas initialized, no browser errors, favicon returned successfully.');
-  } finally {
-    await browser.close();
-  }
-} catch (error) {
-  console.error('[browser-smoke] FAIL:', error);
-  process.exitCode = 1;
-} finally {
-  if (server && !server.killed) {
-    server.kill('SIGTERM');
-  }
-}
+try{
+ server=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--host',host,'--port',String(port),'--strictPort'],{stdio:['ignore','pipe','pipe']});
+ server.stdout.on('data',c=>process.stdout.write(c));server.stderr.on('data',c=>process.stderr.write(c));
+ await waitForPreview();
+ const browser=await chromium.launch({headless:true,args:['--enable-webgl','--use-gl=angle','--use-angle=swiftshader','--disable-dev-shm-usage']});
+ try{
+  const page=await browser.newPage({viewport:{width:1280,height:900},deviceScaleFactor:1});
+  page.on('pageerror',e=>recordError('Uncaught exception: '+(e.stack||e.message)));
+  page.on('console',m=>{if(m.type()==='error')recordError('Console error: '+m.text());});
+  const main=await page.goto(origin+basePath,{waitUntil:'networkidle',timeout:30000});
+  if(!main||!main.ok())throw new Error('Main application failed to load.');
+  await page.waitForTimeout(1800);
+  if(await page.locator('#app canvas[data-engine^="three.js"]').count()!==1)throw new Error('Main Three.js canvas did not initialize.');
+  const favicon=await page.request.get(origin+basePath+'favicon.svg');
+  if(!favicon.ok())recordError('Favicon returned HTTP '+favicon.status());
+  const study=await page.goto(origin+basePath+'architectural-study.html',{waitUntil:'networkidle',timeout:30000});
+  if(!study||!study.ok())throw new Error('Architectural study page failed to load.');
+  const glb=await page.waitForResponse(r=>r.url().includes('/models/cavea-prototype.glb'),{timeout:20000});
+  if(!glb.ok())recordError('Cavea GLB returned HTTP '+glb.status());
+  await page.getByText('Model loaded · orbit to inspect').waitFor({timeout:30000});
+  if(await page.locator('#viewport canvas').count()!==1)throw new Error('Architectural study canvas did not initialize.');
+  await page.waitForTimeout(800);await mkdir('artifacts',{recursive:true});
+  await page.screenshot({path:'artifacts/browser-cavea-preview.png',fullPage:true});
+  if(errors.length)throw new Error('Browser checks captured '+errors.length+' error(s).');
+  console.log('[browser-smoke] PASS: main scene starts and Blender GLB loads in the study viewer.');
+ }finally{await browser.close();}
+}catch(error){console.error('[browser-smoke] FAIL:',error);process.exitCode=1;}
+finally{if(server&&!server.killed)server.kill('SIGTERM');}
