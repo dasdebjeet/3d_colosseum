@@ -431,11 +431,94 @@ for(const walk of praecinctiones) {
     new THREE.RingGeometry(inner/outer,1,256,1,bowlStartTheta,bowlArc),
     new THREE.MeshStandardMaterial({map:stoneMap,color:0xc8b99e,roughness:1,side:THREE.DoubleSide})
   );
-  floor.scale.set(outer,1,outer*ellipseRatio);
+  floor.scale.set(outer,outer*ellipseRatio,1);
   floor.rotation.x=-Math.PI/2;floor.position.y=walk.y;
   floor.receiveShadow=true;root.add(floor);
   makeCaveaRiser(inner,walk.y,.30,true);
   makeCaveaRiser(outer,walk.y,.52,true);
+}
+
+// Three concentric ambulacra form the covered circulation galleries behind
+// the principal seating blocks. Each has load-bearing arcaded piers, an
+// elliptical barrel vault and transverse ribs that meet the radial vault bays.
+const caveaGallerySpecs=[
+  {rx:54.6,rz:45.3,y:10.95,h:5.1,count:72,depth:4.2,gap:.48},
+  {rx:69.1,rz:57.3,y:18.15,h:5.3,count:80,depth:4.2,gap:.48},
+  {rx:83.0,rz:68.8,y:25.78,h:4.8,count:88,depth:4.0,gap:.48}
+];
+const galleryVaultMaterial=new THREE.MeshStandardMaterial({
+  map:stoneMap,bumpMap:stoneMap,bumpScale:.045,color:0x9d896e,
+  roughness:1,side:THREE.DoubleSide
+});
+for(let gi=0;gi<caveaGallerySpecs.length;gi++) {
+  const gallery=caveaGallerySpecs[gi];
+  const bay=2*Math.PI*gallery.rx/gallery.count;
+  const opening=Math.min(bay*.56,3.25);
+  const archRadius=Math.min(opening*.45,gallery.h*.25);
+  const spring=gallery.y+gallery.h*.58;
+  const start=brokenCenter+gallery.gap;
+  const length=2*Math.PI-2*gallery.gap;
+
+  // Repeated arch bays carry the upper cavea. The pier blocks sit directly
+  // beneath the arch springings; spandrels close the masonry to the gallery top.
+  for(let i=0;i<gallery.count;i++) {
+    const a=i*2*Math.PI/gallery.count;
+    if(Math.abs(Math.atan2(Math.sin(a-brokenCenter),Math.cos(a-brokenCenter)))<gallery.gap)continue;
+    const p=ellipsoidPoint(a,gallery.rx,gallery.rz);
+    const material=facadeMats[(i+gi*3)%facadeMats.length];
+    const pierWidth=bay-opening;
+    addBox(root,pierWidth,gallery.h*.58,gallery.depth,material,
+      p.x,gallery.y+gallery.h*.29,p.z,Math.PI/2-a);
+    archRing(root,p.x,spring,p.z,a,archRadius,.68,gallery.depth,stone,14);
+    const crown=spring+archRadius+.68;
+    const fillHeight=Math.max(.45,gallery.y+gallery.h-.28-crown);
+    addBox(root,bay-.08,fillHeight,gallery.depth,material,
+      p.x,crown+fillHeight/2,p.z,Math.PI/2-a);
+  }
+
+  // The ambulacrum floor is a continuous elliptical ring with a cutaway opening.
+  const floorInner=(gallery.rx-gallery.depth/2)/(gallery.rx+gallery.depth/2);
+  const galleryFloor=new THREE.Mesh(
+    new THREE.RingGeometry(floorInner,1,256,1,start,length),
+    new THREE.MeshStandardMaterial({map:stoneMap,color:0xbcae92,roughness:1,side:THREE.DoubleSide})
+  );
+  galleryFloor.scale.set(gallery.rx+gallery.depth/2,(gallery.rz+gallery.depth/2)/(gallery.rx+gallery.depth/2),1);
+  galleryFloor.rotation.x=-Math.PI/2;
+  galleryFloor.position.y=gallery.y+.025;
+  galleryFloor.receiveShadow=true;root.add(galleryFloor);
+
+  // A curved soffit spans the gallery depth and follows the elliptical plan.
+  const along=192,across=24,positions=[],indices=[];
+  const vaultSpring=gallery.y+gallery.h*.56,vaultRadius=gallery.depth*.48;
+  for(let i=0;i<=along;i++) {
+    const a=start+length*i/along;
+    for(let j=0;j<=across;j++) {
+      const phi=Math.PI*j/across;
+      const radialOffset=Math.cos(phi)*vaultRadius;
+      positions.push(
+        (gallery.rx+radialOffset)*Math.cos(a),
+        vaultSpring+Math.sin(phi)*vaultRadius,
+        (gallery.rz+radialOffset)*Math.sin(a)
+      );
+      if(i<along&&j<across) {
+        const n=i*(across+1)+j;
+        indices.push(n,n+across+1,n+1,n+1,n+across+1,n+across+2);
+      }
+    }
+  }
+  const vaultGeometry=new THREE.BufferGeometry();
+  vaultGeometry.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
+  vaultGeometry.setIndex(indices);vaultGeometry.computeVertexNormals();
+  const annularVault=new THREE.Mesh(vaultGeometry,galleryVaultMaterial);
+  annularVault.castShadow=true;annularVault.receiveShadow=true;root.add(annularVault);
+
+  // Transverse voussoir ribs expose the structural rhythm of each gallery bay.
+  for(let i=0;i<gallery.count;i++) {
+    const a=i*2*Math.PI/gallery.count;
+    if(Math.abs(Math.atan2(Math.sin(a-brokenCenter),Math.cos(a-brokenCenter)))<gallery.gap)continue;
+    const p=ellipsoidPoint(a,gallery.rx,gallery.rz);
+    archRing(root,p.x,vaultSpring,p.z,a,gallery.depth*.47,.16,gallery.depth,paleStone,14,true);
+  }
 }
 
 // Vomitoria descend from each major concourse into the cuneus stair aisles.
