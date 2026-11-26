@@ -120,7 +120,7 @@ This file records notable project, application, and deployment changes in revers
 
 ### Blender-authored architectural section prototype
 - Added a reproducible Blender Python pipeline that builds a metric representative radial section instead of independently positioning another set of stair and corridor primitives in Three.js.
-- The study bay contains five named cavea registers, level praecinctiones, 180 mm stair rises, 420 mm goings, continuous sloping retaining cheeks, two supported vomitorium flights, thick sloping barrel vaults, two thick ambulacrum vaults, springing imposts and supporting piers.
+- The study bay contains five named cavea registers, level praecinctiones, 180 mm stair rises, 420 mm goings, an open cutaway stair vault, three connected vomitorium flights, thick sloping barrel vaults with transverse ribs, three supported ambulacra with voussoir ribs, springing imposts, supporting piers and an upper stone colonnade.
 - Added a separate Three.js architectural-study page to orbit and inspect the generated GLB without disturbing the current live scene while geometry is being validated.
 - Added the coordinate convention, modelling assumptions, historical references and visual acceptance gates in docs/architecture-reconstruction.md.
 - Updated build and Pages deployment workflows to generate the Blender asset deterministically. CI preserves the Blender render, browser screenshot and GLB as review artifacts.
