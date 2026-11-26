@@ -23,7 +23,7 @@ The Blender asset contains:
 
 ## Dimension and interpretation limits
 
-The eighty-bay angular rhythm is a documented constraint. The current radii, wall thicknesses, storey heights and vault rises are **provisional reconstruction parameters**, not dimensions measured from a survey or digitized plan. The Soane one-bay image itself states that its side walls are not shown in full and that dimensions are supplied on the main plan. The next measurement pass must register the one-bay drawing against the dimensioned main plan before these parameters are treated as archaeological dimensions.
+The eighty-bay perimeter count is documented, but the radial-wall azimuths are not assumed to be uniformly spaced. The 4.5° sector in this first pass is only a **nominal equal-sector placeholder**; it must be replaced by measured edge bearings after registering the polycentric main plan. The current radii, wall thicknesses, storey heights and vault rises are **provisional reconstruction parameters**, not dimensions measured from a survey or digitized plan. The Soane one-bay image itself states that its side walls are not shown in full and that dimensions are supplied on the main plan. The next measurement pass must register the one-bay drawing against the dimensioned main plan before these parameters are treated as archaeological dimensions.
 
 This is a structural-shell milestone, not a completed historical bay. It does not yet claim to reproduce the irregular stair and passage arrangement shown in the level plans. Those routes must be traced across the second- and third-level drawings, and the famous Ashby 39 section must not be treated as one continuous staircase because it combines three adjacent wedges.
 
