@@ -2,6 +2,18 @@
 
 ## 2026-11-26
 
+### Blender-authored architectural section prototype
+- Added a reproducible Blender Python pipeline that builds a metric representative radial section instead of independently positioning another set of stair and corridor primitives in Three.js.
+- The study bay contains five named cavea registers, level praecinctiones, 180 mm stair rises, 420 mm goings, continuous sloping retaining cheeks, a thick sloping barrel vault, two thick ambulacrum vaults, springing imposts and supporting piers.
+- Added a separate Three.js architectural-study page to orbit and inspect the generated GLB without disturbing the current live scene while geometry is being validated.
+- Added the coordinate convention, modelling assumptions, historical references and visual acceptance gates in docs/architecture-reconstruction.md.
+- Updated build and Pages deployment workflows to generate the Blender asset deterministically. CI preserves the Blender render, browser screenshot and GLB as review artifacts.
+- This is one representative prototype bay, not the finished full Colosseum interior. CI checks generation and browser loading; architectural acceptance still requires inspecting the saved renders against the supplied reference.
+
+
+
+## 2026-11-26
+
 ### Descending vomitoria and cavea access passages
 - Reworked the two principal radial vomitoria so their floor elevations descend inward from the elliptical praecinctiones toward the lower seating aisles, rather than continuing as level passages.
 - Added eight individually modelled stone treads per passage, stepped cheek walls, aligned portal thresholds and end voussoirs. The sloping barrel-vault soffits now track the stair-flight gradient while maintaining consistent headroom.
