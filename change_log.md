@@ -4,6 +4,13 @@ This file records notable project, application, and deployment changes in revers
 
 ## 2026-11-26
 
+### Photorealism phase — Colosseum masonry geometry
+- Began the architectural rebuild by replacing sharp-edged structural box instances with subtly bevelled rounded-box geometry, adding small edge highlights at realistic grazing angles.
+- Added individually instanced ashlar masonry courses to the exterior piers, arch spandrels, and attic wall surfaces. The courses create actual shallow 3D stone blocks and recessed joints instead of relying on a flat texture to imply masonry.
+- Preserved the existing arch openings, elliptical shell, cutaway, seating bowl, and shared instancing strategy; no image or background substitution was introduced.
+- Validation status: awaiting the development build workflow and runtime visual inspection.
+
+
 ### Deployment reliability
 - Diagnosed GitHub Pages deployment failures: the production build and artifact upload succeeded, but the deploy action could not consistently discover the uploaded artifact. Earlier retries also exposed duplicate artifacts when a workflow run was re-run.
 - Updated `.github/workflows/deploy-pages.yml` to retain a unique Pages artifact name per workflow attempt and wait until exactly one matching artifact is visible through the GitHub Actions API before invoking the deploy action.
