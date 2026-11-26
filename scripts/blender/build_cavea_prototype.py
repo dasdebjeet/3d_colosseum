@@ -3,7 +3,7 @@ Blender Z-up: X radial (arena to exterior), Y bay width, Z elevation. Values
 are explicit reconstruction parameters in metres, not archaeological survey data.
 """
 from pathlib import Path
-import math, bpy
+import json, math, bpy
 import numpy  # Required by Blender's bundled glTF exporter; CI installs python3-numpy.
 from mathutils import Vector
 
@@ -11,9 +11,26 @@ ROOT=Path(__file__).resolve().parents[2]
 GLB=ROOT/"public/models/cavea-prototype.glb"
 PNG=ROOT/"artifacts/cavea-prototype.png"
 PNG_SIDE=ROOT/"artifacts/cavea-section-elevation.png"
+AUDIT=ROOT/"artifacts/geometry-audit.json"
 CFG={"aisle_width":2.45,"seat_width":4.25,"seat_depth":.68,
      "gallery_width":6.0,"gallery_depth":4.4,"vault_thickness":.34,
      "stair_run":.42,"stair_rise":.18,"section_center_y":8.7}
+
+# Shared radial datums: each flight terminates exactly at the next ambulacrum.
+ACCESS_FLIGHTS=[
+    {"name":"Lower vomitorium","x0":.8,"steps":26,"z0":0.0},
+    {"name":"Middle vomitorium","x0":16.80,"steps":13,"z0":4.68},
+    {"name":"Upper vomitorium","x0":27.37,"steps":13,"z0":7.02},
+]
+GALLERY_SPECS=[
+    ("Lower ambulacrum",11.72,16.12,4.68,2.05),
+    ("Middle ambulacrum",22.26,26.66,7.02,2.05),
+    ("Upper ambulacrum",32.83,37.23,9.36,2.05),
+]
+LANDING_SPECS=[
+    ("Lower ambulacrum landing",16.12,16.80,4.68),
+    ("Upper ambulacrum landing",26.66,27.37,7.02),
+]
 
 def mat(name,color,rough=.9):
     m=bpy.data.materials.new(name); m.diffuse_color=(*color,1); m.use_nodes=True
@@ -99,9 +116,11 @@ def stair_flight(name,x0,z0,count,ycenter=0):
         box("%s tread %02d"%(name,i+1),(x,ycenter,top-rise/2),(run+.035,width,.18),cut,.014)
         box("%s nosing %02d"%(name,i+1),(x-run*.43,ycenter,top+.012),(.055,width,.035),marble,.006)
         box("%s riser %02d"%(name,i+1),(x+run*.46,ycenter,top-rise/2),(.10,width,rise),stone,.008)
-    for side in (1,):
+    # A circulation tunnel needs retaining walls on both flanks; keeping only
+    # one side made the passage read as an exposed stair rather than a vault.
+    for side in (-1,1):
         sloped_cheek(name+" retaining cheek "+str(side),x0-.12,x1+.12,ycenter,side,width,z0,slope)
-        # Short coping blocks sit directly on the sloping wall crest.
+        # Coping follows the inclined crest on each side of the passage.
         for segment in range(0,count,5):
             xx=x0+(segment+2.5)*run; zz=z0+(xx-x0)*slope+2.20
             block=box(name+" coping "+str(side)+" "+str(segment),(xx,ycenter+side*(width/2+.17),zz),
@@ -119,18 +138,18 @@ def stair_flight(name,x0,z0,count,ycenter=0):
     return x1,z1
 
 def build_stair_system():
-    # The lower flight rises from arena datum to the lower ambulacrum. A broad
-    # landing then feeds a second, shorter flight to the upper ambulacrum.
-    x1,z1=stair_flight("Lower vomitorium",.8,0,26,CFG["section_center_y"])
-    landing_start=16.12; landing_end=16.80
-    box("Lower ambulacrum landing",((landing_start+landing_end)/2,CFG["section_center_y"],z1-.12),
-        (landing_end-landing_start,CFG["aisle_width"]+.5,.24),marble)
-    x2,z2=stair_flight("Middle vomitorium",16.80,z1,13,CFG["section_center_y"])
-    second_landing_start=26.66; second_landing_end=27.37
-    box("Upper ambulacrum landing",((second_landing_start+second_landing_end)/2,CFG["section_center_y"],z2-.12),
-        (second_landing_end-second_landing_start,CFG["aisle_width"]+.5,.24),marble)
-    x3,z3=stair_flight("Upper vomitorium",27.37,z2,13,CFG["section_center_y"])
-    return (x1,z1),(x2,z2),(x3,z3)
+    # All flight and landing datums are declared once above and reused by the
+    # gallery generator and the geometry contract checks.
+    endpoints=[]
+    for index,flight in enumerate(ACCESS_FLIGHTS):
+        x1,z1=stair_flight(flight["name"],flight["x0"],flight["z0"],
+                           flight["steps"],CFG["section_center_y"])
+        endpoints.append((x1,z1))
+        if index < len(LANDING_SPECS):
+            landing_name,x0,x_end,floor=LANDING_SPECS[index]
+            box(landing_name,((x0+x_end)/2,CFG["section_center_y"],floor-.12),
+                (x_end-x0,CFG["aisle_width"]+.5,.24),marble)
+    return endpoints
 
 def build_seating():
     # Five historic seating registers. Counts and elevations are visual model
@@ -166,10 +185,7 @@ def build_seating():
 def build_galleries():
     # The vault springing beams are placed on the same X datums as the bearing
     # piers. Earlier independent placements left the vaults visibly unsupported.
-    specs=[("Lower ambulacrum",11.72,16.12,4.68,2.05),
-           ("Middle ambulacrum",22.26,26.66,7.02,2.05),
-           ("Upper ambulacrum",32.83,37.23,9.36,2.05)]
-    for name,x0,x1,floor,radius in specs:
+    for name,x0,x1,floor,radius in GALLERY_SPECS:
         width=CFG["gallery_width"]
         section_center=CFG["section_center_y"]
         box(name+" floor",((x0+x1)/2,section_center,floor-.17),(x1-x0,width,.34),cut,.025)
@@ -267,10 +283,50 @@ def optimize_for_web():
     combined.data.name="Combined Colosseum masonry and timber geometry"
     print("Optimized %d source meshes into one multi-material mesh"%len(meshes))
 
+def validate_geometry_contract(stair_endpoints):
+    """Fail the Blender build if the circulation levels drift apart."""
+    run=CFG["stair_run"]; rise=CFG["stair_rise"]
+    assert len(stair_endpoints)==len(ACCESS_FLIGHTS)==3
+    for index,(flight,(x_end,z_end)) in enumerate(zip(ACCESS_FLIGHTS,stair_endpoints)):
+        expected_x=flight["x0"]+flight["steps"]*run
+        expected_z=flight["z0"]+flight["steps"]*rise
+        assert abs(x_end-expected_x)<1e-6, (flight["name"],x_end,expected_x)
+        assert abs(z_end-expected_z)<1e-6, (flight["name"],z_end,expected_z)
+        if index < len(GALLERY_SPECS):
+            gallery=GALLERY_SPECS[index]
+            assert abs(x_end-gallery[1])<1e-6, (flight["name"],"gallery start",x_end,gallery[1])
+            assert abs(z_end-gallery[3])<1e-6, (flight["name"],"gallery floor",z_end,gallery[3])
+    assert CFG["stair_rise"]>0 and CFG["stair_run"]>0 and CFG["aisle_width"]>2.0
+    return {
+        "units":"metres",
+        "stair_run_m":run,
+        "stair_rise_m":rise,
+        "stair_slope":rise/run,
+        "aisle_clear_width_m":CFG["aisle_width"],
+        "flight_endpoints":[
+            {"name":flight["name"],"x_end_m":round(point[0],3),"z_end_m":round(point[1],3),
+             "steps":flight["steps"]}
+            for flight,point in zip(ACCESS_FLIGHTS,stair_endpoints)
+        ],
+        "gallery_datums":[
+            {"name":name,"x_start_m":x0,"x_end_m":x1,"floor_z_m":floor,
+             "vault_springing_z_m":round(floor+radius,3),"vault_crown_z_m":round(floor+2*radius,3)}
+            for name,x0,x1,floor,radius in GALLERY_SPECS
+        ],
+        "landing_datums":[
+            {"name":name,"x_start_m":x0,"x_end_m":x1,"floor_z_m":floor}
+            for name,x0,x1,floor in LANDING_SPECS
+        ],
+        "geometry_status":"parametric continuity checks passed; dimensions remain reconstruction parameters"
+    }
+
+
 def main():
     bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(use_global=False)
     box("Arena datum",(17,5.4,-.48),(38,18,.55),ground,.06)
-    build_stair_system(); build_seating(); build_galleries()
+    stair_endpoints=build_stair_system()
+    audit=validate_geometry_contract(stair_endpoints)
+    build_seating(); build_galleries()
     # The seating support is deliberately placed behind the bench register,
     # preserving the visible stepped profile while tying it into the rear mass.
     build_seating_support()
@@ -284,6 +340,14 @@ def main():
     assert any("middle vomitorium continuous barrel vault" in o.name.lower() for o in meshes)
     assert any("upper vomitorium continuous barrel vault" in o.name.lower() for o in meshes)
     assert any("upper ambulacrum thick barrel vault" in o.name.lower() for o in meshes)
+    cheek_count=sum("retaining cheek" in o.name.lower() for o in meshes)
+    assert cheek_count==6, "Expected both retaining cheeks on all three vomitoria; got %d"%cheek_count
+    audit["retaining_cheek_count"]=cheek_count
+    audit["source_mesh_count"]=len(meshes)
+    audit["geometry_status"]="continuity checks passed; dimensions remain reconstruction parameters"
+    AUDIT.parent.mkdir(parents=True,exist_ok=True)
+    AUDIT.write_text(json.dumps(audit,indent=2)+"\\n",encoding="utf-8")
+    print("Geometry contract passed; audit written to %s"%AUDIT.resolve())
     setup_camera()
     scene=bpy.context.scene; scene.render.engine="CYCLES"; scene.cycles.device="CPU"
     scene.cycles.samples=32; scene.cycles.use_denoising=False
