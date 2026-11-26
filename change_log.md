@@ -7,7 +7,8 @@
 - The preview build uses Vite's `/3d_colosseum/dev/` base path so JavaScript chunks, the architectural-study page and the generated Blender GLB resolve from the nested route.
 - The Pages workflow refreshes the preview after the prototype branch's `Build and verify` workflow succeeds, and on production pushes or a manual dispatch. Both versions are included in one deployment so the preview cannot replace the production homepage.
 - Parameterized the Chromium smoke test's base path and run it against both production and nested preview builds, checking the main Three.js scene and Blender GLB viewer.
-- Validation status: pending GitHub Actions checks and the first combined Pages deployment.
+- Made the generated Blender architectural-study page the `/dev/` landing page after the smoke test, while keeping the full production application at the root URL. The study's return link points back to production.
+- Validation status: pending GitHub Actions checks and a fresh Pages deployment with the Blender study at `/dev/`.
 
 
 ## 2026-11-26
