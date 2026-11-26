@@ -141,7 +141,7 @@ def build_seating():
         if name!="Summum in ligneis":
             box("Praecinctio after "+name,(x+1.25,5.4,z+.12),(2.5,18.4,.30),cut,.025)
             # Low balteus marks the front edge of the level circulation terrace.
-            for side in (-1,1):
+            for side in (1,):
                 box("Praecinctio balteus "+name+" "+str(side),(x+1.25,side*11.0,z+.55),
                     (2.5,.28,.55),marble,.025)
             x+=2.5; z+=.12
@@ -180,9 +180,9 @@ def main():
     bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(use_global=False)
     box("Arena datum",(17,5.4,-.48),(38,18,.55),ground,.06)
     build_stair_system(); build_seating(); build_galleries()
-    box("Rear retaining masonry",(35,0,8.2),(.9,13,17),stone,.045)
+    box("Rear retaining masonry",(35,5.4,6.5),(.9,13,13),stone,.045)
     for z in (1,2,3,4.5,5.5,6.5,7.5,8.5,9.5,10.5,11.5):
-        box("Exposed ashlar joint %.1f"%z,(35.48,0,z),(.06,12.7,.035),tufa,.003)
+        box("Exposed ashlar joint %.1f"%z,(35.48,5.4,z),(.06,12.7,.035),tufa,.003)
     meshes=[o for o in bpy.context.scene.objects if o.type=="MESH"]
     assert len(meshes)>=150,"Expected detailed section geometry; got %d"%len(meshes)
     assert any("lower vomitorium continuous barrel vault" in o.name.lower() for o in meshes)
