@@ -207,7 +207,10 @@ def main():
                                 "vaults":vaults,"gallery_floors":floors},
            "checks":["80-bay angular rhythm","connected radial/concentric topology",
                      "vault extrados meets underside of the next gallery floor"],
-           "status":"structural topology generated; dimensions and access routes remain provisional"}
+           "status":"structural topology generated; dimensions and access routes remain provisional",
+           "web_viewer":{"asset":"radial-bay.glb","presentation":"open-top cutaway",
+                         "omitted_from_glb":["upper gallery deck","one radial boundary partition per level"],
+                         "full_structural_geometry_retained_in_blender":True}}
     AUDIT.write_text(json.dumps(audit,indent=2)+"\n",encoding="utf-8")
     # QA views are deliberate cutaways: the upper deck and floor slabs
     # otherwise occlude the bearing-wall plan and vault geometry.
@@ -232,13 +235,20 @@ def main():
     for obj in bpy.context.scene.objects:
         obj.hide_render = False
     meshes=[o for o in bpy.context.scene.objects if o.type=="MESH"]
+    # The browser asset is an inspection cutaway, not a sealed presentation
+    # solid: omit the top deck and one radial boundary at every level so the
+    # concentric galleries and barrel vaults remain visible from orbit.
+    export_meshes=[o for o in meshes
+                   if o.name!="Upper gallery deck" and not o.name.endswith("edge 0")]
+    assert len(export_meshes)<len(meshes) and len(export_meshes)>0
     bpy.ops.object.select_all(action="DESELECT")
-    for o in meshes: o.select_set(True)
-    bpy.context.view_layer.objects.active=meshes[0]
+    for o in export_meshes: o.select_set(True)
+    bpy.context.view_layer.objects.active=export_meshes[0]
     bpy.ops.object.join(); combined=bpy.context.object
-    combined.name="One radial bay | connected masonry and vault system"
+    combined.name="One radial bay | open-top structural cutaway"
     bpy.ops.export_scene.gltf(filepath=str(OUT),export_format="GLB",export_apply=True,
-                              export_yup=True,export_materials="EXPORT",export_cameras=False,export_lights=False)
+                              export_yup=True,export_materials="EXPORT",export_cameras=False,
+                              export_lights=False,use_selection=True)
     assert OUT.exists() and OUT.stat().st_size>100000
     print("Radial bay generated:",OUT,"bytes",OUT.stat().st_size)
     print("Audit:",AUDIT.read_text())
