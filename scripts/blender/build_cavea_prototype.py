@@ -186,7 +186,10 @@ def build_seating_support():
     # It sits behind the cutaway galleries, leaving the circulation passages visible.
     x0,x1=0.0,34.5
     z0,z1=1.08,10.65
-    y0,y1=6.0,10.95
+    # Keep the backing mass immediately behind the rear bench edge. The
+    # earlier overlap (y=6.0..10.95) swallowed the seating from the section
+    # camera instead of reading as a supporting substructure.
+    y0,y1=10.92,13.85
     verts=[
         (x0,y0,0),(x1,y0,0),(x1,y0,z1),(x0,y0,z0),
         (x0,y1,0),(x1,y1,0),(x1,y1,z1),(x0,y1,z0),
@@ -231,6 +234,10 @@ def setup_camera():
     key.rotation_euler=(math.radians(25),0,math.radians(-20))
     bpy.ops.object.light_add(type="AREA",location=(25,16,18)); fill=bpy.context.object
     fill.data.energy=2600; fill.data.size=16
+    # A dedicated camera-side fill keeps the orthographic QA elevation readable.
+    bpy.ops.object.light_add(type="AREA",location=(19,-28,20)); front=bpy.context.object
+    front.data.energy=5200; front.data.shape="DISK"; front.data.size=18
+    front.rotation_euler=(Vector((19,5.4,7.0))-front.location).to_track_quat("-Z","Y").to_euler()
 
 def optimize_for_web():
     # Apply bevels and join the repeated masonry into one multi-material mesh.
@@ -257,7 +264,11 @@ def main():
     bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(use_global=False)
     box("Arena datum",(17,5.4,-.48),(38,18,.55),ground,.06)
     build_stair_system(); build_seating(); build_galleries()
+    # The seating support is deliberately placed behind the bench register,
+    # preserving the visible stepped profile while tying it into the rear mass.
+    build_seating_support()
     box("Rear retaining masonry",(35,5.4,6.5),(.9,13,13),stone,.045)
+    build_colonnade()
     for z in (1,2,3,4.5,5.5,6.5,7.5,8.5,9.5,10.5,11.5):
         box("Exposed ashlar joint %.1f"%z,(35.48,5.4,z),(.06,12.7,.035),tufa,.003)
     meshes=[o for o in bpy.context.scene.objects if o.type=="MESH"]
