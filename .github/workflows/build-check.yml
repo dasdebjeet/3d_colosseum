@@ -241,7 +241,7 @@ jobs:
     needs:
       - changes
       - blender-geometry
-    if: needs.changes.outputs.web_changed == 'true' || needs.changes.outputs.geometry_changed == 'true'
+    if: always() && (needs.changes.outputs.web_changed == 'true' || needs.changes.outputs.geometry_changed == 'true')
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
