@@ -185,6 +185,8 @@ jobs:
         run: blender --background --python scripts/blender/build_cavea_prototype.py
       - name: Generate and validate first radial structural bay
         run: blender --background --python scripts/blender/build_radial_bay.py
+      - name: Construct and validate Ashby 39 circulation study
+        run: blender --background --python scripts/blender/build_ashby39_circulation.py
       - name: Verify generated geometry and audits
         run: |
           test -s public/models/cavea-prototype.glb
@@ -213,6 +215,17 @@ jobs:
           test_model = Path("public/models/radial-bay.glb")
           assert test_model.is_file() and test_model.stat().st_size > 0
           print("Radial bay audit:", audit["status"])
+          audit = json.loads(Path("artifacts/ashby-39-circulation-audit.json").read_text())
+          counts = audit["component_counts"]
+          assert counts["route_a_treads"] == 28, counts
+          assert counts["route_b_treads"] == 28, counts
+          assert counts["mezzanine_landings"] == 1, counts
+          assert counts["mezzanine_vaults"] == 1, counts
+          assert audit["evidence_status"].startswith("route topology transcribed"), audit
+          assert "provisional" in audit["status"], audit
+          test_model = Path("public/models/ashby-39-circulation.glb")
+          assert test_model.is_file() and test_model.stat().st_size > 50000
+          print("Ashby 39 circulation audit:", audit["status"])
           PY
       - name: Preserve generated radial-bay model for browser tests
         uses: actions/upload-artifact@v4
@@ -233,6 +246,11 @@ jobs:
             artifacts/radial-bay-plan.png
             artifacts/radial-bay-section.png
             artifacts/radial-bay-three-quarter.png
+            artifacts/ashby-39-circulation-audit.json
+            artifacts/ashby-39-circulation-plan.png
+            artifacts/ashby-39-circulation-section.png
+            artifacts/ashby-39-circulation-three-quarter.png
+            public/models/ashby-39-circulation.glb
             public/models/cavea-prototype.glb
             public/models/radial-bay.glb
           if-no-files-found: warn
