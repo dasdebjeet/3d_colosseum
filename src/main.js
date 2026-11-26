@@ -11,7 +11,7 @@ import './style.css';
 
 const { root, RX, RZ, ellipsoidPoint } = createColosseum();
 
-const { traffic, urbanTraffic, treeCanopies, parkLamps, lampGlowMats, headlampMats } = createCity({ root, RX, RZ });
+const { traffic, urbanTraffic, treeCanopies, parkLamps, lampGlowMats, headlampMats } = createCity({ root, RX, RZ, ellipsoidPoint });
 
 const { birds, skyClouds, dayCloudColor, nightCloudColor, sunsetCloudColor, visitors, parkPeople } = createEntities({ root, RX, RZ });
 

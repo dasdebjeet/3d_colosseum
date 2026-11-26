@@ -5,7 +5,7 @@ import { stone, paleStone, shadowStone, groundMat, timber } from '../world/mater
 
 // Construct the archaeological plaza, access network, Roman city blocks,
 // park vegetation, street furniture, and vehicle routes around the monument.
-export function createCity({ root, RX, RZ }) {
+export function createCity({ root, RX, RZ, ellipsoidPoint }) {
   // Surrounding archaeological ground, paving, low walls, and cypress silhouettes.
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(6000,6000),groundMat);ground.rotation.x=-Math.PI/2;ground.position.y=-.34;ground.receiveShadow=true;scene.add(ground);
 const pavingCanvas=document.createElement('canvas');pavingCanvas.width=pavingCanvas.height=256;
