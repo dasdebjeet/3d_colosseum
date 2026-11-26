@@ -11,7 +11,7 @@ ROOT=Path(__file__).resolve().parents[2]
 GLB=ROOT/"public/models/cavea-prototype.glb"
 PNG=ROOT/"artifacts/cavea-prototype.png"
 CFG={"aisle_width":2.45,"seat_width":4.25,"seat_depth":.68,
-     "gallery_width":12.4,"gallery_depth":4.4,"vault_thickness":.34,
+     "gallery_width":6.0,"gallery_depth":4.4,"vault_thickness":.34,
      "stair_run":.42,"stair_rise":.18}
 
 def mat(name,color,rough=.9):
@@ -38,10 +38,10 @@ def mesh(name,verts,faces,material):
     me=bpy.data.meshes.new(name); me.from_pydata(verts,[],faces); me.materials.append(material); me.validate(); me.update()
     o=bpy.data.objects.new(name,me); bpy.context.collection.objects.link(o); return o
 
-def barrel_vault(name,x0,x1,yhalf,spring,radius,thick,material,segments=48):
+def barrel_vault(name,x0,x1,yhalf,spring,radius,thick,material,ycenter=0,segments=48):
     # A closed, thick semicircular barrel shell, extruded along the gallery width.
     verts=[]; faces=[]; n=segments+1; cx=(x0+x1)/2; half=(x1-x0)/2
-    for y in (-yhalf,yhalf):
+    for y in (ycenter-yhalf,ycenter+yhalf):
         for r in (radius,radius+thick):
             for i in range(n):
                 a=math.pi*i/segments; verts.append((cx+math.cos(a)*half,y,spring+math.sin(a)*r))
@@ -58,13 +58,13 @@ def barrel_vault(name,x0,x1,yhalf,spring,radius,thick,material,segments=48):
 def sloped_vault(name,x0,x1,ycenter,width,base,slope,thick=.34):
     # Closed arched tunnel roof follows the stair pitch; its springing line is
     # fixed 2.15 m above the stair nosings for consistent human headroom.
-    nx,na=72,32; verts=[]; faces=[]; layer_size=(nx+1)*(na+1)
+    nx,na=72,16; verts=[]; faces=[]; layer_size=(nx+1)*(na+1)
     for layer in (0,1):
         extra=thick if layer else 0
         for ix in range(nx+1):
             x=x0+(x1-x0)*ix/nx; floor=base+(x-x0)*slope
             for ia in range(na+1):
-                a=math.pi*ia/na
+                a=(math.pi/2)*ia/na
                 verts.append((x,ycenter+math.cos(a)*(width+extra),floor+2.15+math.sin(a)*(1.28+extra)))
     def v(l,i,j): return l*layer_size+i*(na+1)+j
     for i in range(nx):
@@ -98,7 +98,7 @@ def stair_flight(name,x0,z0,count,ycenter=0):
         box("%s tread %02d"%(name,i+1),(x,ycenter,top-rise/2),(run+.035,width,.18),cut,.014)
         box("%s nosing %02d"%(name,i+1),(x-run*.43,ycenter,top+.012),(.055,width,.035),marble,.006)
         box("%s riser %02d"%(name,i+1),(x+run*.46,ycenter,top-rise/2),(.10,width,rise),stone,.008)
-    for side in (-1,1):
+    for side in (1,):
         sloped_cheek(name+" retaining cheek "+str(side),x0-.12,x1+.12,ycenter,side,width,z0,slope)
         # Short coping blocks sit directly on the sloping wall crest.
         for segment in range(0,count,5):
@@ -114,11 +114,11 @@ def stair_flight(name,x0,z0,count,ycenter=0):
 def build_stair_system():
     # The lower flight rises from arena datum to the lower ambulacrum. A broad
     # landing then feeds a second, shorter flight to the upper ambulacrum.
-    x1,z1=stair_flight("Lower vomitorium",.8,0,26,-4.5)
+    x1,z1=stair_flight("Lower vomitorium",.8,0,26,1.5)
     landing_start=x1+.40; landing_end=16.12
-    box("Lower ambulacrum landing",((landing_start+landing_end)/2,-4.5,z1-.12),
+    box("Lower ambulacrum landing",((landing_start+landing_end)/2,1.5,z1-.12),
         (landing_end-landing_start,CFG["aisle_width"]+.5,.24),marble)
-    x2,z2=stair_flight("Upper vomitorium",16.80,z1,13,-4.5)
+    x2,z2=stair_flight("Upper vomitorium",16.80,z1,13,1.5)
     return (x1,z1),(x2,z2)
 
 def build_seating():
@@ -128,7 +128,7 @@ def build_seating():
              ("Secundum imum",6,stone,.82,.38),("Secundum summum",6,stone,.82,.38),
              ("Summum in ligneis",5,wood,.82,.38)]
     x,z=.35,0; row=0
-    bank_y=CFG["aisle_width"]/2+.35+CFG["seat_width"]/2+5.0
+    bank_y=8.7
     for name,count,material,pitch,rise in sectors:
         for _ in range(count):
             row+=1; x+=pitch; z+=rise
@@ -142,7 +142,7 @@ def build_seating():
             box("Praecinctio after "+name,(x+1.25,0,z+.12),(2.5,18.4,.30),cut,.025)
             # Low balteus marks the front edge of the level circulation terrace.
             for side in (-1,1):
-                box("Praecinctio balteus "+name+" "+str(side),(x+1.25,side*8.9,z+.55),
+                box("Praecinctio balteus "+name+" "+str(side),(x+1.25,side*11.0,z+.55),
                     (2.5,.28,.55),marble,.025)
             x+=2.5; z+=.12
 
@@ -153,22 +153,22 @@ def build_galleries():
            ("Upper ambulacrum",22.26,26.66,7.02,2.05)]
     for name,x0,x1,floor,radius in specs:
         width=CFG["gallery_width"]
-        box(name+" floor",((x0+x1)/2,0,floor-.17),(x1-x0,width,.34),cut,.025)
+        box(name+" floor",((x0+x1)/2,3.0,floor-.17),(x1-x0,width,.34),cut,.025)
         for side in (-1,1):
-            y=side*(width/2-.38)
+            y=3.0+side*(width/2-.38)
             for x in (x0,x1):
                 box(name+" bearing pier "+str(side)+" "+str(x),(x,y,floor+radius/2),
                     (.78,.78,radius),stone,.035)
         # Continuous springing imposts now directly underlie the vault edges.
         for x in (x0,x1):
-            box(name+" springing impost "+str(x),(x,0,floor+radius),
+            box(name+" springing impost "+str(x),(x,3.0,floor+radius),
                 (.48,width,.30),marble,.025)
         barrel_vault(name+" thick barrel vault",x0,x1,width/2,floor+radius,
-                     radius,.34,tufa)
+                     radius,.34,tufa,3.0)
 
 def setup_camera():
     bpy.ops.object.camera_add(location=(29,-37,22)); cam=bpy.context.object
-    cam.rotation_euler=(Vector((17,4,6.5))-cam.location).to_track_quat("-Z","Y").to_euler()
+    cam.rotation_euler=(Vector((17,5.4,6.5))-cam.location).to_track_quat("-Z","Y").to_euler()
     cam.data.type="ORTHO"; cam.data.ortho_scale=50; bpy.context.scene.camera=cam
     bpy.ops.object.light_add(type="AREA",location=(4,-20,28)); key=bpy.context.object
     key.data.energy=4800; key.data.shape="DISK"; key.data.size=20
@@ -178,7 +178,7 @@ def setup_camera():
 
 def main():
     bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(use_global=False)
-    box("Arena datum",(17,0,-.48),(38,16,.55),ground,.06)
+    box("Arena datum",(17,5.4,-.48),(38,18,.55),ground,.06)
     build_stair_system(); build_seating(); build_galleries()
     box("Rear retaining masonry",(35,0,8.2),(.9,13,17),stone,.045)
     for z in (1,2,3,4.5,5.5,6.5,7.5,8.5,9.5,10.5,11.5):
