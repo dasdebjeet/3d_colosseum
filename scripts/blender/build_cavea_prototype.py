@@ -140,7 +140,7 @@ def main():
     assert any("sloping vomitorium vault" in o.name.lower() for o in meshes)
     assert any("lower ambulacrum thick barrel vault" in o.name.lower() for o in meshes)
     setup_camera()
-    scene=bpy.context.scene; scene.render.engine="BLENDER_EEVEE"
+    scene=bpy.context.scene; scene.render.engine="BLENDER_EEVEE_NEXT" if bpy.app.version >= (4,2,0) else "BLENDER_EEVEE"
     scene.render.resolution_x=1600; scene.render.resolution_y=1100; scene.render.resolution_percentage=100
     scene.render.image_settings.file_format="PNG"; scene.render.filepath=str(PNG)
     scene.world.color=(.12,.12,.12); scene.view_settings.view_transform="Standard"
