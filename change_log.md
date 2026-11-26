@@ -2,6 +2,12 @@
 
 ## 2026-11-26
 
+### Change-aware CI for documentation-only updates
+- Split the previous all-in-one validation job into change classification, lightweight Markdown validation, and the full Blender + Vite production build + Chromium smoke-test path.
+- Markdown-only changes now run checks for non-empty content, a final newline and balanced fenced code blocks without installing Blender, Node dependencies or Chromium. Any non-Markdown change—including workflow, application, asset, test or configuration changes—continues to run the full production validation.
+- Mixed documentation and source changes run both validation paths. Empty or unavailable diffs fail closed into the full build path rather than silently skipping validation.
+- Kept the historical `Build and verify / production-build` check identity as a final aggregator so the required check can report success only after the appropriate validation path succeeds.
+- Validation status: pending GitHub Actions validation on this pull request; repository branch-protection settings could not be inspected with the current GitHub connection.
 ### Isolated GitHub Pages development preview
 - Extended the Pages deployment artifact to contain the production build from `main` at the site root and a separate build from `feature/blender-cavea-prototype` under `/dev/`.
 - The preview build uses Vite's `/3d_colosseum/dev/` base path so JavaScript chunks, the architectural-study page and the generated Blender GLB resolve from the nested route.

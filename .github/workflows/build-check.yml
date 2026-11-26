@@ -10,8 +10,163 @@ on:
       - development
 permissions:
   contents: read
+
 jobs:
-  production-build:
+  changes:
+    name: Classify changed files
+    runs-on: ubuntu-24.04
+    outputs:
+      source_changed: ${{ steps.classify.outputs.source_changed }}
+      docs_changed: ${{ steps.classify.outputs.docs_changed }}
+    steps:
+      - name: Check out source and history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Classify the change set
+        id: classify
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+          PUSH_HEAD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            BASE_SHA="$PR_BASE_SHA"
+            HEAD_SHA="$PR_HEAD_SHA"
+          else
+            BASE_SHA="$PUSH_BEFORE_SHA"
+            HEAD_SHA="$PUSH_HEAD_SHA"
+          fi
+
+          # A first push has an all-zero "before" SHA. In that case, treat the
+          # entire tree as changed so the full production checks cannot be skipped.
+          if [[ -z "$BASE_SHA" || "$BASE_SHA" =~ ^0+$ ]]; then
+            CHANGED_FILES="$(git ls-tree -r --name-only "$HEAD_SHA")"
+          else
+            CHANGED_FILES="$(git diff --name-only "$BASE_SHA" "$HEAD_SHA")"
+          fi
+
+          SOURCE_CHANGED=false
+          DOCS_CHANGED=false
+
+          if [[ -z "$CHANGED_FILES" ]]; then
+            # An empty or unavailable diff is handled conservatively.
+            SOURCE_CHANGED=true
+          else
+            while IFS= read -r path; do
+              [[ -z "$path" ]] && continue
+              case "$path" in
+                *.md) DOCS_CHANGED=true ;;
+                *) SOURCE_CHANGED=true ;;
+              esac
+            done <<< "$CHANGED_FILES"
+          fi
+
+          echo "source_changed=$SOURCE_CHANGED" >> "$GITHUB_OUTPUT"
+          echo "docs_changed=$DOCS_CHANGED" >> "$GITHUB_OUTPUT"
+          echo "Source-affecting files changed: $SOURCE_CHANGED"
+          echo "Markdown files changed: $DOCS_CHANGED"
+
+  docs-validation:
+    name: Validate documentation
+    needs: changes
+    if: needs.changes.outputs.docs_changed == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out source and history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Validate changed Markdown files
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+          PUSH_HEAD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            BASE_SHA="$PR_BASE_SHA"
+            HEAD_SHA="$PR_HEAD_SHA"
+          else
+            BASE_SHA="$PUSH_BEFORE_SHA"
+            HEAD_SHA="$PUSH_HEAD_SHA"
+          fi
+
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import { execFileSync } from 'node:child_process';
+
+          const eventName = process.env.EVENT_NAME;
+          const base = eventName === 'pull_request'
+            ? process.env.PR_BASE_SHA
+            : process.env.PUSH_BEFORE_SHA;
+          const head = eventName === 'pull_request'
+            ? process.env.PR_HEAD_SHA
+            : process.env.PUSH_HEAD_SHA;
+          const zeroSha = !base || /^0+$/.test(base);
+          const args = zeroSha
+            ? ['ls-tree', '-r', '--name-only', head, '--', '*.md']
+            : ['diff', '--name-only', base, head, '--', '*.md'];
+          const files = execFileSync('git', args, { encoding: 'utf8' })
+            .split('\n')
+            .filter(Boolean);
+
+          if (files.length === 0) {
+            console.log('No changed Markdown files were found; nothing to validate.');
+          }
+
+          let failed = false;
+          for (const file of files) {
+            if (!fs.existsSync(file)) {
+              // Deleted Markdown files are valid changes and need no content checks.
+              let existsAtHead = false;
+              try {
+                execFileSync('git', ['cat-file', '-e', `${head}:${file}`], { stdio: 'ignore' });
+                existsAtHead = true;
+              } catch {
+                // A deleted Markdown file is not expected to exist in the head tree.
+              }
+              if (existsAtHead) {
+                console.error(`Missing changed Markdown file from the checkout: ${file}`);
+                failed = true;
+              }
+              continue;
+            }
+
+            const content = fs.readFileSync(file, 'utf8');
+            if (content.trim().length === 0) {
+              console.error(`Empty Markdown file: ${file}`);
+              failed = true;
+            }
+            if (!content.endsWith('\n')) {
+              console.error(`Missing final newline: ${file}`);
+              failed = true;
+            }
+
+            const fences = content.match(/^ {0,3}(`{3,}|~{3,})/gm) ?? [];
+            if (fences.length % 2 !== 0) {
+              console.error(`Unclosed fenced code block: ${file}`);
+              failed = true;
+            }
+            if (!failed) console.log(`Validated ${file}`);
+          }
+
+          if (failed) process.exit(1);
+          NODE
+
+  full-production-build:
+    name: Full production build
+    needs: changes
+    if: needs.changes.outputs.source_changed == 'true'
     runs-on: ubuntu-24.04
     steps:
       - name: Check out source
@@ -31,7 +186,6 @@ jobs:
         run: npm ci
       - name: Build production bundle
         run: npm run build
-
       - name: Verify Blender GLB and inspect generated HTML entries
         run: |
           test -s public/models/cavea-prototype.glb
@@ -59,3 +213,47 @@ jobs:
             public/models/cavea-prototype.glb
             dist/models/cavea-prototype.glb
           if-no-files-found: warn
+
+  # Keep the historical required-check identity stable. If branch protection
+  # requires "Build and verify / production-build", this job remains that check.
+  production-build:
+    name: production-build
+    needs:
+      - changes
+      - docs-validation
+      - full-production-build
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Enforce the appropriate validation path
+        shell: bash
+        env:
+          CHANGES_RESULT: ${{ needs.changes.result }}
+          SOURCE_CHANGED: ${{ needs.changes.outputs.source_changed }}
+          DOCS_CHANGED: ${{ needs.changes.outputs.docs_changed }}
+          DOCS_RESULT: ${{ needs.docs-validation.result }}
+          BUILD_RESULT: ${{ needs.full-production-build.result }}
+        run: |
+          set -euo pipefail
+
+          if [[ "$CHANGES_RESULT" != "success" ]]; then
+            echo "Change classification did not succeed: $CHANGES_RESULT"
+            exit 1
+          fi
+
+          if [[ "$SOURCE_CHANGED" == "true" && "$BUILD_RESULT" != "success" ]]; then
+            echo "Source changes require the full production build; result: $BUILD_RESULT"
+            exit 1
+          fi
+
+          if [[ "$DOCS_CHANGED" == "true" && "$DOCS_RESULT" != "success" ]]; then
+            echo "Markdown changes require documentation validation; result: $DOCS_RESULT"
+            exit 1
+          fi
+
+          if [[ "$SOURCE_CHANGED" != "true" && "$DOCS_CHANGED" != "true" ]]; then
+            echo "No validated change category was detected; failing closed."
+            exit 1
+          fi
+
+          echo "Required checks passed for the detected change categories."
