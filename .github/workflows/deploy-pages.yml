@@ -91,6 +91,13 @@ jobs:
           mkdir -p site/dev
           cp -a dev-src/dist/. site/dev/
 
+      # The dev root should open the Blender-authored section, not the unchanged
+      # application homepage. The regular homepage remains available in production.
+      - name: Make the Blender study the development preview landing page
+        run: |
+          cp site/dev/architectural-study.html site/dev/index.html
+          sed -i 's|href="./"|href="/3d_colosseum/"|' site/dev/index.html
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
