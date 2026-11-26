@@ -23,9 +23,9 @@ Primary catalogue records:
 
 ## Recto/verso correction
 
-Ashby 2 and Ashby 4 are recto drawings. Ashby 3 and Ashby 5 are verso drawings. The catalogue records the binding/stitching edge on opposite sides for the verso sheets. For geometric registration, the verso images must therefore be reflected horizontally into the recto sheet frame **after** correcting each photographed page for perspective and cropping.
+Ashby 2 and Ashby 4 are recto drawings. Ashby 3 and Ashby 5 are verso drawings. The catalogue records the binding/stitching edge on opposite sides for the verso sheets. That identifies which side of the folio is shown, but it does **not** prove that the plan drawing itself is mirrored relative to the recto drawings. After perspective correction, test both direct and horizontally reflected candidates against multiple architectural landmarks. Accept the orientation only when long-axis entrances, cross-axis geometry and distinctive access clusters agree.
 
-This is not a cosmetic flip. Without it, the long-axis entrances and the handedness of the access pattern can be assigned to the wrong side of the building.
+This is not a cosmetic flip. An unjustified reflection can put the long-axis entrances and the access pattern on the wrong side of the building.
 
 ## Shared coordinate frame
 
@@ -40,7 +40,7 @@ Ashby 2 describes the plan as concentric ovals generated from four sets of conce
 ## Registration procedure
 
 1. Rectify the four photographed sheets to their physical 164 × 231 mm paper boundaries. Do not use the image canvas bounds as the paper bounds.
-2. Reflect Ashby 3 and Ashby 5 horizontally into the recto coordinate frame.
+2. For Ashby 3 and Ashby 5, test both direct and horizontally reflected orientations; use the architectural content, not the binding edge alone, to resolve handedness.
 3. Register Ashby 4 and Ashby 5 to Ashby 2 using at least four non-collinear architectural correspondences. Prefer stable geometric features: arena/cavea boundaries where shown, annular corridor intersections, and long-/cross-axis entrance geometry.
 4. Fit and report transforms and residuals. Reject poor fits rather than warping the drawings until they appear to agree.
 5. Use Ashby 3 to refine the local bay composition only after its truncated side-wall edges are accounted for.
@@ -49,7 +49,7 @@ Ashby 2 describes the plan as concentric ovals generated from four sets of conce
 
 ## What is deliberately not filled in yet
 
-The catalogue preview images are not sufficiently precise for me to claim measured pixel coordinates from the current view. The registration data therefore contains no fabricated landmarks, bearings or fitted transforms. The next input needed for a real fit is the original-resolution image files (or manually reviewed landmark coordinates from them).
+The catalogue preview images are not sufficiently precise for me to claim measured pixel coordinates from the current view. The registration data therefore contains no fabricated landmarks, bearings or fitted transforms, and leaves verso handedness unresolved pending landmark comparison. The next input needed for a real fit is the original-resolution image files (or manually reviewed landmark coordinates from them).
 
 ## Validation
 
