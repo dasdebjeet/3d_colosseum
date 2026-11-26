@@ -40,7 +40,7 @@ jobs:
       - name: Check out development preview source
         uses: actions/checkout@v4
         with:
-          ref: feature/blender-cavea-prototype
+          ref: feature/first-radial-bay
           path: dev-src
 
       - name: Set up Node.js
@@ -75,6 +75,7 @@ jobs:
         run: |
           npm ci
           blender --background --python scripts/blender/build_cavea_prototype.py
+          blender --background --python scripts/blender/build_radial_bay.py
           npm run build -- --base=/3d_colosseum/dev/
 
       - name: Verify development preview in Chromium
@@ -91,10 +92,9 @@ jobs:
           mkdir -p site/dev
           cp -a dev-src/dist/. site/dev/
 
-      - name: Make the Blender study the development preview landing page
+      - name: Make the Blender radial-bay viewer the development landing page
         run: |
           cp site/dev/architectural-study.html site/dev/index.html
-          sed -i 's|href="./"|href="/3d_colosseum/"|' site/dev/index.html
 
       - name: Build browser previews for every open same-repository PR
         env:
@@ -150,14 +150,19 @@ jobs:
             worktree="$GITHUB_WORKSPACE/preview-src-${number}"
             git -C main-src worktree add "$worktree" "refs/remotes/origin/${branch}"
 
+            if [[ ! -f "$worktree/scripts/blender/build_radial_bay.py" ]]; then
+              echo "Skipping ${title}: this branch has no Blender radial-bay model to preview."
+              git -C main-src worktree remove --force "$worktree"
+              continue
+            fi
+
             (
               cd "$worktree"
               npm ci
               blender --background --python scripts/blender/build_cavea_prototype.py
-              if [[ -f scripts/blender/build_radial_bay.py ]]; then
-                blender --background --python scripts/blender/build_radial_bay.py
-              fi
+              blender --background --python scripts/blender/build_radial_bay.py
               npm run build -- --base="/3d_colosseum/previews/pr-${number}/"
+              cp dist/architectural-study.html dist/index.html
               test -s dist/index.html
             )
 
