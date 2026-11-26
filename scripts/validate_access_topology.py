@@ -32,7 +32,7 @@ def main():
     assert sections["ashby_39"]["stair_b"]["plan_footprint_wedges"] == 1
     assert sections["ashby_39"]["stair_a"]["starts_at"] != sections["ashby_39"]["stair_b"]["starts_at"]
     assert sections["ashby_39a"]["footprint_wedges"] == [2, 1]
-    assert "three adjacent" in sections["ashby_39"]["interpretation"]
+    assert "single wedge" in sections["ashby_39"]["interpretation"]
 
     print("Ashby access topology validated:")
     print(f"  Level 2: {len(sequence)} entries/quadrant × 4 = 80 peripheral bays")
