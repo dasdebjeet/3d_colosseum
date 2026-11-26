@@ -159,11 +159,6 @@ def main():
         for edge,angle in enumerate((P["theta0"],P["theta1"])):
             radial_wall("Radial partition | level %d | edge %d"%(level+1,edge),
                         angle,r[0],r[-1],zbase,ztop,P["radial_wall_thickness"])
-        # Intermediate radial diaphragms connect annular bearing walls.
-        for j,rad in enumerate(r[1:-1],1):
-            radial_wall("Radial diaphragm | level %d | ring %d"%(level+1,j),
-                        P["theta_center_deg"]*math.pi/180,r[0],r[-1],
-                        zbase,ztop,P["radial_wall_thickness"])
         # Gallery floor slabs and radial barrel vaults occupy each structural bay.
         for j,(a,b) in enumerate(zip(r[:-1],r[1:])):
             floor_sector("Annular gallery floor | level %d | span %d"%(level+1,j),
@@ -181,21 +176,20 @@ def main():
     key=bpy.context.object; key.data.energy=12000; key.data.shape="DISK"; key.data.size=65
     key.rotation_euler=(Vector((0,0,7))-key.location).to_track_quat("-Z","Y").to_euler()
     AUDIT.parent.mkdir(parents=True,exist_ok=True); OUT.parent.mkdir(parents=True,exist_ok=True)
-    # Structural contract: five annular bearing lines, four radial diaphragms
-    # per level (two boundaries plus two internal), and two vault tiers.
+    # Structural contract: five annular bearing lines, two bounding radial
+    # partitions per level, and two vault tiers.
     objs=[o for o in bpy.context.scene.objects if o.type=="MESH"]
     rings=sum(o.name.startswith("Concentric bearing wall") for o in objs)
     partitions=sum(o.name.startswith("Radial partition") for o in objs)
-    diaphragms=sum(o.name.startswith("Radial diaphragm") for o in objs)
     vaults=sum(o.name.startswith("Inclined bearing vault") for o in objs)
     floors=sum("gallery floor" in o.name.lower() for o in objs)
-    assert rings==15 and partitions==6 and diaphragms==9 and vaults==8 and floors==12, (rings,partitions,diaphragms,vaults,floors)
+    assert rings==15 and partitions==6 and vaults==8 and floors==12, (rings,partitions,vaults,floors)
     audit={"units":"metres","bay_count":80,"bay_angle_deg":round(360/80,3),
            "radial_extent_m":[P["r_inner"],P["r_outer"]],
            "ring_radii_m":r,"storey_heights_m":heights,
            "provisional_parameters":True,
            "structural_counts":{"annular_walls":rings,"boundary_partitions":partitions,
-                                "internal_radial_diaphragms":diaphragms,"vaults":vaults,
+                                "vaults":vaults,
                                 "gallery_floors":floors},
            "checks":["80-bay angular rhythm","connected radial/concentric topology",
                      "vault spans terminate at concentric bearing walls"],
