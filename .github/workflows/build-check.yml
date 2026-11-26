@@ -111,29 +111,40 @@ jobs:
           PUSH_BEFORE_SHA: ${{ github.event.before }}
           PUSH_HEAD_SHA: ${{ github.sha }}
         run: |
-          set -euo pipefail
-          if [[ "$EVENT_NAME" == "pull_request" ]]; then
-            BASE_SHA="$PR_BASE_SHA"
-            HEAD_SHA="$PR_HEAD_SHA"
-          else
-            BASE_SHA="$PUSH_BEFORE_SHA"
-            HEAD_SHA="$PUSH_HEAD_SHA"
-          fi
-          if [[ -z "$BASE_SHA" || "$BASE_SHA" =~ ^0+$ ]]; then
-            FILES="$(git ls-tree -r --name-only "$HEAD_SHA" | grep -E '\\.md$' || true)"
-          else
-            FILES="$(git diff --name-only "$BASE_SHA" "$HEAD_SHA" -- '*.md')"
-          fi
-          while IFS= read -r file; do
-            [[ -z "$file" ]] && continue
-            git cat-file -e "$HEAD_SHA:$file" 2>/dev/null || continue
-            content="$(git show "$HEAD_SHA:$file")"
-            [[ -n "${content//[[:space:]]/}" ]] || { echo "Empty Markdown file: $file"; exit 1; }
-            [[ "$content" == *$'\n' ]] || { echo "Missing final newline: $file"; exit 1; }
-            fences="$(printf '%s\n' "$content" | grep -Ec '^ {0,3}(`{3,}|~{3,})' || true)"
-            (( fences % 2 == 0 )) || { echo "Unclosed fenced code block: $file"; exit 1; }
-            echo "Validated $file"
-          done <<< "$FILES"
+          python3 - <<'PY'
+          import os
+          import re
+          import subprocess
+          import sys
+
+          event = os.environ["EVENT_NAME"]
+          base = os.environ.get("PR_BASE_SHA") if event == "pull_request" else os.environ.get("PUSH_BEFORE_SHA")
+          head = os.environ.get("PR_HEAD_SHA") if event == "pull_request" else os.environ.get("PUSH_HEAD_SHA")
+          zero = not base or set(base) == {"0"}
+          if zero:
+              listing = subprocess.check_output(["git", "ls-tree", "-r", "--name-only", head], text=True)
+              files = [p for p in listing.splitlines() if p.endswith(".md")]
+          else:
+              listing = subprocess.check_output(["git", "diff", "--name-only", base, head, "--", "*.md"], text=True)
+              files = listing.splitlines()
+
+          for path in files:
+              try:
+                  data = subprocess.check_output(["git", "show", f"{head}:{path}"])
+              except subprocess.CalledProcessError:
+                  continue
+              if not data.strip():
+                  print(f"Empty Markdown file: {path}", file=sys.stderr)
+                  sys.exit(1)
+              if not data.endswith(b"\\n"):
+                  print(f"Missing final newline: {path}", file=sys.stderr)
+                  sys.exit(1)
+              fences = re.findall(r"(?m)^ {0,3}(`{3,}|~{3,})", data.decode("utf-8"))
+              if len(fences) % 2:
+                  print(f"Unclosed fenced code block: {path}", file=sys.stderr)
+                  sys.exit(1)
+              print(f"Validated {path}")
+          PY
 
   workflow-validation:
     name: Validate GitHub Actions workflows
