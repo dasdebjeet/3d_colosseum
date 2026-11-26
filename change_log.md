@@ -4,6 +4,15 @@ This file records notable project, application, and deployment changes in revers
 
 ## 2026-11-26
 
+### Runtime error fix and browser smoke testing
+- Fixed the hypogeum corridor wall-height scope bug: `wallHeight` was declared inside the side-wall loop but reused afterward when constructing corridor end returns, causing `ReferenceError: wallHeight is not defined` during scene creation. The value is now scoped to the corridor, where both wall-building operations can safely use it.
+- Added a project favicon and declared it in the document head using Vite's deployment base path, eliminating the `/favicon.ico` 404 on GitHub Pages.
+- Added a Chromium production-preview smoke test. CI now builds the production bundle, serves that exact bundle with `vite preview`, launches Chromium, checks that the 3D canvas is created and has a non-zero size, captures uncaught page exceptions and browser console errors, and verifies that the favicon responds successfully.
+- Added the smoke-test command to `package.json`. Playwright and Chromium are installed only in CI, keeping browser automation out of the deployed application bundle.
+- This test catches runtime initialization failures that `vite build` alone cannot detect. It is a smoke test, not a substitute for visual review or full cross-device testing.
+- Validation status: awaiting development build and browser smoke-test workflow.
+
+
 ### Interior reconstruction — hypogeum and arena engineering
 - Replaced the previous shallow rectangular service pit with an expanded cutaway beneath the arena deck.
 - Built a central axial service corridor and fourteen parallel lateral corridors, with continuous semicylindrical barrel-vault soffits, repeated transverse stone ribs, corridor floors, piers and connected cross-passages.
