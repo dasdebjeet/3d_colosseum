@@ -38,7 +38,7 @@ try{
   studyPage.on('console',m=>{if(m.type()==='error')recordError('Study console error: '+m.text());});
   studyPage.on('response',r=>{if(r.status()>=400)recordError('Study HTTP '+r.status()+' '+r.url());});
   studyPage.on('requestfailed',r=>recordError('Study request failed '+r.url()+' '+r.failure()?.errorText));
-  const study=await studyPage.goto(origin+basePath+'architectural-study.html',{waitUntil:'domcontentloaded',timeout:30000});
+  const study=await studyPage.goto(origin+basePath+'architectural-study.html',{waitUntil:'commit',timeout:30000});
   if(!study||!study.ok())throw new Error('Architectural study page failed to load.');
   await studyPage.waitForFunction(
     () => document.querySelector('#status')?.textContent !== 'Loading model…',
