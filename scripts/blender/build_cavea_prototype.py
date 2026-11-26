@@ -176,6 +176,27 @@ def setup_camera():
     bpy.ops.object.light_add(type="AREA",location=(25,16,18)); fill=bpy.context.object
     fill.data.energy=2600; fill.data.size=16
 
+def optimize_for_web():
+    # Apply bevels and join the repeated masonry into one multi-material mesh.
+    # This preserves the authored geometry while avoiding hundreds of separate
+    # WebGL draw calls on the browser's software-rendering smoke-test runner.
+    meshes=[o for o in bpy.context.scene.objects if o.type=="MESH"]
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in meshes:
+        obj.select_set(True)
+        bpy.context.view_layer.objects.active=obj
+        for modifier in list(obj.modifiers):
+            bpy.ops.object.modifier_apply(modifier=modifier.name)
+        obj.select_set(False)
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in meshes: obj.select_set(True)
+    bpy.context.view_layer.objects.active=meshes[0]
+    bpy.ops.object.join()
+    combined=bpy.context.object
+    combined.name="Optimized architectural section | multi-material"
+    combined.data.name="Combined Colosseum masonry and timber geometry"
+    print("Optimized %d source meshes into one multi-material mesh"%len(meshes))
+
 def main():
     bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(use_global=False)
     box("Arena datum",(17,5.4,-.48),(38,18,.55),ground,.06)
@@ -197,6 +218,7 @@ def main():
     scene.view_settings.look="Medium High Contrast"
     PNG.parent.mkdir(parents=True,exist_ok=True); GLB.parent.mkdir(parents=True,exist_ok=True)
     bpy.ops.render.render(write_still=True)
+    optimize_for_web()
     bpy.ops.export_scene.gltf(filepath=str(GLB),export_format="GLB",export_apply=True,
                               export_yup=True,export_materials="EXPORT",export_cameras=False,export_lights=False)
     assert GLB.exists() and GLB.stat().st_size>100000,"GLB export missing or unexpectedly small"
