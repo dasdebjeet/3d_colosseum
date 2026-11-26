@@ -42,11 +42,9 @@ jobs:
       - name: Build production site
         run: npm run build
 
-      # Enable Pages with GitHub Actions as its publishing source if needed.
+      # Read the Pages configuration after it has been enabled once in repository settings.
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
