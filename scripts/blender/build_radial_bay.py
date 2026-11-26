@@ -176,8 +176,19 @@ def main():
                                     ztop-P["floor_thickness"]-P["vault_thickness"]-P["vault_rise"],P["vault_rise"],P["vault_thickness"])
     # The roof/upper floor ring caps the structural cell; open top remains visible.
     floor_sector("Upper gallery deck",r[0],r[-1],levels[-1],P["floor_thickness"])
-    box("Ground datum",(0,0,-.38),(190,190,.35),ground_mat)
-    # Camera and light rig. The bay occupies x=40..78 m but only about 6 m\n    # tangentially because it is a narrow 4.5-degree sector. Aim at its actual\n    # centroid rather than the global origin; otherwise the cameras frame empty\n    # space and the bay collapses to a tiny sliver.\n    scene=bpy.context.scene\n    scene.render.engine="BLENDER_EEVEE_NEXT"\n    scene.world.color=(0.22,0.22,0.22)\n    scene.view_settings.view_transform="Standard"\n    scene.view_settings.look="Medium High Contrast"\n    scene.view_settings.exposure=0\n    scene.view_settings.gamma=1\n    bpy.ops.object.light_add(type="AREA",location=(42,-48,82))\n    key=bpy.context.object; key.data.energy=18000; key.data.shape="DISK"; key.data.size=48\n    key.rotation_euler=(Vector((59,0,7))-key.location).to_track_quat("-Z","Y").to_euler()
+    # Camera and light rig. The wedge is centred on the positive X axis,
+    # extending from radius 40 to 78 m and only +/-2.25 degrees in azimuth.
+    # Frame the actual bay centroid (59, 0), not the global origin.
+    scene=bpy.context.scene
+    scene.render.engine="BLENDER_EEVEE_NEXT"
+    scene.world.color=(0.22,0.22,0.22)
+    scene.view_settings.view_transform="Standard"
+    scene.view_settings.look="Medium High Contrast"
+    scene.view_settings.exposure=0
+    scene.view_settings.gamma=1
+    bpy.ops.object.light_add(type="AREA",location=(48,-42,78))
+    key=bpy.context.object; key.data.energy=18000; key.data.shape="DISK"; key.data.size=52
+    key.rotation_euler=(Vector((59,0,7))-key.location).to_track_quat("-Z","Y").to_euler()
     AUDIT.parent.mkdir(parents=True,exist_ok=True); OUT.parent.mkdir(parents=True,exist_ok=True)
     # Structural contract: five annular bearing lines, two bounding radial
     # partitions per level, and two vault tiers.
@@ -193,15 +204,14 @@ def main():
            "ring_radii_m":r,"storey_heights_m":heights,
            "provisional_parameters":True,
            "structural_counts":{"annular_walls":rings,"boundary_partitions":partitions,
-                                "vaults":vaults,
-                                "gallery_floors":floors},
+                                "vaults":vaults,"gallery_floors":floors},
            "checks":["80-bay angular rhythm","connected radial/concentric topology",
                      "vault extrados meets underside of the next gallery floor"],
            "status":"structural topology generated; dimensions and access routes remain provisional"}
-    AUDIT.write_text(json.dumps(audit,indent=2)+"\n",encoding="utf-8")
-    render(PLAN,(0,0,145),(0,0,5),190, (1400,1400))
-    render(SECTION,(0,-145,16),(0,0,8),105)
-    render(VIEW,(115,-135,105),(0,0,8),150)
+    AUDIT.write_text(json.dumps(audit,indent=2)+"\\n",encoding="utf-8")
+    render(PLAN,(59,0,145),(59,0,5),46,(1400,1400))
+    render(SECTION,(59,-105,16),(59,0,8),48)
+    render(VIEW,(112,-88,78),(59,0,8),72)
     meshes=[o for o in bpy.context.scene.objects if o.type=="MESH"]
     bpy.ops.object.select_all(action="DESELECT")
     for o in meshes: o.select_set(True)
