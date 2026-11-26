@@ -1,5 +1,15 @@
 # Change Log
 
+## 2026-11-26
+
+### Descending vomitoria and cavea access passages
+- Reworked the two principal radial vomitoria so their floor elevations descend inward from the elliptical praecinctiones toward the lower seating aisles, rather than continuing as level passages.
+- Added eight individually modelled stone treads per passage, stepped cheek walls, aligned portal thresholds and end voussoirs. The sloping barrel-vault soffits now track the stair-flight gradient while maintaining consistent headroom.
+- Repositioned the vomitoria portals to the actual annular-walk floor datums and aligned their spring heights to the sloping vault geometry. This ties the entrances to the circulation walks and makes the downward route legible in the open section.
+- Architectural basis: the supplied Colosseum section diagram shows the cavea rising away from the arena with radial access passages and vaulted annular circulation beneath; the official Colosseum architecture guide documents the five seating sectors, elliptical praecinctiones and vomitoria connecting the sectors.
+- References: https://www.architecturecourses.org/architecture/colosseum-architecture ; https://colosseo-roma.it/en/explore/coliseum/architecture/
+- Validation status: development production build and Chromium runtime smoke test pending; visual review of the descending passage-to-seating junction remains required.
+
 This file records notable project, application, and deployment changes in reverse chronological order.
 
 ## 2026-11-26
