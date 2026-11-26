@@ -24,7 +24,7 @@ jobs:
       - name: Install Blender
         run: |
           sudo apt-get update
-          sudo apt-get install --no-install-recommends -y blender libegl1 libgl1-mesa-dri libxkbcommon0
+          sudo apt-get install --no-install-recommends -y blender libegl1 libgl1-mesa-dri libxkbcommon0 python3-numpy
       - name: Generate and validate Blender cavea prototype
         run: blender --background --python scripts/blender/build_cavea_prototype.py
       - name: Install dependencies
