@@ -14,7 +14,13 @@ function inlinePageAssets() {
         if (output.type !== 'chunk' && output.type !== 'asset') continue;
         const path = `/${fileName}`;
         if (fileName.endsWith('.js') && output.type === 'chunk') {
-          html = html.replace(/<script type="module" crossorigin src="[^"]+"><\/script>/, `<script type="module">${output.code}</script>`);
+          // A replacement string interprets tokens such as $& found in minified
+          // JavaScript. A callback returns the bundle verbatim and avoids corrupting
+          // the inline script with the original matched HTML tag.
+          html = html.replace(
+            /<script type="module" crossorigin src="[^"]+"><\\/script>/,
+            () => `<script type="module">${output.code}</script>`
+          );
           delete bundle[fileName];
         } else if (fileName.endsWith('.css') && output.type === 'asset') {
           const css = typeof output.source === 'string' ? output.source : new TextDecoder().decode(output.source);
