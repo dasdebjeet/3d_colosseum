@@ -5,6 +5,7 @@ on:
       - development
       - feature/blender-cavea-prototype
       - feature/first-radial-bay
+      - feature/ashby-39-circulation-construction
   pull_request:
     branches:
       - main
@@ -190,6 +191,8 @@ jobs:
         run: blender --background --python scripts/blender/build_cavea_prototype.py
       - name: Generate and validate first radial structural bay
         run: blender --background --python scripts/blender/build_radial_bay.py
+      - name: Construct and validate Ashby 39 circulation routes
+        run: blender --background --python scripts/blender/build_ashby39_circulation.py
       - name: Install dependencies
         run: npm ci
       - name: Build production bundle
@@ -250,6 +253,11 @@ jobs:
             artifacts/radial-bay-section.png
             artifacts/radial-bay-three-quarter.png
             public/models/radial-bay.glb
+            artifacts/ashby-39-circulation-audit.json
+            artifacts/ashby-39-circulation-plan.png
+            artifacts/ashby-39-circulation-section.png
+            artifacts/ashby-39-circulation-three-quarter.png
+            public/models/ashby-39-circulation.glb
             artifacts/browser-radial-bay-preview.png
             public/models/cavea-prototype.glb
             dist/models/cavea-prototype.glb
