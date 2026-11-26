@@ -85,7 +85,8 @@ jobs:
         run: |
           rm -rf dist
           cp -a ../dev-src/dist dist
-          npm run test:smoke
+          cp ../dev-src/scripts/smoke-test.mjs scripts/smoke-test-dev.mjs
+          BASE_PATH=/3d_colosseum/dev/ node scripts/smoke-test-dev.mjs
 
       - name: Add development preview without replacing production
         run: |
