@@ -346,7 +346,7 @@ def main():
     audit["source_mesh_count"]=len(meshes)
     audit["geometry_status"]="continuity checks passed; dimensions remain reconstruction parameters"
     AUDIT.parent.mkdir(parents=True,exist_ok=True)
-    AUDIT.write_text(json.dumps(audit,indent=2)+"\\n",encoding="utf-8")
+    AUDIT.write_text(json.dumps(audit,indent=2)+"\n",encoding="utf-8")
     print("Geometry contract passed; audit written to %s"%AUDIT.resolve())
     setup_camera()
     scene=bpy.context.scene; scene.render.engine="CYCLES"; scene.cycles.device="CPU"
