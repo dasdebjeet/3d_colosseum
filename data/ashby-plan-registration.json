@@ -34,7 +34,7 @@
       "reference": "SM volume 115/3b; folio 2 verso",
       "scale": "approximately 1:190",
       "side": "verso",
-      "orientation_transform": "horizontal_reflection_after_page_rectification",
+      "orientation_transform": "determine_handedness_from_architectural_landmarks",
       "role": "local one-bay detail; side walls incomplete; dimensions are on Ashby 2"
     },
     "ashby_4": {
@@ -52,14 +52,14 @@
       "reference": "SM volume 115/5; folio 3 verso",
       "scale": "approximately 1:1000",
       "side": "verso",
-      "orientation_transform": "horizontal_reflection_after_page_rectification",
+      "orientation_transform": "determine_handedness_from_architectural_landmarks",
       "role": "third-level seating and access openings; register after recto/verso correction"
     }
   },
   "registration_method": {
     "steps": [
       "Rectify each photographed sheet to its 164 x 231 mm paper rectangle using the four paper corners.",
-      "For verso drawings Ashby 3 and Ashby 5, reflect the rectified sheet horizontally into the recto coordinate frame.",
+      "For verso drawings Ashby 3 and Ashby 5, test both direct and horizontally reflected candidates against architectural landmarks; do not infer plan handedness from the binding edge alone.",
       "Register Ashby 4 and Ashby 5 to the Ashby 2 plan using at least four non-collinear corresponding architectural control points; prefer the arena/cavea boundaries, annular corridor intersections and entrance-axis geometry.",
       "Fit a projective transform for image-to-image alignment, then fit the drawing geometry into the metric coordinate frame using dimensions and the Ashby 2 scale evidence.",
       "Use Ashby 3 only for local bay refinement; do not infer its truncated side-wall geometry as complete.",
@@ -69,7 +69,8 @@
     "max_rms_residual_px": null,
     "control_points": [],
     "fitted_transforms": {},
-    "note": "No pixel coordinates or measured control points are populated yet. The web catalogue exposes low-resolution image previews; inventing pixel picks would create false precision."
+    "note": "No pixel coordinates or measured control points are populated yet. The catalogue identifies recto/verso, but that alone does not establish whether the drawn plan itself is mirrored. Test both handedness candidates against landmarks.",
+    "handedness_test": "Compare long-axis entrances, cross-axis geometry and distinctive access clusters against Ashby 2/Ashby 4. Accept direct or reflected orientation only when multiple independent landmarks agree."
   },
   "geometric_constraints": {
     "peripheral_bay_count": 80,
