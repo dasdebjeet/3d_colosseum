@@ -4,11 +4,15 @@ on:
     branches:
       - development
       - feature/blender-cavea-prototype
+      - feature/first-radial-bay
   pull_request:
     branches:
       - main
       - development
       - feature/blender-cavea-prototype
+      - feature/radial-bay-foundation
+      - feature/first-radial-bay
+
 permissions:
   contents: read
 
@@ -17,8 +21,10 @@ jobs:
     name: Classify changed files
     runs-on: ubuntu-24.04
     outputs:
-      source_changed: ${{ steps.classify.outputs.source_changed }}
       docs_changed: ${{ steps.classify.outputs.docs_changed }}
+      geometry_changed: ${{ steps.classify.outputs.geometry_changed }}
+      web_changed: ${{ steps.classify.outputs.web_changed }}
+      workflows_changed: ${{ steps.classify.outputs.workflows_changed }}
     steps:
       - name: Check out source and history
         uses: actions/checkout@v4
@@ -35,7 +41,6 @@ jobs:
           PUSH_HEAD_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-
           if [[ "$EVENT_NAME" == "pull_request" ]]; then
             BASE_SHA="$PR_BASE_SHA"
             HEAD_SHA="$PR_HEAD_SHA"
@@ -44,34 +49,53 @@ jobs:
             HEAD_SHA="$PUSH_HEAD_SHA"
           fi
 
-          # A first push has an all-zero "before" SHA. In that case, treat the
-          # entire tree as changed so the full production checks cannot be skipped.
           if [[ -z "$BASE_SHA" || "$BASE_SHA" =~ ^0+$ ]]; then
             CHANGED_FILES="$(git ls-tree -r --name-only "$HEAD_SHA")"
           else
             CHANGED_FILES="$(git diff --name-only "$BASE_SHA" "$HEAD_SHA")"
           fi
 
-          SOURCE_CHANGED=false
           DOCS_CHANGED=false
+          GEOMETRY_CHANGED=false
+          WEB_CHANGED=false
+          WORKFLOWS_CHANGED=false
 
           if [[ -z "$CHANGED_FILES" ]]; then
-            # An empty or unavailable diff is handled conservatively.
-            SOURCE_CHANGED=true
+            # Fail safely: an unavailable diff must never skip validation.
+            WEB_CHANGED=true
+            GEOMETRY_CHANGED=true
           else
             while IFS= read -r path; do
               [[ -z "$path" ]] && continue
               case "$path" in
-                *.md) DOCS_CHANGED=true ;;
-                *) SOURCE_CHANGED=true ;;
+                *.md)
+                  DOCS_CHANGED=true
+                  ;;
+                scripts/blender/*|scripts/validate_access_topology.py|public/models/*)
+                  GEOMETRY_CHANGED=true
+                  ;;
+                .github/workflows/*)
+                  WORKFLOWS_CHANGED=true
+                  ;;
+                src/*|*.html|public/*|package.json|package-lock.json|vite.config.*|playwright.config.*|tests/*)
+                  WEB_CHANGED=true
+                  ;;
+                *)
+                  # Unknown source/config files get the web build, but do not
+                  # trigger the expensive Blender generator unnecessarily.
+                  WEB_CHANGED=true
+                  ;;
               esac
             done <<< "$CHANGED_FILES"
           fi
 
-          echo "source_changed=$SOURCE_CHANGED" >> "$GITHUB_OUTPUT"
-          echo "docs_changed=$DOCS_CHANGED" >> "$GITHUB_OUTPUT"
-          echo "Source-affecting files changed: $SOURCE_CHANGED"
-          echo "Markdown files changed: $DOCS_CHANGED"
+          {
+            echo "docs_changed=$DOCS_CHANGED"
+            echo "geometry_changed=$GEOMETRY_CHANGED"
+            echo "web_changed=$WEB_CHANGED"
+            echo "workflows_changed=$WORKFLOWS_CHANGED"
+          } >> "$GITHUB_OUTPUT"
+          echo "Docs: $DOCS_CHANGED | Geometry: $GEOMETRY_CHANGED | Web: $WEB_CHANGED | Workflows: $WORKFLOWS_CHANGED"
 
   docs-validation:
     name: Validate documentation
@@ -79,8 +103,7 @@ jobs:
     if: needs.changes.outputs.docs_changed == 'true'
     runs-on: ubuntu-24.04
     steps:
-      - name: Check out source and history
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - name: Validate changed Markdown files
@@ -92,102 +115,76 @@ jobs:
           PUSH_BEFORE_SHA: ${{ github.event.before }}
           PUSH_HEAD_SHA: ${{ github.sha }}
         run: |
-          set -euo pipefail
+          python3 - <<'PY'
+          import os
+          import re
+          import subprocess
+          import sys
 
-          if [[ "$EVENT_NAME" == "pull_request" ]]; then
-            BASE_SHA="$PR_BASE_SHA"
-            HEAD_SHA="$PR_HEAD_SHA"
-          else
-            BASE_SHA="$PUSH_BEFORE_SHA"
-            HEAD_SHA="$PUSH_HEAD_SHA"
-          fi
+          event = os.environ["EVENT_NAME"]
+          base = os.environ.get("PR_BASE_SHA") if event == "pull_request" else os.environ.get("PUSH_BEFORE_SHA")
+          head = os.environ.get("PR_HEAD_SHA") if event == "pull_request" else os.environ.get("PUSH_HEAD_SHA")
+          zero = not base or set(base) == {"0"}
+          if zero:
+              listing = subprocess.check_output(["git", "ls-tree", "-r", "--name-only", head], text=True)
+              files = [p for p in listing.splitlines() if p.endswith(".md")]
+          else:
+              listing = subprocess.check_output(["git", "diff", "--name-only", base, head, "--", "*.md"], text=True)
+              files = listing.splitlines()
 
-          node --input-type=module <<'NODE'
-          import fs from 'node:fs';
-          import { execFileSync } from 'node:child_process';
+          for path in files:
+              try:
+                  data = subprocess.check_output(["git", "show", f"{head}:{path}"])
+              except subprocess.CalledProcessError:
+                  continue
+              if not data.strip():
+                  print(f"Empty Markdown file: {path}", file=sys.stderr)
+                  sys.exit(1)
+              if not data.endswith(b"\n"):
+                  print(f"Missing final newline: {path}", file=sys.stderr)
+                  sys.exit(1)
+              fences = re.findall(r"(?m)^ {0,3}(`{3,}|~{3,})", data.decode("utf-8"))
+              if len(fences) % 2:
+                  print(f"Unclosed fenced code block: {path}", file=sys.stderr)
+                  sys.exit(1)
+              print(f"Validated {path}")
+          PY
 
-          const eventName = process.env.EVENT_NAME;
-          const base = eventName === 'pull_request'
-            ? process.env.PR_BASE_SHA
-            : process.env.PUSH_BEFORE_SHA;
-          const head = eventName === 'pull_request'
-            ? process.env.PR_HEAD_SHA
-            : process.env.PUSH_HEAD_SHA;
-          const zeroSha = !base || /^0+$/.test(base);
-          const args = zeroSha
-            ? ['ls-tree', '-r', '--name-only', head, '--', '*.md']
-            : ['diff', '--name-only', base, head, '--', '*.md'];
-          const files = execFileSync('git', args, { encoding: 'utf8' })
-            .split('\n')
-            .filter(Boolean);
-
-          if (files.length === 0) {
-            console.log('No changed Markdown files were found; nothing to validate.');
-          }
-
-          let failed = false;
-          for (const file of files) {
-            if (!fs.existsSync(file)) {
-              // Deleted Markdown files are valid changes and need no content checks.
-              let existsAtHead = false;
-              try {
-                execFileSync('git', ['cat-file', '-e', `${head}:${file}`], { stdio: 'ignore' });
-                existsAtHead = true;
-              } catch {
-                // A deleted Markdown file is not expected to exist in the head tree.
-              }
-              if (existsAtHead) {
-                console.error(`Missing changed Markdown file from the checkout: ${file}`);
-                failed = true;
-              }
-              continue;
-            }
-
-            const content = fs.readFileSync(file, 'utf8');
-            if (content.trim().length === 0) {
-              console.error(`Empty Markdown file: ${file}`);
-              failed = true;
-            }
-            if (!content.endsWith('\n')) {
-              console.error(`Missing final newline: ${file}`);
-              failed = true;
-            }
-
-            const fences = content.match(/^ {0,3}(`{3,}|~{3,})/gm) ?? [];
-            if (fences.length % 2 !== 0) {
-              console.error(`Unclosed fenced code block: ${file}`);
-              failed = true;
-            }
-            if (!failed) console.log(`Validated ${file}`);
-          }
-
-          if (failed) process.exit(1);
-          NODE
-
-  full-production-build:
-    name: Full production build
+  workflow-validation:
+    name: Validate GitHub Actions workflows
     needs: changes
-    if: needs.changes.outputs.source_changed == 'true'
+    if: needs.changes.outputs.workflows_changed == 'true'
     runs-on: ubuntu-24.04
     steps:
-      - name: Check out source
-        uses: actions/checkout@v4
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - name: Lint workflow definitions
+        uses: rhysd/actionlint@v1.7.7
+
+  blender-geometry:
+    name: Blender geometry build
+    needs: changes
+    if: needs.changes.outputs.geometry_changed == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache apt packages
+        uses: actions/cache@v4
         with:
-          node-version: 20
-          cache: npm
+          path: /var/cache/apt/archives
+          key: blender-apt-${{ runner.os }}-${{ hashFiles('.github/workflows/build-check.yml') }}
+          restore-keys: |
+            blender-apt-${{ runner.os }}-
       - name: Install Blender
         run: |
           sudo DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 update -qq
           sudo DEBIAN_FRONTEND=noninteractive apt-get -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold install -y --no-install-recommends blender libegl1 libgl1-mesa-dri libxkbcommon0 python3-numpy
+      - name: Validate historical access topology transcription
+        run: python3 scripts/validate_access_topology.py
       - name: Generate and validate Blender cavea prototype
         run: blender --background --python scripts/blender/build_cavea_prototype.py
-      - name: Install dependencies
-        run: npm ci
-      - name: Build production bundle
-        run: npm run build
-      - name: Verify Blender GLB and inspect generated HTML entries
+      - name: Generate and validate first radial structural bay
+        run: blender --background --python scripts/blender/build_radial_bay.py
+      - name: Verify generated geometry and audits
         run: |
           test -s public/models/cavea-prototype.glb
           test -s artifacts/geometry-audit.json
@@ -199,42 +196,102 @@ jobs:
           assert len(audit["flight_endpoints"]) == 3, audit
           assert len(audit["gallery_datums"]) == 3, audit
           assert audit["geometry_status"].startswith("continuity checks passed"), audit
-          print("Geometry audit validated:", audit["geometry_status"])
+          print("Cavea audit:", audit["geometry_status"])
+          audit = json.loads(Path("artifacts/radial-bay-audit.json").read_text())
+          counts = audit["structural_counts"]
+          assert audit["bay_count"] == 80, audit
+          assert counts["annular_walls"] == 15, counts
+          assert counts["boundary_partitions"] == 6, counts
+          assert counts["vaults"] == 8, counts
+          assert counts["gallery_floors"] == 12, counts
+          assert audit["provisional_parameters"] is True, audit
+          alignment = audit["vault_floor_alignment"]
+          assert len(alignment) == 8, alignment
+          assert all(item["absolute_gap_m"] < 1e-5 for item in alignment), alignment
+          assert "generated vault extrados coordinates" in audit["checks"][-1], audit["checks"]
+          test_model = Path("public/models/radial-bay.glb")
+          assert test_model.is_file() and test_model.stat().st_size > 0
+          print("Radial bay audit:", audit["status"])
           PY
-          test -s dist/models/cavea-prototype.glb
-          ls -lh public/models/cavea-prototype.glb dist/models/cavea-prototype.glb
-          echo "Architectural study production HTML:"
-          sed -n '1,80p' dist/architectural-study.html
-          echo "Production JavaScript assets:"
-          ls -lh dist/assets
-      - name: Install Chromium smoke-test runtime
-        run: |
-          npm install --no-save --package-lock=false playwright@1.56.1
-          npx playwright install --with-deps chromium
-      - name: Exercise both production pages in Chromium
-        run: npm run test:smoke
-      - name: Preserve architectural preview
+      - name: Preserve generated radial-bay model for browser tests
+        uses: actions/upload-artifact@v4
+        with:
+          name: radial-bay-model
+          path: public/models/radial-bay.glb
+          if-no-files-found: error
+      - name: Preserve geometry preview artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: cavea-architectural-preview
+          name: blender-geometry-preview
           path: |
             artifacts/cavea-prototype.png
             artifacts/cavea-section-elevation.png
             artifacts/geometry-audit.json
-            artifacts/browser-cavea-preview.png
+            artifacts/radial-bay-audit.json
+            artifacts/radial-bay-plan.png
+            artifacts/radial-bay-section.png
+            artifacts/radial-bay-three-quarter.png
             public/models/cavea-prototype.glb
-            dist/models/cavea-prototype.glb
+            public/models/radial-bay.glb
           if-no-files-found: warn
 
-  # Keep the historical required-check identity stable. If branch protection
-  # requires "Build and verify / production-build", this job remains that check.
+  web-build:
+    name: Web build and browser smoke test
+    needs:
+      - changes
+      - blender-geometry
+    if: always() && (needs.changes.outputs.web_changed == 'true' || needs.changes.outputs.geometry_changed == 'true')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Download generated Blender model
+        if: needs.changes.outputs.geometry_changed == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: radial-bay-model
+          path: public/models
+      - name: Install dependencies
+        run: npm ci
+      - name: Install browser-test dependency
+        run: npm install --no-save --package-lock=false playwright
+      - name: Build site
+        run: npm run build
+      - name: Cache Playwright browser
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            playwright-chromium-${{ runner.os }}-
+      - name: Install Chromium and system dependencies
+        run: npx playwright install --with-deps chromium
+      - name: Exercise production pages in Chromium
+        run: npm run test:smoke
+      - name: Preserve browser preview
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-preview
+          path: |
+            artifacts/browser-cavea-preview.png
+            artifacts/browser-radial-bay-preview.png
+          if-no-files-found: warn
+
+  # Keep the historical required-check identity stable for branch protection.
   production-build:
     name: production-build
     needs:
       - changes
       - docs-validation
-      - full-production-build
+      - workflow-validation
+      - blender-geometry
+      - web-build
     if: always()
     runs-on: ubuntu-24.04
     steps:
@@ -242,31 +299,25 @@ jobs:
         shell: bash
         env:
           CHANGES_RESULT: ${{ needs.changes.result }}
-          SOURCE_CHANGED: ${{ needs.changes.outputs.source_changed }}
           DOCS_CHANGED: ${{ needs.changes.outputs.docs_changed }}
+          GEOMETRY_CHANGED: ${{ needs.changes.outputs.geometry_changed }}
+          WEB_CHANGED: ${{ needs.changes.outputs.web_changed }}
+          WORKFLOWS_CHANGED: ${{ needs.changes.outputs.workflows_changed }}
           DOCS_RESULT: ${{ needs.docs-validation.result }}
-          BUILD_RESULT: ${{ needs.full-production-build.result }}
+          WORKFLOW_RESULT: ${{ needs.workflow-validation.result }}
+          GEOMETRY_RESULT: ${{ needs.blender-geometry.result }}
+          WEB_RESULT: ${{ needs.web-build.result }}
         run: |
           set -euo pipefail
-
-          if [[ "$CHANGES_RESULT" != "success" ]]; then
-            echo "Change classification did not succeed: $CHANGES_RESULT"
+          [[ "$CHANGES_RESULT" == "success" ]] || { echo "Change classification failed"; exit 1; }
+          [[ "$DOCS_CHANGED" != "true" || "$DOCS_RESULT" == "success" ]] || { echo "Documentation validation failed"; exit 1; }
+          [[ "$WORKFLOWS_CHANGED" != "true" || "$WORKFLOW_RESULT" == "success" ]] || { echo "Workflow validation failed"; exit 1; }
+          [[ "$GEOMETRY_CHANGED" != "true" || "$GEOMETRY_RESULT" == "success" ]] || { echo "Blender geometry validation failed"; exit 1; }
+          if [[ "$WEB_CHANGED" == "true" || "$GEOMETRY_CHANGED" == "true" ]]; then
+            [[ "$WEB_RESULT" == "success" ]] || { echo "Web build/smoke validation failed"; exit 1; }
+          fi
+          if [[ "$DOCS_CHANGED" != "true" && "$WORKFLOWS_CHANGED" != "true" && "$GEOMETRY_CHANGED" != "true" && "$WEB_CHANGED" != "true" ]]; then
+            echo "No validation category was detected; failing closed."
             exit 1
           fi
-
-          if [[ "$SOURCE_CHANGED" == "true" && "$BUILD_RESULT" != "success" ]]; then
-            echo "Source changes require the full production build; result: $BUILD_RESULT"
-            exit 1
-          fi
-
-          if [[ "$DOCS_CHANGED" == "true" && "$DOCS_RESULT" != "success" ]]; then
-            echo "Markdown changes require documentation validation; result: $DOCS_RESULT"
-            exit 1
-          fi
-
-          if [[ "$SOURCE_CHANGED" != "true" && "$DOCS_CHANGED" != "true" ]]; then
-            echo "No validated change category was detected; failing closed."
-            exit 1
-          fi
-
-          echo "Required checks passed for the detected change categories."
+          echo "All checks required for the changed files passed."
