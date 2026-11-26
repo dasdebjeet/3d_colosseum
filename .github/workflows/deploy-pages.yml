@@ -1,70 +1,105 @@
 name: Deploy GitHub Pages
 
 on:
-  # Publish a fresh site whenever a commit reaches the default branch.
   push:
     branches:
       - main
-  # Allow a deployment to be started manually from the Actions tab.
+  workflow_run:
+    workflows:
+      - Build and verify
+    types:
+      - completed
+    branches:
+      - feature/blender-cavea-prototype
   workflow_dispatch:
 
-# GitHub Pages deployment requires these repository-level permissions.
-# Actions read permission lets the workflow verify artifact visibility before deployment.
 permissions:
   actions: read
   contents: read
   pages: write
   id-token: write
 
-# Prevent overlapping deployments from publishing out of order.
 concurrency:
   group: github-pages
   cancel-in-progress: false
 
 jobs:
   build-and-deploy:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-
+    runs-on: ubuntu-24.04
     steps:
-      - name: Check out source
+      - name: Check out production source
         uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main-src
+
+      - name: Check out development preview source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || 'feature/blender-cavea-prototype' }}
+          path: dev-src
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: npm
+          cache-dependency-path: main-src/package-lock.json
 
-      - name: Install Blender for the authored architectural asset
+      - name: Install Blender and browser runtime
         run: |
           sudo DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 update -qq
           sudo DEBIAN_FRONTEND=noninteractive apt-get -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold install -y --no-install-recommends blender libegl1 libgl1-mesa-dri libxkbcommon0 python3-numpy
 
-      - name: Generate the cavea architectural model
-        run: blender --background --python scripts/blender/build_cavea_prototype.py
+      - name: Build production site from main
+        working-directory: main-src
+        run: |
+          npm ci
+          blender --background --python scripts/blender/build_cavea_prototype.py
+          npm run build
+          npm install --no-save --package-lock=false playwright@1.56.1
+          npx playwright install --with-deps chromium
+          npm run test:smoke
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Preserve production site at the root
+        run: |
+          mkdir -p site
+          cp -a main-src/dist/. site/
 
-      - name: Build production site
-        run: npm run build
+      - name: Build development preview under /dev
+        working-directory: dev-src
+        run: |
+          npm ci
+          blender --background --python scripts/blender/build_cavea_prototype.py
+          npm run build -- --base=/3d_colosseum/dev/
 
-      # Read the Pages configuration after it has been enabled once in repository settings.
+      - name: Verify development preview in Chromium
+        working-directory: main-src
+        env:
+          BASE_PATH: /3d_colosseum/dev/
+        run: |
+          rm -rf dist
+          cp -a ../dev-src/dist dist
+          npm run test:smoke
+
+      - name: Add development preview without replacing production
+        run: |
+          mkdir -p site/dev
+          cp -a dev-src/dist/. site/dev/
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload Pages artifact
+      - name: Upload combined Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          # A unique name per attempt prevents stale artifacts colliding on workflow retries.
           name: github-pages-${{ github.run_attempt }}
-          path: ./dist
+          path: ./site
 
-      # The Pages deployment API can briefly lag behind artifact upload.
-      # Poll the run's artifact list so deploy-pages does not query before metadata is visible.
       - name: Wait for Pages artifact to become visible
         env:
           GH_TOKEN: ${{ github.token }}
@@ -72,20 +107,17 @@ jobs:
         run: |
           for attempt in {1..12}; do
             artifact_count="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts" --jq "[.artifacts[] | select(.name == \"${ARTIFACT_NAME}\" and .expired == false)] | length")"
-
             if [ "${artifact_count}" -eq 1 ]; then
               echo "Found exactly one Pages artifact: ${ARTIFACT_NAME}"
               exit 0
             fi
-
             echo "Waiting for ${ARTIFACT_NAME} to become visible (attempt ${attempt}/12; found ${artifact_count})..."
             sleep 5
           done
-
           echo "::error::Pages artifact ${ARTIFACT_NAME} did not become visible in this workflow run."
           exit 1
 
-      - name: Deploy to GitHub Pages
+      - name: Deploy combined site to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
         with:
