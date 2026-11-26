@@ -143,10 +143,11 @@ for(let i=0;i<corridorSpecs.length;i++) {
   for(let x=-15;x<=15;x+=5) archRing(root,x,spring,centerZ,0,radius-.015,.13,width+.12,paleStone,14);
   // Outer side walls are continuous; shared party walls are segmented around
   // four arched cross-passages so the underground network remains connected.
+  const wallHeight=spring-hypogeumFloorY;
   for(const side of [-1,1]) {
     const boundary=centerZ+side*width/2;
     const hasNeighbour=corridorSpecs.some((other,j)=>j!==i&&Math.abs(other.centerZ-boundary-other.width/2)<.08||j!==i&&Math.abs(other.centerZ+other.width/2-boundary)<.08);
-    const wallThickness=.2,wallHeight=spring-hypogeumFloorY;
+    const wallThickness=.2;
     const doorCenters=hasNeighbour?[-12,-4,4,12]:[];
     let cursor=-corridorHalf;
     for(const doorX of doorCenters) {
