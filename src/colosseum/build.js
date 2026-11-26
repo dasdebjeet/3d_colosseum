@@ -257,14 +257,14 @@ for(let gi=0;gi<bowlGalleries.length;gi++) {
   // A true annular barrel vault spans the width of the ambulacrum. Its
   // curved soffit follows the ellipse and stops at the open ruined sector.
   const along=192,across=24,positions=[],indices=[];
-  const spring=gallery.y+gallery.h*.56,vaultRadius=gallery.depth*.48;
+  const vaultSpring=gallery.y+gallery.h*.56,vaultRadius=gallery.depth*.48;
   for(let i=0;i<=along;i++) {
     const a=start+length*i/along;
     for(let j=0;j<=across;j++) {
       const phi=Math.PI*j/across,radialOffset=Math.cos(phi)*vaultRadius;
       const x=(gallery.rx+radialOffset)*Math.cos(a);
       const z=(gallery.rz+radialOffset)*Math.sin(a);
-      positions.push(x,spring+Math.sin(phi)*vaultRadius,z);
+      positions.push(x,vaultSpring+Math.sin(phi)*vaultRadius,z);
       if(i<along&&j<across) {
         const n=i*(across+1)+j;
         indices.push(n,n+across+1,n+1,n+1,n+across+1,n+across+2);
@@ -283,11 +283,12 @@ for(let gi=0;gi<bowlGalleries.length;gi++) {
     const a=i*2*Math.PI/gallery.count;
     if(Math.abs(Math.atan2(Math.sin(a-brokenCenter),Math.cos(a-brokenCenter)))<gallery.gap)continue;
     const p=ellipsoidPoint(a,gallery.rx,gallery.rz);
-    archRing(root,p.x,spring,p.z,a,gallery.depth*.47,.16,gallery.depth,paleStone,14,true);
+    archRing(root,p.x,vaultSpring,p.z,a,gallery.depth*.47,.16,gallery.depth,paleStone,14,true);
   }
 }
 }
 const bowlCut=.63,bowlStartTheta=-(brokenCenter+bowlCut),bowlArc=2*Math.PI-2*bowlCut;
+const aisleCount=18;
 const riserMaterial=new THREE.MeshStandardMaterial({map:stoneMap,bumpMap:stoneMap,bumpScale:.035,color:0xb9a889,roughness:1,side:THREE.DoubleSide});
 function ellipseRiser(rx,rz,y,height,cutAisles=true) {
   const segments=720,positions=[],indices=[];
@@ -319,7 +320,6 @@ for(let row=0;row<bowlRows;row++) {
 // Radial stair flights are built as individual treads and risers, with
 // low stone cheek walls. Their lanes are also cut out of the circular seat
 // risers so each stair genuinely connects the arena-side podium to upper tiers.
-const aisleCount=18;
 const stairMaterial=new THREE.MeshStandardMaterial({map:stoneMap,color:0xb6a486,roughness:1});
 for(let lane=0;lane<aisleCount;lane++) {
   const a=lane*Math.PI*2/aisleCount;
