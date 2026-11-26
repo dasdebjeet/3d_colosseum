@@ -17,8 +17,10 @@ PLAN = ROOT / "artifacts/radial-bay-plan.png"
 VIEW = ROOT / "artifacts/radial-bay-three-quarter.png"
 SECTION = ROOT / "artifacts/radial-bay-section.png"
 
-# Eighty peripheral bays: angular rhythm is documented; dimensions below are
-# reconstruction parameters and must not be mistaken for survey measurements.
+# Eighty peripheral bays are documented, but their azimuths are not assumed
+# uniform. 4.5 degrees is only a nominal equal-sector placeholder until the
+# polycentric master plan is registered and the selected bay edges are traced.
+# All radii and dimensions below are provisional reconstruction parameters.
 P = {
     "bay_count": 80, "theta_center_deg": 0.0,
     "r_inner": 40.0, "r_outer": 78.0,
@@ -188,7 +190,8 @@ def main():
     vaults=sum(o.name.startswith("Radial barrel vault") for o in objs)
     floors=sum("gallery floor" in o.name.lower() for o in objs)
     assert rings==15 and partitions==6 and vaults==8 and floors==12, (rings,partitions,vaults,floors)
-    audit={"units":"metres","bay_count":80,"bay_angle_deg":round(360/80,3),
+    audit={"units":"metres","bay_count":80,"nominal_sector_angle_deg":round(360/80,3),
+           "angular_model":"nominal equal-sector placeholder; replace with measured polycentric edge bearings",
            "radial_extent_m":[P["r_inner"],P["r_outer"]],
            "ring_radii_m":r,"storey_heights_m":heights,
            "provisional_parameters":True,
