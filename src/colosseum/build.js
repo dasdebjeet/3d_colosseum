@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 import { scene } from '../core/scene.js';
 import { stone, stoneMap, facadeMats, paleStone, shadowStone, innerStone, timber } from '../world/materials.js';
@@ -13,7 +14,7 @@ const brokenCenter = Math.atan2(190, 150);
 const brokenWidthAt = level => .50 + level*.04;
 function brokenAngle(a,level) { return Math.abs(Math.atan2(Math.sin(a - brokenCenter), Math.cos(a - brokenCenter))) < brokenWidthAt(level); }
 function ellipsoidPoint(a, rx, rz, offset=0) { return new THREE.Vector3(Math.cos(a)*(rx+offset), 0, Math.sin(a)*(rz+offset)); }
-const unitBox=new THREE.BoxGeometry(1,1,1),boxBatches=new Map();
+const unitBox=new RoundedBoxGeometry(1,1,1,2,.012),boxBatches=new Map();
 function addBox(parent, w,h,d, mat, x,y,z, rot=0) {
   // Structure is static: batch matching stone and timber blocks into instancing
   // groups to cut draw calls dramatically on integrated laptop GPUs.
@@ -21,6 +22,29 @@ function addBox(parent, w,h,d, mat, x,y,z, rot=0) {
   let instances=byMaterial.get(mat);if(!instances){instances=[];byMaterial.set(mat,instances);}
   const transform=new THREE.Object3D();transform.position.set(x,y,z);transform.scale.set(w,h,d);transform.rotation.y=rot;instances.push(transform);return transform;
 }
+
+function addMasonryPanel(angle, center, width, bottom, top, level, bayIndex) {
+  // Lay individual, slightly bevelled ashlar blocks over the structural wall.
+  // The wall remains a single instanced structural mass; these shallow courses
+  // provide real geometric joints and edge highlights without external assets.
+  const courseHeight=.46,coursePitch=.54,columns=Math.max(1,Math.ceil(width/1.12));
+  const blockWidth=width/columns,rotation=Math.PI/2-angle;
+  const tangentX=Math.cos(rotation),tangentZ=-Math.sin(rotation);
+  const normalX=Math.sin(rotation),normalZ=Math.cos(rotation);
+  let course=0;
+  for(let y=bottom+courseHeight/2;y+courseHeight/2<top;y+=coursePitch,course++) {
+    const stagger=course%2?blockWidth*.08:-blockWidth*.08;
+    for(let column=0;column<columns;column++) {
+      const localX=-width/2+(column+.5)*blockWidth+stagger;
+      const variation=((bayIndex*17+level*11+course*7+column*3)%9)*.006;
+      const x=center.x+tangentX*localX+normalX*2.59;
+      const z=center.z+tangentZ*localX+normalZ*2.59;
+      const material=facadeMats[(bayIndex+level*2+course+column)%facadeMats.length];
+      addBox(root,Math.max(.22,blockWidth-.045),courseHeight-variation,.16,material,x,y,z,rotation);
+    }
+  }
+}
+
 function flushBoxBatches() {
   for(const [parent,byMaterial] of boxBatches) for(const [material,transforms] of byMaterial) {
     const mesh=new THREE.InstancedMesh(unitBox,material,transforms.length);
@@ -213,6 +237,7 @@ for(let lev=0;lev<levels;lev++) {
       const springY=yBase+h*.60;
       const pierW=Math.max(1.35,bayW-openingW);
       addBox(root,pierW,h*.60,5,facade,p.x,yBase+h*.30,p.z,Math.PI/2-a);
+      addMasonryPanel(a,p,pierW,yBase+.05,springY-.08,lev,i);
       archRing(root,p.x,springY,p.z,a,archR,.82,5,stone,10);
       const pilaster=new THREE.Mesh(new THREE.CylinderGeometry(.32,.4,h*.54,16,1),paleStone);
       pilaster.position.set(p.x+Math.cos(a)*2.72,yBase+h*.29,p.z+Math.sin(a)*2.72);
@@ -228,9 +253,11 @@ for(let lev=0;lev<levels;lev++) {
       const spandrelBottom=springY+archR+.82;
       const spandrelHeight=Math.max(.5,yBase+h-.45-spandrelBottom);
       addBox(root,bayW-.12,spandrelHeight,5,facade,p.x,spandrelBottom+spandrelHeight/2,p.z,Math.PI/2-a);
+      addMasonryPanel(a,p,bayW-.12,spandrelBottom,yBase+h-.42,lev+4,i);
     } else {
       // The fourth storey is an attic wall with small rectangular windows.
       addBox(root,bayW-.08,h-.55,5,facade,p.x,yBase+h/2,p.z,Math.PI/2-a);
+      addMasonryPanel(a,p,bayW-.08,yBase+.22,yBase+h-.38,lev+8,i);
       const wx=p.x+Math.cos(a)*2.56, wz=p.z+Math.sin(a)*2.56;
       const windowY=yBase+h*.52,windowWidth=.78,windowHeight=1.32;
       addBox(root,windowWidth,windowHeight,.12,innerStone,wx,windowY,wz,Math.PI/2-a);
