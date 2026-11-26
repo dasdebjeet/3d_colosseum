@@ -9,7 +9,9 @@ on:
   workflow_dispatch:
 
 # GitHub Pages deployment requires these repository-level permissions.
+# Actions read permission lets the workflow verify artifact visibility before deployment.
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -49,9 +51,31 @@ jobs:
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          # A unique name per attempt prevents stale artifacts from colliding on retries.
+          # A unique name per attempt prevents stale artifacts colliding on workflow retries.
           name: github-pages-${{ github.run_attempt }}
           path: ./dist
+
+      # The Pages deployment API can briefly lag behind artifact upload.
+      # Poll the run's artifact list so deploy-pages does not query before metadata is visible.
+      - name: Wait for Pages artifact to become visible
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_NAME: github-pages-${{ github.run_attempt }}
+        run: |
+          for attempt in {1..12}; do
+            artifact_count="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts" --jq "[.artifacts[] | select(.name == \"${ARTIFACT_NAME}\" and .expired == false)] | length")"
+
+            if [ "${artifact_count}" -eq 1 ]; then
+              echo "Found exactly one Pages artifact: ${ARTIFACT_NAME}"
+              exit 0
+            fi
+
+            echo "Waiting for ${ARTIFACT_NAME} to become visible (attempt ${attempt}/12; found ${artifact_count})..."
+            sleep 5
+          done
+
+          echo "::error::Pages artifact ${ARTIFACT_NAME} did not become visible in this workflow run."
+          exit 1
 
       - name: Deploy to GitHub Pages
         id: deployment
