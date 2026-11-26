@@ -24,4 +24,4 @@ h1 em { color: #f0d3a7; font-weight: 400; }
 .cycle-toggle { flex: 0 0 48px; padding: 6px 5px; color: #f5ead8; font: 600 7px Arial, sans-serif; letter-spacing: .12em; border: 1px solid #f2dfc255; border-radius: 5px; background: #f2dfc20e; cursor: pointer; }
 .cycle-toggle:hover { background: #f2dfc222; }
 .time-labels { display: flex; justify-content: space-between; margin: 3px 58px 0 0; color: #e9dfd0bd; font: 7px/1 Arial, sans-serif; letter-spacing: .08em; }
-@media (max-width: 640px) { .hud { top: 28px; } h1 { font-size: 56px; margin-top: 18px; } .hud p { max-width: 190px; font-size: 8px; } .hint { max-width: 190px; font-size: 8px; } .weather { right: 12px; bottom: 12px; width: min(236px, 64vw); padding: 10px 11px 8px; } .credit { bottom: 16px; max-width: 140px; font-size: 7px; } }
+@media (max-width: 640px) { .hud { top: 28px; } h1 { font-size: 56px; margin-top: 18px; } .hud p { max-width: 190px; font-size: 8px; } .hint { max-width: 190px; font-size: 8px; } .weather { right: 12px; bottom: 12px; width: min(236px, 64vw); padding: 10px 11px 8px; } .credit { bottom: 112px; max-width: 140px; font-size: 7px; } }
