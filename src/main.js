@@ -1,4 +1,4 @@
-
+import { formatClock } from './environment/day-cycle.js';
 import { createColosseum } from './colosseum/build.js';
 import { createCity } from './city/build.js';
 import { createEntities } from './entities/build.js';
