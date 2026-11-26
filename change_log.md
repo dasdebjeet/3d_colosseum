@@ -4,6 +4,13 @@ This file records notable project, application, and deployment changes in revers
 
 ## 2026-11-26
 
+### Interior pier foundation continuity fix
+- Extended the 72-bay inner cavea arcade's load-bearing masonry piers down from the upper arcade springing datum to the same lower structural datum as the Colosseum podium/substructure. Added wider travertine bearing blocks at the foot of each pier.
+- Extended both ends of every radial gallery bay pier down to that same datum and added matching bearing blocks. The former radial piers began at y=5.5, leaving their lower portions visually unsupported in the cutaway.
+- Kept the upper arcade, arches and radial bay geometry on their existing shared angular grids; the new lower masonry overlaps the existing pier feet to avoid hairline seams.
+- Validation status: development production build and Chromium runtime smoke test pending.
+
+
 ### Crepidine foundation and interior circulation refinement
 - Replaced the three hollow, open-ended podium cylinder skins and narrow tread rings with a continuous elliptical annular masonry core. The two-tier crepidine now overlaps the first arcade's pier footprint and provides a continuous bearing course from the foundation slab to the facade, addressing the visible gap between the base and the outer structure.
 - Added finished travertine ledges at the inner and outer edges of the plinth and staggered ashlar relief courses around its exposed outer face.
