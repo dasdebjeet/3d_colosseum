@@ -32,11 +32,15 @@ jobs:
       - name: Build production bundle
         run: npm run build
 
-      - name: Verify Blender GLB is present in the Pages bundle
+      - name: Verify Blender GLB and inspect generated HTML entries
         run: |
           test -s public/models/cavea-prototype.glb
           test -s dist/models/cavea-prototype.glb
           ls -lh public/models/cavea-prototype.glb dist/models/cavea-prototype.glb
+          echo "Architectural study production HTML:"
+          sed -n '1,80p' dist/architectural-study.html
+          echo "Production JavaScript assets:"
+          ls -lh dist/assets
       - name: Install Chromium smoke-test runtime
         run: |
           npm install --no-save --package-lock=false playwright@1.56.1
