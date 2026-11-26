@@ -10,6 +10,7 @@ on:
       - main
       - development
       - feature/blender-cavea-prototype
+      - feature/radial-bay-foundation
       - feature/first-radial-bay
 permissions:
   contents: read
