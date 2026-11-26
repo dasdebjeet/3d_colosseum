@@ -74,7 +74,7 @@ try{
   if(!glbResource)throw new Error('The browser never requested the generated cavea GLB.');
   if(await studyPage.locator('#viewport canvas').count()!==1)throw new Error('Architectural study canvas did not initialize.');
   await studyPage.waitForTimeout(800);await mkdir('artifacts',{recursive:true});
-  await page.screenshot({path:'artifacts/browser-cavea-preview.png',fullPage:true});
+  await studyPage.screenshot({path:'artifacts/browser-cavea-preview.png',fullPage:true});
   if(errors.length)throw new Error('Browser checks captured '+errors.length+' error(s).');
   console.log('[browser-smoke] PASS: main scene starts and Blender GLB loads in the study viewer.');
  }finally{await browser.close();}
