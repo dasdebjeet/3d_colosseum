@@ -1,0 +1,27 @@
+* { box-sizing: border-box; }
+html, body, #app { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+body { background: #45494d; color: #f5ead8; font-family: Georgia, 'Times New Roman', serif; }
+canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.hud { position: fixed; z-index: 2; left: clamp(24px, 5vw, 76px); top: clamp(28px, 8vh, 82px); pointer-events: none; text-shadow: 0 2px 18px #33271980; }
+.eyebrow { font: 600 10px/1.2 Arial, sans-serif; letter-spacing: .24em; color: #f2dfc2; }
+.eyebrow span { display: inline-block; width: 17px; height: 1px; background: #e5bd80; vertical-align: middle; margin: 0 10px 3px 0; }
+h1 { font-size: clamp(48px, 7.3vw, 104px); line-height: .82; font-weight: 400; letter-spacing: -.055em; margin: 26px 0 17px; }
+h1 em { color: #f0d3a7; font-weight: 400; }
+.hud p { font: 10px/1.5 Arial, sans-serif; letter-spacing: .19em; margin: 0; color: #fff0d9; }
+.rule { height: 1px; width: 58px; background: #efc994; margin: 23px 0 14px; }
+.hint, .credit { font: 9px/1.6 Arial, sans-serif; letter-spacing: .16em; color: #fff0d9; }
+.hint b { margin: 0 6px; color: #efc994; }
+.credit { position: fixed; bottom: 25px; left: clamp(24px, 5vw, 76px); opacity: .7; }
+.weather { position: fixed; z-index: 3; right: clamp(18px, 4vw, 58px); bottom: 22px; width: 246px; padding: 12px 14px 10px; color: #f5ead8; text-shadow: 0 1px 10px #161a20a0; border: 1px solid #ffffff2c; border-radius: 11px; background: linear-gradient(145deg, #202731b8, #302a24b8); box-shadow: 0 12px 34px #11151b38; backdrop-filter: blur(12px); font-family: Arial, sans-serif; }
+.weather-top { display: flex; align-items: center; gap: 9px; }
+.weather-mark { flex: 0 0 22px; height: 22px; border-radius: 50%; border: 1px solid #e4c797; background: radial-gradient(circle at 42% 40%, #f2d8a8 0 3px, transparent 4px); opacity: .9; }
+.weather-copy { min-width: 0; flex: 1; }
+.weather strong, .weather small { display: block; font: 600 8px/1.5 Arial, sans-serif; letter-spacing: .14em; }
+.weather small { font-weight: 400; opacity: .82; }
+.clock-time { color: #f3d6a6; font: 500 16px/1 Georgia, serif; font-variant-numeric: tabular-nums; }
+.weather-controls { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.time-dial { width: 100%; height: 3px; accent-color: #e5bd80; cursor: pointer; }
+.cycle-toggle { flex: 0 0 48px; padding: 6px 5px; color: #f5ead8; font: 600 7px Arial, sans-serif; letter-spacing: .12em; border: 1px solid #f2dfc255; border-radius: 5px; background: #f2dfc20e; cursor: pointer; }
+.cycle-toggle:hover { background: #f2dfc222; }
+.time-labels { display: flex; justify-content: space-between; margin: 3px 58px 0 0; color: #e9dfd0bd; font: 7px/1 Arial, sans-serif; letter-spacing: .08em; }
+@media (max-width: 640px) { .hud { top: 28px; } h1 { font-size: 56px; margin-top: 18px; } .hud p { max-width: 190px; font-size: 8px; } .hint { max-width: 190px; font-size: 8px; } .weather { right: 12px; bottom: 12px; width: min(236px, 64vw); padding: 10px 11px 8px; } .credit { bottom: 16px; max-width: 140px; font-size: 7px; } }
