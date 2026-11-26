@@ -158,11 +158,16 @@ jobs:
             fi
 
             (
+              # Keep every eligible PR on the same canonical Blender viewer,
+              # while generating its geometry from that PR's own Blender script.
+              cp dev-src/architectural-study.html "$worktree/architectural-study.html"
+              cp dev-src/src/architectural-study.js "$worktree/src/architectural-study.js"
               cd "$worktree"
               npm ci
               blender --background --python scripts/blender/build_cavea_prototype.py
               blender --background --python scripts/blender/build_radial_bay.py
               npm run build -- --base="/3d_colosseum/previews/pr-${number}/"
+              test -s dist/models/radial-bay.glb
               cp dist/architectural-study.html dist/index.html
               test -s dist/index.html
             )
