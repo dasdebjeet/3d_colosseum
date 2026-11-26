@@ -89,10 +89,12 @@ jobs:
             done <<< "$CHANGED_FILES"
           fi
 
-          echo "docs_changed=$DOCS_CHANGED" >> "$GITHUB_OUTPUT"
-          echo "geometry_changed=$GEOMETRY_CHANGED" >> "$GITHUB_OUTPUT"
-          echo "web_changed=$WEB_CHANGED" >> "$GITHUB_OUTPUT"
-          echo "workflows_changed=$WORKFLOWS_CHANGED" >> "$GITHUB_OUTPUT"
+          {
+            echo "docs_changed=$DOCS_CHANGED"
+            echo "geometry_changed=$GEOMETRY_CHANGED"
+            echo "web_changed=$WEB_CHANGED"
+            echo "workflows_changed=$WORKFLOWS_CHANGED"
+          } >> "$GITHUB_OUTPUT"
           echo "Docs: $DOCS_CHANGED | Geometry: $GEOMETRY_CHANGED | Web: $WEB_CHANGED | Workflows: $WORKFLOWS_CHANGED"
 
   docs-validation:
@@ -102,6 +104,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Validate changed Markdown files
         shell: bash
         env:
@@ -240,6 +244,8 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Install browser-test dependency
+        run: npm install --no-save --package-lock=false playwright
       - name: Build site
         run: npm run build
       - name: Cache Playwright browser
