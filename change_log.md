@@ -2,6 +2,14 @@
 
 ## 2026-11-26
 
+### Cavea and vomitorium coordinate integration
+- Unified the prototype's radial access, seating banks and annular gallery geometry on one shared section centreline. The previous model placed stairs, benches and galleries at three different Y coordinates, so their matching radial/elevation datums did not create a physically connected circulation system.
+- Split every seating bench and riser into two blocks around the 2.45 m vomitorium opening, keeping the radial stair passage clear through all five seating registers.
+- Re-centred all three descending stair flights, both intermediate landings, the three gallery floors, bearing piers, springing imposts and voussoir ribs on the same 8.7 m section datum.
+- This is a geometry-connectivity correction, not a claim of surveyed dimensions. The updated Blender render and browser preview must be inspected before architectural acceptance.
+- Validation status: updated Blender generation, production build and Chromium smoke test pending.
+
+
 ### Descending vomitoria and cavea access passages
 - Reworked the two principal radial vomitoria so their floor elevations descend inward from the elliptical praecinctiones toward the lower seating aisles, rather than continuing as level passages.
 - Added eight individually modelled stone treads per passage, stepped cheek walls, aligned portal thresholds and end voussoirs. The sloping barrel-vault soffits now track the stair-flight gradient while maintaining consistent headroom.
