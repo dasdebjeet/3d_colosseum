@@ -409,88 +409,133 @@ function flushOrderDetails() {
   leaves.castShadow=true;root.add(leaves);
 }
 
-// The four-storey perimeter arcade: columns, shadowed arch openings, and continuous entablatures.
+// The four-storey perimeter arcade is generated from one shared bay grid.
+// Arch centres sit at bay midpoints; the load-bearing piers and engaged columns
+// sit on the bay boundaries. This is the critical alignment rule for the facade.
 const levelHeights=[12.5,12.5,12.5,11];
+const bayStep=Math.PI*2/count;
 let yBase=1.5;
 for(let lev=0;lev<levels;lev++) {
-  // The outside wall stays nearly vertical; upper arcades have only a slight setback.
-  const h=levelHeights[lev], rx=RX-lev*.55, rz=RZ-lev*.45;
-  const bayW=2*Math.PI*rx/count, openingW=bayW*.70, archR=Math.min(openingW*.47,h*.28);
-  // Continuous shadowed inner arcade gives the shell real depth.
-  for(let i=0;i<count;i++) {
-    const a=2*Math.PI*i/count; if(brokenAngle(a,lev)) continue;
-    const p=ellipsoidPoint(a,rx,rz);
-    const facade=facadeMats[(i*7+lev*3)%facadeMats.length];
-    if(lev<3) {
-      const springY=yBase+h*.60;
-      const pierW=Math.max(1.35,bayW-openingW);
+  const h=levelHeights[lev],rx=RX-lev*.55,rz=RZ-lev*.45;
+  const bayW=2*Math.PI*rx/count;
+  const openingW=bayW*.70;
+  const pierW=bayW-openingW;
+  const archR=Math.min(openingW*.49,h*.29);
+  const springY=yBase+h*.60;
+  const facadeAt=i=>facadeMats[(i*7+lev*3)%facadeMats.length];
+
+  if(lev<3) {
+    // First build the 80 structural piers. Each pier is shared by the two
+    // adjacent bays, so columns cannot drift away from their supporting mass.
+    for(let i=0;i<count;i++) {
+      const a=i*bayStep;
+      if(brokenAngle(a,lev)) continue;
+      const p=ellipsoidPoint(a,rx,rz);
+      const facade=facadeAt(i);
       addBox(root,pierW,h*.60,5,facade,p.x,yBase+h*.30,p.z,Math.PI/2-a);
       addMasonryPanel(a,p,pierW,yBase+.05,springY-.08,lev,i);
-      archRing(root,p.x,springY,p.z,a,archR,.82,5,stone,16);
-      // A raised central keystone locks the voussoir ring and gives each arch
-      // the characteristic Roman wedge-stone crown.
-      addBox(root,.62,.82,.46,paleStone,p.x,springY+archR+.36,p.z,Math.PI/2-a);
+
+      // Engaged half-columns are centred on the pier axis, not the arch axis.
       const columnX=p.x+Math.cos(a)*2.72,columnZ=p.z+Math.sin(a)*2.72;
-      const shaftHeight=h*.54-.07;
+      const shaftHeight=springY-(yBase+.28)-.58;
       addOrderDetails(lev,columnX,yBase+.28,columnZ,Math.PI/2-a,shaftHeight);
-      // Abacus slab above each capital supports the projecting entablature visually.
-      addBox(root,.98,.22,.98,paleStone,columnX,springY-.12,columnZ,Math.PI/2-a);
-      addBox(root,pierW*1.3,.85,5.8,paleStone,p.x,springY+.4,p.z,Math.PI/2-a);
-      // Masonry above each arch closes the spandrel up to the next floor course.
-      const spandrelBottom=springY+archR+.82;
-      const spandrelHeight=Math.max(.5,yBase+h-.45-spandrelBottom);
-      addBox(root,bayW-.12,spandrelHeight,5,facade,p.x,spandrelBottom+spandrelHeight/2,p.z,Math.PI/2-a);
-      addMasonryPanel(a,p,bayW-.12,spandrelBottom,yBase+h-.42,lev+4,i);
-    } else {
-      // The fourth storey is an attic wall with small rectangular windows.
-      addBox(root,bayW-.08,h-.55,5,facade,p.x,yBase+h/2,p.z,Math.PI/2-a);
-      addMasonryPanel(a,p,bayW-.08,yBase+.22,yBase+h-.38,lev+8,i);
-      // The attic changes from open arcades to a solid Corinthian-pilastered
-      // register. Shallow flutes and a moulded cap articulate every pier.
-      const pilasterX=p.x+Math.cos(a)*2.68,pilasterZ=p.z+Math.sin(a)*2.68;
-      addBox(root,.66,h-.82,.42,paleStone,pilasterX,yBase+h/2,pilasterZ,Math.PI/2-a);
+      addBox(root,1.02,.22,1.02,paleStone,columnX,springY-.12,columnZ,Math.PI/2-a);
+    }
+
+    // Each opening is centred halfway between its two supporting piers.
+    for(let i=0;i<count;i++) {
+      const a=(i+.5)*bayStep;
+      if(brokenAngle(a,lev)) continue;
+      const p=ellipsoidPoint(a,rx,rz);
+      const facade=facadeAt(i);
+      archRing(root,p.x,springY,p.z,a,archR,.88,5,stone,20);
+
+      // The keystone is aligned to the arch crown; adjacent voussoirs form
+      // a continuous radial load path back into the flanking piers.
+      addBox(root,.58,.72,.48,paleStone,p.x,springY+archR+.32,p.z,Math.PI/2-a);
+
+      // Solid spandrel masonry closes the bay above the arch and meets the
+      // continuous storey entablature without leaving rectangular voids.
+      const spandrelBottom=springY+archR+.72;
+      const spandrelTop=yBase+h-.52;
+      const spandrelHeight=Math.max(.25,spandrelTop-spandrelBottom);
+      addBox(root,bayW+.06,spandrelHeight,5,facade,p.x,spandrelBottom+spandrelHeight/2,p.z,Math.PI/2-a);
+      addMasonryPanel(a,p,bayW-.08,spandrelBottom,spandrelTop,lev+4,i);
+    }
+  } else {
+    // The attic is a continuous solid register. Its pilasters continue the
+    // same pier grid from the three lower arcades; windows occupy alternating
+    // bays between them.
+    for(let i=0;i<count;i++) {
+      const a=(i+.5)*bayStep;
+      if(brokenAngle(a,lev)) continue;
+      const p=ellipsoidPoint(a,rx,rz);
+      addBox(root,bayW+.04,h-.5,5,facadeAt(i),p.x,yBase+h/2,p.z,Math.PI/2-a);
+      addMasonryPanel(a,p,bayW-.04,yBase+.22,yBase+h-.34,lev+8,i);
+
+      if(i%2===0) {
+        const wx=p.x+Math.cos(a)*2.56,wz=p.z+Math.sin(a)*2.56;
+        const windowY=yBase+h*.52,windowWidth=.82,windowHeight=1.34;
+        addBox(root,windowWidth,windowHeight,.14,innerStone,wx,windowY,wz,Math.PI/2-a);
+        for(const side of [-1,1]) {
+          const sx=wx-Math.sin(a)*side*(windowWidth/2+.07);
+          const sz=wz+Math.cos(a)*side*(windowWidth/2+.07);
+          addBox(root,.14,windowHeight+.24,.22,paleStone,sx,windowY,sz,Math.PI/2-a);
+        }
+        addBox(root,windowWidth+.28,.14,.22,paleStone,wx,windowY+windowHeight/2+.07,wz,Math.PI/2-a);
+        addBox(root,windowWidth+.34,.18,.3,paleStone,wx,windowY-windowHeight/2-.08,wz,Math.PI/2-a);
+      }
+
+      // Three stone consoles are distributed across each attic bay for the
+      // velarium support system, rather than being mistaken for pilasters.
+      for(let bracket=0;bracket<3;bracket++) {
+        const tangentOffset=(bracket-1)*bayW*.27;
+        const bx=p.x+Math.sin(a)*tangentOffset+Math.cos(a)*2.66;
+        const bz=p.z-Math.cos(a)*tangentOffset+Math.sin(a)*2.66;
+        addBox(root,.42,.32,.58,paleStone,bx,yBase+h-.78,bz,Math.PI/2-a);
+        addBox(root,.22,.2,.4,shadowStone,bx,yBase+h-.53,bz,Math.PI/2-a);
+      }
+    }
+
+    // Corinthian pilasters align exactly above the lower-storey piers.
+    for(let i=0;i<count;i++) {
+      const a=i*bayStep;
+      if(brokenAngle(a,lev)) continue;
+      const p=ellipsoidPoint(a,rx,rz);
+      const px=p.x+Math.cos(a)*2.68,pz=p.z+Math.sin(a)*2.68;
+      addBox(root,.68,h-.82,.44,paleStone,px,yBase+h/2,pz,Math.PI/2-a);
       for(let flute=-2;flute<=2;flute++) {
         const offset=flute*.105;
         addBox(root,.025,h-.98,.025,shadowStone,
-          pilasterX+Math.cos(a+Math.PI/2)*offset,yBase+h/2,
-          pilasterZ+Math.sin(a+Math.PI/2)*offset,Math.PI/2-a);
+          px+Math.sin(a)*offset,yBase+h/2,pz-Math.cos(a)*offset,Math.PI/2-a);
       }
-      addBox(root,.94,.34,.58,paleStone,pilasterX,yBase+h-.58,pilasterZ,Math.PI/2-a);
-      const wx=p.x+Math.cos(a)*2.56, wz=p.z+Math.sin(a)*2.56;
-      const windowY=yBase+h*.52,windowWidth=.78,windowHeight=1.32;
-      // Forty square attic windows alternate with solid bays, matching the
-      // historic upper register rather than repeating a window in every bay.
-      if(i%2===0) {
-        addBox(root,windowWidth,windowHeight,.12,innerStone,wx,windowY,wz,Math.PI/2-a);
-        for(const side of [-1,1])addBox(root,.14,windowHeight+.24,.2,paleStone,wx-Math.sin(a)*side*(windowWidth/2+.07),windowY,wz+Math.cos(a)*side*(windowWidth/2+.07),Math.PI/2-a);
-        addBox(root,windowWidth+.28,.14,.2,paleStone,wx,windowY+windowHeight/2+.07,wz,Math.PI/2-a);
-        addBox(root,windowWidth+.34,.18,.28,paleStone,wx,windowY-windowHeight/2-.08,wz,Math.PI/2-a);
-      }
-      // Three projecting travertine consoles between the pilasters carry the
-      // sockets for the wooden velarium masts.
-      for(let bracket=0;bracket<3;bracket++) {
-        const bx=p.x+Math.cos(a)*(2.62+.18*bracket),bz=p.z+Math.sin(a)*(2.62+.18*bracket);
-        addBox(root,.46,.34,.62,paleStone,bx,yBase+h-.82,bz,Math.PI/2-a);
-        addBox(root,.24,.24,.42,shadowStone,bx,yBase+h-.56,bz,Math.PI/2-a);
-      }
+      addBox(root,.98,.34,.62,paleStone,px,yBase+h-.58,pz,Math.PI/2-a);
     }
   }
-  // Belt courses stop at the collapsed end instead of drawing a stripe across the gap.
+
+  // Continuous, concentric entablature profiles bind every bay into one
+  // elliptical storey. They stop only at the deliberately ruined sector.
   const gapWidth=brokenWidthAt(lev),arcStart=brokenCenter+gapWidth,arcLength=Math.PI*2-2*gapWidth;
-  const course=new THREE.Curve();
-  course.getPoint=(t,target=new THREE.Vector3())=>{
-    const a=arcStart+arcLength*t;
-    return target.set((rx+1.1)*Math.cos(a),yBase+h-.25,(rz+1.1)*Math.sin(a));
-  };
-  // Multi-step cornice/entablature: fascia, projecting drip moulding and
-  // narrow upper fillet. These continuous profiles separate the classical orders.
-  for(const [height,radius,material] of [[yBase+h-.48,.20,stone],[yBase+h-.23,.34,paleStone],[yBase+h-.02,.15,paleStone]]) {
+  for(const [height,radius,material] of [
+    [yBase+h-.48,.2,stone],
+    [yBase+h-.23,.34,paleStone],
+    [yBase+h-.02,.15,paleStone]
+  ]) {
     const profile=new THREE.Curve();
-    profile.getPoint=(t,target=new THREE.Vector3())=>{const a=arcStart+arcLength*t;return target.set((rx+1.1)*Math.cos(a),height,(rz+1.1)*Math.sin(a));};
-    const moulding=new THREE.Mesh(new THREE.TubeGeometry(profile,144,radius,8,false),material);
-    moulding.castShadow=true; moulding.receiveShadow=true;root.add(moulding);
+    profile.getPoint=(t,target=new THREE.Vector3())=>{
+      const a=arcStart+arcLength*t;
+      return target.set((rx+1.1)*Math.cos(a),height,(rz+1.1)*Math.sin(a));
+    };
+    const moulding=new THREE.Mesh(new THREE.TubeGeometry(profile,192,radius,8,false),material);
+    moulding.castShadow=true;moulding.receiveShadow=true;root.add(moulding);
   }
   yBase+=h;
+}
+// Batch all repeated voussoirs after every storey has contributed its arches.
+for(const batch of archBatches.values()) {
+  const mesh=new THREE.InstancedMesh(batch.geometry,batch.material,batch.matrices.length);
+  batch.matrices.forEach((matrix,i)=>mesh.setMatrixAt(i,matrix));
+  mesh.castShadow=true;mesh.receiveShadow=true;root.add(mesh);
 }
 // The inner arcade supports the stone seating bowl; this keeps the cutaway readable.
 // Repeated voussoirs share geometry and render as instances for smooth interaction.

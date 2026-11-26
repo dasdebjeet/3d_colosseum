@@ -4,6 +4,17 @@ This file records notable project, application, and deployment changes in revers
 
 ## 2026-11-26
 
+### Exterior facade alignment and structural bay reconstruction
+- Rebuilt the outer arcade around a shared 80-bay elliptical grid. Arch openings are centred in each bay; structural piers and their engaged columns are centred on the boundaries between bays, correcting the previous geometry where both were placed at the same angular positions.
+- Split facade construction into coordinated pier and arch passes so each pier is shared by adjacent openings and columns sit directly on their supporting travertine mass.
+- Reworked spandrel infill so it begins at each arch crown and closes cleanly to the continuous storey entablature; increased voussoir segmentation and depth for more substantial arch rings.
+- Aligned attic pilasters to the same pier grid, with forty windows occupying alternating bays and three velarium consoles distributed within each bay.
+- Preserved the three open arcade storeys, solid attic register, and deliberate collapsed sector.
+- Architectural basis: the official archaeological architecture guide documents 80 arches in each of the first three orders, engaged half-columns on load-bearing piers, and a solid attic with pilasters and alternating windows. Art of Making documents the irregular travertine blocks in spandrels and voussoir construction.
+- References: https://colosseo-roma.it/en/explore/coliseum/architecture/ ; https://artofmaking.ac.uk/explore/sources/413/ ; https://artofmaking.ac.uk/explore/sources/414/ ; https://colosseo.it/en/southern-ambulatories/
+- Validation status: development build and Chromium runtime smoke test pending; visual browser review required before moving on.
+
+
 ### Runtime error fix and browser smoke testing
 - Fixed the hypogeum corridor wall-height scope bug: `wallHeight` was declared inside the side-wall loop but reused afterward when constructing corridor end returns, causing `ReferenceError: wallHeight is not defined` during scene creation. The value is now scoped to the corridor, where both wall-building operations can safely use it.
 - Added a project favicon and declared it in the document head using Vite's deployment base path, eliminating the `/favicon.ico` 404 on GitHub Pages.
