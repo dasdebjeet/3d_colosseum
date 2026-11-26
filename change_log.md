@@ -4,6 +4,16 @@ This file records notable project, application, and deployment changes in revers
 
 ## 2026-11-26
 
+### Interior reconstruction — hypogeum and arena engineering
+- Replaced the previous shallow rectangular service pit with an expanded cutaway beneath the arena deck.
+- Built a central axial service corridor and fourteen parallel lateral corridors, with continuous semicylindrical barrel-vault soffits, repeated transverse stone ribs, corridor floors, piers and connected cross-passages.
+- Added twenty-eight timber freight-lift stations with guide frames, slatted cages, capstan axles and winding wheels. These are an interpretive 3D reconstruction of the documented lift system, not a claim that every station occupied this exact position in every historical phase.
+- Reworked the arena opening and timber deck bearers so the underground plan can be inspected from the existing cutaway view.
+- Historical basis: the official Parco archeologico del Colosseo describes the large central passage, fourteen lateral corridors, control rooms and freight lifts; its lift exhibit documents 28 Flavian-period windlasses and 20 mobile platforms. The engineering study describes the monument's radial and concentric masonry walls and inclined concrete vaults.
+- References: https://colosseo.it/en/marvels/the-underground-levels-of-the-colosseum/ ; https://colosseo.it/en/opere/elevators-and-platforms-or-the-machinery-behind-the-show/ ; https://www.ilasl.org/Scienze/article/download/872/884 ; https://www.asce.org/publications-and-news/civil-engineering-source/civil-engineering-magazine/article/2021/09/colosseum-floor-reborn-with-monumental-engineering-solution/
+- Validation status: awaiting development production build and visual inspection.
+
+
 ### Architectural research and facade reconstruction
 - Researched the Colosseum's Flavian-period architectural system using the Oxford Classical Dictionary entry by Heinz-Jürgen Beste, the official Colosseum archaeological site's architecture guide, Open Yale Courses (Diana E. E. Kleiner, HSAR 252 Lecture 12), and the King's College London Art of Making monument record.
 - Grounded the reconstruction in the documented elliptical plan (approximately 188 × 156 m), three superimposed arcades of 80 bays, a fourth attic register, and the Tuscan/Doric → Ionic → Corinthian → Corinthian pilaster hierarchy.

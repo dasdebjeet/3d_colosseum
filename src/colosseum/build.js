@@ -89,29 +89,126 @@ for(let i=0;i<3;i++) {
 }
 // Arena floor with an actual opening over the exposed hypogeum.
 const arenaShape=new THREE.Shape();arenaShape.absellipse(0,0,1,.78,0,Math.PI*2,false,0);
-const arenaHole=new THREE.Path();arenaHole.moveTo(-.35,-.15);arenaHole.lineTo(-.35,.15);arenaHole.lineTo(.35,.15);arenaHole.lineTo(.35,-.15);arenaHole.closePath();arenaShape.holes.push(arenaHole);
+const arenaHole=new THREE.Path();arenaHole.moveTo(-.5,-.45);arenaHole.lineTo(-.5,.45);arenaHole.lineTo(.5,.45);arenaHole.lineTo(.5,-.45);arenaHole.closePath();arenaShape.holes.push(arenaHole);
 const arena=new THREE.Mesh(new THREE.ShapeGeometry(arenaShape,96),new THREE.MeshStandardMaterial({color:0xbba783,roughness:1}));
-arena.scale.set(38,29,1);arena.rotation.x=-Math.PI/2;arena.position.y=5.55;arena.receiveShadow=true;root.add(arena);
-// Timber grates and the dark service corridors remain below the arena opening.
-
-const hypogeumFloor=new THREE.Mesh(new THREE.PlaneGeometry(25.5,8.3),innerStone);
-hypogeumFloor.rotation.x=-Math.PI/2;hypogeumFloor.position.set(0,3.62,0);hypogeumFloor.receiveShadow=true;root.add(hypogeumFloor);
-for(let side of [-1,1]) addBox(root,26.5,1.85,.34,shadowStone,0,4.57,side*4.15);
-for(let side of [-1,1]) addBox(root,.34,1.85,8.3,shadowStone,side*13.1,4.57,0);
-for(let i=-5;i<=5;i++) addBox(root,25,.22,.32,timber,0,4.82,i*.74);
-for(let i=-3;i<=3;i++) addBox(root,.32,.2,8.1,shadowStone,i*3.5,4.99,0);
-// Low service partitions and four timber hoists make the hypogeum read as a// working system of rooms and lifts rather than a dark, empty rectangular pit.
-for(let bay=-3;bay<=3;bay++) {
-  const x=bay*3.45;
-  for(const side of [-1,1]) addBox(root,.28,.92,2.45,shadowStone,x,4.08,side*2.75);
-  if(bay<3) addBox(root,.26,.7,1.1,shadowStone,x+1.65,3.97,0);
+arena.scale.set(38,29,1);arena.rotation.x=-Math.PI/2;arena.position.y=5.82;arena.receiveShadow=true;root.add(arena);
+// The hypogeum is reconstructed as a true network of parallel vaulted
+// service corridors beneath the removable arena deck, not a single rectangular pit.
+const hypogeumFloorY=3.55,springY=4.82,lateralRadius=.64,centralRadius=1.02;
+const corridorLength=35.5,corridorHalf=corridorLength/2;
+const hypogeumWidth=25.4;
+const hypogeumFloor=new THREE.Mesh(new THREE.PlaneGeometry(corridorLength+1,hypogeumWidth),innerStone);
+hypogeumFloor.rotation.x=-Math.PI/2;hypogeumFloor.position.set(0,hypogeumFloorY,-.1);hypogeumFloor.receiveShadow=true;root.add(hypogeumFloor);
+const vaultMaterial=new THREE.MeshStandardMaterial({map:stoneMap,bumpMap:stoneMap,bumpScale:.045,color:0x9d896e,roughness:1,side:THREE.DoubleSide});
+function makeBarrelVault(centerZ,radius,spring,material) {
+  // Continuous semicylindrical masonry soffit. Ribs added below articulate
+  // each bay and cast the deep repeating shadows of Roman corridor vaults.
+  const along=48,around=20,positions=[],indices=[];
+  for(let i=0;i<=along;i++) {
+    const x=-corridorHalf+corridorLength*i/along;
+    for(let j=0;j<=around;j++) {
+      const angle=Math.PI*j/around;
+      positions.push(x,spring+Math.sin(angle)*radius,centerZ+Math.cos(angle)*radius);
+      if(i<along&&j<around) {
+        const a=i*(around+1)+j,b=a+around+1;
+        indices.push(a,b,a+1,b,b+1,a+1);
+      }
+    }
+  }
+  const geometry=new THREE.BufferGeometry();
+  geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+  geometry.setIndex(indices);geometry.computeVertexNormals();
+  const vault=new THREE.Mesh(geometry,material);
+  vault.castShadow=true;vault.receiveShadow=true;root.add(vault);
 }
-for(const x of [-9,-3,3,9]) {
-  for(const dx of [-1,1]) for(const z of [-.85,.85]) addBox(root,.2,1.05,.2,timber,x+dx*1.15,4.17,z);
-  addBox(root,2.5,.2,.2,timber,x,4.68,-.85);addBox(root,2.5,.2,.2,timber,x,4.68,.85);
-  addBox(root,.2,.18,1.75,timber,x-1.15,4.68,0);addBox(root,.2,.18,1.75,timber,x+1.15,4.68,0);
-  const axle=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,1.9,12),timber);axle.rotation.x=Math.PI/2;axle.position.set(x,4.86,0);root.add(axle);
-  for(const z of [-.92,.92]) {const wheel=new THREE.Mesh(new THREE.TorusGeometry(.48,.09,8,18),timber);wheel.position.set(x,4.86,z);wheel.rotation.y=Math.PI/2;root.add(wheel);}
+const corridorCenters=[0];
+for(let i=0;i<7;i++) {
+  const offset=1.95+i*1.48;
+  corridorCenters.push(-offset,offset);
+}
+corridorCenters.sort((a,b)=>a-b);
+const corridorSpecs=corridorCenters.map(centerZ=>({
+  centerZ,
+  radius:centerZ===0?centralRadius:lateralRadius,
+  width:centerZ===0?2.08:1.28,
+  spring:centerZ===0?4.70:springY
+}));
+const corridorBounds=corridorSpecs.map(c=>({left:c.centerZ-c.width/2,right:c.centerZ+c.width/2}));
+for(let i=0;i<corridorSpecs.length;i++) {
+  const corridor=corridorSpecs[i],{centerZ,width,radius,spring}=corridor;
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(corridorLength,width),innerStone);
+  floor.rotation.x=-Math.PI/2;floor.position.set(0,hypogeumFloorY+.012,centerZ);floor.receiveShadow=true;root.add(floor);
+  makeBarrelVault(centerZ,radius,spring,vaultMaterial);
+  // Repeated stone transverse ribs visually divide the long barrel vault into bays.
+  for(let x=-15;x<=15;x+=5) archRing(root,x,spring,centerZ,0,radius-.015,.13,width+.12,paleStone,14);
+  // Outer side walls are continuous; shared party walls are segmented around
+  // four arched cross-passages so the underground network remains connected.
+  for(const side of [-1,1]) {
+    const boundary=centerZ+side*width/2;
+    const hasNeighbour=corridorSpecs.some((other,j)=>j!==i&&Math.abs(other.centerZ-boundary-other.width/2)<.08||j!==i&&Math.abs(other.centerZ+other.width/2-boundary)<.08);
+    const wallThickness=.2,wallHeight=spring-hypogeumFloorY;
+    const doorCenters=hasNeighbour?[-12,-4,4,12]:[];
+    let cursor=-corridorHalf;
+    for(const doorX of doorCenters) {
+      const gap=1.12,left=doorX-gap/2,right=doorX+gap/2;
+      if(left>cursor) addBox(root,left-cursor,wallHeight,wallThickness,(i%2)?shadowStone:stone,(left+cursor)/2,(spring+hypogeumFloorY)/2,boundary);
+      // Stone lintel and a semicircular voussoir arch define each cross-passage.
+      addBox(root,gap,.24,wallThickness,paleStone,doorX,spring-.12,boundary);
+      archRing(root,doorX,spring-.22,boundary,Math.PI/2,.43,.13,wallThickness+.04,paleStone,10);
+      cursor=right;
+    }
+    if(cursor<corridorHalf) addBox(root,corridorHalf-cursor,wallHeight,wallThickness,(i%2)?shadowStone:stone,(cursor+corridorHalf)/2,(spring+hypogeumFloorY)/2,boundary);
+  }
+  // End portals open toward the axial service galleries and expose the depth of
+  // each passage in the cutaway. Short returns frame the corridor mouths.
+  for(const endX of [-corridorHalf,corridorHalf]) {
+    for(const side of [-1,1]) addBox(root,.34,wallHeight*.62,.22,stone,endX,(hypogeumFloorY+spring)/2,centerZ+side*(width/2+.11));
+  }
+}
+// Main axial passage has broader piers and a higher vault than the side corridors.
+for(const side of [-1,1]) addBox(root,corridorLength,.3,.34,paleStone,0,5.52,side*1.22);
+// Timber arena bearers bridge the hypogeum at intervals, with removable deck panels.
+for(let x=-16;x<=16;x+=2.4) {
+  addBox(root,.24,.22,hypogeumWidth,timber,x,5.68,0);
+  for(let z=-11.5;z<=11.5;z+=2.3) addBox(root,2.15,.12,2.12,timber,x,5.78,z);
+}
+// Twenty-eight compact freight lifts: paired stations in each of the fourteen
+// lateral corridors, with timber cages, guide posts, capstan axles and winding wheels.
+const liftWheelGeometry=new THREE.TorusGeometry(.42,.075,8,20);
+const liftAxleGeometry=new THREE.CylinderGeometry(.075,.075,1.35,12);
+const liftWheelMatrices=[],liftAxleMatrices=[];
+const liftDummy=new THREE.Object3D();
+for(let corridorIndex=0;corridorIndex<corridorSpecs.length;corridorIndex++) {
+  const corridor=corridorSpecs[corridorIndex];if(corridor.centerZ===0)continue;
+  for(const x of [-9,9]) {
+    const z=corridor.centerZ,platformY=3.86,cageW=.78,cageD=.78;
+    addBox(root,1.18,.16,1.12,timber,x,platformY,z);
+    for(const dx of [-1,1])for(const dz of [-1,1]) addBox(root,.12,1.18,.12,timber,x+dx*cageW/2,4.51,z+dz*cageD/2);
+    addBox(root,1.02,.12,.12,timber,x,5.10,z-cageD/2);
+    addBox(root,1.02,.12,.12,timber,x,5.10,z+cageD/2);
+    addBox(root,.12,.12,.9,timber,x-cageW/2,5.10,z);
+    addBox(root,.12,.12,.9,timber,x+cageW/2,5.10,z);
+    // The capstan shaft runs across the cage mouth; paired wheels are aligned
+    // with the axle and kept as instanced geometry for a modest draw-call cost.
+    liftDummy.position.set(x,5.24,z);liftDummy.rotation.set(Math.PI/2,0,0);liftDummy.scale.set(1,1,1);liftDummy.updateMatrix();liftAxleMatrices.push(liftDummy.matrix.clone());
+    for(const side of [-1,1]) {
+      liftDummy.position.set(x,5.24,z+side*.72);liftDummy.rotation.set(Math.PI/2,0,0);liftDummy.updateMatrix();liftWheelMatrices.push(liftDummy.matrix.clone());
+      addBox(root,.045,1.15,.045,timber,x+side*.22,4.62,z);
+    }
+    addBox(root,.92,.08,.08,timber,x,4.95,z);
+    // A slatted cage floor and corner braces make the lift legible from above.
+    for(let slat=-2;slat<=2;slat++) addBox(root,.08,.06,.82,timber,x+slat*.18,3.97,z);
+  }
+}
+const liftWheels=new THREE.InstancedMesh(liftWheelGeometry,timber,liftWheelMatrices.length);
+liftWheelMatrices.forEach((matrix,i)=>liftWheels.setMatrixAt(i,matrix));liftWheels.castShadow=true;root.add(liftWheels);
+const liftAxles=new THREE.InstancedMesh(liftAxleGeometry,timber,liftAxleMatrices.length);
+liftAxleMatrices.forEach((matrix,i)=>liftAxles.setMatrixAt(i,matrix));liftAxles.castShadow=true;root.add(liftAxles);
+// Darkened threshold stones and numbered bay markers distinguish service access points.
+for(let i=0;i<14;i++) {
+  const corridor=corridorSpecs.filter(c=>c.centerZ!==0)[i];
+  addBox(root,.28,.16,corridor.width-.12,shadowStone,-17.65,3.64,corridor.centerZ);
+  addBox(root,.28,.16,corridor.width-.12,shadowStone,17.65,3.64,corridor.centerZ);
 }
 // A close inner arcade and a continuous rake of stone tiers form a connected cavea.
 const innerWall={rx:45,rz:36.6,y:5.6,h:8.1,count:72};
