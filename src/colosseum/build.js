@@ -247,6 +247,31 @@ for(let i=0;i<14;i++) {
 }
 // A close inner arcade and a continuous rake of stone tiers form a connected cavea.
 const innerWall={rx:45,rz:36.6,y:5.6,h:8.1,count:72};
+// The lower inner arcade piers must continue down to the arena-side substructure.
+// Previously their visible masonry began at y=5.6 with no lower bearing mass,
+// making the inner ring read as a row of columns suspended above the arena.
+const innerPierFootingY=1.56;
+const innerPierFootingHeight=innerWall.y-innerPierFootingY;
+const innerPierFootingMaterial=new THREE.MeshStandardMaterial({
+  map:stoneMap,bumpMap:stoneMap,bumpScale:.035,color:0xa9977b,roughness:1
+});
+for(let i=0;i<innerWall.count;i++) {
+  const a=2*Math.PI*i/innerWall.count;
+  if(brokenAngle(a,3))continue;
+  const p=ellipsoidPoint(a,innerWall.rx,innerWall.rz);
+  const bay=2*Math.PI*innerWall.rx/innerWall.count;
+  const opening=Math.min(bay*.57,3.25);
+  const pierWidth=bay-opening;
+  // Deep masonry piers are aligned with the upper arcade piers and overlap
+  // their foot by a small amount, creating a continuous vertical load path.
+  addBox(root,pierWidth+.18,innerPierFootingHeight,4.95,
+    innerPierFootingMaterial,p.x,
+    innerPierFootingY+innerPierFootingHeight/2,p.z,Math.PI/2-a);
+  // A broad impost/plinth at floor level spreads the pier load onto the
+  // hypogeum/arena substructure and visually removes the daylight seam.
+  addBox(root,pierWidth+.48,.34,5.35,paleStone,
+    p.x,innerPierFootingY+.17,p.z,Math.PI/2-a);
+}
 for(let i=0;i<innerWall.count;i++) {
   const a=2*Math.PI*i/innerWall.count,p=ellipsoidPoint(a,innerWall.rx,innerWall.rz),bay=2*Math.PI*innerWall.rx/innerWall.count;
   const open=Math.min(bay*.57,3.25),archR=Math.min(open*.46,2.1),spring=innerWall.y+innerWall.h*.62,mat=facadeMats[i%facadeMats.length];
@@ -620,8 +645,19 @@ for(let bayIndex=0;bayIndex<radialBays.length;bayIndex++) {
   for(let i=0;i<radialCount;i++) {
     const a=i*Math.PI*2/radialCount,mat=facadeMats[(i+bayIndex*2)%facadeMats.length],left=ellipsoidPoint(a,bay.start+radialPier/2,(RZ/RX)*(bay.start+radialPier/2)),right=ellipsoidPoint(a,bay.end-radialPier/2,(RZ/RX)*(bay.end-radialPier/2));
     const pierH=bay.spring-5.5;
-    addBox(root,radialPier,pierH,radialDepth,mat,left.x,5.5+pierH/2,left.z,-a);
-    addBox(root,radialPier,pierH,radialDepth,mat,right.x,5.5+pierH/2,right.z,-a);
+    // Continue each radial gallery pier down to the same structural datum as
+    // the inner arcade. The former 5.5m-high start left these internal supports
+    // visibly detached from the arena-side foundation when viewed in cutaway.
+    const supportBottom=1.56,supportHeight=bay.spring-supportBottom;
+    addBox(root,radialPier,supportHeight,radialDepth+.28,mat,
+      left.x,supportBottom+supportHeight/2,left.z,-a);
+    addBox(root,radialPier,supportHeight,radialDepth+.28,mat,
+      right.x,supportBottom+supportHeight/2,right.z,-a);
+    // Seat the radial supports on broad travertine bearing blocks.
+    addBox(root,radialPier+.62,.36,radialDepth+.62,paleStone,
+      left.x,supportBottom+.18,left.z,-a);
+    addBox(root,radialPier+.62,.36,radialDepth+.62,paleStone,
+      right.x,supportBottom+.18,right.z,-a);
     const mid=(bay.start+bay.end)/2,p=ellipsoidPoint(a,mid,(RZ/RX)*mid);
     archRing(root,p.x,bay.spring,p.z,a,archR,.58,radialDepth+.04,paleStone,12,true);
     addBox(root,span,fillH,radialDepth,mat,p.x,archTop+fillH/2,p.z,-a);
