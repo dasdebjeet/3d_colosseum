@@ -180,7 +180,7 @@ def main():
     # extending from radius 40 to 78 m and only +/-2.25 degrees in azimuth.
     # Frame the actual bay centroid (59, 0), not the global origin.
     scene=bpy.context.scene
-    scene.render.engine="BLENDER_EEVEE_NEXT"
+    scene.render.engine="BLENDER_EEVEE"
     scene.world.color=(0.22,0.22,0.22)
     scene.view_settings.view_transform="Standard"
     scene.view_settings.look="Medium High Contrast"
