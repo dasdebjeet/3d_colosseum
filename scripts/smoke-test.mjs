@@ -31,9 +31,10 @@ try{
   if(await page.locator('#app canvas[data-engine^="three.js"]').count()!==1)throw new Error('Main Three.js canvas did not initialize.');
   const favicon=await page.request.get(origin+basePath+'favicon.svg');
   if(!favicon.ok())recordError('Favicon returned HTTP '+favicon.status());
+  const glbPromise=page.waitForResponse(r=>r.url().includes('/models/cavea-prototype.glb'),{timeout:20000});
   const study=await page.goto(origin+basePath+'architectural-study.html',{waitUntil:'networkidle',timeout:30000});
   if(!study||!study.ok())throw new Error('Architectural study page failed to load.');
-  const glb=await page.waitForResponse(r=>r.url().includes('/models/cavea-prototype.glb'),{timeout:20000});
+  const glb=await glbPromise;
   if(!glb.ok())recordError('Cavea GLB returned HTTP '+glb.status());
   await page.getByText('Model loaded · orbit to inspect').waitFor({timeout:30000});
   if(await page.locator('#viewport canvas').count()!==1)throw new Error('Architectural study canvas did not initialize.');
