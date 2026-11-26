@@ -18,3 +18,8 @@ This file preserves the development-branch history of the superseded PR #19 draf
 - Closed PR #19 without merging it.
 - Restored `src/colosseum/build.js` on `development` to the stable `main` implementation; the earlier primitive-based cavea rewrite is no longer active.
 - The Blender-authored section workflow is the active reconstruction path.
+
+### Branch-history reconciliation — 2026-11-26
+- Reconciled the existing `main` history into `development` with a two-parent merge commit after the feature-to-development integration.
+- The merge preserves the full ancestry of both branches. The development source tree remains authoritative because its change-aware CI and combined production/development Pages workflow supersede the earlier main workflow implementations.
+- The merged-development Blender build is published at `/previews/development/`; the production root remains built from `main`.
