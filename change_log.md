@@ -8,7 +8,7 @@ This file records notable project, application, and deployment changes in revers
 - Replaced the coarse randomized stone atlas with deterministic, higher-resolution procedural travertine maps: warm block-to-block colour variation, recessed mortar joints, mineral streaks, small chips, weathering deposits, and fine grain.
 - Added matching relief and roughness maps so directional lighting responds to surface variation instead of relying on colour alone.
 - Kept textures generated locally at runtime; no external assets or network downloads were introduced. Shared materials and the existing instanced geometry remain in place to protect draw-call and loading performance.
-- Validation status: awaiting the development build workflow.
+- Validation: development production-build workflow completed successfully for the material and changelog commits (runs 45776557646 and 45776561201). Runtime visual verification in a browser is still outstanding.
 
 
 ### Deployment reliability
