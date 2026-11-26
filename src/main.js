@@ -4,31 +4,12 @@ import { scene } from './core/scene.js';
 import { camera } from './core/camera.js';
 import { renderer } from './core/renderer.js';
 import { controls } from './core/controls.js';
+import { DAY_LENGTH, dayState, formatClock } from './environment/day-cycle.js';
 
 import './style.css';
 const skyCanvas=document.createElement('canvas');skyCanvas.width=768;skyCanvas.height=384;
 const skyCtx=skyCanvas.getContext('2d');
 const skyTexture=new THREE.CanvasTexture(skyCanvas);skyTexture.colorSpace=THREE.SRGBColorSpace;
-const DAY_LENGTH=160;
-const skyFrames=[
-  {p:0,top:'#101d35',upper:'#253651',horizon:'#53667c',lower:'#697282'},
-  {p:.16,top:'#304765',upper:'#7a8290',horizon:'#e3a47d',lower:'#c9a17e'},
-  {p:.24,top:'#4d789e',upper:'#a0c4dc',horizon:'#f4c49b',lower:'#dac0a0'},
-  {p:.42,top:'#2774b4',upper:'#61a8dd',horizon:'#d2efff',lower:'#b9dced'},
-  {p:.62,top:'#2774b4',upper:'#61a8dd',horizon:'#d2efff',lower:'#b9dced'},
-  {p:.72,top:'#5a718e',upper:'#b88b81',horizon:'#f2a16f',lower:'#d6ad8e'},
-  {p:.81,top:'#3d506d',upper:'#696c7b',horizon:'#b77b70',lower:'#93807b'},
-  {p:.89,top:'#172238',upper:'#303b54',horizon:'#50505e',lower:'#71685f'},
-  {p:1,top:'#172238',upper:'#303b54',horizon:'#50505e',lower:'#71685f'},
-];
-const skyStars=Array.from({length:150},()=>({x:Math.random()*768,y:Math.random()*175,r:.35+Math.random()*1.15,a:.3+Math.random()*.7}));
-let skyLastPaint=-1;
-function smoothstep(a,b,x){const t=THREE.MathUtils.clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);}
-function dayState(minutes){
-  const phase=(minutes/1440)%1,sunAltitude=Math.sin((phase-.25)*Math.PI*2);
-  const daylight=smoothstep(-.19,.15,sunAltitude),golden=daylight*(1-smoothstep(.12,.82,Math.abs(sunAltitude)));
-  return {phase,sunAltitude,daylight,golden,night:1-daylight};
-}
 function skyColor(key,phase) {
   let index=0;while(index<skyFrames.length-2&&skyFrames[index+1].p<phase)index++;
   const a=skyFrames[index],b=skyFrames[index+1],amount=THREE.MathUtils.clamp((phase-a.p)/(b.p-a.p),0,1);
@@ -796,7 +777,6 @@ document.querySelector('#app').appendChild(weatherBadge);
 const weatherStatus=weatherBadge.querySelector('small');
 const timeDial=weatherBadge.querySelector('.time-dial'),clockReadout=weatherBadge.querySelector('.clock-time'),cycleToggle=weatherBadge.querySelector('.cycle-toggle');
 let dayMinute=660,cyclePlaying=true,lastFrameTime=0;
-const formatClock=minutes=>`${String(Math.floor(minutes/60)%24).padStart(2,'0')}:${String(Math.floor(minutes)%60).padStart(2,'0')}`;
 timeDial.addEventListener('input',()=>{dayMinute=Number(timeDial.value);cyclePlaying=false;cycleToggle.textContent='PLAY';clockReadout.textContent=formatClock(dayMinute);});
 cycleToggle.addEventListener('click',()=>{cyclePlaying=!cyclePlaying;cycleToggle.textContent=cyclePlaying?'PAUSE':'PLAY';});
 const clock=new THREE.Clock();
