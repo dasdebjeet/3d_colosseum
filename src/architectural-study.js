@@ -19,7 +19,7 @@ const key=new THREE.DirectionalLight(0xffe5bd,3.1); key.position.set(-12,26,18);
 const fill=new THREE.DirectionalLight(0xc2d4df,1.2); fill.position.set(22,12,-18); scene.add(fill);
 const grid=new THREE.GridHelper(48,48,0x777565,0x4a4b40); grid.position.set(12,-.8,0); scene.add(grid);
 new GLTFLoader().load(
-  \`${import.meta.env.BASE_URL}models/cavea-prototype.glb\`,
+  import.meta.env.BASE_URL + 'models/cavea-prototype.glb',
   (gltf)=>{
     const model=gltf.scene;
     model.traverse((o)=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
