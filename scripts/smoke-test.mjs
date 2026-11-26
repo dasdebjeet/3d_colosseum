@@ -47,9 +47,13 @@ try {
 
   await waitForPreview();
 
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({
+    headless: true,
+    // Force Chromium's supported software WebGL path on hosted CI machines.
+    args: ['--enable-webgl', '--use-gl=angle', '--use-angle=swiftshader', '--disable-dev-shm-usage'],
+  });
   try {
-    const page = await browser.newPage();
+    const page = await browser.newPage({ viewport: { width: 800, height: 600 }, deviceScaleFactor: 1 });
     page.on('pageerror', error => recordError(`Uncaught page exception: ${error.stack || error.message}`));
     page.on('console', message => {
       if (message.type() === 'error') recordError(`Console error: ${message.text()}`);
@@ -58,18 +62,13 @@ try {
     const response = await page.goto(`${origin}${basePath}`, { waitUntil: 'networkidle', timeout: 30_000 });
     if (!response?.ok()) throw new Error(`Application returned HTTP ${response?.status() ?? 'no response'}.`);
 
-    // The scene intentionally creates thousands of instanced architectural details;
-    // allow slower hosted CI CPUs more time for synchronous scene construction.
-    try {
-      await page.waitForSelector('#app canvas', { state: 'attached', timeout: 60_000 });
-    } catch (error) {
-      const appMarkup = await page.locator('#app').innerHTML().catch(() => '<unavailable>');
-      throw new Error(`3D canvas was not attached. Captured browser errors: ${errors.join(' | ') || 'none'}; app markup: ${appMarkup.slice(0, 500)}; ${error.message}`);
+    // Let module startup complete, then inspect the real DOM. A locator count
+    // avoids polling page-side JavaScript while Three.js is compiling its first frame.
+    await new Promise(resolve => setTimeout(resolve, 2_000));
+    const canvasCount = await page.locator('#app canvas[data-engine^="three.js"]').count();
+    if (canvasCount !== 1) {
+      throw new Error(`Expected one Three.js canvas after startup, found ${canvasCount}. Captured browser errors: ${errors.join(' | ') || 'none'}`);
     }
-    await page.waitForFunction(() => {
-      const canvas = document.querySelector('#app canvas');
-      return canvas && canvas.width > 0 && canvas.height > 0;
-    }, undefined, { timeout: 15_000 });
 
     const faviconResponse = await page.request.get(`${origin}${basePath}favicon.svg`);
     if (!faviconResponse.ok()) recordError(`Favicon request failed with HTTP ${faviconResponse.status()}.`);
