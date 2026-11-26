@@ -36,9 +36,13 @@ try{
   const study=await page.goto(origin+basePath+'architectural-study.html',{waitUntil:'networkidle',timeout:30000});
   if(!study||!study.ok())throw new Error('Architectural study page failed to load.');
   await page.waitForTimeout(1200);
+  await mkdir('artifacts',{recursive:true});
+  await page.screenshot({path:'artifacts/browser-cavea-preview.png',fullPage:true});
   const studyState=await page.locator('#status').textContent();
+  const studyScripts=await page.locator('script').evaluateAll(nodes=>nodes.map(node=>node.src||'[inline module]'));
   const studyResources=await page.evaluate(()=>performance.getEntriesByType('resource').map(entry=>entry.name));
   console.log('[browser-smoke] Architectural viewer status:',studyState);
+  console.log('[browser-smoke] Architectural viewer script tags:',studyScripts);
   console.log('[browser-smoke] Architectural viewer resources:',studyResources.filter(url=>url.includes('architecturalStudy')||url.includes('OrbitControls')||url.includes('cavea-prototype')));
   if(studyState!=='Model loaded · orbit to inspect')throw new Error('Blender GLB viewer did not reach loaded state; status was: '+studyState);
   const glbResource=studyResources.find(url=>url.includes('/models/cavea-prototype.glb'));
