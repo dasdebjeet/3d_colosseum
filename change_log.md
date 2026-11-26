@@ -4,6 +4,17 @@ This file records notable project, application, and deployment changes in revers
 
 ## 2026-11-26
 
+### Interior cavea, circulation and attic aperture refinement
+- Rebuilt the attic window bays as actual openings through the wall, rather than dark rectangles placed on a solid panel. The 40 openings are now small, rectangular apertures in alternating bays, with deep reveals, jambs, lintels and sills.
+- Added four shallow marble podium tiers and a low balteus separating the privileged seating zone from the wider cavea.
+- Added two elliptical praecinctiones as circulation walks between the seating sectors.
+- Added radial vomitoria entrance surrounds at the existing stair-aisle positions, including voussoir arches, jambs and recessed passage throats so the routes read as connected access points.
+- Differentiated the highest seating register with timber benches and added an inner upper colonnade to represent the maenianum summum in ligneis.
+- Architectural basis: the official Colosseum architecture guide describes the four marble podium tiers, maenianum primum, divided maenianum secundum, upper wooden seating and elliptical praecinctiones; the archaeological park documents the vomitoria and the 28 Flavian windlasses/20 mobile platforms in the hypogeum. The attic has 40 small windows, one every two bays, with velarium consoles above.
+- References: https://colosseo-roma.it/en/explore/coliseum/architecture/ ; https://colosseo.it/en/marvels/the-cavea-of-the-colosseum-and-the-belvedere-terrace/ ; https://colosseo.it/en/marvels/the-underground-levels-of-the-colosseum/ ; https://colosseo.it/en/opere/elevators-and-platforms-or-the-machinery-behind-the-show/ ; https://ancientromelive.org/colosseum-flavian-amphitheatre/
+- Validation status: development production build and Chromium runtime smoke test pending; visual inspection still required.
+
+
 ### Exterior facade alignment and structural bay reconstruction
 - Rebuilt the outer arcade around a shared 80-bay elliptical grid. Arch openings are centred in each bay; structural piers and their engaged columns are centred on the boundaries between bays, correcting the previous geometry where both were placed at the same angular positions.
 - Split facade construction into coordinated pier and arch passes so each pier is shared by adjacent openings and columns sit directly on their supporting travertine mass.
