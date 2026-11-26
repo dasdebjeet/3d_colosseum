@@ -4,6 +4,7 @@ are explicit reconstruction parameters in metres, not archaeological survey data
 """
 from pathlib import Path
 import math, bpy
+import numpy  # Required by Blender's bundled glTF exporter; CI installs python3-numpy.
 from mathutils import Vector
 
 ROOT=Path(__file__).resolve().parents[2]
@@ -199,5 +200,5 @@ def main():
     bpy.ops.export_scene.gltf(filepath=str(GLB),export_format="GLB",export_apply=True,
                               export_yup=True,export_materials="EXPORT",export_cameras=False,export_lights=False)
     assert GLB.exists() and GLB.stat().st_size>100000,"GLB export missing or unexpectedly small"
-    print("Validated %d meshes; exported GLB %d bytes"%(len(meshes),GLB.stat().st_size))
+    print("Validated %d meshes; exported GLB %d bytes at %s"%(len(meshes),GLB.stat().st_size,GLB.resolve()))
 if __name__=="__main__": main()
