@@ -208,7 +208,7 @@ def main():
            "checks":["80-bay angular rhythm","connected radial/concentric topology",
                      "vault extrados meets underside of the next gallery floor"],
            "status":"structural topology generated; dimensions and access routes remain provisional"}
-    AUDIT.write_text(json.dumps(audit,indent=2)+"\\n",encoding="utf-8")
+    AUDIT.write_text(json.dumps(audit,indent=2)+"\n",encoding="utf-8")
     render(PLAN,(59,0,145),(59,0,5),46,(1400,1400))
     render(SECTION,(59,-105,16),(59,0,8),48)
     render(VIEW,(112,-88,78),(59,0,8),72)
