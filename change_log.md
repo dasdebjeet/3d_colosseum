@@ -2,19 +2,6 @@
 
 ## 2026-11-26
 
-### Cavea section reconstruction — five seating maeniana and stacked vault system
-- Replaced the former shallow 18-row continuous seating bowl with five separately modelled seating sectors: the four-tier podium, maenianum primum, maenianum secundum imum, maenianum secundum summum, and the upper maenianum summum in ligneis.
-- Built 55 individual stepped seating rows with a steeper, continuous rise away from the arena. Each row now has a real annular tread and vertical riser; the radial cuneus aisles are cut through the seating geometry rather than painted over it. Marble and timber seating are differentiated by sector.
-- Added four broad elliptical praecinctiones with raised baltei, and aligned the radial stair flights and three descending vomitoria levels to those circulation breaks.
-- Rebuilt the internal support profile around three concentric arcaded ambulacra with elliptical barrel-vault soffits and transverse voussoir ribs. Re-spaced four radial vaulted bay systems so their springings and piers form a stacked load-bearing section beneath the seating tiers.
-- Moved the upper timber colonnade behind the highest seating sector, rather than leaving it halfway down the cavea.
-- Research basis: the official Colosseum architecture guide identifies the podium, primum, divided secundum, upper timber seating and elliptical praecinctiones; Stanford's Forma Urbis project documents the podium, divided seating sectors, radial access and concentric praecinctiones; the structural study's section identifies five seating levels and the supporting vault network.
-- References: https://colosseo-roma.it/en/explore/coliseum/architecture/ ; https://formaurbis.stanford.edu/fragment_13de.html ; https://graphics.unizar.es/papers/colosseum.pdf ; https://www.architecturecourses.org/architecture/colosseum-architecture
-- Model note: row counts and elevations are reconstruction parameters chosen to reproduce the supplied section's visual hierarchy, not claims of exact archaeological survey dimensions.
-- Validation status: development production build and Chromium runtime smoke test pending; browser visual review of the section profile, gallery clearances and seat-to-vomitorium connections remains required.
-
-## 2026-11-26
-
 ### Descending vomitoria and cavea access passages
 - Reworked the two principal radial vomitoria so their floor elevations descend inward from the elliptical praecinctiones toward the lower seating aisles, rather than continuing as level passages.
 - Added eight individually modelled stone treads per passage, stepped cheek walls, aligned portal thresholds and end voussoirs. The sloping barrel-vault soffits now track the stair-flight gradient while maintaining consistent headroom.
@@ -146,7 +133,26 @@ This file records notable project, application, and deployment changes in revers
 - Preserved both rendered views and the browser preview with the generated GLB as the development workflow artifact. A passing build remains a technical gate only; architectural acceptance requires reviewing these views.
 - Validation status: awaiting the updated development workflow and visual review of the elevation render.
 
+
+### Blender section prototype — restore cavea support and colonnade visibility
+- Corrected the prototype assembly sequence so the continuous sloping tufa backing core and upper colonnade are actually instantiated in the exported scene; both builders existed but were not called by the main build.
+- Moved the backing core behind the seating register instead of allowing it to overlap and visually bury the benches in the orthographic section.
+- Added a camera-side area fill light so the orthographic QA render exposes the stair, vault and support junctions more clearly.
+- Validation status: awaiting the development production build, Blender generation and Chromium smoke test; the new render still requires architectural review.
+
+### Superseded PR #19 draft — historical record
+### Cavea section reconstruction — five seating maeniana and stacked vault system (superseded)
+- Replaced the former shallow 18-row continuous seating bowl with five separately modelled seating sectors: the four-tier podium, maenianum primum, maenianum secundum imum, maenianum secundum summum, and the upper maenianum summum in ligneis.
+- Built 55 individual stepped seating rows with a steeper, continuous rise away from the arena. Each row now has a real annular tread and vertical riser; the radial cuneus aisles are cut through the seating geometry rather than painted over it. Marble and timber seating are differentiated by sector.
+- Added four broad elliptical praecinctiones with raised baltei, and aligned the radial stair flights and three descending vomitoria levels to those circulation breaks.
+- Rebuilt the internal support profile around three concentric arcaded ambulacra with elliptical barrel-vault soffits and transverse voussoir ribs. Re-spaced four radial vaulted bay systems so their springings and piers form a stacked load-bearing section beneath the seating tiers.
+- Moved the upper timber colonnade behind the highest seating sector, rather than leaving it halfway down the cavea.
+- Research basis: the official Colosseum architecture guide identifies the podium, primum, divided secundum, upper timber seating and elliptical praecinctiones; Stanford's Forma Urbis project documents the podium, divided seating sectors, radial access and concentric praecinctiones; the structural study's section identifies five seating levels and the supporting vault network.
+- References: https://colosseo-roma.it/en/explore/coliseum/architecture/ ; https://formaurbis.stanford.edu/fragment_13de.html ; https://graphics.unizar.es/papers/colosseum.pdf ; https://www.architecturecourses.org/architecture/colosseum-architecture
+- Model note: row counts and elevations are reconstruction parameters chosen to reproduce the supplied section's visual hierarchy, not claims of exact archaeological survey dimensions.
+- Validation status: development production build and Chromium runtime smoke test pending; browser visual review of the section profile, gallery clearances and seat-to-vomitorium connections remains required.
+
 ### Revert of superseded PR #19 draft
 - Closed PR #19 without merging it.
 - Restored `src/colosseum/build.js` on `development` to the stable `main` implementation; the earlier primitive-based cavea rewrite is no longer active.
-- Preserved the earlier PR #19 changelog entry for history. The Blender-authored section workflow is the active reconstruction path.
+- The Blender-authored section workflow is the active reconstruction path.
