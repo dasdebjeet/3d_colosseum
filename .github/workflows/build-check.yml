@@ -224,7 +224,8 @@ jobs:
           print('Radial bay audit validated:', audit['status'])
           PY
           test -s dist/models/cavea-prototype.glb
-          ls -lh public/models/cavea-prototype.glb dist/models/cavea-prototype.glb
+          test -s dist/models/radial-bay.glb
+          ls -lh public/models/cavea-prototype.glb dist/models/cavea-prototype.glb public/models/radial-bay.glb dist/models/radial-bay.glb
           echo "Architectural study production HTML:"
           sed -n '1,80p' dist/architectural-study.html
           echo "Production JavaScript assets:"
@@ -239,7 +240,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: cavea-architectural-preview
+          name: blender-radial-bay-preview
           path: |
             artifacts/cavea-prototype.png
             artifacts/cavea-section-elevation.png
@@ -249,7 +250,7 @@ jobs:
             artifacts/radial-bay-section.png
             artifacts/radial-bay-three-quarter.png
             public/models/radial-bay.glb
-            artifacts/browser-cavea-preview.png
+            artifacts/browser-radial-bay-preview.png
             public/models/cavea-prototype.glb
             dist/models/cavea-prototype.glb
           if-no-files-found: warn
