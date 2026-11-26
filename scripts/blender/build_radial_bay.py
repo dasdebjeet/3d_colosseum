@@ -93,7 +93,11 @@ def floor_sector(name, r0, r1, z, thickness):
     def ix(layer,rad,i): return layer*2*k+rad*k+i
     for i in range(n):
         f += [(ix(0,0,i),ix(0,1,i),ix(0,1,i+1),ix(0,0,i+1)),
-              (ix(1,0,i),ix(1,0,i+1),ix(1,1,i+1),ix(1,1,i))]
+              (ix(1,0,i),ix(1,0,i+1),ix(1,1,i+1),ix(1,1,i)),
+              (ix(0,0,i),ix(0,0,i+1),ix(1,0,i+1),ix(1,0,i)),
+              (ix(0,1,i+1),ix(0,1,i),ix(1,1,i),ix(1,1,i+1))]
+    f += [(ix(0,0,0),ix(1,0,0),ix(1,1,0),ix(0,1,0)),
+          (ix(0,0,n),ix(0,1,n),ix(1,1,n),ix(1,0,n))]
     return mesh(name,v,f,floor_mat)
 
 def radial_barrel_vault(name, r0, r1, z_spring, rise, thickness):
