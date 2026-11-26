@@ -80,7 +80,7 @@ jobs:
           DEVELOPMENT_REF: development
           RUN_NUMBER: ${{ github.run_number }}
         run: |
-          DEVELOPMENT_SHA="$(git -C dev-src rev-parse HEAD)"
+          DEVELOPMENT_SHA="$(git rev-parse HEAD)"
           npm run build -- --base=/3d_colosseum/previews/development/
           mkdir -p ../site/previews/development
           cp -a dist/. ../site/previews/development/
