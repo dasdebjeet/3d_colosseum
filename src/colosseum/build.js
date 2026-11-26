@@ -377,7 +377,6 @@ for(const gallery of [
 
 // The upper wooden maenianum is capped by a light colonnade, not a solid stone
 // seating wall. The posts support the inner edge of the upper covered gallery.
-const upperColonnade=new THREE.Group();
 const upperColumnGeometry=new THREE.CylinderGeometry(.22,.29,4.2,12);
 const upperColumnBase=new THREE.CylinderGeometry(.38,.42,.22,16);
 const upperColumnCapital=new THREE.BoxGeometry(.72,.24,.72);
