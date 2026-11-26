@@ -136,7 +136,7 @@ jobs:
               if not data.strip():
                   print(f"Empty Markdown file: {path}", file=sys.stderr)
                   sys.exit(1)
-              if not data.endswith(b"\\n"):
+              if not data.endswith(b"\n"):
                   print(f"Missing final newline: {path}", file=sys.stderr)
                   sys.exit(1)
               fences = re.findall(r"(?m)^ {0,3}(`{3,}|~{3,})", data.decode("utf-8"))
