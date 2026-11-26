@@ -101,12 +101,6 @@ jobs:
             HEAD_SHA="$PUSH_HEAD_SHA"
           fi
 
-          if [[ -z "$BASE_SHA" || "$BASE_SHA" =~ ^0+$ ]]; then
-            git ls-tree -r --name-only "$HEAD_SHA" -- '*.md' > /tmp/changed-markdown.txt
-          else
-            git diff --name-only "$BASE_SHA" "$HEAD_SHA" -- '*.md' > /tmp/changed-markdown.txt
-          fi
-
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
           import { execFileSync } from 'node:child_process';
@@ -134,8 +128,15 @@ jobs:
           for (const file of files) {
             if (!fs.existsSync(file)) {
               // Deleted Markdown files are valid changes and need no content checks.
-              if (zeroSha || execFileSync('git', ['cat-file', '-e', `${head}:${file}`, { stdio: 'ignore' }])) {
-                console.error(`Missing changed Markdown file: ${file}`);
+              let existsAtHead = false;
+              try {
+                execFileSync('git', ['cat-file', '-e', `${head}:${file}`], { stdio: 'ignore' });
+                existsAtHead = true;
+              } catch {
+                // A deleted Markdown file is not expected to exist in the head tree.
+              }
+              if (existsAtHead) {
+                console.error(`Missing changed Markdown file from the checkout: ${file}`);
                 failed = true;
               }
               continue;
