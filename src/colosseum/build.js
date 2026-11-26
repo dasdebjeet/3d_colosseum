@@ -74,18 +74,52 @@ function archRing(_parent, cx, cy, cz, angle, radius, thickness, depth, mat, ste
   }
 }
 
-// Low, continuous stone footing ties the elliptical shell to the plaza and its steps.
-const footingShape=new THREE.Shape();footingShape.absellipse(0,0,RX+5,RZ+5,0,Math.PI*2,false,0);
-const footingVoid=new THREE.Path();footingVoid.absellipse(0,0,44,35.8,0,Math.PI*2,true,0);footingShape.holes.push(footingVoid);
-const footingGeo=new THREE.ExtrudeGeometry(footingShape,{depth:.56,bevelEnabled:false,curveSegments:128});footingGeo.rotateX(-Math.PI/2);
-const footing=new THREE.Mesh(footingGeo,stone);footing.position.y=-.06;footing.castShadow=true;footing.receiveShadow=true;root.add(footing);
-// Three broad, shallow courses read as a grounded Roman podium instead of a floating ring.
-for(let i=0;i<3;i++) {
-  const rx=RX+4-i*1.35, rz=RZ+4-i*1.35, mat=i%2?paleStone:stone;
-  const wall=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,128,1,true),mat);
-  wall.scale.set(rx,.52,rz);wall.position.y=.26+i*.52;wall.castShadow=true;wall.receiveShadow=true;root.add(wall);
-  const tread=new THREE.Mesh(new THREE.RingGeometry(1-1.35/rx,1,160),mat);
-  tread.scale.set(rx,1,rz);tread.rotation.x=-Math.PI/2;tread.position.y=.52+i*.52+.018;tread.receiveShadow=true;root.add(tread);
+// Continuous foundation slab and stepped travertine crepidine. The old podium
+// used three hollow cylinder skins with narrow ring treads; the open centres and
+// mismatched radii made the outer arcade appear detached from its base.
+const footingShape=new THREE.Shape();
+footingShape.absellipse(0,0,RX+5,RZ+5,0,Math.PI*2,false,0);
+const footingVoid=new THREE.Path();
+footingVoid.absellipse(0,0,44,35.8,0,Math.PI*2,true,0);
+footingShape.holes.push(footingVoid);
+const footingGeo=new THREE.ExtrudeGeometry(footingShape,{depth:.56,bevelEnabled:false,curveSegments:160});
+footingGeo.rotateX(-Math.PI/2);
+const footing=new THREE.Mesh(footingGeo,stone);
+footing.position.y=-.06;footing.castShadow=true;footing.receiveShadow=true;root.add(footing);
+
+// The two-tier crepidine is a solid elliptical annulus directly beneath the
+// first arcade. Its outer and inner radii deliberately overlap the arcade's
+// five-metre-deep piers, removing the visible daylight seam at the wall foot.
+const podiumShape=new THREE.Shape();
+podiumShape.absellipse(0,0,RX+4.6,RZ+4.6,0,Math.PI*2,false,0);
+const podiumVoid=new THREE.Path();
+podiumVoid.absellipse(0,0,RX-5.6,RZ-5.6,0,Math.PI*2,true,0);
+podiumShape.holes.push(podiumVoid);
+const podiumGeo=new THREE.ExtrudeGeometry(podiumShape,{depth:1.08,bevelEnabled:false,curveSegments:160});
+podiumGeo.rotateX(-Math.PI/2);
+const podium=new THREE.Mesh(podiumGeo,new THREE.MeshStandardMaterial({map:stoneMap,bumpMap:stoneMap,bumpScale:.035,color:0xb9a98c,roughness:1}));
+podium.position.y=.48;podium.castShadow=true;podium.receiveShadow=true;root.add(podium);
+
+// Travertine ledges finish both edges of the crepidine and create a clear,
+// continuous bearing course under every exterior pier.
+for(const [rx,rz,width,y,material] of [
+  [RX+4.65,RZ+4.65,.62,1.55,paleStone],
+  [RX-5.55,RZ-5.55,.48,1.56,stone]
+]) {
+  const ledge=new THREE.Mesh(new THREE.RingGeometry(1-width/rx,1,192),material);
+  ledge.scale.set(rx,1,rz);ledge.rotation.x=-Math.PI/2;
+  ledge.position.y=y;ledge.receiveShadow=true;root.add(ledge);
+}
+
+// Large, staggered ashlar blocks articulate the visible outer face of the
+// podium. They are shallow reliefs on a continuous core, not floating blocks.
+for(let course=0;course<2;course++) {
+  for(let bay=0;bay<count;bay++) {
+    const a=(bay+.5)*Math.PI*2/count,p=ellipsoidPoint(a,RX+4.56,RZ+4.56);
+    const width=2*Math.PI*(RX+4.56)/count*.96;
+    addBox(root,width,.47,.18,facadeMats[(bay+course*5)%facadeMats.length],
+      p.x, .78+course*.5, p.z, Math.PI/2-a);
+  }
 }
 // Arena floor with an actual opening over the exposed hypogeum.
 const arenaShape=new THREE.Shape();arenaShape.absellipse(0,0,1,.78,0,Math.PI*2,false,0);
@@ -436,6 +470,110 @@ for(const gallery of [
     // reading as a decorative arch pasted onto the seating surface.
     addBox(root,1.55,1.62,.10,innerStone,
       p.x+normalX*.92,spring-.83,p.z+normalZ*.92,-a);
+  }
+}
+
+
+ 
+// Radial entrance tunnels intersect the annular galleries. Their semicircular
+// soffits are modelled as continuous barrel-vault surfaces, not flat arch decals.
+// Together with the ring vaults above, these form the characteristic groin-like
+// transitions at the radial/annular circulation junctions.
+const passageVaultMaterial=new THREE.MeshStandardMaterial({
+  map:stoneMap,bumpMap:stoneMap,bumpScale:.025,color:0xc1b49a,
+  roughness:1,side:THREE.DoubleSide
+});
+function addRadialPassageVault(startRadius,endRadius,angle,spring,halfWidth) {
+  const along=40,across=16,positions=[],indices=[];
+  for(let i=0;i<=along;i++) {
+    const r=startRadius+(endRadius-startRadius)*i/along;
+    for(let j=0;j<=across;j++) {
+      const phi=Math.PI*j/across;
+      const tangent=Math.cos(phi)*halfWidth;
+      const x=Math.cos(angle)*r-Math.sin(angle)*tangent;
+      const z=(Math.sin(angle)*r+Math.cos(angle)*tangent)*(RZ/RX);
+      positions.push(x,spring+Math.sin(phi)*halfWidth,z);
+      if(i<along&&j<across) {
+        const n=i*(across+1)+j;
+        indices.push(n,n+across+1,n+1,n+1,n+across+1,n+across+2);
+      }
+    }
+  }
+  const geometry=new THREE.BufferGeometry();
+  geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+  geometry.setIndex(indices);geometry.computeVertexNormals();
+  const vault=new THREE.Mesh(geometry,passageVaultMaterial);
+  vault.castShadow=true;vault.receiveShadow=true;root.add(vault);
+}
+const radialPassageLevels=[
+  {start:47.5,end:53.2,spring:8.72,halfWidth:.92},
+  {start:57.1,end:63.2,spring:14.45,halfWidth:.92}
+];
+for(const passage of radialPassageLevels) {
+  for(let lane=0;lane<aisleCount;lane++) {
+    const a=lane*Math.PI*2/aisleCount;
+    if(brokenAngle(a,3))continue;
+    addRadialPassageVault(passage.start,passage.end,a,passage.spring,passage.halfWidth);
+  }
+}
+
+// White-marble parapets flank the vomitoria at each praecinctio. Each short
+// balustrade has a continuous coping and individually spaced balusters, keeping
+// the stair mouths legible without closing the central circulation route.
+for(const gallery of [
+  {radius:53.5,y:9.15},
+  {radius:63.6,y:14.95}
+]) {
+  for(let lane=0;lane<aisleCount;lane++) {
+    const a=lane*Math.PI*2/aisleCount;
+    if(brokenAngle(a,3))continue;
+    for(const side of [-1,1]) {
+      const offset=side*1.16;
+      const x=Math.cos(a)*gallery.radius+Math.sin(a)*offset;
+      const z=(Math.sin(a)*gallery.radius-Math.cos(a)*offset)*(RZ/RX);
+      addBox(root,.18,.72,2.05,paleStone,x,gallery.y+.36,z,-a);
+      addBox(root,.28,.16,2.18,paleStone,x,gallery.y+.78,z,-a);
+      for(let baluster=0;baluster<4;baluster++) {
+        const along=-.78+baluster*.52;
+        const bx=x+Math.cos(a)*along;
+        const bz=z+Math.sin(a)*along*(RZ/RX);
+        addBox(root,.13,.48,.13,paleStone,bx,gallery.y+.60,bz,-a);
+      }
+    }
+  }
+}
+
+// Interpretive service/holding bays at selected hypogeum corridor termini.
+// The archaeological record confirms underground animal and performer holding
+// spaces; these compact gated bays are a legible reconstruction, not a claim
+// that every pen occupied this exact position in every phase of the monument.
+const holdingMasonry=new THREE.MeshStandardMaterial({map:stoneMap,color:0xa9977b,roughness:1});
+const holdingPlaster=new THREE.MeshStandardMaterial({color:0xd8cbb2,roughness:1});
+const holdingDado=new THREE.MeshStandardMaterial({color:0x873e32,roughness:1});
+const holdingIron=new THREE.MeshStandardMaterial({color:0x292722,metalness:.48,roughness:.72});
+const holdingCenters=corridorSpecs.filter((corridor,index)=>corridor.centerZ!==0&&index%3===1);
+for(const corridor of holdingCenters) {
+  for(const side of [-1,1]) {
+    const x=side*19.0,z=corridor.centerZ,w=2.25,d=2.05,baseY=hypogeumFloorY;
+    // Floor slab and two plastered side walls form a shallow chamber beyond
+    // the corridor mouth; a red dado reproduces the documented lower wall band.
+    addBox(root,w,.16,d,innerStone,x,baseY+.08,z);
+    for(const flank of [-1,1]) {
+      const wallZ=z+flank*(d/2-.08);
+      addBox(root,w,1.95,.16,holdingMasonry,x,baseY+1.135,wallZ);
+      addBox(root,w,.62,.025,holdingDado,x,baseY+.39,wallZ+flank*.09);
+      addBox(root,w,1.12,.025,holdingPlaster,x,baseY+1.23,wallZ+flank*.09);
+    }
+    addBox(root,.16,1.95,d,holdingMasonry,side*20.08,baseY+1.135,z);
+    // A barred timber/iron gate makes the holding bay readable from the
+    // hypogeum's longitudinal service route.
+    for(let bar=0;bar<6;bar++) {
+      const barZ=z-d*.42+bar*(d*.84/5);
+      addBox(root,.075,1.68,.075,holdingIron,side*17.92,baseY+.92,barZ);
+    }
+    addBox(root,.10,.14,d,holdingMasonry,side*17.92,baseY+1.82,z);
+    // Shallow stone feeding/water trough at the rear of the chamber.
+    addBox(root,.72,.28,.42,holdingMasonry,side*19.72,baseY+.22,z);
   }
 }
 
