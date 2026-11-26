@@ -1,3 +1,11 @@
+## 2026-11-26
+
+### First bounded radial-bay structural shell
+- Added a separate Blender generator for one wedge-shaped structural cell constrained by the documented eighty-bay perimeter rhythm.
+- Generated three storey levels of concentric annular bearing walls, two bounding radial partitions per level, closed annular gallery floor slabs, and radial barrel vaults aligned to the underside of the next gallery floor.
+- Added plan, section/elevation and three-quarter QA renders plus a machine-readable geometry audit. CI checks the structural component counts and preserves the GLB and QA images.
+- Scope note: the eighty-bay angular rhythm is documented, but the current radii, wall thicknesses, storey heights and vault dimensions are provisional reconstruction parameters. This is a structural-shell milestone, not a completed circulation bay; stair and passage routes still need to be traced from the level-specific Codex Coner plans.
+
 # Change Log
 
 ## 2026-11-26
