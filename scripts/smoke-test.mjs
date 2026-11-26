@@ -1,116 +1,76 @@
 /**
  * Browser checks for the production Three.js scene and Blender-authored GLB viewer.
- * The architectural study must request and render the generated radial-bay asset.
+ * Also exercises the inspection toolbar used during geometry review.
  */
 import { spawn } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
-const host = '127.0.0.1';
-const port = 4173;
-const basePath = process.env.BASE_PATH || '/3d_colosseum/';
-const origin = 'http://' + host + ':' + port;
-const errors = [];
+const host='127.0.0.1', port=4173;
+const basePath=process.env.BASE_PATH||'/3d_colosseum/';
+const origin='http://'+host+':'+port;
+const errors=[];
 let server;
-
-function recordError(message) {
-  errors.push(message);
-  console.error('[browser-smoke] ' + message);
-}
-
-async function waitForPreview() {
-  const deadline = Date.now() + 30000;
-  while (Date.now() < deadline) {
-    try {
-      const response = await fetch(origin + basePath);
-      if (response.ok) return;
-    } catch {}
-    await delay(250);
-  }
+function recordError(message){errors.push(message);console.error('[browser-smoke] '+message);}
+async function waitForPreview(){
+  const deadline=Date.now()+30000;
+  while(Date.now()<deadline){try{const response=await fetch(origin+basePath);if(response.ok)return;}catch{}await delay(250);}
   throw new Error('Vite preview did not become ready within 30 seconds.');
 }
-
-try {
-  server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--host', host, '--port', String(port), '--strictPort', '--base', basePath], {
-    stdio: ['ignore', 'pipe', 'pipe'],
-  });
-  server.stdout.on('data', chunk => process.stdout.write(chunk));
-  server.stderr.on('data', chunk => process.stderr.write(chunk));
+try{
+  server=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--host',host,'--port',String(port),'--strictPort','--base',basePath],{stdio:['ignore','pipe','pipe']});
+  server.stdout.on('data',chunk=>process.stdout.write(chunk));server.stderr.on('data',chunk=>process.stderr.write(chunk));
   await waitForPreview();
-
-  const browser = await chromium.launch({
-    headless: true,
-    args: ['--enable-webgl', '--use-gl=angle', '--use-angle=swiftshader', '--disable-dev-shm-usage'],
-  });
-
-  try {
-    const mainPage = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-    mainPage.on('pageerror', error => recordError('Main uncaught exception: ' + (error.stack || error.message)));
-    mainPage.on('console', message => { if (message.type() === 'error') recordError('Main console error: ' + message.text()); });
-    mainPage.on('response', response => { if (response.status() >= 400) recordError('HTTP ' + response.status() + ' ' + response.url()); });
-    mainPage.on('requestfailed', request => recordError('Request failed ' + request.url() + ' ' + request.failure()?.errorText));
-
-    const mainResponse = await mainPage.goto(origin + basePath, { waitUntil: 'networkidle', timeout: 30000 });
-    if (!mainResponse?.ok()) throw new Error('Main application failed to load.');
-    await mainPage.waitForTimeout(1500);
-    if (await mainPage.locator('#app canvas[data-engine^="three.js"]').count() !== 1) {
-      throw new Error('Main Three.js canvas did not initialize.');
-    }
-    const favicon = await mainPage.request.get(origin + basePath + 'favicon.svg');
-    if (!favicon.ok()) recordError('Favicon returned HTTP ' + favicon.status());
+  const browser=await chromium.launch({headless:true,args:['--enable-webgl','--use-gl=angle','--use-angle=swiftshader','--disable-dev-shm-usage']});
+  try{
+    const mainPage=await browser.newPage({viewport:{width:1280,height:900},deviceScaleFactor:1});
+    mainPage.on('pageerror',error=>recordError('Main uncaught exception: '+(error.stack||error.message)));
+    mainPage.on('console',message=>{if(message.type()==='error')recordError('Main console error: '+message.text());});
+    mainPage.on('response',response=>{if(response.status()>=400)recordError('HTTP '+response.status()+' '+response.url());});
+    mainPage.on('requestfailed',request=>recordError('Request failed '+request.url()+' '+request.failure()?.errorText));
+    const mainResponse=await mainPage.goto(origin+basePath,{waitUntil:'networkidle',timeout:30000});
+    if(!mainResponse?.ok())throw new Error('Main application failed to load.');
+    await mainPage.waitForTimeout(1000);
+    if(await mainPage.locator('#app canvas[data-engine^="three.js"]').count()!==1)throw new Error('Main Three.js canvas did not initialize.');
+    const favicon=await mainPage.request.get(origin+basePath+'favicon.svg');
+    if(!favicon.ok())recordError('Favicon returned HTTP '+favicon.status());
     await mainPage.close();
 
-    const studyPage = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-    studyPage.on('pageerror', error => recordError('Study uncaught exception: ' + (error.stack || error.message)));
-    studyPage.on('console', message => { if (message.type() === 'error') recordError('Study console error: ' + message.text()); });
-    let radialGlbStatus = null;
-    studyPage.on('response', response => {
-      if (response.status() >= 400) recordError('Study HTTP ' + response.status() + ' ' + response.url());
-      if (response.url().includes('/models/radial-bay.glb')) radialGlbStatus = response.status();
-    });
-    studyPage.on('requestfailed', request => recordError('Study request failed ' + request.url() + ' ' + request.failure()?.errorText));
+    const studyPage=await browser.newPage({viewport:{width:1280,height:900},deviceScaleFactor:1});
+    studyPage.on('pageerror',error=>recordError('Study uncaught exception: '+(error.stack||error.message)));
+    studyPage.on('console',message=>{if(message.type()==='error')recordError('Study console error: '+message.text());});
+    let radialGlbStatus=null;
+    studyPage.on('response',response=>{if(response.status()>=400)recordError('Study HTTP '+response.status()+' '+response.url());if(response.url().includes('/models/radial-bay.glb'))radialGlbStatus=response.status();});
+    studyPage.on('requestfailed',request=>recordError('Study request failed '+request.url()+' '+request.failure()?.errorText));
+    const studyResponse=await studyPage.goto(origin+basePath+'architectural-study.html',{waitUntil:'commit',timeout:30000});
+    if(!studyResponse?.ok())throw new Error('Blender architectural viewer page failed to load.');
+    await studyPage.locator('#status').waitFor({state:'visible',timeout:10000});
+    await studyPage.waitForFunction(()=>document.querySelector('#status')?.textContent.includes('Blender radial bay loaded'),null,{timeout:30000});
+    if(radialGlbStatus!==200)throw new Error('Generated radial-bay GLB was not successfully loaded (HTTP '+radialGlbStatus+').');
+    if(await studyPage.locator('#viewport canvas').count()!==1)throw new Error('Blender viewer canvas did not initialize.');
 
-    const studyResponse = await studyPage.goto(origin + basePath + 'architectural-study.html', { waitUntil: 'commit', timeout: 30000 });
-    if (!studyResponse?.ok()) throw new Error('Blender architectural viewer page failed to load.');
-    await studyPage.locator('#status').waitFor({ state: 'visible', timeout: 10000 });
-    await studyPage.waitForFunction(
-      () => performance.getEntriesByType('resource').some(entry => entry.name.includes('/models/radial-bay.glb')),
-      null,
-      { timeout: 20000 },
-    );
-    await studyPage.waitForFunction(
-      () => document.querySelector('#status')?.textContent.includes('Blender radial bay loaded'),
-      null,
-      { timeout: 30000 },
-    );
-
-    const resources = await studyPage.evaluate(() => performance.getEntriesByType('resource').map(entry => entry.name));
-    const radialResource = resources.find(url => url.includes('/models/radial-bay.glb'));
-    if (!radialResource || radialGlbStatus !== 200) {
-      throw new Error('The generated radial-bay GLB was not successfully loaded (HTTP ' + radialGlbStatus + ').');
+    for(const view of ['plan','elevation','perspective']){
+      const button=studyPage.locator('[data-view="'+view+'"]');await button.click();
+      if(await button.getAttribute('aria-pressed')!=='true')throw new Error('Camera preset did not activate: '+view);
     }
-    if (await studyPage.locator('#viewport canvas').count() !== 1) {
-      throw new Error('Blender viewer canvas did not initialize.');
-    }
+    const projection=studyPage.locator('[data-tool="projection"]');
+    await projection.click();if(await projection.getAttribute('aria-pressed')!=='true')throw new Error('Orthographic projection did not activate.');
+    await projection.click();if(await projection.getAttribute('aria-pressed')!=='false')throw new Error('Perspective projection did not restore.');
+    const grid=studyPage.locator('[data-tool="grid"]');
+    await grid.click();if(await grid.getAttribute('aria-pressed')!=='false')throw new Error('Grid visibility did not turn off.');
+    await grid.click();if(await grid.getAttribute('aria-pressed')!=='true')throw new Error('Grid visibility did not turn on.');
+    const wireframe=studyPage.locator('[data-tool="wireframe"]');
+    await wireframe.click();if(await wireframe.getAttribute('aria-pressed')!=='true')throw new Error('Wireframe mode did not activate.');
+    await wireframe.click();if(await wireframe.getAttribute('aria-pressed')!=='false')throw new Error('Wireframe mode did not restore.');
+    const rotate=studyPage.locator('[data-tool="rotate"]');
+    await rotate.click();if(await rotate.getAttribute('aria-pressed')!=='true')throw new Error('Auto-rotate did not activate.');
+    await rotate.click();if(await rotate.getAttribute('aria-pressed')!=='false')throw new Error('Auto-rotate did not deactivate.');
 
-    for (const view of ['plan', 'elevation', 'perspective']) {
-      await studyPage.locator('[data-view="' + view + '"]').click();
-      if (await studyPage.locator('[data-view="' + view + '"]').getAttribute('aria-pressed') !== 'true') {
-        throw new Error('Camera preset did not activate: ' + view);
-      }
-    }
-
-    await mkdir('artifacts', { recursive: true });
-    await studyPage.screenshot({ path: 'artifacts/browser-radial-bay-preview.png', fullPage: true });
-    if (errors.length) throw new Error('Browser checks captured ' + errors.length + ' error(s).');
-    console.log('[browser-smoke] PASS: production Three.js scene starts; Blender radial-bay GLB loads and camera presets work.');
-  } finally {
-    await browser.close();
-  }
-} catch (error) {
-  console.error('[browser-smoke] FAIL:', error);
-  process.exitCode = 1;
-} finally {
-  if (server && !server.killed) server.kill('SIGTERM');
-}
+    await mkdir('artifacts',{recursive:true});
+    await studyPage.screenshot({path:'artifacts/browser-radial-bay-preview.png',fullPage:true});
+    if(errors.length)throw new Error('Browser checks captured '+errors.length+' error(s).');
+    console.log('[browser-smoke] PASS: main scene, Blender GLB, camera presets and all inspection tools.');
+  }finally{await browser.close();}
+}catch(error){console.error('[browser-smoke] FAIL:',error);process.exitCode=1;}
+finally{if(server&&!server.killed)server.kill('SIGTERM');}
