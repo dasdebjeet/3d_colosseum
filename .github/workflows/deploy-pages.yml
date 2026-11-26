@@ -157,9 +157,17 @@ jobs:
               continue
             fi
 
+            # If this PR did not edit the radial-bay generator, inherit the
+            # latest development version so previews do not use a stale base
+            # copy. Preserve the PR's own generator whenever it changed it.
+            changed_model_files="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${number}/files" --jq '.[].filename')"
+            if ! grep -Fxq "scripts/blender/build_radial_bay.py" <<< "$changed_model_files"; then
+              cp dev-src/scripts/blender/build_radial_bay.py "$worktree/scripts/blender/build_radial_bay.py"
+            fi
+
             (
               # Keep every eligible PR on the same canonical Blender viewer,
-              # while generating its geometry from that PR's own Blender script.
+              # while generating geometry from that PR's own changed generator.
               cp dev-src/architectural-study.html "$worktree/architectural-study.html"
               cp dev-src/src/architectural-study.js "$worktree/src/architectural-study.js"
               cd "$worktree"
