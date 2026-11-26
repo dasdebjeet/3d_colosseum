@@ -31,20 +31,8 @@ async function waitForPreview() {
   throw new Error('Vite preview did not become ready within 30 seconds.');
 }
 
-// Vite preview serves the build directory at its local root; unlike GitHub
-// Pages, it does not mount the configured repository subpath. Strip the
-// deployment prefix in-browser so the same built files can be smoke-tested
-// at both the production and /dev base paths.
-async function mapDeploymentBaseToPreviewRoot(page) {
-  await page.route(origin + basePath + '**', route => {
-    const requestUrl = new URL(route.request().url());
-    requestUrl.pathname = '/' + requestUrl.pathname.slice(basePath.length);
-    return route.continue({ url: requestUrl.toString() });
-  });
-}
-
 try {
-  server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--host', host, '--port', String(port), '--strictPort'], {
+  server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--host', host, '--port', String(port), '--strictPort', '--base', basePath], {
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   server.stdout.on('data', chunk => process.stdout.write(chunk));
@@ -58,7 +46,6 @@ try {
 
   try {
     const mainPage = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-    await mapDeploymentBaseToPreviewRoot(mainPage);
     mainPage.on('pageerror', error => recordError('Main uncaught exception: ' + (error.stack || error.message)));
     mainPage.on('console', message => { if (message.type() === 'error') recordError('Main console error: ' + message.text()); });
     mainPage.on('response', response => { if (response.status() >= 400) recordError('HTTP ' + response.status() + ' ' + response.url()); });
@@ -75,7 +62,6 @@ try {
     await mainPage.close();
 
     const studyPage = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
-    await mapDeploymentBaseToPreviewRoot(studyPage);
     studyPage.on('pageerror', error => recordError('Study uncaught exception: ' + (error.stack || error.message)));
     studyPage.on('console', message => { if (message.type() === 'error') recordError('Study console error: ' + message.text()); });
     let radialGlbStatus = null;
