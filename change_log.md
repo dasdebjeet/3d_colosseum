@@ -14,7 +14,7 @@
 - Added plan, section/elevation and three-quarter QA renders plus a machine-readable geometry audit. CI checks the structural component counts and preserves the GLB and QA images.
 - Scope note: the eighty-bay angular rhythm is documented, but the current radii, wall thicknesses, storey heights and vault dimensions are provisional reconstruction parameters. This is a structural-shell milestone, not a completed circulation bay; stair and passage routes still need to be traced from the level-specific Codex Coner plans.
 
-# Change Log\n\n## 2026-11-27\n\n### Dual Blender study viewer — Ashby 39 circulation\n- Added an in-viewer model switch between the existing radial structural bay and the separately generated Ashby 39 circulation study; both remain Blender-authored GLBs, not Three.js approximations.\n- Updated the viewer title and evidence notes with each model so provisional dimensions and the distinct two-wedge/one-wedge stair routes remain explicit.\n- Updated CI artifact handoff so the browser-test runner receives both generated GLBs, and extended Chromium smoke coverage to load each asset, switch between them, and verify the selected model state.\n- Architectural acceptance remains subject to reviewing the saved Blender plan, section and oblique renders; successful loading is a technical gate, not historical validation.\n
+# Change Log
 
 ## 2026-11-26
 
