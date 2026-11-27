@@ -16,6 +16,7 @@ AUDIT = ROOT / "artifacts/radial-bay-audit.json"
 PLAN = ROOT / "artifacts/radial-bay-plan.png"
 VIEW = ROOT / "artifacts/radial-bay-three-quarter.png"
 SECTION = ROOT / "artifacts/radial-bay-section.png"
+FACADE_PLAN = ROOT / "artifacts/radial-bay-facade-plan.png"
 
 # Eighty peripheral bays are documented, but their azimuths are not assumed
 # uniform. 4.5 degrees is only a nominal equal-sector placeholder until the
@@ -293,6 +294,31 @@ def main():
     assert rings==12 and partitions==6 and vaults==8 and floors==12, (rings,partitions,vaults,floors)
     assert facade_piers==6 and facade_arches==3 and facade_spandrels==3, (facade_piers,facade_arches,facade_spandrels)
 
+    # Inspect actual generated arch-ring coordinates: object counts and audit
+    # labels alone cannot prove that the facade follows the annular curve.
+    facade_ring = next(o for o in objs if o.name == "Outer arcade voussoir ring | level 1")
+    ring_steps = 48
+    ring_stride = ring_steps + 1
+    ring_layer = 2 * ring_stride
+    radius_errors = []
+    sagittas = []
+    for depth_index, depth in enumerate((-1.55 / 2, 1.55 / 2)):
+        expected_radius = P["r_outer"] + depth
+        base = depth_index * ring_layer
+        start = facade_ring.data.vertices[base].co
+        middle = facade_ring.data.vertices[base + ring_steps // 2].co
+        end = facade_ring.data.vertices[base + ring_steps].co
+        chord_mid_x = (start.x + end.x) / 2
+        chord_mid_y = (start.y + end.y) / 2
+        sagittas.append(math.hypot(middle.x - chord_mid_x, middle.y - chord_mid_y))
+        for vertex in facade_ring.data.vertices[base:base + ring_stride]:
+            actual_radius = math.hypot(vertex.co.x, vertex.co.y)
+            radius_errors.append(abs(actual_radius - expected_radius))
+    facade_sagitta = min(sagittas)
+    facade_radius_error = max(radius_errors)
+    assert facade_sagitta > 0.035, ("Outer arcade plan curvature is too flat", sagittas)
+    assert facade_radius_error < 1e-4, ("Outer arcade vertices are not on intended polar radii", facade_radius_error)
+
     # Validate the generated vault meshes against the actual next-level floor
     # meshes. This checks exported geometry coordinates, not just the formula.
     vault_alignment=[]
@@ -323,8 +349,12 @@ def main():
                                 "outer_arcade_spandrels":facade_spandrels},
            "checks":["80-bay angular rhythm","structural component counts",
                      "three outer arcade arches and six boundary-aligned piers",
-                     "outer arcade arch rings and spandrels follow a polar arc in plan",
+                     "generated outer arcade arch-ring vertices follow measured polar radii in plan",
+                     "outer arcade plan sagitta exceeds 0.035 m",
                      "generated vault extrados coordinates match next-level floor undersides"],
+           "outer_arcade_plan_geometry":{"minimum_sagitta_m":round(facade_sagitta,6),
+                                         "maximum_polar_radius_error_m":round(facade_radius_error,9),
+                                         "expected_radii_m":[round(P["r_outer"]-1.55/2,4),round(P["r_outer"]+1.55/2,4)]},
            "vault_floor_alignment":vault_alignment,
            "status":"connected outer arcade bay generated; plan registration, dimensions and access routes remain provisional",
            "web_viewer":{"asset":"radial-bay.glb","presentation":"open-top cutaway",
@@ -344,6 +374,8 @@ def main():
         if obj.name.endswith("edge 0"):
             obj.hide_render = True
     render(PLAN,(59,0,145),(59,0,5),46,(1400,1400))
+    # A close-up makes the shallow 4.5-degree annular facade curvature legible.
+    render(FACADE_PLAN,(78,0,145),(78,0,7),12,(1400,1400))
     # Radial-vertical section/elevation: look tangentially through the bay
     # centreline so the arch profiles spanning between concentric walls are
     # visible in profile. This is a view, not a boolean-clipped section cut.
