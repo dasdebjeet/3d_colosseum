@@ -6,75 +6,40 @@
 
 This is the source-of-truth delivery plan. A milestone is complete only after implementation, automated validation, visual acceptance and integration are all verified. Passing CI alone is not architectural acceptance.
 
-## Product definition
+## Product definition — Fun Edition
 
-Colosseum v1.0 must be one coherent building reconstruction, not a collection of disconnected geometry studies. It combines the elliptical arena and perimeter, connected structural system, cavea, arena, circulation, historically informed materials and environment, and an interactive browser viewer.
+This is a personal/fun project, not a portfolio deliverable or archaeological research publication. Optimize for a recognizable, attractive, interactive Colosseum that is enjoyable to explore. Do not pursue exhaustive historical reconstruction, perfect measured accuracy, elaborate research, or photorealistic asset production for v1.
 
-Keep measured dimensions, source-derived information, inferred geometry and provisional assumptions distinct. Never present unregistered estimates as archaeological measurements.
+Keep known facts separate from visual approximations, but prefer a working coherent scene over prolonged analysis. Use sensible, clearly provisional dimensions where source measurements are unavailable.
 
-## Milestones
+## One-day finish target
 
-### M1 — Structural foundation
-**Status: IN PROGRESS**
+**Target:** a shippable Fun Edition in one focused day of work. This is a timebox, not a promise that external CI/deployment queues are under our control. If a blocker cannot be fixed quickly, use the simplest safe workaround and record the limitation rather than expanding the scope.
 
-- [ ] Complete a curved radial bay with the outer arcade integrated into radial partitions.
-- [ ] Connect arches, bearing piers, foundations, annular walls and vaults into continuous structural assemblies.
-- [ ] Audit dimensions, intersections, support alignment and structural continuity.
-- [ ] Generate and inspect Blender plan, section and three-quarter views; fix gaps, floating parts, overlaps and disconnected supports. **Current review blocker:** plan/perspective do not yet read clearly as a radial wedge.
-- [ ] Export optimized GLBs and verify the development preview loads the actual Blender-generated assets.
-- [ ] Document historical evidence and provisional dimensions separately.
+### D1 — Finish the recognizable Colosseum
 
-**Acceptance:** The bay reads as one connected assembly in plan, section and perspective; geometry audit, Blender build, production build and browser smoke tests pass; a human reviewer approves the renders and deployed preview.
+- [ ] Get PR #50's radial-bay build stable and merge it into `development` after its latest CI passes. Inspect the regenerated images, but limit visual iteration to obvious defects.
+- [ ] Assemble one coherent, recognizable Colosseum scene using the existing Three.js/Blender assets: elliptical footprint, arena, tiered seating, outer façade and representative arches.
+- [ ] Prioritize continuity and silhouette: no major holes, floating pieces, broken levels or obviously disconnected components.
+- [ ] Keep Ashby 39 as an optional circulation study/model toggle; do not fully integrate every stair route for this release.
+- [ ] Apply a simple attractive stone material, daylight, shadows and ground plane. No bespoke PBR texture campaign or detailed Roman city environment.
+- [ ] Ensure the browser viewer loads, orbit/zoom works, model selection works where already supported, and the scene is usable on desktop.
+- [ ] Run the existing build, geometry and browser checks; fix only release-blocking failures.
+- [ ] Verify the development preview, then promote through PR #45 to `main` only after checks pass and the user authorizes it.
+- [ ] Update this roadmap and `change_log.md`; remove merged feature branches and close obsolete PRs after verifying integration.
 
-### M2 — Complete Colosseum architecture
-**Status: NOT STARTED**
+**Fun Edition acceptance:** the site opens; a recognizable Colosseum is visible; the arena, seating and outer façade read as one building; camera controls work; no major visual breakage; checks pass; deployed URL is verified.
 
-- [ ] Establish the complete elliptical arena and perimeter.
-- [ ] Build the continuous outer façade and its architectural levels/orders.
-- [ ] Connect radial walls, annular corridors, piers, arches, vaults and foundations throughout the building.
-- [ ] Reconstruct cavea seating tiers and their supporting structure.
-- [ ] Integrate the arena floor and relevant substructure.
-- [ ] Resolve entrances, vomitoria and transitions between seating, corridors and circulation.
-- [ ] Inspect the whole model for gaps, floating components, intersections and inconsistent level heights.
+## Explicitly deferred (not v1 blockers)
 
-**Acceptance:** The whole building is present as an integrated model; major architectural systems connect correctly and plan/section/perspective review finds no blocking structural discontinuities.
+- Archaeologically exact reconstruction and measured dimension registration.
+- Full 80-bay structural modelling and every vault/annular corridor.
+- Complete Ashby 39 route integration and all vomitoria.
+- Detailed masonry variation, cracks, erosion and custom texture atlases.
+- Full Roman urban context, cinematic atmosphere and photorealistic renders.
+- Deep section/annotation tools, extensive mobile optimization and performance profiling beyond basic usability.
 
-### M3 — Historical circulation
-**Status: NOT STARTED**
-
-- [ ] Integrate the Ashby 39 stair-route study into the building.
-- [ ] Connect stair flights, landings and direction changes to the correct annular corridors and levels.
-- [ ] Reconstruct principal access routes, entrances and vomitoria.
-- [ ] Validate routes against available historical plans, sections and architectural references.
-- [ ] Label documented routes separately from inferred/provisional connections.
-
-**Acceptance:** Major routes form continuous, inspectable paths through the building; connections are reviewable in plan and section and their evidence/uncertainty is documented.
-
-### M4 — Materials, lighting and environment
-**Status: NOT STARTED**
-
-- [ ] Create historically informed masonry and stone materials, including travertine variation, mortar joints and surface relief.
-- [ ] Add restrained weathering, erosion, cracks and age variation.
-- [ ] Set up plausible daylight, shadows, ambient occlusion and atmospheric depth.
-- [ ] Build an appropriate ground plane and historically informed Roman context where supported by scope and references.
-- [ ] Produce consistent Blender QA renders from agreed camera views.
-- [ ] Optimize materials, textures, geometry and GLB sizes for browser delivery.
-
-**Acceptance:** Visual quality is coherent and convincing across agreed views, while browser performance remains acceptable; both Blender renders and browser appearance are reviewed.
-
-### M5 — Viewer, verification and release
-**Status: NOT STARTED**
-
-- [ ] Provide reliable model loading, camera controls and inspection modes.
-- [ ] Add model/level selection, section/cutaway views and useful annotations.
-- [ ] Ensure responsive layout, accessible controls and graceful loading/error states.
-- [ ] Run geometry audits, production builds, browser smoke tests and asset-size/performance checks.
-- [ ] Verify production deployment and essential model assets from the public site.
-- [ ] Update documentation, changelog and release notes.
-- [ ] Promote approved `development` to `main` through the release PR.
-- [ ] Remove merged feature branches and close obsolete PRs after confirming integration.
-
-**Acceptance:** Production is verified end-to-end, all release checks pass, essential assets/features work, documentation is current and the release PR is reviewed before merging.
+These can become optional fun upgrades after the first release. Do not pull them into the one-day target unless they are already nearly complete.
 
 ## Execution rules
 
@@ -105,10 +70,7 @@ At each review, update the **Last reviewed** date, milestone statuses and checkb
 
 ## Current checkpoint — 2026-11-27
 
-- M1 is active. PR #50 implements the first connected outer-arcade structural change on `feature/connected-radial-facade-bay`.
-- Latest CI run for PR #50 passed Blender geometry build, documentation validation, workflow validation, browser smoke test and production build.
-- **Visual acceptance review: REVISIONS REQUIRED (2026-11-27).** The radial walls and concentric rings are genuinely sector-based, but the outer arcade itself was generated in a flat tangential plane at constant X. This understated the annular curvature in plan. Ashby 39 is intentionally a separate route-topology study at this stage; integration belongs to M3, not this M1 gate.
-- Corrected the outer arcade builder to place arch rings and spandrels along a polar arc and rotate the boundary piers to their local radial/tangential axes. Added an explicit audit check and CI assertion for the polar-plan geometry.
-- The deployed development preview is still based on the previous `development` commit (`eefd618c961ba168ede72e01bf9f3f7b4a291219`); it does not contain PR #50. Do not describe PR #50 as deployed.
-- PR #50 remains open and unmerged while the updated Blender renders and new CI run are reviewed.
-- PR #45 (`development` → `main`) remains a separate release-promotion PR. Keep it unmerged until the v1.0 release gate passes and the user explicitly authorizes promotion.
+- Scope reset by user: this is a fun personal project, not a portfolio project. One-day Fun Edition is now the release target.
+- Focus on a recognizable integrated Colosseum scene and reliable viewer; exhaustive historical accuracy, full circulation reconstruction and photorealism are explicitly deferred.
+- PR #50 has a corrected polar-arc outer arcade implementation and CI assertions. The latest CI run and regenerated renders are still required before merging it into `development`.
+- PR #45 (`development` → `main`) stays open. Do not merge until the Fun Edition acceptance checklist passes and the user explicitly authorizes promotion.
