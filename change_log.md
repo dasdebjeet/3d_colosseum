@@ -1,5 +1,10 @@
 ## 2026-11-27
 
+### Radial arcade geometry verification strengthened
+- Replaced the previous text-only curvature audit with measurements from the generated Blender arch-ring vertices: minimum plan sagitta and maximum deviation from the intended polar radii.
+- Added a CI gate requiring a minimum 0.035 m sagitta and less than 0.0001 m radial error, plus a dedicated facade close-up plan render so the shallow 4.5-degree bay curvature can be visually reviewed.
+- The complete-bay plan remains unchanged; the new close-up is additional visual evidence. PR #50 remains open pending the regenerated artifact review and all checks.
+
 ### Scope reset — one-day Fun Edition
 - User clarified this is a personal fun project, not a portfolio deliverable. Replaced the expansive multi-milestone v1.0 scope with a one-day finish target focused on a recognizable, coherent, interactive Colosseum scene.
 - Deferred exhaustive archaeological accuracy, full Ashby 39 integration, complete structural modelling, custom PBR texture work and elaborate Roman surroundings. These are optional future upgrades, not release blockers.
