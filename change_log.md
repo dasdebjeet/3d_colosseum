@@ -1,5 +1,11 @@
 ## 2026-11-27
 
+### Scope reset — one-day Fun Edition
+- User clarified this is a personal fun project, not a portfolio deliverable. Replaced the expansive multi-milestone v1.0 scope with a one-day finish target focused on a recognizable, coherent, interactive Colosseum scene.
+- Deferred exhaustive archaeological accuracy, full Ashby 39 integration, complete structural modelling, custom PBR texture work and elaborate Roman surroundings. These are optional future upgrades, not release blockers.
+- Acceptance is now practical: recognizable integrated building, working viewer controls, no major visual breakage, passing release checks and verified deployment. CI/deployment queue timing remains an external dependency.
+
+
 ### Correct outer arcade plan curvature
 - Reworked the outer facade arch-ring and spandrel meshes to follow a polar arc across the 4.5-degree provisional bay sector instead of a flat tangential chord plane.
 - Rotated each boundary pier to its local radial/tangential axes while preserving its overlap with the radial partition.
