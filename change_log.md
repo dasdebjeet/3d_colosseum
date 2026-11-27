@@ -1,3 +1,11 @@
+## 2026-11-27
+
+### Dual Blender study viewer — Ashby 39 circulation
+- Added an in-viewer model switch between the existing radial structural bay and the separately generated Ashby 39 circulation study; both remain Blender-authored GLBs, not Three.js approximations.
+- Updated the viewer title and evidence notes with each model so provisional dimensions and the distinct two-wedge/one-wedge stair routes remain explicit.
+- Updated CI artifact handoff so the browser-test runner receives both generated GLBs, and extended Chromium smoke coverage to load each asset, switch between them, and verify the selected model state.
+- Architectural acceptance remains subject to reviewing the saved Blender plan, section and oblique renders; successful loading is a technical gate, not historical validation.
+
 ## 2026-11-26
 
 ### First bounded radial-bay structural shell
