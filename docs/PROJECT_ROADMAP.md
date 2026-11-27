@@ -107,7 +107,8 @@ At each review, update the **Last reviewed** date, milestone statuses and checkb
 
 - M1 is active. PR #50 implements the first connected outer-arcade structural change on `feature/connected-radial-facade-bay`.
 - Latest CI run for PR #50 passed Blender geometry build, documentation validation, workflow validation, browser smoke test and production build.
-- **Visual acceptance review: NOT ACCEPTED (2026-11-27).** The generated radial-bay plan reads as a nearly straight strip rather than a clearly expressed radial wedge; the three-quarter view does not communicate the annular curvature and integrated load path convincingly. The current Ashby 39 render remains an isolated route study with large detached-looking corridor/wall elements, not an integrated building circulation assembly.
-- The CI artifacts are available, but the deployed development preview is still based on the previous `development` commit (`eefd618c961ba168ede72e01bf9f3f7b4a291219`); it does not contain PR #50. Do not describe PR #50 as deployed.
-- PR #50 remains open and must not merge until the radial geometry is demonstrably wedge-shaped/curved in plan, supports and arcade are legible in section and perspective, and the updated Blender renders pass human review.
+- **Visual acceptance review: REVISIONS REQUIRED (2026-11-27).** The radial walls and concentric rings are genuinely sector-based, but the outer arcade itself was generated in a flat tangential plane at constant X. This understated the annular curvature in plan. Ashby 39 is intentionally a separate route-topology study at this stage; integration belongs to M3, not this M1 gate.
+- Corrected the outer arcade builder to place arch rings and spandrels along a polar arc and rotate the boundary piers to their local radial/tangential axes. Added an explicit audit check and CI assertion for the polar-plan geometry.
+- The deployed development preview is still based on the previous `development` commit (`eefd618c961ba168ede72e01bf9f3f7b4a291219`); it does not contain PR #50. Do not describe PR #50 as deployed.
+- PR #50 remains open and unmerged while the updated Blender renders and new CI run are reviewed.
 - PR #45 (`development` → `main`) remains a separate release-promotion PR. Keep it unmerged until the v1.0 release gate passes and the user explicitly authorizes promotion.
