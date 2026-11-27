@@ -18,7 +18,7 @@ Keep known facts separate from visual approximations, but prefer a working coher
 
 ### D1 — Finish the recognizable Colosseum
 
-- [ ] Get PR #50's radial-bay build stable and merge it into `development` after its latest CI passes. Inspect the regenerated images, but limit visual iteration to obvious defects.
+- [ ] Get PR #50's radial-bay build stable and merge it into `development` after its latest CI passes. Inspect the regenerated full-bay plan, facade close-up, section and three-quarter images; limit visual iteration to obvious defects.
 - [ ] Assemble one coherent, recognizable Colosseum scene using the existing Three.js/Blender assets: elliptical footprint, arena, tiered seating, outer façade and representative arches.
 - [ ] Prioritize continuity and silhouette: no major holes, floating pieces, broken levels or obviously disconnected components.
 - [ ] Keep Ashby 39 as an optional circulation study/model toggle; do not fully integrate every stair route for this release.
@@ -72,5 +72,5 @@ At each review, update the **Last reviewed** date, milestone statuses and checkb
 
 - Scope reset by user: this is a fun personal project, not a portfolio project. One-day Fun Edition is now the release target.
 - Focus on a recognizable integrated Colosseum scene and reliable viewer; exhaustive historical accuracy, full circulation reconstruction and photorealism are explicitly deferred.
-- PR #50 has a corrected polar-arc outer arcade implementation and CI assertions. The latest CI run and regenerated renders are still required before merging it into `development`.
+- PR #50 now validates curvature using generated arch-ring coordinates (sagitta and polar-radius error) and emits a dedicated facade close-up plan render. Latest CI and visual review of regenerated renders are still required before merging into `development`.
 - PR #45 (`development` → `main`) stays open. Do not merge until the Fun Edition acceptance checklist passes and the user explicitly authorizes promotion.
