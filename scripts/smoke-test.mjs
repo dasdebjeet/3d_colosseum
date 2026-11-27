@@ -67,7 +67,9 @@ try {
     const glbStatuses = new Map();
     studyPage.on('response', response => {
       if (response.status() >= 400) recordError('Study HTTP ' + response.status() + ' ' + response.url());
-      for (const modelName of ['radial-bay', 'ashby-39-circulation']) {\n        if (response.url().includes('/models/' + modelName + '.glb')) glbStatuses.set(modelName, response.status());\n      }
+      for (const modelName of ['radial-bay', 'ashby-39-circulation']) {
+        if (response.url().includes('/models/' + modelName + '.glb')) glbStatuses.set(modelName, response.status());
+      }
     });
     studyPage.on('requestfailed', request => recordError('Study request failed ' + request.url() + ' ' + request.failure()?.errorText));
 
@@ -94,7 +96,20 @@ try {
       throw new Error('Blender viewer canvas did not initialize.');
     }
 
-    const ashbyButton = studyPage.locator('[data-model="ashby-39-circulation"]');\n    await ashbyButton.click();\n    await studyPage.waitForFunction(() => document.querySelector('#status')?.textContent.includes('Blender Ashby 39 circulation study loaded'), null, { timeout: 30000 });\n    await studyPage.waitForFunction(() => performance.getEntriesByType('resource').some(entry => entry.name.includes('/models/ashby-39-circulation.glb')), null, { timeout: 20000 });\n    if (glbStatuses.get('ashby-39-circulation') !== 200) {\n      throw new Error('The generated Ashby 39 GLB was not successfully loaded (HTTP ' + glbStatuses.get('ashby-39-circulation') + ').');\n    }\n    if (await ashbyButton.getAttribute('aria-pressed') !== 'true' || await studyPage.locator('#study-title').textContent() !== 'Ashby 39 circulation routes') {\n      throw new Error('Ashby 39 model selection did not update the viewer.');\n    }\n    await studyPage.locator('[data-model="radial-bay"]').click();\n    await studyPage.waitForFunction(() => document.querySelector('#status')?.textContent.includes('Blender radial bay loaded'), null, { timeout: 30000 });\n\n    for (const view of ['plan', 'elevation', 'perspective']) {
+    const ashbyButton = studyPage.locator('[data-model="ashby-39-circulation"]');
+    await ashbyButton.click();
+    await studyPage.waitForFunction(() => document.querySelector('#status')?.textContent.includes('Blender Ashby 39 circulation study loaded'), null, { timeout: 30000 });
+    await studyPage.waitForFunction(() => performance.getEntriesByType('resource').some(entry => entry.name.includes('/models/ashby-39-circulation.glb')), null, { timeout: 20000 });
+    if (glbStatuses.get('ashby-39-circulation') !== 200) {
+      throw new Error('The generated Ashby 39 GLB was not successfully loaded (HTTP ' + glbStatuses.get('ashby-39-circulation') + ').');
+    }
+    if (await ashbyButton.getAttribute('aria-pressed') !== 'true' || await studyPage.locator('#study-title').textContent() !== 'Ashby 39 circulation routes') {
+      throw new Error('Ashby 39 model selection did not update the viewer.');
+    }
+    await studyPage.locator('[data-model="radial-bay"]').click();
+    await studyPage.waitForFunction(() => document.querySelector('#status')?.textContent.includes('Blender radial bay loaded'), null, { timeout: 30000 });
+
+    for (const view of ['plan', 'elevation', 'perspective']) {
       await studyPage.locator('[data-view="' + view + '"]').click();
       if (await studyPage.locator('[data-view="' + view + '"]').getAttribute('aria-pressed') !== 'true') {
         throw new Error('Camera preset did not activate: ' + view);
