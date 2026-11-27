@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The current Blender asset is a radial section study. It is not yet a complete three-dimensional structural bay. The next model must represent one bounded wedge-shaped cell in plan and section, including the relationship between radial partitions, concentric walls, inclined vaults, spectator circulation and the cavea above.
+The current Blender asset is a provisional three-dimensional structural-bay study. It now includes an outer arcade opening at each storey, with arch rings and boundary-aligned piers tied into the radial partitions; plan registration, dimensions and circulation remain incomplete. The next model must represent one bounded wedge-shaped cell in plan and section, including the relationship between radial partitions, concentric walls, inclined vaults, spectator circulation and the cavea above.
 
 This document separates documented architectural facts from dimensions that still require measurement. The model must not present inferred values as archaeological survey data.
 
@@ -22,7 +22,7 @@ The first bay is a local structural cell, not a claim that every bay is identica
 - v: local tangential direction, between adjacent radial partitions.
 - z: vertical elevation.
 - The inner and outer bay widths are allowed to differ. The bounding radial partitions must follow the measured/polycentric plan construction, not be assumed parallel.
-- Concentric walls and radial partitions must intersect as connected masonry volumes.
+- Concentric walls and radial partitions must intersect as connected masonry volumes. The outer arcade piers must overlap the radial boundary partitions, and each arch ring and spandrel must bear continuously onto those piers.
 - Inclined vaults must bear on the walls/pier zones that support them. No free-floating vault shells or unsupported gallery slabs.
 - A vomitorium is a continuous circulation route through the relevant structural levels. Its stair/ramp pitch, landings, clear width and headroom must be consistent at every intersection.
 - Stair topology is bay-specific and level-specific. The historical plans show an irregular mix of open passages, inward-ascending stairs, outward-ascending stairs and transverse stairs. Do not repeat one stair arrangement in every wedge.
@@ -52,7 +52,7 @@ The first bay is a local structural cell, not a claim that every bay is identica
 5. No geometry is labelled “measured” unless its value can be traced to a dimensioned source or survey.
 6. Blender renders plan, section and three-quarter QA views, exports a GLB, and writes a machine-readable geometry audit. CI fails on broken datum relationships or missing structural components.
 
-## Current milestone status
+## Connected outer arcade status\n\nThe outermost annular wall is no longer represented as a solid continuous strip in the bay asset. Three open arcade bays are generated, one at each storey, with closed arch rings, curved spandrel infill and six piers aligned to the radial partition axes. The pier/partition overlap is a provisional geometric continuity check; it does not replace plan registration or measured section verification.\n\n## Current milestone status
 
 The existing build_cavea_prototype.py remains a provisional radial-section baseline. Its stair flights, gallery datums and landings now share one parameter set, and the build checks their endpoint continuity. Both retaining cheeks are present on each sloping vomitorium. This verifies internal consistency only; it does not prove that the three flights represent one historical route. The level plans must determine which stair configuration belongs in the selected bay. This improves the section baseline but does **not** complete the radial bay.
 
