@@ -1,5 +1,12 @@
 ## 2026-11-27
 
+### Repair GitHub Pages deployment and publish both Blender studies
+- Use the canonical `github-pages` artifact name for upload and deployment. The previous run uploaded a custom run-attempt name successfully, but the Pages deployment action could not discover it through the Pages artifact API and failed with “No artifacts named”.
+- Generate the Ashby 39 circulation GLB alongside the radial structural bay during the development preview build, and fail the job if either model or its geometry audit is missing.
+- Update the previews landing page to describe both available Blender-authored studies instead of implying that only the radial bay is published.
+- Keep the production root built from `main`; the dual-model viewer remains isolated under the development preview path.
+
+
 ### Dual Blender study viewer — Ashby 39 circulation
 - Added an in-viewer model switch between the existing radial structural bay and the separately generated Ashby 39 circulation study; both remain Blender-authored GLBs, not Three.js approximations.
 - Updated the viewer title and evidence notes with each model so provisional dimensions and the distinct two-wedge/one-wedge stair routes remain explicit.
