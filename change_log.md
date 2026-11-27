@@ -1,10 +1,18 @@
 ## 2026-11-27
 
+### Correct outer arcade plan curvature
+- Reworked the outer facade arch-ring and spandrel meshes to follow a polar arc across the 4.5-degree provisional bay sector instead of a flat tangential chord plane.
+- Rotated each boundary pier to its local radial/tangential axes while preserving its overlap with the radial partition.
+- Added an audit statement for polar-plan curvature and a matching CI assertion so this geometry property is checked on every build.
+- Awaiting CI and regenerated Blender plan/section/three-quarter renders; PR #50 remains unmerged until those are reviewed.
+
+
 ### Visual acceptance review — PR #50 (not accepted)
 - Downloaded and inspected the actual Blender geometry-preview artifact from CI, including radial-bay plan, section and three-quarter renders, plus the Ashby 39 circulation views and audit JSON.
-- CI is green, but the radial-bay plan/perspective still reads too much like a straight strip; the intended wedge curvature and integrated annular load path are not sufficiently legible. Ashby 39 remains a detached topology study rather than circulation integrated into the bay.
+- CI is green for the earlier revision, but visual review found the outer arcade was built in a flat tangential plane at constant X. The concentric walls and radial partitions were sector-based; the facade itself needed to follow the annular curve.
+- Ashby 39 is a deliberately isolated route-topology study at M1; integration into the building is scheduled for M3 and is not a blocker for this PR.
 - The current development Pages deployment is from `eefd618c961ba168ede72e01bf9f3f7b4a291219`, so it predates PR #50 and cannot be used as visual proof for this feature.
-- Decision: keep PR #50 open and unmerged. Improve the radial sector geometry and render framing, then regenerate and review the artifacts before integration. `main` and PR #45 remain untouched.
+- Decision: keep PR #50 open and unmerged pending the corrected Blender renders and CI. `main` and PR #45 remain untouched.
 
 
 ### Project roadmap established
