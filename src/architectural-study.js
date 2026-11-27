@@ -7,7 +7,7 @@ const status = document.querySelector('#status');
 const viewButtons = [...document.querySelectorAll('[data-view]')];
 const toolButtons = [...document.querySelectorAll('[data-tool]')];
 const modelButtons = [...document.querySelectorAll('[data-model]')];
-const studyTitle = document.querySelector('#study-title');
+const studyTitle = document.querySelector('#study-title');\nconst studyScope = document.querySelector('#study-scope');
 const studyNotes = document.querySelector('#study-notes');
 
 const scene = new THREE.Scene();
@@ -162,7 +162,7 @@ createControls();
 const modelConfig = {
   'radial-bay': {
     file: 'models/radial-bay.glb',
-    title: 'Radial structural bay',
+    title: 'Radial structural bay',\n    scope: '80-BAY PERIMETER STUDY',
     status: 'Blender radial bay loaded · inspection tools ready',
     notes: [
       ['Radial and annular structure', 'Five concentric bearing-wall lines are tied together by two radial boundary partitions across three storeys.'],
@@ -172,7 +172,7 @@ const modelConfig = {
   },
   'ashby-39-circulation': {
     file: 'models/ashby-39-circulation.glb',
-    title: 'Ashby 39 circulation routes',
+    title: 'Ashby 39 circulation routes',\n    scope: 'TWO DISTINCT STAIR ROUTES',
     status: 'Blender Ashby 39 circulation study loaded · dimensions provisional',
     notes: [
       ['Route A · two-wedge turn', 'An inward stair flight reaches a mezzanine landing, then turns outward on a return flight.'],
@@ -183,7 +183,7 @@ const modelConfig = {
 };
 
 function setStudyNotes(config) {
-  studyTitle.textContent = config.title;
+  studyTitle.textContent = config.title;\n  studyScope.textContent = config.scope;
   studyNotes.replaceChildren(...config.notes.map(([heading, description]) => {
     const article = document.createElement('article');
     article.className = 'note';
