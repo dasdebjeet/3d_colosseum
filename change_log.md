@@ -180,3 +180,6 @@ This file records notable project, application, and deployment changes in revers
 - Moved the backing core behind the seating register instead of allowing it to overlap and visually bury the benches in the orthographic section.
 - Added a camera-side area fill light so the orthographic QA render exposes the stair, vault and support junctions more clearly.
 - Validation status: awaiting the development production build, Blender generation and Chromium smoke test; the new render still requires architectural review.
+
+- Fixed the architectural-study notes container binding so model selection can update the notes without throwing.
+- Fixed the browser smoke test to read the radial GLB HTTP status from the response-status map, matching the Ashby GLB check.
