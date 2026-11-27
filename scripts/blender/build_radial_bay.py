@@ -108,7 +108,7 @@ def outer_facade_bay(z0, z1, level):
     for side, y in (("left", -half_chord), ("right", half_chord)):
         box("Outer arcade pier | level %d | %s" % (level, side),
             (radius, y, (z0 + z1) / 2),
-            (radial_depth, pier_width, z1 - z0))
+            (radial_depth, pier_width, z1 - z0), cut)
 
     # Closed arch ring in the tangential/elevation plane, extruded radially.
     verts = []
