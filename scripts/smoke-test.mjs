@@ -1,6 +1,6 @@
 /**
  * Browser checks for the production Three.js scene and Blender-authored GLB viewer.
- * The architectural study must request and render the generated radial-bay asset.
+ * The architectural study must request and render both generated Blender assets.
  */
 import { spawn } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -64,10 +64,10 @@ try {
     const studyPage = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
     studyPage.on('pageerror', error => recordError('Study uncaught exception: ' + (error.stack || error.message)));
     studyPage.on('console', message => { if (message.type() === 'error') recordError('Study console error: ' + message.text()); });
-    let radialGlbStatus = null;
+    const glbStatuses = new Map();
     studyPage.on('response', response => {
       if (response.status() >= 400) recordError('Study HTTP ' + response.status() + ' ' + response.url());
-      if (response.url().includes('/models/radial-bay.glb')) radialGlbStatus = response.status();
+      for (const modelName of ['radial-bay', 'ashby-39-circulation']) {\n        if (response.url().includes('/models/' + modelName + '.glb')) glbStatuses.set(modelName, response.status());\n      }
     });
     studyPage.on('requestfailed', request => recordError('Study request failed ' + request.url() + ' ' + request.failure()?.errorText));
 
@@ -94,7 +94,7 @@ try {
       throw new Error('Blender viewer canvas did not initialize.');
     }
 
-    for (const view of ['plan', 'elevation', 'perspective']) {
+    const ashbyButton = studyPage.locator('[data-model="ashby-39-circulation"]');\n    await ashbyButton.click();\n    await studyPage.waitForFunction(() => document.querySelector('#status')?.textContent.includes('Blender Ashby 39 circulation study loaded'), null, { timeout: 30000 });\n    await studyPage.waitForFunction(() => performance.getEntriesByType('resource').some(entry => entry.name.includes('/models/ashby-39-circulation.glb')), null, { timeout: 20000 });\n    if (glbStatuses.get('ashby-39-circulation') !== 200) {\n      throw new Error('The generated Ashby 39 GLB was not successfully loaded (HTTP ' + glbStatuses.get('ashby-39-circulation') + ').');\n    }\n    if (await ashbyButton.getAttribute('aria-pressed') !== 'true' || await studyPage.locator('#study-title').textContent() !== 'Ashby 39 circulation routes') {\n      throw new Error('Ashby 39 model selection did not update the viewer.');\n    }\n    await studyPage.locator('[data-model="radial-bay"]').click();\n    await studyPage.waitForFunction(() => document.querySelector('#status')?.textContent.includes('Blender radial bay loaded'), null, { timeout: 30000 });\n\n    for (const view of ['plan', 'elevation', 'perspective']) {
       await studyPage.locator('[data-view="' + view + '"]').click();
       if (await studyPage.locator('[data-view="' + view + '"]').getAttribute('aria-pressed') !== 'true') {
         throw new Error('Camera preset did not activate: ' + view);
@@ -128,7 +128,7 @@ try {
     await mkdir('artifacts', { recursive: true });
     await studyPage.screenshot({ path: 'artifacts/browser-radial-bay-preview.png', fullPage: true });
     if (errors.length) throw new Error('Browser checks captured ' + errors.length + ' error(s).');
-    console.log('[browser-smoke] PASS: production Three.js scene starts; Blender radial-bay GLB loads; camera presets and inspection tools work.');
+    console.log('[browser-smoke] PASS: production Three.js scene starts; radial-bay and Ashby 39 Blender GLBs load and switch; camera presets and inspection tools work.');
   } finally {
     await browser.close();
   }
