@@ -1,5 +1,12 @@
 ## 2026-11-27
 
+### Visual acceptance review — PR #50 (not accepted)
+- Downloaded and inspected the actual Blender geometry-preview artifact from CI, including radial-bay plan, section and three-quarter renders, plus the Ashby 39 circulation views and audit JSON.
+- CI is green, but the radial-bay plan/perspective still reads too much like a straight strip; the intended wedge curvature and integrated annular load path are not sufficiently legible. Ashby 39 remains a detached topology study rather than circulation integrated into the bay.
+- The current development Pages deployment is from `eefd618c961ba168ede72e01bf9f3f7b4a291219`, so it predates PR #50 and cannot be used as visual proof for this feature.
+- Decision: keep PR #50 open and unmerged. Improve the radial sector geometry and render framing, then regenerate and review the artifacts before integration. `main` and PR #45 remain untouched.
+
+
 ### Project roadmap established
 - Added `docs/PROJECT_ROADMAP.md` as the source-of-truth v1.0 delivery plan, covering structural foundation, complete architecture, historical circulation, visual quality, viewer/release and explicit acceptance gates.
 - Established a mandatory progress-review protocol: update roadmap status and this changelog at each meaningful checkpoint; distinguish passing CI from visual/architectural acceptance.
