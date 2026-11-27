@@ -84,6 +84,82 @@ def radial_wall(name, angle, r0, r1, z0, z1, thickness, mat=stone):
     f=[(0,2,3,1),(4,5,7,6),(0,1,5,4),(2,6,7,3),(0,4,6,2),(1,3,7,5)]
     return mesh(name,v,f,mat)
 
+
+def outer_facade_bay(z0, z1, level):
+    """Build one curved outer arcade opening aligned to the two radial bay edges.
+
+    The opening is a provisional single-bay study: piers overlap the radial
+    boundary partitions, while a closed voussoir-like arch ring and spandrel
+    close the load path above the opening. Dimensions remain provisional.
+    """
+    radius = P["r_outer"]
+    half_chord = radius * math.sin(P["half_angle"])
+    pier_width = 1.05
+    radial_depth = 1.55
+    clear_half = half_chord - pier_width / 2
+    spring = z0 + min(1.85, (z1 - z0) * 0.38)
+    inner_radius = clear_half
+    ring_depth = 0.42
+    outer_radius = inner_radius + ring_depth
+    steps = 32
+
+    # Boundary piers sit on the radial partition axes and overlap them,
+    # producing an uninterrupted bearing junction rather than a floating post.
+    for side, y in (("left", -half_chord), ("right", half_chord)):
+        box("Outer arcade pier | level %d | %s" % (level, side),
+            (radius, y, (z0 + z1) / 2),
+            (radial_depth, pier_width, z1 - z0))
+
+    # Closed arch ring in the tangential/elevation plane, extruded radially.
+    verts = []
+    for x in (radius - radial_depth / 2, radius + radial_depth / 2):
+        for ring_radius in (inner_radius, outer_radius):
+            for i in range(steps + 1):
+                y = -inner_radius + 2 * inner_radius * i / steps
+                z = spring + math.sqrt(max(0.0, ring_radius**2 - y**2))
+                verts.append((x, y, z))
+    stride = steps + 1
+    layer = 2 * stride
+    def ai(depth, ring, i):
+        return depth * layer + ring * stride + i
+    faces = []
+    for i in range(steps):
+        faces += [
+            (ai(0,0,i), ai(0,0,i+1), ai(0,1,i+1), ai(0,1,i)),
+            (ai(1,0,i+1), ai(1,0,i), ai(1,1,i), ai(1,1,i+1)),
+            (ai(0,0,i), ai(1,0,i), ai(1,0,i+1), ai(0,0,i+1)),
+            (ai(0,1,i+1), ai(1,1,i+1), ai(1,1,i), ai(0,1,i)),
+        ]
+    faces += [
+        (ai(0,0,0), ai(0,1,0), ai(1,1,0), ai(1,0,0)),
+        (ai(0,0,steps), ai(1,0,steps), ai(1,1,steps), ai(0,1,steps)),
+    ]
+    mesh("Outer arcade voussoir ring | level %d" % level, verts, faces, cut)
+
+    # Curved spandrel infill follows the extrados and closes to the next datum.
+    spandrel_verts = []
+    for x in (radius - radial_depth / 2, radius + radial_depth / 2):
+        for i in range(steps + 1):
+            y = -inner_radius + 2 * inner_radius * i / steps
+            bottom = spring + math.sqrt(max(0.0, outer_radius**2 - y**2))
+            spandrel_verts.extend([(x, y, bottom), (x, y, z1)])
+    spandrel_faces = []
+    row = 2
+    for i in range(steps):
+        a = i * row
+        b = (i + 1) * row
+        spandrel_faces += [
+            (a, b, b+1, a+1),
+            (2*stride+a, 2*stride+a+1, 2*stride+b+1, 2*stride+b),
+            (a, 2*stride+a, 2*stride+b, b),
+            (a+1, b+1, 2*stride+b+1, 2*stride+a+1),
+        ]
+    spandrel_faces += [
+        (0, 1, 2*stride+1, 2*stride),
+        (2*stride-2, 2*stride-1, 4*stride-1, 4*stride-2),
+    ]
+    mesh("Outer arcade spandrel | level %d" % level, spandrel_verts, spandrel_faces, stone)
+
 def floor_sector(name, r0, r1, z, thickness):
     n=P["segments"]; v=[]; f=[]
     for zz in (z-thickness,z):
@@ -158,9 +234,12 @@ def main():
     for level,zbase in enumerate(levels[:-1]):
         ztop=levels[level+1]
         for j,rad in enumerate(r):
-            annular_wall("Concentric bearing wall | level %d | ring %d"%(level+1,j),
-                         rad-P["wall_thickness"]/2,rad+P["wall_thickness"]/2,
-                         zbase,ztop)
+            if j == len(r) - 1:
+                outer_facade_bay(zbase, ztop, level + 1)
+            else:
+                annular_wall("Concentric bearing wall | level %d | ring %d"%(level+1,j),
+                             rad-P["wall_thickness"]/2,rad+P["wall_thickness"]/2,
+                             zbase,ztop)
         # The two radial partitions close the bay and tie every annular wall.
         for edge,angle in enumerate((P["theta0"],P["theta1"])):
             radial_wall("Radial partition | level %d | edge %d"%(level+1,edge),
@@ -197,7 +276,11 @@ def main():
     partitions=sum(o.name.startswith("Radial partition") for o in objs)
     vaults=sum(o.name.startswith("Radial barrel vault") for o in objs)
     floors=sum("gallery floor" in o.name.lower() for o in objs)
-    assert rings==15 and partitions==6 and vaults==8 and floors==12, (rings,partitions,vaults,floors)
+    facade_piers=sum(o.name.startswith("Outer arcade pier") for o in objs)
+    facade_arches=sum(o.name.startswith("Outer arcade voussoir ring") for o in objs)
+    facade_spandrels=sum(o.name.startswith("Outer arcade spandrel") for o in objs)
+    assert rings==12 and partitions==6 and vaults==8 and floors==12, (rings,partitions,vaults,floors)
+    assert facade_piers==6 and facade_arches==3 and facade_spandrels==3, (facade_piers,facade_arches,facade_spandrels)
 
     # Validate the generated vault meshes against the actual next-level floor
     # meshes. This checks exported geometry coordinates, not just the formula.
@@ -223,13 +306,18 @@ def main():
            "ring_radii_m":r,"storey_heights_m":heights,
            "provisional_parameters":True,
            "structural_counts":{"annular_walls":rings,"boundary_partitions":partitions,
-                                "vaults":vaults,"gallery_floors":floors},
+                                "vaults":vaults,"gallery_floors":floors,
+                                "outer_arcade_piers":facade_piers,
+                                "outer_arcade_arches":facade_arches,
+                                "outer_arcade_spandrels":facade_spandrels},
            "checks":["80-bay angular rhythm","structural component counts",
+                     "three outer arcade arches and six boundary-aligned piers",
                      "generated vault extrados coordinates match next-level floor undersides"],
            "vault_floor_alignment":vault_alignment,
-           "status":"structural topology generated; dimensions and access routes remain provisional",
+           "status":"connected outer arcade bay generated; plan registration, dimensions and access routes remain provisional",
            "web_viewer":{"asset":"radial-bay.glb","presentation":"open-top cutaway",
                          "omitted_from_glb":["upper gallery deck","one radial boundary partition per level"],
+                         "outer_arcade":"three curved arch openings with boundary-aligned bearing piers",
                          "full_structural_geometry_retained_in_blender":True}}
     AUDIT.write_text(json.dumps(audit,indent=2)+"\n",encoding="utf-8")
     # QA views are deliberate cutaways: the upper deck and floor slabs
