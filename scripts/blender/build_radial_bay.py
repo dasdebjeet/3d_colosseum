@@ -16,6 +16,7 @@ AUDIT = ROOT / "artifacts/radial-bay-audit.json"
 PLAN = ROOT / "artifacts/radial-bay-plan.png"
 VIEW = ROOT / "artifacts/radial-bay-three-quarter.png"
 SECTION = ROOT / "artifacts/radial-bay-section.png"
+FACADE_PLAN = ROOT / "artifacts/radial-bay-facade-plan.png"
 
 # Eighty peripheral bays are documented, but their azimuths are not assumed
 # uniform. 4.5 degrees is only a nominal equal-sector placeholder until the
@@ -83,6 +84,93 @@ def radial_wall(name, angle, r0, r1, z0, z1, thickness, mat=stone):
                 v.append((x+nx*side*thickness/2,y+ny*side*thickness/2,z))
     f=[(0,2,3,1),(4,5,7,6),(0,1,5,4),(2,6,7,3),(0,4,6,2),(1,3,7,5)]
     return mesh(name,v,f,mat)
+
+
+def outer_facade_bay(z0, z1, level):
+    """Build one outer arcade opening curved along the bay's annular plan edge.
+
+    The arch ring and spandrel follow the outer radius in plan rather than
+    sitting in a flat chord plane. Boundary piers are tangent-aligned and
+    overlap the radial partitions. All dimensions remain provisional.
+    """
+    radius = P["r_outer"]
+    pier_width = 1.05
+    radial_depth = 1.55
+    half_span = radius * P["half_angle"] - pier_width / 2
+    spring = z0 + min(1.85, (z1 - z0) * 0.38)
+    inner_arch_radius = half_span
+    ring_depth = 0.42
+    outer_arch_radius = inner_arch_radius + ring_depth
+    steps = 48
+
+    # Piers sit on the radial partition axes. Their local X axis is radial
+    # and local Y axis is tangent to the annular facade.
+    for side, angle in (("left", P["theta0"]), ("right", P["theta1"])):
+        x, y, _ = polar(radius, angle, 0)
+        bpy.ops.mesh.primitive_cube_add(size=1, location=(x, y, (z0 + z1) / 2))
+        pier = bpy.context.object
+        pier.name = "Outer arcade pier | level %d | %s" % (level, side)
+        pier.dimensions = (radial_depth, pier_width, z1 - z0)
+        pier.rotation_euler[2] = angle
+        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+        pier.data.materials.append(cut)
+
+    # Closed voussoir ring: its intrados/extrados follow the annular arc in
+    # plan and the semicircular arch profile in elevation.
+    verts = []
+    for depth in (-radial_depth / 2, radial_depth / 2):
+        for arch_radius in (inner_arch_radius, outer_arch_radius):
+            for i in range(steps + 1):
+                s = -half_span + 2 * half_span * i / steps
+                angle = P["theta_center_deg"] * math.pi / 180 + s / radius
+                z = spring + math.sqrt(max(0.0, arch_radius**2 - s**2))
+                verts.append(polar(radius + depth, angle, z))
+    stride = steps + 1
+    layer = 2 * stride
+    def ai(depth, ring, i):
+        return depth * layer + ring * stride + i
+    faces = []
+    for i in range(steps):
+        faces += [
+            (ai(0,0,i), ai(0,0,i+1), ai(0,1,i+1), ai(0,1,i)),
+            (ai(1,0,i+1), ai(1,0,i), ai(1,1,i), ai(1,1,i+1)),
+            (ai(0,0,i), ai(1,0,i), ai(1,0,i+1), ai(0,0,i+1)),
+            (ai(0,1,i+1), ai(1,1,i+1), ai(1,1,i), ai(0,1,i)),
+        ]
+    faces += [
+        (ai(0,0,0), ai(0,1,0), ai(1,1,0), ai(1,0,0)),
+        (ai(0,0,steps), ai(1,0,steps), ai(1,1,steps), ai(0,1,steps)),
+    ]
+    mesh("Outer arcade voussoir ring | level %d" % level, verts, faces, cut)
+
+    # Curved spandrel infill follows the arch extrados and closes to the
+    # storey datum, retaining the same annular curvature as the arch ring.
+    spandrel_verts = []
+    for depth in (-radial_depth / 2, radial_depth / 2):
+        for i in range(steps + 1):
+            s = -half_span + 2 * half_span * i / steps
+            angle = P["theta_center_deg"] * math.pi / 180 + s / radius
+            bottom = spring + math.sqrt(max(0.0, outer_arch_radius**2 - s**2))
+            spandrel_verts.extend([
+                polar(radius + depth, angle, bottom),
+                polar(radius + depth, angle, z1),
+            ])
+    spandrel_faces = []
+    row = 2
+    for i in range(steps):
+        a = i * row
+        b = (i + 1) * row
+        spandrel_faces += [
+            (a, b, b+1, a+1),
+            (2*stride+a, 2*stride+a+1, 2*stride+b+1, 2*stride+b),
+            (a, 2*stride+a, 2*stride+b, b),
+            (a+1, b+1, 2*stride+b+1, 2*stride+a+1),
+        ]
+    spandrel_faces += [
+        (0, 1, 2*stride+1, 2*stride),
+        (2*stride-2, 2*stride-1, 4*stride-1, 4*stride-2),
+    ]
+    mesh("Outer arcade spandrel | level %d" % level, spandrel_verts, spandrel_faces, stone)
 
 def floor_sector(name, r0, r1, z, thickness):
     n=P["segments"]; v=[]; f=[]
@@ -158,9 +246,12 @@ def main():
     for level,zbase in enumerate(levels[:-1]):
         ztop=levels[level+1]
         for j,rad in enumerate(r):
-            annular_wall("Concentric bearing wall | level %d | ring %d"%(level+1,j),
-                         rad-P["wall_thickness"]/2,rad+P["wall_thickness"]/2,
-                         zbase,ztop)
+            if j == len(r) - 1:
+                outer_facade_bay(zbase, ztop, level + 1)
+            else:
+                annular_wall("Concentric bearing wall | level %d | ring %d"%(level+1,j),
+                             rad-P["wall_thickness"]/2,rad+P["wall_thickness"]/2,
+                             zbase,ztop)
         # The two radial partitions close the bay and tie every annular wall.
         for edge,angle in enumerate((P["theta0"],P["theta1"])):
             radial_wall("Radial partition | level %d | edge %d"%(level+1,edge),
@@ -197,7 +288,36 @@ def main():
     partitions=sum(o.name.startswith("Radial partition") for o in objs)
     vaults=sum(o.name.startswith("Radial barrel vault") for o in objs)
     floors=sum("gallery floor" in o.name.lower() for o in objs)
-    assert rings==15 and partitions==6 and vaults==8 and floors==12, (rings,partitions,vaults,floors)
+    facade_piers=sum(o.name.startswith("Outer arcade pier") for o in objs)
+    facade_arches=sum(o.name.startswith("Outer arcade voussoir ring") for o in objs)
+    facade_spandrels=sum(o.name.startswith("Outer arcade spandrel") for o in objs)
+    assert rings==12 and partitions==6 and vaults==8 and floors==12, (rings,partitions,vaults,floors)
+    assert facade_piers==6 and facade_arches==3 and facade_spandrels==3, (facade_piers,facade_arches,facade_spandrels)
+
+    # Inspect actual generated arch-ring coordinates: object counts and audit
+    # labels alone cannot prove that the facade follows the annular curve.
+    facade_ring = next(o for o in objs if o.name == "Outer arcade voussoir ring | level 1")
+    ring_steps = 48
+    ring_stride = ring_steps + 1
+    ring_layer = 2 * ring_stride
+    radius_errors = []
+    sagittas = []
+    for depth_index, depth in enumerate((-1.55 / 2, 1.55 / 2)):
+        expected_radius = P["r_outer"] + depth
+        base = depth_index * ring_layer
+        start = facade_ring.data.vertices[base].co
+        middle = facade_ring.data.vertices[base + ring_steps // 2].co
+        end = facade_ring.data.vertices[base + ring_steps].co
+        chord_mid_x = (start.x + end.x) / 2
+        chord_mid_y = (start.y + end.y) / 2
+        sagittas.append(math.hypot(middle.x - chord_mid_x, middle.y - chord_mid_y))
+        for vertex in facade_ring.data.vertices[base:base + ring_stride]:
+            actual_radius = math.hypot(vertex.co.x, vertex.co.y)
+            radius_errors.append(abs(actual_radius - expected_radius))
+    facade_sagitta = min(sagittas)
+    facade_radius_error = max(radius_errors)
+    assert facade_sagitta > 0.035, ("Outer arcade plan curvature is too flat", sagittas)
+    assert facade_radius_error < 1e-4, ("Outer arcade vertices are not on intended polar radii", facade_radius_error)
 
     # Validate the generated vault meshes against the actual next-level floor
     # meshes. This checks exported geometry coordinates, not just the formula.
@@ -223,13 +343,23 @@ def main():
            "ring_radii_m":r,"storey_heights_m":heights,
            "provisional_parameters":True,
            "structural_counts":{"annular_walls":rings,"boundary_partitions":partitions,
-                                "vaults":vaults,"gallery_floors":floors},
+                                "vaults":vaults,"gallery_floors":floors,
+                                "outer_arcade_piers":facade_piers,
+                                "outer_arcade_arches":facade_arches,
+                                "outer_arcade_spandrels":facade_spandrels},
            "checks":["80-bay angular rhythm","structural component counts",
+                     "three outer arcade arches and six boundary-aligned piers",
+                     "generated outer arcade arch-ring vertices follow measured polar radii in plan",
+                     "outer arcade plan sagitta exceeds 0.035 m",
                      "generated vault extrados coordinates match next-level floor undersides"],
+           "outer_arcade_plan_geometry":{"minimum_sagitta_m":round(facade_sagitta,6),
+                                         "maximum_polar_radius_error_m":round(facade_radius_error,9),
+                                         "expected_radii_m":[round(P["r_outer"]-1.55/2,4),round(P["r_outer"]+1.55/2,4)]},
            "vault_floor_alignment":vault_alignment,
-           "status":"structural topology generated; dimensions and access routes remain provisional",
+           "status":"connected outer arcade bay generated; plan registration, dimensions and access routes remain provisional",
            "web_viewer":{"asset":"radial-bay.glb","presentation":"open-top cutaway",
                          "omitted_from_glb":["upper gallery deck","one radial boundary partition per level"],
+                         "outer_arcade":"three arch openings following the annular polar arc, with boundary-aligned bearing piers",
                          "full_structural_geometry_retained_in_blender":True}}
     AUDIT.write_text(json.dumps(audit,indent=2)+"\n",encoding="utf-8")
     # QA views are deliberate cutaways: the upper deck and floor slabs
@@ -244,6 +374,8 @@ def main():
         if obj.name.endswith("edge 0"):
             obj.hide_render = True
     render(PLAN,(59,0,145),(59,0,5),46,(1400,1400))
+    # A close-up makes the shallow 4.5-degree annular facade curvature legible.
+    render(FACADE_PLAN,(78,0,145),(78,0,7),12,(1400,1400))
     # Radial-vertical section/elevation: look tangentially through the bay
     # centreline so the arch profiles spanning between concentric walls are
     # visible in profile. This is a view, not a boolean-clipped section cut.

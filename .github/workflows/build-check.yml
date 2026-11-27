@@ -203,7 +203,10 @@ jobs:
           audit = json.loads(Path("artifacts/radial-bay-audit.json").read_text())
           counts = audit["structural_counts"]
           assert audit["bay_count"] == 80, audit
-          assert counts["annular_walls"] == 15, counts
+          assert counts["annular_walls"] == 12, counts
+          assert counts["outer_arcade_piers"] == 6, counts
+          assert counts["outer_arcade_arches"] == 3, counts
+          assert counts["outer_arcade_spandrels"] == 3, counts
           assert counts["boundary_partitions"] == 6, counts
           assert counts["vaults"] == 8, counts
           assert counts["gallery_floors"] == 12, counts
@@ -211,7 +214,13 @@ jobs:
           alignment = audit["vault_floor_alignment"]
           assert len(alignment) == 8, alignment
           assert all(item["absolute_gap_m"] < 1e-5 for item in alignment), alignment
-          assert "generated vault extrados coordinates" in audit["checks"][-1], audit["checks"]
+          assert any("generated vault extrados coordinates" in check for check in audit["checks"]), audit["checks"]
+          assert any("outer arcade arches" in check for check in audit["checks"]), audit["checks"]
+          assert any("polar radii in plan" in check for check in audit["checks"]), audit["checks"]
+          curvature = audit["outer_arcade_plan_geometry"]
+          assert curvature["minimum_sagitta_m"] > 0.035, curvature
+          assert curvature["maximum_polar_radius_error_m"] < 1e-4, curvature
+          assert Path("artifacts/radial-bay-facade-plan.png").is_file(), "Missing facade close-up plan render"
           test_model = Path("public/models/radial-bay.glb")
           assert test_model.is_file() and test_model.stat().st_size > 0
           print("Radial bay audit:", audit["status"])
@@ -246,6 +255,7 @@ jobs:
             artifacts/geometry-audit.json
             artifacts/radial-bay-audit.json
             artifacts/radial-bay-plan.png
+            artifacts/radial-bay-facade-plan.png
             artifacts/radial-bay-section.png
             artifacts/radial-bay-three-quarter.png
             artifacts/ashby-39-circulation-audit.json

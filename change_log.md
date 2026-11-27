@@ -1,5 +1,44 @@
 ## 2026-11-27
 
+### Radial arcade geometry verification strengthened
+- Replaced the previous text-only curvature audit with measurements from the generated Blender arch-ring vertices: minimum plan sagitta and maximum deviation from the intended polar radii.
+- Added a CI gate requiring a minimum 0.035 m sagitta and less than 0.0001 m radial error, plus a dedicated facade close-up plan render so the shallow 4.5-degree bay curvature can be visually reviewed.
+- The complete-bay plan remains unchanged; the new close-up is additional visual evidence. PR #50 remains open pending the regenerated artifact review and all checks.
+
+### Scope reset — one-day Fun Edition
+- User clarified this is a personal fun project, not a portfolio deliverable. Replaced the expansive multi-milestone v1.0 scope with a one-day finish target focused on a recognizable, coherent, interactive Colosseum scene.
+- Deferred exhaustive archaeological accuracy, full Ashby 39 integration, complete structural modelling, custom PBR texture work and elaborate Roman surroundings. These are optional future upgrades, not release blockers.
+- Acceptance is now practical: recognizable integrated building, working viewer controls, no major visual breakage, passing release checks and verified deployment. CI/deployment queue timing remains an external dependency.
+
+
+### Correct outer arcade plan curvature
+- Reworked the outer facade arch-ring and spandrel meshes to follow a polar arc across the 4.5-degree provisional bay sector instead of a flat tangential chord plane.
+- Rotated each boundary pier to its local radial/tangential axes while preserving its overlap with the radial partition.
+- Added an audit statement for polar-plan curvature and a matching CI assertion so this geometry property is checked on every build.
+- Awaiting CI and regenerated Blender plan/section/three-quarter renders; PR #50 remains unmerged until those are reviewed.
+
+
+### Visual acceptance review — PR #50 (not accepted)
+- Downloaded and inspected the actual Blender geometry-preview artifact from CI, including radial-bay plan, section and three-quarter renders, plus the Ashby 39 circulation views and audit JSON.
+- CI is green for the earlier revision, but visual review found the outer arcade was built in a flat tangential plane at constant X. The concentric walls and radial partitions were sector-based; the facade itself needed to follow the annular curve.
+- Ashby 39 is a deliberately isolated route-topology study at M1; integration into the building is scheduled for M3 and is not a blocker for this PR.
+- The current development Pages deployment is from `eefd618c961ba168ede72e01bf9f3f7b4a291219`, so it predates PR #50 and cannot be used as visual proof for this feature.
+- Decision: keep PR #50 open and unmerged pending the corrected Blender renders and CI. `main` and PR #45 remain untouched.
+
+
+### Project roadmap established
+- Added `docs/PROJECT_ROADMAP.md` as the source-of-truth v1.0 delivery plan, covering structural foundation, complete architecture, historical circulation, visual quality, viewer/release and explicit acceptance gates.
+- Established a mandatory progress-review protocol: update roadmap status and this changelog at each meaningful checkpoint; distinguish passing CI from visual/architectural acceptance.
+- Current checkpoint: M1 in progress; PR #50 CI passed, but generated Blender renders and the deployed development preview still require visual acceptance. PR #45 remains unmerged pending the full release gate and explicit authorization.
+
+
+### Connected radial facade and structural bay
+- Replaced the solid outermost annular wall in the Blender radial-bay study with three open arcade bays, one per storey.
+- Added closed curved arch rings and spandrel infill, carried by six outer bearing piers aligned with and overlapping the two radial boundary partitions at each storey.
+- Extended the geometry audit and CI assertions to verify the three arch rings, three spandrels, six piers, retained inner bearing walls, vaults and gallery floors.
+- Updated the structural reconstruction notes to distinguish the new connected arcade study from measured archaeological geometry. The polycentric plan registration, radii, pier dimensions and storey datums remain provisional.
+- Validation: Blender generation and browser smoke checks are required before this feature can merge into development; visual review of the new plan, section and three-quarter renders remains an acceptance gate.
+
 ### Repair GitHub Pages deployment and publish both Blender studies
 - Use the canonical `github-pages` artifact name for upload and deployment. The previous run uploaded a custom run-attempt name successfully, but the Pages deployment action could not discover it through the Pages artifact API and failed with “No artifacts named”.
 - Generate the Ashby 39 circulation GLB alongside the radial structural bay during the development preview build, and fail the job if either model or its geometry audit is missing.
