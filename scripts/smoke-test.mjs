@@ -89,8 +89,8 @@ try {
 
     const resources = await studyPage.evaluate(() => performance.getEntriesByType('resource').map(entry => entry.name));
     const radialResource = resources.find(url => url.includes('/models/radial-bay.glb'));
-    if (!radialResource || radialGlbStatus !== 200) {
-      throw new Error('The generated radial-bay GLB was not successfully loaded (HTTP ' + radialGlbStatus + ').');
+    if (!radialResource || glbStatuses.get('radial-bay') !== 200) {
+      throw new Error('The generated radial-bay GLB was not successfully loaded (HTTP ' + glbStatuses.get('radial-bay') + ').');
     }
     if (await studyPage.locator('#viewport canvas').count() !== 1) {
       throw new Error('Blender viewer canvas did not initialize.');
