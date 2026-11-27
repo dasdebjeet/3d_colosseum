@@ -227,11 +227,13 @@ jobs:
           assert test_model.is_file() and test_model.stat().st_size > 50000
           print("Ashby 39 circulation audit:", audit["status"])
           PY
-      - name: Preserve generated radial-bay model for browser tests
+      - name: Preserve generated Blender models for browser tests
         uses: actions/upload-artifact@v4
         with:
-          name: radial-bay-model
-          path: public/models/radial-bay.glb
+          name: blender-models
+          path: |
+            public/models/radial-bay.glb
+            public/models/ashby-39-circulation.glb
           if-no-files-found: error
       - name: Preserve geometry preview artifacts
         if: always()
@@ -273,7 +275,7 @@ jobs:
         if: needs.changes.outputs.geometry_changed == 'true' || needs.changes.outputs.web_changed == 'true'
         uses: actions/download-artifact@v4
         with:
-          name: radial-bay-model
+          name: blender-models
           path: public/models
       - name: Install dependencies
         run: npm ci
