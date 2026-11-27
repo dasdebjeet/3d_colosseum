@@ -14,12 +14,13 @@ Primary references:
 ## Geometry in this iteration
 
 The Blender asset contains:
-- Five concentric annular bearing-wall lines at each of three storeys.
+- Four inner concentric annular bearing-wall lines at each of three storeys.
+- A curved outer arcade at each storey, with arch rings and spandrels carried by six boundary-aligned piers that overlap the radial partitions.
 - Two radial boundary partitions at each storey, defining the wedge cell.
 - Annular gallery floor slabs with closed thickness.
 - Radial barrel vaults spanning between concentric bearing walls.
 - Separate plan, section/elevation and three-quarter QA renders.
-- A machine-readable audit of the bay angle and generated structural counts.
+- A machine-readable audit of the bay angle, structural counts, outer-arcade support alignment and generated geometry.
 
 ## Dimension and interpretation limits
 
@@ -29,4 +30,9 @@ This is a structural-shell milestone, not a completed historical bay. It does no
 
 ## Acceptance
 
-CI must generate `public/models/radial-bay.glb`, all three QA images and `artifacts/radial-bay-audit.json`. The audit verifies the documented bay count and the expected annular walls, boundary partitions, vaults and gallery floors. Passing those checks verifies that the parametric structural shell was generated; it does not certify archaeological accuracy.
+CI must generate `public/models/radial-bay.glb`, all three QA images and `artifacts/radial-bay-audit.json`. The audit verifies the documented bay count and the expected inner annular walls, boundary partitions, vaults, gallery floors, three outer arch rings, three spandrels and six aligned bearing piers. Passing those checks verifies that the parametric structural shell was generated; it does not certify archaeological accuracy.
+
+
+## Connected outer arcade milestone
+
+The outermost continuous annular wall has been replaced in this study with one open arcade bay per storey. Each opening has a closed arch ring and curved spandrel infill; its two bearing piers are centred on the radial boundary axes and overlap the corresponding radial partitions. This makes the facade opening, piers and radial walls one legible load-bearing assembly rather than a solid outer wall behind unrelated openings. The arch, pier and storey dimensions remain provisional because the polycentric plan registration is still unpopulated. The geometry is a connected structural study, not a measured reconstruction.
