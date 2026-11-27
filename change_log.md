@@ -1,5 +1,12 @@
 ## 2026-11-27
 
+### Connected radial facade and structural bay
+- Replaced the solid outermost annular wall in the Blender radial-bay study with three open arcade bays, one per storey.
+- Added closed curved arch rings and spandrel infill, carried by six outer bearing piers aligned with and overlapping the two radial boundary partitions at each storey.
+- Extended the geometry audit and CI assertions to verify the three arch rings, three spandrels, six piers, retained inner bearing walls, vaults and gallery floors.
+- Updated the structural reconstruction notes to distinguish the new connected arcade study from measured archaeological geometry. The polycentric plan registration, radii, pier dimensions and storey datums remain provisional.
+- Validation: Blender generation and browser smoke checks are required before this feature can merge into development; visual review of the new plan, section and three-quarter renders remains an acceptance gate.
+
 ### Repair GitHub Pages deployment and publish both Blender studies
 - Use the canonical `github-pages` artifact name for upload and deployment. The previous run uploaded a custom run-attempt name successfully, but the Pages deployment action could not discover it through the Pages artifact API and failed with “No artifacts named”.
 - Generate the Ashby 39 circulation GLB alongside the radial structural bay during the development preview build, and fail the job if either model or its geometry audit is missing.
