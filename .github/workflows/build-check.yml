@@ -216,7 +216,11 @@ jobs:
           assert all(item["absolute_gap_m"] < 1e-5 for item in alignment), alignment
           assert any("generated vault extrados coordinates" in check for check in audit["checks"]), audit["checks"]
           assert any("outer arcade arches" in check for check in audit["checks"]), audit["checks"]
-          assert any("polar arc in plan" in check for check in audit["checks"]), audit["checks"]
+          assert any("polar radii in plan" in check for check in audit["checks"]), audit["checks"]
+          curvature = audit["outer_arcade_plan_geometry"]
+          assert curvature["minimum_sagitta_m"] > 0.035, curvature
+          assert curvature["maximum_polar_radius_error_m"] < 1e-4, curvature
+          assert Path("artifacts/radial-bay-facade-plan.png").is_file(), "Missing facade close-up plan render"
           test_model = Path("public/models/radial-bay.glb")
           assert test_model.is_file() and test_model.stat().st_size > 0
           print("Radial bay audit:", audit["status"])
@@ -251,6 +255,7 @@ jobs:
             artifacts/geometry-audit.json
             artifacts/radial-bay-audit.json
             artifacts/radial-bay-plan.png
+            artifacts/radial-bay-facade-plan.png
             artifacts/radial-bay-section.png
             artifacts/radial-bay-three-quarter.png
             artifacts/ashby-39-circulation-audit.json
