@@ -216,6 +216,7 @@ jobs:
           assert all(item["absolute_gap_m"] < 1e-5 for item in alignment), alignment
           assert any("generated vault extrados coordinates" in check for check in audit["checks"]), audit["checks"]
           assert any("outer arcade arches" in check for check in audit["checks"]), audit["checks"]
+          assert any("polar arc in plan" in check for check in audit["checks"]), audit["checks"]
           test_model = Path("public/models/radial-bay.glb")
           assert test_model.is_file() and test_model.stat().st_size > 0
           print("Radial bay audit:", audit["status"])
