@@ -323,12 +323,13 @@ def main():
                                 "outer_arcade_spandrels":facade_spandrels},
            "checks":["80-bay angular rhythm","structural component counts",
                      "three outer arcade arches and six boundary-aligned piers",
+                     "outer arcade arch rings and spandrels follow a polar arc in plan",
                      "generated vault extrados coordinates match next-level floor undersides"],
            "vault_floor_alignment":vault_alignment,
            "status":"connected outer arcade bay generated; plan registration, dimensions and access routes remain provisional",
            "web_viewer":{"asset":"radial-bay.glb","presentation":"open-top cutaway",
                          "omitted_from_glb":["upper gallery deck","one radial boundary partition per level"],
-                         "outer_arcade":"three curved arch openings with boundary-aligned bearing piers",
+                         "outer_arcade":"three arch openings following the annular polar arc, with boundary-aligned bearing piers",
                          "full_structural_geometry_retained_in_blender":True}}
     AUDIT.write_text(json.dumps(audit,indent=2)+"\n",encoding="utf-8")
     # QA views are deliberate cutaways: the upper deck and floor slabs
