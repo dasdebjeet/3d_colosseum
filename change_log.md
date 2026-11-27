@@ -1,5 +1,15 @@
 ## 2026-11-27
 
+### Release candidate verification
+- PR #50 merged into `development` at `d99e6f193cfba570fb8a826633af762d951bf9d8`.
+- Development CI run 45980553552 and PR validation run 45980562263 completed successfully, including Blender geometry generation/audits, production build and Chromium smoke tests.
+- GitHub Pages deployment run 45980553593 completed successfully and uploaded the canonical `github-pages` artifact. The artifact includes the production root from `main`, the development study pages and both Blender GLBs.
+- Inspected the generated browser-preview screenshot: the radial structural bay loads and the viewer controls render. This is evidence for the study viewer only, not visual acceptance of the complete Colosseum.
+- PR #45 remains open for release promotion. Complete-scene visual review and explicit user authorization are still required before merging to `main`.
+- Updated `docs/PROJECT_ROADMAP.md` to record verified gates and remaining release blockers.
+
+## 2026-11-27
+
 ### Radial arcade geometry verification strengthened
 - Replaced the previous text-only curvature audit with measurements from the generated Blender arch-ring vertices: minimum plan sagitta and maximum deviation from the intended polar radii.
 - Added a CI gate requiring a minimum 0.035 m sagitta and less than 0.0001 m radial error, plus a dedicated facade close-up plan render so the shallow 4.5-degree bay curvature can be visually reviewed.
