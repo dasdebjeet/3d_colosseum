@@ -20,7 +20,7 @@ Keep measured dimensions, source-derived information, inferred geometry and prov
 - [ ] Complete a curved radial bay with the outer arcade integrated into radial partitions.
 - [ ] Connect arches, bearing piers, foundations, annular walls and vaults into continuous structural assemblies.
 - [ ] Audit dimensions, intersections, support alignment and structural continuity.
-- [ ] Generate and inspect Blender plan, section and three-quarter views; fix gaps, floating parts, overlaps and disconnected supports.
+- [ ] Generate and inspect Blender plan, section and three-quarter views; fix gaps, floating parts, overlaps and disconnected supports. **Current review blocker:** plan/perspective do not yet read clearly as a radial wedge.
 - [ ] Export optimized GLBs and verify the development preview loads the actual Blender-generated assets.
 - [ ] Document historical evidence and provisional dimensions separately.
 
@@ -106,6 +106,8 @@ At each review, update the **Last reviewed** date, milestone statuses and checkb
 ## Current checkpoint — 2026-11-27
 
 - M1 is active. PR #50 implements the first connected outer-arcade structural change on `feature/connected-radial-facade-bay`.
-- Latest recorded CI run for PR #50 passed Blender geometry build, documentation validation, workflow validation, browser smoke test and production build.
-- PR #50 is not visually accepted until generated Blender renders and the development preview are inspected.
+- Latest CI run for PR #50 passed Blender geometry build, documentation validation, workflow validation, browser smoke test and production build.
+- **Visual acceptance review: NOT ACCEPTED (2026-11-27).** The generated radial-bay plan reads as a nearly straight strip rather than a clearly expressed radial wedge; the three-quarter view does not communicate the annular curvature and integrated load path convincingly. The current Ashby 39 render remains an isolated route study with large detached-looking corridor/wall elements, not an integrated building circulation assembly.
+- The CI artifacts are available, but the deployed development preview is still based on the previous `development` commit (`eefd618c961ba168ede72e01bf9f3f7b4a291219`); it does not contain PR #50. Do not describe PR #50 as deployed.
+- PR #50 remains open and must not merge until the radial geometry is demonstrably wedge-shaped/curved in plan, supports and arcade are legible in section and perspective, and the updated Blender renders pass human review.
 - PR #45 (`development` → `main`) remains a separate release-promotion PR. Keep it unmerged until the v1.0 release gate passes and the user explicitly authorizes promotion.
