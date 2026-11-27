@@ -1,5 +1,11 @@
 ## 2026-11-27
 
+### Project roadmap established
+- Added `docs/PROJECT_ROADMAP.md` as the source-of-truth v1.0 delivery plan, covering structural foundation, complete architecture, historical circulation, visual quality, viewer/release and explicit acceptance gates.
+- Established a mandatory progress-review protocol: update roadmap status and this changelog at each meaningful checkpoint; distinguish passing CI from visual/architectural acceptance.
+- Current checkpoint: M1 in progress; PR #50 CI passed, but generated Blender renders and the deployed development preview still require visual acceptance. PR #45 remains unmerged pending the full release gate and explicit authorization.
+
+
 ### Connected radial facade and structural bay
 - Replaced the solid outermost annular wall in the Blender radial-bay study with three open arcade bays, one per storey.
 - Added closed curved arch rings and spandrel infill, carried by six outer bearing piers aligned with and overlapping the two radial boundary partitions at each storey.
