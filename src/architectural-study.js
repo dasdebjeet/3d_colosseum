@@ -6,6 +6,10 @@ const viewport = document.querySelector('#viewport');
 const status = document.querySelector('#status');
 const viewButtons = [...document.querySelectorAll('[data-view]')];
 const toolButtons = [...document.querySelectorAll('[data-tool]')];
+const modelButtons = [...document.querySelectorAll('[data-model]')];
+const studyTitle = document.querySelector('#study-title');
+const studyScope = document.querySelector('#study-scope');
+const studyNotes = document.querySelector('#study-notes');
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x242923);
@@ -36,6 +40,7 @@ let modelCenter = new THREE.Vector3(59, 7, 0);
 let modelRadius = 20;
 let grid;
 let model;
+let activeModel = 'radial-bay';
 let orthographic = false;
 let autoRotate = false;
 let wireframe = false;
@@ -155,47 +160,112 @@ toolButtons.forEach((button) => {
 
 createControls();
 
-new GLTFLoader().load(
-  import.meta.env.BASE_URL + 'models/radial-bay.glb',
-  (gltf) => {
-    model = gltf.scene;
-    model.traverse((object) => {
-      if (!object.isMesh) return;
-      object.castShadow = true;
-      object.receiveShadow = true;
-      const materials = Array.isArray(object.material) ? object.material : [object.material];
-      for (const material of materials) {
-        if (!originalWireframe.has(material)) originalWireframe.set(material, material.wireframe);
-        material.side = THREE.DoubleSide;
-        if (wireframe) material.wireframe = true;
+const modelConfig = {
+  'radial-bay': {
+    file: 'models/radial-bay.glb',
+    title: 'Radial structural bay',
+    scope: '80-BAY PERIMETER STUDY',
+    status: 'Blender radial bay loaded · inspection tools ready',
+    notes: [
+      ['Radial and annular structure', 'Five concentric bearing-wall lines are tied together by two radial boundary partitions across three storeys.'],
+      ['Floors and vaults', 'Closed gallery floor slabs and radial barrel-vault solids form the structural shell of one wedge-shaped bay.'],
+      ['Evidence status', 'The eighty-bay rhythm is documented. This first 4.5° sector, its radii and storey dimensions remain provisional pending plan registration.'],
+    ],
+  },
+  'ashby-39-circulation': {
+    file: 'models/ashby-39-circulation.glb',
+    title: 'Ashby 39 circulation routes',
+    scope: 'TWO DISTINCT STAIR ROUTES',
+    status: 'Blender Ashby 39 circulation study loaded · dimensions provisional',
+    notes: [
+      ['Route A · two-wedge turn', 'An inward stair flight reaches a mezzanine landing, then turns outward on a return flight.'],
+      ['Route B · one-wedge ascent', 'A separate, steeper outward stair route is modelled independently; it is not merged with Route A.'],
+      ['Evidence status', 'Route topology is transcribed from Soane OBJECT5505 and ARC14528. Metric dimensions and plan coordinates remain provisional.'],
+    ],
+  },
+};
+
+function setStudyNotes(config) {
+  studyTitle.textContent = config.title;
+  studyScope.textContent = config.scope;
+  studyNotes.replaceChildren(...config.notes.map(([heading, description]) => {
+    const article = document.createElement('article');
+    article.className = 'note';
+    const strong = document.createElement('strong');
+    strong.textContent = heading;
+    const paragraph = document.createElement('p');
+    paragraph.textContent = description;
+    article.append(strong, paragraph);
+    return article;
+  }));
+}
+
+function loadModel(name) {
+  const config = modelConfig[name];
+  if (!config) return;
+  activeModel = name;
+  for (const button of modelButtons) updateButton(button, button.dataset.model === name);
+  if (model) {
+    scene.remove(model);
+    model = null;
+  }
+  if (grid) {
+    scene.remove(grid);
+    grid.geometry.dispose();
+    grid.material.dispose();
+    grid = null;
+  }
+  originalWireframe.clear();
+  setStudyNotes(config);
+  status.textContent = 'Loading ' + config.title + ' · Blender GLB';
+  new GLTFLoader().load(
+    import.meta.env.BASE_URL + config.file,
+    (gltf) => {
+      if (activeModel !== name) return;
+      model = gltf.scene;
+      model.traverse((object) => {
+        if (!object.isMesh) return;
+        object.castShadow = true;
+        object.receiveShadow = true;
+        const materials = Array.isArray(object.material) ? object.material : [object.material];
+        for (const material of materials) {
+          if (!originalWireframe.has(material)) originalWireframe.set(material, material.wireframe);
+          material.side = THREE.DoubleSide;
+          if (wireframe) material.wireframe = true;
+        }
+      });
+      scene.add(model);
+      const bounds = new THREE.Box3().setFromObject(model);
+      const sphere = bounds.getBoundingSphere(new THREE.Sphere());
+      modelCenter.copy(sphere.center);
+      modelRadius = Math.max(sphere.radius, 1);
+      grid = new THREE.GridHelper(Math.max(100, modelRadius * 5), 50, 0x777565, 0x4a4b40);
+      grid.position.set(modelCenter.x, bounds.min.y - 0.12, modelCenter.z);
+      scene.add(grid);
+      camera.near = Math.max(0.05, modelRadius / 1000);
+      camera.far = modelRadius * 30;
+      setView('perspective');
+      status.textContent = config.status;
+    },
+    (event) => {
+      if (activeModel === name && event.total) {
+        status.textContent = 'Loading ' + config.title + ' · ' + Math.round(event.loaded / event.total * 100) + '%';
       }
-    });
-    scene.add(model);
+    },
+    (error) => {
+      if (activeModel !== name) return;
+      console.error('Blender model failed to load: ' + config.file, error);
+      status.textContent = config.title + ' unavailable · inspect build logs';
+    },
+  );
+}
 
-    const bounds = new THREE.Box3().setFromObject(model);
-    const sphere = bounds.getBoundingSphere(new THREE.Sphere());
-    modelCenter.copy(sphere.center);
-    modelRadius = Math.max(sphere.radius, 1);
+modelButtons.forEach((button) => {
+  button.addEventListener('click', () => loadModel(button.dataset.model));
+});
 
-    grid = new THREE.GridHelper(Math.max(100, modelRadius * 5), 50, 0x777565, 0x4a4b40);
-    grid.position.set(modelCenter.x, bounds.min.y - 0.12, modelCenter.z);
-    scene.add(grid);
 
-    camera.near = Math.max(0.05, modelRadius / 1000);
-    camera.far = modelRadius * 30;
-    setView('perspective');
-    status.textContent = 'Blender radial bay loaded · inspection tools ready';
-  },
-  (event) => {
-    if (event.total) {
-      status.textContent = 'Loading Blender model · ' + Math.round(event.loaded / event.total * 100) + '%';
-    }
-  },
-  (error) => {
-    console.error('Blender radial-bay GLB failed to load', error);
-    status.textContent = 'Blender model unavailable · inspect build logs';
-  },
-);
+loadModel('radial-bay');
 
 function resize() {
   const width = viewport.clientWidth;
