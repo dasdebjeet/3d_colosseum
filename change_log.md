@@ -1,4 +1,86 @@
+## 2026-11-27
+
+### Release candidate verification
+- PR #50 merged into `development` at `d99e6f193cfba570fb8a826633af762d951bf9d8`.
+- Development CI run 45980553552 and PR validation run 45980562263 completed successfully, including Blender geometry generation/audits, production build and Chromium smoke tests.
+- GitHub Pages deployment run 45980553593 completed successfully and uploaded the canonical `github-pages` artifact. The artifact includes the production root from `main`, the development study pages and both Blender GLBs.
+- Inspected the generated browser-preview screenshot: the radial structural bay loads and the viewer controls render. This is evidence for the study viewer only, not visual acceptance of the complete Colosseum.
+- PR #45 remains open for release promotion. Complete-scene visual review and explicit user authorization are still required before merging to `main`.
+- Updated `docs/PROJECT_ROADMAP.md` to record verified gates and remaining release blockers.
+
+## 2026-11-27
+
+### Radial arcade geometry verification strengthened
+- Replaced the previous text-only curvature audit with measurements from the generated Blender arch-ring vertices: minimum plan sagitta and maximum deviation from the intended polar radii.
+- Added a CI gate requiring a minimum 0.035 m sagitta and less than 0.0001 m radial error, plus a dedicated facade close-up plan render so the shallow 4.5-degree bay curvature can be visually reviewed.
+- The complete-bay plan remains unchanged; the new close-up is additional visual evidence. PR #50 remains open pending the regenerated artifact review and all checks.
+
+### Scope reset — one-day Fun Edition
+- User clarified this is a personal fun project, not a portfolio deliverable. Replaced the expansive multi-milestone v1.0 scope with a one-day finish target focused on a recognizable, coherent, interactive Colosseum scene.
+- Deferred exhaustive archaeological accuracy, full Ashby 39 integration, complete structural modelling, custom PBR texture work and elaborate Roman surroundings. These are optional future upgrades, not release blockers.
+- Acceptance is now practical: recognizable integrated building, working viewer controls, no major visual breakage, passing release checks and verified deployment. CI/deployment queue timing remains an external dependency.
+
+
+### Correct outer arcade plan curvature
+- Reworked the outer facade arch-ring and spandrel meshes to follow a polar arc across the 4.5-degree provisional bay sector instead of a flat tangential chord plane.
+- Rotated each boundary pier to its local radial/tangential axes while preserving its overlap with the radial partition.
+- Added an audit statement for polar-plan curvature and a matching CI assertion so this geometry property is checked on every build.
+- Awaiting CI and regenerated Blender plan/section/three-quarter renders; PR #50 remains unmerged until those are reviewed.
+
+
+### Visual acceptance review — PR #50 (not accepted)
+- Downloaded and inspected the actual Blender geometry-preview artifact from CI, including radial-bay plan, section and three-quarter renders, plus the Ashby 39 circulation views and audit JSON.
+- CI is green for the earlier revision, but visual review found the outer arcade was built in a flat tangential plane at constant X. The concentric walls and radial partitions were sector-based; the facade itself needed to follow the annular curve.
+- Ashby 39 is a deliberately isolated route-topology study at M1; integration into the building is scheduled for M3 and is not a blocker for this PR.
+- The current development Pages deployment is from `eefd618c961ba168ede72e01bf9f3f7b4a291219`, so it predates PR #50 and cannot be used as visual proof for this feature.
+- Decision: keep PR #50 open and unmerged pending the corrected Blender renders and CI. `main` and PR #45 remain untouched.
+
+
+### Project roadmap established
+- Added `docs/PROJECT_ROADMAP.md` as the source-of-truth v1.0 delivery plan, covering structural foundation, complete architecture, historical circulation, visual quality, viewer/release and explicit acceptance gates.
+- Established a mandatory progress-review protocol: update roadmap status and this changelog at each meaningful checkpoint; distinguish passing CI from visual/architectural acceptance.
+- Current checkpoint: M1 in progress; PR #50 CI passed, but generated Blender renders and the deployed development preview still require visual acceptance. PR #45 remains unmerged pending the full release gate and explicit authorization.
+
+
+### Connected radial facade and structural bay
+- Replaced the solid outermost annular wall in the Blender radial-bay study with three open arcade bays, one per storey.
+- Added closed curved arch rings and spandrel infill, carried by six outer bearing piers aligned with and overlapping the two radial boundary partitions at each storey.
+- Extended the geometry audit and CI assertions to verify the three arch rings, three spandrels, six piers, retained inner bearing walls, vaults and gallery floors.
+- Updated the structural reconstruction notes to distinguish the new connected arcade study from measured archaeological geometry. The polycentric plan registration, radii, pier dimensions and storey datums remain provisional.
+- Validation: Blender generation and browser smoke checks are required before this feature can merge into development; visual review of the new plan, section and three-quarter renders remains an acceptance gate.
+
+### Repair GitHub Pages deployment and publish both Blender studies
+- Use the canonical `github-pages` artifact name for upload and deployment. The previous run uploaded a custom run-attempt name successfully, but the Pages deployment action could not discover it through the Pages artifact API and failed with “No artifacts named”.
+- Generate the Ashby 39 circulation GLB alongside the radial structural bay during the development preview build, and fail the job if either model or its geometry audit is missing.
+- Update the previews landing page to describe both available Blender-authored studies instead of implying that only the radial bay is published.
+- Keep the production root built from `main`; the dual-model viewer remains isolated under the development preview path.
+
+
+### Dual Blender study viewer — Ashby 39 circulation
+- Added an in-viewer model switch between the existing radial structural bay and the separately generated Ashby 39 circulation study; both remain Blender-authored GLBs, not Three.js approximations.
+- Updated the viewer title and evidence notes with each model so provisional dimensions and the distinct two-wedge/one-wedge stair routes remain explicit.
+- Updated CI artifact handoff so the browser-test runner receives both generated GLBs, and extended Chromium smoke coverage to load each asset, switch between them, and verify the selected model state.
+- Architectural acceptance remains subject to reviewing the saved Blender plan, section and oblique renders; successful loading is a technical gate, not historical validation.
+
+## 2026-11-26
+
+### First bounded radial-bay structural shell
+- Added a separate Blender generator for one wedge-shaped structural cell constrained by the documented eighty-bay perimeter rhythm.
+- Generated three storey levels of concentric annular bearing walls, two bounding radial partitions per level, closed annular gallery floor slabs, and radial barrel vaults aligned to the underside of the next gallery floor.
+- Added plan, section/elevation and three-quarter QA renders plus a machine-readable geometry audit. CI checks the structural component counts and preserves the GLB and QA images.
+- Scope note: the eighty-bay angular rhythm is documented, but the current radii, wall thicknesses, storey heights and vault dimensions are provisional reconstruction parameters. This is a structural-shell milestone, not a completed circulation bay; stair and passage routes still need to be traced from the level-specific Codex Coner plans.
+
 # Change Log
+
+## 2026-11-26
+
+### Radial access geometry baseline and continuity audit
+- Centralized the three vomitorium flights, three ambulacrum datums and intermediate landings so the stair generator and gallery generator share the same architectural coordinates.
+- Added build-time continuity checks for each flight's end position and elevation against the adjoining ambulacrum floor. A mismatch now fails the Blender build instead of silently producing disconnected geometry.
+- Completed both flanking retaining cheeks and their coping blocks on all three sloping vomitoria; the previous prototype modelled only one cheek per passage.
+- Exported a machine-readable geometry audit with flight endpoints, gallery springing/crown levels, landing datums and cheek-wall count. CI validates and preserves this audit alongside the rendered section previews.
+- Scope note: these dimensions remain explicit reconstruction parameters, not archaeological survey measurements. The Soane Museum's Codex Coner records a one-bay plan at approximately 1:190 and level plans that show an irregular mixture of open passages, inward/outward stair flights and transverse stairs. The famous composite section combines three adjacent wedges, so the current three-flight section must not be treated as a verified single historical route.
+- The next radial-bay model will use the one-bay plan and level-specific circulation drawings as its geometry references, alongside the documented radial/concentric structural system and polycentric plan construction.
 
 ## 2026-11-26
 
@@ -7,17 +89,15 @@
 - Markdown-only changes now run checks for non-empty content, a final newline and balanced fenced code blocks without installing Blender, Node dependencies or Chromium. Any non-Markdown change—including workflow, application, asset, test or configuration changes—continues to run the full production validation.
 - Mixed documentation and source changes run both validation paths. Empty or unavailable diffs fail closed into the full build path rather than silently skipping validation.
 - Kept the historical `Build and verify / production-build` check identity as a final aggregator so the required check can report success only after the appropriate validation path succeeds.
-- Validation status: pending GitHub Actions validation on this pull request; repository branch-protection settings could not be inspected with the current GitHub connection.
-### Isolated GitHub Pages development preview
-- Extended the Pages deployment artifact to contain the production build from `main` at the site root and a separate build from `feature/blender-cavea-prototype` under `/dev/`.
-- The preview build uses Vite's `/3d_colosseum/dev/` base path so JavaScript chunks, the architectural-study page and the generated Blender GLB resolve from the nested route.
-- The Pages workflow refreshes the preview after the prototype branch's `Build and verify` workflow succeeds, and on production pushes or a manual dispatch. Both versions are included in one deployment so the preview cannot replace the production homepage.
-- Parameterized the Chromium smoke test's base path and run it against both production and nested preview builds, checking the main Three.js scene and Blender GLB viewer.
-- Made the generated Blender architectural-study page the `/dev/` landing page after the smoke test, while keeping the full production application at the root URL. The study's return link points back to production.
-- Validation status: pending GitHub Actions checks and a fresh Pages deployment with the Blender study at `/dev/`.
+- Validation status: workflow syntax and event-specific diff behavior must be confirmed by the GitHub Actions run on this branch; repository branch-protection settings could not be inspected with the current GitHub connection.
 
+### Cavea and vomitorium coordinate integration
+- Unified the prototype's radial access, seating banks and annular gallery geometry on one shared section centreline. The previous model placed stairs, benches and galleries at three different Y coordinates, so their matching radial/elevation datums did not create a physically connected circulation system.
+- Split every seating bench and riser into two blocks around the 2.45 m vomitorium opening, keeping the radial stair passage clear through all five seating registers.
+- Re-centred all three descending stair flights, both intermediate landings, the three gallery floors, bearing piers, springing imposts and voussoir ribs on the same 8.7 m section datum.
+- This is a geometry-connectivity correction, not a claim of surveyed dimensions. The updated Blender render and browser preview must be inspected before architectural acceptance.
+- Validation status: updated Blender generation, production build and Chromium smoke test pending.
 
-## 2026-11-26
 
 ### Descending vomitoria and cavea access passages
 - Reworked the two principal radial vomitoria so their floor elevations descend inward from the elliptical praecinctiones toward the lower seating aisles, rather than continuing as level passages.
@@ -156,3 +236,6 @@ This file records notable project, application, and deployment changes in revers
 - Moved the backing core behind the seating register instead of allowing it to overlap and visually bury the benches in the orthographic section.
 - Added a camera-side area fill light so the orthographic QA render exposes the stair, vault and support junctions more clearly.
 - Validation status: awaiting the development production build, Blender generation and Chromium smoke test; the new render still requires architectural review.
+
+- Fixed the architectural-study notes container binding so model selection can update the notes without throwing.
+- Fixed the browser smoke test to read the radial GLB HTTP status from the response-status map, matching the Ashby GLB check.

@@ -1,16 +1,10 @@
-name: Deploy GitHub Pages
+name: Deploy production with development Blender previews
 
 on:
   push:
     branches:
+      - development
       - main
-  workflow_run:
-    workflows:
-      - Build and verify
-    types:
-      - completed
-    branches:
-      - 'feature/**'
   workflow_dispatch:
 
 permissions:
@@ -25,9 +19,8 @@ concurrency:
 
 jobs:
   build-and-deploy:
-    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && startsWith(github.event.workflow_run.head_branch, 'feature/') && github.event.workflow_run.head_repository.full_name == github.repository)
     environment:
-      name: github-pages
+      name: github-pages-development
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-24.04
     steps:
@@ -37,10 +30,10 @@ jobs:
           ref: main
           path: main-src
 
-      - name: Check out development preview source
+      - name: Check out merged development source
         uses: actions/checkout@v4
         with:
-          ref: feature/first-radial-bay
+          ref: development
           path: dev-src
 
       - name: Set up Node.js
@@ -50,145 +43,81 @@ jobs:
           cache: npm
           cache-dependency-path: main-src/package-lock.json
 
-      - name: Install Blender and browser runtime
+      - name: Install Blender
         run: |
           sudo DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 update -qq
           sudo DEBIAN_FRONTEND=noninteractive apt-get -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold install -y --no-install-recommends blender libegl1 libgl1-mesa-dri libxkbcommon0 python3-numpy
 
-      - name: Build production site from main
+      - name: Build the unchanged production site from main
         working-directory: main-src
         run: |
           npm ci
           blender --background --python scripts/blender/build_cavea_prototype.py
           npm run build
-          npm install --no-save --package-lock=false playwright@1.56.1
-          npx playwright install --with-deps chromium
-          npm run test:smoke
 
-      - name: Preserve production site at the root
+      - name: Build Blender geometry from the merged development branch
+        working-directory: dev-src
+        run: |
+          blender --background --python scripts/blender/build_cavea_prototype.py
+          blender --background --python scripts/blender/build_radial_bay.py
+          blender --background --python scripts/blender/build_ashby39_circulation.py
+          test -s public/models/radial-bay.glb
+          test -s public/models/ashby-39-circulation.glb
+          test -s artifacts/radial-bay-audit.json
+          test -s artifacts/ashby-39-circulation-audit.json
+          npm ci
+
+      - name: Assemble production root and development landing page
         run: |
           mkdir -p site
           cp -a main-src/dist/. site/
-
-      - name: Build development preview under /dev
-        working-directory: dev-src
-        run: |
-          npm ci
-          blender --background --python scripts/blender/build_cavea_prototype.py
-          blender --background --python scripts/blender/build_radial_bay.py
+          cd dev-src
           npm run build -- --base=/3d_colosseum/dev/
+          mkdir -p ../site/dev
+          cp -a dist/. ../site/dev/
+          cp ../site/dev/architectural-study.html ../site/dev/index.html
 
-      - name: Verify development preview in Chromium
-        working-directory: main-src
+      - name: Publish the latest merged Blender preview under previews
+        working-directory: dev-src
         env:
-          BASE_PATH: /3d_colosseum/dev/
+          DEVELOPMENT_REF: development
+          RUN_NUMBER: ${{ github.run_number }}
         run: |
-          rm -rf dist
-          cp -a ../dev-src/dist dist
-          cp ../dev-src/scripts/smoke-test.mjs scripts/smoke-test-dev.mjs
-          BASE_PATH=/3d_colosseum/dev/ node scripts/smoke-test-dev.mjs
-
-      - name: Add development preview without replacing production
-        run: |
-          mkdir -p site/dev
-          cp -a dev-src/dist/. site/dev/
-
-      - name: Make the Blender radial-bay viewer the development landing page
-        run: |
-          cp site/dev/architectural-study.html site/dev/index.html
-
-      - name: Build browser previews for every open same-repository PR
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p site/previews
-          cat > site/previews/index.html <<'HTML'
+          DEVELOPMENT_SHA="$(git rev-parse HEAD)"
+          npm run build -- --base=/3d_colosseum/previews/development/
+          mkdir -p ../site/previews/development
+          cp -a dist/. ../site/previews/development/
+          cp ../site/previews/development/architectural-study.html ../site/previews/development/index.html
+          cat > ../site/previews/index.html <<EOF
           <!doctype html>
           <html lang="en">
           <head>
             <meta charset="utf-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1">
-            <title>Colosseum feature previews</title>
+            <meta name="viewport" content="width=device-width,initial-scale=1">
+            <meta name="theme-color" content="#171916">
+            <title>Colosseum — Blender previews</title>
             <style>
-              body { max-width: 900px; margin: 3rem auto; padding: 0 1.25rem; font: 16px/1.6 system-ui, sans-serif; background: #111318; color: #e8eaf0; }
-              a { color: #9bbcff; } li { margin: .8rem 0; } code { color: #c6d0e1; }
+              :root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#171916;color:#e8e2d5}
+              body{max-width:900px;margin:4rem auto;padding:0 1.5rem;line-height:1.6}
+              a{color:#d8c39a}article{border:1px solid #ffffff28;background:#ffffff08;padding:1.4rem;margin:1.5rem 0}
+              code{color:#c5c0b5;overflow-wrap:anywhere}.eyebrow{font-size:11px;letter-spacing:.16em;color:#bda77d;text-transform:uppercase}
             </style>
           </head>
           <body>
-            <h1>3D Colosseum — feature previews</h1>
-            <p>Each preview is built from the latest successful push to its open pull request branch.</p>
-            <ul id="previews">
-              <li>Preview links are generated during deployment.</li>
-            </ul>
-            <p><a href="/3d_colosseum/dev/">Development preview</a> · <a href="/3d_colosseum/">Production</a></p>
+            <p class="eyebrow">3D Colosseum · Blender development builds</p>
+            <h1>Blender previews</h1>
+            <p>Successful merges into the development branch publish the latest Blender-authored model here. Production remains separately built from <code>main</code>.</p>
+            <article>
+              <h2><a href="./development/">Latest merged development preview</a></h2>
+              <p>Interactive Blender studies — switch between the radial structural bay and Ashby 39 circulation model; orbit, zoom, and inspect both generated GLBs.</p>
+              <p>Branch: <code>${DEVELOPMENT_REF}</code><br>Commit: <code>${DEVELOPMENT_SHA}</code><br>Pages build: <code>#${RUN_NUMBER}</code></p>
+            </article>
+            <p><a href="../dev/">Development landing page</a> · <a href="../">Production site</a></p>
           </body>
           </html>
-          HTML
-
-          gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls?state=open&per_page=100"             | jq -c '.[] | select(.head.repo != null) | select(.head.repo.full_name == env.GITHUB_REPOSITORY)'             > "$RUNNER_TEMP/open-prs.jsonl"
-
-          while IFS= read -r pr; do
-            [[ -z "$pr" ]] && continue
-            number="$(jq -r '.number' <<< "$pr")"
-            branch="$(jq -r '.head.ref' <<< "$pr")"
-            head_sha="$(jq -r '.head.sha' <<< "$pr")"
-            title="PR #${number}"
-            if [[ "$branch" == "feature/per-pr-pages-previews" ]]; then
-              echo "Skipping the preview-infrastructure PR itself."
-              continue
-            fi
-
-            successful_runs="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs?head_sha=${head_sha}&per_page=100" --jq '[.workflow_runs[] | select(.name == "Build and verify" and .conclusion == "success")] | length')"
-            if [[ "$successful_runs" -eq 0 ]]; then
-              echo "Skipping ${title}: its current head has no successful Build and verify run."
-              continue
-            fi
-
-            echo "Building ${title} from successful head ${head_sha} (${branch})"
-            git -C main-src fetch origin "refs/heads/${branch}:refs/remotes/origin/${branch}"
-            worktree="$GITHUB_WORKSPACE/preview-src-${number}"
-            git -C main-src worktree add "$worktree" "refs/remotes/origin/${branch}"
-
-            if [[ ! -f "$worktree/scripts/blender/build_radial_bay.py" ]]; then
-              echo "Skipping ${title}: this branch has no Blender radial-bay model to preview."
-              git -C main-src worktree remove --force "$worktree"
-              continue
-            fi
-
-            # If this PR did not edit the radial-bay generator, inherit the
-            # latest development version so previews do not use a stale base
-            # copy. Preserve the PR's own generator whenever it changed it.
-            changed_model_files="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${number}/files" --jq '.[].filename')"
-            if ! grep -Fxq "scripts/blender/build_radial_bay.py" <<< "$changed_model_files"; then
-              cp dev-src/scripts/blender/build_radial_bay.py "$worktree/scripts/blender/build_radial_bay.py"
-            fi
-
-            (
-              # Keep every eligible PR on the same canonical Blender viewer,
-              # while generating geometry from that PR's own changed generator.
-              cp dev-src/architectural-study.html "$worktree/architectural-study.html"
-              cp dev-src/src/architectural-study.js "$worktree/src/architectural-study.js"
-              cd "$worktree"
-              npm ci
-              blender --background --python scripts/blender/build_cavea_prototype.py
-              blender --background --python scripts/blender/build_radial_bay.py
-              npm run build -- --base="/3d_colosseum/previews/pr-${number}/"
-              test -s dist/models/radial-bay.glb
-              cp dist/architectural-study.html dist/index.html
-              test -s dist/index.html
-            )
-
-            mkdir -p "site/previews/pr-${number}"
-            cp -a "$worktree/dist/." "site/previews/pr-${number}/"
-            printf '<li><a href="/3d_colosseum/previews/pr-%s/">%s</a> — <code>%s</code></li>\n'               "$number" "$title" "$branch" >> "$RUNNER_TEMP/preview-links.html"
-          done < "$RUNNER_TEMP/open-prs.jsonl"
-
-          if [[ -s "$RUNNER_TEMP/preview-links.html" ]]; then
-            sed -i '/<li>Preview links are generated during deployment.<\/li>/d' site/previews/index.html
-            sed -i '/<ul id="previews">/r '"$RUNNER_TEMP/preview-links.html" site/previews/index.html
-          fi
+          EOF
+          test -s ../site/previews/development/models/radial-bay.glb
+          test -s ../site/previews/development/index.html
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
@@ -196,13 +125,13 @@ jobs:
       - name: Upload combined Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          name: github-pages-${{ github.run_attempt }}
+          name: github-pages
           path: ./site
 
       - name: Wait for Pages artifact to become visible
         env:
           GH_TOKEN: ${{ github.token }}
-          ARTIFACT_NAME: github-pages-${{ github.run_attempt }}
+          ARTIFACT_NAME: github-pages
         run: |
           for attempt in {1..12}; do
             artifact_count="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts" --jq "[.artifacts[] | select(.name == \"${ARTIFACT_NAME}\" and .expired == false)] | length")"
@@ -210,14 +139,14 @@ jobs:
               echo "Found exactly one Pages artifact: ${ARTIFACT_NAME}"
               exit 0
             fi
-            echo "Waiting for ${ARTIFACT_NAME} to become visible (attempt ${attempt}/12; found ${artifact_count})..."
+            echo "Waiting for Pages artifact (attempt ${attempt}/12; found ${artifact_count})..."
             sleep 5
           done
-          echo "::error::Pages artifact ${ARTIFACT_NAME} did not become visible in this workflow run."
+          echo "::error::Pages artifact ${ARTIFACT_NAME} did not become visible."
           exit 1
 
       - name: Deploy combined site to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
         with:
-          artifact_name: github-pages-${{ github.run_attempt }}
+          artifact_name: github-pages
