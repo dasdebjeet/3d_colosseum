@@ -261,6 +261,8 @@ modelButtons.forEach((button) => {
 });
 
 
+loadModel('radial-bay');
+
 function resize() {
   const width = viewport.clientWidth;
   const height = viewport.clientHeight;
