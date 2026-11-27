@@ -86,38 +86,44 @@ def radial_wall(name, angle, r0, r1, z0, z1, thickness, mat=stone):
 
 
 def outer_facade_bay(z0, z1, level):
-    """Build one curved outer arcade opening aligned to the two radial bay edges.
+    """Build one outer arcade opening curved along the bay's annular plan edge.
 
-    The opening is a provisional single-bay study: piers overlap the radial
-    boundary partitions, while a closed voussoir-like arch ring and spandrel
-    close the load path above the opening. Dimensions remain provisional.
+    The arch ring and spandrel follow the outer radius in plan rather than
+    sitting in a flat chord plane. Boundary piers are tangent-aligned and
+    overlap the radial partitions. All dimensions remain provisional.
     """
     radius = P["r_outer"]
-    half_chord = radius * math.sin(P["half_angle"])
     pier_width = 1.05
     radial_depth = 1.55
-    clear_half = half_chord - pier_width / 2
+    half_span = radius * P["half_angle"] - pier_width / 2
     spring = z0 + min(1.85, (z1 - z0) * 0.38)
-    inner_radius = clear_half
+    inner_arch_radius = half_span
     ring_depth = 0.42
-    outer_radius = inner_radius + ring_depth
-    steps = 32
+    outer_arch_radius = inner_arch_radius + ring_depth
+    steps = 48
 
-    # Boundary piers sit on the radial partition axes and overlap them,
-    # producing an uninterrupted bearing junction rather than a floating post.
-    for side, y in (("left", -half_chord), ("right", half_chord)):
-        box("Outer arcade pier | level %d | %s" % (level, side),
-            (radius, y, (z0 + z1) / 2),
-            (radial_depth, pier_width, z1 - z0), cut)
+    # Piers sit on the radial partition axes. Their local X axis is radial
+    # and local Y axis is tangent to the annular facade.
+    for side, angle in (("left", P["theta0"]), ("right", P["theta1"])):
+        x, y, _ = polar(radius, angle, 0)
+        bpy.ops.mesh.primitive_cube_add(size=1, location=(x, y, (z0 + z1) / 2))
+        pier = bpy.context.object
+        pier.name = "Outer arcade pier | level %d | %s" % (level, side)
+        pier.dimensions = (radial_depth, pier_width, z1 - z0)
+        pier.rotation_euler[2] = angle
+        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+        pier.data.materials.append(cut)
 
-    # Closed arch ring in the tangential/elevation plane, extruded radially.
+    # Closed voussoir ring: its intrados/extrados follow the annular arc in
+    # plan and the semicircular arch profile in elevation.
     verts = []
-    for x in (radius - radial_depth / 2, radius + radial_depth / 2):
-        for ring_radius in (inner_radius, outer_radius):
+    for depth in (-radial_depth / 2, radial_depth / 2):
+        for arch_radius in (inner_arch_radius, outer_arch_radius):
             for i in range(steps + 1):
-                y = -inner_radius + 2 * inner_radius * i / steps
-                z = spring + math.sqrt(max(0.0, ring_radius**2 - y**2))
-                verts.append((x, y, z))
+                s = -half_span + 2 * half_span * i / steps
+                angle = P["theta_center_deg"] * math.pi / 180 + s / radius
+                z = spring + math.sqrt(max(0.0, arch_radius**2 - s**2))
+                verts.append(polar(radius + depth, angle, z))
     stride = steps + 1
     layer = 2 * stride
     def ai(depth, ring, i):
@@ -136,13 +142,18 @@ def outer_facade_bay(z0, z1, level):
     ]
     mesh("Outer arcade voussoir ring | level %d" % level, verts, faces, cut)
 
-    # Curved spandrel infill follows the extrados and closes to the next datum.
+    # Curved spandrel infill follows the arch extrados and closes to the
+    # storey datum, retaining the same annular curvature as the arch ring.
     spandrel_verts = []
-    for x in (radius - radial_depth / 2, radius + radial_depth / 2):
+    for depth in (-radial_depth / 2, radial_depth / 2):
         for i in range(steps + 1):
-            y = -inner_radius + 2 * inner_radius * i / steps
-            bottom = spring + math.sqrt(max(0.0, outer_radius**2 - y**2))
-            spandrel_verts.extend([(x, y, bottom), (x, y, z1)])
+            s = -half_span + 2 * half_span * i / steps
+            angle = P["theta_center_deg"] * math.pi / 180 + s / radius
+            bottom = spring + math.sqrt(max(0.0, outer_arch_radius**2 - s**2))
+            spandrel_verts.extend([
+                polar(radius + depth, angle, bottom),
+                polar(radius + depth, angle, z1),
+            ])
     spandrel_faces = []
     row = 2
     for i in range(steps):
