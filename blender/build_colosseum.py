@@ -251,9 +251,9 @@ def build_facade():
                             ex+1.5,ey+1.5,.85,z1-.65,z1,CUT)
 
 def build_main_entrances():
-    """Add four monumental ground-level portals and approach stairways."""
+    """Add the three surviving axial portals; the southern portal was lost."""
     rx,ry=P["outer_rx"],P["outer_ry"]
-    for portal,a in enumerate((0,math.pi/2,math.pi,3*math.pi/2),start=1):
+    for portal,a in enumerate((0,math.pi/2,math.pi),start=1):
         x,y,_=ellipse_point(rx,ry,a)
         tx,ty=-rx*math.sin(a),ry*math.cos(a)
         tangent_len=math.hypot(tx,ty); tx/=tangent_len; ty/=tangent_len
@@ -303,37 +303,124 @@ def build_main_entrances():
 
 
 def build_present_day_ruins():
-    """Represent the cleared southern collapse with surviving foundations.
+    """Model the cleared southern collapse and its 2026 archaeological setting.
 
-    The archaeological site is not a field of uniformly scattered blocks:
-    most loose masonry was removed during later clearance and excavation.
-    Keep only low, embedded pier-footing traces and the two substantial
-    masonry abutments where the surviving northern shell terminates.
+    The two missing ambulatory rings are represented by contemporary travertine
+    paving, stylised pillar imprints, numbered floor markers and the restored
+    crepidoma. These elements clarify the lost footprint without rebuilding
+    the vanished upper structure or filling the site with artificial rubble.
     """
-    # Foundation pads follow the former southern perimeter at irregular
-    # intervals. Their low profile reads as archaeological remains, not debris.
-    for i,deg in enumerate((202,214,229,247,263,281,299,316,333)):
-        a=math.radians(deg)
-        x,y,_=ellipse_point(P["outer_rx"]-1.2,P["outer_ry"]-1.2,a)
-        tx,ty=-P["outer_rx"]*math.sin(a),P["outer_ry"]*math.cos(a)
-        ln=math.hypot(tx,ty); tx/=ln; ty/=ln
-        nx,ny=math.cos(a),math.sin(a)
-        pad=cube("Southern collapse | surviving footing %02d"%(i+1),
-                 (x,y,.55),(2.5+(i%3)*.55,2.0,.85),TUFA,.08)
-        pad.rotation_euler[2]=math.atan2(ty,tx)
-        cap=cube("Southern collapse | footing cap %02d"%(i+1),
-                 (x+nx*.18,y+ny*.18,1.02),(1.65+(i%2)*.35,1.55,.22),CUT,.04)
-        cap.rotation_euler[2]=math.atan2(ty,tx)
+    start=math.radians(195)
+    end=math.radians(345)
 
-    # The surviving north-east and north-west ends are massive, battered
-    # masonry returns rather than thin, mechanically severed wall edges.
+    # Restored double crepidoma: two stepped elliptical travertine bands.
+    inner_step=annular_floor_sector(
+        "Southern crepidoma | inner step",
+        P["outer_rx"]-.2,P["outer_ry"]-.2,
+        P["outer_rx"]+2.2,P["outer_ry"]+2.2,
+        -.75,.32,CUT,start,end,180)
+    inner_step.hide_render=False
+    outer_step=annular_floor_sector(
+        "Southern crepidoma | outer step",
+        P["outer_rx"]+2.2,P["outer_ry"]+2.2,
+        P["outer_rx"]+4.6,P["outer_ry"]+4.6,
+        -1.10,.32,TRAV,start,end,180)
+    outer_step.hide_render=False
+
+    # Three bands of trapezoidal travertine paving reconstruct the walkable
+    # southern ambulatory footprint. Narrow joints preserve the slab rhythm.
+    rx_bands=(P["outer_rx"]+5.0,P["outer_rx"]+9.0,
+              P["outer_rx"]+13.0,P["outer_rx"]+17.0)
+    ry_bands=(P["outer_ry"]+5.0,P["outer_ry"]+8.5,
+              P["outer_ry"]+12.0,P["outer_ry"]+15.5)
+    bays=43
+    for band in range(3):
+        for bay in range(bays):
+            a0=start+(end-start)*(bay+.07)/bays
+            a1=start+(end-start)*(bay+.93)/bays
+            corners=(
+                ellipse_point(rx_bands[band],ry_bands[band],a0),
+                ellipse_point(rx_bands[band+1],ry_bands[band+1],a0),
+                ellipse_point(rx_bands[band+1],ry_bands[band+1],a1),
+                ellipse_point(rx_bands[band],ry_bands[band],a1),
+            )
+            verts=[(x,y,-1.78) for x,y,_ in corners]
+            verts += [(x,y,-1.52) for x,y,_ in corners]
+            faces=[(0,1,2,3),(4,7,6,5),
+                   (0,4,5,1),(1,5,6,2),(2,6,7,3),(3,7,4,0)]
+            slab=mesh_obj(
+                "Southern paving | slab band %d bay %02d"%(band+1,bay+1),
+                verts,faces,TRAV if (band+bay)%4 else CUT)
+            slab["surface"]="trapezoidal travertine paving"
+
+    # Forty-four raised 40 cm travertine imprints evoke the former radial
+    # piers and the two lost ambulatory rings; these are not reconstructed piers.
+    for bay in range(22):
+        deg=198.0+bay*(144.0/21)
+        a=math.radians(deg)
+        tx,ty=-P["outer_rx"]*math.sin(a),P["outer_ry"]*math.cos(a)
+        tangent=math.hypot(tx,ty); tx/=tangent; ty/=tangent
+        for ring,(rx,ry) in enumerate((
+            (P["outer_rx"]+6.3,P["outer_ry"]+6.0),
+            (P["outer_rx"]+10.3,P["outer_ry"]+9.5),
+        ),start=1):
+            x,y,_=ellipse_point(rx,ry,a)
+            imprint=cube(
+                "Southern paving | raised pillar imprint %02d ring %d"%(bay+1,ring),
+                (x,y,-1.32),(2.25,1.55,.40),CUT if ring==1 else TRAV,.055)
+            imprint.rotation_euler[2]=math.atan2(ty,tx)
+
+    # Eight flush, textured wayfinding strips sit at circulation/ramp nodes.
+    for i,deg in enumerate((195,216,237,258,279,300,321,345),start=1):
+        a=math.radians(deg)
+        x,y,_=ellipse_point(P["outer_rx"]+12.0,P["outer_ry"]+11.5,a)
+        tx,ty=-P["outer_rx"]*math.sin(a),P["outer_ry"]*math.cos(a)
+        tangent=math.hypot(tx,ty); tx/=tangent; ty/=tangent
+        marker=cube("Southern paving | flush route marker %02d"%i,
+                    (x,y,-1.49),(2.2,.34,.06),CUT,.025)
+        marker.rotation_euler[2]=math.atan2(ty,tx)
+
+    # Engraved Roman arch numbers XVIII–LX follow the lost southern façade.
+    roman_values=((1000,"M"),(900,"CM"),(500,"D"),(400,"CD"),
+                  (100,"C"),(90,"XC"),(50,"L"),(40,"XL"),
+                  (10,"X"),(9,"IX"),(5,"V"),(4,"IV"),(1,"I"))
+    def roman_number(value):
+        result=""
+        for amount,symbol in roman_values:
+            while value>=amount:
+                result+=symbol
+                value-=amount
+        return result
+    for index,number in enumerate(range(18,61)):
+        deg=198.0+index*(144.0/42)
+        a=math.radians(deg)
+        x,y,_=ellipse_point(P["outer_rx"]+15.0,P["outer_ry"]+14.5,a)
+        text_data=bpy.data.curves.new("Engraved arch numeral","FONT")
+        text_data.body=roman_number(number)
+        text_data.size=.72
+        text_data.extrude=.008
+        text_data.align_x="CENTER"
+        text_data.align_y="CENTER"
+        numeral=bpy.data.objects.new(
+            "Southern paving | arch number %s"%roman_number(number),text_data)
+        bpy.context.collection.objects.link(numeral)
+        numeral.location=(x,y,-1.49)
+        numeral.rotation_euler[2]=a+math.pi/2
+        numeral.data.materials.append(TUFA)
+        bpy.context.view_layer.objects.active=numeral
+        numeral.select_set(True)
+        bpy.ops.object.convert(target="MESH")
+        numeral=bpy.context.object
+        numeral.select_set(False)
+
+    # The surviving north-east and north-west ends terminate in substantial,
+    # battered masonry returns rather than thin, mechanically severed edges.
     for idx,deg in enumerate((195,345),start=1):
         a=math.radians(deg)
         x,y,_=ellipse_point(P["outer_rx"]-1.8,P["outer_ry"]-1.8,a)
         tx,ty=-P["outer_rx"]*math.sin(a),P["outer_ry"]*math.cos(a)
         ln=math.hypot(tx,ty); tx/=ln; ty/=ln
         nx,ny=math.cos(a),math.sin(a)
-        # Broad lower mass and a stepped upper shoulder, all using approved stone.
         for tier,(width,depth,height,zoff,radial) in enumerate((
             (8.4,5.8,8.8,4.4,0.0),
             (7.0,5.1,6.2,11.8,.25),
@@ -344,7 +431,6 @@ def build_present_day_ruins():
                        (px,py,zoff),(width,depth,height),
                        TUFA if tier==1 else TRAV,.12)
             block.rotation_euler[2]=math.atan2(ty,tx)
-        # Broken, stepped crown stones make the top profile irregular.
         for j in range(3):
             px=x+nx*(.8+j*.65)+tx*((j-1)*1.35)
             py=y+ny*(.8+j*.65)+ty*((j-1)*1.35)
@@ -791,11 +877,11 @@ def validate():
     assert sum("Praecinctio | gallery" in n for n in names)==3
     assert sum("Ambulacrum | level" in n and "| arch" in n for n in names)>=int(P["bays"]*3*.55), "Surviving ambulacrum arcades are incomplete"
     assert sum("Radial vault | tier" in n and "| arch" in n for n in names)>=int(P["bays"]*2*.55), "Surviving radial vault tiers are incomplete"
-    assert sum("Main entrance" in n and "| monumental arch" in n for n in names)==4, "Four axial monumental entrances must exist"
-    assert sum("Main entrance" in n and "| inner passage arch" in n for n in names)==4, "Each monumental entrance must connect to an inner passage arch"
-    assert sum("Main entrance" in n and "| tunnel cheek wall" in n for n in names)==8, "Each entrance must have paired tunnel walls"
+    assert sum("Main entrance" in n and "| monumental arch" in n for n in names)==3, "Three surviving axial monumental entrances must exist"
+    assert sum("Main entrance" in n and "| inner passage arch" in n for n in names)==3, "Each surviving monumental entrance must connect to an inner passage arch"
+    assert sum("Main entrance" in n and "| tunnel cheek wall" in n for n in names)==6, "Each surviving entrance must have paired tunnel walls"
     assert sum("Main entrance" in n and "| inner threshold" in n for n in names)==4, "Each entrance must have an inner stone threshold"
-    assert sum("Main entrance" in n and "| approach step" in n for n in names)==32, "Each entrance must have eight approach steps"
+    assert sum("Main entrance" in n and "| approach step" in n for n in names)==24, "Each surviving entrance must have eight approach steps"
     assert sum("Vomitoria passage" in n and "| vault" in n for n in names)==32, "Four covered radial vomitoria passages must be complete"
     assert sum("Hypogeum doorway" in n and "| longitudinal arch" in n for n in names)==36
     assert sum("Hypogeum doorway" in n and "| transverse arch" in n for n in names)==40
@@ -809,22 +895,27 @@ def validate():
     assert abs(retained.location.x+P["arena_rx"]/2)<.01 and abs(opening.location.x-P["arena_rx"]/2)<.01, "Arena deck halves must meet at the arena centreline"
     assert all(not o.hide_render for o in deck_halves), "Complete exterior model must retain both arena deck halves"
     assert any("Arena perimeter platform" in n for n in names), "Arena perimeter platform missing"
+    assert sum(n.startswith("Southern paving | slab") for n in names)==129, "Southern ambulatory paving grid must contain 129 slabs"
+    assert sum(n.startswith("Southern paving | raised pillar imprint") for n in names)==44, "Southern ambulatory must show 44 stylised pillar imprints"
+    assert sum(n.startswith("Southern paving | flush route marker") for n in names)==8, "Southern ambulatory must show eight flush route markers"
+    assert sum(n.startswith("Southern paving | arch number") for n in names)==43, "Southern arch numbers XVIII–LX must be present"
+    assert sum(n.startswith("Southern crepidoma |") for n in names)==2, "Double southern crepidoma must be present"
     surviving_arches=sum("voussoir arch" in n for n in names)
     return {"mesh_objects":len(meshes),"facade_bays":P["bays"],
             "facade_levels":4,"surviving_facade_arches":surviving_arches,
-            "ruin_profile":"present-day southern collapse; northern façade retained",
+            "ruin_profile":"present-day southern collapse; 2026 paving, lost-pier imprints, numbered arches and restored crepidoma",
             "cavea_rows":P["cavea_rows"],"vomitoria_steps":P["cavea_rows"]*4,
             "praecinctiones":3,
             "surviving_ambulacrum_arches":sum("Ambulacrum | level" in n and "| arch" in n for n in names),
             "surviving_radial_vault_arches":sum("Radial vault | tier" in n and "| arch" in n for n in names),
             "hypogeum":"grid corridors, chambers, 8 detailed lift hoists",
             "hoist_ropes":16,"handwheels":8,"handwheel_spokes":64,
-            "entrance_portals":4,"entrance_passage_walls":8,
-            "entrance_inner_arches":4,"entrance_thresholds":4,
-            "entrance_approach_steps":32,
+            "entrance_portals":3,"entrance_passage_walls":6,
+            "entrance_inner_arches":3,"entrance_thresholds":3,
+            "entrance_approach_steps":24,
             "vomitoria_cheek_walls":P["cavea_rows"]*8,
             "vomitoria_passage_vaults":32,"hypogeum_doorway_arches":76,
-            "section_half_rings":20,
+            "section_half_rings":20,"southern_paving_slabs":129,"pillar_imprints":44,"flush_route_markers":8,"southern_arch_numbers":"XVIII–LX","southern_crepidoma_steps":2,
             "units":"metres","status":"procedural geometry checks passed; dimensions are reconstruction parameters"}
 
 def main():
