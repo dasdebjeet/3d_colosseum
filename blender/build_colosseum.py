@@ -352,7 +352,8 @@ def main():
         # Full elliptical floor/cornice rings cross the section plane and
         # appear as detached floating bands when the near facade is removed.
         # Suppress exterior rings in the cutaway; internal praecinctiones remain.
-        hide=("Arena perimeter platform" in name or
+        hide=("Site ground" in name or
+              "Arena perimeter platform" in name or
               "Inner cavea retaining ring" in name or
               "Outer podium retaining wall" in name or
               "Podium walking surface" in name or
@@ -375,7 +376,7 @@ def main():
         if hide:
             changed.append((ob,ob.hide_render))
             ob.hide_render=True
-    setup_camera("Presentation | sectional cutaway",(135,-185,105),(0,-2,0),190,OUT/"colosseum-cutaway.png")
+    setup_camera("Presentation | sectional cutaway",(135,-185,105),(0,-2,0),175,OUT/"colosseum-cutaway.png")
     bpy.ops.render.render(write_still=True)
     for ob,was_hidden in changed:
         ob.hide_render=was_hidden
