@@ -84,7 +84,7 @@ jobs:
           EVENT_REF: ${{ github.ref }}
         run: |
           set -euo pipefail
-          mkdir -p site/development site/previews site/final
+          mkdir -p site/development site/previews/"${{ github.sha }}" site/final
           cp -a dev-source/output/. site/development/
           cp -a dev-source/output/. "site/previews/${{ github.sha }}/"
           cat > site/development/index.html <<'HTML'
