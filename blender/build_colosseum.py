@@ -462,6 +462,11 @@ def build_ambulacrum_arcades():
         # line as the arches; adjacent arches meet the same supports.
         for i in range(bays):
             a=2*math.pi*i/bays
+            degrees=math.degrees(a)
+            in_southern_collapse=195.0 <= degrees <= 345.0
+            # A few truncated piers survive among the collapsed southern bays.
+            if in_southern_collapse and i%4!=0:
+                continue
             x,y,_=ellipse_point(rx,ry,a)
             tx,ty=-rx*math.sin(a),ry*math.cos(a)
             tangent_len=math.hypot(tx,ty)
@@ -471,10 +476,11 @@ def build_ambulacrum_arcades():
             normal_len=math.hypot(nx,ny)
             nx/=normal_len
             ny/=normal_len
+            pier_height=1.45 if in_southern_collapse else 3.0
             pier=cube(
                 "Ambulacrum | level %d | pier %02d"%(level,i+1),
                 (x+nx*bearing_offset,y+ny*bearing_offset,spring_z-1.35),
-                (1.12,1.35,3.0),
+                (1.12,1.35,pier_height),
                 TUFA,
                 .045,
             )
@@ -484,6 +490,9 @@ def build_ambulacrum_arcades():
         # ambulacrum around the elliptical seating bowl.
         for i in range(bays):
             a=2*math.pi*(i+.5)/bays
+            degrees=math.degrees(a)
+            if 195.0 <= degrees <= 345.0:
+                continue
             x,y,_=ellipse_point(rx,ry,a)
             tx,ty=-rx*math.sin(a),ry*math.cos(a)
             tangent_len=math.hypot(tx,ty)
@@ -531,6 +540,8 @@ def build_radial_vaults():
         # ambulacrum pier rhythm; the elliptical radial vector sets their span.
         for i in range(P["bays"]):
             a=2*math.pi*(i+.5)/P["bays"]
+            if 195.0 <= math.degrees(a) <= 345.0:
+                continue
             p0=Vector(ellipse_point(rx_lo,ry_lo,a))
             p1=Vector(ellipse_point(rx_hi,ry_hi,a))
             span=p1-p0
@@ -757,8 +768,8 @@ def validate():
     assert sum("Vomitorium | lane" in n and "| step" in n for n in names)==P["cavea_rows"]*4
     assert sum("Vomitorium | lane" in n and "| cheek wall" in n for n in names)==P["cavea_rows"]*8, "Four vomitoria stair flights must have paired cheek walls"
     assert sum("Praecinctio | gallery" in n for n in names)==3
-    assert sum("Ambulacrum | level" in n and "| arch" in n for n in names)==P["bays"]*3, "Three arcaded ambulacra must be complete"
-    assert sum("Radial vault | tier" in n and "| arch" in n for n in names)==P["bays"]*2, "Two radial vault tiers must connect the ambulacra"
+    assert sum("Ambulacrum | level" in n and "| arch" in n for n in names)>=int(P["bays"]*3*.55), "Surviving ambulacrum arcades are incomplete"
+    assert sum("Radial vault | tier" in n and "| arch" in n for n in names)>=int(P["bays"]*2*.55), "Surviving radial vault tiers are incomplete"
     assert sum("Main entrance" in n and "| monumental arch" in n for n in names)==4, "Four axial monumental entrances must exist"
     assert sum("Main entrance" in n and "| inner passage arch" in n for n in names)==4, "Each monumental entrance must connect to an inner passage arch"
     assert sum("Main entrance" in n and "| tunnel cheek wall" in n for n in names)==8, "Each entrance must have paired tunnel walls"
@@ -782,7 +793,9 @@ def validate():
             "facade_levels":4,"surviving_facade_arches":surviving_arches,
             "ruin_profile":"present-day southern collapse; northern façade retained",
             "cavea_rows":P["cavea_rows"],"vomitoria_steps":P["cavea_rows"]*4,
-            "praecinctiones":3,"ambulacrum_arches":P["bays"]*3,"radial_vault_arches":P["bays"]*2,
+            "praecinctiones":3,
+            "surviving_ambulacrum_arches":sum("Ambulacrum | level" in n and "| arch" in n for n in names),
+            "surviving_radial_vault_arches":sum("Radial vault | tier" in n and "| arch" in n for n in names),
             "hypogeum":"grid corridors, chambers, 8 detailed lift hoists",
             "hoist_ropes":16,"handwheels":8,"handwheel_spokes":64,
             "entrance_portals":4,"entrance_passage_walls":8,
