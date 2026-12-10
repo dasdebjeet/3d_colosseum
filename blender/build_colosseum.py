@@ -221,14 +221,36 @@ def build_cavea():
         annular_floor("Praecinctio | gallery %d"%idx,rx-1.2,ry-1.2,
                       rx+1.8,ry+1.8,z,.28,CUT,240)
 
+def arena_deck_half(name, side, rx, ry, z, thickness, material, segments=160):
+    """Elliptical half-deck with a straight removable centre seam."""
+    start,end=(-math.pi/2,math.pi/2) if side>0 else (math.pi/2,3*math.pi/2)
+    center_x=side*rx/2
+    boundary=[(rx*math.cos(start+(end-start)*i/segments),
+               ry*math.sin(start+(end-start)*i/segments)) for i in range(segments+1)]
+    verts=[(-center_x,0,z),(-center_x,0,z-thickness)]
+    verts += [(x-center_x,y,z) for x,y in boundary]
+    verts += [(x-center_x,y,z-thickness) for x,y in boundary]
+    top_start=2; bottom_start=segments+3
+    faces=[]
+    for i in range(segments):
+        faces.append((0,top_start+i,top_start+i+1))
+        faces.append((1,bottom_start+i+1,bottom_start+i))
+        faces.append((top_start+i,bottom_start+i,bottom_start+i+1,top_start+i+1))
+    faces.append((top_start,bottom_start,bottom_start+segments,top_start+segments))
+    ob=mesh_obj(name,verts,faces,material)
+    ob.location.x=center_x
+    return ob
+
 def build_arena_and_hypogeum():
     annular_floor("Arena perimeter platform",P["arena_rx"],P["arena_ry"],
                   P["arena_rx"]+2,P["arena_ry"]+2,1.2,.5,CUT)
     # Two individually removable arena deck halves. Both are present in the
     # complete exterior view; both are hidden in the cutaway to expose the
     # complete hypogeum grid and lift shafts.
-    cube("Arena removable deck half | retained half",(-21.0,0,1.55),(42,52,.35),TRAV,.05)
-    cube("Arena removable deck half | section opening",(21.0,0,1.55),(42,52,.35),TRAV,.05)
+    arena_deck_half("Arena removable deck half | retained half",-1,
+                    P["arena_rx"],P["arena_ry"],1.55,.35,TRAV)
+    arena_deck_half("Arena removable deck half | section opening",1,
+                    P["arena_rx"],P["arena_ry"],1.55,.35,TRAV)
     # Hypogeum footprint and a legible grid of service corridors/chambers.
     cube("Hypogeum foundation",(0,0,-P["hypogeum_depth"]-.4),(78,43,.8),CONC)
     for x in range(-32,33,8):
@@ -353,7 +375,7 @@ def main():
         if hide:
             changed.append((ob,ob.hide_render))
             ob.hide_render=True
-    setup_camera("Presentation | sectional cutaway",(135,-185,105),(0,0,1),225,OUT/"colosseum-cutaway.png")
+    setup_camera("Presentation | sectional cutaway",(135,-185,105),(0,-2,0),190,OUT/"colosseum-cutaway.png")
     bpy.ops.render.render(write_still=True)
     for ob,was_hidden in changed:
         ob.hide_render=was_hidden
