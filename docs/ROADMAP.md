@@ -35,7 +35,12 @@
 - Hypogeum chamber walls now have mid-wall arched doorways and paved corridor strips (PR #63); a lower oblique inspection camera is being tested (PR #72).
 - The cutaway now has dedicated far-side half-ring geometry for gallery floors, spandrel walls, cornices, praecinctiones and bearing rings (PR #65).
 - Façade piers have engaged pilasters and lower arcade arches have keystones (PR #64).
-- New geometry counts are asserted in the build validator (PR #68). Do not mark the corresponding checklist items complete until the generated renders show coherent, connected architecture.
+- New geometry counts are asserted in the build validator (PR #68); section half-rings also assert their complete face counts (PR #76), and separated voussoirs assert their block topology (PR #78).
+- A dedicated arena-level interior render is now generated and published alongside exterior, cutaway and hypogeum views (PR #79).
+- Hypogeum paving is placed at each of the 76 doorway thresholds and validated (PRs #80–81).
+- Section-only half-rings are hidden from the normal editable viewport and revealed only for the cutaway pass (PR #82).
+- Arch rings are now built from separated wedge-shaped voussoirs rather than continuous shells (PR #77); visual quality and normals still require review.
+- Do not mark the corresponding checklist items complete until the generated renders show coherent, connected architecture.
 
 ## Milestone 4 — Detail and presentation
 
@@ -50,6 +55,7 @@
 - [ ] Produce reference-comparable exterior, interior, sectional and hypogeum views with coherent materials, lighting and framing.
 
 ## Hosting and release policy
+- Parallel build jobs are retained, but Pages deployment checks the current Blender source tree and workflow file before publishing. Stale build artifacts are skipped; documentation-only commits do not invalidate an otherwise identical model build (PRs #70 and #74).
 - `/development/` always serves the latest successful development build.
 - `/previews/<commit-sha>/` identifies the build source commit; Actions retains downloadable build artifacts for 90 days.
 - `/final/` is reserved for the accepted model built from `main`; it must never silently point to an unreviewed development build.
