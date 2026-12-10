@@ -16,6 +16,8 @@ jobs:
   build-and-assemble:
     outputs:
       development_sha: ${{ steps.development-source.outputs.sha }}
+      builder_tree: ${{ steps.development-source.outputs.builder_tree }}
+      workflow_blob: ${{ steps.development-source.outputs.workflow_blob }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -27,7 +29,10 @@ jobs:
 
       - name: Record development source commit
         id: development-source
-        run: echo "sha=$(git -C dev-source rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "sha=$(git -C dev-source rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "builder_tree=$(git -C dev-source rev-parse HEAD:blender)" >> "$GITHUB_OUTPUT"
+          echo "workflow_blob=$(git -C dev-source rev-parse HEAD:.github/workflows/blender-build.yml)" >> "$GITHUB_OUTPUT"
 
       - name: Check out main release source
         uses: actions/checkout@v4
@@ -137,19 +142,26 @@ jobs:
       name: github-pages-development
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Check whether this build is still the latest development source
+      - name: Check out current development source for freshness check
+        uses: actions/checkout@v4
+        with:
+          ref: development
+          path: current-development
+
+      - name: Check whether this build matches the current source inputs
         id: latest
         env:
-          GH_TOKEN: ${{ github.token }}
-          BUILT_SHA: ${{ needs.build-and-assemble.outputs.development_sha }}
+          BUILT_BUILDER_TREE: ${{ needs.build-and-assemble.outputs.builder_tree }}
+          BUILT_WORKFLOW_BLOB: ${{ needs.build-and-assemble.outputs.workflow_blob }}
         run: |
-          latest_sha="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/development" --jq '.object.sha')"
-          if [ "$latest_sha" = "$BUILT_SHA" ]; then
+          latest_builder_tree="$(git -C current-development rev-parse HEAD:blender)"
+          latest_workflow_blob="$(git -C current-development rev-parse HEAD:.github/workflows/blender-build.yml)"
+          if [ "$latest_builder_tree" = "$BUILT_BUILDER_TREE" ] && [ "$latest_workflow_blob" = "$BUILT_WORKFLOW_BLOB" ]; then
             echo "deploy=true" >> "$GITHUB_OUTPUT"
-            echo "This artifact matches the current development branch."
+            echo "This artifact matches the current Blender source and Pages workflow."
           else
             echo "deploy=false" >> "$GITHUB_OUTPUT"
-            echo "Skipping stale artifact $BUILT_SHA; development is now $latest_sha."
+            echo "Skipping stale artifact: Blender source or workflow has changed."
           fi
 
       - name: Configure GitHub Pages
