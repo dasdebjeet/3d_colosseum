@@ -375,7 +375,7 @@ def build_lift_mechanisms():
             # Paired hemp lines descend from the drums to the lifting cage.
             segment_cylinder(
                 "Hypogeum lift %02d | hemp hoist rope"%(i+1),
-                (x+dx,0,1.48),(x+dx,0,-.48),.035,WOOD,10
+                (x+dx,0,1.48),(x+dx,0,-1.72),.06,WOOD,12
             )
         # A hand-spoked winding wheel and crank make the manual mechanism legible.
         handwheel=cylinder("Hypogeum lift %02d | handwheel"%(i+1),
@@ -482,7 +482,10 @@ def main():
         hide=("Site ground" in name or "Podium walking surface" in name)
         if "Cavea | row" in name and (name.endswith("sector 3") or name.endswith("sector 4")):
             hide=True
-        if any(token in name for token in (" | pier"," | impost","voussoir arch","Attic | pilaster","Attic | recessed opening")):
+        # Keep the ambulacrum piers in the section: removing these supports
+        # makes the new annular galleries read as detached floating rings.
+        if (not name.startswith("Ambulacrum |") and
+            any(token in name for token in (" | pier"," | impost","voussoir arch","Attic | pilaster","Attic | recessed opening"))):
             if ob.type=="MESH" and len(ob.data.vertices):
                 # cube-based elements use object-space placement; procedural arch
                 # meshes store their generated coordinates directly in world space.
@@ -515,9 +518,9 @@ def main():
     # Keeping this outside the object loop prevents one camera per scene object.
     setup_camera(
         "Presentation | hypogeum low oblique",
-        (39,-55,23),
-        (0,0,-2.0),
-        82,
+        (31,-43,17),
+        (0,0,-2.1),
+        48,
         OUT/"colosseum-hypogeum.png",
     )
     bpy.ops.render.render(write_still=True)
