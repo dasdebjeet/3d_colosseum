@@ -456,11 +456,14 @@ def build_cavea():
             # The upper southern cavea has also suffered progressive collapse.
             # Preserve full seating inward, then expose increasingly broad,
             # stepped losses across the outer southern tiers.
-            if row<38:
+            if row<30:
                 visible_ranges=[(base_start,base_end)]
             else:
-                collapse_start=math.radians(205.0-max(0,row-38)*2.5)
-                collapse_end=math.radians(335.0+max(0,row-38)*2.5)
+                # Damage propagates downward and widens around the southern
+                # crown; by the uppermost rows the loss crosses the south axis
+                # and removes the central southern seating register entirely.
+                collapse_start=math.radians(200.0-max(0,row-30)*2.0)
+                collapse_end=math.radians(340.0+max(0,row-30)*2.0)
                 visible_ranges=[]
                 if base_start<collapse_start:
                     visible_ranges.append((base_start,min(base_end,collapse_start)))
@@ -496,7 +499,7 @@ def build_cavea():
         stair_radius=rx0+(rx1-rx0)*(t+.5/rows)
         stair_z=1.8+row*.34-.02
         for lane in range(4):
-            if row>=38 and lane==3:
+            if row>=30 and lane==3:
                 continue
             a=lane*math.pi/2
             px,py,_=ellipse_point(stair_radius, (ry0+(ry1-ry0)*(t+.5/rows)),a)
@@ -540,6 +543,10 @@ def build_vomitoria_passages():
     rx1,ry1=P["outer_rx"]-12,P["outer_ry"]-12
     segments=8
     for lane,a in enumerate((0,math.pi/2,math.pi,3*math.pi/2),start=1):
+        # The southern vomitorium and its covered passage were lost with the
+        # collapsed southern seating and are not rebuilt as intact tunnels.
+        if lane==4:
+            continue
         tx,ty=-math.sin(a),math.cos(a)
         for idx in range(segments):
             t=(idx+.5)/segments
@@ -891,7 +898,7 @@ def validate():
     assert sum("Hypogeum lift" in n and "hemp hoist rope" in n for n in names)==16, "Eight lifts must each have paired hoist ropes"
     assert sum("Hypogeum lift" in n and "| handwheel rim" in n for n in names)==8, "Each lift must have an open handwheel rim"
     assert sum("Hypogeum lift" in n and "| handwheel spoke" in n for n in names)==64, "Each handwheel must have eight spokes"
-    collapsed_south_rows=max(0,P["cavea_rows"]-38)
+    collapsed_south_rows=max(0,P["cavea_rows"]-30)
     expected_vomitoria_steps=P["cavea_rows"]*4-collapsed_south_rows
     expected_vomitoria_cheeks=P["cavea_rows"]*8-collapsed_south_rows*2
     assert sum("Vomitorium | lane" in n and "| step" in n for n in names)==expected_vomitoria_steps
@@ -904,7 +911,7 @@ def validate():
     assert sum("Main entrance" in n and "| tunnel cheek wall" in n for n in names)==6, "Each surviving entrance must have paired tunnel walls"
     assert sum("Main entrance" in n and "| inner threshold" in n for n in names)==3, "Each surviving entrance must have an inner stone threshold"
     assert sum("Main entrance" in n and "| approach step" in n for n in names)==24, "Each surviving entrance must have eight approach steps"
-    assert sum("Vomitoria passage" in n and "| vault" in n for n in names)==32, "Four covered radial vomitoria passages must be complete"
+    assert sum("Vomitoria passage" in n and "| vault" in n for n in names)==24, "Only three surviving covered radial vomitoria passages must remain"
     assert sum("Hypogeum doorway" in n and "| longitudinal arch" in n for n in names)==36
     assert sum("Hypogeum doorway" in n and "| transverse arch" in n for n in names)==40
     assert sum(n.startswith("Section |") for n in names)==20, "Far-side section geometry must be complete"
@@ -926,7 +933,7 @@ def validate():
     return {"mesh_objects":len(meshes),"facade_bays":P["bays"],
             "facade_levels":4,"surviving_facade_arches":surviving_arches,
             "ruin_profile":"present-day southern collapse; 2026 paving, lost-pier imprints, numbered arches and restored crepidoma",
-            "cavea_rows":P["cavea_rows"],"vomitoria_steps":P["cavea_rows"]*4,
+            "cavea_rows":P["cavea_rows"],"vomitoria_steps":sum("Vomitorium | lane" in n and "| step" in n for n in names),
             "praecinctiones":3,
             "surviving_ambulacrum_arches":sum("Ambulacrum | level" in n and "| arch" in n for n in names),
             "surviving_radial_vault_arches":sum("Radial vault | tier" in n and "| arch" in n for n in names),
@@ -935,8 +942,8 @@ def validate():
             "entrance_portals":3,"entrance_passage_walls":6,
             "entrance_inner_arches":3,"entrance_thresholds":3,
             "entrance_approach_steps":24,
-            "vomitoria_cheek_walls":P["cavea_rows"]*8,
-            "vomitoria_passage_vaults":32,"hypogeum_doorway_arches":76,
+            "vomitoria_cheek_walls":sum("Vomitorium | lane" in n and "| cheek wall" in n for n in names),
+            "vomitoria_passage_vaults":sum("Vomitoria passage" in n and "| vault" in n for n in names),"hypogeum_doorway_arches":76,
             "section_half_rings":20,"southern_paving_slabs":129,"pillar_imprints":44,"flush_route_markers":8,"southern_arch_numbers":"XVIII–LX","southern_crepidoma_steps":2,
             "units":"metres","status":"procedural geometry checks passed; dimensions are reconstruction parameters"}
 
