@@ -246,7 +246,7 @@ def main():
     report=validate()
     (OUT/"build-report.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
     scene=bpy.context.scene
-    scene.render.engine="BLENDER_EEVEE_NEXT"
+    scene.render.engine="BLENDER_EEVEE"
     scene.render.resolution_percentage=60
     scene.world.color=(.18,.18,.18)
     bpy.ops.object.light_add(type="AREA",location=(30,-70,110))
