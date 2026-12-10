@@ -154,7 +154,7 @@ def ellipse_wall_sector(name,rx,ry,thickness,z0,z1,material,start=0.0,end=math.p
         for offset in (0,thickness):
             for a in angles:
                 verts.append(ellipse_point(rx-offset,ry-offset,a,z))
-    stride=n+1; layer=2*stride; faces=[]
+    stride=n+1; layer=stride; faces=[]
     for i in range(n):
         j=i+1
         faces += [(i,j,layer+j,layer+i),
