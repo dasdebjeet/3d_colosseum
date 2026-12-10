@@ -8,11 +8,13 @@
 - [x] Retire the old Three.js implementation and disconnected prototype builders from the active development branch.
 - [x] Preserve the sourced reference gallery.
 - [x] Establish a single Blender build entry point and shared parameter block.
-- [ ] Run the first headless Blender build and inspect the generated .blend, GLB and renders.
+- [x] Run the first headless Blender build and inspect the generated .blend, GLB and renders.
 - [x] Establish GitHub Pages routes for the final release, latest development build and commit-linked preview snapshots.
-- [ ] Verify the first successful Blender build and Pages deployment.
+- [x] Verify the first successful Blender build and Pages deployment through the successful Actions run and generated artifacts.
 
 ## Milestone 2 — Monument massing and façade
+
+**Current visual QA:** The first generated model has the expected elliptical massing and repeated four-level façade. Inspection found that the presentation lighting is too dark and the initial cutaway image is not a true sectional view; both are being corrected in the next development build. Geometry checks alone do not complete this milestone.
 - [ ] Elliptical footprint and arena proportions.
 - [ ] Three superimposed arcade levels and attic storey.
 - [ ] Repeated piers, arches, entablatures, cornices and attic openings.
@@ -26,6 +28,8 @@
 - [ ] Cutaway view demonstrates connected spatial logic.
 
 ## Milestone 4 — Detail and presentation
+- [ ] Improve physically legible daylight, material response and render contrast.
+- [ ] Produce a genuine sectional/cutaway render exposing the cavea and hypogeum.
 - [ ] Stone material variation, block joints and weathering.
 - [ ] Exterior, interior, section and cutaway cameras.
 - [ ] Optimize repeated geometry without losing editability.
