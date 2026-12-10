@@ -923,6 +923,10 @@ def validate():
     assert sum("Praecinctio | gallery" in n for n in names)==3
     assert sum("Ambulacrum | level" in n and "| arch" in n for n in names)>=int(P["bays"]*3*.55), "Surviving ambulacrum arcades are incomplete"
     assert sum("Radial vault | tier" in n and "| arch" in n for n in names)>=int(P["bays"]*2*.55), "Surviving radial vault tiers are incomplete"
+    # Match the cavea radii used by build_cavea(); keep these local to
+    # validation so the analytical clearance check is self-contained.
+    rx0,ry0=P["arena_rx"]+3,P["arena_ry"]+3
+    rx1,ry1=P["outer_rx"]-8,P["outer_ry"]-8
     # Check the actual extrados profile for every bay. The outer ring is
     # wider than the intrados by 0.55 m at each end, so evaluate its true
     # elliptical arc parameter and map it onto the sloping seating envelope.
