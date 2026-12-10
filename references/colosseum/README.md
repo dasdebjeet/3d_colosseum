@@ -7,7 +7,7 @@
 ## Exterior, massing and completed reconstruction
 
 ### 01 — Detailed exterior reconstruction
-![Detailed Colosseum exterior reconstruction](https://img2.cgtrader.com/items/1863002/4734f19d04/roman-colosseum-high-detailed-3d-model-max-obj-mtl-3ds-fbx-c4d-lwo-lw-lws.jpg)
+![Detailed Colosseum exterior reconstruction](https://media.cgtrader.com/variants/HtCYsdXorVC5E65fNq2vNzEy/78add9c2f02f2d73a43ffb3970be38683c5f15eff6ca849dc78c644f4ff9ce1b/roman-colosseum-high-detailed-3d-model-max-obj-mtl-3ds-fbx-c4d-lwo-lws.webp)
 
 Source: [CGTrader — Roman Colosseum High Detailed 3D Model](https://www.cgtrader.com/3d-models/exterior/historic/roman-colosseum-high-detailed). Marketplace preview; copyrighted, reference viewing only unless licensed.
 
