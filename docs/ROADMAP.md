@@ -14,7 +14,7 @@
 
 ## Milestone 2 — Monument massing and façade
 
-**Current visual QA:** The first generated model has the expected elliptical massing and repeated four-level façade. Inspection found that the presentation lighting is too dark and the initial cutaway image is not a true sectional view; both are being corrected in the next development build. Geometry checks alone do not complete this milestone.
+**Current visual QA (latest successful build):** The brighter presentation pass now makes the elliptical massing, four-level façade, cavea registers, radial access stairs and arena legible. The exterior render is acceptable as a structural preview. The cutaway still shows detached full-circumference gallery/cornice bands after the near façade is removed; a follow-up change suppresses those rings in the section render and is awaiting its build/visual check. Geometry checks alone do not complete this milestone.
 - [ ] Elliptical footprint and arena proportions.
 - [ ] Three superimposed arcade levels and attic storey.
 - [ ] Repeated piers, arches, entablatures, cornices and attic openings.
