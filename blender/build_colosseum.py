@@ -832,9 +832,13 @@ def main():
             ob.hide_render=True
     setup_camera("Presentation | sectional cutaway",(155,-205,125),(0,-2,13),220,OUT/"colosseum-cutaway.png")
     bpy.ops.render.render(write_still=True)
-    for ob,was_hidden,was_viewport_hidden in changed:
+    for state in changed:
+        if len(state)==3:
+            ob,was_hidden,was_viewport_hidden=state
+            ob.hide_viewport=was_viewport_hidden
+        else:
+            ob,was_hidden=state
         ob.hide_render=was_hidden
-        ob.hide_viewport=was_viewport_hidden
 
     # A dedicated overhead hypogeum plate makes the service grid and lift
     # positions inspectable without the scale of the surrounding monument.
