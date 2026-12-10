@@ -270,6 +270,8 @@ def validate():
     assert any("Hypogeum longitudinal" in n for n in names)
     assert sum("Vomitorium | lane" in n for n in names)==P["cavea_rows"]*4
     assert sum("Praecinctio | gallery" in n for n in names)==3
+    deck_halves=[o for o in meshes if "Arena removable deck half" in o.name]
+    assert len(deck_halves)==2, "Arena must contain both removable deck halves"
     return {"mesh_objects":len(meshes),"facade_bays":P["bays"],
             "facade_levels":4,"arcade_arches":P["bays"]*3,
             "cavea_rows":P["cavea_rows"],"vomitoria_steps":P["cavea_rows"]*4,
@@ -300,6 +302,11 @@ def main():
     bpy.ops.object.light_add(type="SUN",location=(0,0,100))
     sun=bpy.context.object; sun.data.energy=1.2; sun.data.angle=math.radians(22)
     sun.rotation_euler=(math.radians(28),math.radians(-24),math.radians(-32))
+    # Keep both deck halves visible in the normal exterior presentation.
+    # The sectional pass below temporarily hides the removable half only.
+    for ob in scene.objects:
+        if "Arena removable deck half" in ob.name:
+            ob.hide_render=False
     exterior_cam=setup_camera("Presentation | exterior",(180,-220,165),(0,0,14),245,OUT/"colosseum-exterior.png")
     bpy.ops.render.render(write_still=True)
 
@@ -318,7 +325,8 @@ def main():
               "Podium walking surface" in name or
               "rear spandrel wall" in name or
               "continuous gallery ring" in name or
-              "cornice band" in name)
+              "cornice band" in name or
+              "Praecinctio | gallery" in name)
         if "Cavea | row" in name and (name.endswith("sector 3") or name.endswith("sector 4")):
             hide=True
         if any(token in name for token in (" | pier"," | impost","voussoir arch","Attic | pilaster","Attic | recessed opening")):
