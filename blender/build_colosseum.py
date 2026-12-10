@@ -685,11 +685,10 @@ def build_radial_vaults():
             tangent.normalize()
             center=(p0+p1)*.5
             width=span.length*.94
-            # Keep the complete rib profile below the sloping seating
-            # soffit. The earlier spring (+0.32 m) and 1.85 m rise let the
-            # crown break through the seat register near mid-span.
-            spring=z_lo-.55
-            rise=min(1.75,(z_hi-z_lo)*.43)
+            # Keep the complete extrados below the sloping seating
+            # soffit. arch_ring() adds 0.55 m to the outer ring rise.
+            spring=z_lo-.75
+            rise=min(1.35,(z_hi-z_lo)*.33)
             # The rib plane follows the radial span, not the circumferential
             # tangent. A clearance check in validate() protects this envelope.
             arch_ring(
@@ -914,18 +913,18 @@ def validate():
     assert sum("Praecinctio | gallery" in n for n in names)==3
     assert sum("Ambulacrum | level" in n and "| arch" in n for n in names)>=int(P["bays"]*3*.55), "Surviving ambulacrum arcades are incomplete"
     assert sum("Radial vault | tier" in n and "| arch" in n for n in names)>=int(P["bays"]*2*.55), "Surviving radial vault tiers are incomplete"
-    # Analytically verify the radial rib centreline remains below the cavea
-    # soffit throughout each span, with at least 12 cm of clearance.
+    # Analytically verify the outer extrados (including arch_ring's 0.55 m
+    # ring allowance) remains below the cavea soffit with 12 cm clearance.
     for lower_row,upper_row in zip((12,24),(24,36)):
         z_lo=1.8+lower_row*.34+.04
         z_hi=1.8+upper_row*.34+.04
-        rise=min(1.75,(z_hi-z_lo)*.43)
-        spring=z_lo-.55
+        rise=min(1.35,(z_hi-z_lo)*.33)
+        spring=z_lo-.75
         for sample in range(101):
             t=sample/100
-            rib_z=spring+rise*math.sin(math.pi*t)
+            extrados_z=spring+(rise+.55)*math.sin(math.pi*t)
             seat_soffit=z_lo+(z_hi-z_lo)*t-.18
-            assert rib_z<=seat_soffit-.12, (
+            assert extrados_z<=seat_soffit-.12, (
                 "Radial vault tier %d intersects cavea seating at %.2f%% span"
                 %(lower_row//12,t*100)
             )
