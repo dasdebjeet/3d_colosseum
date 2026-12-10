@@ -775,7 +775,7 @@ def main():
     bpy.ops.render.render(write_still=True)
 
     # Dedicated arena-level interior view looking across the cavea.
-    setup_camera("Presentation | interior cavea",(0,-22,14),(0,58,17),118,
+    setup_camera("Presentation | interior cavea",(0,-42,34),(0,34,17),142,
                  OUT/"colosseum-interior.png")
     bpy.ops.render.render(write_still=True)
 
