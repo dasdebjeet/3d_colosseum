@@ -121,6 +121,34 @@ The southern forecourt and the two lost perimeter ambulatory rings were reinterp
 
 **Model interpretation:** the Blender scene uses a simplified parametric fan of trapezoidal travertine slabs, 44 stylised lost-pier imprints, eight flush markers, Roman arch numerals XVIII–LX, and two stepped crepidoma bands. These are visual reconstruction elements, not a survey-grade reproduction of the 2026 paving drawings.
 
+## 19–21 — Present-day southern ruin and surviving flank (current-condition references)
+
+These photographs document the **existing damaged Colosseum**, not the hypothetical AD 80 appearance. They are the primary visual checks for the broken southern perimeter, exposed inner wall, surviving brick-and-travertine fabric, and the transition into the standing northern outer shell.
+
+### 19 — Southern broken façade and surviving buttress (2026)
+![Present-day Colosseum southern ruin and surviving buttress, 2026](https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/202612_Exterior_of_the_Colosseum_26.jpg/960px-202612_Exterior_of_the_Colosseum_26.jpg)
+
+Source: [Wikimedia Commons — 202612 Exterior of the Colosseum 26](https://commons.wikimedia.org/wiki/File:202612_Exterior_of_the_Colosseum_26.jpg), photograph by Jonashtand, dated 6 September 2026, CC BY-SA 4.0. Use the file page for attribution and license terms.
+
+### 20 — Oblique view along the broken southern perimeter (2026)
+![Oblique view along the Colosseum's broken southern perimeter](https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/202612_Exterior_of_the_Colosseum_25.jpg/960px-202612_Exterior_of_the_Colosseum_25.jpg)
+
+Source: [Wikimedia Commons — 202612 Exterior of the Colosseum 25](https://commons.wikimedia.org/wiki/File:202612_Exterior_of_the_Colosseum_25.jpg), photograph by Jonashtand, dated 6 September 2026, CC BY-SA 4.0. Use the file page for attribution and license terms.
+
+### 21 — Wider southern approach and surviving inner wall (2024)
+![Colosseum from the southern approach, showing the surviving inner wall](https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Colosseum_from_the_south.jpg/960px-Colosseum_from_the_south.jpg)
+
+Source: [Wikimedia Commons — Colosseum from the south](https://commons.wikimedia.org/wiki/File:Colosseum_from_the_south.jpg), photograph by Ypsilon from Finland, 10 September 2024, CC0 1.0.
+
+**Geometry checks to apply to the model:**
+- The southern outer perimeter must be visibly absent over a broad continuous sector; do not imply a complete outer ring behind the foreground ruin.
+- The remaining southern fabric is an irregular, lower inner-wall profile, not a uniform four-storey arcade.
+- The surviving northern outer shell must read as a distinct higher mass, with its abrupt transition into the broken southern flank.
+- The historic brick upper wall, pale travertine arcade fabric, deep openings, and large 19th-century buttress must remain legible as separate forms.
+- The southern forecourt paving and lost-ambulatory imprints belong to the modern archaeological presentation, not to the ancient building fabric.
+
+These photographs are visual evidence for silhouette and material relationships; they are not survey drawings. Use the official Parco archeologico project and technical sheet above for the southern paving geometry.
+
 ## Modelling guidance
 
 - Treat these as visual references, not interchangeable measured drawings.
