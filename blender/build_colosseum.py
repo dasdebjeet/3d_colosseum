@@ -321,6 +321,30 @@ def build_cavea():
         annular_floor_sector("Section | praecinctio %d"%idx,rx-1.2,ry-1.2,
                              rx+1.8,ry+1.8,z,.28,CUT)
 
+def build_vomitoria_passages():
+    """Build four covered radial access passages through the cavea."""
+    rx0,ry0=P["arena_rx"]+6,P["arena_ry"]+6
+    rx1,ry1=P["outer_rx"]-12,P["outer_ry"]-12
+    segments=8
+    for lane,a in enumerate((0,math.pi/2,math.pi,3*math.pi/2),start=1):
+        tx,ty=-math.sin(a),math.cos(a)
+        for idx in range(segments):
+            t=(idx+.5)/segments
+            rx=rx0+(rx1-rx0)*t
+            ry=ry0+(ry1-ry0)*t
+            x,y,_=ellipse_point(rx,ry,a)
+            floor_z=1.8+t*(P["cavea_rows"]*.34)
+            length=(math.hypot(rx1-rx0,ry1-ry0)/segments)*1.08
+            for side in (-1,1):
+                wall=cube("Vomitoria passage | lane %d | wall %02d"%(lane,idx+1),
+                          (x+tx*side*2.05,y+ty*side*2.05,floor_z+1.75),
+                          (length,.42,3.5),TUFA,.035)
+                wall.rotation_euler[2]=a
+            arch_ring("Vomitoria passage | lane %d | vault %02d"%(lane,idx+1),
+                      (x,y),(tx,ty),(math.cos(a),math.sin(a)),
+                      3.8,1.85,floor_z+1.9,.52,CONC,18)
+
+
 def build_ambulacrum_arcades():
     """Build three concentric arcaded ambulacra beneath the seating registers.
 
@@ -659,7 +683,7 @@ def validate():
 
 def main():
     bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(use_global=False)
-    build_ground(); build_foundation(); build_facade(); build_main_entrances(); build_cavea(); build_ambulacrum_arcades(); build_radial_vaults(); build_arena_and_hypogeum()
+    build_ground(); build_foundation(); build_facade(); build_main_entrances(); build_cavea(); build_vomitoria_passages(); build_ambulacrum_arcades(); build_radial_vaults(); build_arena_and_hypogeum()
     report=validate()
     (OUT/"build-report.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
     scene=bpy.context.scene
