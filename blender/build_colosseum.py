@@ -451,37 +451,53 @@ def build_cavea():
         # Each tread is a continuous ellipse segment; gaps at cardinal axes
         # reserve broad radial access vomitoria in this first structural pass.
         for sector in range(4):
-            # Keep the surviving cavea structurally continuous. The major
-            # southern loss is the outer ambulatory shell, not random holes
-            # punched through otherwise coherent seating tiers.
-            start=sector*math.pi/2+.12; end=(sector+1)*math.pi/2-.12
-            n=20; verts=[]; faces=[]
-            for zz in (z-.18,z):
-                for rscale in (1.0,1.018):
-                    for j in range(n+1):
-                        a=start+(end-start)*j/n
-                        verts.append(ellipse_point(rx*rscale,ry*rscale,a,zz))
-            stride=n+1
-            # Close all six surfaces of each tread segment: top, underside,
-            # inner/outer risers and both radial end caps.
-            for j in range(n):
+            base_start=sector*math.pi/2+.12
+            base_end=(sector+1)*math.pi/2-.12
+            # The upper southern cavea has also suffered progressive collapse.
+            # Preserve full seating inward, then expose increasingly broad,
+            # stepped losses across the outer southern tiers.
+            if row<38:
+                visible_ranges=[(base_start,base_end)]
+            else:
+                collapse_start=math.radians(205.0-max(0,row-38)*2.5)
+                collapse_end=math.radians(335.0+max(0,row-38)*2.5)
+                visible_ranges=[]
+                if base_start<collapse_start:
+                    visible_ranges.append((base_start,min(base_end,collapse_start)))
+                if base_end>collapse_end:
+                    visible_ranges.append((max(base_start,collapse_end),base_end))
+            for fragment,(start,end) in enumerate(visible_ranges,start=1):
+                if end-start<.02:
+                    continue
+                n=20; verts=[]; faces=[]
+                for zz in (z-.18,z):
+                    for rscale in (1.0,1.018):
+                        for j in range(n+1):
+                            a=start+(end-start)*j/n
+                            verts.append(ellipse_point(rx*rscale,ry*rscale,a,zz))
+                stride=n+1
+                # Close the tread surfaces and exposed radial break edges.
+                for j in range(n):
+                    faces += [
+                        (2*stride+j,2*stride+j+1,3*stride+j+1,3*stride+j),
+                        (j+1,j,stride+j,stride+j+1),
+                        (j,j+1,2*stride+j+1,2*stride+j),
+                        (stride+j+1,stride+j,3*stride+j,3*stride+j+1),
+                    ]
                 faces += [
-                    (2*stride+j,2*stride+j+1,3*stride+j+1,3*stride+j),
-                    (j+1,j,stride+j,stride+j+1),
-                    (j,j+1,2*stride+j+1,2*stride+j),
-                    (stride+j+1,stride+j,3*stride+j,3*stride+j+1),
+                    (0,stride,3*stride,2*stride),
+                    (n,2*stride+n,3*stride+n,stride+n),
                 ]
-            faces += [
-                (0,stride,3*stride,2*stride),
-                (n,2*stride+n,3*stride+n,stride+n),
-            ]
-            mesh_obj("Cavea | row %02d sector %d"%(row+1,sector+1),verts,faces,
-                     WOOD if row>rows-7 else MARBLE if row<5 else TRAV)
+                mesh_obj("Cavea | row %02d sector %d fragment %d"%
+                         (row+1,sector+1,fragment),verts,faces,
+                         WOOD if row>rows-7 else MARBLE if row<5 else TRAV)
         # Four radial stair/vomitoria lanes occupy the reserved sector gaps.
         # Treads rise with the seating register and remain individually editable.
         stair_radius=rx0+(rx1-rx0)*(t+.5/rows)
         stair_z=1.8+row*.34-.02
         for lane in range(4):
+            if row>=38 and lane==3:
+                continue
             a=lane*math.pi/2
             px,py,_=ellipse_point(stair_radius, (ry0+(ry1-ry0)*(t+.5/rows)),a)
             step=cube("Vomitorium | lane %d | step %02d"%(lane+1,row+1),
@@ -618,7 +634,7 @@ def build_ambulacrum_arcades():
                 (tx,ty),
                 (nx,ny),
                 width,
-                2.2,
+                2.7,
                 spring_z,
                 1.2,
                 CONC,
@@ -661,11 +677,13 @@ def build_radial_vaults():
             width=span.length*.94
             spring=z_lo+.32
             rise=min(1.85,(z_hi-z_lo)*.48)
+            # The rib plane follows the radial span, not the circumferential
+            # tangent. The previous orientation laid these ribs across seats.
             arch_ring(
                 "Radial vault | tier %d | bay %02d | arch"%(tier,i+1),
                 (center.x,center.y),
-                (tangent.x,tangent.y),
                 (radial.x,radial.y),
+                (tangent.x,tangent.y),
                 width,rise,spring,1.35,CONC,18
             )
         # A continuous annular spandrel band closes the outer spring line and
