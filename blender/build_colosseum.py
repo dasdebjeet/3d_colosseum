@@ -8,12 +8,16 @@ otherwise in the reference notes. This is a coherent first-pass massing and
 architectural system, not a survey-grade archaeological model.
 """
 from pathlib import Path
-import bpy, math, json
+import bpy, math, json, os
 from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "output"
 OUT.mkdir(exist_ok=True)
+
+RENDER_QUALITY = os.environ.get("COLOSSEUM_RENDER_QUALITY", "final").lower()
+if RENDER_QUALITY not in {"preview", "final"}:
+    raise ValueError("COLOSSEUM_RENDER_QUALITY must be preview or final")
 
 P = {
     "outer_rx": 94.0, "outer_ry": 78.0,
@@ -1004,7 +1008,7 @@ def main():
     (OUT/"build-report.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
     scene=bpy.context.scene
     scene.render.engine="BLENDER_EEVEE"
-    scene.render.resolution_percentage=70
+    scene.render.resolution_percentage=50 if RENDER_QUALITY == "preview" else 70
     scene.world.use_nodes=True
     world_bg=scene.world.node_tree.nodes.get("Background")
     world_bg.inputs["Color"].default_value=(.52,.49,.43,1)
