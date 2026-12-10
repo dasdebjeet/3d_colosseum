@@ -822,7 +822,7 @@ def main():
                 if mean_y < -4:
                     hide=True
         if hide:
-            changed.append((ob,ob.hide_render))
+            changed.append((ob,ob.hide_render,ob.hide_viewport))
             ob.hide_render=True
     setup_camera("Presentation | sectional cutaway",(155,-205,125),(0,-2,13),220,OUT/"colosseum-cutaway.png")
     bpy.ops.render.render(write_still=True)
