@@ -329,6 +329,7 @@ def main():
         # appear as detached floating bands when the near facade is removed.
         # Suppress exterior rings in the cutaway; internal praecinctiones remain.
         hide=("Arena perimeter platform" in name or
+              "Inner cavea retaining ring" in name or
               "Outer podium retaining wall" in name or
               "Podium walking surface" in name or
               "rear spandrel wall" in name or
