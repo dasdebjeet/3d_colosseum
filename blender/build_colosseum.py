@@ -241,9 +241,12 @@ def build_facade():
                     pil.rotation_euler[2]=math.atan2(ty,tx)
                 cube("Attic | recessed opening",(x,y,z0+height*.53),
                      (spacing*.38,.38,height*.50),DARK,.02)
-        # Level datum cornice.
-        ellipse_wall("Level %d | cornice band"%(level+1),ex+1.5,ey+1.5,.85,
-                     z1-.65,z1, CUT,240)
+        # Only the northern cornice survives as a continuous run; its broken
+        # ends are exposed at the limits of the collapsed southern ambulatory.
+        cornice=ellipse_wall_sector("Level %d | surviving north cornice"%(level+1),
+            ex+1.5,ey+1.5,.85,z1-.65,z1,CUT,.035,math.pi-.035,240)
+        cornice.name="Level %d | surviving north cornice"%(level+1)
+        cornice.hide_render=False
         ellipse_wall_sector("Section | level %d cornice band"%(level+1),
                             ex+1.5,ey+1.5,.85,z1-.65,z1,CUT)
 
