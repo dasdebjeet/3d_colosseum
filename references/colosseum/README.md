@@ -81,7 +81,7 @@ Source: [ArchitectureCourses.org — Colosseum Architecture](https://www.archite
 Source: [ArchitectureCourses.org — Colosseum Architecture](https://www.architecturecourses.org/architecture/colosseum-architecture). Study the repeated radial vault modules, piers and annular corridors; explanatory diagram, not a measured survey.
 
 ### 15 — Hypogeum machinery and arena lifts
-![Colosseum animal lift reconstruction](https://res.cloudinary.com/dk-find-out/image/upload/q_80%2Cw_1920%2Cf_auto/187527_Colosseum_animal_lift_RT_o93z9r.jpg)
+![Colosseum animal lift reconstruction](https://res.cloudinary.com/dk-find-out/image/upload/q_80,w_1920,f_auto/187527_Colosseum_animal_lift_RT_o93z9r.jpg)
 
 Source: [DK Find Out — Beneath the Colosseum](https://www.dkfindout.com/us/history/ancient-rome/beneath-colosseum/). Study lift cages, timber frames and trapdoor relationships; check reuse rights.
 
