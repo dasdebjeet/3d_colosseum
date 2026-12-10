@@ -275,25 +275,25 @@ def build_lift_mechanisms():
         for dx in (-1.45,1.45):
             for dy in (-1.45,1.45):
                 cube("Hypogeum lift %02d | timber upright"%(i+1),
-                     (x+dx,dy,-2.35),(.24,.24,5.0),WOOD,.035)
-        for z in (-4.75,-.05):
+                     (x+dx,dy,-1.35),(.24,.24,7.0),WOOD,.035)
+        for z in (-4.75,1.85):
             cube("Hypogeum lift %02d | cross frame"%(i+1),
                  (x,0,z),(3.25,3.25,.24),WOOD,.035)
         cube("Hypogeum lift %02d | cage platform"%(i+1),
-             (x,0,-2.45),(2.35,2.35,.22),WOOD,.025)
+             (x,0,-1.85),(2.35,2.35,.22),WOOD,.025)
         for dx in (-1.05,1.05):
             for dy in (-1.05,1.05):
                 cube("Hypogeum lift %02d | cage corner"%(i+1),
-                     (x+dx,dy,-1.45),(.14,.14,1.9),WOOD,.02)
-        for z in (-2.25,-.72):
+                     (x+dx,dy,-.65),(.14,.14,2.8),WOOD,.02)
+        for z in (-1.65,.25):
             cube("Hypogeum lift %02d | cage rail"%(i+1),
                  (x,0,z),(2.2,.13,.13),CUT,.015)
         axle=cylinder("Hypogeum lift %02d | winding axle"%(i+1),
-                      (x,0,.02),.16,3.1,WOOD,16)
+                      (x,0,1.65),.16,3.1,WOOD,16)
         axle.rotation_euler[1]=math.pi/2
         for dx in (-1.05,1.05):
             wheel=cylinder("Hypogeum lift %02d | pulley drum"%(i+1),
-                           (x+dx,0,.02),.48,.24,WOOD,20)
+                           (x+dx,0,1.65),.48,.24,WOOD,20)
             wheel.rotation_euler[1]=math.pi/2
         cube("Hypogeum lift %02d | trapdoor sill"%(i+1),
              (x,0,.34),(3.2,3.2,.18),CUT,.025)
@@ -375,23 +375,14 @@ def main():
     changed=[]
     for ob in scene.objects:
         name=ob.name
-        # Remove both deck slabs from the cutaway so the complete hypogeum
-        # grid and lift shafts are visible; the saved .blend restores both.
-        if "Arena removable deck half" in name:
+        # Keep one arena half in place as context; remove the near half
+        # to expose the hypogeum while retaining a readable arena perimeter.
+        if "Arena removable deck half | retained half" in name:
             changed.append((ob,ob.hide_render))
             ob.hide_render=True
-        # Full elliptical floor/cornice rings cross the section plane and
-        # appear as detached floating bands when the near facade is removed.
-        # Suppress exterior rings in the cutaway; internal praecinctiones remain.
-        hide=("Site ground" in name or
-              "Arena perimeter platform" in name or
-              "Inner cavea retaining ring" in name or
-              "Outer podium retaining wall" in name or
-              "Podium walking surface" in name or
-              "rear spandrel wall" in name or
-              "continuous gallery ring" in name or
-              "cornice band" in name or
-              "Praecinctio | gallery" in name)
+        # Preserve structural rings, podium and rear spandrels. A cutaway
+        # should read as a section through a building, not disconnected parts.
+        hide=("Site ground" in name or "Podium walking surface" in name)
         if "Cavea | row" in name and (name.endswith("sector 3") or name.endswith("sector 4")):
             hide=True
         if any(token in name for token in (" | pier"," | impost","voussoir arch","Attic | pilaster","Attic | recessed opening")):
@@ -419,7 +410,7 @@ def main():
         if ob.type=="MESH":
             hypogeum_visibility.append((ob,ob.hide_render))
             ob.hide_render=not (ob.name.startswith("Hypogeum") or ob.name.startswith("Hypogeum lift") or ob.name.startswith("Lift guide"))
-    setup_camera("Presentation | hypogeum oblique",(68,-82,48),(0,0,-2.8),112,OUT/"colosseum-hypogeum.png")
+        setup_camera("Presentation | hypogeum low oblique",(48,-68,27),(0,0,-1.8),104,OUT/"colosseum-hypogeum.png")
     bpy.ops.render.render(write_still=True)
     for ob,was_hidden in hypogeum_visibility:
         ob.hide_render=was_hidden
