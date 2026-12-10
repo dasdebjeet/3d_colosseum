@@ -409,8 +409,20 @@ def main():
     for ob in scene.objects:
         if ob.type=="MESH":
             hypogeum_visibility.append((ob,ob.hide_render))
-            ob.hide_render=not (ob.name.startswith("Hypogeum") or ob.name.startswith("Hypogeum lift") or ob.name.startswith("Lift guide"))
-        setup_camera("Presentation | hypogeum low oblique",(48,-68,27),(0,0,-1.8),104,OUT/"colosseum-hypogeum.png")
+            ob.hide_render=not (
+                ob.name.startswith("Hypogeum")
+                or ob.name.startswith("Hypogeum lift")
+                or ob.name.startswith("Lift guide")
+            )
+    # Create exactly one presentation camera after the visibility pass.
+    # Keeping this outside the object loop prevents one camera per scene object.
+    setup_camera(
+        "Presentation | hypogeum low oblique",
+        (48,-68,27),
+        (0,0,-1.8),
+        104,
+        OUT/"colosseum-hypogeum.png",
+    )
     bpy.ops.render.render(write_still=True)
     for ob,was_hidden in hypogeum_visibility:
         ob.hide_render=was_hidden
