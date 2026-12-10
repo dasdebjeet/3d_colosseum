@@ -1034,7 +1034,7 @@ def main():
                  (-250,-118,38),(-12,-7,11),178,OUT/"colosseum-south.png")
     bpy.ops.render.render(write_still=True)
 
-    exterior_cam=setup_camera("Presentation | exterior",(115,-245,145),(0,-3,14),250,OUT/"colosseum-exterior.png")
+    exterior_cam=setup_camera("Presentation | exterior ruin profile",(0,-300,54),(0,-58,16),170,OUT/"colosseum-exterior.png")
     bpy.ops.render.render(write_still=True)
 
     # Reveal the near-side interior for a real sectional presentation image.
