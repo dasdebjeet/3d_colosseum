@@ -93,7 +93,7 @@ def annular_floor(name, rx0, ry0, rx1, ry1, z, thickness, material, n=320):
                   (i,2*k+i,2*k+j,j),(k+j,3*k+j,3*k+i,k+i)]
     return mesh_obj(name,verts,faces,material)
 
-def arch_ring(name, center, tangent, normal, width, rise, spring_z, depth, material, steps=20):
+def arch_ring(name, center, tangent, normal, width, rise, spring_z, depth, material, steps=20, spring_end_z=None):
     # A thick semicircular voussoir ring in the local tangent/elevation plane.
     cx,cy=center; tx,ty=tangent; nx,ny=normal
     verts=[]; faces=[]
@@ -103,7 +103,14 @@ def arch_ring(name, center, tangent, normal, width, rise, spring_z, depth, mater
             arch_rise=rise+ring*.55
             for i in range(steps+1):
                 a=math.pi*i/steps
-                u=half_width*math.cos(a); z=spring_z+arch_rise*math.sin(a)
+                u=half_width*math.cos(a)
+                if spring_end_z is None:
+                    base_z=spring_z
+                else:
+                    # Optional inclined spring line for radial vaults: the
+                    # lower and upper bearings follow their gallery levels.
+                    base_z=(spring_z+spring_end_z)*.5+(spring_end_z-spring_z)*(u/width)
+                z=base_z+arch_rise*math.sin(a)
                 verts.append((cx+tx*u+nx*d,cy+ty*u+ny*d,z))
     stride=steps+1; layer=2*stride
     def ix(d,r,i): return d*layer+r*stride+i
@@ -685,10 +692,12 @@ def build_radial_vaults():
             tangent.normalize()
             center=(p0+p1)*.5
             width=span.length*.94
-            # Keep the complete extrados below the sloping seating
-            # soffit. arch_ring() adds 0.55 m to the outer ring rise.
-            spring=z_lo-.75
-            rise=min(1.35,(z_hi-z_lo)*.33)
+            # Incline the spring line between the two gallery levels. The
+            # shallow arch rises above that line while retaining clearance
+            # beneath the sloping cavea soffit, including its outer voussoirs.
+            spring=z_lo-1.10
+            spring_end=z_hi-1.10
+            rise=.20
             # The rib plane follows the radial span, not the circumferential
             # tangent. A clearance check in validate() protects this envelope.
             arch_ring(
@@ -696,7 +705,8 @@ def build_radial_vaults():
                 (center.x,center.y),
                 (radial.x,radial.y),
                 (tangent.x,tangent.y),
-                width,rise,spring,1.35,CONC,18
+                width,rise,spring,1.35,CONC,18,
+                spring_end_z=spring_end
             )
         # A continuous annular spandrel band closes the outer spring line and
         # visually ties the radial vaults back into the gallery structure.
@@ -913,21 +923,36 @@ def validate():
     assert sum("Praecinctio | gallery" in n for n in names)==3
     assert sum("Ambulacrum | level" in n and "| arch" in n for n in names)>=int(P["bays"]*3*.55), "Surviving ambulacrum arcades are incomplete"
     assert sum("Radial vault | tier" in n and "| arch" in n for n in names)>=int(P["bays"]*2*.55), "Surviving radial vault tiers are incomplete"
-    # Analytically verify the outer extrados (including arch_ring's 0.55 m
-    # ring allowance) remains below the cavea soffit with 12 cm clearance.
+    # Check the actual extrados profile for every bay. The outer ring is
+    # wider than the intrados by 0.55 m at each end, so evaluate its true
+    # elliptical arc parameter and map it onto the sloping seating envelope.
     for lower_row,upper_row in zip((12,24),(24,36)):
         z_lo=1.8+lower_row*.34+.04
         z_hi=1.8+upper_row*.34+.04
-        rise=min(1.35,(z_hi-z_lo)*.33)
-        spring=z_lo-.75
-        for sample in range(101):
-            t=sample/100
-            extrados_z=spring+(rise+.55)*math.sin(math.pi*t)
-            seat_soffit=z_lo+(z_hi-z_lo)*t-.18
-            assert extrados_z<=seat_soffit-.12, (
-                "Radial vault tier %d intersects cavea seating at %.2f%% span"
-                %(lower_row//12,t*100)
-            )
+        spring=z_lo-1.10
+        spring_end=z_hi-1.10
+        rise=.20
+        rx_lo=rx0+(rx1-rx0)*(lower_row/P["cavea_rows"])
+        ry_lo=ry0+(ry1-ry0)*(lower_row/P["cavea_rows"])
+        rx_hi=rx0+(rx1-rx0)*(upper_row/P["cavea_rows"])
+        ry_hi=ry0+(ry1-ry0)*(upper_row/P["cavea_rows"])
+        for bay in range(P["bays"]):
+            a=2*math.pi*(bay+.5)/P["bays"]
+            span=math.hypot((rx_hi-rx_lo)*math.cos(a),
+                            (ry_hi-ry_lo)*math.sin(a))
+            width=span*.94
+            outer_half_width=width/2+.55
+            for sample in range(101):
+                phi=math.pi*sample/100
+                u=outer_half_width*math.cos(phi)
+                t=.5+u/span
+                base_z=(spring+spring_end)*.5+(spring_end-spring)*(u/width)
+                extrados_z=base_z+(rise+.55)*math.sin(phi)
+                seat_soffit=z_lo+(z_hi-z_lo)*t-.18
+                assert extrados_z<=seat_soffit-.12, (
+                    "Radial vault tier %d bay %d intersects cavea seating at %.2f%% arc"
+                    %(lower_row//12,bay+1,sample)
+                )
     assert sum("Main entrance" in n and "| monumental arch" in n for n in names)==3, "Three surviving axial monumental entrances must exist"
     assert sum("Main entrance" in n and "| inner passage arch" in n for n in names)==3, "Each surviving monumental entrance must connect to an inner passage arch"
     assert sum("Main entrance" in n and "| tunnel cheek wall" in n for n in names)==6, "Each surviving entrance must have paired tunnel walls"
