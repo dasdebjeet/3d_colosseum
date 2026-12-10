@@ -364,7 +364,8 @@ def build_vomitoria_passages():
             ry=ry0+(ry1-ry0)*t
             x,y,_=ellipse_point(rx,ry,a)
             floor_z=1.8+t*(P["cavea_rows"]*.34)
-            length=(math.hypot(rx1-rx0,ry1-ry0)/segments)*1.08
+            radial_span=math.hypot((rx1-rx0)*math.cos(a),(ry1-ry0)*math.sin(a))
+            length=(radial_span/segments)*1.08
             for side in (-1,1):
                 wall=cube("Vomitoria passage | lane %d | wall %02d"%(lane,idx+1),
                           (x+tx*side*2.05,y+ty*side*2.05,floor_z+1.75),
