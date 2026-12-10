@@ -150,12 +150,22 @@ def build_facade():
                 pier=cube("L%d bay %02d | pier"%(level+1,i+1),(px,py,z0+height*.48),
                           (pier_w,2.0,height*.96),TRAV,.08)
                 pier.rotation_euler[2]=math.atan2(ty,tx)
+                # Shallow engaged pilaster on the exterior face of each pier.
+                pilaster=cube("L%d bay %02d | engaged pilaster"%(level+1,i+1),
+                               (px+nx*1.08,py+ny*1.08,z0+height*.48),
+                               (pier_w*.42,.24,height*.68),CUT,.035)
+                pilaster.rotation_euler[2]=math.atan2(ty,tx)
                 cylinder("L%d bay %02d | impost"%(level+1,i+1),
                          (px,py,z0+height*.90),pier_w*.72,.42,CUT,12)
             if level<3:
                 arch_ring("L%d bay %02d | voussoir arch"%(level+1,i+1),
                           (x,y),(tx,ty),(nx,ny),spacing*.66,height*.34,
                           z0+height*.55,2.2,CUT,16)
+                # A raised keystone articulates the crown of every arcade bay.
+                keystone=cube("L%d bay %02d | arch keystone"%(level+1,i+1),
+                              (x,y,z0+height*.55+height*.34*.96),
+                              (spacing*.17,2.35,.82),CUT,.045)
+                keystone.rotation_euler[2]=math.atan2(ty,tx)
             else:
                 # Attic register: solid pilaster rhythm and recessed windows.
                 for side in (-1,1):
