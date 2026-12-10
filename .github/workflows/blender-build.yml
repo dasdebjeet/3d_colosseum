@@ -154,3 +154,5 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+# Rebuild trigger: remove continuous southern gallery bridges after visual review.
