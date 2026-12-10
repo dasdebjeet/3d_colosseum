@@ -98,10 +98,12 @@ def arch_ring(name, center, tangent, normal, width, rise, spring_z, depth, mater
     cx,cy=center; tx,ty=tangent; nx,ny=normal
     verts=[]; faces=[]
     for d in (-depth/2,depth/2):
-        for radius in (width/2,width/2+.55):
+        for ring in (0,1):
+            half_width=width/2+ring*.55
+            arch_rise=rise+ring*.55
             for i in range(steps+1):
                 a=math.pi*i/steps
-                u=radius*math.cos(a); z=spring_z+radius*math.sin(a)
+                u=half_width*math.cos(a); z=spring_z+arch_rise*math.sin(a)
                 verts.append((cx+tx*u+nx*d,cy+ty*u+ny*d,z))
     stride=steps+1; layer=2*stride
     def ix(d,r,i): return d*layer+r*stride+i
@@ -263,9 +265,12 @@ def validate():
     assert sum("voussoir arch" in n for n in names)>=P["bays"]*3
     assert sum("Cavea | row" in n for n in names)>=P["cavea_rows"]*4
     assert any("Hypogeum longitudinal" in n for n in names)
+    assert sum("Vomitorium | lane" in n for n in names)==P["cavea_rows"]*4
+    assert sum("Praecinctio | gallery" in n for n in names)==3
     return {"mesh_objects":len(meshes),"facade_bays":P["bays"],
             "facade_levels":4,"arcade_arches":P["bays"]*3,
-            "cavea_rows":P["cavea_rows"],"hypogeum":"grid corridors, chambers, 8 lift shafts",
+            "cavea_rows":P["cavea_rows"],"vomitoria_steps":P["cavea_rows"]*4,
+            "praecinctiones":3,"hypogeum":"grid corridors, chambers, 8 lift shafts",
             "units":"metres","status":"procedural geometry checks passed; dimensions are reconstruction parameters"}
 
 def main():
