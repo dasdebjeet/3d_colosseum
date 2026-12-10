@@ -379,6 +379,19 @@ def main():
     bpy.ops.render.render(write_still=True)
     for ob,was_hidden in changed:
         ob.hide_render=was_hidden
+
+    # A dedicated overhead hypogeum plate makes the service grid and lift
+    # positions inspectable without the scale of the surrounding monument.
+    hypogeum_visibility=[]
+    for ob in scene.objects:
+        if ob.type=="MESH":
+            hypogeum_visibility.append((ob,ob.hide_render))
+            ob.hide_render=not (ob.name.startswith("Hypogeum") or ob.name.startswith("Hypogeum lift") or ob.name.startswith("Lift guide"))
+    setup_camera("Presentation | hypogeum plan",(0,-12,58),(0,0,-3),88,OUT/"colosseum-hypogeum.png")
+    bpy.ops.render.render(write_still=True)
+    for ob,was_hidden in hypogeum_visibility:
+        ob.hide_render=was_hidden
+
     scene.camera=exterior_cam
     bpy.ops.wm.save_as_mainfile(filepath=str(OUT/"colosseum.blend"))
     # Export a browser-ready glTF binary alongside the editable Blender source.
