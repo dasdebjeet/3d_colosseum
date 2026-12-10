@@ -133,7 +133,7 @@ def build_facade():
         annular_floor("Level %d | continuous gallery ring"%(level+1),
                       ex-4.0,ey-4.0,ex+1.2,ey+1.2,z0+height*.18,.62,CUT,240)
         ellipse_wall("Level %d | rear spandrel wall"%(level+1),
-                     ex-1.0,ey-1.0,1.2,z0+height*.40,z1,TRAV,240)
+                     ex-1.0,ey-1.0,1.2,z0+height*.90,z1,TRAV,240)
         for i in range(bays):
             a=2*math.pi*(i+.5)/bays
             x,y,_=ellipse_point(ex,ey,a)
