@@ -224,8 +224,11 @@ def build_cavea():
 def build_arena_and_hypogeum():
     annular_floor("Arena perimeter platform",P["arena_rx"],P["arena_ry"],
                   P["arena_rx"]+2,P["arena_ry"]+2,1.2,.5,CUT)
-    # Arena surface is split into two removable halves to expose the service level.
+    # Two individually removable arena deck halves. Both are present in the
+    # complete exterior view; one is lifted from the sectional view to expose
+    # the hypogeum without making the default model look unfinished.
     cube("Arena removable deck half | retained half",(-21.0,0,1.55),(42,52,.35),TRAV,.05)
+    cube("Arena removable deck half | section opening",(21.0,0,1.55),(42,52,.35),TRAV,.05)
     # Hypogeum footprint and a legible grid of service corridors/chambers.
     cube("Hypogeum foundation",(0,0,-P["hypogeum_depth"]-.4),(78,43,.8),CONC)
     for x in range(-32,33,8):
@@ -305,6 +308,9 @@ def main():
     changed=[]
     for ob in scene.objects:
         name=ob.name
+        if "Arena removable deck half | section opening" in name:
+            changed.append((ob,ob.hide_render))
+            ob.hide_render=True
         # Full elliptical floor/cornice rings cross the section plane and
         # appear as detached floating bands when the near facade is removed.
         # Suppress exterior rings in the cutaway; internal praecinctiones remain.
