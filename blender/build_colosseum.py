@@ -948,6 +948,7 @@ def main():
     for ob in scene.objects:
         if "Arena removable deck half" in ob.name:
             ob.hide_render=False
+    # Dedicated southern elevation is a review plate for the archaeological ruin profile.
     # Dedicated south-facing elevation makes the missing ambulatory rings,
     # surviving end buttresses and reconstructed forecourt legible at a glance.
     setup_camera("Presentation | southern ruin elevation",
