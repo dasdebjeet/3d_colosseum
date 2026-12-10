@@ -33,14 +33,14 @@ def mat(name, color, rough=.88, metallic=0):
     bs.inputs["Metallic"].default_value=metallic
     return m
 
-TRAV=mat("Travertine | sun-warmed",(.62,.53,.41))
-CUT=mat("Travertine | cut edges",(.78,.68,.53))
-TUFA=mat("Tufa | structural core",(.39,.34,.27))
-CONC=mat("Roman concrete | vaults",(.34,.30,.25))
-MARBLE=mat("Marble | podium",(.82,.77,.67),.62)
+TRAV=mat("Travertine | sun-warmed",(.48,.35,.22))
+CUT=mat("Travertine | cut edges",(.62,.47,.29))
+TUFA=mat("Tufa | structural core",(.29,.24,.17))
+CONC=mat("Roman concrete | vaults",(.24,.20,.15))
+MARBLE=mat("Marble | podium",(.68,.59,.45),.62)
 WOOD=mat("Timber | upper seating",(.25,.15,.08),.78)
-GROUND=mat("Archaeological ground",(.20,.19,.16))
-DARK=mat("Hypogeum shadow",(.12,.11,.095))
+GROUND=mat("Archaeological ground",(.13,.12,.095))
+DARK=mat("Hypogeum shadow",(.065,.055,.04))
 
 
 def add_stone_surface(material,scale=5.0,bump_strength=.14,bump_distance=.055):
@@ -756,15 +756,15 @@ def main():
     world_bg.inputs["Strength"].default_value=.55
     scene.view_settings.view_transform="AgX"
     scene.view_settings.look="AgX - Medium High Contrast"
-    scene.view_settings.exposure=.7
+    scene.view_settings.exposure=-.15
     scene.view_settings.gamma=1.0
     bpy.ops.object.light_add(type="AREA",location=(25,-75,125))
-    key=bpy.context.object; key.data.energy=42000; key.data.shape="DISK"; key.data.size=95
+    key=bpy.context.object; key.data.energy=36000; key.data.shape="DISK"; key.data.size=95
     aim(key,(0,0,12))
     bpy.ops.object.light_add(type="AREA",location=(-90,35,75))
-    fill=bpy.context.object; fill.data.energy=26000; fill.data.size=100; aim(fill,(0,0,8))
+    fill=bpy.context.object; fill.data.energy=17000; fill.data.size=100; aim(fill,(0,0,8))
     bpy.ops.object.light_add(type="SUN",location=(0,0,100))
-    sun=bpy.context.object; sun.data.energy=1.2; sun.data.angle=math.radians(22)
+    sun=bpy.context.object; sun.data.energy=.9; sun.data.angle=math.radians(22)
     sun.rotation_euler=(math.radians(28),math.radians(-24),math.radians(-32))
     # Keep both deck halves visible in the normal exterior presentation.
     # The sectional pass below temporarily hides the removable half only.
