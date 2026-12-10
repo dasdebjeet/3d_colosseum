@@ -948,6 +948,12 @@ def main():
     for ob in scene.objects:
         if "Arena removable deck half" in ob.name:
             ob.hide_render=False
+    # Dedicated south-facing elevation makes the missing ambulatory rings,
+    # surviving end buttresses and reconstructed forecourt legible at a glance.
+    setup_camera("Presentation | southern ruin elevation",
+                 (0,-255,72),(0,-4,12),248,OUT/"colosseum-south.png")
+    bpy.ops.render.render(write_still=True)
+
     exterior_cam=setup_camera("Presentation | exterior",(115,-245,145),(0,-3,14),250,OUT/"colosseum-exterior.png")
     bpy.ops.render.render(write_still=True)
 
