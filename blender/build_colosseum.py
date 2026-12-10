@@ -664,6 +664,12 @@ def validate():
     assert sum("Praecinctio | gallery" in n for n in names)==3
     assert sum("Ambulacrum | level" in n and "| arch" in n for n in names)==P["bays"]*3, "Three arcaded ambulacra must be complete"
     assert sum("Radial vault | tier" in n and "| arch" in n for n in names)==P["bays"]*2, "Two radial vault tiers must connect the ambulacra"
+    assert sum("Main entrance" in n and "| monumental arch" in n for n in names)==4, "Four axial monumental entrances must exist"
+    assert sum("Main entrance" in n and "| approach step" in n for n in names)==32, "Each entrance must have eight approach steps"
+    assert sum("Vomitoria passage" in n and "| vault" in n for n in names)==32, "Four covered radial vomitoria passages must be complete"
+    assert sum("Hypogeum doorway" in n and "| longitudinal arch" in n for n in names)==36
+    assert sum("Hypogeum doorway" in n and "| transverse arch" in n for n in names)==40
+    assert sum(n.startswith("Section |") for n in names)==20, "Far-side section geometry must be complete"
     deck_halves=[o for o in meshes if "Arena removable deck half" in o.name]
     assert len(deck_halves)==2, "Arena must contain both removable deck halves"
     deck_by_name={o.name:o for o in deck_halves}
@@ -679,6 +685,9 @@ def validate():
             "praecinctiones":3,"ambulacrum_arches":P["bays"]*3,"radial_vault_arches":P["bays"]*2,
             "hypogeum":"grid corridors, chambers, 8 detailed lift hoists",
             "hoist_ropes":16,"handwheels":8,"handwheel_spokes":64,
+            "entrance_portals":4,"entrance_approach_steps":32,
+            "vomitoria_passage_vaults":32,"hypogeum_doorway_arches":76,
+            "section_half_rings":20,
             "units":"metres","status":"procedural geometry checks passed; dimensions are reconstruction parameters"}
 
 def main():
