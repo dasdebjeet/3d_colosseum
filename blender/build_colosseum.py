@@ -830,7 +830,7 @@ def main():
         if hide:
             changed.append((ob,ob.hide_render,ob.hide_viewport))
             ob.hide_render=True
-    setup_camera("Presentation | sectional cutaway",(155,-205,125),(0,-2,13),220,OUT/"colosseum-cutaway.png")
+    setup_camera("Presentation | sectional cutaway",(0,-260,145),(0,0,15),235,OUT/"colosseum-cutaway.png")
     bpy.ops.render.render(write_still=True)
     for state in changed:
         if len(state)==3:
