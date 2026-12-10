@@ -1031,7 +1031,7 @@ def main():
     # Dedicated south-facing elevation makes the missing ambulatory rings,
     # surviving end buttresses and reconstructed forecourt legible at a glance.
     setup_camera("Presentation | southern ruin elevation",
-                 (-158,-224,58),(-18,-28,10),190,OUT/"colosseum-south.png")
+                 (-250,-118,38),(-12,-7,11),178,OUT/"colosseum-south.png")
     bpy.ops.render.render(write_still=True)
 
     exterior_cam=setup_camera("Presentation | exterior",(115,-245,145),(0,-3,14),250,OUT/"colosseum-exterior.png")
