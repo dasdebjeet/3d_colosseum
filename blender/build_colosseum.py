@@ -122,7 +122,7 @@ def build_foundation():
     ellipse_wall("Outer podium retaining wall",P["outer_rx"],P["outer_ry"],3.2,-1.0,1.4,TUFA)
     annular_floor("Podium walking surface",P["outer_rx"]-3.2,P["outer_ry"]-3.2,
                   P["outer_rx"],P["outer_ry"],1.35,.8,CUT)
-    ellipse_wall("Inner cavea retaining ring",P["arena_rx"]+17,P["arena_ry"]+17,2,0,13,TUFA)
+    ellipse_wall("Inner cavea retaining ring",P["arena_rx"]+17,P["arena_ry"]+17,2,0,2.4,TUFA)
 
 def build_facade():
     bays=P["bays"]; rx=P["outer_rx"]; ry=P["outer_ry"]
@@ -225,8 +225,8 @@ def build_arena_and_hypogeum():
     annular_floor("Arena perimeter platform",P["arena_rx"],P["arena_ry"],
                   P["arena_rx"]+2,P["arena_ry"]+2,1.2,.5,CUT)
     # Two individually removable arena deck halves. Both are present in the
-    # complete exterior view; one is lifted from the sectional view to expose
-    # the hypogeum without making the default model look unfinished.
+    # complete exterior view; both are hidden in the cutaway to expose the
+    # complete hypogeum grid and lift shafts.
     cube("Arena removable deck half | retained half",(-21.0,0,1.55),(42,52,.35),TRAV,.05)
     cube("Arena removable deck half | section opening",(21.0,0,1.55),(42,52,.35),TRAV,.05)
     # Hypogeum footprint and a legible grid of service corridors/chambers.
@@ -322,7 +322,9 @@ def main():
     changed=[]
     for ob in scene.objects:
         name=ob.name
-        if "Arena removable deck half | section opening" in name:
+        # Remove both deck slabs from the cutaway so the complete hypogeum
+        # grid and lift shafts are visible; the saved .blend restores both.
+        if "Arena removable deck half" in name:
             changed.append((ob,ob.hide_render))
             ob.hide_render=True
         # Full elliptical floor/cornice rings cross the section plane and
