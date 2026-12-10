@@ -596,13 +596,16 @@ def build_arena_and_hypogeum():
                      (.16,.78,1.74),CUT,.025)
             arch_ring("Hypogeum doorway | transverse arch",
                       (x,y),(1,0),(0,1),door_width,.88,-3.55,.78,CUT,14)
-    # Continuous paved strips run along the chamber axes and link the doors.
+    # Paved thresholds cross each wall at its doorway centre. The earlier
+    # continuous strips followed the wall lines and were hidden beneath them.
     for x in range(-32,33,8):
-        cube("Hypogeum corridor paving | longitudinal",
-             (x,0,-5.12),(1.55,37.5,.18),MARBLE,.025)
+        for y in y_crossings:
+            cube("Hypogeum corridor paving | longitudinal threshold",
+                 (x,y,-5.12),(2.35,1.55,.18),MARBLE,.025)
     for y in range(-16,17,8):
-        cube("Hypogeum corridor paving | transverse",
-             (0,y,-5.12),(71.5,1.55,.18),MARBLE,.025)
+        for x in x_crossings:
+            cube("Hypogeum corridor paving | transverse threshold",
+                 (x,y,-5.12),(1.55,2.35,.18),MARBLE,.025)
     for x in range(-28,29,8):
         for y in (-12,-4,4,12):
             cube("Hypogeum chamber floor",(x,y,-5.25),(5.8,5.5,.16),DARK,.02)
