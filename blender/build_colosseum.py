@@ -717,6 +717,7 @@ def validate():
     assert sum("Vomitoria passage" in n and "| vault" in n for n in names)==32, "Four covered radial vomitoria passages must be complete"
     assert sum("Hypogeum doorway" in n and "| longitudinal arch" in n for n in names)==36
     assert sum("Hypogeum doorway" in n and "| transverse arch" in n for n in names)==40
+    assert sum("Hypogeum corridor paving" in n for n in names)==76, "Every hypogeum doorway must have a paved threshold"
     assert sum(n.startswith("Section |") for n in names)==20, "Far-side section geometry must be complete"
     deck_halves=[o for o in meshes if "Arena removable deck half" in o.name]
     assert len(deck_halves)==2, "Arena must contain both removable deck halves"
@@ -735,7 +736,7 @@ def validate():
             "hoist_ropes":16,"handwheels":8,"handwheel_spokes":64,
             "entrance_portals":4,"entrance_approach_steps":32,
             "vomitoria_passage_vaults":32,"hypogeum_doorway_arches":76,
-            "section_half_rings":20,
+            "hypogeum_paved_thresholds":76,"section_half_rings":20,
             "presentation_views":["exterior","interior","cutaway","hypogeum"],
             "units":"metres","status":"procedural geometry checks passed; dimensions are reconstruction parameters"}
 
