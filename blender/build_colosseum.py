@@ -1115,8 +1115,22 @@ def main():
 
     scene.camera=exterior_cam
     bpy.ops.wm.save_as_mainfile(filepath=str(OUT/"colosseum.blend"))
-    # Export a browser-ready glTF binary alongside the editable Blender source.
-    bpy.ops.export_scene.gltf(filepath=str(OUT/"colosseum.glb"), export_format="GLB", export_cameras=False, export_lights=False)
+    # The closed "Section |" rings exist only to make the cutaway render read
+    # as a proper archaeological section. They are hidden in the normal render
+    # but hide_render is not a glTF visibility flag, so explicitly exclude
+    # these helper meshes from the browser model instead of exporting a false
+    # complete outer oval.
+    bpy.ops.object.select_all(action="DESELECT")
+    for ob in scene.objects:
+        if not ob.name.startswith("Section |"):
+            ob.select_set(True)
+    bpy.ops.export_scene.gltf(
+        filepath=str(OUT/"colosseum.glb"),
+        export_format="GLB",
+        export_cameras=False,
+        export_lights=False,
+        use_selection=True,
+    )
     print("COLOSSEUM_BUILD_REPORT="+json.dumps(report))
 
 if __name__=="__main__":
