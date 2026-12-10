@@ -52,6 +52,7 @@ jobs:
           test -s output/colosseum.blend
           test -s output/colosseum.glb
           test -s output/colosseum-exterior.png
+          test -s output/colosseum-interior.png
           test -s output/colosseum-cutaway.png
           test -s output/colosseum-hypogeum.png
           test -s output/build-report.json
@@ -90,7 +91,7 @@ jobs:
           :root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui;background:#171916;color:#eee9df}*{box-sizing:border-box}body{margin:0;padding:clamp(18px,4vw,56px);max-width:1440px;margin-inline:auto}a{color:#d8c39a}.eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#c5a978}h1{font-weight:500;letter-spacing:-.04em;font-size:clamp(34px,5vw,64px);margin:.4rem 0}p{color:#b9b5aa;line-height:1.6}.viewer{height:min(68vh,760px);min-height:380px;background:radial-gradient(ellipse at 50% 40%,#555044,#24251f 65%,#171916);border:1px solid #ffffff20;border-radius:18px;overflow:hidden;margin:28px 0}model-viewer{width:100%;height:100%;--poster-color:transparent}nav{display:flex;gap:20px;flex-wrap:wrap;margin-top:22px}.meta{font:12px ui-monospace,monospace;color:#9c998f;overflow-wrap:anywhere}.downloads{display:flex;gap:16px;flex-wrap:wrap}
           </style></head><body><p class="eyebrow">3D Colosseum / Blender reconstruction</p><h1>Development build</h1><p>Latest procedural model generated from the development branch. This is a work-in-progress preview, not the final release.</p>
           <div class="viewer"><model-viewer src="colosseum.glb" camera-controls auto-rotate rotation-per-second="8deg" shadow-intensity="0.8" exposure="1" environment-image="neutral" alt="Interactive 3D model of the Roman Colosseum"></model-viewer></div>
-          <div class="downloads"><a href="colosseum.glb" download>Download browser model (.glb)</a><a href="colosseum.blend" download>Download Blender project (.blend)</a><a href="colosseum-exterior.png">Exterior render</a><a href="colosseum-cutaway.png">Cutaway render</a><a href="colosseum-hypogeum.png">Hypogeum plan</a><a href="build-report.json">Build report</a></div>
+          <div class="downloads"><a href="colosseum.glb" download>Download browser model (.glb)</a><a href="colosseum.blend" download>Download Blender project (.blend)</a><a href="colosseum-exterior.png">Exterior render</a><a href="colosseum-interior.png">Interior render</a><a href="colosseum-cutaway.png">Cutaway render</a><a href="colosseum-hypogeum.png">Hypogeum plan</a><a href="build-report.json">Build report</a></div>
           <nav><a href="../">Project home</a><a href="../final/">Final release</a><a href="../previews/">Build archive</a></nav>
           <p class="meta">Branch: development · Commit: ${DEVELOPMENT_SHA} · Actions build #${{ github.run_number }}</p></body></html>
           HTML

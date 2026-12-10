@@ -733,6 +733,7 @@ def validate():
             "entrance_portals":4,"entrance_approach_steps":32,
             "vomitoria_passage_vaults":32,"hypogeum_doorway_arches":76,
             "section_half_rings":20,
+            "presentation_views":["exterior","interior","cutaway","hypogeum"],
             "units":"metres","status":"procedural geometry checks passed; dimensions are reconstruction parameters"}
 
 def main():
@@ -765,6 +766,11 @@ def main():
         if "Arena removable deck half" in ob.name:
             ob.hide_render=False
     exterior_cam=setup_camera("Presentation | exterior",(180,-220,165),(0,0,14),245,OUT/"colosseum-exterior.png")
+    bpy.ops.render.render(write_still=True)
+
+    # Dedicated arena-level interior view looking across the cavea.
+    setup_camera("Presentation | interior cavea",(0,-22,14),(0,58,17),118,
+                 OUT/"colosseum-interior.png")
     bpy.ops.render.render(write_still=True)
 
     # Reveal the near-side interior for a real sectional presentation image.
