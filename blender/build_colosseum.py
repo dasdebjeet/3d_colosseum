@@ -259,6 +259,8 @@ def main():
     setup_camera("Presentation | cutaway",(130,-180,115),(0,0,0),220,OUT/"colosseum-cutaway.png")
     bpy.ops.render.render(write_still=True)
     bpy.ops.wm.save_as_mainfile(filepath=str(OUT/"colosseum.blend"))
+    # Export a browser-ready glTF binary alongside the editable Blender source.
+    bpy.ops.export_scene.gltf(filepath=str(OUT/"colosseum.glb"), export_format="GLB", export_cameras=False, export_lights=False)
     print("COLOSSEUM_BUILD_REPORT="+json.dumps(report))
 
 if __name__=="__main__":

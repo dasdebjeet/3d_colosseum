@@ -1,32 +1,141 @@
-name: Blender reconstruction build
+name: Colosseum — Blender build and GitHub Pages
 
 on:
   push:
-    branches: [development]
+    branches: [development, main]
+    tags: ["v*"]
     paths:
       - "blender/**"
+      - "docs/**"
+      - "README.md"
       - ".github/workflows/blender-build.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: colosseum-pages
+  cancel-in-progress: false
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
+  build-and-deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out event source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          path: event-source
+
+      - name: Check out latest development source
+        uses: actions/checkout@v4
+        with:
+          ref: development
+          path: dev-source
+
+      - name: Check out main release source
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main-source
+
       - name: Install Blender
         run: |
           sudo apt-get update
           sudo apt-get install -y blender
-      - name: Generate Colosseum scene
-        run: blender --background --python blender/build_colosseum.py
-      - name: Upload Blender project and renders
+
+      - name: Build latest development model
+        working-directory: dev-source
+        run: |
+          blender --background --python blender/build_colosseum.py
+          test -s output/colosseum.blend
+          test -s output/colosseum.glb
+          test -s output/colosseum-exterior.png
+          test -s output/colosseum-cutaway.png
+          test -s output/build-report.json
+
+      - name: Build final release model when main contains an approved builder
+        id: final-model
+        working-directory: main-source
+        shell: bash
+        run: |
+          if [ -f blender/build_colosseum.py ]; then
+            blender --background --python blender/build_colosseum.py
+            test -s output/colosseum.blend
+            test -s output/colosseum.glb
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "Main does not contain the accepted Blender builder yet; final release remains unpublished."
+          fi
+
+      - name: Assemble GitHub Pages site
+        env:
+          DEVELOPMENT_SHA: ${{ github.event_name == 'workflow_dispatch' && github.sha || github.event_name == 'push' && github.ref == 'refs/heads/development' && github.sha || '' }}
+          RUN_NUMBER: ${{ github.run_number }}
+          FINAL_AVAILABLE: ${{ steps.final-model.outputs.available }}
+          EVENT_REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          mkdir -p site/development site/previews site/final
+          cp -a dev-source/output/. site/development/
+          cp -a dev-source/output/. "site/previews/${{ github.sha }}/"
+          cat > site/development/index.html <<'HTML'
+          <!doctype html>
+          <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171916"><title>Colosseum — Development build</title>
+          <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+          <style>
+          :root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui;background:#171916;color:#eee9df}*{box-sizing:border-box}body{margin:0;padding:clamp(18px,4vw,56px);max-width:1440px;margin-inline:auto}a{color:#d8c39a}.eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#c5a978}h1{font-weight:500;letter-spacing:-.04em;font-size:clamp(34px,5vw,64px);margin:.4rem 0}p{color:#b9b5aa;line-height:1.6}.viewer{height:min(68vh,760px);min-height:380px;background:radial-gradient(ellipse at 50% 40%,#555044,#24251f 65%,#171916);border:1px solid #ffffff20;border-radius:18px;overflow:hidden;margin:28px 0}model-viewer{width:100%;height:100%;--poster-color:transparent}nav{display:flex;gap:20px;flex-wrap:wrap;margin-top:22px}.meta{font:12px ui-monospace,monospace;color:#9c998f;overflow-wrap:anywhere}.downloads{display:flex;gap:16px;flex-wrap:wrap}
+          </style></head><body><p class="eyebrow">3D Colosseum / Blender reconstruction</p><h1>Development build</h1><p>Latest procedural model generated from the development branch. This is a work-in-progress preview, not the final release.</p>
+          <div class="viewer"><model-viewer src="colosseum.glb" camera-controls auto-rotate rotation-per-second="8deg" shadow-intensity="0.8" exposure="1" environment-image="neutral" alt="Interactive 3D model of the Roman Colosseum"></model-viewer></div>
+          <div class="downloads"><a href="colosseum.glb" download>Download browser model (.glb)</a><a href="colosseum.blend" download>Download Blender project (.blend)</a><a href="colosseum-exterior.png">Exterior render</a><a href="colosseum-cutaway.png">Cutaway render</a><a href="build-report.json">Build report</a></div>
+          <nav><a href="../">Project home</a><a href="../final/">Final release</a><a href="../previews/">Build archive</a></nav>
+          <p class="meta">Branch: development · Commit: ${{ github.sha }} · Actions build #${{ github.run_number }}</p></body></html>
+          HTML
+          cp site/development/index.html "site/previews/${{ github.sha }}/index.html"
+          cat > site/previews/index.html <<HTML
+          <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Colosseum build archive</title><style>body{max-width:850px;margin:4rem auto;padding:0 1.5rem;background:#171916;color:#eee9df;font:16px system-ui;line-height:1.6}a{color:#d8c39a}code{overflow-wrap:anywhere}</style></head><body><p>3D COLOSSEUM / BUILD ARCHIVE</p><h1>Development previews</h1><p>Latest successful Pages deployment:</p><p><a href="./${{ github.sha }}/">Open build ${{ github.run_number }}</a></p><p><code>${{ github.sha }}</code></p><p><a href="../development/">Latest development model</a> · <a href="../">Project home</a></p></body></html>
+          HTML
+          if [ "${FINAL_AVAILABLE}" = "true" ]; then
+            mkdir -p site/final
+            cp -a main-source/output/. site/final/
+            cp site/development/index.html site/final/index.html
+            sed -i 's/Development build/Final release/g; s/colosseum.glb/colosseum.glb/g; s/Latest procedural model generated from the development branch. This is a work-in-progress preview, not the final release./Approved final Blender reconstruction./' site/final/index.html
+          else
+            cat > site/final/index.html <<'HTML'
+          <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Colosseum — Final release</title><style>body{max-width:800px;margin:5rem auto;padding:0 1.5rem;background:#171916;color:#eee9df;font:16px system-ui;line-height:1.6}a{color:#d8c39a}</style></head><body><p>3D COLOSSEUM / RELEASE</p><h1>Final model in progress</h1><p>The final model will be published here after the Blender reconstruction passes its visual and structural acceptance checks. Development previews are available now.</p><a href="../development/">View latest development build</a></body></html>
+          HTML
+          fi
+          cat > site/index.html <<HTML
+          <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171916"><title>3D Colosseum — Blender reconstruction</title><style>:root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#171916;color:#eee9df}body{max-width:1000px;margin:0 auto;padding:clamp(24px,5vw,64px)}.eyebrow{letter-spacing:.18em;font-size:11px;color:#c5a978}h1{font-size:clamp(42px,8vw,86px);font-weight:500;letter-spacing:-.06em;line-height:.98;margin:20px 0}p{color:#b9b5aa;line-height:1.7;max-width:680px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:42px}.card{border:1px solid #ffffff24;background:#ffffff08;padding:24px;border-radius:14px}.card a{color:#d8c39a}.tag{font:11px ui-monospace,monospace;color:#a7a194}</style></head><body><p class="eyebrow">PROCEDURAL BLENDER RECONSTRUCTION</p><h1>The Flavian<br>Amphitheatre.</h1><p>An inspectable reconstruction of the Roman Colosseum, built from procedural Blender geometry. Explore the accepted final model or follow the latest development build.</p><section class="grid"><article class="card"><p class="tag">RELEASE / STABLE</p><h2>Final model</h2><p>Approved reconstruction and downloadable Blender source.</p><a href="./final/">Open final release →</a></article><article class="card"><p class="tag">DEVELOPMENT / LATEST</p><h2>Work in progress</h2><p>Interactive browser model, renders, build report and editable .blend file.</p><a href="./development/">Open latest build →</a></article><article class="card"><p class="tag">HISTORY</p><h2>Build previews</h2><p>Commit-linked snapshots and generated build artifacts.</p><a href="./previews/">Open build archive →</a></article></section></body></html>
+          HTML
+          cat > site/build-info.json <<JSON
+          {"repository":"dasdebjeet/3d_colosseum","development_commit":"${{ github.sha }}","actions_run":${{ github.run_number }},"final_available":${FINAL_AVAILABLE},"pages_event":"${EVENT_REF}"}
+          JSON
+
+      - name: Upload Blender build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: colosseum-blender-build
-          path: output/
+          name: colosseum-build-${{ github.sha }}
+          path: dev-source/output/
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 90
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

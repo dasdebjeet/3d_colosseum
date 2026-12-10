@@ -8,7 +8,9 @@
 - [x] Retire the old Three.js implementation and disconnected prototype builders from the active development branch.
 - [x] Preserve the sourced reference gallery.
 - [x] Establish a single Blender build entry point and shared parameter block.
-- [ ] Run the first headless Blender build and inspect the generated .blend and renders.
+- [ ] Run the first headless Blender build and inspect the generated .blend, GLB and renders.
+- [x] Establish GitHub Pages routes for the final release, latest development build and commit-linked preview snapshots.
+- [ ] Verify the first successful Blender build and Pages deployment.
 
 ## Milestone 2 — Monument massing and façade
 - [ ] Elliptical footprint and arena proportions.
@@ -28,6 +30,12 @@
 - [ ] Exterior, interior, section and cutaway cameras.
 - [ ] Optimize repeated geometry without losing editability.
 - [ ] Save final .blend, renders and a concise build report.
+
+## Hosting and release policy
+- `/development/` always serves the latest successful development build.
+- `/previews/<commit-sha>/` identifies the build source commit; Actions retains downloadable build artifacts for 90 days.
+- `/final/` is reserved for the accepted model built from `main`; it must never silently point to an unreviewed development build.
+- Each browser build includes a GLB; the editable BLEND, renders and build report are downloadable from the same Pages route.
 
 ## Acceptance gate
 The project is complete when the editable Blender file opens, the Colosseum reads as a coherent ellipse with all four façade levels, the interior and hypogeum are inspectable, and the required renders can be regenerated from the committed script.

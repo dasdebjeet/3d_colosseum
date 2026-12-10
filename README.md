@@ -1,33 +1,42 @@
-# Colosseum — Blender reconstruction
+# 3D Colosseum — Blender reconstruction
 
-A clean, procedural Blender reconstruction of the Flavian Amphitheatre. The source of truth is the editable Blender scene; browser presentation is deliberately deferred until the architectural model is coherent.
+A procedural, editable reconstruction of the Flavian Amphitheatre. Blender is the source of truth; GitHub Pages hosts both the latest development preview and the accepted final release.
 
-## Build
+## Live site
 
-Requirements: Blender 4.x with Python API.
+- **Project home:** https://dasdebjeet.github.io/3d_colosseum/
+- **Final model:** https://dasdebjeet.github.io/3d_colosseum/final/
+- **Latest development build:** https://dasdebjeet.github.io/3d_colosseum/development/
+- **Build previews:** https://dasdebjeet.github.io/3d_colosseum/previews/
+
+The final route is intentionally separate from development. It remains marked as in progress until the accepted Blender model is merged to `main`. Development commits publish a fresh interactive preview and downloadable build files.
+
+## Build locally
+
+Requirements: Blender 4.x or later with the glTF exporter enabled.
 
 ```bash
 blender --background --python blender/build_colosseum.py
 ```
 
-The script writes:
-- `output/colosseum.blend` — editable scene
-- `output/colosseum-exterior.png` — exterior presentation render
-- `output/colosseum-cutaway.png` — interior/cutaway render
-- `output/build-report.json` — geometry inventory and validation
+Generated files in `output/`:
+- `colosseum.blend` — editable Blender scene
+- `colosseum.glb` — browser-viewable 3D model
+- `colosseum-exterior.png` — exterior presentation render
+- `colosseum-cutaway.png` — interior/cutaway render
+- `build-report.json` — geometry inventory and validation
 
-## Rebuild principles
+## Publishing
 
-- Metric units and one shared coordinate system.
-- Elliptical plan; radial bays follow the ellipse rather than a circular shortcut.
-- Repeated façade levels, cavea, circulation, arena and hypogeum are generated from shared parameters.
-- Archaeological facts are separated from modelling assumptions; provisional dimensions are labelled as such.
-- Keep the project focused: build and inspect the monument before adding a website.
+GitHub Actions builds the development source and deploys the Pages site on pushes to `development`. The latest preview is available at `/development/`; a commit-linked snapshot is written under `/previews/<commit-sha>/`. Build artifacts are also retained in Actions for 90 days.
+
+When the reconstruction is accepted and merged into `main`, the same workflow builds that source into the stable `/final/` route. The final release never points at an unreviewed development build.
 
 ## Repository map
 
-- `blender/build_colosseum.py` — procedural Blender scene builder
-- `docs/ROADMAP.md` — short milestone plan and acceptance checks
+- `blender/build_colosseum.py` — procedural scene builder and GLB exporter
+- `.github/workflows/blender-build.yml` — Blender build, artifact retention and Pages deployment
+- `docs/ROADMAP.md` — milestones and acceptance checks
 - `references/colosseum/README.md` — sourced visual reference gallery
 
-This is a personal reconstruction project, not a survey-grade digital twin.
+This is a personal architectural reconstruction, not a survey-grade digital twin.
