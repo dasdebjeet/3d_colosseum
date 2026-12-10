@@ -57,6 +57,9 @@ jobs:
 
       - name: Build final release model when main contains an approved builder
         id: final-model
+        # Development iterations only need the development model. Build the
+        # release copy only for main/tag builds, not on every development push.
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
         working-directory: main-source
         shell: bash
         run: |
