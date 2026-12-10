@@ -12,6 +12,12 @@ on:
 permissions:
   contents: read
 
+# Keep only the newest build for each branch; a newer geometry commit
+# supersedes an older render rather than leaving Actions runs queued.
+concurrency:
+  group: colosseum-build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-and-assemble:
     runs-on: ubuntu-24.04
