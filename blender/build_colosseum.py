@@ -407,6 +407,7 @@ def build_present_day_ruins():
         numeral.location=(x,y,-1.49)
         numeral.rotation_euler[2]=a+math.pi/2
         numeral.data.materials.append(TUFA)
+        bpy.ops.object.select_all(action="DESELECT")
         bpy.context.view_layer.objects.active=numeral
         numeral.select_set(True)
         bpy.ops.object.convert(target="MESH")
@@ -880,7 +881,7 @@ def validate():
     assert sum("Main entrance" in n and "| monumental arch" in n for n in names)==3, "Three surviving axial monumental entrances must exist"
     assert sum("Main entrance" in n and "| inner passage arch" in n for n in names)==3, "Each surviving monumental entrance must connect to an inner passage arch"
     assert sum("Main entrance" in n and "| tunnel cheek wall" in n for n in names)==6, "Each surviving entrance must have paired tunnel walls"
-    assert sum("Main entrance" in n and "| inner threshold" in n for n in names)==4, "Each entrance must have an inner stone threshold"
+    assert sum("Main entrance" in n and "| inner threshold" in n for n in names)==3, "Each surviving entrance must have an inner stone threshold"
     assert sum("Main entrance" in n and "| approach step" in n for n in names)==24, "Each surviving entrance must have eight approach steps"
     assert sum("Vomitoria passage" in n and "| vault" in n for n in names)==32, "Four covered radial vomitoria passages must be complete"
     assert sum("Hypogeum doorway" in n and "| longitudinal arch" in n for n in names)==36
