@@ -256,6 +256,22 @@ def build_main_entrances():
         shadow=cube("Main entrance %d | passage shadow"%portal,
                     (x+nx*1.8,y+ny*1.8,4.15),(7.1,.22,5.6),DARK,.02)
         shadow.rotation_euler[2]=math.atan2(ty,tx)
+        # Give each axial portal real depth: paired passage walls, an inner
+        # arch and a stone threshold connect the outer arcade to the interior.
+        for side in (-1,1):
+            wall=cube("Main entrance %d | tunnel cheek wall"%portal,
+                      (x+nx*3.0+tx*side*3.85,
+                       y+ny*3.0+ty*side*3.85,3.45),
+                      (.62,6.0,4.25),TRAV,.055)
+            wall.rotation_euler[2]=math.atan2(ty,tx)
+        inner_x=x+nx*6.0; inner_y=y+ny*6.0
+        arch_ring("Main entrance %d | inner passage arch"%portal,
+                  (inner_x,inner_y),(tx,ty),(nx,ny),
+                  7.0,4.65,1.35,1.35,CUT,24)
+        threshold=cube("Main entrance %d | inner threshold"%portal,
+                       (x+nx*5.3,y+ny*5.3,1.42),
+                       (7.2,.55,.28),CUT,.035)
+        threshold.rotation_euler[2]=math.atan2(ty,tx)
         # Broad stone approach steps climb from the site datum to the podium.
         for step_idx in range(8):
             t=step_idx/7
@@ -665,6 +681,9 @@ def validate():
     assert sum("Ambulacrum | level" in n and "| arch" in n for n in names)==P["bays"]*3, "Three arcaded ambulacra must be complete"
     assert sum("Radial vault | tier" in n and "| arch" in n for n in names)==P["bays"]*2, "Two radial vault tiers must connect the ambulacra"
     assert sum("Main entrance" in n and "| monumental arch" in n for n in names)==4, "Four axial monumental entrances must exist"
+    assert sum("Main entrance" in n and "| inner passage arch" in n for n in names)==4, "Each monumental entrance must connect to an inner passage arch"
+    assert sum("Main entrance" in n and "| tunnel cheek wall" in n for n in names)==8, "Each entrance must have paired tunnel walls"
+    assert sum("Main entrance" in n and "| inner threshold" in n for n in names)==4, "Each entrance must have an inner stone threshold"
     assert sum("Main entrance" in n and "| approach step" in n for n in names)==32, "Each entrance must have eight approach steps"
     assert sum("Vomitoria passage" in n and "| vault" in n for n in names)==32, "Four covered radial vomitoria passages must be complete"
     assert sum("Hypogeum doorway" in n and "| longitudinal arch" in n for n in names)==36
@@ -685,7 +704,9 @@ def validate():
             "praecinctiones":3,"ambulacrum_arches":P["bays"]*3,"radial_vault_arches":P["bays"]*2,
             "hypogeum":"grid corridors, chambers, 8 detailed lift hoists",
             "hoist_ropes":16,"handwheels":8,"handwheel_spokes":64,
-            "entrance_portals":4,"entrance_approach_steps":32,
+            "entrance_portals":4,"entrance_passage_walls":8,
+            "entrance_inner_arches":4,"entrance_thresholds":4,
+            "entrance_approach_steps":32,
             "vomitoria_passage_vaults":32,"hypogeum_doorway_arches":76,
             "section_half_rings":20,
             "units":"metres","status":"procedural geometry checks passed; dimensions are reconstruction parameters"}
