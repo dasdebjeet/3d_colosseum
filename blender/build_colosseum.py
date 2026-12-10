@@ -562,7 +562,7 @@ def main():
         if hide:
             changed.append((ob,ob.hide_render))
             ob.hide_render=True
-    setup_camera("Presentation | sectional cutaway",(135,-185,105),(0,-2,0),175,OUT/"colosseum-cutaway.png")
+    setup_camera("Presentation | sectional cutaway",(155,-205,125),(0,-2,13),220,OUT/"colosseum-cutaway.png")
     bpy.ops.render.render(write_still=True)
     for ob,was_hidden in changed:
         ob.hide_render=was_hidden
@@ -582,9 +582,9 @@ def main():
     # Keeping this outside the object loop prevents one camera per scene object.
     setup_camera(
         "Presentation | hypogeum low oblique",
-        (31,-43,17),
-        (0,0,-2.1),
-        48,
+        (43,-58,32),
+        (0,0,-2.5),
+        112,
         OUT/"colosseum-hypogeum.png",
     )
     bpy.ops.render.render(write_still=True)
