@@ -176,6 +176,7 @@ def ellipse_wall_sector(name,rx,ry,thickness,z0,z1,material,start=0.0,end=math.p
     ob=mesh_obj(name,verts,faces,material)
     assert len(ob.data.polygons)==4*n+2, "Section wall mesh lost faces during validation"
     ob.hide_render=True
+    ob.hide_viewport=True
     return ob
 
 
@@ -199,6 +200,7 @@ def annular_floor_sector(name,rx0,ry0,rx1,ry1,z,thickness,material,start=0.0,end
     ob=mesh_obj(name,verts,faces,material)
     assert len(ob.data.polygons)==4*n+2, "Section floor mesh lost faces during validation"
     ob.hide_render=True
+    ob.hide_viewport=True
     return ob
 
 
@@ -783,15 +785,16 @@ def main():
     changed=[]
     for ob in scene.objects:
         if ob.name.startswith("Section |"):
-            changed.append((ob,ob.hide_render))
+            changed.append((ob,ob.hide_render,ob.hide_viewport))
             ob.hide_render=False
+            ob.hide_viewport=False
         elif any(token in ob.name for token in (
             "Outer podium retaining wall","Podium walking surface",
             "Inner cavea retaining ring","continuous gallery ring",
             "rear spandrel wall","cornice band","Praecinctio | gallery",
             "upper bearing ring"
         )):
-            changed.append((ob,ob.hide_render))
+            changed.append((ob,ob.hide_render,ob.hide_viewport))
             ob.hide_render=True
     for ob in scene.objects:
         name=ob.name
@@ -819,12 +822,13 @@ def main():
                 if mean_y < -4:
                     hide=True
         if hide:
-            changed.append((ob,ob.hide_render))
+            changed.append((ob,ob.hide_render,ob.hide_viewport))
             ob.hide_render=True
     setup_camera("Presentation | sectional cutaway",(155,-205,125),(0,-2,13),220,OUT/"colosseum-cutaway.png")
     bpy.ops.render.render(write_still=True)
-    for ob,was_hidden in changed:
+    for ob,was_hidden,was_viewport_hidden in changed:
         ob.hide_render=was_hidden
+        ob.hide_viewport=was_viewport_hidden
 
     # A dedicated overhead hypogeum plate makes the service grid and lift
     # positions inspectable without the scale of the surrounding monument.
