@@ -185,11 +185,39 @@ def build_cavea():
                         a=start+(end-start)*j/n
                         verts.append(ellipse_point(rx*rscale,ry*rscale,a,zz))
             stride=n+1
+            # Close all six surfaces of each tread segment: top, underside,
+            # inner/outer risers and both radial end caps.
             for j in range(n):
-                faces += [(j,j+1,stride+j+1,stride+j),
-                          (2*stride+j,2*stride+j+1,3*stride+j+1,3*stride+j)]
+                faces += [
+                    (2*stride+j,2*stride+j+1,3*stride+j+1,3*stride+j),
+                    (j+1,j,stride+j,stride+j+1),
+                    (j,j+1,2*stride+j+1,2*stride+j),
+                    (stride+j+1,stride+j,3*stride+j,3*stride+j+1),
+                ]
+            faces += [
+                (0,stride,3*stride,2*stride),
+                (n,2*stride+n,3*stride+n,stride+n),
+            ]
             mesh_obj("Cavea | row %02d sector %d"%(row+1,sector+1),verts,faces,
                      WOOD if row>rows-7 else MARBLE if row<5 else TRAV)
+        # Four radial stair/vomitoria lanes occupy the reserved sector gaps.
+        # Treads rise with the seating register and remain individually editable.
+        stair_radius=rx0+(rx1-rx0)*(t+.5/rows)
+        stair_z=1.8+row*.34-.02
+        for lane in range(4):
+            a=lane*math.pi/2
+            px,py,_=ellipse_point(stair_radius, (ry0+(ry1-ry0)*(t+.5/rows)),a)
+            step=cube("Vomitorium | lane %d | step %02d"%(lane+1,row+1),
+                      (px,py,stair_z),(2.15,4.6,.24),CUT,.025)
+            step.rotation_euler[2]=a
+    # Circumferential praecinctiones: three continuous gallery walks divide
+    # the steep seating register into four inspectable seating tiers.
+    for idx,row in enumerate((12,24,36),start=1):
+        t=row/rows
+        rx=rx0+(rx1-rx0)*t; ry=ry0+(ry1-ry0)*t
+        z=1.8+row*.34+.04
+        annular_floor("Praecinctio | gallery %d"%idx,rx-1.2,ry-1.2,
+                      rx+1.8,ry+1.8,z,.28,CUT,240)
 
 def build_arena_and_hypogeum():
     annular_floor("Arena perimeter platform",P["arena_rx"],P["arena_ry"],
