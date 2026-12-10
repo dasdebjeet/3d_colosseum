@@ -424,18 +424,28 @@ def build_lift_mechanisms():
             # Paired hemp lines descend from the drums to the lifting cage.
             segment_cylinder(
                 "Hypogeum lift %02d | hemp hoist rope"%(i+1),
-                (x+dx,0,1.48),(x+dx,0,-1.72),.06,WOOD,12
+                (x+dx,0,1.48),(x+dx,0,-1.72),.05,CUT,12
             )
-        # A hand-spoked winding wheel and crank make the manual mechanism legible.
-        handwheel=cylinder("Hypogeum lift %02d | handwheel"%(i+1),
-                           (x+1.85,0,1.65),.72,.14,WOOD,24)
+        # Open-spoke winding wheel: a toroidal rim keeps the spokes visible
+        # in the oblique presentation instead of hiding them inside a solid disk.
+        bpy.ops.mesh.primitive_torus_add(
+            major_segments=32,minor_segments=8,
+            location=(x+1.85,0,1.65),
+            major_radius=.68,minor_radius=.065
+        )
+        handwheel=bpy.context.object
+        handwheel.name="Hypogeum lift %02d | handwheel rim"%(i+1)
+        handwheel.data.materials.append(WOOD)
         handwheel.rotation_euler[1]=math.pi/2
-        for spoke in range(4):
-            angle=spoke*math.pi/2
-            end=(x+1.85,math.cos(angle)*.62,1.65+math.sin(angle)*.62)
+        hub=cylinder("Hypogeum lift %02d | handwheel hub"%(i+1),
+                     (x+1.85,0,1.65),.15,.28,WOOD,16)
+        hub.rotation_euler[1]=math.pi/2
+        for spoke in range(8):
+            angle=spoke*math.pi/4
+            end=(x+1.85,math.cos(angle)*.64,1.65+math.sin(angle)*.64)
             segment_cylinder(
                 "Hypogeum lift %02d | handwheel spoke"%(i+1),
-                (x+1.85,0,1.65),end,.055,CUT,8
+                (x+1.85,0,1.65),end,.065,CUT,8
             )
         cube("Hypogeum lift %02d | crank grip"%(i+1),
              (x+2.05,-.82,1.65),(.16,.48,.16),WOOD,.04)
@@ -466,8 +476,8 @@ def validate():
     assert sum("Cavea | row" in n for n in names)>=P["cavea_rows"]*4
     assert any("Hypogeum longitudinal" in n for n in names)
     assert sum("Hypogeum lift" in n and "hemp hoist rope" in n for n in names)==16, "Eight lifts must each have paired hoist ropes"
-    assert sum("Hypogeum lift" in n and "| handwheel" in n for n in names)==8, "Each lift must have a manual handwheel"
-    assert sum("Hypogeum lift" in n and "| handwheel spoke" in n for n in names)==32, "Each handwheel must have four spokes"
+    assert sum("Hypogeum lift" in n and "| handwheel rim" in n for n in names)==8, "Each lift must have an open handwheel rim"
+    assert sum("Hypogeum lift" in n and "| handwheel spoke" in n for n in names)==64, "Each handwheel must have eight spokes"
     assert sum("Vomitorium | lane" in n for n in names)==P["cavea_rows"]*4
     assert sum("Praecinctio | gallery" in n for n in names)==3
     assert sum("Ambulacrum | level" in n and "| arch" in n for n in names)==P["bays"]*3, "Three arcaded ambulacra must be complete"
@@ -486,7 +496,7 @@ def validate():
             "cavea_rows":P["cavea_rows"],"vomitoria_steps":P["cavea_rows"]*4,
             "praecinctiones":3,"ambulacrum_arches":P["bays"]*3,"radial_vault_arches":P["bays"]*2,
             "hypogeum":"grid corridors, chambers, 8 detailed lift hoists",
-            "hoist_ropes":16,"handwheels":8,
+            "hoist_ropes":16,"handwheels":8,"handwheel_spokes":64,
             "units":"metres","status":"procedural geometry checks passed; dimensions are reconstruction parameters"}
 
 def main():
