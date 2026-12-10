@@ -321,6 +321,17 @@ def build_present_day_ruins():
                    (TRAV,CUT,TUFA)[i%3],.035)
         stone.rotation_euler[2]=a*.7 + (i%7)*.11
         stone.rotation_euler[1]=((i%3)-1)*.10
+    # Broken seating and collapsed inner masonry are scattered across the
+    # exposed southern cavea, at heights following the surviving seating rake.
+    for i in range(58):
+        a=math.radians(202 + (i*91.73)%142)
+        radius=49 + (i*13.17)%31
+        x,y,_=ellipse_point(radius,radius*.84,a)
+        z=4.0 + (radius-49)*.39 + (i%5)*.12
+        dims=(.55+(i%4)*.28,.42+(i%3)*.31,.25+(i%5)*.11)
+        block=cube("Ruin debris | collapsed cavea block %03d"%i,
+                   (x,y,z),dims,(TRAV,CUT,TUFA)[(i+1)%3],.025)
+        block.rotation_euler[2]=a+(i%6)*.13
     # Larger fallen masonry fragments mark the broken ends of the southern wall.
     for side,angle in enumerate((math.radians(195),math.radians(345))):
         for j in range(7):
