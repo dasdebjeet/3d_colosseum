@@ -211,7 +211,7 @@ def build_cavea():
             px,py,_=ellipse_point(stair_radius, (ry0+(ry1-ry0)*(t+.5/rows)),a)
             step=cube("Vomitorium | lane %d | step %02d"%(lane+1,row+1),
                       (px,py,stair_z),(2.15,4.6,.24),CUT,.025)
-            step.rotation_euler[2]=a
+            step.rotation_euler[2]=a+math.pi/2  # Long axis follows the radial access lane.
     # Circumferential praecinctiones: three continuous gallery walks divide
     # the steep seating register into four inspectable seating tiers.
     for idx,row in enumerate((12,24,36),start=1):
