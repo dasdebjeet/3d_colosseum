@@ -298,7 +298,7 @@ def validate():
     retained=deck_by_name.get("Arena removable deck half | retained half")
     opening=deck_by_name.get("Arena removable deck half | section opening")
     assert retained and opening, "Both named arena deck sections must exist"
-    assert abs(retained.location.x+21.0)<.01 and abs(opening.location.x-21.0)<.01, "Arena deck halves must meet at the arena centreline"
+    assert abs(retained.location.x+P["arena_rx"]/2)<.01 and abs(opening.location.x-P["arena_rx"]/2)<.01, "Arena deck halves must meet at the arena centreline"
     assert all(not o.hide_render for o in deck_halves), "Complete exterior model must retain both arena deck halves"
     assert any("Arena perimeter platform" in n for n in names), "Arena perimeter platform missing"
     return {"mesh_objects":len(meshes),"facade_bays":P["bays"],
