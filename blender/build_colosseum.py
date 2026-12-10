@@ -42,6 +42,36 @@ WOOD=mat("Timber | upper seating",(.25,.15,.08),.78)
 GROUND=mat("Archaeological ground",(.20,.19,.16))
 DARK=mat("Hypogeum shadow",(.12,.11,.095))
 
+
+def add_stone_surface(material,scale=5.0,bump_strength=.14,bump_distance=.055):
+    """Add restrained procedural stone colour and micro-relief variation."""
+    nodes=material.node_tree.nodes
+    links=material.node_tree.links
+    bs=nodes.get("Principled BSDF")
+    base=tuple(material.diffuse_color[:3])
+    texcoord=nodes.new("ShaderNodeTexCoord")
+    noise=nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value=scale
+    noise.inputs["Detail"].default_value=3.2
+    noise.inputs["Roughness"].default_value=.72
+    ramp=nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position=.24
+    ramp.color_ramp.elements[0].color=(*(c*.82 for c in base),1)
+    ramp.color_ramp.elements[1].position=.78
+    ramp.color_ramp.elements[1].color=(*(min(1.0,c*1.10) for c in base),1)
+    bump=nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value=bump_strength
+    bump.inputs["Distance"].default_value=bump_distance
+    links.new(texcoord.outputs["Generated"],noise.inputs["Vector"])
+    links.new(noise.outputs["Fac"],ramp.inputs["Fac"])
+    links.new(ramp.outputs["Color"],bs.inputs["Base Color"])
+    links.new(noise.outputs["Fac"],bump.inputs["Height"])
+    links.new(bump.outputs["Normal"],bs.inputs["Normal"])
+
+
+for stone_material in (TRAV,CUT,TUFA,CONC,MARBLE):
+    add_stone_surface(stone_material)
+
 def mesh_obj(name, verts, faces, material):
     me=bpy.data.meshes.new(name+" mesh"); me.from_pydata(verts,[],faces)
     me.materials.append(material); me.validate(); me.update()
