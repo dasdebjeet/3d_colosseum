@@ -372,10 +372,39 @@ def build_arena_and_hypogeum():
                     P["arena_rx"],P["arena_ry"],1.55,.35,TRAV)
     # Hypogeum footprint and a legible grid of service corridors/chambers.
     cube("Hypogeum foundation",(0,0,-P["hypogeum_depth"]-.4),(78,43,.8),CONC)
+    # Build a connected service network rather than sealing every cell:
+    # each partition is interrupted at its crossings to form 1.8 m doorways.
+    wall_bottom=-5.25
+    wall_height=4.5
+    door_width=1.8
+    y_limits=(-19.0,19.0)
+    y_crossings=(-16,-8,0,8,16)
     for x in range(-32,33,8):
-        cube("Hypogeum longitudinal wall %d"%x,(x,0,-3.0),(.65,38,4.5),TUFA,.04)
+        cursor=y_limits[0]
+        for crossing in y_crossings:
+            edge=crossing-door_width/2
+            if edge>cursor:
+                length=edge-cursor
+                cube("Hypogeum longitudinal wall %d"%x,
+                     (x,(cursor+edge)/2,-3.0),(.65,length,wall_height),TUFA,.04)
+            cursor=crossing+door_width/2
+        if cursor<y_limits[1]:
+            cube("Hypogeum longitudinal wall %d"%x,
+                 (x,(cursor+y_limits[1])/2,-3.0),(.65,y_limits[1]-cursor,wall_height),TUFA,.04)
+    x_limits=(-36.0,36.0)
+    x_crossings=tuple(range(-32,33,8))
     for y in range(-16,17,8):
-        cube("Hypogeum transverse wall %d"%y,(0,y,-3.0),(72,.65,4.5),TUFA,.04)
+        cursor=x_limits[0]
+        for crossing in x_crossings:
+            edge=crossing-door_width/2
+            if edge>cursor:
+                length=edge-cursor
+                cube("Hypogeum transverse wall %d"%y,
+                     ((cursor+edge)/2,y,-3.0),(length,.65,wall_height),TUFA,.04)
+            cursor=crossing+door_width/2
+        if cursor<x_limits[1]:
+            cube("Hypogeum transverse wall %d"%y,
+                 ((cursor+x_limits[1])/2,y,-3.0),(x_limits[1]-cursor,.65,wall_height),TUFA,.04)
     for x in range(-28,29,8):
         for y in (-12,-4,4,12):
             cube("Hypogeum chamber floor",(x,y,-5.25),(5.8,5.5,.16),DARK,.02)
