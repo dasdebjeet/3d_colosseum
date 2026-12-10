@@ -163,7 +163,9 @@ def ellipse_wall_sector(name,rx,ry,thickness,z0,z1,material,start=0.0,end=math.p
                   (layer+j,3*layer+j,3*layer+i,layer+i)]
     faces += [(0,layer,3*layer,2*layer),
               (stride-1,2*stride-1,3*stride-1,4*stride-1)]
-    ob=mesh_obj(name,verts,faces,material); ob.hide_render=True
+    ob=mesh_obj(name,verts,faces,material)
+    assert len(ob.data.polygons)==4*n+2, "Section wall mesh lost faces during validation"
+    ob.hide_render=True
     return ob
 
 
@@ -184,7 +186,9 @@ def annular_floor_sector(name,rx0,ry0,rx1,ry1,z,thickness,material,start=0.0,end
                   (stride+j,3*stride+j,3*stride+i,stride+i)]
     faces += [(0,stride,3*stride,2*stride),
               (n,2*stride+n,3*stride+n,stride+n)]
-    ob=mesh_obj(name,verts,faces,material); ob.hide_render=True
+    ob=mesh_obj(name,verts,faces,material)
+    assert len(ob.data.polygons)==4*n+2, "Section floor mesh lost faces during validation"
+    ob.hide_render=True
     return ob
 
 
