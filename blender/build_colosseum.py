@@ -380,8 +380,13 @@ def build_ambulacrum_arcades():
         gallery_z=1.8+row*.34+.04
         spring_z=gallery_z-3.25
 
-        # Shared piers sit at bay boundaries; adjacent arches meet the same
-        # supports instead of generating overlapping duplicate columns.
+        # Seat treads occupy the radial band from the cavea ellipse outwards.
+        # Set the arcade bearing line inside that band so the arches are
+        # carried beneath the seating instead of projecting into the bowl.
+        bearing_offset=0.72
+
+        # Shared piers sit at bay boundaries on the same recessed bearing
+        # line as the arches; adjacent arches meet the same supports.
         for i in range(bays):
             a=2*math.pi*i/bays
             x,y,_=ellipse_point(rx,ry,a)
@@ -395,8 +400,8 @@ def build_ambulacrum_arcades():
             ny/=normal_len
             pier=cube(
                 "Ambulacrum | level %d | pier %02d"%(level,i+1),
-                (x+nx*.35,y+ny*.35,spring_z-1.35),
-                (1.12,1.65,3.0),
+                (x+nx*bearing_offset,y+ny*bearing_offset,spring_z-1.35),
+                (1.12,1.35,3.0),
                 TUFA,
                 .045,
             )
@@ -419,13 +424,13 @@ def build_ambulacrum_arcades():
             width=max(1.8,spacing-2.2)
             arch_ring(
                 "Ambulacrum | level %d | bay %02d | arch"%(level,i+1),
-                (x,y),
+                (x+nx*bearing_offset,y+ny*bearing_offset),
                 (tx,ty),
                 (nx,ny),
                 width,
                 2.2,
                 spring_z,
-                1.65,
+                1.2,
                 CONC,
                 16,
             )
