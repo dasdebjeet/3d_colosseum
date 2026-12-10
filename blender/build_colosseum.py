@@ -272,6 +272,13 @@ def validate():
     assert sum("Praecinctio | gallery" in n for n in names)==3
     deck_halves=[o for o in meshes if "Arena removable deck half" in o.name]
     assert len(deck_halves)==2, "Arena must contain both removable deck halves"
+    deck_by_name={o.name:o for o in deck_halves}
+    retained=deck_by_name.get("Arena removable deck half | retained half")
+    opening=deck_by_name.get("Arena removable deck half | section opening")
+    assert retained and opening, "Both named arena deck sections must exist"
+    assert abs(retained.location.x+21.0)<.01 and abs(opening.location.x-21.0)<.01, "Arena deck halves must meet at the arena centreline"
+    assert all(not o.hide_render for o in deck_halves), "Complete exterior model must retain both arena deck halves"
+    assert any("Arena perimeter platform" in n for n in names), "Arena perimeter platform missing"
     return {"mesh_objects":len(meshes),"facade_bays":P["bays"],
             "facade_levels":4,"arcade_arches":P["bays"]*3,
             "cavea_rows":P["cavea_rows"],"vomitoria_steps":P["cavea_rows"]*4,
