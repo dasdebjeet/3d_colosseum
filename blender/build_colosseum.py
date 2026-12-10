@@ -817,9 +817,9 @@ def main():
     # Keeping this outside the object loop prevents one camera per scene object.
     setup_camera(
         "Presentation | hypogeum low oblique",
-        (43,-58,32),
+        (50,-72,20),
         (0,0,-2.5),
-        112,
+        100,
         OUT/"colosseum-hypogeum.png",
     )
     bpy.ops.render.render(write_still=True)
