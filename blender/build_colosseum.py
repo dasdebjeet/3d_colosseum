@@ -221,6 +221,76 @@ def build_cavea():
         annular_floor("Praecinctio | gallery %d"%idx,rx-1.2,ry-1.2,
                       rx+1.8,ry+1.8,z,.28,CUT,240)
 
+def build_ambulacrum_arcades():
+    """Build three concentric arcaded ambulacra beneath the seating registers.
+
+    Each gallery is carried by repeated masonry arches and shared piers.
+    The geometry is deliberately modular so the structural rhythm remains
+    editable and can be compared against the reference section drawings.
+    """
+    rows=P["cavea_rows"]
+    rx0,ry0=P["arena_rx"]+3,P["arena_ry"]+3
+    rx1,ry1=P["outer_rx"]-8,P["outer_ry"]-8
+    bays=P["bays"]
+
+    for level,row in enumerate((12,24,36),start=1):
+        t=row/rows
+        rx=rx0+(rx1-rx0)*t
+        ry=ry0+(ry1-ry0)*t
+        gallery_z=1.8+row*.34+.04
+        spring_z=gallery_z-3.25
+
+        # Shared piers sit at bay boundaries; adjacent arches meet the same
+        # supports instead of generating overlapping duplicate columns.
+        for i in range(bays):
+            a=2*math.pi*i/bays
+            x,y,_=ellipse_point(rx,ry,a)
+            tx,ty=-rx*math.sin(a),ry*math.cos(a)
+            tangent_len=math.hypot(tx,ty)
+            tx/=tangent_len
+            ty/=tangent_len
+            nx,ny=math.cos(a)/rx,math.sin(a)/ry
+            normal_len=math.hypot(nx,ny)
+            nx/=normal_len
+            ny/=normal_len
+            pier=cube(
+                "Ambulacrum | level %d | pier %02d"%(level,i+1),
+                (x+nx*.35,y+ny*.35,spring_z-1.35),
+                (1.12,1.65,3.0),
+                TUFA,
+                .045,
+            )
+            pier.rotation_euler[2]=math.atan2(ty,tx)
+
+        # One arched opening per façade bay creates a continuous, inspectable
+        # ambulacrum around the elliptical seating bowl.
+        for i in range(bays):
+            a=2*math.pi*(i+.5)/bays
+            x,y,_=ellipse_point(rx,ry,a)
+            tx,ty=-rx*math.sin(a),ry*math.cos(a)
+            tangent_len=math.hypot(tx,ty)
+            tx/=tangent_len
+            ty/=tangent_len
+            nx,ny=math.cos(a)/rx,math.sin(a)/ry
+            normal_len=math.hypot(nx,ny)
+            nx/=normal_len
+            ny/=normal_len
+            spacing=2*math.pi/bays*math.hypot(rx*math.sin(a),ry*math.cos(a))
+            width=max(1.8,spacing-2.2)
+            arch_ring(
+                "Ambulacrum | level %d | bay %02d | arch"%(level,i+1),
+                (x,y),
+                (tx,ty),
+                (nx,ny),
+                width,
+                2.2,
+                spring_z,
+                1.65,
+                CONC,
+                16,
+            )
+
+
 def arena_deck_half(name, side, rx, ry, z, thickness, material, segments=160):
     """Elliptical half-deck with a straight removable centre seam."""
     start,end=(-math.pi/2,math.pi/2) if side>0 else (math.pi/2,3*math.pi/2)
@@ -323,6 +393,7 @@ def validate():
     assert any("Hypogeum longitudinal" in n for n in names)
     assert sum("Vomitorium | lane" in n for n in names)==P["cavea_rows"]*4
     assert sum("Praecinctio | gallery" in n for n in names)==3
+    assert sum("Ambulacrum | level" in n and "| arch" in n for n in names)==P["bays"]*3, "Three arcaded ambulacra must be complete"
     deck_halves=[o for o in meshes if "Arena removable deck half" in o.name]
     assert len(deck_halves)==2, "Arena must contain both removable deck halves"
     deck_by_name={o.name:o for o in deck_halves}
@@ -335,12 +406,13 @@ def validate():
     return {"mesh_objects":len(meshes),"facade_bays":P["bays"],
             "facade_levels":4,"arcade_arches":P["bays"]*3,
             "cavea_rows":P["cavea_rows"],"vomitoria_steps":P["cavea_rows"]*4,
-            "praecinctiones":3,"hypogeum":"grid corridors, chambers, 8 lift shafts",
+            "praecinctiones":3,"ambulacrum_arches":P["bays"]*3,
+            "hypogeum":"grid corridors, chambers, 8 lift shafts",
             "units":"metres","status":"procedural geometry checks passed; dimensions are reconstruction parameters"}
 
 def main():
     bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(use_global=False)
-    build_ground(); build_foundation(); build_facade(); build_cavea(); build_arena_and_hypogeum()
+    build_ground(); build_foundation(); build_facade(); build_cavea(); build_ambulacrum_arcades(); build_arena_and_hypogeum()
     report=validate()
     (OUT/"build-report.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
     scene=bpy.context.scene
