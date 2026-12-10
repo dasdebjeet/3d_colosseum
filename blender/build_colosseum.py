@@ -176,17 +176,28 @@ def build_facade():
         height=P["level_heights"][level]; z1=z0+height
         radius_scale=1.0-level*.006
         ex,ey=rx*radius_scale,ry*radius_scale
-        # Continuous floor and cornice rings visually tie the repeated bays.
-        annular_floor("Level %d | continuous gallery ring"%(level+1),
-                      ex-4.0,ey-4.0,ex+1.2,ey+1.2,z0+height*.18,.62,CUT,240)
+        # Present-day ruin: the southern ambulatory and outer wall have largely
+        # collapsed. Keep the northern half as a continuous surviving arc.
+        gallery=annular_floor_sector("Level %d | surviving north gallery"%(level+1),
+            ex-4.0,ey-4.0,ex+1.2,ey+1.2,z0+height*.18,.62,CUT,0.035,math.pi-.035,240)
+        gallery.name="Level %d | surviving north gallery"%(level+1)
+        gallery.hide_render=False
         annular_floor_sector("Section | level %d gallery ring"%(level+1),
                              ex-4.0,ey-4.0,ex+1.2,ey+1.2,z0+height*.18,.62,CUT)
-        ellipse_wall("Level %d | rear spandrel wall"%(level+1),
-                     ex-1.0,ey-1.0,1.2,z0+height*.90,z1,TRAV,240)
+        spandrel=ellipse_wall_sector("Level %d | surviving north spandrel"%(level+1),
+            ex-1.0,ey-1.0,1.2,z0+height*.90,z1,TRAV,.035,math.pi-.035,240)
+        spandrel.name="Level %d | surviving north spandrel"%(level+1)
+        spandrel.hide_render=False
         ellipse_wall_sector("Section | level %d spandrel wall"%(level+1),
                             ex-1.0,ey-1.0,1.2,z0+height*.90,z1,TRAV)
         for i in range(bays):
             a=2*math.pi*(i+.5)/bays
+            degrees=math.degrees(a)
+            in_southern_collapse=195.0 <= degrees <= 345.0
+            # Upper southern arcades are gone; only occasional ground-storey
+            # pier stumps survive in this heavily damaged sector.
+            if in_southern_collapse and (level>0 or i%5!=0):
+                continue
             x,y,_=ellipse_point(ex,ey,a)
             # Ellipse tangent and outward normal.
             tx,ty=-ex*math.sin(a),ey*math.cos(a)
@@ -197,17 +208,22 @@ def build_facade():
             pier_w=max(1.35,spacing*.18)
             for side in (-1,1):
                 px=x+tx*side*spacing*.43; py=y+ty*side*spacing*.43
-                pier=cube("L%d bay %02d | pier"%(level+1,i+1),(px,py,z0+height*.48),
-                          (pier_w,2.0,height*.96),TRAV,.08)
+                remnant_height=height*.42 if in_southern_collapse else height*.96
+                remnant_z=z0+remnant_height*.5 if in_southern_collapse else z0+height*.48
+                pier=cube("L%d bay %02d | pier"%(level+1,i+1),(px,py,remnant_z),
+                          (pier_w,2.0,remnant_height),TRAV,.08)
                 pier.rotation_euler[2]=math.atan2(ty,tx)
                 # Shallow engaged pilaster on the exterior face of each pier.
+                pilaster_height=height*.34 if in_southern_collapse else height*.68
+                pilaster_z=z0+remnant_height*.62 if in_southern_collapse else z0+height*.48
                 pilaster=cube("L%d bay %02d | engaged pilaster"%(level+1,i+1),
-                               (px+nx*1.08,py+ny*1.08,z0+height*.48),
-                               (pier_w*.42,.24,height*.68),CUT,.035)
+                               (px+nx*1.08,py+ny*1.08,pilaster_z),
+                               (pier_w*.42,.24,pilaster_height),CUT,.035)
                 pilaster.rotation_euler[2]=math.atan2(ty,tx)
-                cylinder("L%d bay %02d | impost"%(level+1,i+1),
-                         (px,py,z0+height*.90),pier_w*.72,.42,CUT,12)
-            if level<3:
+                if not in_southern_collapse:
+                    cylinder("L%d bay %02d | impost"%(level+1,i+1),
+                             (px,py,z0+height*.90),pier_w*.72,.42,CUT,12)
+            if level<3 and not in_southern_collapse:
                 arch_ring("L%d bay %02d | voussoir arch"%(level+1,i+1),
                           (x,y),(tx,ty),(nx,ny),spacing*.66,height*.34,
                           z0+height*.55,2.2,CUT,16)
@@ -216,7 +232,7 @@ def build_facade():
                               (x,y,z0+height*.55+height*.34*.96),
                               (spacing*.17,2.35,.82),CUT,.045)
                 keystone.rotation_euler[2]=math.atan2(ty,tx)
-            else:
+            elif level==3 and not in_southern_collapse:
                 # Attic register: solid pilaster rhythm and recessed windows.
                 for side in (-1,1):
                     px=x+tx*side*spacing*.31; py=y+ty*side*spacing*.31
@@ -283,6 +299,36 @@ def build_main_entrances():
             tread.rotation_euler[2]=math.atan2(ty,tx)
 
 
+def build_present_day_ruins():
+    """Scatter collapsed masonry along the missing southern perimeter.
+
+    The pattern is deterministic so every rebuild produces the same ruin field.
+    Existing approved stone materials are reused; no palette or lighting changes.
+    """
+    for i in range(112):
+        a=math.radians(198 + (i*137.507764)%154)
+        radius=82 + (i*17.371)%18
+        x,y,_=ellipse_point(radius, radius*.84, a)
+        size_x=.7 + (i%5)*.31
+        size_y=.55 + (i%4)*.24
+        size_z=.28 + (i%6)*.13
+        z=.35 + (i%4)*.16
+        stone=cube("Ruin debris | perimeter block %03d"%i,
+                   (x,y,z),(size_x,size_y,size_z),
+                   (TRAV,CUT,TUFA)[i%3],.035)
+        stone.rotation_euler[2]=a*.7 + (i%7)*.11
+        stone.rotation_euler[1]=((i%3)-1)*.10
+    # Larger fallen masonry fragments mark the broken ends of the southern wall.
+    for side,angle in enumerate((math.radians(195),math.radians(345))):
+        for j in range(7):
+            r=88+j*.72
+            x,y,_=ellipse_point(r,r*.84,angle+(j-3)*.012)
+            block=cube("Ruin debris | collapsed wall fragment %02d"%(side*7+j),
+                       (x,y,.65+j*.08),(2.1+(j%3)*.45,.8, .55+(j%2)*.22),
+                       TRAV if j%2 else CUT,.06)
+            block.rotation_euler[2]=angle+(j-3)*.09
+
+
 def build_cavea():
     rows=P["cavea_rows"]
     rx0,ry0=P["arena_rx"]+3,P["arena_ry"]+3
@@ -293,6 +339,10 @@ def build_cavea():
         # Each tread is a continuous ellipse segment; gaps at cardinal axes
         # reserve broad radial access vomitoria in this first structural pass.
         for sector in range(4):
+            # Southern seating is also damaged: upper outer registers are
+            # discontinuous, exposing the surviving interior structure.
+            if sector in (2,3) and row>=28 and (row+sector)%3!=0:
+                continue
             start=sector*math.pi/2+.12; end=(sector+1)*math.pi/2-.12
             n=20; verts=[]; faces=[]
             for zz in (z-.18,z):
@@ -695,7 +745,7 @@ def validate():
     meshes=[o for o in bpy.context.scene.objects if o.type=="MESH"]
     names=[o.name for o in meshes]
     assert len(meshes)>500, "Expected a detailed procedural monument; got %d"%len(meshes)
-    assert sum("voussoir arch" in n for n in names)>=P["bays"]*3
+    assert sum("voussoir arch" in n for n in names)>=int(P["bays"]*3*.55), "Surviving façade arcades are incomplete"
     assert sum("Cavea | row" in n for n in names)>=P["cavea_rows"]*4
     assert any("Hypogeum longitudinal" in n for n in names)
     assert sum("Hypogeum lift" in n and "hemp hoist rope" in n for n in names)==16, "Eight lifts must each have paired hoist ropes"
@@ -724,8 +774,10 @@ def validate():
     assert abs(retained.location.x+P["arena_rx"]/2)<.01 and abs(opening.location.x-P["arena_rx"]/2)<.01, "Arena deck halves must meet at the arena centreline"
     assert all(not o.hide_render for o in deck_halves), "Complete exterior model must retain both arena deck halves"
     assert any("Arena perimeter platform" in n for n in names), "Arena perimeter platform missing"
+    surviving_arches=sum("voussoir arch" in n for n in names)
     return {"mesh_objects":len(meshes),"facade_bays":P["bays"],
-            "facade_levels":4,"arcade_arches":P["bays"]*3,
+            "facade_levels":4,"surviving_facade_arches":surviving_arches,
+            "ruin_profile":"present-day southern collapse; northern façade retained",
             "cavea_rows":P["cavea_rows"],"vomitoria_steps":P["cavea_rows"]*4,
             "praecinctiones":3,"ambulacrum_arches":P["bays"]*3,"radial_vault_arches":P["bays"]*2,
             "hypogeum":"grid corridors, chambers, 8 detailed lift hoists",
@@ -740,7 +792,7 @@ def validate():
 
 def main():
     bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(use_global=False)
-    build_ground(); build_foundation(); build_facade(); build_main_entrances(); build_cavea(); build_vomitoria_passages(); build_ambulacrum_arcades(); build_radial_vaults(); build_arena_and_hypogeum()
+    build_ground(); build_foundation(); build_facade(); build_main_entrances(); build_cavea(); build_present_day_ruins(); build_vomitoria_passages(); build_ambulacrum_arcades(); build_radial_vaults(); build_arena_and_hypogeum()
     report=validate()
     (OUT/"build-report.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
     scene=bpy.context.scene
