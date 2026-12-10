@@ -151,7 +151,10 @@ def arch_ring(name, center, tangent, normal, width, rise, spring_z, depth, mater
             (base,base+2,base+6,base+4),
             (base+1,base+5,base+7,base+3),
         ]
-    return mesh_obj(name,verts,faces,material)
+    ob=mesh_obj(name,verts,faces,material)
+    assert len(ob.data.vertices)==steps*8, "Voussoir mesh lost vertices during validation"
+    assert len(ob.data.polygons)==steps*6, "Voussoir mesh lost faces during validation"
+    return ob
 
 def ellipse_wall_sector(name,rx,ry,thickness,z0,z1,material,start=0.0,end=math.pi,n=160):
     """A closed half-ellipse wall segment for the far-side section cut."""
