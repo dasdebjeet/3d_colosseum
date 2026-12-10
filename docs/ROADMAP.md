@@ -14,11 +14,12 @@
 
 ## Milestone 2 — Monument massing and façade
 
-**Current visual QA (latest successful build):** The brighter presentation pass now makes the elliptical massing, four-level façade, cavea registers, radial access stairs and arena legible. The exterior render is acceptable as a structural preview. The cutaway still shows detached full-circumference gallery/cornice bands after the near façade is removed; a follow-up change suppresses those rings in the section render and is awaiting its build/visual check. Geometry checks alone do not complete this milestone.
+**Current visual QA (build `583607b`, Actions run `48473604308`):** The exterior, cutaway and hypogeum PNGs are generated and open correctly. They are still early structural previews, not reference-equivalent final imagery. The exterior is too plain; the cutaway has abrupt exposed edges and visually disconnected fragments; the hypogeum view reads as a flat top-down grid rather than a convincing underground architectural scene. Do not mark the modelling milestones complete based on geometry assertions or a green workflow alone.
 - [ ] Elliptical footprint and arena proportions.
 - [ ] Three superimposed arcade levels and attic storey.
 - [ ] Repeated piers, arches, entablatures, cornices and attic openings.
 - [ ] Validate silhouette from ground-level and elevated views.
+- [ ] Match the reference set's architectural richness and proportions, while distinguishing documented ancient reconstruction from present-day remains.
 
 ## Milestone 3 — Interior and circulation
 - [ ] Cavea seating registers and praecinctiones.
@@ -26,6 +27,7 @@
 - [ ] Arena deck with removable sections.
 - [ ] Hypogeum service corridors, chambers and lift positions.
 - [ ] Cutaway view demonstrates connected spatial logic.
+- [ ] Add believable entrances, vomitoria, annular circulation and structural transitions; exposed cut edges must read as deliberate architectural sections.
 
 ## Milestone 4 — Detail and presentation
 - [ ] Improve physically legible daylight, material response and render contrast.
@@ -34,6 +36,7 @@
 - [ ] Exterior, interior, section and cutaway cameras.
 - [ ] Optimize repeated geometry without losing editability.
 - [ ] Save final .blend, renders and a concise build report.
+- [ ] Produce reference-comparable exterior, interior, sectional and hypogeum views with coherent materials, lighting and framing.
 
 ## Hosting and release policy
 - `/development/` always serves the latest successful development build.
@@ -42,7 +45,12 @@
 - Each browser build includes a GLB; the editable BLEND, renders and build report are downloadable from the same Pages route.
 
 ## Acceptance gate
-The project is complete when the editable Blender file opens, the Colosseum reads as a coherent ellipse with all four façade levels, the interior and hypogeum are inspectable, and the required renders can be regenerated from the committed script.
+The project is complete only when (1) the editable Blender file opens and the GLB renders correctly; (2) exterior massing/façade, arena/cavea, radial circulation, sectional structure and hypogeum are visually compared against the reference gallery; (3) those views are architecturally coherent and reference-comparable, not merely procedurally generated; (4) all published reference-gallery images load or have a clearly identified replacement/source link; and (5) the required renders can be regenerated from the committed script. A successful CI run is necessary but is not visual acceptance.
+
+## Reference asset integrity
+- The 18-entry gallery currently embeds remote image URLs; the image binaries are not stored in the repository. Remote hotlinking can fail because of publisher changes, hotlink protection or removed assets.
+- Audit all 18 entries. Prefer stable, rights-cleared local assets (e.g. public-domain/appropriately licensed sources) where redistribution is permitted; otherwise retain a source-page link and provide a robust thumbnail/placeholder rather than a broken image.
+- The original prototype previews shown earlier in chat were not available as recoverable files in the project context. Do not describe the reconstructed gallery as byte-for-byte copies of those originals.
 
 ## Modelling discipline
 Dimensions not directly established by reliable references remain explicit reconstruction parameters. Geometry generation success is not archaeological validation. Prefer connected structure and believable circulation over decorative detail.
