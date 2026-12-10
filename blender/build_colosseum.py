@@ -266,6 +266,37 @@ def build_arena_and_hypogeum():
         cube("Hypogeum lift shaft %02d"%(i+1),(x,0,-.4),(2.6,2.6,5.5),CONC,.04)
         for z in (-4.4,-3.5,-2.6,-1.7):
             cube("Lift guide %02d"%i,(x,0,z),(.12,.12,.9),CUT)
+    build_lift_mechanisms()
+
+def build_lift_mechanisms():
+    """Add legible timber hoists and guided lift cages to the hypogeum."""
+    for i in range(8):
+        x=-28+i*8
+        for dx in (-1.45,1.45):
+            for dy in (-1.45,1.45):
+                cube("Hypogeum lift %02d | timber upright"%(i+1),
+                     (x+dx,dy,-2.35),(.24,.24,5.0),WOOD,.035)
+        for z in (-4.75,-.05):
+            cube("Hypogeum lift %02d | cross frame"%(i+1),
+                 (x,0,z),(3.25,3.25,.24),WOOD,.035)
+        cube("Hypogeum lift %02d | cage platform"%(i+1),
+             (x,0,-2.45),(2.35,2.35,.22),WOOD,.025)
+        for dx in (-1.05,1.05):
+            for dy in (-1.05,1.05):
+                cube("Hypogeum lift %02d | cage corner"%(i+1),
+                     (x+dx,dy,-1.45),(.14,.14,1.9),WOOD,.02)
+        for z in (-2.25,-.72):
+            cube("Hypogeum lift %02d | cage rail"%(i+1),
+                 (x,0,z),(2.2,.13,.13),CUT,.015)
+        axle=cylinder("Hypogeum lift %02d | winding axle"%(i+1),
+                      (x,0,.02),.16,3.1,WOOD,16)
+        axle.rotation_euler[1]=math.pi/2
+        for dx in (-1.05,1.05):
+            wheel=cylinder("Hypogeum lift %02d | pulley drum"%(i+1),
+                           (x+dx,0,.02),.48,.24,WOOD,20)
+            wheel.rotation_euler[1]=math.pi/2
+        cube("Hypogeum lift %02d | trapdoor sill"%(i+1),
+             (x,0,.34),(3.2,3.2,.18),CUT,.025)
 
 def build_ground():
     cube("Site ground",(0,0,-2.3),(260,230,1.0),GROUND,.2)
@@ -388,7 +419,7 @@ def main():
         if ob.type=="MESH":
             hypogeum_visibility.append((ob,ob.hide_render))
             ob.hide_render=not (ob.name.startswith("Hypogeum") or ob.name.startswith("Hypogeum lift") or ob.name.startswith("Lift guide"))
-    setup_camera("Presentation | hypogeum plan",(0,-12,58),(0,0,-3),88,OUT/"colosseum-hypogeum.png")
+    setup_camera("Presentation | hypogeum oblique",(68,-82,48),(0,0,-2.8),112,OUT/"colosseum-hypogeum.png")
     bpy.ops.render.render(write_still=True)
     for ob,was_hidden in hypogeum_visibility:
         ob.hide_render=was_hidden
