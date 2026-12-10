@@ -810,12 +810,18 @@ def main():
             hide=True
         # Keep the ambulacrum piers in the section: removing these supports
         # makes the new annular galleries read as detached floating rings.
-        if (not name.startswith("Ambulacrum |") and
-            any(token in name for token in (" | pier"," | impost","voussoir arch","Attic | pilaster","Attic | recessed opening"))):
+        is_ambulacrum_support=(name.startswith("Ambulacrum |") and
+                                ("| pier" in name or "| arch" in name))
+        is_radial_vault=(name.startswith("Radial vault |") and "| arch" in name)
+        is_facade_support=any(token in name for token in (
+            " | pier"," | impost","voussoir arch",
+            "Attic | pilaster","Attic | recessed opening"
+        ))
+        if is_ambulacrum_support or is_radial_vault or is_facade_support:
             if ob.type=="MESH" and len(ob.data.vertices):
-                # cube-based elements use object-space placement; procedural arch
-                # meshes store their generated coordinates directly in world space.
-                if "voussoir arch" in name:
+                # Procedural arch meshes store generated coordinates directly
+                # in mesh space; cube-based supports use object placement.
+                if "arch" in name:
                     mean_y=sum(v.co.y for v in ob.data.vertices)/len(ob.data.vertices)
                 else:
                     mean_y=ob.location.y
