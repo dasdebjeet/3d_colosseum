@@ -25,15 +25,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     environment:
-      name: github-pages
+      name: github-pages-development
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Check out event source
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.ref }}
-          path: event-source
-
       - name: Check out latest development source
         uses: actions/checkout@v4
         with:
@@ -49,7 +43,7 @@ jobs:
       - name: Install Blender
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender
+          sudo apt-get install -y blender libegl1 libgl1-mesa-dri libxkbcommon0 python3-numpy
 
       - name: Build latest development model
         working-directory: dev-source
