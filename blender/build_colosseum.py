@@ -327,8 +327,8 @@ def build_radial_vaults():
             arch_ring(
                 "Radial vault | tier %d | bay %02d | arch"%(tier,i+1),
                 (center.x,center.y),
-                (radial.x,radial.y),
                 (tangent.x,tangent.y),
+                (radial.x,radial.y),
                 width,rise,spring,1.35,CONC,18
             )
         # A continuous annular spandrel band closes the outer spring line and
