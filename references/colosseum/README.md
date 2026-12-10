@@ -39,7 +39,7 @@ Source: [Poser Content — The Colosseum](https://posercontent.com/colosseum). P
 ## Interior, arena and cavea
 
 ### 07 — Reconstructed interior and arena
-![Colosseum reconstructed interior arena and seating](https://novikov-architect.ru/images/rome_arch/rome_arch-23.jpg)
+![Colosseum reconstructed interior arena and seating](https://novikov-architect.ru/images/rome_arch/rome_arch-23.jpg?v=2)
 
 Source: [Dmitry Novikov — Architecture of Ancient Rome](https://novikov-architect.ru/rome_arch.htm). Study the cavea, arena proportions, radial divisions and exposed internal structure; consult publisher for reuse.
 
@@ -86,7 +86,7 @@ Source: [ArchitectureCourses.org — Colosseum Architecture](https://www.archite
 Source: [DK Find Out — Beneath the Colosseum](https://www.dkfindout.com/us/history/ancient-rome/beneath-colosseum/). Study lift cages, timber frames and trapdoor relationships; check reuse rights.
 
 ### 16 — Hypogeum CGI reconstruction
-![Colosseum hypogeum CGI reconstruction](https://www.m100.archaeologie42.de/tv-serien/k/kolosseum-aufstieg-und-fall-des-roemischen-reiches/untergang/Kolosseum-Aufstieg-und-Fall-des-Roemischen-Reiches-Untergang-p11-g.jpg)
+![Colosseum hypogeum CGI reconstruction](https://www.m100.archaeologie42.de/tv-serien/k/kolosseum-aufstieg-und-fall-des-roemischen-reiches/untergang/Kolosseum-Aufstieg-und-Fall-des-Roemischen-Reiches-Untergang-p11-g.jpg?v=2)
 
 Source: [Archäologie 42 — Colosseum: Rise and Fall of the Roman Empire](https://www.archaeologie42.de/tv-serien-k/kolosseum-aufstieg-und-fall-des-roemischen-reiches/kolosseum-aufstieg-und-fall-des-roemischen-reiches-untergang/). CGI still; check source rights.
 
