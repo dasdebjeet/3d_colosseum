@@ -111,6 +111,16 @@ These are additional research sources, not counted in the 18 visual prototypes a
 - [Parco archeologico del Colosseo — Architecture](https://colosseo-roma.it/en/explore/coliseum/architecture/) — authoritative architectural context.
 - [Parco archeologico del Colosseo — The lost ambulatories](https://colosseo.it/en/southern-ambulatories/) — surviving perimeter and structural context.
 
+## 2026 southern ambulatory restoration — present-day reference
+
+The southern forecourt and the two lost perimeter ambulatory rings were reinterpreted and repaved in a project completed in March 2026. This is the reference for the present-day ruin treatment in the Blender model:
+
+- [Parco archeologico del Colosseo — The Lost Ambulatories from Arch 18 to 60](https://colosseo.it/en/southern-ambulatories/) — official project description. It documents the two missing southern ambulatory rings, the travertine paving, the 44 raised 40 cm pillar-imprint elements, eight flush route markers, engraved arch numbers XVIII–LX, and the restored double crepidoma.
+- [Parco archeologico del Colosseo — Technical sheet (English PDF)](https://colosseo.it/sito/wp-content/uploads/2026/03/SCHEDA-TECNICA-STEFANO-BOERI-INTERIORS-ENGLISH.pdf) — paving geometry, radial slab arrangement, raised imprints and accessibility details.
+- [Parco archeologico del Colosseo — Restoration of the floor surfaces in Piazza del Colosseo](https://colosseo.it/en/restauri/colosseum/restoration-of-the-floor-surfaces-in-piazza-del-colosseo/) — archaeological evidence for the southern pavement, bedding and original block impressions.
+
+**Model interpretation:** the Blender scene uses a simplified parametric fan of trapezoidal travertine slabs, 44 stylised lost-pier imprints, eight flush markers, Roman arch numerals XVIII–LX, and two stepped crepidoma bands. These are visual reconstruction elements, not a survey-grade reproduction of the 2026 paving drawings.
+
 ## Modelling guidance
 
 - Treat these as visual references, not interchangeable measured drawings.
