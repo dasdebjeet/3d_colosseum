@@ -1,4 +1,5 @@
 name: Colosseum — Blender build and GitHub Pages
+# Every development push rebuilds the model and refreshes the preview gallery.
 
 on:
   push:
