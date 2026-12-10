@@ -378,7 +378,7 @@ def build_arena_and_hypogeum():
     wall_height=4.5
     door_width=1.8
     y_limits=(-19.0,19.0)
-    y_crossings=(-16,-8,0,8,16)
+    y_crossings=(-12,-4,4,12)
     for x in range(-32,33,8):
         cursor=y_limits[0]
         for crossing in y_crossings:
@@ -392,7 +392,7 @@ def build_arena_and_hypogeum():
             cube("Hypogeum longitudinal wall %d"%x,
                  (x,(cursor+y_limits[1])/2,-3.0),(.65,y_limits[1]-cursor,wall_height),TUFA,.04)
     x_limits=(-36.0,36.0)
-    x_crossings=tuple(range(-32,33,8))
+    x_crossings=tuple(range(-28,29,8))
     for y in range(-16,17,8):
         cursor=x_limits[0]
         for crossing in x_crossings:
@@ -405,6 +405,32 @@ def build_arena_and_hypogeum():
         if cursor<x_limits[1]:
             cube("Hypogeum transverse wall %d"%y,
                  ((cursor+x_limits[1])/2,y,-3.0),(x_limits[1]-cursor,.65,wall_height),TUFA,.04)
+    # Frame each passage with masonry jambs and a shallow arch. Doorways
+    # are centred in each chamber wall (not at wall intersections), so the
+    # whole hypogeum becomes a traversable orthogonal service network.
+    for x in range(-32,33,8):
+        for y in y_crossings:
+            for side in (-1,1):
+                cube("Hypogeum doorway | longitudinal jamb",
+                     (x,y+side*(door_width/2-.08),-4.38),
+                     (.78,.16,1.74),CUT,.025)
+            arch_ring("Hypogeum doorway | longitudinal arch",
+                      (x,y),(0,1),(1,0),door_width,.88,-3.55,.78,CUT,14)
+    for y in range(-16,17,8):
+        for x in x_crossings:
+            for side in (-1,1):
+                cube("Hypogeum doorway | transverse jamb",
+                     (x+side*(door_width/2-.08),y,-4.38),
+                     (.16,.78,1.74),CUT,.025)
+            arch_ring("Hypogeum doorway | transverse arch",
+                      (x,y),(1,0),(0,1),door_width,.88,-3.55,.78,CUT,14)
+    # Continuous paved strips run along the chamber axes and link the doors.
+    for x in range(-32,33,8):
+        cube("Hypogeum corridor paving | longitudinal",
+             (x,0,-5.12),(1.55,37.5,.18),MARBLE,.025)
+    for y in range(-16,17,8):
+        cube("Hypogeum corridor paving | transverse",
+             (0,y,-5.12),(71.5,1.55,.18),MARBLE,.025)
     for x in range(-28,29,8):
         for y in (-12,-4,4,12):
             cube("Hypogeum chamber floor",(x,y,-5.25),(5.8,5.5,.16),DARK,.02)
