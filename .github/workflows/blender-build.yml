@@ -38,13 +38,25 @@ jobs:
           ref: main
           path: main-source
 
+      - name: Cache Blender system packages
+        uses: actions/cache@v4
+        with:
+          path: /var/cache/apt/archives
+          key: ${{ runner.os }}-blender-apt-ubuntu24-v1
+          restore-keys: |
+            ${{ runner.os }}-blender-apt-ubuntu24-
+
       - name: Install Blender
         run: |
+          sudo mkdir -p /var/cache/apt/archives/partial
+          sudo chmod -R a+rwX /var/cache/apt/archives
           sudo apt-get update
-          sudo apt-get install -y blender libegl1 libgl1-mesa-dri libxkbcommon0 python3-numpy
+          sudo apt-get -o Dir::Cache::archives=/var/cache/apt/archives install -y blender libegl1 libgl1-mesa-dri libxkbcommon0 python3-numpy
 
       - name: Build latest development model
         working-directory: dev-source
+        env:
+          COLOSSEUM_RENDER_QUALITY: preview
         run: |
           blender --background --python blender/build_colosseum.py
           test -s output/colosseum.blend
@@ -61,6 +73,8 @@ jobs:
         # release copy only for main/tag builds, not on every development push.
         if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
         working-directory: main-source
+        env:
+          COLOSSEUM_RENDER_QUALITY: final
         shell: bash
         run: |
           if [ -f blender/build_colosseum.py ]; then
