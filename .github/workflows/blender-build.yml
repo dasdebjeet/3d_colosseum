@@ -11,20 +11,11 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: colosseum-pages
-  cancel-in-progress: false
 
 jobs:
-  build-and-deploy:
+  build-and-assemble:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    environment:
-      name: github-pages-development
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Check out latest development source
         uses: actions/checkout@v4
@@ -121,14 +112,33 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./site
+
+  deploy-pages:
+    needs: build-and-assemble
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: colosseum-pages-deployment
+      cancel-in-progress: true
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages-development
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
           enablement: true
 
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+      - name: Download assembled Pages site
+        uses: actions/download-artifact@v4
         with:
+          name: github-pages
           path: ./site
 
       - name: Deploy to GitHub Pages
