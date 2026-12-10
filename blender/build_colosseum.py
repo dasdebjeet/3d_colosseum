@@ -116,13 +116,59 @@ def arch_ring(name, center, tangent, normal, width, rise, spring_z, depth, mater
               (ix(0,0,steps),ix(1,0,steps),ix(1,1,steps),ix(0,1,steps))]
     return mesh_obj(name,verts,faces,material)
 
+def ellipse_wall_sector(name,rx,ry,thickness,z0,z1,material,start=0.0,end=math.pi,n=160):
+    """A closed half-ellipse wall segment for the far-side section cut."""
+    angles=[start+(end-start)*i/n for i in range(n+1)]
+    verts=[]
+    for z in (z0,z1):
+        for offset in (0,thickness):
+            for a in angles:
+                verts.append(ellipse_point(rx-offset,ry-offset,a,z))
+    stride=n+1; layer=2*stride; faces=[]
+    for i in range(n):
+        j=i+1
+        faces += [(i,j,layer+j,layer+i),
+                  (2*layer+i,3*layer+i,3*layer+j,2*layer+j),
+                  (i,2*layer+i,2*layer+j,j),
+                  (layer+j,3*layer+j,3*layer+i,layer+i)]
+    faces += [(0,layer,3*layer,2*layer),
+              (stride-1,2*stride-1,3*stride-1,4*stride-1)]
+    ob=mesh_obj(name,verts,faces,material); ob.hide_render=True
+    return ob
+
+
+def annular_floor_sector(name,rx0,ry0,rx1,ry1,z,thickness,material,start=0.0,end=math.pi,n=160):
+    """A closed half-ellipse floor ring for the far-side section cut."""
+    angles=[start+(end-start)*i/n for i in range(n+1)]
+    verts=[]
+    for zz in (z-thickness,z):
+        for rx,ry in ((rx0,ry0),(rx1,ry1)):
+            for a in angles:
+                verts.append(ellipse_point(rx,ry,a,zz))
+    stride=n+1; layer=2*stride; faces=[]
+    for i in range(n):
+        j=i+1
+        faces += [(i,j,stride+j,stride+i),
+                  (2*stride+i,2*stride+j,3*stride+j,3*stride+i),
+                  (i,2*stride+i,2*stride+j,j),
+                  (stride+j,3*stride+j,3*stride+i,stride+i)]
+    faces += [(0,stride,3*stride,2*stride),
+              (n,2*stride+n,3*stride+n,stride+n)]
+    ob=mesh_obj(name,verts,faces,material); ob.hide_render=True
+    return ob
+
+
 def build_foundation():
     # Broad elliptical podium and structural retaining rings.
     cylinder("Foundation datum",(0,0,-1.2),1,.1,GROUND)
     ellipse_wall("Outer podium retaining wall",P["outer_rx"],P["outer_ry"],3.2,-1.0,1.4,TUFA)
+    ellipse_wall_sector("Section | outer podium retaining wall",P["outer_rx"],P["outer_ry"],3.2,-1.0,1.4,TUFA)
     annular_floor("Podium walking surface",P["outer_rx"]-3.2,P["outer_ry"]-3.2,
                   P["outer_rx"],P["outer_ry"],1.35,.8,CUT)
+    annular_floor_sector("Section | podium walking surface",P["outer_rx"]-3.2,P["outer_ry"]-3.2,
+                         P["outer_rx"],P["outer_ry"],1.35,.8,CUT)
     ellipse_wall("Inner cavea retaining ring",P["arena_rx"]+17,P["arena_ry"]+17,2,0,2.4,TUFA)
+    ellipse_wall_sector("Section | inner cavea retaining ring",P["arena_rx"]+17,P["arena_ry"]+17,2,0,2.4,TUFA)
 
 def build_facade():
     bays=P["bays"]; rx=P["outer_rx"]; ry=P["outer_ry"]
@@ -133,8 +179,12 @@ def build_facade():
         # Continuous floor and cornice rings visually tie the repeated bays.
         annular_floor("Level %d | continuous gallery ring"%(level+1),
                       ex-4.0,ey-4.0,ex+1.2,ey+1.2,z0+height*.18,.62,CUT,240)
+        annular_floor_sector("Section | level %d gallery ring"%(level+1),
+                             ex-4.0,ey-4.0,ex+1.2,ey+1.2,z0+height*.18,.62,CUT)
         ellipse_wall("Level %d | rear spandrel wall"%(level+1),
                      ex-1.0,ey-1.0,1.2,z0+height*.90,z1,TRAV,240)
+        ellipse_wall_sector("Section | level %d spandrel wall"%(level+1),
+                            ex-1.0,ey-1.0,1.2,z0+height*.90,z1,TRAV)
         for i in range(bays):
             a=2*math.pi*(i+.5)/bays
             x,y,_=ellipse_point(ex,ey,a)
@@ -178,6 +228,8 @@ def build_facade():
         # Level datum cornice.
         ellipse_wall("Level %d | cornice band"%(level+1),ex+1.5,ey+1.5,.85,
                      z1-.65,z1, CUT,240)
+        ellipse_wall_sector("Section | level %d cornice band"%(level+1),
+                            ex+1.5,ey+1.5,.85,z1-.65,z1,CUT)
 
 def build_cavea():
     rows=P["cavea_rows"]
@@ -230,6 +282,8 @@ def build_cavea():
         z=1.8+row*.34+.04
         annular_floor("Praecinctio | gallery %d"%idx,rx-1.2,ry-1.2,
                       rx+1.8,ry+1.8,z,.28,CUT,240)
+        annular_floor_sector("Section | praecinctio %d"%idx,rx-1.2,ry-1.2,
+                             rx+1.8,ry+1.8,z,.28,CUT)
 
 def build_ambulacrum_arcades():
     """Build three concentric arcaded ambulacra beneath the seating registers.
@@ -348,6 +402,9 @@ def build_radial_vaults():
             rx_hi-1.1,ry_hi-1.1,rx_hi+1.1,ry_hi+1.1,
             z_hi-.34,.48,TUFA,240
         )
+        annular_floor_sector("Section | radial vault bearing tier %d"%tier,
+                             rx_hi-1.1,ry_hi-1.1,rx_hi+1.1,ry_hi+1.1,
+                             z_hi-.34,.48,TUFA)
 
 
 def arena_deck_half(name, side, rx, ry, z, thickness, material, segments=160):
@@ -597,8 +654,21 @@ def main():
     bpy.ops.render.render(write_still=True)
 
     # Reveal the near-side interior for a real sectional presentation image.
-    # The saved editable scene is restored to the complete monument afterward.
+    # Replace continuous elliptical rings with closed far-side half-rings so
+    # the cut edge is deliberate rather than a set of disconnected fragments.
     changed=[]
+    for ob in scene.objects:
+        if ob.name.startswith("Section |"):
+            changed.append((ob,ob.hide_render))
+            ob.hide_render=False
+        elif any(token in ob.name for token in (
+            "Outer podium retaining wall","Podium walking surface",
+            "Inner cavea retaining ring","continuous gallery ring",
+            "rear spandrel wall","cornice band","Praecinctio | gallery",
+            "upper bearing ring"
+        )):
+            changed.append((ob,ob.hide_render))
+            ob.hide_render=True
     for ob in scene.objects:
         name=ob.name
         # Keep one arena half in place as context; remove the near half
