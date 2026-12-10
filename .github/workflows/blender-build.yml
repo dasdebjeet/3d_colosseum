@@ -1,0 +1,32 @@
+name: Blender reconstruction build
+
+on:
+  push:
+    branches: [development]
+    paths:
+      - "blender/**"
+      - ".github/workflows/blender-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+      - name: Generate Colosseum scene
+        run: blender --background --python blender/build_colosseum.py
+      - name: Upload Blender project and renders
+        uses: actions/upload-artifact@v4
+        with:
+          name: colosseum-blender-build
+          path: output/
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,267 @@
+"""Procedural Blender-first Colosseum reconstruction.
+
+Run:
+    blender --background --python blender/build_colosseum.py
+
+All dimensions are metres. Values are reconstruction parameters unless noted
+otherwise in the reference notes. This is a coherent first-pass massing and
+architectural system, not a survey-grade archaeological model.
+"""
+from pathlib import Path
+import bpy, math, json
+from mathutils import Vector
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "output"
+OUT.mkdir(exist_ok=True)
+
+P = {
+    "outer_rx": 94.0, "outer_ry": 78.0,
+    "arena_rx": 43.0, "arena_ry": 27.0,
+    "facade_levels": [0.0, 10.5, 20.8, 31.0],
+    "level_heights": [10.5, 10.3, 10.2, 8.0],
+    "bays": 80, "facade_depth": 4.2,
+    "cavea_rows": 48, "cavea_inner_scale": 1.10,
+    "hypogeum_depth": 5.0, "segments": 12,
+}
+
+def mat(name, color, rough=.88, metallic=0):
+    m=bpy.data.materials.new(name); m.diffuse_color=(*color,1); m.use_nodes=True
+    bs=m.node_tree.nodes.get("Principled BSDF")
+    bs.inputs["Base Color"].default_value=(*color,1)
+    bs.inputs["Roughness"].default_value=rough
+    bs.inputs["Metallic"].default_value=metallic
+    return m
+
+TRAV=mat("Travertine | sun-warmed",(.62,.53,.41))
+CUT=mat("Travertine | cut edges",(.78,.68,.53))
+TUFA=mat("Tufa | structural core",(.39,.34,.27))
+CONC=mat("Roman concrete | vaults",(.34,.30,.25))
+MARBLE=mat("Marble | podium",(.82,.77,.67),.62)
+WOOD=mat("Timber | upper seating",(.25,.15,.08),.78)
+GROUND=mat("Archaeological ground",(.20,.19,.16))
+DARK=mat("Hypogeum shadow",(.12,.11,.095))
+
+def mesh_obj(name, verts, faces, material):
+    me=bpy.data.meshes.new(name+" mesh"); me.from_pydata(verts,[],faces)
+    me.materials.append(material); me.validate(); me.update()
+    ob=bpy.data.objects.new(name,me); bpy.context.collection.objects.link(ob)
+    return ob
+
+def cube(name, loc, dims, material, bevel=0):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=loc); o=bpy.context.object
+    o.name=name; o.dimensions=dims
+    bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
+    o.data.materials.append(material)
+    if bevel:
+        b=o.modifiers.new("Soft worn arris","BEVEL"); b.width=bevel; b.segments=2
+    return o
+
+def cylinder(name, loc, radius, depth, material, vertices=16):
+    bpy.ops.mesh.primitive_cylinder_add(vertices=vertices, radius=radius, depth=depth, location=loc)
+    o=bpy.context.object; o.name=name; o.data.materials.append(material); return o
+
+def ellipse_point(rx, ry, a, z=0):
+    return (rx*math.cos(a), ry*math.sin(a), z)
+
+def ellipse_wall(name, rx, ry, thickness, z0, z1, material, n=320):
+    verts=[]; faces=[]
+    for z in (z0,z1):
+        for offset in (0,thickness):
+            for i in range(n):
+                a=2*math.pi*i/n
+                verts.append(ellipse_point(rx-offset,ry-offset,a,z))
+    layer=n
+    for i in range(n):
+        j=(i+1)%n
+        faces += [(i,j,layer+j,layer+i),
+                  (2*layer+i,3*layer+i,3*layer+j,2*layer+j),
+                  (i,2*layer+i,2*layer+j,j),
+                  (layer+j,3*layer+j,3*layer+i,layer+i)]
+    faces += [tuple(range(n)),tuple(range(3*layer,4*layer))]
+    return mesh_obj(name,verts,faces,material)
+
+def annular_floor(name, rx0, ry0, rx1, ry1, z, thickness, material, n=320):
+    verts=[]; faces=[]
+    for zz in (z-thickness,z):
+        for rx,ry in ((rx0,ry0),(rx1,ry1)):
+            for i in range(n):
+                a=2*math.pi*i/n; verts.append(ellipse_point(rx,ry,a,zz))
+    k=n
+    for i in range(n):
+        j=(i+1)%n
+        faces += [(i,j,k+j,k+i),(2*k+i,2*k+j,3*k+j,3*k+i),
+                  (i,2*k+i,2*k+j,j),(k+j,3*k+j,3*k+i,k+i)]
+    return mesh_obj(name,verts,faces,material)
+
+def arch_ring(name, center, tangent, normal, width, rise, spring_z, depth, material, steps=20):
+    # A thick semicircular voussoir ring in the local tangent/elevation plane.
+    cx,cy=center; tx,ty=tangent; nx,ny=normal
+    verts=[]; faces=[]
+    for d in (-depth/2,depth/2):
+        for radius in (width/2,width/2+.55):
+            for i in range(steps+1):
+                a=math.pi*i/steps
+                u=radius*math.cos(a); z=spring_z+radius*math.sin(a)
+                verts.append((cx+tx*u+nx*d,cy+ty*u+ny*d,z))
+    stride=steps+1; layer=2*stride
+    def ix(d,r,i): return d*layer+r*stride+i
+    for i in range(steps):
+        faces += [(ix(0,0,i),ix(0,0,i+1),ix(0,1,i+1),ix(0,1,i)),
+                  (ix(1,0,i+1),ix(1,0,i),ix(1,1,i),ix(1,1,i+1)),
+                  (ix(0,0,i),ix(1,0,i),ix(1,0,i+1),ix(0,0,i+1)),
+                  (ix(0,1,i+1),ix(1,1,i+1),ix(1,1,i),ix(0,1,i))]
+    faces += [(ix(0,0,0),ix(0,1,0),ix(1,1,0),ix(1,0,0)),
+              (ix(0,0,steps),ix(1,0,steps),ix(1,1,steps),ix(0,1,steps))]
+    return mesh_obj(name,verts,faces,material)
+
+def build_foundation():
+    # Broad elliptical podium and structural retaining rings.
+    cylinder("Foundation datum",(0,0,-1.2),1,.1,GROUND)
+    ellipse_wall("Outer podium retaining wall",P["outer_rx"],P["outer_ry"],3.2,-1.0,1.4,TUFA)
+    annular_floor("Podium walking surface",P["outer_rx"]-3.2,P["outer_ry"]-3.2,
+                  P["outer_rx"],P["outer_ry"],1.35,.8,CUT)
+    ellipse_wall("Inner cavea retaining ring",P["arena_rx"]+17,P["arena_ry"]+17,2,0,13,TUFA)
+
+def build_facade():
+    bays=P["bays"]; rx=P["outer_rx"]; ry=P["outer_ry"]
+    for level,z0 in enumerate(P["facade_levels"]):
+        height=P["level_heights"][level]; z1=z0+height
+        radius_scale=1.0-level*.006
+        ex,ey=rx*radius_scale,ry*radius_scale
+        # Continuous floor and cornice rings visually tie the repeated bays.
+        annular_floor("Level %d | continuous gallery ring"%(level+1),
+                      ex-4.0,ey-4.0,ex+1.2,ey+1.2,z0+height*.18,.62,CUT,240)
+        ellipse_wall("Level %d | rear spandrel wall"%(level+1),
+                     ex-1.0,ey-1.0,1.2,z0+height*.40,z1,TRAV,240)
+        for i in range(bays):
+            a=2*math.pi*(i+.5)/bays
+            x,y,_=ellipse_point(ex,ey,a)
+            # Ellipse tangent and outward normal.
+            tx,ty=-ex*math.sin(a),ey*math.cos(a)
+            ln=math.hypot(tx,ty); tx/=ln; ty/=ln
+            nx,ny=math.cos(a)/ex,math.sin(a)/ey
+            ln=math.hypot(nx,ny); nx/=ln; ny/=ln
+            spacing=2*math.pi/bays*math.hypot(ex*math.sin(a),ey*math.cos(a))
+            pier_w=max(1.35,spacing*.18)
+            for side in (-1,1):
+                px=x+tx*side*spacing*.43; py=y+ty*side*spacing*.43
+                pier=cube("L%d bay %02d | pier"%(level+1,i+1),(px,py,z0+height*.48),
+                          (pier_w,2.0,height*.96),TRAV,.08)
+                pier.rotation_euler[2]=math.atan2(ty,tx)
+                cylinder("L%d bay %02d | impost"%(level+1,i+1),
+                         (px,py,z0+height*.90),pier_w*.72,.42,CUT,12)
+            if level<3:
+                arch_ring("L%d bay %02d | voussoir arch"%(level+1,i+1),
+                          (x,y),(tx,ty),(nx,ny),spacing*.66,height*.34,
+                          z0+height*.55,2.2,CUT,16)
+            else:
+                # Attic register: solid pilaster rhythm and recessed windows.
+                for side in (-1,1):
+                    px=x+tx*side*spacing*.31; py=y+ty*side*spacing*.31
+                    pil=cube("Attic | pilaster",(px,py,z0+height*.5),
+                             (spacing*.16,1.2,height*.88),CUT,.04)
+                    pil.rotation_euler[2]=math.atan2(ty,tx)
+                cube("Attic | recessed opening",(x,y,z0+height*.53),
+                     (spacing*.38,.38,height*.50),DARK,.02)
+        # Level datum cornice.
+        ellipse_wall("Level %d | cornice band"%(level+1),ex+1.5,ey+1.5,.85,
+                     z1-.65,z1, CUT,240)
+
+def build_cavea():
+    rows=P["cavea_rows"]
+    rx0,ry0=P["arena_rx"]+3,P["arena_ry"]+3
+    rx1,ry1=P["outer_rx"]-8,P["outer_ry"]-8
+    for row in range(rows):
+        t=row/rows; rx=rx0+(rx1-rx0)*t; ry=ry0+(ry1-ry0)*t
+        z=1.8+row*.34
+        # Each tread is a continuous ellipse segment; gaps at cardinal axes
+        # reserve broad radial access vomitoria in this first structural pass.
+        for sector in range(4):
+            start=sector*math.pi/2+.12; end=(sector+1)*math.pi/2-.12
+            n=20; verts=[]; faces=[]
+            for zz in (z-.18,z):
+                for rscale in (1.0,1.018):
+                    for j in range(n+1):
+                        a=start+(end-start)*j/n
+                        verts.append(ellipse_point(rx*rscale,ry*rscale,a,zz))
+            stride=n+1
+            for j in range(n):
+                faces += [(j,j+1,stride+j+1,stride+j),
+                          (2*stride+j,2*stride+j+1,3*stride+j+1,3*stride+j)]
+            mesh_obj("Cavea | row %02d sector %d"%(row+1,sector+1),verts,faces,
+                     WOOD if row>rows-7 else MARBLE if row<5 else TRAV)
+
+def build_arena_and_hypogeum():
+    annular_floor("Arena perimeter platform",P["arena_rx"],P["arena_ry"],
+                  P["arena_rx"]+2,P["arena_ry"]+2,1.2,.5,CUT)
+    # Arena surface is split into two removable halves to expose the service level.
+    for side in (-1,1):
+        cube("Arena removable deck half %s"%side,(side*21.0,0,1.55),(42,52,.35),TRAV,.05)
+    # Hypogeum footprint and a legible grid of service corridors/chambers.
+    cube("Hypogeum foundation",(0,0,-P["hypogeum_depth"]-.4),(78,43,.8),CONC)
+    for x in range(-32,33,8):
+        cube("Hypogeum longitudinal wall %d"%x,(x,0,-3.0),(.65,38,4.5),TUFA,.04)
+    for y in range(-16,17,8):
+        cube("Hypogeum transverse wall %d"%y,(0,y,-3.0),(72,.65,4.5),TUFA,.04)
+    for x in range(-28,29,8):
+        for y in (-12,-4,4,12):
+            cube("Hypogeum service chamber",(x,y,-3.1),(5.8,5.5,3.6),DARK,.05)
+    # Eight representative lift shafts rise from the service floor.
+    for i in range(8):
+        x=-28+i*8
+        cube("Hypogeum lift shaft %02d"%(i+1),(x,0,-.4),(2.6,2.6,5.5),CONC,.04)
+        for z in (-4.4,-3.5,-2.6,-1.7):
+            cube("Lift guide %02d"%i,(x,0,z),(.12,.12,.9),CUT)
+
+def build_ground():
+    cube("Site ground",(0,0,-2.3),(260,230,1.0),GROUND,.2)
+
+def aim(obj, target):
+    obj.rotation_euler=(Vector(target)-obj.location).to_track_quat("-Z","Y").to_euler()
+
+def setup_camera(name, location, target, scale, filepath):
+    bpy.ops.object.camera_add(location=location); cam=bpy.context.object
+    cam.name=name; cam.data.type="ORTHO"; cam.data.ortho_scale=scale; aim(cam,target)
+    bpy.context.scene.camera=cam
+    scene=bpy.context.scene
+    scene.render.resolution_x=1800; scene.render.resolution_y=1400
+    scene.render.resolution_percentage=100
+    scene.render.image_settings.file_format="PNG"; scene.render.filepath=str(filepath)
+    return cam
+
+def validate():
+    meshes=[o for o in bpy.context.scene.objects if o.type=="MESH"]
+    names=[o.name for o in meshes]
+    assert len(meshes)>500, "Expected a detailed procedural monument; got %d"%len(meshes)
+    assert sum("voussoir arch" in n for n in names)>=P["bays"]*3
+    assert sum("Cavea | row" in n for n in names)>=P["cavea_rows"]*4
+    assert any("Hypogeum longitudinal" in n for n in names)
+    return {"mesh_objects":len(meshes),"facade_bays":P["bays"],
+            "facade_levels":4,"arcade_arches":P["bays"]*3,
+            "cavea_rows":P["cavea_rows"],"hypogeum":"grid corridors, chambers, 8 lift shafts",
+            "units":"metres","status":"procedural geometry checks passed; dimensions are reconstruction parameters"}
+
+def main():
+    bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(use_global=False)
+    build_ground(); build_foundation(); build_facade(); build_cavea(); build_arena_and_hypogeum()
+    report=validate()
+    (OUT/"build-report.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
+    scene=bpy.context.scene
+    scene.render.engine="BLENDER_EEVEE_NEXT"
+    scene.render.resolution_percentage=60
+    scene.world.color=(.18,.18,.18)
+    bpy.ops.object.light_add(type="AREA",location=(30,-70,110))
+    key=bpy.context.object; key.data.energy=18000; key.data.shape="DISK"; key.data.size=80
+    aim(key,(0,0,12))
+    bpy.ops.object.light_add(type="AREA",location=(-80,20,55))
+    fill=bpy.context.object; fill.data.energy=9500; fill.data.size=65; aim(fill,(0,0,10))
+    setup_camera("Presentation | exterior",(180,-220,165),(0,0,14),245,OUT/"colosseum-exterior.png")
+    bpy.ops.render.render(write_still=True)
+    setup_camera("Presentation | cutaway",(130,-180,115),(0,0,0),220,OUT/"colosseum-cutaway.png")
+    bpy.ops.render.render(write_still=True)
+    bpy.ops.wm.save_as_mainfile(filepath=str(OUT/"colosseum.blend"))
+    print("COLOSSEUM_BUILD_REPORT="+json.dumps(report))
+
+if __name__=="__main__":
+    main()
