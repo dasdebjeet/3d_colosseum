@@ -532,8 +532,11 @@ def build_cavea():
         t=row/rows
         rx=rx0+(rx1-rx0)*t; ry=ry0+(ry1-ry0)*t
         z=1.8+row*.34+.04
-        annular_floor("Praecinctio | gallery %d"%idx,rx-1.2,ry-1.2,
-                      rx+1.8,ry+1.8,z,.28,CUT,240)
+        # The southern gallery arc was lost with the collapsed seating.
+        # Keep only the surviving northern half; a full ellipse bridges the
+        # ruin opening and falsely makes the cavea look intact.
+        annular_floor_sector("Praecinctio | gallery %d"%idx,rx-1.2,ry-1.2,
+                             rx+1.8,ry+1.8,z,.28,CUT,.035,math.pi-.035,240)
         annular_floor_sector("Section | praecinctio %d"%idx,rx-1.2,ry-1.2,
                              rx+1.8,ry+1.8,z,.28,CUT)
 
@@ -695,10 +698,12 @@ def build_radial_vaults():
             )
         # A continuous annular spandrel band closes the outer spring line and
         # visually ties the radial vaults back into the gallery structure.
-        annular_floor(
+        # Only the northern bearing arc survives. A continuous ring
+        # would visually stitch the missing southern vaults back together.
+        annular_floor_sector(
             "Radial vault | tier %d | upper bearing ring"%tier,
             rx_hi-1.1,ry_hi-1.1,rx_hi+1.1,ry_hi+1.1,
-            z_hi-.34,.48,TUFA,240
+            z_hi-.34,.48,TUFA,.035,math.pi-.035,240
         )
         annular_floor_sector("Section | radial vault bearing tier %d"%tier,
                              rx_hi-1.1,ry_hi-1.1,rx_hi+1.1,ry_hi+1.1,
