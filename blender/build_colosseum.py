@@ -247,17 +247,48 @@ def main():
     (OUT/"build-report.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
     scene=bpy.context.scene
     scene.render.engine="BLENDER_EEVEE"
-    scene.render.resolution_percentage=60
-    scene.world.color=(.18,.18,.18)
-    bpy.ops.object.light_add(type="AREA",location=(30,-70,110))
-    key=bpy.context.object; key.data.energy=18000; key.data.shape="DISK"; key.data.size=80
+    scene.render.resolution_percentage=70
+    scene.world.use_nodes=True
+    world_bg=scene.world.node_tree.nodes.get("Background")
+    world_bg.inputs["Color"].default_value=(.52,.49,.43,1)
+    world_bg.inputs["Strength"].default_value=.55
+    scene.view_settings.view_transform="AgX"
+    scene.view_settings.look="AgX - Medium High Contrast"
+    scene.view_settings.exposure=.7
+    scene.view_settings.gamma=1.0
+    bpy.ops.object.light_add(type="AREA",location=(25,-75,125))
+    key=bpy.context.object; key.data.energy=42000; key.data.shape="DISK"; key.data.size=95
     aim(key,(0,0,12))
-    bpy.ops.object.light_add(type="AREA",location=(-80,20,55))
-    fill=bpy.context.object; fill.data.energy=9500; fill.data.size=65; aim(fill,(0,0,10))
-    setup_camera("Presentation | exterior",(180,-220,165),(0,0,14),245,OUT/"colosseum-exterior.png")
+    bpy.ops.object.light_add(type="AREA",location=(-90,35,75))
+    fill=bpy.context.object; fill.data.energy=26000; fill.data.size=100; aim(fill,(0,0,8))
+    bpy.ops.object.light_add(type="SUN",location=(0,0,100))
+    sun=bpy.context.object; sun.data.energy=1.2; sun.data.angle=math.radians(22)
+    sun.rotation_euler=(math.radians(28),math.radians(-24),math.radians(-32))
+    exterior_cam=setup_camera("Presentation | exterior",(180,-220,165),(0,0,14),245,OUT/"colosseum-exterior.png")
     bpy.ops.render.render(write_still=True)
-    setup_camera("Presentation | cutaway",(130,-180,115),(0,0,0),220,OUT/"colosseum-cutaway.png")
+
+    # Reveal the near-side interior for a real sectional presentation image.
+    # The saved editable scene is restored to the complete monument afterward.
+    changed=[]
+    for ob in scene.objects:
+        name=ob.name
+        hide=("Outer podium retaining wall" in name or
+              "rear spandrel wall" in name)
+        if "Cavea | row" in name and (name.endswith("sector 3") or name.endswith("sector 4")):
+            hide=True
+        if any(token in name for token in (" | pier"," | impost","voussoir arch","Attic | pilaster","Attic | recessed opening")):
+            if ob.type=="MESH" and len(ob.data.vertices):
+                mean_y=sum((ob.matrix_world @ v.co).y for v in ob.data.vertices)/len(ob.data.vertices)
+                if mean_y < -2:
+                    hide=True
+        if hide:
+            changed.append((ob,ob.hide_render))
+            ob.hide_render=True
+    setup_camera("Presentation | sectional cutaway",(135,-185,105),(0,0,1),225,OUT/"colosseum-cutaway.png")
     bpy.ops.render.render(write_still=True)
+    for ob,was_hidden in changed:
+        ob.hide_render=was_hidden
+    scene.camera=exterior_cam
     bpy.ops.wm.save_as_mainfile(filepath=str(OUT/"colosseum.blend"))
     # Export a browser-ready glTF binary alongside the editable Blender source.
     bpy.ops.export_scene.gltf(filepath=str(OUT/"colosseum.glb"), export_format="GLB", export_cameras=False, export_lights=False)
