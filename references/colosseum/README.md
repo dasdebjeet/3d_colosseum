@@ -7,9 +7,9 @@
 ## Exterior, massing and completed reconstruction
 
 ### 01 — Detailed exterior reconstruction
-![Detailed Colosseum exterior reconstruction](https://media.cgtrader.com/variants/HtCYsdXorVC5E65fNq2vNzEy/78add9c2f02f2d73a43ffb3970be38683c5f15eff6ca849dc78c644f4ff9ce1b/roman-colosseum-high-detailed-3d-model-max-obj-mtl-3ds-fbx-c4d-lwo-lws.webp)
+![Detailed Colosseum exterior reconstruction](https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Colosseum_of_Rome%2C_Italy.jpg/960px-Colosseum_of_Rome%2C_Italy.jpg)
 
-Source: [CGTrader — Roman Colosseum High Detailed 3D Model](https://www.cgtrader.com/3d-models/exterior/historic/roman-colosseum-high-detailed). Marketplace preview; copyrighted, reference viewing only unless licensed.
+Source: [Wikimedia Commons — Colosseum of Rome, Italy](https://commons.wikimedia.org/wiki/File:Colosseum_of_Rome,_Italy.jpg), by Wilfredo Rodríguez, CC0 1.0. The file page records an Italian cultural-heritage reproduction notice; personal study/reference use is permitted.
 
 ### 02 — Full reconstruction with velarium
 ![Colosseum full reconstruction with awnings](https://cdn.thecollector.com/wp-content/uploads/2022/11/Colosseum-historical-reconstruction.jpg?quality=55&width=1200)
@@ -39,9 +39,9 @@ Source: [Poser Content — The Colosseum](https://posercontent.com/colosseum). P
 ## Interior, arena and cavea
 
 ### 07 — Reconstructed interior and arena
-![Colosseum reconstructed interior arena and seating](https://novikov-architect.ru/images/rome_arch/rome_arch-23.jpg?v=2)
+![Colosseum reconstructed interior arena and seating](https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Rome_-_Colosseum%2C_interior_overview.jpg/960px-Rome_-_Colosseum%2C_interior_overview.jpg)
 
-Source: [Dmitry Novikov — Architecture of Ancient Rome](https://novikov-architect.ru/rome_arch.htm). Study the cavea, arena proportions, radial divisions and exposed internal structure; consult publisher for reuse.
+Source: [Wikimedia Commons — Rome, Colosseum interior overview](https://commons.wikimedia.org/wiki/File:Rome_-_Colosseum,_interior_overview.jpg), by SRP1998, CC BY 4.0. The file page notes additional Italian cultural-heritage permissions for uses beyond personal study.
 
 ### 08 — Virtual interior 3D scene
 ![Virtual Colosseum interior](https://store-images.s-microsoft.com/image/apps.38662.13901314051157283.5b392464-0a6b-41c9-9e3a-d731772674b8.c6d0793d-84f0-4f2e-b144-6faf21b3145a)
@@ -81,14 +81,14 @@ Source: [ArchitectureCourses.org — Colosseum Architecture](https://www.archite
 Source: [ArchitectureCourses.org — Colosseum Architecture](https://www.architecturecourses.org/architecture/colosseum-architecture). Study the repeated radial vault modules, piers and annular corridors; explanatory diagram, not a measured survey.
 
 ### 15 — Hypogeum machinery and arena lifts
-![Colosseum animal lift reconstruction](https://res.cloudinary.com/dk-find-out/image/upload/q_80,w_1920,f_auto/187527_Colosseum_animal_lift_RT_o93z9r.jpg)
+![Colosseum animal lift reconstruction](https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Rome_-_Colosseum_hypogeum.jpg/960px-Rome_-_Colosseum_hypogeum.jpg)
 
-Source: [DK Find Out — Beneath the Colosseum](https://www.dkfindout.com/us/history/ancient-rome/beneath-colosseum/). Study lift cages, timber frames and trapdoor relationships; check reuse rights.
+Source: [Wikimedia Commons — Rome, Colosseum hypogeum](https://commons.wikimedia.org/wiki/File:Rome_-_Colosseum_hypogeum.jpg), by SRP1998, CC BY 4.0. This verified photograph documents the surviving underground passages and chambers; it is not a reconstruction of ancient lift machinery.
 
 ### 16 — Hypogeum CGI reconstruction
-![Colosseum hypogeum CGI reconstruction](https://www.m100.archaeologie42.de/tv-serien/k/kolosseum-aufstieg-und-fall-des-roemischen-reiches/untergang/Kolosseum-Aufstieg-und-Fall-des-Roemischen-Reiches-Untergang-p11-g.jpg?v=2)
+![Colosseum hypogeum CGI reconstruction](https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Arena_floor_and_hypogeum_of_the_Colosseum%2C_wide_view.jpg/960px-Arena_floor_and_hypogeum_of_the_Colosseum%2C_wide_view.jpg)
 
-Source: [Archäologie 42 — Colosseum: Rise and Fall of the Roman Empire](https://www.archaeologie42.de/tv-serien-k/kolosseum-aufstieg-und-fall-des-roemischen-reiches/kolosseum-aufstieg-und-fall-des-roemischen-reiches-untergang/). CGI still; check source rights.
+Source: [Wikimedia Commons — Arena floor and hypogeum of the Colosseum, wide view](https://commons.wikimedia.org/wiki/File:Arena_floor_and_hypogeum_of_the_Colosseum,_wide_view.jpg), by Wilfredo Rodríguez, CC0 1.0. This is a verified wide-angle photograph of the arena and exposed hypogeum.
 
 ### 17 — Underground lift and platform mechanisms
 ![Colosseum underground lift mechanisms](https://img.moneytimes.ru/preview/article/7/9/4/104794_w.jpeg)
