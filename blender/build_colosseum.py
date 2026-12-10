@@ -311,8 +311,13 @@ def main():
             hide=True
         if any(token in name for token in (" | pier"," | impost","voussoir arch","Attic | pilaster","Attic | recessed opening")):
             if ob.type=="MESH" and len(ob.data.vertices):
-                mean_y=sum((ob.matrix_world @ v.co).y for v in ob.data.vertices)/len(ob.data.vertices)
-                if mean_y < -2:
+                # cube-based elements use object-space placement; procedural arch
+                # meshes store their generated coordinates directly in world space.
+                if "voussoir arch" in name:
+                    mean_y=sum(v.co.y for v in ob.data.vertices)/len(ob.data.vertices)
+                else:
+                    mean_y=ob.location.y
+                if mean_y < -4:
                     hide=True
         if hide:
             changed.append((ob,ob.hide_render))
