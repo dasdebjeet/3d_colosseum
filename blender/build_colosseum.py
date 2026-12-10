@@ -321,7 +321,8 @@ def main():
         # Full elliptical floor/cornice rings cross the section plane and
         # appear as detached floating bands when the near facade is removed.
         # Suppress exterior rings in the cutaway; internal praecinctiones remain.
-        hide=("Outer podium retaining wall" in name or
+        hide=("Arena perimeter platform" in name or
+              "Outer podium retaining wall" in name or
               "Podium walking surface" in name or
               "rear spandrel wall" in name or
               "continuous gallery ring" in name or
