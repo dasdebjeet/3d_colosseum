@@ -291,6 +291,55 @@ def build_ambulacrum_arcades():
             )
 
 
+
+def build_radial_vaults():
+    """Tie successive annular galleries together with radial barrel-vault ribs.
+
+    The ribs span between the three ambulacrum levels and follow the ellipse
+    at each bay. Their spring points land at the shared annular gallery zones.
+    """
+    rows=P["cavea_rows"]
+    rx0,ry0=P["arena_rx"]+3,P["arena_ry"]+3
+    rx1,ry1=P["outer_rx"]-8,P["outer_ry"]-8
+    levels=(12,24,36)
+    for tier,(lower_row,upper_row) in enumerate(zip(levels[:-1],levels[1:]),start=1):
+        lo=lower_row/rows
+        hi=upper_row/rows
+        rx_lo=rx0+(rx1-rx0)*lo; ry_lo=ry0+(ry1-ry0)*lo
+        rx_hi=rx0+(rx1-rx0)*hi; ry_hi=ry0+(ry1-ry0)*hi
+        z_lo=1.8+lower_row*.34+.04
+        z_hi=1.8+upper_row*.34+.04
+        # Radial vault ribs occupy every bay and align with the repeated
+        # ambulacrum pier rhythm; the elliptical radial vector sets their span.
+        for i in range(P["bays"]):
+            a=2*math.pi*(i+.5)/P["bays"]
+            p0=Vector(ellipse_point(rx_lo,ry_lo,a))
+            p1=Vector(ellipse_point(rx_hi,ry_hi,a))
+            span=p1-p0
+            radial=Vector((math.cos(a),math.sin(a),0))
+            radial.normalize()
+            tangent=Vector((-math.sin(a),math.cos(a),0))
+            tangent.normalize()
+            center=(p0+p1)*.5
+            width=span.length*.94
+            spring=z_lo+.32
+            rise=min(1.85,(z_hi-z_lo)*.48)
+            arch_ring(
+                "Radial vault | tier %d | bay %02d | arch"%(tier,i+1),
+                (center.x,center.y),
+                (radial.x,radial.y),
+                (tangent.x,tangent.y),
+                width,rise,spring,1.35,CONC,18
+            )
+        # A continuous annular spandrel band closes the outer spring line and
+        # visually ties the radial vaults back into the gallery structure.
+        annular_floor(
+            "Radial vault | tier %d | upper bearing ring"%tier,
+            rx_hi-1.1,ry_hi-1.1,rx_hi+1.1,ry_hi+1.1,
+            z_hi-.34,.48,TUFA,240
+        )
+
+
 def arena_deck_half(name, side, rx, ry, z, thickness, material, segments=160):
     """Elliptical half-deck with a straight removable centre seam."""
     start,end=(-math.pi/2,math.pi/2) if side>0 else (math.pi/2,3*math.pi/2)
@@ -422,6 +471,7 @@ def validate():
     assert sum("Vomitorium | lane" in n for n in names)==P["cavea_rows"]*4
     assert sum("Praecinctio | gallery" in n for n in names)==3
     assert sum("Ambulacrum | level" in n and "| arch" in n for n in names)==P["bays"]*3, "Three arcaded ambulacra must be complete"
+    assert sum("Radial vault | tier" in n and "| arch" in n for n in names)==P["bays"]*2, "Two radial vault tiers must connect the ambulacra"
     deck_halves=[o for o in meshes if "Arena removable deck half" in o.name]
     assert len(deck_halves)==2, "Arena must contain both removable deck halves"
     deck_by_name={o.name:o for o in deck_halves}
@@ -434,14 +484,14 @@ def validate():
     return {"mesh_objects":len(meshes),"facade_bays":P["bays"],
             "facade_levels":4,"arcade_arches":P["bays"]*3,
             "cavea_rows":P["cavea_rows"],"vomitoria_steps":P["cavea_rows"]*4,
-            "praecinctiones":3,"ambulacrum_arches":P["bays"]*3,
+            "praecinctiones":3,"ambulacrum_arches":P["bays"]*3,"radial_vault_arches":P["bays"]*2,
             "hypogeum":"grid corridors, chambers, 8 detailed lift hoists",
             "hoist_ropes":16,"handwheels":8,
             "units":"metres","status":"procedural geometry checks passed; dimensions are reconstruction parameters"}
 
 def main():
     bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(use_global=False)
-    build_ground(); build_foundation(); build_facade(); build_cavea(); build_ambulacrum_arcades(); build_arena_and_hypogeum()
+    build_ground(); build_foundation(); build_facade(); build_cavea(); build_ambulacrum_arcades(); build_radial_vaults(); build_arena_and_hypogeum()
     report=validate()
     (OUT/"build-report.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
     scene=bpy.context.scene
