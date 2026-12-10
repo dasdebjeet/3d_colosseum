@@ -1,5 +1,6 @@
 name: Colosseum — Blender build and GitHub Pages
 # Every development push rebuilds the model and refreshes the preview gallery.
+# Validation is part of the same build so broken geometry never reaches Pages.
 
 on:
   push:
