@@ -338,8 +338,15 @@ def build_arena_and_hypogeum():
             cube("Lift guide %02d"%i,(x,0,z),(.12,.12,.9),CUT)
     build_lift_mechanisms()
 
+def segment_cylinder(name, start, end, radius, material, vertices=12):
+    a=Vector(start); b=Vector(end); delta=b-a
+    obj=cylinder(name,(a+b)*.5,radius,delta.length,material,vertices)
+    obj.rotation_euler=delta.to_track_quat("Z","Y").to_euler()
+    return obj
+
+
 def build_lift_mechanisms():
-    """Add legible timber hoists and guided lift cages to the hypogeum."""
+    """Add timber hoists, guided cages, ropes and manual winding details."""
     for i in range(8):
         x=-28+i*8
         for dx in (-1.45,1.45):
@@ -365,6 +372,24 @@ def build_lift_mechanisms():
             wheel=cylinder("Hypogeum lift %02d | pulley drum"%(i+1),
                            (x+dx,0,1.65),.48,.24,WOOD,20)
             wheel.rotation_euler[1]=math.pi/2
+            # Paired hemp lines descend from the drums to the lifting cage.
+            segment_cylinder(
+                "Hypogeum lift %02d | hemp hoist rope"%(i+1),
+                (x+dx,0,1.48),(x+dx,0,-.48),.035,WOOD,10
+            )
+        # A hand-spoked winding wheel and crank make the manual mechanism legible.
+        handwheel=cylinder("Hypogeum lift %02d | handwheel"%(i+1),
+                           (x+1.85,0,1.65),.72,.14,WOOD,24)
+        handwheel.rotation_euler[1]=math.pi/2
+        for spoke in range(4):
+            angle=spoke*math.pi/2
+            end=(x+1.85,math.cos(angle)*.62,1.65+math.sin(angle)*.62)
+            segment_cylinder(
+                "Hypogeum lift %02d | handwheel spoke"%(i+1),
+                (x+1.85,0,1.65),end,.055,CUT,8
+            )
+        cube("Hypogeum lift %02d | crank grip"%(i+1),
+             (x+2.05,-.82,1.65),(.16,.48,.16),WOOD,.04)
         cube("Hypogeum lift %02d | trapdoor sill"%(i+1),
              (x,0,.34),(3.2,3.2,.18),CUT,.025)
 
@@ -490,9 +515,9 @@ def main():
     # Keeping this outside the object loop prevents one camera per scene object.
     setup_camera(
         "Presentation | hypogeum low oblique",
-        (48,-68,27),
-        (0,0,-1.8),
-        104,
+        (39,-55,23),
+        (0,0,-2.0),
+        82,
         OUT/"colosseum-hypogeum.png",
     )
     bpy.ops.render.render(write_still=True)
