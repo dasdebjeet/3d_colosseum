@@ -416,6 +416,9 @@ def validate():
     assert sum("voussoir arch" in n for n in names)>=P["bays"]*3
     assert sum("Cavea | row" in n for n in names)>=P["cavea_rows"]*4
     assert any("Hypogeum longitudinal" in n for n in names)
+    assert sum("Hypogeum lift" in n and "hemp hoist rope" in n for n in names)==16, "Eight lifts must each have paired hoist ropes"
+    assert sum("Hypogeum lift" in n and "| handwheel" in n for n in names)==8, "Each lift must have a manual handwheel"
+    assert sum("Hypogeum lift" in n and "| handwheel spoke" in n for n in names)==32, "Each handwheel must have four spokes"
     assert sum("Vomitorium | lane" in n for n in names)==P["cavea_rows"]*4
     assert sum("Praecinctio | gallery" in n for n in names)==3
     assert sum("Ambulacrum | level" in n and "| arch" in n for n in names)==P["bays"]*3, "Three arcaded ambulacra must be complete"
@@ -432,7 +435,8 @@ def validate():
             "facade_levels":4,"arcade_arches":P["bays"]*3,
             "cavea_rows":P["cavea_rows"],"vomitoria_steps":P["cavea_rows"]*4,
             "praecinctiones":3,"ambulacrum_arches":P["bays"]*3,
-            "hypogeum":"grid corridors, chambers, 8 lift shafts",
+            "hypogeum":"grid corridors, chambers, 8 detailed lift hoists",
+            "hoist_ropes":16,"handwheels":8,
             "units":"metres","status":"procedural geometry checks passed; dimensions are reconstruction parameters"}
 
 def main():
