@@ -231,6 +231,42 @@ def build_facade():
         ellipse_wall_sector("Section | level %d cornice band"%(level+1),
                             ex+1.5,ey+1.5,.85,z1-.65,z1,CUT)
 
+def build_main_entrances():
+    """Add four monumental ground-level portals and approach stairways."""
+    rx,ry=P["outer_rx"],P["outer_ry"]
+    for portal,a in enumerate((0,math.pi/2,math.pi,3*math.pi/2),start=1):
+        x,y,_=ellipse_point(rx,ry,a)
+        tx,ty=-rx*math.sin(a),ry*math.cos(a)
+        tangent_len=math.hypot(tx,ty); tx/=tangent_len; ty/=tangent_len
+        nx,ny=math.cos(a)/rx,math.sin(a)/ry
+        normal_len=math.hypot(nx,ny); nx/=normal_len; ny/=normal_len
+        # A taller entrance arch is superimposed on the ordinary ground arcade.
+        arch_ring("Main entrance %d | monumental arch"%portal,
+                  (x,y),(tx,ty),(nx,ny),8.6,6.25,1.35,2.8,CUT,28)
+        for side in (-1,1):
+            px=x+tx*4.35*side; py=y+ty*4.35*side
+            pier=cube("Main entrance %d | flanking pier"%portal,
+                      (px,py,4.45),(1.55,2.8,9.0),TRAV,.08)
+            pier.rotation_euler[2]=math.atan2(ty,tx)
+            cap=cube("Main entrance %d | capital"%portal,
+                     (px,py,8.95),(2.15,3.1,.62),CUT,.05)
+            cap.rotation_euler[2]=math.atan2(ty,tx)
+        # Recessed dark plane makes the entrance read as a passage through the
+        # façade rather than a freestanding decorative arch.
+        shadow=cube("Main entrance %d | passage shadow"%portal,
+                    (x+nx*1.8,y+ny*1.8,4.15),(7.1,.22,5.6),DARK,.02)
+        shadow.rotation_euler[2]=math.atan2(ty,tx)
+        # Broad stone approach steps climb from the site datum to the podium.
+        for step_idx in range(8):
+            t=step_idx/7
+            radius=1.055-.055*t
+            sx,sy,_=ellipse_point(rx*radius,ry*radius,a)
+            z=-.22+step_idx*.22
+            tread=cube("Main entrance %d | approach step %02d"%(portal,step_idx+1),
+                       (sx,sy,z),(7.6,1.05,.28),CUT,.035)
+            tread.rotation_euler[2]=math.atan2(ty,tx)
+
+
 def build_cavea():
     rows=P["cavea_rows"]
     rx0,ry0=P["arena_rx"]+3,P["arena_ry"]+3
@@ -623,7 +659,7 @@ def validate():
 
 def main():
     bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(use_global=False)
-    build_ground(); build_foundation(); build_facade(); build_cavea(); build_ambulacrum_arcades(); build_radial_vaults(); build_arena_and_hypogeum()
+    build_ground(); build_foundation(); build_facade(); build_main_entrances(); build_cavea(); build_ambulacrum_arcades(); build_radial_vaults(); build_arena_and_hypogeum()
     report=validate()
     (OUT/"build-report.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
     scene=bpy.context.scene
