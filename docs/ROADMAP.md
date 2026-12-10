@@ -14,7 +14,7 @@
 
 ## Milestone 2 — Monument massing and façade
 
-**Current visual QA (build `583607b`, Actions run `48473604308`):** The exterior, cutaway and hypogeum PNGs are generated and open correctly. They are still early structural previews, not reference-equivalent final imagery. The exterior is too plain; the cutaway has abrupt exposed edges and visually disconnected fragments; the hypogeum view reads as a flat top-down grid rather than a convincing underground architectural scene. Do not mark the modelling milestones complete based on geometry assertions or a green workflow alone.
+**Current visual QA (build `42334ac`, Actions run #61):** Exterior, interior, cutaway and hypogeum renders are generated. The exterior reads too pale and the interior camera is too compressed; the diagonal cutaway camera is misaligned with the Y=0 section plane, leaving near-side fragments. These are being addressed in parallel in development builds #62–64 (material/lighting PR #86, interior framing PR #87, cutaway alignment PR #88). The renders remain structural previews, not reference-equivalent final imagery. Do not mark modelling milestones complete based on geometry assertions or a green workflow alone.
 - [ ] Elliptical footprint and arena proportions.
 - [ ] Three superimposed arcade levels and attic storey.
 - [ ] Repeated piers, arches, entablatures, cornices and attic openings.
@@ -45,7 +45,10 @@
 ## Milestone 4 — Detail and presentation
 
 **Active material work (not yet visually accepted):**
-- Procedural noise-driven colour variation and subtle bump relief have been added to travertine, cut stone, tufa, Roman concrete and marble (PR #69). Confirm the scale and contrast in the next exterior and cutaway renders.
+- Procedural noise-driven colour variation and subtle bump relief have been added to travertine, cut stone, tufa, Roman concrete and marble (PR #69).
+- PR #86 deepens the stone palette and reduces exposure/fill lighting; visual acceptance is pending the next generated exterior and cutaway renders.
+- PR #87 raises and widens the dedicated cavea interior camera; inspect the next interior render before acceptance.
+- PR #88 aligns the cutaway camera to the Y=0 section plane used by the half-ring geometry and near-side visibility pass; inspect the next cutaway render for a clean section edge.
 - [ ] Improve physically legible daylight, material response and render contrast.
 - [ ] Produce a genuine sectional/cutaway render exposing the cavea and hypogeum.
 - [ ] Stone material variation, block joints and weathering.
