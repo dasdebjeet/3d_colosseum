@@ -78,7 +78,6 @@ def ellipse_wall(name, rx, ry, thickness, z0, z1, material, n=320):
                   (2*layer+i,3*layer+i,3*layer+j,2*layer+j),
                   (i,2*layer+i,2*layer+j,j),
                   (layer+j,3*layer+j,3*layer+i,layer+i)]
-    faces += [tuple(range(n)),tuple(range(3*layer,4*layer))]
     return mesh_obj(name,verts,faces,material)
 
 def annular_floor(name, rx0, ry0, rx1, ry1, z, thickness, material, n=320):
@@ -196,8 +195,7 @@ def build_arena_and_hypogeum():
     annular_floor("Arena perimeter platform",P["arena_rx"],P["arena_ry"],
                   P["arena_rx"]+2,P["arena_ry"]+2,1.2,.5,CUT)
     # Arena surface is split into two removable halves to expose the service level.
-    for side in (-1,1):
-        cube("Arena removable deck half %s"%side,(side*21.0,0,1.55),(42,52,.35),TRAV,.05)
+    cube("Arena removable deck half | retained half",(-21.0,0,1.55),(42,52,.35),TRAV,.05)
     # Hypogeum footprint and a legible grid of service corridors/chambers.
     cube("Hypogeum foundation",(0,0,-P["hypogeum_depth"]-.4),(78,43,.8),CONC)
     for x in range(-32,33,8):
@@ -206,7 +204,7 @@ def build_arena_and_hypogeum():
         cube("Hypogeum transverse wall %d"%y,(0,y,-3.0),(72,.65,4.5),TUFA,.04)
     for x in range(-28,29,8):
         for y in (-12,-4,4,12):
-            cube("Hypogeum service chamber",(x,y,-3.1),(5.8,5.5,3.6),DARK,.05)
+            cube("Hypogeum chamber floor",(x,y,-5.25),(5.8,5.5,.16),DARK,.02)
     # Eight representative lift shafts rise from the service floor.
     for i in range(8):
         x=-28+i*8
