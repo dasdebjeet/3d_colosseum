@@ -168,13 +168,13 @@ def annular_floor_sector(name,rx0,ry0,rx1,ry1,z,thickness,material,start=0.0,end
 def build_foundation():
     # Broad elliptical podium and structural retaining rings.
     cylinder("Foundation datum",(0,0,-1.2),1,.1,GROUND)
-    ellipse_wall("Outer podium retaining wall",P["outer_rx"],P["outer_ry"],3.2,-1.0,1.4,TUFA)
+    ellipse_wall_sector("Outer podium retaining wall | surviving north",P["outer_rx"],P["outer_ry"],3.2,-1.0,1.4,TUFA,.035,math.pi-.035,240)
     ellipse_wall_sector("Section | outer podium retaining wall",P["outer_rx"],P["outer_ry"],3.2,-1.0,1.4,TUFA)
-    annular_floor("Podium walking surface",P["outer_rx"]-3.2,P["outer_ry"]-3.2,
-                  P["outer_rx"],P["outer_ry"],1.35,.8,CUT)
+    annular_floor_sector("Podium walking surface | surviving north",P["outer_rx"]-3.2,P["outer_ry"]-3.2,
+                         P["outer_rx"],P["outer_ry"],1.35,.8,CUT,.035,math.pi-.035,240)
     annular_floor_sector("Section | podium walking surface",P["outer_rx"]-3.2,P["outer_ry"]-3.2,
                          P["outer_rx"],P["outer_ry"],1.35,.8,CUT)
-    ellipse_wall("Inner cavea retaining ring",P["arena_rx"]+17,P["arena_ry"]+17,2,0,2.4,TUFA)
+    ellipse_wall_sector("Inner cavea retaining ring | surviving north",P["arena_rx"]+17,P["arena_ry"]+17,2,0,2.4,TUFA,.035,math.pi-.035,240)
     ellipse_wall_sector("Section | inner cavea retaining ring",P["arena_rx"]+17,P["arena_ry"]+17,2,0,2.4,TUFA)
 
 def build_facade():
@@ -463,19 +463,18 @@ def build_cavea():
             # The upper southern cavea has also suffered progressive collapse.
             # Preserve full seating inward, then expose increasingly broad,
             # stepped losses across the outer southern tiers.
-            if row<30:
-                visible_ranges=[(base_start,base_end)]
-            else:
-                # Damage propagates downward and widens around the southern
-                # crown; by the uppermost rows the loss crosses the south axis
-                # and removes the central southern seating register entirely.
-                collapse_start=math.radians(200.0-max(0,row-30)*2.0)
-                collapse_end=math.radians(340.0+max(0,row-30)*2.0)
-                visible_ranges=[]
-                if base_start<collapse_start:
-                    visible_ranges.append((base_start,min(base_end,collapse_start)))
-                if base_end>collapse_end:
-                    visible_ranges.append((max(base_start,collapse_end),base_end))
+            # The southern cavea is damaged through its full height, not just
+            # the uppermost tiers. The loss widens with elevation: lower inner
+            # rows retain broken side fragments, while the upper southern
+            # seating is removed across a broad continuous sector.
+            damage_t=row/max(1,rows-1)
+            collapse_start=math.radians(214.0-20.0*damage_t)
+            collapse_end=math.radians(326.0+20.0*damage_t)
+            visible_ranges=[]
+            if base_start<collapse_start:
+                visible_ranges.append((base_start,min(base_end,collapse_start)))
+            if base_end>collapse_end:
+                visible_ranges.append((max(base_start,collapse_end),base_end))
             for fragment,(start,end) in enumerate(visible_ranges,start=1):
                 if end-start<.02:
                     continue
