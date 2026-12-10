@@ -124,26 +124,33 @@ def annular_floor(name, rx0, ry0, rx1, ry1, z, thickness, material, n=320):
     return mesh_obj(name,verts,faces,material)
 
 def arch_ring(name, center, tangent, normal, width, rise, spring_z, depth, material, steps=20):
-    # A thick semicircular voussoir ring in the local tangent/elevation plane.
+    # Build individually separated wedge-shaped voussoirs as disconnected
+    # islands in one editable mesh. Tiny joints make the masonry legible
+    # without multiplying the scene's object count.
     cx,cy=center; tx,ty=tangent; nx,ny=normal
     verts=[]; faces=[]
-    for d in (-depth/2,depth/2):
-        for ring in (0,1):
-            half_width=width/2+ring*.55
-            arch_rise=rise+ring*.55
-            for i in range(steps+1):
-                a=math.pi*i/steps
-                u=half_width*math.cos(a); z=spring_z+arch_rise*math.sin(a)
-                verts.append((cx+tx*u+nx*d,cy+ty*u+ny*d,z))
-    stride=steps+1; layer=2*stride
-    def ix(d,r,i): return d*layer+r*stride+i
+    joint_gap=min(.012,.015/max(width/2+.55,rise+.55))
     for i in range(steps):
-        faces += [(ix(0,0,i),ix(0,0,i+1),ix(0,1,i+1),ix(0,1,i)),
-                  (ix(1,0,i+1),ix(1,0,i),ix(1,1,i),ix(1,1,i+1)),
-                  (ix(0,0,i),ix(1,0,i),ix(1,0,i+1),ix(0,0,i+1)),
-                  (ix(0,1,i+1),ix(1,1,i+1),ix(1,1,i),ix(0,1,i))]
-    faces += [(ix(0,0,0),ix(0,1,0),ix(1,1,0),ix(1,0,0)),
-              (ix(0,0,steps),ix(1,0,steps),ix(1,1,steps),ix(0,1,steps))]
+        a0=math.pi*i/steps+joint_gap
+        a1=math.pi*(i+1)/steps-joint_gap
+        base=len(verts)
+        for d in (-depth/2,depth/2):
+            for ring in (0,1):
+                half_width=width/2+ring*.55
+                arch_rise=rise+ring*.55
+                for a in (a0,a1):
+                    u=half_width*math.cos(a)
+                    z=spring_z+arch_rise*math.sin(a)
+                    verts.append((cx+tx*u+nx*d,cy+ty*u+ny*d,z))
+        # front/back, intrados/extrados and the two radial joints of this block
+        faces += [
+            (base,base+1,base+3,base+2),
+            (base+4,base+6,base+7,base+5),
+            (base,base+4,base+5,base+1),
+            (base+2,base+3,base+7,base+6),
+            (base,base+2,base+6,base+4),
+            (base+1,base+5,base+7,base+3),
+        ]
     return mesh_obj(name,verts,faces,material)
 
 def ellipse_wall_sector(name,rx,ry,thickness,z0,z1,material,start=0.0,end=math.pi,n=160):
