@@ -1009,18 +1009,18 @@ def main():
     scene.world.use_nodes=True
     world_bg=scene.world.node_tree.nodes.get("Background")
     world_bg.inputs["Color"].default_value=(.52,.49,.43,1)
-    world_bg.inputs["Strength"].default_value=.55
+    world_bg.inputs["Strength"].default_value=.32
     scene.view_settings.view_transform="AgX"
     scene.view_settings.look="AgX - Medium High Contrast"
-    scene.view_settings.exposure=.7
+    scene.view_settings.exposure=0.0
     scene.view_settings.gamma=1.0
     bpy.ops.object.light_add(type="AREA",location=(25,-75,125))
-    key=bpy.context.object; key.data.energy=42000; key.data.shape="DISK"; key.data.size=95
+    key=bpy.context.object; key.data.energy=36000; key.data.shape="DISK"; key.data.size=82
     aim(key,(0,0,12))
     bpy.ops.object.light_add(type="AREA",location=(-90,35,75))
-    fill=bpy.context.object; fill.data.energy=26000; fill.data.size=100; aim(fill,(0,0,8))
+    fill=bpy.context.object; fill.data.energy=15000; fill.data.size=110; aim(fill,(0,0,8))
     bpy.ops.object.light_add(type="SUN",location=(0,0,100))
-    sun=bpy.context.object; sun.data.energy=1.2; sun.data.angle=math.radians(22)
+    sun=bpy.context.object; sun.data.energy=1.0; sun.data.angle=math.radians(18)
     sun.rotation_euler=(math.radians(28),math.radians(-24),math.radians(-32))
     # Keep both deck halves visible in the normal exterior presentation.
     # The sectional pass below temporarily hides the removable half only.
@@ -1031,7 +1031,7 @@ def main():
     # Dedicated south-facing elevation makes the missing ambulatory rings,
     # surviving end buttresses and reconstructed forecourt legible at a glance.
     setup_camera("Presentation | southern ruin elevation",
-                 (0,-255,72),(0,-4,12),248,OUT/"colosseum-south.png")
+                 (-72,-238,84),(0,-4,12),222,OUT/"colosseum-south.png")
     bpy.ops.render.render(write_still=True)
 
     exterior_cam=setup_camera("Presentation | exterior",(115,-245,145),(0,-3,14),250,OUT/"colosseum-exterior.png")
