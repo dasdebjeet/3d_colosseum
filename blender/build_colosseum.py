@@ -303,44 +303,55 @@ def build_main_entrances():
 
 
 def build_present_day_ruins():
-    """Scatter collapsed masonry along the missing southern perimeter.
+    """Represent the cleared southern collapse with surviving foundations.
 
-    The pattern is deterministic so every rebuild produces the same ruin field.
-    Existing approved stone materials are reused; no palette or lighting changes.
+    The archaeological site is not a field of uniformly scattered blocks:
+    most loose masonry was removed during later clearance and excavation.
+    Keep only low, embedded pier-footing traces and the two substantial
+    masonry abutments where the surviving northern shell terminates.
     """
-    for i in range(112):
-        a=math.radians(198 + (i*137.507764)%154)
-        radius=82 + (i*17.371)%18
-        x,y,_=ellipse_point(radius, radius*.84, a)
-        size_x=.7 + (i%5)*.31
-        size_y=.55 + (i%4)*.24
-        size_z=.28 + (i%6)*.13
-        z=.35 + (i%4)*.16
-        stone=cube("Ruin debris | perimeter block %03d"%i,
-                   (x,y,z),(size_x,size_y,size_z),
-                   (TRAV,CUT,TUFA)[i%3],.035)
-        stone.rotation_euler[2]=a*.7 + (i%7)*.11
-        stone.rotation_euler[1]=((i%3)-1)*.10
-    # Broken seating and collapsed inner masonry are scattered across the
-    # exposed southern cavea, at heights following the surviving seating rake.
-    for i in range(58):
-        a=math.radians(202 + (i*91.73)%142)
-        radius=49 + (i*13.17)%31
-        x,y,_=ellipse_point(radius,radius*.84,a)
-        z=4.0 + (radius-49)*.39 + (i%5)*.12
-        dims=(.55+(i%4)*.28,.42+(i%3)*.31,.25+(i%5)*.11)
-        block=cube("Ruin debris | collapsed cavea block %03d"%i,
-                   (x,y,z),dims,(TRAV,CUT,TUFA)[(i+1)%3],.025)
-        block.rotation_euler[2]=a+(i%6)*.13
-    # Larger fallen masonry fragments mark the broken ends of the southern wall.
-    for side,angle in enumerate((math.radians(195),math.radians(345))):
-        for j in range(7):
-            r=88+j*.72
-            x,y,_=ellipse_point(r,r*.84,angle+(j-3)*.012)
-            block=cube("Ruin debris | collapsed wall fragment %02d"%(side*7+j),
-                       (x,y,.65+j*.08),(2.1+(j%3)*.45,.8, .55+(j%2)*.22),
-                       TRAV if j%2 else CUT,.06)
-            block.rotation_euler[2]=angle+(j-3)*.09
+    # Foundation pads follow the former southern perimeter at irregular
+    # intervals. Their low profile reads as archaeological remains, not debris.
+    for i,deg in enumerate((202,214,229,247,263,281,299,316,333)):
+        a=math.radians(deg)
+        x,y,_=ellipse_point(P["outer_rx"]-1.2,P["outer_ry"]-1.2,a)
+        tx,ty=-P["outer_rx"]*math.sin(a),P["outer_ry"]*math.cos(a)
+        ln=math.hypot(tx,ty); tx/=ln; ty/=ln
+        nx,ny=math.cos(a),math.sin(a)
+        pad=cube("Southern collapse | surviving footing %02d"%(i+1),
+                 (x,y,.55),(2.5+(i%3)*.55,2.0,.85),TUFA,.08)
+        pad.rotation_euler[2]=math.atan2(ty,tx)
+        cap=cube("Southern collapse | footing cap %02d"%(i+1),
+                 (x+nx*.18,y+ny*.18,1.02),(1.65+(i%2)*.35,1.55,.22),CUT,.04)
+        cap.rotation_euler[2]=math.atan2(ty,tx)
+
+    # The surviving north-east and north-west ends are massive, battered
+    # masonry returns rather than thin, mechanically severed wall edges.
+    for idx,deg in enumerate((195,345),start=1):
+        a=math.radians(deg)
+        x,y,_=ellipse_point(P["outer_rx"]-1.8,P["outer_ry"]-1.8,a)
+        tx,ty=-P["outer_rx"]*math.sin(a),P["outer_ry"]*math.cos(a)
+        ln=math.hypot(tx,ty); tx/=ln; ty/=ln
+        nx,ny=math.cos(a),math.sin(a)
+        # Broad lower mass and a stepped upper shoulder, all using approved stone.
+        for tier,(width,depth,height,zoff,radial) in enumerate((
+            (8.4,5.8,8.8,4.4,0.0),
+            (7.0,5.1,6.2,11.8,.25),
+            (5.6,4.4,4.3,17.0,.48),
+        ),start=1):
+            px=x+nx*radial; py=y+ny*radial
+            block=cube("Southern collapse | end buttress %d tier %d"%(idx,tier),
+                       (px,py,zoff),(width,depth,height),
+                       TUFA if tier==1 else TRAV,.12)
+            block.rotation_euler[2]=math.atan2(ty,tx)
+        # Broken, stepped crown stones make the top profile irregular.
+        for j in range(3):
+            px=x+nx*(.8+j*.65)+tx*((j-1)*1.35)
+            py=y+ny*(.8+j*.65)+ty*((j-1)*1.35)
+            block=cube("Southern collapse | broken crown %d-%d"%(idx,j+1),
+                       (px,py,20.2+(j%2)*.55),(2.2,2.5,1.25),
+                       CUT if j==1 else TRAV,.07)
+            block.rotation_euler[2]=math.atan2(ty,tx)+(j-1)*.12
 
 
 def build_cavea():
@@ -353,10 +364,9 @@ def build_cavea():
         # Each tread is a continuous ellipse segment; gaps at cardinal axes
         # reserve broad radial access vomitoria in this first structural pass.
         for sector in range(4):
-            # Southern seating is also damaged: upper outer registers are
-            # discontinuous, exposing the surviving interior structure.
-            if sector in (2,3) and row>=28 and (row+sector)%3!=0:
-                continue
+            # Keep the surviving cavea structurally continuous. The major
+            # southern loss is the outer ambulatory shell, not random holes
+            # punched through otherwise coherent seating tiers.
             start=sector*math.pi/2+.12; end=(sector+1)*math.pi/2-.12
             n=20; verts=[]; faces=[]
             for zz in (z-.18,z):
@@ -846,7 +856,7 @@ def main():
     for ob in scene.objects:
         if "Arena removable deck half" in ob.name:
             ob.hide_render=False
-    exterior_cam=setup_camera("Presentation | exterior",(180,-220,165),(0,0,14),245,OUT/"colosseum-exterior.png")
+    exterior_cam=setup_camera("Presentation | exterior",(115,-245,145),(0,-3,14),250,OUT/"colosseum-exterior.png")
     bpy.ops.render.render(write_still=True)
 
     # Reveal the near-side interior for a real sectional presentation image.
@@ -893,7 +903,7 @@ def main():
         if hide:
             changed.append((ob,ob.hide_render))
             ob.hide_render=True
-    setup_camera("Presentation | sectional cutaway",(155,-205,125),(0,-2,13),220,OUT/"colosseum-cutaway.png")
+    setup_camera("Presentation | sectional cutaway",(130,-225,118),(0,-1,13),225,OUT/"colosseum-cutaway.png")
     bpy.ops.render.render(write_still=True)
     for ob,was_hidden in changed:
         ob.hide_render=was_hidden
