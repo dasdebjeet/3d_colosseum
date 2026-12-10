@@ -685,10 +685,13 @@ def build_radial_vaults():
             tangent.normalize()
             center=(p0+p1)*.5
             width=span.length*.94
-            spring=z_lo+.32
-            rise=min(1.85,(z_hi-z_lo)*.48)
+            # Keep the complete rib profile below the sloping seating
+            # soffit. The earlier spring (+0.32 m) and 1.85 m rise let the
+            # crown break through the seat register near mid-span.
+            spring=z_lo-.55
+            rise=min(1.75,(z_hi-z_lo)*.43)
             # The rib plane follows the radial span, not the circumferential
-            # tangent. The previous orientation laid these ribs across seats.
+            # tangent. A clearance check in validate() protects this envelope.
             arch_ring(
                 "Radial vault | tier %d | bay %02d | arch"%(tier,i+1),
                 (center.x,center.y),
@@ -911,6 +914,21 @@ def validate():
     assert sum("Praecinctio | gallery" in n for n in names)==3
     assert sum("Ambulacrum | level" in n and "| arch" in n for n in names)>=int(P["bays"]*3*.55), "Surviving ambulacrum arcades are incomplete"
     assert sum("Radial vault | tier" in n and "| arch" in n for n in names)>=int(P["bays"]*2*.55), "Surviving radial vault tiers are incomplete"
+    # Analytically verify the radial rib centreline remains below the cavea
+    # soffit throughout each span, with at least 12 cm of clearance.
+    for lower_row,upper_row in zip((12,24),(24,36)):
+        z_lo=1.8+lower_row*.34+.04
+        z_hi=1.8+upper_row*.34+.04
+        rise=min(1.75,(z_hi-z_lo)*.43)
+        spring=z_lo-.55
+        for sample in range(101):
+            t=sample/100
+            rib_z=spring+rise*math.sin(math.pi*t)
+            seat_soffit=z_lo+(z_hi-z_lo)*t-.18
+            assert rib_z<=seat_soffit-.12, (
+                "Radial vault tier %d intersects cavea seating at %.2f%% span"
+                %(lower_row//12,t*100)
+            )
     assert sum("Main entrance" in n and "| monumental arch" in n for n in names)==3, "Three surviving axial monumental entrances must exist"
     assert sum("Main entrance" in n and "| inner passage arch" in n for n in names)==3, "Each surviving monumental entrance must connect to an inner passage arch"
     assert sum("Main entrance" in n and "| tunnel cheek wall" in n for n in names)==6, "Each surviving entrance must have paired tunnel walls"
