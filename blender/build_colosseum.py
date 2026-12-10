@@ -305,8 +305,14 @@ def main():
     changed=[]
     for ob in scene.objects:
         name=ob.name
+        # Full elliptical floor/cornice rings cross the section plane and
+        # appear as detached floating bands when the near facade is removed.
+        # Suppress exterior rings in the cutaway; internal praecinctiones remain.
         hide=("Outer podium retaining wall" in name or
-              "rear spandrel wall" in name)
+              "Podium walking surface" in name or
+              "rear spandrel wall" in name or
+              "continuous gallery ring" in name or
+              "cornice band" in name)
         if "Cavea | row" in name and (name.endswith("sector 3") or name.endswith("sector 4")):
             hide=True
         if any(token in name for token in (" | pier"," | impost","voussoir arch","Attic | pilaster","Attic | recessed opening")):
