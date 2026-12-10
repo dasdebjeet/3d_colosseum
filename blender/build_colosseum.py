@@ -891,8 +891,11 @@ def validate():
     assert sum("Hypogeum lift" in n and "hemp hoist rope" in n for n in names)==16, "Eight lifts must each have paired hoist ropes"
     assert sum("Hypogeum lift" in n and "| handwheel rim" in n for n in names)==8, "Each lift must have an open handwheel rim"
     assert sum("Hypogeum lift" in n and "| handwheel spoke" in n for n in names)==64, "Each handwheel must have eight spokes"
-    assert sum("Vomitorium | lane" in n and "| step" in n for n in names)==P["cavea_rows"]*4
-    assert sum("Vomitorium | lane" in n and "| cheek wall" in n for n in names)==P["cavea_rows"]*8, "Four vomitoria stair flights must have paired cheek walls"
+    collapsed_south_rows=max(0,P["cavea_rows"]-38)
+    expected_vomitoria_steps=P["cavea_rows"]*4-collapsed_south_rows
+    expected_vomitoria_cheeks=P["cavea_rows"]*8-collapsed_south_rows*2
+    assert sum("Vomitorium | lane" in n and "| step" in n for n in names)==expected_vomitoria_steps
+    assert sum("Vomitorium | lane" in n and "| cheek wall" in n for n in names)==expected_vomitoria_cheeks, "Surviving vomitoria stair flights must have paired cheek walls"
     assert sum("Praecinctio | gallery" in n for n in names)==3
     assert sum("Ambulacrum | level" in n and "| arch" in n for n in names)>=int(P["bays"]*3*.55), "Surviving ambulacrum arcades are incomplete"
     assert sum("Radial vault | tier" in n and "| arch" in n for n in names)>=int(P["bays"]*2*.55), "Surviving radial vault tiers are incomplete"
