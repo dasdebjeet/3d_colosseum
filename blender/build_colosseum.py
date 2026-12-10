@@ -326,6 +326,26 @@ def build_cavea():
             step=cube("Vomitorium | lane %d | step %02d"%(lane+1,row+1),
                       (px,py,stair_z),(2.15,4.6,.24),CUT,.025)
             step.rotation_euler[2]=a+math.pi/2  # Long axis follows the radial access lane.
+
+            # Low stone cheek walls frame each vomitorium stair flight.
+            # Their segmented profile follows the stepped seating rise and
+            # stays within the reserved radial access gap.
+            for side in (-1,1):
+                wall_angle=a+side*.115
+                wx,wy,_=ellipse_point(
+                    stair_radius,
+                    (ry0+(ry1-ry0)*(t+.5/rows)),
+                    wall_angle,
+                )
+                cheek=cube(
+                    "Vomitorium | lane %d | cheek wall | row %02d"%(lane+1,row+1),
+                    (wx,wy,stair_z+.34),
+                    (.32,1.65,.72),
+                    TUFA,
+                    .035,
+                )
+                cheek.rotation_euler[2]=a+math.pi/2
+
     # Circumferential praecinctiones: three continuous gallery walks divide
     # the steep seating register into four inspectable seating tiers.
     for idx,row in enumerate((12,24,36),start=1):
@@ -681,7 +701,8 @@ def validate():
     assert sum("Hypogeum lift" in n and "hemp hoist rope" in n for n in names)==16, "Eight lifts must each have paired hoist ropes"
     assert sum("Hypogeum lift" in n and "| handwheel rim" in n for n in names)==8, "Each lift must have an open handwheel rim"
     assert sum("Hypogeum lift" in n and "| handwheel spoke" in n for n in names)==64, "Each handwheel must have eight spokes"
-    assert sum("Vomitorium | lane" in n for n in names)==P["cavea_rows"]*4
+    assert sum("Vomitorium | lane" in n and "| step" in n for n in names)==P["cavea_rows"]*4
+    assert sum("Vomitorium | lane" in n and "| cheek wall" in n for n in names)==P["cavea_rows"]*8, "Four vomitoria stair flights must have paired cheek walls"
     assert sum("Praecinctio | gallery" in n for n in names)==3
     assert sum("Ambulacrum | level" in n and "| arch" in n for n in names)==P["bays"]*3, "Three arcaded ambulacra must be complete"
     assert sum("Radial vault | tier" in n and "| arch" in n for n in names)==P["bays"]*2, "Two radial vault tiers must connect the ambulacra"
@@ -712,6 +733,7 @@ def validate():
             "entrance_portals":4,"entrance_passage_walls":8,
             "entrance_inner_arches":4,"entrance_thresholds":4,
             "entrance_approach_steps":32,
+            "vomitoria_cheek_walls":P["cavea_rows"]*8,
             "vomitoria_passage_vaults":32,"hypogeum_doorway_arches":76,
             "section_half_rings":20,
             "units":"metres","status":"procedural geometry checks passed; dimensions are reconstruction parameters"}
