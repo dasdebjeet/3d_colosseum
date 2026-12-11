@@ -257,6 +257,22 @@ def build_facade():
                                (px+nx*1.08,py+ny*1.08,pilaster_z),
                                (pier_w*.42,.24,pilaster_height),CUT,.035)
                 pilaster.rotation_euler[2]=math.atan2(ty,tx)
+                if in_southern_collapse:
+                    # Exposed southern pier stumps terminate in broken,
+                    # uneven masonry rather than a clean horizontal cut.
+                    # Small displaced cap stones keep the remnant silhouette
+                    # irregular without rebuilding the vanished arcade.
+                    for fragment in range(3):
+                        along=(fragment-1)*pier_w*.29
+                        crown_z=z0+remnant_height+(.06 if fragment==1 else -.10)
+                        crown=cube(
+                            "L%d bay %02d | fractured stump crown %02d"%
+                            (level+1,i+1,fragment+1),
+                            (px+tx*along+nx*.03,py+ty*along+ny*.03,crown_z),
+                            (pier_w*.43,2.12,.34 if fragment!=1 else .48),
+                            CUT if fragment==1 else TRAV,.045,
+                        )
+                        crown.rotation_euler[2]=math.atan2(ty,tx)+(.035 if fragment==2 else -.025 if fragment==0 else 0)
                 if not in_southern_collapse:
                     # Projecting plinth and capital make the arcade supports
                     # read as dressed masonry piers rather than thin posts.
