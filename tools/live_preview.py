@@ -74,8 +74,17 @@ def build(commit):
         print(f"[Live Preview] Build failed. See {LOG}", flush=True)
         return False
     blend = OUTPUT / "colosseum.blend"
-    if not blend.exists():
-        print("[Live Preview] Build exited successfully but .blend is missing.", flush=True)
+    report_path = OUTPUT / "preview-renders.json"
+    if not blend.exists() or not report_path.exists():
+        print("[Live Preview] Build finished without its .blend or preview QA report.", flush=True)
+        return False
+    try:
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+        renders = report.get("renders", [])
+        if not report.get("all_renders_present") or len(renders) != 3:
+            raise ValueError("expected three valid exterior review renders")
+    except (OSError, ValueError, TypeError) as exc:
+        print(f"[Live Preview] Preview QA failed: {exc}", flush=True)
         return False
     marker = {
         "commit": commit,
