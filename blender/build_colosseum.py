@@ -213,9 +213,12 @@ def build_facade():
             a=2*math.pi*(i+.5)/bays
             degrees=math.degrees(a)
             in_southern_collapse=195.0 <= degrees <= 345.0
+            within_surviving_shell=shell_start <= a <= shell_end
             # Upper southern arcades are gone; only occasional ground-storey
             # pier stumps survive in this heavily damaged sector.
             if in_southern_collapse and (level>0 or i%5!=0):
+                continue
+            if not in_southern_collapse and not within_surviving_shell:
                 continue
             x,y,_=ellipse_point(ex,ey,a)
             # Ellipse tangent and outward normal.
