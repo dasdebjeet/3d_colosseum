@@ -980,8 +980,25 @@ def build_lift_mechanisms():
         for z in (-4.75,1.85):
             cube("Hypogeum lift %02d | cross frame"%(i+1),
                  (x,0,z),(3.25,3.25,.24),WOOD,.035)
+        # Diagonal timber braces stop the hoist from reading as four
+        # disconnected posts. Each frame has opposing X-bracing on its
+        # long faces, with the braces kept outside the moving cage envelope.
+        for side in (-1,1):
+            for sign in (-1,1):
+                segment_cylinder(
+                    "Hypogeum lift %02d | diagonal frame brace"%(i+1),
+                    (x+side*1.34,-1.34,-3.95),
+                    (x+side*1.34,1.34,1.42*sign),
+                    .095,WOOD,10
+                )
+        # A slatted timber cage floor and cross-members make the lift car
+        # legible as a working platform rather than a single solid plate.
         cube("Hypogeum lift %02d | cage platform"%(i+1),
              (x,0,-1.85),(2.35,2.35,.22),WOOD,.025)
+        for slat in range(5):
+            yy=-.92+slat*.46
+            cube("Hypogeum lift %02d | cage floor slat %02d"%(i+1,slat+1),
+                 (x,yy,-1.70),(2.22,.12,.08),CUT,.015)
         for dx in (-1.05,1.05):
             for dy in (-1.05,1.05):
                 cube("Hypogeum lift %02d | cage corner"%(i+1),
