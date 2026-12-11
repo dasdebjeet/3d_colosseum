@@ -14,7 +14,14 @@
 
 ## Milestone 2 — Monument massing and façade
 
-**Current visual QA (build `583607b`, Actions run `48473604308`):** The exterior, cutaway and hypogeum PNGs are generated and open correctly. They are still early structural previews, not reference-equivalent final imagery. The exterior is too plain; the cutaway has abrupt exposed edges and visually disconnected fragments; the hypogeum view reads as a flat top-down grid rather than a convincing underground architectural scene. Do not mark the modelling milestones complete based on geometry assertions or a green workflow alone.
+**Current visual QA (development commit `bb158e1`, Actions run `48751424892`):** The current four renders and GLB were downloaded from the successful build and inspected directly. The southern collapse and two end buttresses are legible, but the overall result is still a schematic architectural study rather than a reference-comparable reconstruction. The exterior is too uniformly beige, the façade and cavea read as repetitive thin bands, the southern buttresses are overly clean wedge-shaped masses, the cutaway still has floating-looking gallery edges, and the hypogeum reads as a regular grid rather than a deep underground space. The previous flat grey world is being replaced with a Nishita clear-afternoon sky in the next development build. Do not mark modelling milestones complete based on geometry assertions or a green workflow alone.
+
+**Next visual priorities (in order):**
+1. Establish believable outdoor lighting and stronger, controlled stone colour separation without reintroducing non-GLB-safe procedural shaders.
+2. Rework façade depth: thicker piers, legible voussoirs, capitals/abaci, entablature profiles, attic articulation and local damage.
+3. Make the present-day southern ruin less clean and symmetrical: irregular broken shell ends, fractured masonry courses and debris transitions around the Stern and Valadier buttresses.
+4. Give the cavea real sectional depth with vomitoria, praecinctiones and supporting radial/annular structure visible as connected architecture.
+5. Rebuild the hypogeum presentation as a spatial section with walls, doorways, lift shafts, timber machinery and believable shadow depth—not only an isolated plan-like grid.
 - [ ] Elliptical footprint and arena proportions.
 - [ ] Three superimposed arcade levels and attic storey.
 - [ ] Repeated piers, arches, entablatures, cornices and attic openings.
