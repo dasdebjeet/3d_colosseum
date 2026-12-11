@@ -109,6 +109,11 @@ Each task stays open until its local preview visibly matches the reference. A co
    - Sources: [Arena and hypogeum overview (CC0)](https://commons.wikimedia.org/wiki/File:Arena_floor_and_hypogeum_of_the_Colosseum,_wide_view.jpg) · [Hypogeum corridors (CC0)](https://commons.wikimedia.org/wiki/File:Corridors_of_the_Colosseum_hypogeum.jpg).
 
 3. **What I'll change:**
+   - Reduce preview build overhead without changing the generated architecture:
+     - Skip per-mesh Blender validation for preview-only builds; retain full mesh validation for final builds.
+     - Replace operator-driven primitive cylinder creation with direct mesh construction for the hypogeum hoists, ropes, axles, hubs and spokes.
+     - Keep the same object names, dimensions, materials, transforms and geometry QA requirements.
+   - Keep the existing Eevee preview renderer; the build script explicitly selects Eevee, so a UI-only switch to Cycles is overwritten when the preview scene is generated.
    - Inspect the existing inner retaining ring, cavea, ambulacrum arcades, radial vaults and hypogeum as one connected structure.
    - Add a second structural arcade behind the collapsed southern façade, positioned just outside the cavea's outer seating edge and inside the exterior shell.
    - Build 13 load-bearing piers with individual feet and irregular broken caps.
@@ -154,6 +159,11 @@ Each task stays open until its local preview visibly matches the reference. A co
    - The 12 December 03:13 local build completed geometry generation but failed validation at the two inner-wall shoulder returns. The objects are named `Inner south wall | west shoulder return` and `Inner south wall | east shoulder return`; validation incorrectly expected the words `shoulder return` immediately after the wall prefix.
    - Corrected the shoulder-return check to match both actual object names by their shared prefix and suffix. This is a validation-name mismatch, not a missing geometry feature.
    - The corrected source is committed on `development`; a fresh local build is still required to confirm the remaining geometry checks, save the `.blend`, and generate all four review renders.
+   - Added a preview-only performance pass on 12 December:
+     - Preview builds now skip repeated `Mesh.validate()` calls on the thousands of procedurally generated meshes; final builds retain full validation.
+     - Cylinder geometry is now created directly as mesh data instead of invoking Blender's primitive-cylinder operator for every hoist component.
+     - The optimisation preserves the same geometry parameters and scene-level validation checks; its speedup and visual equivalence are pending a fresh local run.
+     - Commit: 74cd879 — speed up local preview mesh generation.
 
 5. **Decision:**
    - **Reopened on 12 December 2026 — the user cannot see the inner southern arcade in the current Blender scene.**
