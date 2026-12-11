@@ -811,6 +811,18 @@ def build_ambulacrum_arcades():
                 CONC,
                 16,
             )
+            # A masonry spandrel closes the gap between each arch crown and
+            # the gallery soffit. It overlaps the shared pier heads, so the
+            # ambulacrum reads as a continuous load-bearing arcade rather
+            # than isolated arches suspended below a thin seating band.
+            spandrel=cube(
+                "Ambulacrum | level %d | bay %02d | spandrel"%(level,i+1),
+                (x+nx*bearing_offset,y+ny*bearing_offset,gallery_z-.28),
+                (spacing-.55,1.28,.62),
+                TUFA,
+                .045,
+            )
+            spandrel.rotation_euler[2]=math.atan2(ty,tx)
 
 
 
@@ -1099,6 +1111,7 @@ def validate():
     assert sum("Vomitorium | lane" in n and "| cheek wall" in n for n in names)==expected_vomitoria_cheeks, "Surviving vomitoria stair flights must have paired cheek walls"
     assert sum("Praecinctio | gallery" in n for n in names)==3
     assert sum("Ambulacrum | level" in n and "| arch" in n for n in names)>=int(P["bays"]*3*.55), "Surviving ambulacrum arcades are incomplete"
+    assert sum("Ambulacrum | level" in n and "| spandrel" in n for n in names)>=int(P["bays"]*3*.55), "Ambulacrum arch crowns must connect into the gallery structure"
     assert sum("Radial vault | tier" in n and "| arch" in n for n in names)>=int(P["bays"]*2*.55), "Surviving radial vault tiers are incomplete"
     # Match the cavea radii used by build_cavea(); keep these local to
     # validation so the analytical clearance check is self-contained.
@@ -1165,6 +1178,7 @@ def validate():
             "cavea_rows":P["cavea_rows"],"vomitoria_steps":sum("Vomitorium | lane" in n and "| step" in n for n in names),
             "praecinctiones":3,
             "surviving_ambulacrum_arches":sum("Ambulacrum | level" in n and "| arch" in n for n in names),
+            "ambulacrum_spandrels":sum("Ambulacrum | level" in n and "| spandrel" in n for n in names),
             "surviving_radial_vault_arches":sum("Radial vault | tier" in n and "| arch" in n for n in names),
             "hypogeum":"grid corridors, chambers, 8 detailed lift hoists with cross-braced timber frames and slatted cages",
             "hoist_frame_braces":32,"hoist_cage_floor_slats":40,
