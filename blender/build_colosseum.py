@@ -1582,7 +1582,7 @@ def validate():
     assert sum(n.startswith("Inner south wall | bay ") and "| surviving arch" in n for n in names)==4, "The inner wall needs four surviving arch openings"
     assert sum(n.startswith("Inner south wall | bay ") and "| broken arch limb " in n for n in names)==8, "Four inner openings must retain paired broken arch limbs"
     assert sum(n.startswith("Inner south wall | spandrel panel bay ") for n in names)>=8, "The inner arcade needs surviving upper masonry panels"
-    assert sum("Inner south wall | shoulder return" in n for n in names)==2, "The inner wall must connect into both cavea shoulders"
+    assert sum(n.startswith("Inner south wall | ") and n.endswith(" shoulder return") for n in names)==2, "The inner wall must connect into both cavea shoulders"
     collapsed_south_rows=max(0,P["cavea_rows"]-30)
     expected_vomitoria_steps=P["cavea_rows"]*4-collapsed_south_rows
     expected_vomitoria_cheeks=P["cavea_rows"]*8-collapsed_south_rows*2
