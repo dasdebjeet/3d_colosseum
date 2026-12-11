@@ -511,14 +511,14 @@ def build_southern_inner_wall_ruins():
     """
     rx,ry=P["outer_rx"]-6.0,P["outer_ry"]-6.0
     start,end=math.radians(195),math.radians(345)
-    bays=40
+    bays=34
     for bay in range(bays):
-        a0=start+(end-start)*(bay+.06)/bays
-        a1=start+(end-start)*(bay+.94)/bays
+        a0=start+(end-start)*(bay+.02)/bays
+        a1=start+(end-start)*(bay+.98)/bays
         a=(a0+a1)*.5
         # A few real breaches interrupt the surviving wall; the rest varies
         # between low stumps and taller, uneven panels.
-        if bay in (7,18,31):
+        if bay in (6,18,29):
             continue
         x,y,_=ellipse_point(rx,ry,a)
         tx,ty=-rx*math.sin(a),ry*math.cos(a)
@@ -527,26 +527,26 @@ def build_southern_inner_wall_ruins():
         normal=math.hypot(nx,ny); nx/=normal; ny/=normal
         spacing=(a1-a0)*math.hypot(rx*math.sin(a),ry*math.cos(a))
         wall_width=spacing*.94
-        height=max(2.0,min(9.2,2.4+4.8*(.5+.5*math.sin(bay*.59+.8))
-                           +1.6*math.sin(bay*.27+1.3)))
-        courses=max(2,int(height/1.12))
+        height=max(3.0,min(13.8,3.8+7.0*(.5+.5*math.sin(bay*.59+.8))
+                           +2.0*math.sin(bay*.27+1.3)))
+        courses=max(2,int(height/1.25))
         for course in range(courses):
-            course_h=min(1.12,height-course*1.12)
-            count=max(2,int(wall_width/(1.55 if course%2==0 else 1.8)))
+            course_h=min(1.25,height-course*1.25)
+            count=max(2,int(wall_width/(1.65 if course%2==0 else 1.85)))
             stone_span=wall_width/count
             for stone in range(count):
                 along=(stone-(count-1)/2)*stone_span
                 along += (.22 if (course+stone)%2 else -.18)
                 # Broken faces step in and out; the upper courses lean and
                 # retreat rather than ending in a clean horizontal parapet.
-                radial=1.5 + course*.035 + .12*math.sin(bay*1.7+stone)
+                radial=2.15 + course*.045 + .10*math.sin(bay*1.7+stone)
                 px=x+nx*radial+tx*along
                 py=y+ny*radial+ty*along
                 block=cube(
                     "Southern inner wall | bay %02d | course %02d | stone %02d"%
                     (bay+1,course+1,stone+1),
-                    (px,py,.95+course*1.12+course_h*.5),
-                    (stone_span*.97,2.8-course*.025,course_h*.96),
+                    (px,py,.95+course*1.25+course_h*.5),
+                    (stone_span*.985,3.8-course*.025,course_h*.97),
                     (BRICK_LIGHT if (bay+course+stone)%5==0 else
                      BRICK if course>=2 else TRAV),
                     .045,
@@ -554,19 +554,19 @@ def build_southern_inner_wall_ruins():
                 block.rotation_euler[2]=math.atan2(ty,tx)+.012*math.sin(bay+stone)
         # Exposed travertine tie-piers survive at irregular intervals.
         if bay%5 in (1,4):
-            pier_h=min(height+1.1,4.0+2.2*(.5+.5*math.sin(bay*1.13)))
+            pier_h=min(height+1.8,6.0+4.0*(.5+.5*math.sin(bay*1.13)))
             pier=cube(
                 "Southern inner wall | battered tie pier %02d"%bay,
-                (x+nx*1.8,y+ny*1.8,.95+pier_h*.5),
-                (2.0,3.8,pier_h),CUT,.07,
+                (x+nx*2.45,y+ny*2.45,.95+pier_h*.5),
+                (2.4,4.6,pier_h),CUT,.07,
             )
             pier.rotation_euler[2]=math.atan2(ty,tx)
         # A broken capstone makes the wall silhouette visibly fractured.
         if bay%3==0 and height>4.0:
             cap=cube(
                 "Southern inner wall | displaced crown %02d"%bay,
-                (x+nx*1.35+tx*.35,y+ny*1.35+ty*.35,.95+height+.18),
-                (wall_width*.46,3.0,.42),CUT,.055,
+                (x+nx*1.9+tx*.35,y+ny*1.9+ty*.35,.95+height+.22),
+                (wall_width*.48,3.8,.48),CUT,.055,
             )
             cap.rotation_euler[2]=math.atan2(ty,tx)+.035*math.sin(bay)
     # Fallen blocks collect on the inner toe of the wall, not across the
