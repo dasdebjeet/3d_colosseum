@@ -142,9 +142,10 @@ Source: [Wikimedia Commons — Colosseum from the south](https://commons.wikimed
 
 **Geometry checks to apply to the model:**
 - The southern outer perimeter must be visibly absent over a broad continuous sector; do not imply a complete outer ring behind the foreground ruin.
-- The remaining southern fabric is an irregular, lower inner-wall profile, not a uniform four-storey arcade.
-- The surviving northern outer shell must read as a distinct higher mass, with its abrupt transition into the broken southern flank.
-- The historic brick upper wall, pale travertine arcade fabric, deep openings, and large 19th-century buttress must remain legible as separate forms.
+- The southern forecourt is an open archaeological void where the two perimeter ambulatories collapsed; do not invent a continuous low inner-wall arc across it.
+- The Stern and Valadier brick buttresses survive at opposite ends of the missing southern perimeter and must read as two distinct, massive interventions.
+- The surviving northern outer shell must read as a distinct higher mass, with an abrupt transition into the broken southern flank.
+- Historic brick buttress fabric, pale travertine arcade fabric, deep openings, and the two 19th-century supports must remain legible as separate forms.
 - The southern forecourt paving and lost-ambulatory imprints belong to the modern archaeological presentation, not to the ancient building fabric.
 
 These photographs are visual evidence for silhouette and material relationships; they are not survey drawings. Use the official Parco archeologico project and technical sheet above for the southern paving geometry.

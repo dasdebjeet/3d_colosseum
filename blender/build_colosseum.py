@@ -447,147 +447,120 @@ def build_present_day_ruins():
         numeral=bpy.context.object
         numeral.select_set(False)
 
-    # The surviving north-east and north-west ends terminate in substantial,
-    # battered masonry returns rather than thin, mechanically severed edges.
-    for idx,deg in enumerate((195,345),start=1):
-        a=math.radians(deg)
-        x,y,_=ellipse_point(P["outer_rx"]-1.8,P["outer_ry"]-1.8,a)
-        tx,ty=-P["outer_rx"]*math.sin(a),P["outer_ry"]*math.cos(a)
-        ln=math.hypot(tx,ty); tx/=ln; ty/=ln
-        nx,ny=math.cos(a),math.sin(a)
-        # Battered surviving return: offset stone courses with a broad,
-        # sloping foot and an irregular, partially lost crown.  Individual
-        # blocks keep the mass reading as ancient masonry rather than a stack
-        # of three identical rectangular tiers.
-        if idx == 1:
-            course_heights=(2.0,2.15,1.85,2.05,1.9,1.75,1.55,1.25)
-            course_widths=(10.2,9.8,9.1,8.7,8.0,7.4,6.6,5.8)
-        else:
-            # The opposite return is lower, narrower and more heavily lost;
-            # avoid a mirrored pair of matching reconstructed gate towers.
-            course_heights=(2.25,1.9,2.1,1.8,1.95,1.45,1.35,.9)
-            course_widths=(9.5,9.4,8.6,8.1,7.5,6.4,5.4,4.6)
-        for course,(course_h,course_w) in enumerate(zip(course_heights,course_widths)):
-            z0=sum(course_heights[:course])+course*.05
-            blocks=(4 if course<5 else 3) if idx == 1 else (3 if course<4 else 2)
-            for stone in range(blocks):
-                span=course_w/blocks
-                along=(stone-(blocks-1)/2)*span
-                # Stagger joints and let the outer face lean inward as it rises.
-                stagger=(.34 if (course+stone)%2 else -.28)
-                radial=.10*course + (.22 if stone==0 and course%3==0 else 0)
-                px=x+nx*radial+tx*(along+stagger)
-                py=y+ny*radial+ty*(along+stagger)
-                depth=5.5-.22*course
-                dims=(span*.96,depth,course_h*(.92+.08*((stone+course)%3)/2))
-                block=cube("Southern collapse | end buttress %d | course %02d stone %02d"%
-                           (idx,course+1,stone+1),
-                           (px,py,z0+course_h*.5),dims,
-                           TUFA if course<2 else TRAV if (course+stone)%3 else CUT,.10)
-                block.rotation_euler[2]=math.atan2(ty,tx)+(.018 if (course+stone)%2 else -.014)
-        # Broken crown stones are deliberately sparse and uneven.
-        crown_stones=(
-            ((-2.7,.9,17.2,(2.8,2.5,1.15)),
-             (.2,.5,17.8,(2.2,2.2,.85)),
-             (2.5,1.0,16.9,(2.5,2.4,1.05)))
-            if idx == 1 else
-            ((-2.1,.8,14.4,(2.5,2.3,.9)),
-             (1.8,.6,13.9,(2.0,2.1,.75)))
-        )
-        for j,(along,radial,zoff,dims) in enumerate(crown_stones,start=1):
-            px=x+nx*radial+tx*along
-            py=y+ny*radial+ty*along
-            block=cube("Southern collapse | broken crown %d-%d"%(idx,j),
-                       (px,py,zoff),dims,CUT if j==2 else TRAV,.075)
-            block.rotation_euler[2]=math.atan2(ty,tx)+(j-2)*.055
 
 
-def build_southern_inner_wall_ruins():
-    """Build the irregular lower inner wall surviving behind the lost south shell.
+def build_southern_buttresses():
+    """Reconstruct the two surviving historic brick buttresses at the south ends.
 
-    This is deliberately separate from the modern paved forecourt: it represents
-    ancient brick-and-stone fabric on the inner perimeter, with a broken skyline,
-    missing stretches, battered returns and fallen masonry at its foot.
+    The southern ambulatories remain an open archaeological void. The Stern
+    and Valadier interventions are the two dominant vertical masses at its
+    ends; neither is replaced by a continuous invented southern wall.
     """
-    rx,ry=P["outer_rx"]-6.0,P["outer_ry"]-6.0
-    start,end=math.radians(195),math.radians(345)
-    bays=34
-    for bay in range(bays):
-        a0=start+(end-start)*(bay+.02)/bays
-        a1=start+(end-start)*(bay+.98)/bays
-        a=(a0+a1)*.5
-        # A few real breaches interrupt the surviving wall; the rest varies
-        # between low stumps and taller, uneven panels.
-        if bay in (6,18,29):
-            continue
-        x,y,_=ellipse_point(rx,ry,a)
-        tx,ty=-rx*math.sin(a),ry*math.cos(a)
+    specs=(
+        # Stern: taller, heavier, more clearly wedge-shaped.
+        {"name":"Stern","angle":195.0,"height":23.5,"base_width":17.0,
+         "top_width":9.0,"inner_depth":4.0,"outer_depth":12.5,
+         "top_inner":-1.2,"top_outer":4.2},
+        # Valadier: lower and broader, with a more stepped outer profile.
+        {"name":"Valadier","angle":345.0,"height":18.5,"base_width":15.0,
+         "top_width":8.5,"inner_depth":3.6,"outer_depth":11.0,
+         "top_inner":-1.0,"top_outer":4.0},
+    )
+    z0=.8
+    for spec in specs:
+        name=spec["name"]
+        a=math.radians(spec["angle"])
+        cx,cy,_=ellipse_point(P["outer_rx"]-1.6,P["outer_ry"]-1.6,a)
+        tx,ty=-P["outer_rx"]*math.sin(a),P["outer_ry"]*math.cos(a)
         tangent=math.hypot(tx,ty); tx/=tangent; ty/=tangent
-        nx,ny=math.cos(a)/rx,math.sin(a)/ry
+        nx,ny=math.cos(a)/P["outer_rx"],math.sin(a)/P["outer_ry"]
         normal=math.hypot(nx,ny); nx/=normal; ny/=normal
-        spacing=(a1-a0)*math.hypot(rx*math.sin(a),ry*math.cos(a))
-        wall_width=spacing*.94
-        height=max(3.0,min(13.8,3.8+7.0*(.5+.5*math.sin(bay*.59+.8))
-                           +2.0*math.sin(bay*.27+1.3)))
-        courses=max(2,int(height/1.25))
+        bw=spec["base_width"]; tw=spec["top_width"]
+        height=spec["height"]; inner=spec["inner_depth"]; outer=spec["outer_depth"]
+        top_inner=spec["top_inner"]; top_outer=spec["top_outer"]
+        local=[
+            (-bw/2,-inner,z0),(bw/2,-inner,z0),
+            (bw/2,outer,z0),(-bw/2,outer,z0),
+            (-tw/2,top_inner,z0+height),(tw/2,top_inner,z0+height),
+            (tw/2,top_outer,z0+height),(-tw/2,top_outer,z0+height),
+        ]
+        verts=[(cx+tx*u+nx*v,cy+ty*u+ny*v,z)
+               for u,v,z in local]
+        faces=[(0,3,2,1),(4,5,6,7),(0,1,5,4),(1,2,6,5),
+               (2,3,7,6),(3,0,4,7)]
+        body=mesh_obj(name+" buttress | tapered brick mass",verts,faces,
+                      BRICK if name=="Stern" else BRICK_LIGHT)
+        body["historic_intervention"]=name+" buttress"
+        body["geometry"]="tapered battered masonry mass"
+
+        # Individual brick courses articulate the exposed outward face and
+        # make the buttress read as masonry rather than a smooth wedge.
+        course_h=1.42
+        courses=int(height/course_h)
         for course in range(courses):
-            course_h=min(1.25,height-course*1.25)
-            count=max(2,int(wall_width/(1.65 if course%2==0 else 1.85)))
-            stone_span=wall_width/count
-            for stone in range(count):
-                along=(stone-(count-1)/2)*stone_span
-                along += (.22 if (course+stone)%2 else -.18)
-                # Broken faces step in and out; the upper courses lean and
-                # retreat rather than ending in a clean horizontal parapet.
-                radial=2.15 + course*.045 + .10*math.sin(bay*1.7+stone)
-                px=x+nx*radial+tx*along
-                py=y+ny*radial+ty*along
+            t=(course+.5)*course_h/height
+            width=bw+(tw-bw)*t
+            face_v=outer+(top_outer-outer)*t
+            count=max(4,int(width/1.72))
+            span=width/count
+            for brick in range(count):
+                along=(brick-(count-1)/2)*span
+                if course%2:
+                    along+=span*.28
                 block=cube(
-                    "Southern inner wall | bay %02d | course %02d | stone %02d"%
-                    (bay+1,course+1,stone+1),
-                    (px,py,.95+course*1.25+course_h*.5),
-                    (stone_span*.985,3.8-course*.025,course_h*.97),
-                    (BRICK_LIGHT if (bay+course+stone)%5==0 else
-                     BRICK if course>=2 else TRAV),
-                    .045,
+                    name+" buttress | brick face course %02d block %02d"%
+                    (course+1,brick+1),
+                    (cx+tx*along+nx*(face_v+.24),
+                     cy+ty*along+ny*(face_v+.24),
+                     z0+(course+.5)*course_h),
+                    (span*.94,.48,course_h*.82),
+                    BRICK_LIGHT if (course+brick)%6==0 else BRICK,
+                    .035,
                 )
-                block.rotation_euler[2]=math.atan2(ty,tx)+.012*math.sin(bay+stone)
-        # Exposed travertine tie-piers survive at irregular intervals.
-        if bay%5 in (1,4):
-            pier_h=min(height+1.8,6.0+4.0*(.5+.5*math.sin(bay*1.13)))
-            pier=cube(
-                "Southern inner wall | battered tie pier %02d"%bay,
-                (x+nx*2.45,y+ny*2.45,.95+pier_h*.5),
-                (2.4,4.6,pier_h),CUT,.07,
+                block.rotation_euler[2]=math.atan2(ty,tx)
+
+        # A few pale travertine bearing stones distinguish the ancient
+        # arcade fabric caught within the later brick reinforcement.
+        for idx in range(3):
+            t=.18+idx*.29
+            width=bw+(tw-bw)*t
+            face_v=outer+(top_outer-outer)*t
+            band=cube(
+                name+" buttress | travertine bearing course %02d"%(idx+1),
+                (cx+nx*(face_v+.30),cy+ny*(face_v+.30),
+                 z0+height*t),
+                (width+.55,.62,.52),CUT,.045,
             )
-            pier.rotation_euler[2]=math.atan2(ty,tx)
-        # A broken capstone makes the wall silhouette visibly fractured.
-        if bay%3==0 and height>4.0:
+            band.rotation_euler[2]=math.atan2(ty,tx)
+
+        # Broken upper edge: displaced cap blocks vary in elevation and angle.
+        for j in range(4):
+            along=(j-1.5)*tw*.22
+            z=z0+height-(.25 if j%2 else .95)
             cap=cube(
-                "Southern inner wall | displaced crown %02d"%bay,
-                (x+nx*1.9+tx*.35,y+ny*1.9+ty*.35,.95+height+.22),
-                (wall_width*.48,3.8,.48),CUT,.055,
+                name+" buttress | broken crown block %02d"%(j+1),
+                (cx+tx*along+nx*(top_outer+.2),
+                 cy+ty*along+ny*(top_outer+.2),z),
+                (tw*.24,3.0,1.1 if j%2 else .8),
+                CUT if j==1 else BRICK_LIGHT,.06,
             )
-            cap.rotation_euler[2]=math.atan2(ty,tx)+.035*math.sin(bay)
-    # Fallen blocks collect on the inner toe of the wall, not across the
-    # carefully restored 2026 paving fan.
-    for i in range(26):
-        deg=202.0+i*5.45
-        a=math.radians(deg)
-        x,y,_=ellipse_point(rx-2.8,ry-2.8,a)
-        tx,ty=-rx*math.sin(a),ry*math.cos(a)
-        tangent=math.hypot(tx,ty); tx/=tangent; ty/=tangent
-        nx,ny=math.cos(a),math.sin(a)
-        size=.65+.75*(.5+.5*math.sin(i*1.91))
-        offset=1.2+1.5*(.5+.5*math.cos(i*.83))
-        rubble=cube(
-            "Southern inner wall | fallen masonry %02d"%(i+1),
-            (x-nx*offset+tx*.55*math.sin(i),y-ny*offset+ty*.55*math.sin(i),
-             .35+size*.34),
-            (size*1.65,size,.55+size*.25),
-            BRICK if i%3 else CUT,.06,
-        )
-        rubble.rotation_euler[2]=math.atan2(ty,tx)+.17*math.sin(i*1.2)
+            cap.rotation_euler[2]=math.atan2(ty,tx)+.025*(j-1.5)
+
+        # Rubble is concentrated at the two buttress feet; the central
+        # southern forecourt remains open and legible.
+        for j in range(7):
+            along=(j-3)*1.55
+            size=.9+.55*(.5+.5*math.sin(j*1.7+spec["angle"]))
+            rubble=cube(
+                name+" buttress | fallen foot stone %02d"%(j+1),
+                (cx+tx*along-nx*(inner*.55+size*.25),
+                 cy+ty*along-ny*(inner*.55+size*.25),.35+size*.25),
+                (size*1.55,size,.5+size*.22),
+                CUT if j%3==0 else TRAV,.055,
+            )
+            rubble.rotation_euler[2]=math.atan2(ty,tx)+.12*math.sin(j)
+
+
 
 
 def build_cavea():
@@ -1148,7 +1121,7 @@ def validate():
 
 def main():
     bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(use_global=False)
-    build_ground(); build_foundation(); build_facade(); build_main_entrances(); build_cavea(); build_present_day_ruins(); build_southern_inner_wall_ruins(); build_vomitoria_passages(); build_ambulacrum_arcades(); build_radial_vaults(); build_arena_and_hypogeum()
+    build_ground(); build_foundation(); build_facade(); build_main_entrances(); build_cavea(); build_present_day_ruins(); build_southern_buttresses(); build_vomitoria_passages(); build_ambulacrum_arcades(); build_radial_vaults(); build_arena_and_hypogeum()
     report=validate()
     (OUT/"build-report.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
     scene=bpy.context.scene
