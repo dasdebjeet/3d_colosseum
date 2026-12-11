@@ -1,6 +1,6 @@
 # 3D Colosseum — Blender reconstruction
 
-A procedural, editable reconstruction of the Flavian Amphitheatre. Blender is the source of truth; GitHub Pages hosts both the latest development preview and the accepted final release.
+A procedural, editable reconstruction of the Flavian Amphitheatre. Blender is the source of truth. GitHub Actions validates development builds and retains their outputs as downloadable workflow artifacts; it does not publish or deploy the site.
 
 ## Live site
 
@@ -9,11 +9,11 @@ A procedural, editable reconstruction of the Flavian Amphitheatre. Blender is th
 - **Latest development build:** https://dasdebjeet.github.io/3d_colosseum/development/
 - **Build previews:** https://dasdebjeet.github.io/3d_colosseum/previews/
 
-The final route is intentionally separate from development. It remains marked as in progress until the accepted Blender model is merged to `main`. Development commits publish a fresh interactive preview and downloadable build files.
+The final route is intentionally separate from development. It remains marked as in progress until the accepted Blender model is merged to `main`. The URLs above may contain the last manually published site; current CI runs do not update GitHub Pages.
 
 ## Build locally
 
-Requirements: Blender 4.x or later with the glTF exporter enabled.
+Requirements: Blender 5.3.1 (the version used for local preview and CI) with the glTF exporter enabled.
 
 ```bash
 blender --background --python blender/build_colosseum.py
@@ -22,20 +22,34 @@ blender --background --python blender/build_colosseum.py
 Generated files in `output/`:
 - `colosseum.blend` — editable Blender scene
 - `colosseum.glb` — browser-viewable 3D model
+- `colosseum-south.png` — southern ruin elevation
 - `colosseum-exterior.png` — exterior presentation render
-- `colosseum-cutaway.png` — interior/cutaway render
+- `colosseum-three-quarter.png` — three-quarter hero view
+- `colosseum-interior-wall.png` — view through the southern collapse
+- `colosseum-cutaway.png` — structural sectional render
+- `colosseum-hypogeum.png` — hypogeum detail render (final-quality build)
 - `build-report.json` — geometry inventory and validation
+- `preview-renders.json` — commit-stamped preview render QA report (preview build)
+
+## Continuous integration
+
+GitHub Actions runs the Blender 5.3.1 preview build on pushes to `development`, pull requests targeting `development`, and manual runs on that branch. The workflow:
+
+- downloads and checksum-verifies the official Blender 5.3.1 Linux build;
+- runs the procedural builder in preview mode;
+- verifies the saved `.blend`, all five current preview renders, the commit-stamped QA report, and the expected geometry inventory;
+- uploads the complete `output/` directory as a downloadable Actions artifact for 30 days.
+
+The workflow is CI-only. It does not check out or modify `main`, build a release, publish GitHub Pages, or deploy anything. Visual acceptance remains a local Blender review.
 
 ## Publishing
 
-GitHub Actions builds the development source and deploys the Pages site on pushes to `development`. The latest preview is available at `/development/`; a commit-linked snapshot is written under `/previews/<commit-sha>/`. Build artifacts are also retained in Actions for 90 days.
-
-When the reconstruction is accepted and merged into `main`, the same workflow builds that source into the stable `/final/` route. The final release never points at an unreviewed development build.
+GitHub Pages is kept separate from CI. Publishing or updating the public site is a deliberate, manual step after visual acceptance; routine development pushes only run validation and retain build artifacts.
 
 ## Repository map
 
 - `blender/build_colosseum.py` — procedural scene builder and GLB exporter
-- `.github/workflows/blender-build.yml` — Blender build, artifact retention and Pages deployment
+- `.github/workflows/blender-build.yml` — Blender 5.3.1 CI build, validation and artifact retention (no deployment)
 - `docs/ROADMAP.md` — milestones and acceptance checks
 - `references/colosseum/README.md` — sourced visual reference gallery
 
