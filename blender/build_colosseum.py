@@ -441,11 +441,17 @@ def build_present_day_ruins():
         # sloping foot and an irregular, partially lost crown.  Individual
         # blocks keep the mass reading as ancient masonry rather than a stack
         # of three identical rectangular tiers.
-        course_heights=(2.0,2.15,1.85,2.05,1.9,1.75,1.55,1.25)
-        course_widths=(10.2,9.8,9.1,8.7,8.0,7.4,6.6,5.8)
+        if idx == 1:
+            course_heights=(2.0,2.15,1.85,2.05,1.9,1.75,1.55,1.25)
+            course_widths=(10.2,9.8,9.1,8.7,8.0,7.4,6.6,5.8)
+        else:
+            # The opposite return is lower, narrower and more heavily lost;
+            # avoid a mirrored pair of matching reconstructed gate towers.
+            course_heights=(2.25,1.9,2.1,1.8,1.95,1.45,1.35,.9)
+            course_widths=(9.5,9.4,8.6,8.1,7.5,6.4,5.4,4.6)
         for course,(course_h,course_w) in enumerate(zip(course_heights,course_widths)):
-            z0=.0+course*2.05
-            blocks=4 if course<5 else 3
+            z0=sum(course_heights[:course])+course*.05
+            blocks=(4 if course<5 else 3) if idx == 1 else (3 if course<4 else 2)
             for stone in range(blocks):
                 span=course_w/blocks
                 along=(stone-(blocks-1)/2)*span
@@ -462,11 +468,15 @@ def build_present_day_ruins():
                            TUFA if course<2 else TRAV if (course+stone)%3 else CUT,.10)
                 block.rotation_euler[2]=math.atan2(ty,tx)+(.018 if (course+stone)%2 else -.014)
         # Broken crown stones are deliberately sparse and uneven.
-        for j,(along,radial,zoff,dims) in enumerate((
-            (-2.7,.9,17.2,(2.8,2.5,1.15)),
-            (.2,.5,17.8,(2.2,2.2,.85)),
-            (2.5,1.0,16.9,(2.5,2.4,1.05)),
-        ),start=1):
+        crown_stones=(
+            ((-2.7,.9,17.2,(2.8,2.5,1.15)),
+             (.2,.5,17.8,(2.2,2.2,.85)),
+             (2.5,1.0,16.9,(2.5,2.4,1.05)))
+            if idx == 1 else
+            ((-2.1,.8,14.4,(2.5,2.3,.9)),
+             (1.8,.6,13.9,(2.0,2.1,.75)))
+        )
+        for j,(along,radial,zoff,dims) in enumerate(crown_stones,start=1):
             px=x+nx*radial+tx*along
             py=y+ny*radial+ty*along
             block=cube("Southern collapse | broken crown %d-%d"%(idx,j),
