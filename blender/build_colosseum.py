@@ -8,8 +8,32 @@ otherwise in the reference notes. This is a coherent first-pass massing and
 architectural system, not a survey-grade archaeological model.
 """
 from pathlib import Path
-import bpy, math, json, os
+import bpy, math, json, os, time
 from mathutils import Vector
+
+_BUILD_START = time.perf_counter()
+_RENDER_PASS = 0
+def progress(message):
+    print("[Colosseum +%7.1fs] %s" % (time.perf_counter()-_BUILD_START, message), flush=True)
+
+def run_stage(label, function):
+    progress("START " + label)
+    started = time.perf_counter()
+    result = function()
+    progress("DONE  %s (%.1fs)" % (label, time.perf_counter()-started))
+    return result
+
+def render_plate():
+    global _RENDER_PASS
+    _RENDER_PASS += 1
+    # Preview runs only the third pass: the three-quarter hero camera.
+    if RENDER_QUALITY == "preview" and _RENDER_PASS != 3:
+        progress("SKIP render pass %d in preview mode" % _RENDER_PASS)
+        return
+    progress("START render pass %d" % _RENDER_PASS)
+    started = time.perf_counter()
+    render_plate()
+    progress("DONE render pass %d (%.1fs)" % (_RENDER_PASS, time.perf_counter()-started))
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "output"
@@ -30,7 +54,9 @@ P = {
 }
 
 def mat(name, color, rough=.88, metallic=0):
-    m=bpy.data.materials.new(name); m.diffuse_color=(*color,1); m.use_nodes=True
+    m=bpy.data.materials.new(name); m.diffuse_color=(*color,1)
+    # Node-based materials are enabled by default in Blender 5.3+. Avoid
+    # assigning the deprecated use_nodes property.
     bs=m.node_tree.nodes.get("Principled BSDF")
     bs.inputs["Base Color"].default_value=(*color,1)
     bs.inputs["Roughness"].default_value=rough
@@ -1379,9 +1405,29 @@ def validate():
             "units":"metres","status":"procedural geometry checks passed; dimensions are reconstruction parameters"}
 
 def main():
+    progress("Clearing previous scene")
     bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(use_global=False)
-    build_ground(); build_foundation(); build_facade(); build_southern_shoulder_returns(); build_main_entrances(); build_cavea(); build_cavea_collapse_edge(); build_present_day_ruins(); build_southern_buttresses(); build_vomitoria_passages(); build_ambulacrum_arcades(); build_radial_vaults(); build_arena_and_hypogeum()
+    stages = [
+        ("site ground", build_ground),
+        ("foundation", build_foundation),
+        ("four-level exterior facade", build_facade),
+        ("southern shoulder returns", build_southern_shoulder_returns),
+        ("monumental entrances", build_main_entrances),
+        ("cavea seating", build_cavea),
+        ("cavea collapse edge", build_cavea_collapse_edge),
+        ("present-day ruin debris", build_present_day_ruins),
+        ("southern buttresses", build_southern_buttresses),
+        ("vomitoria passages", build_vomitoria_passages),
+        ("ambulacrum arcades", build_ambulacrum_arcades),
+        ("radial vaults", build_radial_vaults),
+        ("arena and hypogeum", build_arena_and_hypogeum),
+    ]
+    for label, builder in stages:
+        run_stage(label, builder)
+    progress("START geometry validation")
+    validation_started = time.perf_counter()
     report=validate()
+    progress("DONE geometry validation (%.1fs)" % (time.perf_counter()-validation_started))
     (OUT/"build-report.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
     scene=bpy.context.scene
     scene.render.engine="BLENDER_EEVEE"
@@ -1428,14 +1474,14 @@ def main():
     # as a flat, complete oval behind the ruin.
     south_cam.data.type="PERSP"
     south_cam.data.lens=58
-    bpy.ops.render.render(write_still=True)
+    render_plate()
 
     exterior_cam=setup_camera("Presentation | exterior ruin profile",
                                (-205,245,38),(-5,10,15),195,
                                OUT/"colosseum-exterior.png")
     exterior_cam.data.type="PERSP"
     exterior_cam.data.lens=58
-    bpy.ops.render.render(write_still=True)
+    render_plate()
 
     # Hero plate: prioritise the monumental surviving exterior shell.
     # The previous south-west camera looked over the collapsed half into the
@@ -1447,7 +1493,7 @@ def main():
                           OUT/"colosseum-three-quarter.png")
     hero_cam.data.type="PERSP"
     hero_cam.data.lens=54
-    bpy.ops.render.render(write_still=True)
+    render_plate()
 
     # Reveal the near-side interior for a real sectional presentation image.
     # Replace continuous elliptical rings with closed far-side half-rings so
@@ -1494,7 +1540,7 @@ def main():
             changed.append((ob,ob.hide_render))
             ob.hide_render=True
     setup_camera("Presentation | sectional cutaway",(130,-225,118),(0,-1,13),225,OUT/"colosseum-cutaway.png")
-    bpy.ops.render.render(write_still=True)
+    render_plate()
     for ob,was_hidden in changed:
         ob.hide_render=was_hidden
 
@@ -1518,12 +1564,19 @@ def main():
         112,
         OUT/"colosseum-hypogeum.png",
     )
-    bpy.ops.render.render(write_still=True)
+    render_plate()
     for ob,was_hidden in hypogeum_visibility:
         ob.hide_render=was_hidden
 
     scene.camera=exterior_cam
+    progress("START saving editable Blender project")
+    save_started = time.perf_counter()
     bpy.ops.wm.save_as_mainfile(filepath=str(OUT/"colosseum.blend"))
+    progress("DONE saving editable Blender project (%.1fs)" % (time.perf_counter()-save_started))
+    if RENDER_QUALITY == "preview":
+        progress("PREVIEW complete: saved .blend and hero render; skipped GLB export")
+        print("COLOSSEUM_BUILD_REPORT="+json.dumps(report), flush=True)
+        return
     # The closed "Section |" rings exist only to make the cutaway render read
     # as a proper archaeological section. They are hidden in the normal render
     # but hide_render is not a glTF visibility flag, so explicitly exclude
@@ -1533,6 +1586,8 @@ def main():
     for ob in scene.objects:
         if not ob.name.startswith("Section |"):
             ob.select_set(True)
+    progress("START GLB export")
+    export_started = time.perf_counter()
     bpy.ops.export_scene.gltf(
         filepath=str(OUT/"colosseum.glb"),
         export_format="GLB",
@@ -1540,7 +1595,9 @@ def main():
         export_lights=False,
         use_selection=True,
     )
-    print("COLOSSEUM_BUILD_REPORT="+json.dumps(report))
+    progress("DONE GLB export (%.1fs)" % (time.perf_counter()-export_started))
+    print("COLOSSEUM_BUILD_REPORT="+json.dumps(report), flush=True)
+    progress("BUILD COMPLETE")
 
 if __name__=="__main__":
     main()
