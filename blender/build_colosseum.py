@@ -192,9 +192,14 @@ def build_facade():
         # upper registers retreat farther from the collapsed southern flank.
         # This keeps the northern shell continuous while breaking the neat
         # half-ellipse silhouette seen in distant exterior views.
-        flank_retreat=math.radians((1.0,4.0,8.0,12.0)[level])
-        shell_start=0.035+flank_retreat
-        shell_end=math.pi-0.035-flank_retreat
+        # The two surviving ends are not mirror images in the present-day
+        # ruin. The west/south-west shoulder is more deeply lost than the
+        # east/south-east return; keep the northern crown continuous while
+        # allowing each elevation to terminate on a different battered line.
+        west_retreat=math.radians((1.0,4.0,9.0,16.0)[level])
+        east_retreat=math.radians((2.0,6.0,12.0,8.0)[level])
+        shell_start=0.035+west_retreat
+        shell_end=math.pi-0.035-east_retreat
         # Present-day ruin: the southern ambulatory and outer wall have largely
         # collapsed. Keep the northern half as a continuous surviving arc.
         gallery=annular_floor_sector("Level %d | surviving north gallery"%(level+1),
