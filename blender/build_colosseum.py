@@ -960,8 +960,12 @@ def build_arena_and_hypogeum():
     # complete hypogeum grid and lift shafts.
     arena_deck_half("Arena removable deck half | retained half",-1,
                     P["arena_rx"],P["arena_ry"],1.55,.35,TRAV)
-    arena_deck_half("Arena removable deck half | section opening",1,
+    arena_open=arena_deck_half("Arena removable deck half | section opening",1,
                     P["arena_rx"],P["arena_ry"],1.55,.35,TRAV)
+    # Present-day arena: one reconstructed half-deck, one open half revealing
+    # the hypogeum. The cutaway pass hides the remaining deck as well.
+    arena_open.hide_render=True
+    arena_open.hide_set(True)
     # Hypogeum footprint and a legible grid of service corridors/chambers.
     cube("Hypogeum foundation",(0,0,-P["hypogeum_depth"]-.4),(78,43,.8),CONC)
     # Build a connected service network rather than sealing every cell:
