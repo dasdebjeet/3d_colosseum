@@ -498,14 +498,17 @@ def build_southern_buttresses():
     """
     specs=(
         # Stern: taller, heavier, more clearly wedge-shaped.
-        {"name":"Stern","angle":180.0,"height":23.5,"base_width":17.0,
+        {"name":"Stern","angle":195.0,"height":23.5,"base_width":17.0,
          "top_width":9.0,"inner_depth":4.0,"outer_depth":12.5,
          "top_inner":-1.2,"top_outer":4.2},
-        # Valadier: lower and broader, with a more stepped outer profile.
-        {"name":"Valadier","angle":0.0,"height":18.5,"base_width":15.0,
+        # Valadier: lower and broader, at the opposite broken southern shoulder.
+        {"name":"Valadier","angle":345.0,"height":18.5,"base_width":15.0,
          "top_width":8.5,"inner_depth":3.6,"outer_depth":11.0,
          "top_inner":-1.0,"top_outer":4.0},
     )
+    # These interventions anchor the two ends of the missing southern arc
+    # (195–345 degrees). Placing them on the east/west cardinal axes falsely
+    # made the ruin look like a symmetrical half-arena.
     z0=.8
     for spec in specs:
         name=spec["name"]
