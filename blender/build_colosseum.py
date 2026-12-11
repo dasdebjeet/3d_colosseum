@@ -121,7 +121,14 @@ def varied_stone(name, material):
 
 def mesh_obj(name, verts, faces, material):
     me=bpy.data.meshes.new(name+" mesh"); me.from_pydata(verts,[],faces)
-    me.materials.append(material); me.validate(); me.update()
+    me.materials.append(material)
+    # All procedural builders below create their own explicit, closed topology.
+    # Re-validating thousands of tiny generated meshes is expensive and adds
+    # no value to the fast local preview. Keep Blender's full validation on
+    # final builds; preview geometry is still checked by the scene-level QA.
+    if RENDER_QUALITY == "final":
+        me.validate()
+    me.update()
     ob=bpy.data.objects.new(name,me); bpy.context.collection.objects.link(ob)
     return ob
 
@@ -141,8 +148,23 @@ def cube(name, loc, dims, material, bevel=0):
     return o
 
 def cylinder(name, loc, radius, depth, material, vertices=16):
-    bpy.ops.mesh.primitive_cylinder_add(vertices=vertices, radius=radius, depth=depth, location=loc)
-    o=bpy.context.object; o.name=name; o.data.materials.append(material); return o
+    # Build the cylinder mesh directly. bpy.ops.primitive_cylinder_add performs
+    # repeated context/depsgraph work for every rope, axle, hub and brace;
+    # these simple closed meshes need no operator at all.
+    verts=[]
+    half=depth*.5
+    for z in (-half,half):
+        for i in range(vertices):
+            a=2*math.pi*i/vertices
+            verts.append((radius*math.cos(a),radius*math.sin(a),z))
+    faces=[tuple(reversed(range(vertices))),
+           tuple(range(vertices,vertices*2))]
+    for i in range(vertices):
+        j=(i+1)%vertices
+        faces.append((i,j,vertices+j,vertices+i))
+    o=mesh_obj(name,verts,faces,material)
+    o.location=loc
+    return o
 
 def ellipse_point(rx, ry, a, z=0):
     return (rx*math.cos(a), ry*math.sin(a), z)
