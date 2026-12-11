@@ -635,6 +635,56 @@ def build_southern_buttresses():
         stone.rotation_euler[2]=tangent+.18*math.sin(j*1.29)
 
 
+def build_southern_shoulder_returns():
+    """Retain fractured lower arcade returns where the north shell meets the south collapse.
+
+    These short, discontinuous masonry fragments tie the surviving shell to
+    the historic buttress shoulders without rebuilding the missing southern
+    ambulatory as a continuous wall.
+    """
+    fragments = (
+        # West shoulder: deeper and more substantial surviving return.
+        (180.8, 183.8, 7.2), (185.0, 188.2, 4.6), (190.0, 193.8, 6.1),
+        # East shoulder: lower, more fragmented return.
+        (346.0, 349.0, 5.0), (351.0, 354.2, 3.4), (356.2, 359.2, 6.4),
+    )
+    for index, (start_deg, end_deg, height) in enumerate(fragments, start=1):
+        start, end = math.radians(start_deg), math.radians(end_deg)
+        wall = ellipse_wall_sector(
+            "Southern shoulder | fractured return %02d" % index,
+            P["outer_rx"] - 1.0, P["outer_ry"] - 1.0,
+            3.0, .15, height, TRAV if index % 2 else CUT,
+            start, end, 10,
+        )
+        wall.hide_render = False
+        wall["ruin_feature"] = "discontinuous lower arcade return"
+        # A broken bearing stone caps each remnant at a different angle and
+        # height, avoiding a clean, machine-cut termination.
+        mid = (start + end) * .5
+        x, y, _ = ellipse_point(P["outer_rx"] - 2.0, P["outer_ry"] - 2.0, mid)
+        tangent = math.atan2(-P["outer_rx"] * math.sin(mid),
+                             P["outer_ry"] * math.cos(mid))
+        cap = cube(
+            "Southern shoulder | displaced cap %02d" % index,
+            (x, y, height + .12),
+            (3.2 + (index % 3) * .5, 3.8, .42),
+            CUT if index % 2 else TRAV, .06,
+        )
+        cap.rotation_euler[2] = tangent
+
+    # Broken pier stumps sit between the wall fragments and the buttresses.
+    for index, (deg, height) in enumerate(((194.2, 4.8), (348.8, 3.6)), start=1):
+        a = math.radians(deg)
+        x, y, _ = ellipse_point(P["outer_rx"] - 1.8, P["outer_ry"] - 1.8, a)
+        tx, ty = -P["outer_rx"] * math.sin(a), P["outer_ry"] * math.cos(a)
+        angle = math.atan2(ty, tx)
+        pier = cube(
+            "Southern shoulder | surviving pier stump %02d" % index,
+            (x, y, height * .5), (2.8, 4.2, height), CUT, .08,
+        )
+        pier.rotation_euler[2] = angle
+
+
 def build_cavea():
     rows=P["cavea_rows"]
     rx0,ry0=P["arena_rx"]+3,P["arena_ry"]+3
@@ -1271,7 +1321,7 @@ def validate():
 
 def main():
     bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(use_global=False)
-    build_ground(); build_foundation(); build_facade(); build_main_entrances(); build_cavea(); build_present_day_ruins(); build_southern_buttresses(); build_vomitoria_passages(); build_ambulacrum_arcades(); build_radial_vaults(); build_arena_and_hypogeum()
+    build_ground(); build_foundation(); build_facade(); build_southern_shoulder_returns(); build_main_entrances(); build_cavea(); build_present_day_ruins(); build_southern_buttresses(); build_vomitoria_passages(); build_ambulacrum_arcades(); build_radial_vaults(); build_arena_and_hypogeum()
     report=validate()
     (OUT/"build-report.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
     scene=bpy.context.scene
