@@ -1798,7 +1798,10 @@ def main():
     (OUT/"build-report.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
     scene=bpy.context.scene
     scene.render.engine="BLENDER_EEVEE"
-    scene.render.resolution_percentage=50 if RENDER_QUALITY == "preview" else 70
+    preview_percentage = int(os.environ.get("COLOSSEUM_PREVIEW_RESOLUTION", "50"))
+    if not 10 <= preview_percentage <= 100:
+        raise ValueError("COLOSSEUM_PREVIEW_RESOLUTION must be between 10 and 100")
+    scene.render.resolution_percentage = preview_percentage if RENDER_QUALITY == "preview" else 70
     scene.world.use_nodes=True
     world_nodes=scene.world.node_tree.nodes
     world_links=scene.world.node_tree.links
