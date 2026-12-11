@@ -6,7 +6,17 @@ Each task stays open until its local preview visibly matches the reference. A co
 
 1. **Goal:** Make the outside shape look like an ancient building that has partly collapsed over time—not a complete stadium with a few broken pieces added. The two large brick supports at the broken ends should look like real, layered structures rather than smooth slabs.
 
-2. **Reference preview:** Use the real Colosseum's southern end and its brick buttresses as the visual target. The finished preview should show tall surviving rows of arches on one side, a genuinely uneven broken outline on the opposite side, and thick brick supports with visible individual brick courses on their exposed faces. Reference: https://en.wikipedia.org/wiki/Colosseum
+2. **Reference preview:**
+
+   **Overall southern side — full-width reference image**
+
+   ![Colosseum viewed from the south](https://commons.wikimedia.org/wiki/Special:FilePath/Colosseum_from_the_south.jpg)
+
+   **Brick buttress detail — full-width reference image**
+
+   ![Colosseum outer ring and Pius VII brick buttress](https://commons.wikimedia.org/wiki/Special:FilePath/Outer_ring_of_the_Colosseum_and_the_Pius_VII_buttress,_Rome.jpg)
+
+   The finished preview should show tall surviving rows of arches on one side, a genuinely uneven broken outline on the opposite side, and thick brick supports with visible individual brick courses on their exposed faces. Sources: [South view (CC0)](https://commons.wikimedia.org/wiki/File:Colosseum_from_the_south.jpg) · [Brick buttress detail (CC0)](https://commons.wikimedia.org/wiki/File:Outer_ring_of_the_Colosseum_and_the_Pius_VII_buttress,_Rome.jpg).
 
 3. **What I'll change:** Add individual brick blocks across the exposed narrow sides of both southern supports (Stern and Valadier), with alternating placement and subtle colour variation. Add a geometry check requiring at least 300 end-face bricks. Code change committed on `development` as `6a4f9f2` (the subsequent branch commit also contains this change).
 
