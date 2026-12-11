@@ -303,9 +303,13 @@ def build_facade():
             degrees=math.degrees(a)
             in_southern_collapse=195.0 <= degrees <= 345.0
             within_surviving_shell=shell_start <= a <= shell_end
-            # Upper southern arcades are gone; only occasional ground-storey
-            # pier stumps survive in this heavily damaged sector.
-            if in_southern_collapse and (level>0 or i%5!=0):
+            # The southern shell collapses in a stepped, irregular profile.
+            # Ground-level piers survive most often; progressively fewer
+            # fragments remain on the upper registers. The same bay indices
+            # are retained as the damage climbs, so upper remnants have a
+            # believable load path instead of appearing as floating columns.
+            survival_stride=2**(level+1)
+            if in_southern_collapse and i%survival_stride!=0:
                 continue
             if not in_southern_collapse and not within_surviving_shell:
                 continue
@@ -322,7 +326,11 @@ def build_facade():
                 # Surviving southern ground-storey stumps vary in height;
                 # the collapse should read as fractured masonry, not a row
                 # of identical cut-off piers.
-                stump_factor=.24+.22*(.5+.5*math.sin(i*2.17+level*.8))
+                # Broken remnants vary from short fractured stumps to
+                # tall partial piers. The wider range is deliberate: a
+                # repeating row of equal-height stumps made the collapse look
+                # like a designed demolition line rather than centuries of loss.
+                stump_factor=.18+.52*(.5+.5*math.sin(i*2.17+level*.8))
                 remnant_height=height*stump_factor if in_southern_collapse else height*.96
                 remnant_z=z0+remnant_height*.5 if in_southern_collapse else z0+height*.48
                 pier=cube("L%d bay %02d | pier"%(level+1,i+1),(px,py,remnant_z),
@@ -1404,7 +1412,7 @@ def validate():
     assert sum("Hypogeum lift" in n and "| cage floor slat" in n for n in names)==40, "Eight lift cages must each have five individual floor slats"
     assert sum("Hypogeum lift" in n and "| handwheel rim" in n for n in names)==8, "Each lift must have an open handwheel rim"
     assert sum("Hypogeum lift" in n and "| handwheel spoke" in n for n in names)==64, "Each handwheel must have eight spokes"
-    assert sum("| fractured stump crown " in n for n in names)==42, "Southern ground-storey pier stumps must have irregular fractured crowns"
+    assert sum("| fractured stump crown " in n for n in names)>=120, "The stepped southern collapse needs fractured crowns across multiple surviving storeys"
     buttress_end_bricks=sum("buttress | west end brick course" in n or "buttress | east end brick course" in n for n in names)
     assert buttress_end_bricks>=300, "Both southern buttresses need individually modelled brickwork on their narrow end faces"
     for buttress_name in ("Stern","Valadier"):
@@ -1485,7 +1493,7 @@ def validate():
             "fractured_southern_stump_crowns":sum("| fractured stump crown " in n for n in names),
             "southern_buttress_end_face_bricks":sum("buttress | west end brick course" in n or "buttress | east end brick course" in n for n in names),
             "southern_collapse_fallen_masonry":sum("Southern collapse | fallen masonry" in n for n in names),
-            "ruin_profile":"present-day southern collapse; 2026 paving, lost-pier imprints, numbered arches and restored crepidoma",
+            "ruin_profile":"stepped multi-storey southern collapse with nested surviving pier fragments; 2026 paving, lost-pier imprints, numbered arches and restored crepidoma",
             "cavea_rows":P["cavea_rows"],"cavea_masonry_risers":sum("Cavea | row" in n and " riser " in n for n in names),"vomitoria_steps":sum("Vomitorium | lane" in n and "| step" in n for n in names),
             "praecinctiones":3,
             "surviving_ambulacrum_arches":sum("Ambulacrum | level" in n and "| arch" in n for n in names),
