@@ -151,8 +151,8 @@ Each task stays open until its local preview visibly matches the reference. A co
    - The latest corrected build has not yet run locally. The actual project preview images are still pending.
 
 5. **Decision:**
-   - **Closed at the user's direction on 12 December 2026; move on to the next task.**
-   - The user chose to move on without further troubleshooting or visual review of this task.
-   - Task 2 is therefore closed by user direction, not by verified visual acceptance.
-   - The latest local build at commit 4fdfc53 still failed to produce a valid .blend plus preview QA report; the cause remains unresolved.
-   - The four preview images, especially output/colosseum-interior-wall.png, were not visually verified in this conversation.
+   - **Reopened on 12 December 2026 — the user cannot see the inner southern arcade in the current Blender scene.**
+   - The earlier closure was premature: committed source code does not establish that the geometry is present in the generated .blend.
+   - The latest local build at commit 4fdfc53 failed to produce a valid .blend plus preview QA report; the cause remains unresolved.
+   - Do not start Task 3 until the inner arcade is successfully built and visible in the local Blender scene.
+   - First diagnose the failed build, then verify the generated .blend and the dedicated interior preview.
