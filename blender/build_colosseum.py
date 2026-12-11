@@ -35,33 +35,10 @@ def mat(name, color, rough=.88, metallic=0):
     bs.inputs["Base Color"].default_value=(*color,1)
     bs.inputs["Roughness"].default_value=rough
     bs.inputs["Metallic"].default_value=metallic
-    # Subtle procedural variation keeps large stone fields from reading as
-    # perfectly flat plastic while preserving the restrained archaeological
-    # palette. Keep this to mineral masonry; timber and ground stay distinct.
-    mineral=any(token in name.lower() for token in
-                ("travertine","tufa","roman concrete","roman brick"))
-    if mineral:
-        nodes=m.node_tree.nodes
-        links=m.node_tree.links
-        noise=nodes.new("ShaderNodeTexNoise")
-        noise.name=name+" | fine mineral grain"
-        noise.inputs["Scale"].default_value=5.5
-        noise.inputs["Detail"].default_value=4.0
-        noise.inputs["Roughness"].default_value=.72
-        ramp=nodes.new("ShaderNodeValToRGB")
-        ramp.name=name+" | weathered colour range"
-        ramp.color_ramp.elements[0].position=.22
-        ramp.color_ramp.elements[0].color=(*(max(0.0,c*.82) for c in color),1)
-        ramp.color_ramp.elements[1].position=.82
-        ramp.color_ramp.elements[1].color=(*(min(1.0,c*1.13) for c in color),1)
-        bump=nodes.new("ShaderNodeBump")
-        bump.name=name+" | worn surface relief"
-        bump.inputs["Strength"].default_value=.16
-        bump.inputs["Distance"].default_value=.075
-        links.new(noise.outputs["Fac"],ramp.inputs["Fac"])
-        links.new(ramp.outputs["Color"],bs.inputs["Base Color"])
-        links.new(noise.outputs["Fac"],bump.inputs["Height"])
-        links.new(bump.outputs["Normal"],bs.inputs["Normal"])
+    # Keep exported materials glTF-compatible: procedural Blender node
+    # graphs are not reliably represented by the browser GLB exporter.
+    # Use stable mineral base colours here; surface variation belongs in
+    # baked image textures if/when a dedicated bake pass is added.
     return m
 
 TRAV=mat("Travertine | sun-warmed",(.62,.53,.41))
