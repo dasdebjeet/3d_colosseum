@@ -108,12 +108,13 @@ def build(commit):
             "colosseum-exterior.png",
             "colosseum-three-quarter.png",
             "colosseum-interior-wall.png",
+            "colosseum-cutaway.png",
         }
         actual = {item.get("file") for item in renders}
         if report.get("commit") != commit:
             raise ValueError("preview report does not belong to this commit")
-        if not report.get("all_renders_present") or len(renders) != 4 or actual != expected:
-            raise ValueError("expected exactly four fresh review renders; found: " +
+        if not report.get("all_renders_present") or len(renders) != 5 or actual != expected:
+            raise ValueError("expected exactly five fresh review renders; found: " +
                              ", ".join(sorted(str(name) for name in actual)))
         missing = [item.get("file") for item in renders
                    if not item.get("exists") or item.get("bytes", 0) <= 10000]
