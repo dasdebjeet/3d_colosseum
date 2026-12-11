@@ -238,7 +238,7 @@ def build_facade():
             nx,ny=math.cos(a)/ex,math.sin(a)/ey
             ln=math.hypot(nx,ny); nx/=ln; ny/=ln
             spacing=2*math.pi/bays*math.hypot(ex*math.sin(a),ey*math.cos(a))
-            pier_w=max(1.35,spacing*.18)
+            pier_w=max(1.65,spacing*.22)
             for side in (-1,1):
                 px=x+tx*side*spacing*.43; py=y+ty*side*spacing*.43
                 # Surviving southern ground-storey stumps vary in height;
@@ -248,14 +248,14 @@ def build_facade():
                 remnant_height=height*stump_factor if in_southern_collapse else height*.96
                 remnant_z=z0+remnant_height*.5 if in_southern_collapse else z0+height*.48
                 pier=cube("L%d bay %02d | pier"%(level+1,i+1),(px,py,remnant_z),
-                          (pier_w,3.8,remnant_height),TRAV,.12)
+                          (pier_w,5.2,remnant_height),TRAV,.12)
                 pier.rotation_euler[2]=math.atan2(ty,tx)
                 # Shallow engaged pilaster on the exterior face of each pier.
                 pilaster_height=remnant_height*.72 if in_southern_collapse else height*.68
                 pilaster_z=z0+remnant_height*.56 if in_southern_collapse else z0+height*.48
                 pilaster=cube("L%d bay %02d | engaged pilaster"%(level+1,i+1),
                                (px+nx*1.08,py+ny*1.08,pilaster_z),
-                               (pier_w*.42,.24,pilaster_height),CUT,.035)
+                               (pier_w*.48,.32,pilaster_height),CUT,.035)
                 pilaster.rotation_euler[2]=math.atan2(ty,tx)
                 if in_southern_collapse:
                     # Exposed southern pier stumps terminate in broken,
@@ -278,22 +278,22 @@ def build_facade():
                     # read as dressed masonry piers rather than thin posts.
                     base=cube("L%d bay %02d | pier base"%(level+1,i+1),
                               (px,py,z0+.38),
-                              (pier_w*1.34,4.35,.92),CUT,.075)
+                              (pier_w*1.42,5.8,1.08),CUT,.075)
                     base.rotation_euler[2]=math.atan2(ty,tx)
                     capital=cube("L%d bay %02d | pier capital"%(level+1,i+1),
                                  (px,py,z0+height*.87),
-                                 (pier_w*1.38,4.45,.94),CUT,.075)
+                                 (pier_w*1.48,5.9,1.12),CUT,.075)
                     capital.rotation_euler[2]=math.atan2(ty,tx)
                     cylinder("L%d bay %02d | impost"%(level+1,i+1),
                              (px,py,z0+height*.90),pier_w*.72,.42,CUT,12)
             if level<3 and not in_southern_collapse:
                 arch_ring("L%d bay %02d | voussoir arch"%(level+1,i+1),
                           (x,y),(tx,ty),(nx,ny),spacing*.66,height*.34,
-                          z0+height*.55,3.8,CUT,20)
+                          z0+height*.55,5.2,CUT,20)
                 # A raised keystone articulates the crown of every arcade bay.
                 keystone=cube("L%d bay %02d | arch keystone"%(level+1,i+1),
                               (x,y,z0+height*.55+height*.34*.96),
-                              (spacing*.17,2.35,.82),CUT,.045)
+                              (spacing*.19,3.0,.92),CUT,.045)
                 keystone.rotation_euler[2]=math.atan2(ty,tx)
             elif level==3 and not in_southern_collapse:
                 # Attic register: solid pilaster rhythm and recessed windows.
@@ -1313,7 +1313,7 @@ def main():
     # Dedicated south-facing elevation makes the missing ambulatory rings,
     # surviving end buttresses and reconstructed forecourt legible at a glance.
     south_cam=setup_camera("Presentation | southern ruin elevation",
-                 (-205,-245,43),(-5,-10,16),195,OUT/"colosseum-south.png")
+                 (-205,-245,32),(-5,-10,13),195,OUT/"colosseum-south.png")
     # Perspective rather than long-orthographic compression reveals the
     # depth of the exposed southern flank and prevents the far shell reading
     # as a flat, complete oval behind the ruin.
@@ -1322,10 +1322,10 @@ def main():
     bpy.ops.render.render(write_still=True)
 
     exterior_cam=setup_camera("Presentation | exterior ruin profile",
-                               (-220,-250,48),(-5,-14,17),195,
+                               (-205,245,38),(-5,10,15),195,
                                OUT/"colosseum-exterior.png")
     exterior_cam.data.type="PERSP"
-    exterior_cam.data.lens=56
+    exterior_cam.data.lens=58
     bpy.ops.render.render(write_still=True)
 
     # Reveal the near-side interior for a real sectional presentation image.
