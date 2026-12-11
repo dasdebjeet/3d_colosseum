@@ -987,8 +987,8 @@ def build_lift_mechanisms():
             for sign in (-1,1):
                 segment_cylinder(
                     "Hypogeum lift %02d | diagonal frame brace"%(i+1),
-                    (x+side*1.34,-1.34,-3.95),
-                    (x+side*1.34,1.34,1.42*sign),
+                    (x+side*1.34,sign*1.34,-3.95),
+                    (x+side*1.34,-sign*1.34,1.42),
                     .095,WOOD,10
                 )
         # A slatted timber cage floor and cross-members make the lift car
