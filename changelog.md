@@ -245,3 +245,36 @@ Each task stays open until its local preview visibly matches the reference. A co
 5. **Decision:**
    - Pending the first successful GitHub Actions run on Blender 5.3.1.
    - A green CI run confirms build integrity only; it does not replace local visual review or approve a release.
+
+
+## Task 5 — Reduce GitHub Actions preview build to approximately five minutes
+
+1. **Goal:**
+   - Reduce routine GitHub Actions CI duration from roughly 10–20 minutes toward a five-minute target.
+   - Preserve the editable Blender scene, all five review angles, geometry validation, and artifact upload.
+   - Keep local preview quality unchanged.
+
+2. **Reference preview:**
+   - Not applicable to architectural geometry; this is a CI performance task.
+   - Baseline: successful run `48890469176` on Blender 5.3.1.
+
+3. **What I'll change:**
+   - Keep the existing Blender archive cache.
+   - Make preview render resolution configurable through `COLOSSEUM_PREVIEW_RESOLUTION`.
+   - Set the GitHub Actions job to 25% of the camera's base resolution.
+   - Preserve the local preview default at 50%.
+   - Keep all five preview renders and the existing minimum output-dimension, geometry, commit, and artifact checks.
+
+4. **Result:**
+   - Baseline run took about 10 minutes 45 seconds from workflow creation to completion.
+   - Geometry generation and validation took about 31 seconds.
+   - The five renders took approximately 94–129 seconds each, totalling about 9 minutes 4 seconds.
+   - CI now renders at 25%, producing 900 × 700 images instead of 1800 × 1400; this reduces pixel count to one quarter while retaining all five review angles.
+   - Local preview remains at 50% by default; only CI sets the smaller resolution.
+   - Blender builder, workflow, and README changes are committed on `development`.
+   - The five-minute target is an estimate until the next GitHub Actions run completes.
+
+5. **Decision:**
+   - Pending the next successful GitHub Actions run.
+   - Accept the optimization only after checking the measured runtime, confirming all five 900 × 700 images, and verifying the saved scene and geometry report.
+   - This CI change does not publish or deploy the project.
