@@ -1138,9 +1138,24 @@ def main():
     scene.render.engine="BLENDER_EEVEE"
     scene.render.resolution_percentage=50 if RENDER_QUALITY == "preview" else 70
     scene.world.use_nodes=True
-    world_bg=scene.world.node_tree.nodes.get("Background")
-    world_bg.inputs["Color"].default_value=(.52,.49,.43,1)
-    world_bg.inputs["Strength"].default_value=.32
+    world_nodes=scene.world.node_tree.nodes
+    world_links=scene.world.node_tree.links
+    world_bg=world_nodes.get("Background")
+    # Use a physically plausible clear-afternoon sky instead of the flat
+    # studio-grey world that made the stone read as a pale monochrome mass.
+    sky=world_nodes.new("ShaderNodeTexSky")
+    sky.name="Roman daylight | clear afternoon"
+    sky.sky_type="NISHITA"
+    sky.sun_elevation=math.radians(34)
+    sky.sun_rotation=math.radians(142)
+    sky.altitude=.05
+    sky.air_density=1.0
+    sky.dust_density=1.15
+    sky.ozone_density=1.0
+    sky.sun_disc=True
+    world_links.new(sky.outputs["Color"],world_bg.inputs["Color"])
+    world_bg.inputs["Strength"].default_value=.42
+    scene.render.film_transparent=False
     scene.view_settings.view_transform="AgX"
     scene.view_settings.look="AgX - Medium High Contrast"
     scene.view_settings.exposure=0.0
