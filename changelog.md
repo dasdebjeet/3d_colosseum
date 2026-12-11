@@ -27,14 +27,21 @@ Each task stays open until its local preview visibly matches the reference. A co
    - Build the two southern supports around a darker recessed mortar core.
    - Lay individual red and faded bricks over the broad faces and both narrow ends.
    - Reshape the entire southern skyline:
-     - Retain a descending set of real pier fragments across all four storeys.
-     - Leave fewer surviving bays higher up.
-     - Give the broken remains uneven heights.
+     - Replace the mechanical every-2/4/8/16-bay pattern with deliberately irregular surviving bay groups.
+     - Keep the groups nested across all four storeys so every upper pier has a real lower support.
+     - Reduce the surviving groups from 19 lower bays to 8, then 4, then 2 at the top.
+     - Keep the broken remains at varied heights instead of ending every fragment on a neat line.
+   - Rebuild selected southern arches as two separated surviving limbs:
+     - Keep the springing ends attached to the paired piers.
+     - Remove the crown so each arch reads as genuinely broken.
+     - Use 14 paired arch remnants, with fewer at each higher storey.
    - Keep upper fragments aligned above surviving lower supports so they read as a damaged building, not floating decoration.
    - Fix the support-height calculation:
      - The first support fix aligned the surviving bays, but the user confirmed that floating pieces remained.
      - The cause was that continuing piers stopped at 96% of the lower storey, leaving a 42 cm gap before the next floor.
      - Continuing piers now reach the next floor and overlap it by 24 cm.
+   - Point the main southern review camera directly at the missing southern arc so both buttresses and the broken structure are visible together.
+   - Add geometry checks that verify nested support groups and all 28 broken-arch limbs.
    - Expand the fallen masonry along the collapsed seating edge from 24 small pieces to 42 larger, varied blocks.
    - Keep the central forecourt open.
    - Strengthen the geometry checks for the four brick end faces, multi-storey fractured crowns, and the debris field.
@@ -45,12 +52,20 @@ Each task stays open until its local preview visibly matches the reference. A co
      - `e31e6af` — larger fallen masonry.
      - `bb0eef4` — first attempt to align upper and lower surviving piers.
      - `2c41f34` — correct support height and overlap.
+     - `3f0e762` — replace regular southern survivors with nested supports and broken arch limbs.
+     - `5a9dfa7` — validate support continuity and face the southern review camera directly.
      - `2eaa9c1` — ignore generated local folders.
      - `7a23ef8` — harden the live-preview generated-folder check.
 
 4. **Result:**
-   - The southern collapse has a stronger stepped profile across all four storeys.
-   - Upper levels have progressively fewer surviving fragments and a wider range of broken heights.
+   - The latest geometry pass replaces the evenly spaced southern columns with an irregular, nested survival pattern:
+     - 19 surviving bays at the lowest level.
+     - 8 at the next level.
+     - 4 at the third level.
+     - 2 at the top.
+   - Every upper survivor is included in the support group below it; validation now checks this relationship.
+   - Fourteen selected arches retain only their two lower limbs, leaving the crowns visibly missing while keeping both springings attached to continuing piers.
+   - The principal southern review camera now faces the missing southern arc directly, showing both historic buttresses and the broken structure together.
    - The fallen-masonry field contains 42 larger blocks along the ruin edge, without intentionally filling the forecourt.
    - Geometry validation requires:
      - At least 120 fractured crown pieces.
@@ -58,6 +73,7 @@ Each task stays open until its local preview visibly matches the reference. A co
    - The first support-height correction did not remove the visible gap.
    - The user checked the preview and confirmed that floating structures were still present.
    - The second correction now makes continuing piers reach the next floor and overlap it by 24 cm; non-continuing piers remain irregular broken stumps.
+   - The new geometry and validation rules are committed, but the latest local Blender build has not yet been run.
    - The actual rebuilt render has not yet been visually verified.
    - The preview images are generated locally at:
      - `output/colosseum-south.png`
