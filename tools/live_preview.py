@@ -41,8 +41,22 @@ def git(*args):
     return run(["git", *args])
 
 
+def dirty_paths():
+    status = git("status", "--porcelain")
+    return [line[3:] for line in status.splitlines() if len(line) > 3]
+
+
 def clean_checkout():
-    return not git("status", "--porcelain")
+    # Older checkouts may contain these generated folders before the updated
+    # .gitignore has been pulled. They are safe to ignore; source edits are not.
+    generated = ("dist/", "node_modules/")
+    return all(
+        path.startswith(generated) and line.startswith("?? ")
+        for line, path in [
+            (line, line[3:]) for line in git("status", "--porcelain").splitlines()
+            if len(line) > 3
+        ]
+    )
 
 
 def sync_development():
@@ -52,7 +66,9 @@ def sync_development():
     if local == remote:
         return local, False
     if not clean_checkout():
-        print("[Live Preview] Local edits detected; refusing to overwrite them.", flush=True)
+        paths = dirty_paths()
+        print("[Live Preview] Source changes detected; refusing to overwrite them: " +
+              ", ".join(paths[:8]), flush=True)
         return local, False
     # Only fast-forward. Never reset, force-pull, or touch another branch.
     git("pull", "--ff-only", "origin", BRANCH)
@@ -119,7 +135,12 @@ def main():
         time.sleep(POLL_SECONDS)
         try:
             commit, changed = sync_development()
-            if commit != built_commit and clean_checkout():
+            if commit != built_commit:
+                if not clean_checkout():
+                    paths = dirty_paths()
+                    print("[Live Preview] Waiting for source changes to be saved or committed: " +
+                          ", ".join(paths[:8]), flush=True)
+                    continue
                 if build(commit):
                     built_commit = commit
         except Exception as exc:
