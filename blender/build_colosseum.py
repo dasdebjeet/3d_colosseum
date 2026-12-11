@@ -433,23 +433,41 @@ def build_present_day_ruins():
         tx,ty=-P["outer_rx"]*math.sin(a),P["outer_ry"]*math.cos(a)
         ln=math.hypot(tx,ty); tx/=ln; ty/=ln
         nx,ny=math.cos(a),math.sin(a)
-        for tier,(width,depth,height,zoff,radial) in enumerate((
-            (8.4,5.8,8.8,4.4,0.0),
-            (7.0,5.1,6.2,11.8,.25),
-            (5.6,4.4,4.3,17.0,.48),
+        # Battered surviving return: offset stone courses with a broad,
+        # sloping foot and an irregular, partially lost crown.  Individual
+        # blocks keep the mass reading as ancient masonry rather than a stack
+        # of three identical rectangular tiers.
+        course_heights=(2.0,2.15,1.85,2.05,1.9,1.75,1.55,1.25)
+        course_widths=(10.2,9.8,9.1,8.7,8.0,7.4,6.6,5.8)
+        for course,(course_h,course_w) in enumerate(zip(course_heights,course_widths)):
+            z0=.0+course*2.05
+            blocks=4 if course<5 else 3
+            for stone in range(blocks):
+                span=course_w/blocks
+                along=(stone-(blocks-1)/2)*span
+                # Stagger joints and let the outer face lean inward as it rises.
+                stagger=(.34 if (course+stone)%2 else -.28)
+                radial=.10*course + (.22 if stone==0 and course%3==0 else 0)
+                px=x+nx*radial+tx*(along+stagger)
+                py=y+ny*radial+ty*(along+stagger)
+                depth=5.5-.22*course
+                dims=(span*.96,depth,course_h*(.92+.08*((stone+course)%3)/2))
+                block=cube("Southern collapse | end buttress %d | course %02d stone %02d"%
+                           (idx,course+1,stone+1),
+                           (px,py,z0+course_h*.5),dims,
+                           TUFA if course<2 else TRAV if (course+stone)%3 else CUT,.10)
+                block.rotation_euler[2]=math.atan2(ty,tx)+(.018 if (course+stone)%2 else -.014)
+        # Broken crown stones are deliberately sparse and uneven.
+        for j,(along,radial,zoff,dims) in enumerate((
+            (-2.7,.9,17.2,(2.8,2.5,1.15)),
+            (.2,.5,17.8,(2.2,2.2,.85)),
+            (2.5,1.0,16.9,(2.5,2.4,1.05)),
         ),start=1):
-            px=x+nx*radial; py=y+ny*radial
-            block=cube("Southern collapse | end buttress %d tier %d"%(idx,tier),
-                       (px,py,zoff),(width,depth,height),
-                       TUFA if tier==1 else TRAV,.12)
-            block.rotation_euler[2]=math.atan2(ty,tx)
-        for j in range(3):
-            px=x+nx*(.8+j*.65)+tx*((j-1)*1.35)
-            py=y+ny*(.8+j*.65)+ty*((j-1)*1.35)
-            block=cube("Southern collapse | broken crown %d-%d"%(idx,j+1),
-                       (px,py,20.2+(j%2)*.55),(2.2,2.5,1.25),
-                       CUT if j==1 else TRAV,.07)
-            block.rotation_euler[2]=math.atan2(ty,tx)+(j-1)*.12
+            px=x+nx*radial+tx*along
+            py=y+ny*radial+ty*along
+            block=cube("Southern collapse | broken crown %d-%d"%(idx,j),
+                       (px,py,zoff),dims,CUT if j==2 else TRAV,.075)
+            block.rotation_euler[2]=math.atan2(ty,tx)+(j-2)*.055
 
 
 def build_cavea():
@@ -1033,11 +1051,20 @@ def main():
     # Dedicated southern elevation is a review plate for the archaeological ruin profile.
     # Dedicated south-facing elevation makes the missing ambulatory rings,
     # surviving end buttresses and reconstructed forecourt legible at a glance.
-    setup_camera("Presentation | southern ruin elevation",
-                 (-250,-118,38),(-12,-7,11),178,OUT/"colosseum-south.png")
+    south_cam=setup_camera("Presentation | southern ruin elevation",
+                 (-205,-170,58),(-8,-12,12),205,OUT/"colosseum-south.png")
+    # Perspective rather than long-orthographic compression reveals the
+    # depth of the exposed southern flank and prevents the far shell reading
+    # as a flat, complete oval behind the ruin.
+    south_cam.data.type="PERSP"
+    south_cam.data.lens=52
     bpy.ops.render.render(write_still=True)
 
-    exterior_cam=setup_camera("Presentation | exterior ruin profile",(0,-300,54),(0,-58,16),170,OUT/"colosseum-exterior.png")
+    exterior_cam=setup_camera("Presentation | exterior ruin profile",
+                               (-205,-205,72),(-8,-18,15),210,
+                               OUT/"colosseum-exterior.png")
+    exterior_cam.data.type="PERSP"
+    exterior_cam.data.lens=48
     bpy.ops.render.render(write_still=True)
 
     # Reveal the near-side interior for a real sectional presentation image.
