@@ -1161,7 +1161,9 @@ def validate():
     assert sum("voussoir arch" in n for n in names)>=int(P["bays"]*3*.40), "Surviving northern façade arcades are incomplete"
     assert sum("projecting entablature fascia" in n for n in names)==4, "Each surviving façade register needs a projecting entablature fascia"
     # Two northern quadrants remain complete; the southern quadrants retain\n    # broken fragments only. The stepped collapse profile yields about 3.1\n    # surviving fragments per row, so require 75% of the former full-ring count.\n    assert sum("Cavea | row" in n for n in names)>=int(P["cavea_rows"]*4*.75), "Surviving cavea seating sectors are incomplete"
-    assert sum("Cavea | row" in n and "| riser" in n for n in names)>=int(P["cavea_rows"]*4*.75), "Surviving cavea treads need connected vertical masonry risers"
+    cavea_treads=sum("Cavea | row" in n and "| riser" not in n for n in names)
+    cavea_risers=sum("Cavea | row" in n and "| riser" in n for n in names)
+    assert cavea_risers>=int(cavea_treads*.95), "At least 95% of surviving cavea tread fragments need matching vertical masonry risers"
     assert any("Hypogeum longitudinal" in n for n in names)
     assert sum("Hypogeum lift" in n and "hemp hoist rope" in n for n in names)==16, "Eight lifts must each have paired hoist ropes"
     assert sum("Hypogeum lift" in n and "| diagonal frame brace" in n for n in names)==32, "Eight lift frames must each have four diagonal timber braces"
