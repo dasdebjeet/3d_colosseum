@@ -1,6 +1,6 @@
 # 3D Colosseum — Blender reconstruction
 
-A procedural, editable reconstruction of the Flavian Amphitheatre. Blender is the source of truth. GitHub Actions validates development builds and retains their outputs as downloadable workflow artifacts; it does not publish or deploy the site.
+A procedural, editable reconstruction of the Flavian Amphitheatre. Blender is the source of truth. GitHub Actions validates each development build, publishes the development preview gallery to GitHub Pages, and retains the generated files as downloadable workflow artifacts. The final-release route remains separate and unpublished until visual acceptance.
 
 ## Live site
 
@@ -44,7 +44,7 @@ The workflow is CI-only. It does not check out or modify `main`, build a release
 
 ## Publishing
 
-GitHub Pages is kept separate from CI. Publishing or updating the public site is a deliberate, manual step after visual acceptance; routine development pushes only run validation and retain build artifacts.
+The development preview at `/development/` is refreshed automatically after a successful `development` build. The root project page and final-release placeholder are preserved. Publishing the approved final model remains a deliberate, manual step after visual and structural acceptance.
 
 ## Repository map
 
