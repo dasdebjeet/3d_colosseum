@@ -1,12 +1,13 @@
-name: Colosseum — Blender build and GitHub Pages
-# Every development push rebuilds the model and refreshes the preview gallery.
-# Validation is part of the same build so broken geometry never reaches Pages.
-# Geometry counts in the artifact report are derived from generated scene objects.
+name: Colosseum — Blender CI
 
 on:
   push:
-    branches: [development, main]
-    tags: ["v*"]
+    branches: [development]
+    paths:
+      - "blender/**"
+      - ".github/workflows/blender-build.yml"
+  pull_request:
+    branches: [development]
     paths:
       - "blender/**"
       - ".github/workflows/blender-build.yml"
@@ -15,164 +16,167 @@ on:
 permissions:
   contents: read
 
-# Keep only the newest build for each branch; a newer geometry commit
-# supersedes an older render rather than leaving Actions runs queued.
 concurrency:
-  group: colosseum-build-${{ github.ref }}
+  group: colosseum-ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  build-and-assemble:
+  blender-preview:
+    name: Build and validate Blender preview
+    if: github.ref == 'refs/heads/development' || github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 35
+    env:
+      BLENDER_VERSION: "5.3.1"
+      BLENDER_ARCHIVE: blender-5.3.1-linux-x64.tar.xz
+      BLENDER_BASE_URL: https://download.blender.org/release/Blender5.3
+
     steps:
-      - name: Check out latest development source
+      - name: Check out development source
         uses: actions/checkout@v4
         with:
-          ref: development
-          path: dev-source
+          persist-credentials: false
 
-      - name: Check out main release source
-        uses: actions/checkout@v4
-        with:
-          ref: main
-          path: main-source
+      - name: Install Blender runtime libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libegl1 libgl1 libgl1-mesa-dri libxkbcommon0 \
+            libx11-6 libxext6 libxi6 libxrender1 libxxf86vm1 \
+            libxfixes3 libxrandr2 libxinerama1 libxcursor1 \
+            libsm6 libice6 libdbus-1-3 libfontconfig1 libfreetype6
 
-      - name: Cache Blender system packages
+      - name: Cache official Blender archive
+        id: blender-cache
         uses: actions/cache@v4
         with:
-          path: /var/cache/apt/archives
-          key: ${{ runner.os }}-blender-apt-ubuntu24-v1
-          restore-keys: |
-            ${{ runner.os }}-blender-apt-ubuntu24-
+          path: ${{ runner.temp }}/blender-5.3.1-linux-x64.tar.xz
+          key: blender-5.3.1-linux-x64-v1
 
-      - name: Install Blender
-        run: |
-          sudo mkdir -p /var/cache/apt/archives/partial
-          sudo chmod -R a+rwX /var/cache/apt/archives
-          sudo apt-get update
-          sudo apt-get -o Dir::Cache::archives=/var/cache/apt/archives install -y blender libegl1 libgl1-mesa-dri libxkbcommon0 python3-numpy
-
-      - name: Build latest development model
-        working-directory: dev-source
-        env:
-          COLOSSEUM_RENDER_QUALITY: preview
-        run: |
-          blender --background --python blender/build_colosseum.py
-          python3 blender/validate_glb.py output/colosseum.glb
-          python3 blender/validate_render_outputs.py output
-          test -s output/colosseum.blend
-          test -s output/colosseum.glb
-          test -s output/colosseum-exterior.png
-          test -s output/colosseum-three-quarter.png
-          test -s output/colosseum-south.png
-          test -s output/colosseum-cutaway.png
-          test -s output/colosseum-hypogeum.png
-          test -s output/build-report.json
-
-      - name: Build final release model when main contains an approved builder
-        id: final-model
-        # Development iterations only need the development model. Build the
-        # release copy only for main/tag builds, not on every development push.
-        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
-        working-directory: main-source
-        env:
-          COLOSSEUM_RENDER_QUALITY: final
+      - name: Download and verify Blender 5.3.1
+        if: steps.blender-cache.outputs.cache-hit != 'true'
         shell: bash
         run: |
-          if [ -f blender/build_colosseum.py ]; then
-            blender --background --python blender/build_colosseum.py
-            test -s output/colosseum.blend
-            test -s output/colosseum.glb
-            echo "available=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "available=false" >> "$GITHUB_OUTPUT"
-            echo "Main does not contain the accepted Blender builder yet; final release remains unpublished."
-          fi
+          set -euo pipefail
+          archive="$RUNNER_TEMP/$BLENDER_ARCHIVE"
+          curl --fail --location --retry 3 --retry-delay 2 \
+            "$BLENDER_BASE_URL/$BLENDER_ARCHIVE" --output "$archive"
 
-      - name: Assemble GitHub Pages site
-        env:
-          DEVELOPMENT_SHA: ${{ github.event_name == 'workflow_dispatch' && github.sha || github.event_name == 'push' && github.ref == 'refs/heads/development' && github.sha || '' }}
-          RUN_NUMBER: ${{ github.run_number }}
-          FINAL_AVAILABLE: ${{ steps.final-model.outputs.available }}
-          EVENT_REF: ${{ github.ref }}
+      - name: Verify Blender archive checksum
+        shell: bash
         run: |
           set -euo pipefail
-          mkdir -p site/development site/previews/"${{ github.sha }}" site/final
-          cp -a dev-source/output/. site/development/
-          cp -a dev-source/output/. "site/previews/${{ github.sha }}/"
-          cat > site/development/index.html <<'HTML'
-          <!doctype html>
-          <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171916"><title>Colosseum — Development build</title>
-          <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
-          <style>
-          :root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui;background:#171916;color:#eee9df}*{box-sizing:border-box}body{margin:0;padding:clamp(18px,4vw,56px);max-width:1440px;margin-inline:auto}a{color:#d8c39a}.eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#c5a978}h1{font-weight:500;letter-spacing:-.04em;font-size:clamp(34px,5vw,64px);margin:.4rem 0}p{color:#b9b5aa;line-height:1.6}.viewer{height:min(68vh,760px);min-height:380px;background:radial-gradient(ellipse at 50% 40%,#555044,#24251f 65%,#171916);border:1px solid #ffffff20;border-radius:18px;overflow:hidden;margin:28px 0}model-viewer{width:100%;height:100%;--poster-color:transparent}nav{display:flex;gap:20px;flex-wrap:wrap;margin-top:22px}.meta{font:12px ui-monospace,monospace;color:#9c998f;overflow-wrap:anywhere}.downloads{display:flex;gap:16px;flex-wrap:wrap}
-          </style></head><body><p class="eyebrow">3D Colosseum / Blender reconstruction</p><h1>Development build</h1><p>Latest procedural model generated from the development branch. This is a work-in-progress preview, not the final release.</p>
-          <div class="viewer"><model-viewer src="colosseum.glb" camera-controls auto-rotate rotation-per-second="8deg" shadow-intensity="0.8" exposure="1" environment-image="neutral" alt="Interactive 3D model of the Roman Colosseum"></model-viewer></div>
-          <div class="downloads"><a href="colosseum.glb" download>Download browser model (.glb)</a><a href="colosseum.blend" download>Download Blender project (.blend)</a><a href="colosseum-three-quarter.png">Three-quarter view</a><a href="colosseum-exterior.png">Exterior render</a><a href="colosseum-south.png">Southern ruin elevation</a><a href="colosseum-cutaway.png">Cutaway render</a><a href="colosseum-hypogeum.png">Hypogeum plan</a><a href="build-report.json">Build report</a></div>
-          <nav><a href="../">Project home</a><a href="../final/">Final release</a><a href="../previews/">Build archive</a></nav>
-          <p class="meta">Branch: development · Commit: ${{ github.sha }} · Actions build #${{ github.run_number }}</p></body></html>
-          HTML
-          cp site/development/index.html "site/previews/${{ github.sha }}/index.html"
-          cat > site/previews/index.html <<HTML
-          <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Colosseum build archive</title><style>body{max-width:850px;margin:4rem auto;padding:0 1.5rem;background:#171916;color:#eee9df;font:16px system-ui;line-height:1.6}a{color:#d8c39a}code{overflow-wrap:anywhere}</style></head><body><p>3D COLOSSEUM / BUILD ARCHIVE</p><h1>Development previews</h1><p>Latest successful Pages deployment:</p><p><a href="./${{ github.sha }}/">Open build ${{ github.run_number }}</a></p><p><code>${{ github.sha }}</code></p><p><a href="../development/">Latest development model</a> · <a href="../">Project home</a></p></body></html>
-          HTML
-          if [ "${FINAL_AVAILABLE}" = "true" ]; then
-            mkdir -p site/final
-            cp -a main-source/output/. site/final/
-            cp site/development/index.html site/final/index.html
-            sed -i 's/Development build/Final release/g; s/colosseum.glb/colosseum.glb/g; s/Latest procedural model generated from the development branch. This is a work-in-progress preview, not the final release./Approved final Blender reconstruction./' site/final/index.html
-          else
-            cat > site/final/index.html <<'HTML'
-          <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Colosseum — Final release</title><style>body{max-width:800px;margin:5rem auto;padding:0 1.5rem;background:#171916;color:#eee9df;font:16px system-ui;line-height:1.6}a{color:#d8c39a}</style></head><body><p>3D COLOSSEUM / RELEASE</p><h1>Final model in progress</h1><p>The final model will be published here after the Blender reconstruction passes its visual and structural acceptance checks. Development previews are available now.</p><a href="../development/">View latest development build</a></body></html>
-          HTML
-          fi
-          cat > site/index.html <<HTML
-          <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171916"><title>3D Colosseum — Blender reconstruction</title><style>:root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#171916;color:#eee9df}body{max-width:1000px;margin:0 auto;padding:clamp(24px,5vw,64px)}.eyebrow{letter-spacing:.18em;font-size:11px;color:#c5a978}h1{font-size:clamp(42px,8vw,86px);font-weight:500;letter-spacing:-.06em;line-height:.98;margin:20px 0}p{color:#b9b5aa;line-height:1.7;max-width:680px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:42px}.card{border:1px solid #ffffff24;background:#ffffff08;padding:24px;border-radius:14px}.card a{color:#d8c39a}.tag{font:11px ui-monospace,monospace;color:#a7a194}</style></head><body><p class="eyebrow">PROCEDURAL BLENDER RECONSTRUCTION</p><h1>The Flavian<br>Amphitheatre.</h1><p>An inspectable reconstruction of the Roman Colosseum, built from procedural Blender geometry. Explore the accepted final model or follow the latest development build.</p><section class="grid"><article class="card"><p class="tag">RELEASE / STABLE</p><h2>Final model</h2><p>Approved reconstruction and downloadable Blender source.</p><a href="./final/">Open final release →</a></article><article class="card"><p class="tag">DEVELOPMENT / LATEST</p><h2>Work in progress</h2><p>Interactive browser model, renders, build report and editable .blend file.</p><a href="./development/">Open latest build →</a></article><article class="card"><p class="tag">HISTORY</p><h2>Build previews</h2><p>Commit-linked snapshots and generated build artifacts.</p><a href="./previews/">Open build archive →</a></article></section></body></html>
-          HTML
-          cat > site/build-info.json <<JSON
-          {"repository":"dasdebjeet/3d_colosseum","development_commit":"${{ github.sha }}","actions_run":${{ github.run_number }},"final_available":${FINAL_AVAILABLE},"pages_event":"${EVENT_REF}"}
-          JSON
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 3 \
+            "$BLENDER_BASE_URL/blender-$BLENDER_VERSION.sha256" \
+            --output blender.sha256
+          grep -F "$BLENDER_ARCHIVE" blender.sha256 | head -n 1 > blender-expected.sha256
+          test -s blender-expected.sha256
+          sha256sum --check blender-expected.sha256
 
-      - name: Upload Blender build artifacts
+      - name: Install Blender 5.3.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          install_dir="$RUNNER_TEMP/blender-$BLENDER_VERSION"
+          mkdir -p "$install_dir"
+          tar -xJf "$RUNNER_TEMP/$BLENDER_ARCHIVE" \
+            --strip-components=1 -C "$install_dir"
+          echo "$install_dir" >> "$GITHUB_PATH"
+
+      - name: Confirm Blender version
+        run: |
+          blender --version | tee "$RUNNER_TEMP/blender-version.txt"
+          grep -F "Blender $BLENDER_VERSION" "$RUNNER_TEMP/blender-version.txt"
+
+      - name: Build development preview
+        env:
+          COLOSSEUM_RENDER_QUALITY: preview
+          COLOSSEUM_BUILD_COMMIT: ${{ github.sha }}
+          OMP_NUM_THREADS: "2"
+          TBB_NUM_THREADS: "2"
+        run: |
+          blender --background --factory-startup --threads 2 \
+            --python-exit-code 1 --python blender/build_colosseum.py
+
+      - name: Validate preview outputs and geometry report
+        env:
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import struct
+          from pathlib import Path
+
+          out = Path("output")
+          required = {
+              "colosseum-south.png",
+              "colosseum-exterior.png",
+              "colosseum-three-quarter.png",
+              "colosseum-interior-wall.png",
+              "colosseum-cutaway.png",
+          }
+
+          blend = out / "colosseum.blend"
+          if not blend.is_file() or blend.stat().st_size < 100_000:
+              raise SystemExit("Editable Blender project is missing or unexpectedly small")
+
+          preview_path = out / "preview-renders.json"
+          if not preview_path.is_file():
+              raise SystemExit("Blender did not write a fresh preview-renders.json")
+          preview = json.loads(preview_path.read_text(encoding="utf-8"))
+          if preview.get("quality") != "preview":
+              raise SystemExit("Preview report has the wrong build quality")
+          if preview.get("commit") != os.environ["EXPECTED_COMMIT"]:
+              raise SystemExit("Preview report belongs to a different source commit")
+          if preview.get("all_renders_present") is not True:
+              raise SystemExit("Blender did not mark all preview renders present")
+
+          renders = preview.get("renders", [])
+          actual = {item.get("file") for item in renders}
+          if len(renders) != 5 or actual != required:
+              raise SystemExit(f"Expected exactly five review renders; got {sorted(actual)}")
+
+          dimensions = set()
+          for item in renders:
+              name = item["file"]
+              image = out / name
+              if not image.is_file() or image.stat().st_size <= 10_000:
+                  raise SystemExit(f"Missing or undersized render: {name}")
+              data = image.read_bytes()
+              if data[:8] != b"\x89PNG\r\n\x1a\n" or len(data) < 24:
+                  raise SystemExit(f"Invalid PNG file: {name}")
+              width, height = struct.unpack_from(">II", data, 16)
+              if width < 800 or height < 600:
+                  raise SystemExit(f"Render resolution too small: {name} ({width}x{height})")
+              dimensions.add((width, height))
+          if len(dimensions) != 1:
+              raise SystemExit(f"Review renders have inconsistent dimensions: {dimensions}")
+
+          report_path = out / "build-report.json"
+          if not report_path.is_file():
+              raise SystemExit("Geometry build report is missing")
+          report = json.loads(report_path.read_text(encoding="utf-8"))
+          if report.get("radial_vault_web_panels") != 92:
+              raise SystemExit(
+                  "Expected 92 radial-vault masonry webs; found "
+                  f"{report.get('radial_vault_web_panels')}"
+              )
+          if report.get("mesh_objects", 0) < 5000:
+              raise SystemExit("Generated scene is missing expected architectural detail")
+
+          print(f"Blender {os.environ.get('BLENDER_VERSION', '5.3.1')} preview validation passed")
+          print(f"Editable scene: {blend.stat().st_size:,} bytes")
+          print(f"Review renders: {len(renders)} at {next(iter(dimensions))}")
+          print(f"Radial-vault web panels: {report['radial_vault_web_panels']}")
+          print(f"Mesh objects: {report['mesh_objects']:,}")
+          PY
+
+      - name: Upload validated Blender preview
         uses: actions/upload-artifact@v4
         with:
-          name: colosseum-build-${{ github.sha }}
-          path: dev-source/output/
+          name: colosseum-preview-${{ github.sha }}
+          path: output/
           if-no-files-found: error
-          retention-days: 90
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: ./site
-
-  deploy-pages:
-    needs: build-and-assemble
-    runs-on: ubuntu-24.04
-    concurrency:
-      group: colosseum-pages-deployment
-      cancel-in-progress: true
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages-development
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
-
-      - name: Download assembled Pages site
-        uses: actions/download-artifact@v4
-        with:
-          name: github-pages
-          path: ./site
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
-
-# Rebuild trigger: remove continuous southern gallery bridges after visual review.
+          retention-days: 30
