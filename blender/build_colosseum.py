@@ -32,7 +32,7 @@ def render_plate():
         return
     progress("START render pass %d" % _RENDER_PASS)
     started = time.perf_counter()
-    render_plate()
+    bpy.ops.render.render(write_still=True)
     progress("DONE render pass %d (%.1fs)" % (_RENDER_PASS, time.perf_counter()-started))
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -1568,7 +1568,7 @@ def main():
     for ob,was_hidden in hypogeum_visibility:
         ob.hide_render=was_hidden
 
-    scene.camera=exterior_cam
+    scene.camera=hero_cam if RENDER_QUALITY == "preview" else exterior_cam
     progress("START saving editable Blender project")
     save_started = time.perf_counter()
     bpy.ops.wm.save_as_mainfile(filepath=str(OUT/"colosseum.blend"))
