@@ -304,10 +304,9 @@ def build_facade():
             in_southern_collapse=195.0 <= degrees <= 345.0
             within_surviving_shell=shell_start <= a <= shell_end
             # The southern shell collapses in a stepped, irregular profile.
-            # Ground-level piers survive most often; progressively fewer
-            # fragments remain on the upper registers. The same bay indices
-            # are retained as the damage climbs, so upper remnants have a
-            # believable load path instead of appearing as floating columns.
+            # Each upper remnant must sit on a pier that physically reaches its
+            # floor. Selected load-bearing piers continue through the next
+            # storey; the others terminate as shorter broken stumps.
             survival_stride=2**(level+1)
             if in_southern_collapse and i%survival_stride!=0:
                 continue
@@ -321,17 +320,16 @@ def build_facade():
             ln=math.hypot(nx,ny); nx/=ln; ny/=ln
             spacing=2*math.pi/bays*math.hypot(ex*math.sin(a),ey*math.cos(a))
             pier_w=max(1.65,spacing*.22)
+            # A bay that continues into the next register is deliberately
+            # full-height here. The next register uses twice the stride, so
+            # every upper pier is directly supported by this same bay below.
+            continues_up = in_southern_collapse and level < 3 and i%(survival_stride*2)==0
             for side in (-1,1):
                 px=x+tx*side*spacing*.43; py=y+ty*side*spacing*.43
-                # Surviving southern ground-storey stumps vary in height;
-                # the collapse should read as fractured masonry, not a row
-                # of identical cut-off piers.
-                # Broken remnants vary from short fractured stumps to
-                # tall partial piers. The wider range is deliberate: a
-                # repeating row of equal-height stumps made the collapse look
-                # like a designed demolition line rather than centuries of loss.
+                # Non-continuing fragments end at varied heights. Continuing
+                # piers reach the next floor instead of hovering above a gap.
                 stump_factor=.18+.52*(.5+.5*math.sin(i*2.17+level*.8))
-                remnant_height=height*stump_factor if in_southern_collapse else height*.96
+                remnant_height=(height*.96 if continues_up else height*stump_factor) if in_southern_collapse else height*.96
                 remnant_z=z0+remnant_height*.5 if in_southern_collapse else z0+height*.48
                 pier=cube("L%d bay %02d | pier"%(level+1,i+1),(px,py,remnant_z),
                           (pier_w,5.2,remnant_height),TRAV,.12)
