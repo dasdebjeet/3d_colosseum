@@ -1437,13 +1437,16 @@ def main():
     exterior_cam.data.lens=58
     bpy.ops.render.render(write_still=True)
 
-    # Three-quarter hero plate: show the retained northern shell in depth
-    # while keeping the southern collapse and both buttress shoulders visible.
+    # Hero plate: prioritise the monumental surviving exterior shell.
+    # The previous south-west camera looked over the collapsed half into the
+    # arena, making the model read as a stadium bowl. From the north-west,
+    # the multi-storey arcade becomes the dominant silhouette while the
+    # broken western shoulder and a portion of the exposed interior remain legible.
     hero_cam=setup_camera("Presentation | three-quarter Colosseum ruin",
-                          (-235,-185,78),(0,0,15),205,
+                          (-215,235,66),(-2,0,17),205,
                           OUT/"colosseum-three-quarter.png")
     hero_cam.data.type="PERSP"
-    hero_cam.data.lens=52
+    hero_cam.data.lens=54
     bpy.ops.render.render(write_still=True)
 
     # Reveal the near-side interior for a real sectional presentation image.
