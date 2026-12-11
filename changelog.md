@@ -82,5 +82,46 @@ Each task stays open until its local preview visibly matches the reference. A co
    - These three project previews still need visual review and must then be embedded here.
 
 5. **Decision:**
-   - **Keep improving — verification pending.**
-   - Do not move to another task until the local preview clearly shows both supports as layered brick structures and the overall broken Colosseum shape matches the reference.
+   - **Accepted by the user on 12 December 2026.** The user explicitly approved moving on from Task 1.
+   - The latest local render was not independently inspected in this conversation; this acceptance records the user's decision, not a claim of fresh visual verification.
+
+## Task 2 — Make the interior read as a layered Roman structure
+
+1. **Goal:**
+   - Make the interior feel like a real, connected Colosseum rather than a seating bowl with separate decorative systems.
+   - Make the inner wall, seating structure, passageways, arena and underground hypogeum clearly readable together.
+   - Give the southern opening enough depth that viewers can see the inner structure behind the collapsed exterior.
+
+2. **Reference preview:**
+
+   **Interior overview — full-width reference image**
+
+   ![Colosseum interior showing arena, hypogeum and surrounding tiers](https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Arena_floor_and_hypogeum_of_the_Colosseum%2C_wide_view.jpg/1280px-Arena_floor_and_hypogeum_of_the_Colosseum%2C_wide_view.jpg)
+
+   **Hypogeum corridors and masonry — full-width reference image**
+
+   ![Colosseum hypogeum corridors and brick structural walls](https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Corridors_of_the_Colosseum_hypogeum.jpg/1920px-Corridors_of_the_Colosseum_hypogeum.jpg)
+
+   - The interior should show a substantial inner structural wall behind the outer façade.
+   - Seating tiers should visibly rest on connected masonry, galleries and vaults.
+   - The arena opening should reveal a coherent network of underground corridors, chambers and lift structures.
+   - Broken southern sections should expose believable wall thickness, brickwork and connections instead of ending as thin cut edges.
+   - Sources: [Arena and hypogeum overview (CC0)](https://commons.wikimedia.org/wiki/File:Arena_floor_and_hypogeum_of_the_Colosseum,_wide_view.jpg) · [Hypogeum corridors (CC0)](https://commons.wikimedia.org/wiki/File:Corridors_of_the_Colosseum_hypogeum.jpg).
+
+3. **What I'll change:**
+   - Inspect the existing inner retaining ring, cavea, ambulacrum arcades, radial vaults and hypogeum as one connected structure.
+   - Build or strengthen the inner wall behind the southern collapse, with its own uneven surviving height and exposed masonry.
+   - Connect the inner wall to the seating supports and gallery levels so the structure reads as one building.
+   - Improve the visibility and spatial relationship of the arena deck, hypogeum corridors, chambers and lift mechanisms.
+   - Add a dedicated interior review camera and render after the exterior silhouette preview.
+   - Add geometry checks for wall continuity, support connections and visible openings.
+   - Keep the task record in bullet points and embed the actual project preview images after the next local build.
+
+4. **Result:**
+   - Not started.
+   - Existing code already contains cavea seating, ambulacrum arcades, radial vaults and a detailed hypogeum; their visual integration still needs review.
+   - No new interior-wall changes or dedicated interior render have been made for this task yet.
+
+5. **Decision:**
+   - **Keep improving — not yet started.**
+   - Do not accept Task 2 until the new interior preview clearly shows the inner wall, seating supports, arena and hypogeum as a connected structure.
