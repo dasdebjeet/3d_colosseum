@@ -41,16 +41,16 @@ def mat(name, color, rough=.88, metallic=0):
     # baked image textures if/when a dedicated bake pass is added.
     return m
 
-TRAV=mat("Travertine | sun-warmed",(.62,.53,.41))
-CUT=mat("Travertine | cut edges",(.78,.68,.53))
-TUFA=mat("Tufa | structural core",(.39,.34,.27))
-CONC=mat("Roman concrete | vaults",(.34,.30,.25))
-MARBLE=mat("Marble | podium",(.82,.77,.67),.62)
+TRAV=mat("Travertine | sun-warmed",(.52,.42,.30))
+CUT=mat("Travertine | cut edges",(.68,.55,.39))
+TUFA=mat("Tufa | structural core",(.32,.27,.20))
+CONC=mat("Roman concrete | vaults",(.29,.25,.19))
+MARBLE=mat("Marble | podium",(.72,.65,.53),.62)
 WOOD=mat("Timber | upper seating",(.25,.15,.08),.78)
-GROUND=mat("Archaeological ground",(.20,.19,.16))
-DARK=mat("Hypogeum shadow",(.12,.11,.095))
-BRICK=mat("Roman brick | weathered red",(.39,.205,.145),.92)
-BRICK_LIGHT=mat("Roman brick | faded faces",(.49,.285,.205),.9)
+GROUND=mat("Archaeological ground",(.16,.14,.11))
+DARK=mat("Hypogeum shadow",(.075,.065,.05))
+BRICK=mat("Roman brick | weathered red",(.32,.14,.095),.92)
+BRICK_LIGHT=mat("Roman brick | faded faces",(.41,.22,.15),.9)
 
 def mesh_obj(name, verts, faces, material):
     me=bpy.data.meshes.new(name+" mesh"); me.from_pydata(verts,[],faces)
@@ -1202,19 +1202,19 @@ def main():
     sky.ozone_density=1.0
     sky.sun_disc=True
     world_links.new(sky.outputs["Color"],world_bg.inputs["Color"])
-    world_bg.inputs["Strength"].default_value=.42
+    world_bg.inputs["Strength"].default_value=.20
     scene.render.film_transparent=False
     scene.view_settings.view_transform="AgX"
     scene.view_settings.look="AgX - Medium High Contrast"
-    scene.view_settings.exposure=0.0
+    scene.view_settings.exposure=-.25
     scene.view_settings.gamma=1.0
     bpy.ops.object.light_add(type="AREA",location=(25,-75,125))
-    key=bpy.context.object; key.data.energy=36000; key.data.shape="DISK"; key.data.size=82
+    key=bpy.context.object; key.data.energy=11500; key.data.shape="DISK"; key.data.size=82
     aim(key,(0,0,12))
     bpy.ops.object.light_add(type="AREA",location=(-90,35,75))
-    fill=bpy.context.object; fill.data.energy=15000; fill.data.size=110; aim(fill,(0,0,8))
+    fill=bpy.context.object; fill.data.energy=4200; fill.data.size=110; aim(fill,(0,0,8))
     bpy.ops.object.light_add(type="SUN",location=(0,0,100))
-    sun=bpy.context.object; sun.data.energy=1.0; sun.data.angle=math.radians(18)
+    sun=bpy.context.object; sun.data.energy=.72; sun.data.angle=math.radians(18)
     sun.rotation_euler=(math.radians(28),math.radians(-24),math.radians(-32))
     # Keep both deck halves visible in the normal exterior presentation.
     # The sectional pass below temporarily hides the removable half only.
