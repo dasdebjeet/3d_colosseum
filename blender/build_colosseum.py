@@ -608,6 +608,29 @@ def build_southern_buttresses():
 
 
 
+    # A broken, discontinuous scatter of fallen seating and façade masonry
+    # follows the southern cavea collapse. Keep it close to the ruin edge;
+    # the central forecourt stays open and the scatter never becomes a wall.
+    for j in range(24):
+        a=math.radians(204+j*5.55)
+        rx=P["outer_rx"]-11.5+.9*math.sin(j*1.37)
+        ry=P["outer_ry"]-11.5+.8*math.cos(j*1.11)
+        x,y,_=ellipse_point(rx,ry,a)
+        tangent=math.atan2(-rx*math.sin(a),ry*math.cos(a))
+        length=1.05+1.35*(.5+.5*math.sin(j*2.31))
+        width=.62+.72*(.5+.5*math.cos(j*1.73))
+        height=.34+.58*(.5+.5*math.sin(j*.91+1.4))
+        offset=1.4*math.sin(j*1.83)
+        x+=math.cos(a)*offset
+        y+=math.sin(a)*offset
+        stone=cube(
+            "Southern collapse | fallen masonry %02d"%(j+1),
+            (x,y,.22+height*.48),
+            (length,width,height),
+            CUT if j%5==0 else TRAV,.045
+        )
+        stone.rotation_euler[2]=tangent+.18*math.sin(j*1.29)
+
 
 def build_cavea():
     rows=P["cavea_rows"]
@@ -1134,6 +1157,7 @@ def validate():
     assert sum("Hypogeum lift" in n and "| handwheel rim" in n for n in names)==8, "Each lift must have an open handwheel rim"
     assert sum("Hypogeum lift" in n and "| handwheel spoke" in n for n in names)==64, "Each handwheel must have eight spokes"
     assert sum("| fractured stump crown " in n for n in names)==42, "Southern ground-storey pier stumps must have irregular fractured crowns"
+    assert sum("Southern collapse | fallen masonry" in n for n in names)==24, "Southern cavea collapse needs a discontinuous fallen-masonry scatter"
     collapsed_south_rows=max(0,P["cavea_rows"]-30)
     expected_vomitoria_steps=P["cavea_rows"]*4-collapsed_south_rows
     expected_vomitoria_cheeks=P["cavea_rows"]*8-collapsed_south_rows*2
@@ -1205,6 +1229,7 @@ def validate():
     return {"mesh_objects":len(meshes),"facade_bays":P["bays"],
             "facade_levels":4,"surviving_facade_arches":surviving_arches,
             "fractured_southern_stump_crowns":sum("| fractured stump crown " in n for n in names),
+            "southern_collapse_fallen_masonry":sum("Southern collapse | fallen masonry" in n for n in names),
             "ruin_profile":"present-day southern collapse; 2026 paving, lost-pier imprints, numbered arches and restored crepidoma",
             "cavea_rows":P["cavea_rows"],"vomitoria_steps":sum("Vomitorium | lane" in n and "| step" in n for n in names),
             "praecinctiones":3,
