@@ -136,7 +136,19 @@ Each task stays open until its local preview visibly matches the reference. A co
    - Changes are committed on development:
      - c0ca10b — add the broken inner southern arcade and interior review camera.
      - e7bca2a — require the fourth interior render in local preview QA.
-   - Blender has not yet been run locally against these changes. The actual project preview images are therefore still pending.
+   - The first local attempt at commit 8d313d144b produced only the three earlier exterior records in output/preview-renders.json; the dedicated interior image was not recorded.
+   - Diagnosis: the supervisor did not remove an old preview report before starting Blender, so a stale three-image report could be mistaken for the current run's report.
+   - Fixed the supervisor to delete the previous report before each build, pass the source commit into Blender, and reject reports that do not match that commit.
+   - Blender now checks for exactly these four files before writing a successful preview report:
+     - colosseum-south.png
+     - colosseum-exterior.png
+     - colosseum-three-quarter.png
+     - colosseum-interior-wall.png
+   - The supervisor also checks the exact filenames and minimum file sizes, not just the number of report entries.
+   - Follow-up commits:
+     - c805602 — prevent stale preview reports from passing local QA.
+     - 4c0b22e — stamp preview reports with the commit and enforce the exact four-image set.
+   - The latest corrected build has not yet run locally. The actual project preview images are still pending.
 
 5. **Decision:**
    - **Keep improving — visual verification pending.**
