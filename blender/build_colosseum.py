@@ -738,25 +738,30 @@ def build_southern_buttresses():
     # A broken, discontinuous scatter of fallen seating and façade masonry
     # follows the southern cavea collapse. Keep it close to the ruin edge;
     # the central forecourt stays open and the scatter never becomes a wall.
-    for j in range(24):
-        a=math.radians(204+j*5.55)
-        rx=P["outer_rx"]-11.5+.9*math.sin(j*1.37)
-        ry=P["outer_ry"]-11.5+.8*math.cos(j*1.11)
+    for j in range(42):
+        # Spread the debris over the full missing southern arc, but keep it
+        # tight to the collapsed seating edge so the archaeological forecourt
+        # remains readable. Larger blocks represent fallen arcade and gallery
+        # masonry; smaller pieces fill the gaps without forming a rubble wall.
+        a=math.radians(202+j*3.80)
+        rx=P["outer_rx"]-10.8+1.6*math.sin(j*1.37)
+        ry=P["outer_ry"]-10.8+1.3*math.cos(j*1.11)
         x,y,_=ellipse_point(rx,ry,a)
         tangent=math.atan2(-rx*math.sin(a),ry*math.cos(a))
-        length=1.05+1.35*(.5+.5*math.sin(j*2.31))
-        width=.62+.72*(.5+.5*math.cos(j*1.73))
-        height=.34+.58*(.5+.5*math.sin(j*.91+1.4))
-        offset=1.4*math.sin(j*1.83)
+        size=.5+.5*(.5+.5*math.sin(j*2.31))
+        length=1.65+2.25*size
+        width=.85+1.35*(.5+.5*math.cos(j*1.73))
+        height=.48+.95*(.5+.5*math.sin(j*.91+1.4))
+        offset=2.1*math.sin(j*1.83)
         x+=math.cos(a)*offset
         y+=math.sin(a)*offset
         stone=cube(
             "Southern collapse | fallen masonry %02d"%(j+1),
-            (x,y,.22+height*.48),
+            (x,y,.24+height*.48),
             (length,width,height),
-            CUT if j%5==0 else TRAV,.045
+            CUT if j%5==0 else TRAV,.065
         )
-        stone.rotation_euler[2]=tangent+.18*math.sin(j*1.29)
+        stone.rotation_euler[2]=tangent+.28*math.sin(j*1.29)
 
 
 def build_southern_shoulder_returns():
@@ -1419,7 +1424,7 @@ def validate():
         for end_name in ("west end","east end"):
             end_count=sum(buttress_name+" buttress | "+end_name+" brick course" in n for n in names)
             assert end_count>=50, "%s buttress needs visible individual bricks on its %s face"%(buttress_name,end_name)
-    assert sum("Southern collapse | fallen masonry" in n for n in names)==24, "Southern cavea collapse needs a discontinuous fallen-masonry scatter"
+    assert sum("Southern collapse | fallen masonry" in n for n in names)==42, "Southern cavea collapse needs a substantial but discontinuous fallen-masonry field"
     collapsed_south_rows=max(0,P["cavea_rows"]-30)
     expected_vomitoria_steps=P["cavea_rows"]*4-collapsed_south_rows
     expected_vomitoria_cheeks=P["cavea_rows"]*8-collapsed_south_rows*2
