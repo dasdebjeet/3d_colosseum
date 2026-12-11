@@ -160,7 +160,9 @@ Each task stays open until its local preview visibly matches the reference. A co
    - Corrected the shoulder-return check to match both actual object names by their shared prefix and suffix. This is a validation-name mismatch, not a missing geometry feature.
    - The corrected source is committed on `development`; a fresh local build is still required to confirm the remaining geometry checks, save the `.blend`, and generate all four review renders.
    - Added a preview-only performance pass on 12 December:
-     - Preview builds now skip repeated `Mesh.validate()` calls on the thousands of procedurally generated meshes; final builds retain full validation.
+     - An initial preview-only validation skip reduced the geometry stage dramatically, but Blender crashed at the first render inside `tbbmalloc.dll`.
+     - Re-enabled `Mesh.validate()` for both preview and final builds as a safety measure; the speedup from skipping validation is not retained.
+     - Direct cylinder mesh construction remains in place; a fresh build must confirm it is stable with validation restored.
      - Cylinder geometry is now created directly as mesh data instead of invoking Blender's primitive-cylinder operator for every hoist component.
      - The optimisation preserves the same geometry parameters and scene-level validation checks; its speedup and visual equivalence are pending a fresh local run.
      - Commit: 74cd879 — speed up local preview mesh generation.
