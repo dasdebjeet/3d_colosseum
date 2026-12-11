@@ -77,8 +77,13 @@ def sync_development():
 
 def build(commit):
     OUTPUT.mkdir(exist_ok=True)
+    report_path = OUTPUT / "preview-renders.json"
+    # Never let a successful Blender exit validate a report left by an older
+    # build. If this run does not write a new report, fail with a clear message.
+    report_path.unlink(missing_ok=True)
     env = os.environ.copy()
     env["COLOSSEUM_RENDER_QUALITY"] = "preview"
+    env["COLOSSEUM_BUILD_COMMIT"] = commit
     command = [str(BLENDER), "--background", "--python", str(BUILD_SCRIPT)]
     print(f"[Live Preview] Building {commit[:10]} locally...", flush=True)
     with LOG.open("a", encoding="utf-8") as log:
@@ -87,20 +92,35 @@ def build(commit):
         result = subprocess.run(command, cwd=ROOT, env=env, stdout=log,
                                 stderr=subprocess.STDOUT, check=False)
     if result.returncode:
-        print(f"[Live Preview] Build failed. See {LOG}", flush=True)
+        print(f"[Live Preview] Build failed (Blender exit %d). See %s" %
+              (result.returncode, LOG), flush=True)
         return False
     blend = OUTPUT / "colosseum.blend"
-    report_path = OUTPUT / "preview-renders.json"
     if not blend.exists() or not report_path.exists():
-        print("[Live Preview] Build finished without its .blend or preview QA report.", flush=True)
+        print("[Live Preview] This Blender run produced no fresh .blend or preview QA report. See " +
+              str(LOG), flush=True)
         return False
     try:
         report = json.loads(report_path.read_text(encoding="utf-8"))
         renders = report.get("renders", [])
-        if not report.get("all_renders_present") or len(renders) != 4:
-            raise ValueError("expected four valid review renders (three exterior and one interior)")
+        expected = {
+            "colosseum-south.png",
+            "colosseum-exterior.png",
+            "colosseum-three-quarter.png",
+            "colosseum-interior-wall.png",
+        }
+        actual = {item.get("file") for item in renders}
+        if report.get("commit") != commit:
+            raise ValueError("preview report does not belong to this commit")
+        if not report.get("all_renders_present") or len(renders) != 4 or actual != expected:
+            raise ValueError("expected exactly four fresh review renders; found: " +
+                             ", ".join(sorted(str(name) for name in actual)))
+        missing = [item.get("file") for item in renders
+                   if not item.get("exists") or item.get("bytes", 0) <= 10000]
+        if missing:
+            raise ValueError("missing or undersized render(s): " + ", ".join(missing))
     except (OSError, ValueError, TypeError) as exc:
-        print(f"[Live Preview] Preview QA failed: {exc}", flush=True)
+        print(f"[Live Preview] Preview QA failed: {exc}. See {LOG}", flush=True)
         return False
     marker = {
         "commit": commit,
