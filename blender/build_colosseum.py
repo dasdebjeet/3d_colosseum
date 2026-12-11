@@ -13,6 +13,7 @@ from mathutils import Vector
 
 _BUILD_START = time.perf_counter()
 _RENDER_PASS = 0
+_RENDER_RECORDS = []
 def progress(message):
     print("[Colosseum +%7.1fs] %s" % (time.perf_counter()-_BUILD_START, message), flush=True)
 
@@ -26,14 +27,23 @@ def run_stage(label, function):
 def render_plate():
     global _RENDER_PASS
     _RENDER_PASS += 1
-    # Preview runs only the third pass: the three-quarter hero camera.
-    if RENDER_QUALITY == "preview" and _RENDER_PASS != 3:
+    # Preview produces three independent exterior checks: southern
+    # elevation, oblique exterior profile, and the hero three-quarter view.
+    # Interior/cutaway and hypogeum plates remain reserved for full builds.
+    if RENDER_QUALITY == "preview" and _RENDER_PASS > 3:
         progress("SKIP render pass %d in preview mode" % _RENDER_PASS)
         return
     progress("START render pass %d" % _RENDER_PASS)
     started = time.perf_counter()
     bpy.ops.render.render(write_still=True)
-    progress("DONE render pass %d (%.1fs)" % (_RENDER_PASS, time.perf_counter()-started))
+    render_path=Path(bpy.context.scene.render.filepath)
+    record={"pass":_RENDER_PASS,"file":render_path.name,
+            "exists":render_path.exists(),
+            "bytes":render_path.stat().st_size if render_path.exists() else 0,
+            "seconds":round(time.perf_counter()-started,2)}
+    _RENDER_RECORDS.append(record)
+    progress("DONE render pass %d (%.1fs; %d bytes)" %
+             (_RENDER_PASS,time.perf_counter()-started,record["bytes"]))
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "output"
@@ -1626,8 +1636,18 @@ def main():
     bpy.ops.wm.save_as_mainfile(filepath=str(OUT/"colosseum.blend"))
     progress("DONE saving editable Blender project (%.1fs)" % (time.perf_counter()-save_started))
     if RENDER_QUALITY == "preview":
-        progress("PREVIEW complete: saved .blend and hero render; skipped GLB export")
+        preview_report={
+            "quality":"preview",
+            "renders":_RENDER_RECORDS,
+            "all_renders_present":bool(_RENDER_RECORDS) and all(r["exists"] and r["bytes"]>10000 for r in _RENDER_RECORDS),
+            "editable_blend":str(OUT/"colosseum.blend"),
+            "geometry_report":str(OUT/"build-report.json"),
+        }
+        (OUT/"preview-renders.json").write_text(
+            json.dumps(preview_report,indent=2)+"\\n",encoding="utf-8")
+        progress("PREVIEW complete: saved editable .blend and %d exterior review renders; skipped GLB export" % len(_RENDER_RECORDS))
         print("COLOSSEUM_BUILD_REPORT="+json.dumps(report), flush=True)
+        print("COLOSSEUM_PREVIEW_REPORT="+json.dumps(preview_report), flush=True)
         return
     # The closed "Section |" rings exist only to make the cutaway render read
     # as a proper archaeological section. They are hidden in the normal render
