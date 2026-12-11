@@ -320,16 +320,18 @@ def build_facade():
             ln=math.hypot(nx,ny); nx/=ln; ny/=ln
             spacing=2*math.pi/bays*math.hypot(ex*math.sin(a),ey*math.cos(a))
             pier_w=max(1.65,spacing*.22)
-            # A bay that continues into the next register is deliberately
-            # full-height here. The next register uses twice the stride, so
-            # every upper pier is directly supported by this same bay below.
+            # A bay that continues into the next register must overlap
+            # the next floor slightly. Merely making it 96% of this storey
+            # leaves a visible gap before the next level begins.
             continues_up = in_southern_collapse and level < 3 and i%(survival_stride*2)==0
+            support_height=(P["facade_levels"][level+1]-z0+.24) if continues_up else None
             for side in (-1,1):
                 px=x+tx*side*spacing*.43; py=y+ty*side*spacing*.43
                 # Non-continuing fragments end at varied heights. Continuing
-                # piers reach the next floor instead of hovering above a gap.
+                # piers rise through the exact storey height and overlap the
+                # upper floor by 24 cm, so no upper fragment can hover.
                 stump_factor=.18+.52*(.5+.5*math.sin(i*2.17+level*.8))
-                remnant_height=(height*.96 if continues_up else height*stump_factor) if in_southern_collapse else height*.96
+                remnant_height=(support_height if continues_up else height*stump_factor) if in_southern_collapse else height*.96
                 remnant_z=z0+remnant_height*.5 if in_southern_collapse else z0+height*.48
                 pier=cube("L%d bay %02d | pier"%(level+1,i+1),(px,py,remnant_z),
                           (pier_w,5.2,remnant_height),TRAV,.12)
