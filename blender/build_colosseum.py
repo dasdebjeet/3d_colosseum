@@ -485,11 +485,11 @@ def build_southern_buttresses():
     """
     specs=(
         # Stern: taller, heavier, more clearly wedge-shaped.
-        {"name":"Stern","angle":195.0,"height":23.5,"base_width":17.0,
+        {"name":"Stern","angle":180.0,"height":23.5,"base_width":17.0,
          "top_width":9.0,"inner_depth":4.0,"outer_depth":12.5,
          "top_inner":-1.2,"top_outer":4.2},
         # Valadier: lower and broader, with a more stepped outer profile.
-        {"name":"Valadier","angle":345.0,"height":18.5,"base_width":15.0,
+        {"name":"Valadier","angle":0.0,"height":18.5,"base_width":15.0,
          "top_width":8.5,"inner_depth":3.6,"outer_depth":11.0,
          "top_inner":-1.0,"top_outer":4.0},
     )
@@ -520,31 +520,37 @@ def build_southern_buttresses():
         body["historic_intervention"]=name+" buttress"
         body["geometry"]="tapered battered masonry mass"
 
-        # Individual brick courses articulate the exposed outward face and
-        # make the buttress read as masonry rather than a smooth wedge.
+        # Brick courses articulate both exposed faces. The viewer's approach
+        # sees the inner face on one buttress and the outer face on the other,
+        # so neither intervention should read as a smooth blank wedge.
         course_h=1.42
         courses=int(height/course_h)
         for course in range(courses):
             t=(course+.5)*course_h/height
             width=bw+(tw-bw)*t
-            face_v=outer+(top_outer-outer)*t
+            outer_face=outer+(top_outer-outer)*t
+            inner_face=-inner+(top_inner+inner)*t
             count=max(4,int(width/1.72))
             span=width/count
-            for brick in range(count):
-                along=(brick-(count-1)/2)*span
-                if course%2:
-                    along+=span*.28
-                block=cube(
-                    name+" buttress | brick face course %02d block %02d"%
-                    (course+1,brick+1),
-                    (cx+tx*along+nx*(face_v+.24),
-                     cy+ty*along+ny*(face_v+.24),
-                     z0+(course+.5)*course_h),
-                    (span*.94,.48,course_h*.82),
-                    BRICK_LIGHT if (course+brick)%6==0 else BRICK,
-                    .035,
-                )
-                block.rotation_euler[2]=math.atan2(ty,tx)
+            for face_name,face_v,face_offset in (
+                ("outer",outer_face,.24),
+                ("inner",inner_face,-.24),
+            ):
+                for brick in range(count):
+                    along=(brick-(count-1)/2)*span
+                    if course%2:
+                        along+=span*.28
+                    block=cube(
+                        name+" buttress | "+face_name+" brick course %02d block %02d"%
+                        (course+1,brick+1),
+                        (cx+tx*along+nx*(face_v+face_offset),
+                         cy+ty*along+ny*(face_v+face_offset),
+                         z0+(course+.5)*course_h),
+                        (span*.94,.48,course_h*.82),
+                        BRICK_LIGHT if (course+brick)%6==0 else BRICK,
+                        .035,
+                    )
+                    block.rotation_euler[2]=math.atan2(ty,tx)
 
         # A few pale travertine bearing stones distinguish the ancient
         # arcade fabric caught within the later brick reinforcement.
