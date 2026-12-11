@@ -214,3 +214,34 @@ Each task stays open until its local preview visibly matches the reference. A co
 
 5. **Decision:**
    - **Pending local Blender preview.** Do not mark this task accepted until the user confirms the new cutaway and vault structure look right.
+
+
+## Task 4 — Make GitHub Actions a reliable CI-only Blender build
+
+1. **Goal:**
+   - Make GitHub Actions validate the same Blender version used by the local project.
+   - Ensure failed Blender Python scripts fail the workflow instead of allowing stale or missing outputs to pass.
+   - Keep routine development automation separate from visual acceptance and publishing.
+
+2. **Reference preview:**
+   - Not applicable to architectural geometry; this is a build and release-engineering task.
+   - Source of truth: the local Blender 5.3.1 preview workflow and its five-image QA contract.
+
+3. **What I'll change:**
+   - Replace the old Pages deployment workflow with a CI-only workflow for pushes and pull requests targeting `development`.
+   - Install the official Blender 5.3.1 Linux binary and verify its published SHA-256 checksum.
+   - Run the builder in preview mode with Blender's Python error exit code enabled.
+   - Validate the saved editable scene, exact five-render set, PNG signatures and dimensions, commit identity, and the 92 radial-vault web panels.
+   - Upload the complete preview output as a 30-day Actions artifact.
+   - Remove main-branch checkouts, final-release builds, Pages assembly, and deployment permissions.
+   - Update the README so the automation and manual publishing boundary are explicit.
+
+4. **Result:**
+   - The previous workflow failure was traced to Ubuntu's Blender 4.0.2 package: the project builder expects Blender 5.3-era material node defaults, and the older package returned a `None` material node tree.
+   - The old workflow also attempted GLB and hypogeum validation during preview mode, even though preview mode intentionally skips GLB export and the fifth render cap excludes the hypogeum pass.
+   - The old workflow automatically deployed GitHub Pages on development pushes; this is removed from the CI workflow.
+   - CI implementation is committed on `development`; the first run must confirm the official binary download, headless EEVEE rendering, all five preview images, and artifact upload.
+
+5. **Decision:**
+   - Pending the first successful GitHub Actions run on Blender 5.3.1.
+   - A green CI run confirms build integrity only; it does not replace local visual review or approve a release.
