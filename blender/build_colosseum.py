@@ -332,14 +332,29 @@ def build_facade():
                               (spacing*.19,3.0,.92),CUT,.045)
                 keystone.rotation_euler[2]=math.atan2(ty,tx)
             elif level==3 and not in_southern_collapse:
-                # Attic register: solid pilaster rhythm and recessed windows.
+                # The attic is a masonry register with recessed rectangular
+                # windows, not a fourth open arcade. Infill each bay between
+                # the engaged pilasters while keeping the opening visibly set
+                # back from the outer face.
+                panel=cube("Attic | masonry window bay",(x,y,z0+height*.50),
+                           (spacing*.66,2.25,height*.78),TRAV,.055)
+                panel.rotation_euler[2]=math.atan2(ty,tx)
                 for side in (-1,1):
                     px=x+tx*side*spacing*.31; py=y+ty*side*spacing*.31
-                    pil=cube("Attic | pilaster",(px,py,z0+height*.5),
-                             (spacing*.16,1.2,height*.88),CUT,.04)
+                    pil=cube("Attic | engaged pilaster",(px,py,z0+height*.5),
+                             (spacing*.16,2.65,height*.90),CUT,.04)
                     pil.rotation_euler[2]=math.atan2(ty,tx)
-                cube("Attic | recessed opening",(x,y,z0+height*.53),
-                     (spacing*.38,.38,height*.50),DARK,.02)
+                # Dark inset and projecting sill/lintel make the window read
+                # as a deep opening in the attic wall, not a painted stripe.
+                inset=cube("Attic | recessed rectangular window",(x+nx*1.10,y+ny*1.10,z0+height*.53),
+                           (spacing*.34,.12,height*.38),DARK,.018)
+                inset.rotation_euler[2]=math.atan2(ty,tx)
+                sill=cube("Attic | window sill",(x+nx*1.28,y+ny*1.28,z0+height*.31),
+                          (spacing*.42,.42,.28),CUT,.035)
+                sill.rotation_euler[2]=math.atan2(ty,tx)
+                lintel=cube("Attic | window lintel",(x+nx*1.28,y+ny*1.28,z0+height*.75),
+                            (spacing*.42,.42,.30),CUT,.035)
+                lintel.rotation_euler[2]=math.atan2(ty,tx)
         # Only the northern cornice survives as a continuous run; its broken
         # ends are exposed at the limits of the collapsed southern ambulatory.
         cornice=ellipse_wall_sector("Level %d | surviving north cornice"%(level+1),
