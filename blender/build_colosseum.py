@@ -1452,13 +1452,20 @@ def main():
     sky=world_nodes.new("ShaderNodeTexSky")
     sky.name="Roman daylight | clear afternoon"
     sky.sky_type="MULTIPLE_SCATTERING"
-    sky.sun_elevation=math.radians(34)
-    sky.sun_rotation=math.radians(142)
-    sky.altitude=.05
-    sky.air_density=1.0
-    sky.dust_density=1.15
-    sky.ozone_density=1.0
-    sky.sun_disc=True
+    # Sky-node properties differ between Blender versions and sky models.
+    # Apply only properties exposed by the active Blender 5.x RNA type.
+    sky_settings={
+        "sun_elevation":math.radians(34),
+        "sun_rotation":math.radians(142),
+        "altitude":.05,
+        "air_density":1.0,
+        "dust_density":1.15,
+        "ozone_density":1.0,
+        "sun_disc":True,
+    }
+    for setting,value in sky_settings.items():
+        if hasattr(sky,setting):
+            setattr(sky,setting,value)
     world_links.new(sky.outputs["Color"],world_bg.inputs["Color"])
     world_bg.inputs["Strength"].default_value=.14
     scene.render.film_transparent=False
