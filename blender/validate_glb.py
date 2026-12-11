@@ -28,7 +28,7 @@ if not names:
 buttress_stones = [
     name for name in names
     if "buttress" in name and
-    ("brick face course" in name or "tapered brick mass" in name)
+    ("brick course" in name or "tapered brick mass" in name)
 ]
 if len(buttress_stones) < 20:
     raise SystemExit(f"Expected detailed Stern/Valadier buttress masonry, found {len(buttress_stones)} stones")
