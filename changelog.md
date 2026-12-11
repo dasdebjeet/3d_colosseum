@@ -10,11 +10,11 @@ Each task stays open until its local preview visibly matches the reference. A co
 
    **Overall southern side — full-width reference image**
 
-   ![Colosseum viewed from the south](https://commons.wikimedia.org/wiki/Special:FilePath/Colosseum_from_the_south.jpg)
+   ![Colosseum viewed from the south](https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Colosseum_from_the_south.jpg/1280px-Colosseum_from_the_south.jpg)
 
    **Brick buttress detail — full-width reference image**
 
-   ![Colosseum outer ring and Pius VII brick buttress](https://commons.wikimedia.org/wiki/Special:FilePath/Outer_ring_of_the_Colosseum_and_the_Pius_VII_buttress,_Rome.jpg)
+   ![Colosseum outer ring and Pius VII brick buttress](https://upload.wikimedia.org/wikipedia/commons/thumb/a/a3/Outer_ring_of_the_Colosseum_and_the_Pius_VII_buttress,_Rome.jpg/1280px-Outer_ring_of_the_Colosseum_and_the_Pius_VII_buttress,_Rome.jpg)
 
    The finished preview should show tall surviving rows of arches on one side, a genuinely uneven broken outline on the opposite side, and thick brick supports with visible individual brick courses on their exposed faces. Sources: [South view (CC0)](https://commons.wikimedia.org/wiki/File:Colosseum_from_the_south.jpg) · [Brick buttress detail (CC0)](https://commons.wikimedia.org/wiki/File:Outer_ring_of_the_Colosseum_and_the_Pius_VII_buttress,_Rome.jpg).
 
