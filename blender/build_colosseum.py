@@ -187,16 +187,24 @@ def build_facade():
         height=P["level_heights"][level]; z1=z0+height
         radius_scale=1.0-level*.006
         ex,ey=rx*radius_scale,ry*radius_scale
+        # The surviving shell does not end on two perfectly radial section
+        # planes. Its east and west shoulders are progressively fractured:
+        # upper registers retreat farther from the collapsed southern flank.
+        # This keeps the northern shell continuous while breaking the neat
+        # half-ellipse silhouette seen in distant exterior views.
+        flank_retreat=math.radians((1.0,4.0,8.0,12.0)[level])
+        shell_start=0.035+flank_retreat
+        shell_end=math.pi-0.035-flank_retreat
         # Present-day ruin: the southern ambulatory and outer wall have largely
         # collapsed. Keep the northern half as a continuous surviving arc.
         gallery=annular_floor_sector("Level %d | surviving north gallery"%(level+1),
-            ex-4.0,ey-4.0,ex+1.2,ey+1.2,z0+height*.18,.62,CUT,0.035,math.pi-.035,240)
+            ex-4.0,ey-4.0,ex+1.2,ey+1.2,z0+height*.18,.62,CUT,shell_start,shell_end,240)
         gallery.name="Level %d | surviving north gallery"%(level+1)
         gallery.hide_render=False
         annular_floor_sector("Section | level %d gallery ring"%(level+1),
                              ex-4.0,ey-4.0,ex+1.2,ey+1.2,z0+height*.18,.62,CUT)
         spandrel=ellipse_wall_sector("Level %d | surviving north spandrel"%(level+1),
-            ex-1.0,ey-1.0,1.2,z0+height*.90,z1,TRAV,.035,math.pi-.035,240)
+            ex-1.0,ey-1.0,1.2,z0+height*.90,z1,TRAV,shell_start,shell_end,240)
         spandrel.name="Level %d | surviving north spandrel"%(level+1)
         spandrel.hide_render=False
         ellipse_wall_sector("Section | level %d spandrel wall"%(level+1),
@@ -259,7 +267,7 @@ def build_facade():
         # Only the northern cornice survives as a continuous run; its broken
         # ends are exposed at the limits of the collapsed southern ambulatory.
         cornice=ellipse_wall_sector("Level %d | surviving north cornice"%(level+1),
-            ex+1.5,ey+1.5,.85,z1-.65,z1,CUT,.035,math.pi-.035,240)
+            ex+1.5,ey+1.5,.85,z1-.65,z1,CUT,shell_start,shell_end,240)
         cornice.name="Level %d | surviving north cornice"%(level+1)
         cornice.hide_render=False
         ellipse_wall_sector("Section | level %d cornice band"%(level+1),
