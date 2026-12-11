@@ -1071,6 +1071,8 @@ def validate():
     # Two northern quadrants remain complete; the southern quadrants retain\n    # broken fragments only. The stepped collapse profile yields about 3.1\n    # surviving fragments per row, so require 75% of the former full-ring count.\n    assert sum("Cavea | row" in n for n in names)>=int(P["cavea_rows"]*4*.75), "Surviving cavea seating sectors are incomplete"
     assert any("Hypogeum longitudinal" in n for n in names)
     assert sum("Hypogeum lift" in n and "hemp hoist rope" in n for n in names)==16, "Eight lifts must each have paired hoist ropes"
+    assert sum("Hypogeum lift" in n and "| diagonal frame brace" in n for n in names)==32, "Eight lift frames must each have four diagonal timber braces"
+    assert sum("Hypogeum lift" in n and "| cage floor slat" in n for n in names)==40, "Eight lift cages must each have five individual floor slats"
     assert sum("Hypogeum lift" in n and "| handwheel rim" in n for n in names)==8, "Each lift must have an open handwheel rim"
     assert sum("Hypogeum lift" in n and "| handwheel spoke" in n for n in names)==64, "Each handwheel must have eight spokes"
     collapsed_south_rows=max(0,P["cavea_rows"]-30)
@@ -1146,7 +1148,8 @@ def validate():
             "praecinctiones":3,
             "surviving_ambulacrum_arches":sum("Ambulacrum | level" in n and "| arch" in n for n in names),
             "surviving_radial_vault_arches":sum("Radial vault | tier" in n and "| arch" in n for n in names),
-            "hypogeum":"grid corridors, chambers, 8 detailed lift hoists",
+            "hypogeum":"grid corridors, chambers, 8 detailed lift hoists with cross-braced timber frames and slatted cages",
+            "hoist_frame_braces":32,"hoist_cage_floor_slats":40,
             "hoist_ropes":16,"handwheels":8,"handwheel_spokes":64,
             "entrance_portals":3,"entrance_passage_walls":6,
             "entrance_inner_arches":3,"entrance_thresholds":3,
