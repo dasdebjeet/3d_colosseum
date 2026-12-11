@@ -41,13 +41,13 @@ def mat(name, color, rough=.88, metallic=0):
     # baked image textures if/when a dedicated bake pass is added.
     return m
 
-TRAV=mat("Travertine | sun-warmed",(.52,.42,.30))
-CUT=mat("Travertine | cut edges",(.68,.55,.39))
-TUFA=mat("Tufa | structural core",(.32,.27,.20))
-CONC=mat("Roman concrete | vaults",(.29,.25,.19))
-MARBLE=mat("Marble | podium",(.72,.65,.53),.62)
+TRAV=mat("Travertine | sun-warmed",(.43,.32,.22))
+CUT=mat("Travertine | cut edges",(.58,.44,.29))
+TUFA=mat("Tufa | structural core",(.24,.19,.13))
+CONC=mat("Roman concrete | vaults",(.21,.17,.12))
+MARBLE=mat("Marble | podium",(.60,.51,.38),.72)
 WOOD=mat("Timber | upper seating",(.25,.15,.08),.78)
-GROUND=mat("Archaeological ground",(.16,.14,.11))
+GROUND=mat("Archaeological ground",(.105,.085,.06))
 DARK=mat("Hypogeum shadow",(.075,.065,.05))
 BRICK=mat("Roman brick | weathered red",(.32,.14,.095),.92)
 BRICK_LIGHT=mat("Roman brick | faded faces",(.41,.22,.15),.9)
@@ -215,7 +215,7 @@ def build_facade():
         annular_floor_sector("Section | level %d gallery ring"%(level+1),
                              ex-4.0,ey-4.0,ex+1.2,ey+1.2,z0+height*.18,.62,CUT)
         spandrel=ellipse_wall_sector("Level %d | surviving north spandrel"%(level+1),
-            ex-1.0,ey-1.0,1.2,z0+height*.90,z1,TRAV,shell_start,shell_end,240)
+            ex-1.0,ey-1.0,2.2,z0+height*.90,z1,TRAV,shell_start,shell_end,240)
         spandrel.name="Level %d | surviving north spandrel"%(level+1)
         spandrel.hide_render=False
         ellipse_wall_sector("Section | level %d spandrel wall"%(level+1),
@@ -248,7 +248,7 @@ def build_facade():
                 remnant_height=height*stump_factor if in_southern_collapse else height*.96
                 remnant_z=z0+remnant_height*.5 if in_southern_collapse else z0+height*.48
                 pier=cube("L%d bay %02d | pier"%(level+1,i+1),(px,py,remnant_z),
-                          (pier_w,2.0,remnant_height),TRAV,.08)
+                          (pier_w,3.8,remnant_height),TRAV,.12)
                 pier.rotation_euler[2]=math.atan2(ty,tx)
                 # Shallow engaged pilaster on the exterior face of each pier.
                 pilaster_height=remnant_height*.72 if in_southern_collapse else height*.68
@@ -278,18 +278,18 @@ def build_facade():
                     # read as dressed masonry piers rather than thin posts.
                     base=cube("L%d bay %02d | pier base"%(level+1,i+1),
                               (px,py,z0+.38),
-                              (pier_w*1.28,2.55,.76),CUT,.055)
+                              (pier_w*1.34,4.35,.92),CUT,.075)
                     base.rotation_euler[2]=math.atan2(ty,tx)
                     capital=cube("L%d bay %02d | pier capital"%(level+1,i+1),
                                  (px,py,z0+height*.87),
-                                 (pier_w*1.32,2.65,.78),CUT,.055)
+                                 (pier_w*1.38,4.45,.94),CUT,.075)
                     capital.rotation_euler[2]=math.atan2(ty,tx)
                     cylinder("L%d bay %02d | impost"%(level+1,i+1),
                              (px,py,z0+height*.90),pier_w*.72,.42,CUT,12)
             if level<3 and not in_southern_collapse:
                 arch_ring("L%d bay %02d | voussoir arch"%(level+1,i+1),
                           (x,y),(tx,ty),(nx,ny),spacing*.66,height*.34,
-                          z0+height*.55,2.2,CUT,16)
+                          z0+height*.55,3.8,CUT,20)
                 # A raised keystone articulates the crown of every arcade bay.
                 keystone=cube("L%d bay %02d | arch keystone"%(level+1,i+1),
                               (x,y,z0+height*.55+height*.34*.96),
@@ -667,7 +667,7 @@ def build_cavea():
                 if end-start<.02:
                     continue
                 n=20; verts=[]; faces=[]
-                for zz in (z-.18,z):
+                for zz in (z-.26,z):
                     for rscale in (1.0,1.018):
                         for j in range(n+1):
                             a=start+(end-start)*j/n
@@ -695,7 +695,7 @@ def build_cavea():
                 riser=ellipse_wall_sector(
                     "Cavea | row %02d sector %d riser %d"%
                     (row+1,sector+1,fragment),
-                    rx+.18,ry+.18,.22,z-.34,z-.18,
+                    rx+.22,ry+.22,.30,z-.34,z-.04,
                     TUFA if row%6==0 else TRAV,start,end,20
                 )
                 riser.hide_render=False
@@ -960,8 +960,12 @@ def build_arena_and_hypogeum():
     # complete hypogeum grid and lift shafts.
     arena_deck_half("Arena removable deck half | retained half",-1,
                     P["arena_rx"],P["arena_ry"],1.55,.35,TRAV)
-    arena_deck_half("Arena removable deck half | section opening",1,
+    arena_open=arena_deck_half("Arena removable deck half | section opening",1,
                     P["arena_rx"],P["arena_ry"],1.55,.35,TRAV)
+    # Present-day arena: one reconstructed half-deck, one open half revealing
+    # the hypogeum. The cutaway pass hides the remaining deck as well.
+    arena_open.hide_render=True
+    arena_open.hide_set(True)
     # Hypogeum footprint and a legible grid of service corridors/chambers.
     cube("Hypogeum foundation",(0,0,-P["hypogeum_depth"]-.4),(78,43,.8),CONC)
     # Build a connected service network rather than sealing every cell:
@@ -1136,7 +1140,7 @@ def build_lift_mechanisms():
              (x,0,.34),(3.2,3.2,.18),CUT,.025)
 
 def build_ground():
-    cube("Site ground",(0,0,-2.3),(260,230,1.0),GROUND,.2)
+    cube("Site ground",(0,0,-2.3),(230,205,1.0),GROUND,.2)
 
 def aim(obj, target):
     obj.rotation_euler=(Vector(target)-obj.location).to_track_quat("-Z","Y").to_euler()
@@ -1287,11 +1291,11 @@ def main():
     sky.ozone_density=1.0
     sky.sun_disc=True
     world_links.new(sky.outputs["Color"],world_bg.inputs["Color"])
-    world_bg.inputs["Strength"].default_value=.20
+    world_bg.inputs["Strength"].default_value=.14
     scene.render.film_transparent=False
     scene.view_settings.view_transform="AgX"
     scene.view_settings.look="AgX - Medium High Contrast"
-    scene.view_settings.exposure=-.25
+    scene.view_settings.exposure=-.45
     scene.view_settings.gamma=1.0
     bpy.ops.object.light_add(type="AREA",location=(25,-75,125))
     key=bpy.context.object; key.data.energy=11500; key.data.shape="DISK"; key.data.size=82
@@ -1310,19 +1314,19 @@ def main():
     # Dedicated south-facing elevation makes the missing ambulatory rings,
     # surviving end buttresses and reconstructed forecourt legible at a glance.
     south_cam=setup_camera("Presentation | southern ruin elevation",
-                 (-205,-170,58),(-8,-12,12),205,OUT/"colosseum-south.png")
+                 (-205,-245,43),(-5,-10,16),195,OUT/"colosseum-south.png")
     # Perspective rather than long-orthographic compression reveals the
     # depth of the exposed southern flank and prevents the far shell reading
     # as a flat, complete oval behind the ruin.
     south_cam.data.type="PERSP"
-    south_cam.data.lens=52
+    south_cam.data.lens=58
     bpy.ops.render.render(write_still=True)
 
     exterior_cam=setup_camera("Presentation | exterior ruin profile",
-                               (-205,-205,72),(-8,-18,15),210,
+                               (-220,-250,48),(-5,-14,17),195,
                                OUT/"colosseum-exterior.png")
     exterior_cam.data.type="PERSP"
-    exterior_cam.data.lens=48
+    exterior_cam.data.lens=56
     bpy.ops.render.render(write_still=True)
 
     # Reveal the near-side interior for a real sectional presentation image.
