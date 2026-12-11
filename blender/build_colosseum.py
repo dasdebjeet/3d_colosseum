@@ -1579,9 +1579,9 @@ def validate():
             assert end_count>=50, "%s buttress needs visible individual bricks on its %s face"%(buttress_name,end_name)
     assert sum("Southern collapse | fallen masonry" in n for n in names)==42, "Southern cavea collapse needs a substantial but discontinuous fallen-masonry field"
     assert sum("Inner south wall | structural pier" in n for n in names)==13, "The inner southern arcade needs thirteen load-bearing piers"
-    assert sum("Inner south wall | surviving arch" in n for n in names)==4, "The inner wall needs four surviving arch openings"
-    assert sum("Inner south wall | broken arch limb" in n for n in names)==8, "Four inner openings must retain paired broken arch limbs"
-    assert sum("Inner south wall | spandrel panel" in n for n in names)>=8, "The inner arcade needs surviving upper masonry panels"
+    assert sum(n.startswith("Inner south wall | bay ") and "| surviving arch" in n for n in names)==4, "The inner wall needs four surviving arch openings"
+    assert sum(n.startswith("Inner south wall | bay ") and "| broken arch limb " in n for n in names)==8, "Four inner openings must retain paired broken arch limbs"
+    assert sum(n.startswith("Inner south wall | spandrel panel bay ") for n in names)>=8, "The inner arcade needs surviving upper masonry panels"
     assert sum("Inner south wall | shoulder return" in n for n in names)==2, "The inner wall must connect into both cavea shoulders"
     collapsed_south_rows=max(0,P["cavea_rows"]-30)
     expected_vomitoria_steps=P["cavea_rows"]*4-collapsed_south_rows
