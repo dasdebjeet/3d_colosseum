@@ -1236,7 +1236,7 @@ def validate():
     opening=deck_by_name.get("Arena removable deck half | section opening")
     assert retained and opening, "Both named arena deck sections must exist"
     assert abs(retained.location.x+P["arena_rx"]/2)<.01 and abs(opening.location.x-P["arena_rx"]/2)<.01, "Arena deck halves must meet at the arena centreline"
-    assert all(not o.hide_render for o in deck_halves), "Complete exterior model must retain both arena deck halves"
+    assert not retained.hide_render and opening.hide_render, "Present-day arena should retain one deck half and expose the other half to the hypogeum"
     assert any("Arena perimeter platform" in n for n in names), "Arena perimeter platform missing"
     assert sum(n.startswith("Southern paving | slab") for n in names)==129, "Southern ambulatory paving grid must contain 129 slabs"
     assert sum(n.startswith("Southern paving | raised pillar imprint") for n in names)==44, "Southern ambulatory must show 44 stylised pillar imprints"
@@ -1305,12 +1305,8 @@ def main():
     bpy.ops.object.light_add(type="SUN",location=(0,0,100))
     sun=bpy.context.object; sun.data.energy=.72; sun.data.angle=math.radians(18)
     sun.rotation_euler=(math.radians(28),math.radians(-24),math.radians(-32))
-    # Keep both deck halves visible in the normal exterior presentation.
-    # The sectional pass below temporarily hides the removable half only.
-    for ob in scene.objects:
-        if "Arena removable deck half" in ob.name:
-            ob.hide_render=False
-    # Dedicated southern elevation is a review plate for the archaeological ruin profile.
+    # Preserve the one-sided arena opening in exterior renders. The cutaway
+    # pass below hides the remaining deck half to expose the full hypogeum.    # Dedicated southern elevation is a review plate for the archaeological ruin profile.
     # Dedicated south-facing elevation makes the missing ambulatory rings,
     # surviving end buttresses and reconstructed forecourt legible at a glance.
     south_cam=setup_camera("Presentation | southern ruin elevation",
