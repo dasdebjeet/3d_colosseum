@@ -257,6 +257,22 @@ def build_facade():
                                (px+nx*1.08,py+ny*1.08,pilaster_z),
                                (pier_w*.42,.24,pilaster_height),CUT,.035)
                 pilaster.rotation_euler[2]=math.atan2(ty,tx)
+                if in_southern_collapse:
+                    # Exposed southern pier stumps terminate in broken,
+                    # uneven masonry rather than a clean horizontal cut.
+                    # Small displaced cap stones keep the remnant silhouette
+                    # irregular without rebuilding the vanished arcade.
+                    for fragment in range(3):
+                        along=(fragment-1)*pier_w*.29
+                        crown_z=z0+remnant_height+(.06 if fragment==1 else -.10)
+                        crown=cube(
+                            "L%d bay %02d | fractured stump crown %02d"%
+                            (level+1,i+1,fragment+1),
+                            (px+tx*along+nx*.03,py+ty*along+ny*.03,crown_z),
+                            (pier_w*.43,2.12,.34 if fragment!=1 else .48),
+                            CUT if fragment==1 else TRAV,.045,
+                        )
+                        crown.rotation_euler[2]=math.atan2(ty,tx)+(.035 if fragment==2 else -.025 if fragment==0 else 0)
                 if not in_southern_collapse:
                     # Projecting plinth and capital make the arcade supports
                     # read as dressed masonry piers rather than thin posts.
@@ -1075,6 +1091,7 @@ def validate():
     assert sum("Hypogeum lift" in n and "| cage floor slat" in n for n in names)==40, "Eight lift cages must each have five individual floor slats"
     assert sum("Hypogeum lift" in n and "| handwheel rim" in n for n in names)==8, "Each lift must have an open handwheel rim"
     assert sum("Hypogeum lift" in n and "| handwheel spoke" in n for n in names)==64, "Each handwheel must have eight spokes"
+    assert sum("| fractured stump crown " in n for n in names)==42, "Southern ground-storey pier stumps must have irregular fractured crowns"
     collapsed_south_rows=max(0,P["cavea_rows"]-30)
     expected_vomitoria_steps=P["cavea_rows"]*4-collapsed_south_rows
     expected_vomitoria_cheeks=P["cavea_rows"]*8-collapsed_south_rows*2
@@ -1143,6 +1160,7 @@ def validate():
     surviving_arches=sum("voussoir arch" in n for n in names)
     return {"mesh_objects":len(meshes),"facade_bays":P["bays"],
             "facade_levels":4,"surviving_facade_arches":surviving_arches,
+            "fractured_southern_stump_crowns":sum("| fractured stump crown " in n for n in names),
             "ruin_profile":"present-day southern collapse; 2026 paving, lost-pier imprints, numbered arches and restored crepidoma",
             "cavea_rows":P["cavea_rows"],"vomitoria_steps":sum("Vomitorium | lane" in n and "| step" in n for n in names),
             "praecinctiones":3,
