@@ -261,7 +261,7 @@ Each task stays open until its local preview visibly matches the reference. A co
 3. **What I'll change:**
    - Keep the existing Blender archive cache.
    - Make preview render resolution configurable through `COLOSSEUM_PREVIEW_RESOLUTION`.
-   - Set the GitHub Actions job to 25% of the camera's base resolution.
+   - Apply the configured preview resolution inside every camera setup so later camera creation cannot reset it.
    - Preserve the local preview default at 50%.
    - Keep all five preview renders and the existing minimum output-dimension, geometry, commit, and artifact checks.
 
@@ -269,12 +269,45 @@ Each task stays open until its local preview visibly matches the reference. A co
    - Baseline run took about 10 minutes 45 seconds from workflow creation to completion.
    - Geometry generation and validation took about 31 seconds.
    - The five renders took approximately 94–129 seconds each, totalling about 9 minutes 4 seconds.
-   - CI now renders at 25%, producing 900 × 700 images instead of 1800 × 1400; this reduces pixel count to one quarter while retaining all five review angles.
-   - Local preview remains at 50% by default; only CI sets the smaller resolution.
-   - Blender builder, workflow, and README changes are committed on `development`.
-   - The five-minute target is an estimate until the next GitHub Actions run completes.
+   - The first optimization attempt did not change actual output resolution: `setup_camera()` reset the scene to 100% after the workflow's 25% setting was applied.
+   - Run `48893347867` therefore still rendered at 1800 × 1400; its five render passes took about 8 minutes 5 seconds, and the full job completed in about 9 minutes 12 seconds.
+   - Corrected `setup_camera()` to apply `COLOSSEUM_PREVIEW_RESOLUTION` whenever a camera is created.
+   - CI now requests 50%, which should produce 900 × 700 renders and satisfy the existing 800 × 600 minimum. This is one quarter of the previous pixel count.
+   - Local preview keeps its 50% default. The corrected runtime is pending a fresh Actions run.
 
 5. **Decision:**
    - Pending the next successful GitHub Actions run.
    - Accept the optimization only after checking the measured runtime, confirming all five 900 × 700 images, and verifying the saved scene and geometry report.
-   - This CI change does not publish or deploy the project.
+   - The original performance attempt did not meet the target; keep this milestone open until the corrected run is measured.
+
+
+## Task 6 — Publish the validated development preview to GitHub Pages
+
+1. **Goal:**
+   - Refresh the public `/development/` route from the latest successful development build.
+   - Keep the final-release route unpublished and do not modify or build from `main`.
+   - Publish only after Blender build and output validation succeed.
+
+2. **Reference preview:**
+   - Not applicable to architectural geometry; this is a development-site publishing task.
+   - Existing project routes: `/`, `/development/`, `/final/`, and `/previews/`.
+
+3. **What I'll change:**
+   - Correct the preview-resolution override inside `setup_camera()`; use 50% (900 × 700) so it cannot be reset by camera creation.
+   - Assemble a static development gallery from the five validated PNGs, editable `.blend`, and JSON reports.
+   - Preserve the root project landing page and the final-release placeholder.
+   - Upload a GitHub Pages artifact and deploy it only from the `development` ref after the build job succeeds.
+   - Keep the deployment isolated from `main`; do not export or present a missing GLB as available.
+
+4. **Result:**
+   - Added the resolution correction to the Blender camera setup.
+   - Added a development-only Pages assembly and deployment job to the CI workflow.
+   - The development gallery contains all five review views, the editable Blender download, and the geometry/preview reports.
+   - The root landing page and final-release placeholder are recreated in the Pages artifact; the final model is not built or published.
+   - Updated the README to describe the development-only automatic publishing policy.
+   - Changes are committed on `development`; the next Actions run must verify the actual 900 × 700 output dimensions, complete validation, and successful Pages deployment.
+
+5. **Decision:**
+   - Pending successful GitHub Actions build and deployment.
+   - Confirm that `https://dasdebjeet.github.io/3d_colosseum/development/` shows the new five-image gallery and that `/final/` remains the placeholder.
+   - Do not treat Pages deployment as visual acceptance of the architectural model.
