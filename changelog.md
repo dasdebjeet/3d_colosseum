@@ -110,18 +110,34 @@ Each task stays open until its local preview visibly matches the reference. A co
 
 3. **What I'll change:**
    - Inspect the existing inner retaining ring, cavea, ambulacrum arcades, radial vaults and hypogeum as one connected structure.
-   - Build or strengthen the inner wall behind the southern collapse, with its own uneven surviving height and exposed masonry.
-   - Connect the inner wall to the seating supports and gallery levels so the structure reads as one building.
-   - Improve the visibility and spatial relationship of the arena deck, hypogeum corridors, chambers and lift mechanisms.
-   - Add a dedicated interior review camera and render after the exterior silhouette preview.
-   - Add geometry checks for wall continuity, support connections and visible openings.
+   - Add a second structural arcade behind the collapsed southern façade, positioned just outside the cavea's outer seating edge and inside the exterior shell.
+   - Build 13 load-bearing piers with individual feet and irregular broken caps.
+   - Give the inner wall 12 bays:
+     - 4 surviving arched openings.
+     - 4 arches with both springing limbs retained and their crowns missing.
+     - 4 fully open bays where the arch and upper wall have collapsed.
+   - Add uneven upper spandrel panels above surviving openings and two short shoulder returns to connect the wall into the cavea edges.
+   - Add geometry checks for the 13 piers, 4 complete arches, 8 broken arch limbs, upper panels and both shoulder returns.
+   - Add a fourth preview render looking north through the southern collapse so the inner wall, cavea and arena can be reviewed together.
+   - Update the local preview supervisor to require all four review images before declaring the preview ready.
    - Keep the task record in bullet points and embed the actual project preview images after the next local build.
 
 4. **Result:**
-   - Not started.
-   - Existing code already contains cavea seating, ambulacrum arcades, radial vaults and a detailed hypogeum; their visual integration still needs review.
-   - No new interior-wall changes or dedicated interior render have been made for this task yet.
+   - The inner southern arcade has now been added to the procedural Blender build:
+     - 13 structural piers with separate feet and battered caps.
+     - 4 surviving arch openings.
+     - 4 fractured openings represented by 8 separate arch limbs.
+     - 4 completely open bays.
+     - Uneven spandrel panels and two shoulder returns.
+   - The wall sits between the outer façade and the cavea, rather than cutting through the seating rows.
+   - A dedicated output/colosseum-interior-wall.png camera/render pass has been added after the three exterior review views.
+   - Geometry validation now checks the new wall components.
+   - The preview build now allows four renders, and tools/live_preview.py requires all four before marking the build ready.
+   - Changes are committed on development:
+     - c0ca10b — add the broken inner southern arcade and interior review camera.
+     - e7bca2a — require the fourth interior render in local preview QA.
+   - Blender has not yet been run locally against these changes. The actual project preview images are therefore still pending.
 
 5. **Decision:**
-   - **Keep improving — not yet started.**
-   - Do not accept Task 2 until the new interior preview clearly shows the inner wall, seating supports, arena and hypogeum as a connected structure.
+   - **Keep improving — visual verification pending.**
+   - Review all four local preview images, especially output/colosseum-interior-wall.png, before accepting Task 2.
