@@ -45,6 +45,8 @@ MARBLE=mat("Marble | podium",(.82,.77,.67),.62)
 WOOD=mat("Timber | upper seating",(.25,.15,.08),.78)
 GROUND=mat("Archaeological ground",(.20,.19,.16))
 DARK=mat("Hypogeum shadow",(.12,.11,.095))
+BRICK=mat("Roman brick | weathered red",(.39,.205,.145),.92)
+BRICK_LIGHT=mat("Roman brick | faded faces",(.49,.285,.205),.9)
 
 def mesh_obj(name, verts, faces, material):
     me=bpy.data.meshes.new(name+" mesh"); me.from_pydata(verts,[],faces)
@@ -498,6 +500,94 @@ def build_present_day_ruins():
             block=cube("Southern collapse | broken crown %d-%d"%(idx,j),
                        (px,py,zoff),dims,CUT if j==2 else TRAV,.075)
             block.rotation_euler[2]=math.atan2(ty,tx)+(j-2)*.055
+
+
+def build_southern_inner_wall_ruins():
+    """Build the irregular lower inner wall surviving behind the lost south shell.
+
+    This is deliberately separate from the modern paved forecourt: it represents
+    ancient brick-and-stone fabric on the inner perimeter, with a broken skyline,
+    missing stretches, battered returns and fallen masonry at its foot.
+    """
+    rx,ry=P["outer_rx"]-6.0,P["outer_ry"]-6.0
+    start,end=math.radians(195),math.radians(345)
+    bays=40
+    for bay in range(bays):
+        a0=start+(end-start)*(bay+.06)/bays
+        a1=start+(end-start)*(bay+.94)/bays
+        a=(a0+a1)*.5
+        # A few real breaches interrupt the surviving wall; the rest varies
+        # between low stumps and taller, uneven panels.
+        if bay in (7,18,31):
+            continue
+        x,y,_=ellipse_point(rx,ry,a)
+        tx,ty=-rx*math.sin(a),ry*math.cos(a)
+        tangent=math.hypot(tx,ty); tx/=tangent; ty/=tangent
+        nx,ny=math.cos(a)/rx,math.sin(a)/ry
+        normal=math.hypot(nx,ny); nx/=normal; ny/=normal
+        spacing=(a1-a0)*math.hypot(rx*math.sin(a),ry*math.cos(a))
+        wall_width=spacing*.94
+        height=max(2.0,min(9.2,2.4+4.8*(.5+.5*math.sin(bay*.59+.8))
+                           +1.6*math.sin(bay*.27+1.3)))
+        courses=max(2,int(height/1.12))
+        for course in range(courses):
+            course_h=min(1.12,height-course*1.12)
+            count=max(2,int(wall_width/(1.55 if course%2==0 else 1.8)))
+            stone_span=wall_width/count
+            for stone in range(count):
+                along=(stone-(count-1)/2)*stone_span
+                along += (.22 if (course+stone)%2 else -.18)
+                # Broken faces step in and out; the upper courses lean and
+                # retreat rather than ending in a clean horizontal parapet.
+                radial=1.5 + course*.035 + .12*math.sin(bay*1.7+stone)
+                px=x+nx*radial+tx*along
+                py=y+ny*radial+ty*along
+                block=cube(
+                    "Southern inner wall | bay %02d | course %02d | stone %02d"%
+                    (bay+1,course+1,stone+1),
+                    (px,py,.95+course*1.12+course_h*.5),
+                    (stone_span*.97,2.8-course*.025,course_h*.96),
+                    (BRICK_LIGHT if (bay+course+stone)%5==0 else
+                     BRICK if course>=2 else TRAV),
+                    .045,
+                )
+                block.rotation_euler[2]=math.atan2(ty,tx)+.012*math.sin(bay+stone)
+        # Exposed travertine tie-piers survive at irregular intervals.
+        if bay%5 in (1,4):
+            pier_h=min(height+1.1,4.0+2.2*(.5+.5*math.sin(bay*1.13)))
+            pier=cube(
+                "Southern inner wall | battered tie pier %02d"%bay,
+                (x+nx*1.8,y+ny*1.8,.95+pier_h*.5),
+                (2.0,3.8,pier_h),CUT,.07,
+            )
+            pier.rotation_euler[2]=math.atan2(ty,tx)
+        # A broken capstone makes the wall silhouette visibly fractured.
+        if bay%3==0 and height>4.0:
+            cap=cube(
+                "Southern inner wall | displaced crown %02d"%bay,
+                (x+nx*1.35+tx*.35,y+ny*1.35+ty*.35,.95+height+.18),
+                (wall_width*.46,3.0,.42),CUT,.055,
+            )
+            cap.rotation_euler[2]=math.atan2(ty,tx)+.035*math.sin(bay)
+    # Fallen blocks collect on the inner toe of the wall, not across the
+    # carefully restored 2026 paving fan.
+    for i in range(26):
+        deg=202.0+i*5.45
+        a=math.radians(deg)
+        x,y,_=ellipse_point(rx-2.8,ry-2.8,a)
+        tx,ty=-rx*math.sin(a),ry*math.cos(a)
+        tangent=math.hypot(tx,ty); tx/=tangent; ty/=tangent
+        nx,ny=math.cos(a),math.sin(a)
+        size=.65+.75*(.5+.5*math.sin(i*1.91))
+        offset=1.2+1.5*(.5+.5*math.cos(i*.83))
+        rubble=cube(
+            "Southern inner wall | fallen masonry %02d"%(i+1),
+            (x-nx*offset+tx*.55*math.sin(i),y-ny*offset+ty*.55*math.sin(i),
+             .35+size*.34),
+            (size*1.65,size,.55+size*.25),
+            BRICK if i%3 else CUT,.06,
+        )
+        rubble.rotation_euler[2]=math.atan2(ty,tx)+.17*math.sin(i*1.2)
 
 
 def build_cavea():
@@ -1058,7 +1148,7 @@ def validate():
 
 def main():
     bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(use_global=False)
-    build_ground(); build_foundation(); build_facade(); build_main_entrances(); build_cavea(); build_present_day_ruins(); build_vomitoria_passages(); build_ambulacrum_arcades(); build_radial_vaults(); build_arena_and_hypogeum()
+    build_ground(); build_foundation(); build_facade(); build_main_entrances(); build_cavea(); build_present_day_ruins(); build_southern_inner_wall_ruins(); build_vomitoria_passages(); build_ambulacrum_arcades(); build_radial_vaults(); build_arena_and_hypogeum()
     report=validate()
     (OUT/"build-report.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
     scene=bpy.context.scene
