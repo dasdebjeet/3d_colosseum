@@ -1480,6 +1480,9 @@ def validate():
     assert sum("Hypogeum lift" in n and "| handwheel spoke" in n for n in names)==64, "Each handwheel must have eight spokes"
     assert sum("| fractured stump crown " in n for n in names)>=120, "The stepped southern collapse needs fractured crowns across multiple surviving storeys"
     assert sum("Southern broken arch |" in n for n in names)==28, "The southern ruin needs 14 paired, load-bearing broken arch remnants"
+    for level in range(3):
+        assert SOUTHERN_SURVIVORS[level+1].issubset(SOUTHERN_SURVIVORS[level]), "Every upper southern pier must have a lower supporting pier"
+        assert SOUTHERN_BROKEN_ARCHES[level].issubset(SOUTHERN_SURVIVORS[level+1]), "Every broken arch must land on piers that continue into the next storey"
     buttress_end_bricks=sum("buttress | west end brick course" in n or "buttress | east end brick course" in n for n in names)
     assert buttress_end_bricks>=300, "Both southern buttresses need individually modelled brickwork on their narrow end faces"
     for buttress_name in ("Stern","Valadier"):
@@ -1633,12 +1636,12 @@ def main():
     # Dedicated south-facing elevation makes the missing ambulatory rings,
     # surviving end buttresses and reconstructed forecourt legible at a glance.
     south_cam=setup_camera("Presentation | southern ruin elevation",
-                 (-205,-245,32),(-5,-10,13),195,OUT/"colosseum-south.png")
-    # Perspective rather than long-orthographic compression reveals the
-    # depth of the exposed southern flank and prevents the far shell reading
-    # as a flat, complete oval behind the ruin.
+                 (0,-315,68),(0,-12,14),205,OUT/"colosseum-south.png")
+    # Face the missing southern arc directly so both historic buttresses,
+    # the irregular surviving piers, and the broken arch limbs are visible
+    # together in the principal review image.
     south_cam.data.type="PERSP"
-    south_cam.data.lens=58
+    south_cam.data.lens=55
     render_plate()
 
     exterior_cam=setup_camera("Presentation | exterior ruin profile",
