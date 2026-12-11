@@ -59,6 +59,7 @@ jobs:
           COLOSSEUM_RENDER_QUALITY: preview
         run: |
           blender --background --python blender/build_colosseum.py
+          python3 blender/validate_glb.py output/colosseum.glb
           test -s output/colosseum.blend
           test -s output/colosseum.glb
           test -s output/colosseum-exterior.png
