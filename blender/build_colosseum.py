@@ -982,6 +982,25 @@ def build_arena_and_hypogeum():
     for x in range(-28,29,8):
         for y in (-12,-4,4,12):
             cube("Hypogeum chamber floor",(x,y,-5.25),(5.8,5.5,.16),DARK,.02)
+    # Recessed service niches break the otherwise uniform outer corridor
+    # walls. Each is framed in dressed stone with a dark inset back, like
+    # storage or lamp recesses cut into the hypogeum's masonry.
+    for side,label in ((-1,"south"),(1,"north")):
+        wall_y=side*16
+        face_y=side*15.62
+        back_y=side*15.18
+        for idx,x in enumerate(range(-24,25,8),start=1):
+            cube("Hypogeum service niche | %s | inset back"%(label),
+                 (x,back_y,-3.72),(2.05,.16,1.82),DARK,.025)
+            for jamb_side in (-1,1):
+                cube("Hypogeum service niche | %s | jamb"%(label),
+                     (x+jamb_side*1.12,face_y,-3.82),
+                     (.22,.42,1.92),CUT,.025)
+            arch_ring(
+                "Hypogeum service niche | %s | arch"%(label),
+                (x,wall_y),(1,0),(0,side),
+                2.24,.92,-4.72,.42,CUT,14
+            )
     # Eight representative lift shafts rise from the service floor.
     for i in range(8):
         x=-28+i*8
@@ -1155,6 +1174,7 @@ def validate():
     assert sum("Vomitoria passage" in n and "| vault" in n for n in names)==24, "Only three surviving covered radial vomitoria passages must remain"
     assert sum("Hypogeum doorway" in n and "| longitudinal arch" in n for n in names)==36
     assert sum("Hypogeum doorway" in n and "| transverse arch" in n for n in names)==40
+    assert sum("Hypogeum service niche" in n and "| arch" in n for n in names)==14, "Outer hypogeum corridors need fourteen recessed service niches"
     assert sum(n.startswith("Section |") for n in names)==20, "Far-side section geometry must be complete"
     deck_halves=[o for o in meshes if "Arena removable deck half" in o.name]
     assert len(deck_halves)==2, "Arena must contain both removable deck halves"
@@ -1180,7 +1200,8 @@ def validate():
             "surviving_ambulacrum_arches":sum("Ambulacrum | level" in n and "| arch" in n for n in names),
             "ambulacrum_spandrels":sum("Ambulacrum | level" in n and "| spandrel" in n for n in names),
             "surviving_radial_vault_arches":sum("Radial vault | tier" in n and "| arch" in n for n in names),
-            "hypogeum":"grid corridors, chambers, 8 detailed lift hoists with cross-braced timber frames and slatted cages",
+            "hypogeum":"connected service corridors, chambers, 14 recessed wall niches, 8 detailed lift hoists with cross-braced timber frames and slatted cages",
+            "hypogeum_service_niches":sum("Hypogeum service niche" in n and "| arch" in n for n in names),
             "hoist_frame_braces":32,"hoist_cage_floor_slats":40,
             "hoist_ropes":16,"handwheels":8,"handwheel_spokes":64,
             "entrance_portals":3,"entrance_passage_walls":6,
