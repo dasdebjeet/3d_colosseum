@@ -40,3 +40,15 @@ When the reconstruction is accepted and merged into `main`, the same workflow bu
 - `references/colosseum/README.md` — sourced visual reference gallery
 
 This is a personal architectural reconstruction, not a survey-grade digital twin.
+
+## One-click local live preview (Windows)
+
+After the one-time setup, double-click `Start-Live-Preview.bat`. It uses the installed Blender 5.3.1 at the standard Windows path and the Python launcher (`py`).
+
+The supervisor:
+- watches `origin/development` and fast-forwards the local branch only when the working tree is clean;
+- runs the preview build locally (no GitHub Actions);
+- opens one Blender window and reloads the saved scene after each successful build;
+- writes build output to `output/live-preview-build.log`.
+
+Keep the command window open while previewing. Close it with Ctrl+C to stop automatic syncing/building; Blender stays open. Local uncommitted edits are never overwritten: the supervisor pauses syncing when it detects a dirty working tree. Save any manual Blender scene edits elsewhere before an automatic reload.
