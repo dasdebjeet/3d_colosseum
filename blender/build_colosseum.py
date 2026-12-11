@@ -207,6 +207,54 @@ def arch_ring(name, center, tangent, normal, width, rise, spring_z, depth, mater
               (ix(0,0,steps),ix(1,0,steps),ix(1,1,steps),ix(0,1,steps))]
     return mesh_obj(name,verts,faces,material)
 
+
+
+def broken_arch_segment(name, center, tangent, normal, width, rise, spring_z,
+                        depth, material, angle_start, angle_end, steps=12):
+    """Build one surviving limb of a damaged Roman arch ring.
+
+    Two separated limbs preserve the load path from the springing piers while
+    leaving the crown visibly lost. This is intentionally not a complete arch.
+    """
+    cx,cy=center; tx,ty=tangent; nx,ny=normal
+    verts=[]
+    for d in (-depth/2,depth/2):
+        for ring in (0,1):
+            half_width=width/2+ring*.55
+            arch_rise=rise+ring*.55
+            for i in range(steps+1):
+                a=angle_start+(angle_end-angle_start)*i/steps
+                u=half_width*math.cos(a)
+                z=spring_z+arch_rise*math.sin(a)
+                verts.append((cx+tx*u+nx*d,cy+ty*u+ny*d,z))
+    stride=steps+1; layer=2*stride; faces=[]
+    def ix(d,r,i): return d*layer+r*stride+i
+    for i in range(steps):
+        faces += [(ix(0,0,i),ix(0,0,i+1),ix(0,1,i+1),ix(0,1,i)),
+                  (ix(1,0,i+1),ix(1,0,i),ix(1,1,i),ix(1,1,i+1)),
+                  (ix(0,0,i),ix(1,0,i),ix(1,0,i+1),ix(0,0,i+1)),
+                  (ix(0,1,i+1),ix(1,1,i+1),ix(1,1,i),ix(0,1,i))]
+    faces += [(ix(0,0,0),ix(0,1,0),ix(1,1,0),ix(1,0,0)),
+              (ix(0,0,steps),ix(1,0,steps),ix(1,1,steps),ix(0,1,steps))]
+    return mesh_obj(name,verts,faces,material)
+
+
+# Explicit, nested survivors make the southern ruin irregular but structurally
+# continuous: every upper pier has a lower pier beneath it. The lists are
+# bay numbers around the 80-bay ellipse, not evenly spaced modulo patterns.
+SOUTHERN_SURVIVORS = (
+    {43,44,46,48,49,52,53,56,58,59,62,64,65,68,70,71,73,75,76},
+    {44,49,53,58,62,68,73,76},
+    {49,58,68,76},
+    {58,76},
+)
+SOUTHERN_BROKEN_ARCHES = (
+    {44,49,53,58,62,68,73,76},
+    {49,58,68,76},
+    {58,76},
+    set(),
+)
+
 def ellipse_wall_sector(name,rx,ry,thickness,z0,z1,material,start=0.0,end=math.pi,n=160):
     """A closed half-ellipse wall segment for the far-side section cut."""
     angles=[start+(end-start)*i/n for i in range(n+1)]
@@ -307,8 +355,7 @@ def build_facade():
             # Each upper remnant must sit on a pier that physically reaches its
             # floor. Selected load-bearing piers continue through the next
             # storey; the others terminate as shorter broken stumps.
-            survival_stride=2**(level+1)
-            if in_southern_collapse and i%survival_stride!=0:
+            if in_southern_collapse and i not in SOUTHERN_SURVIVORS[level]:
                 continue
             if not in_southern_collapse and not within_surviving_shell:
                 continue
@@ -323,7 +370,7 @@ def build_facade():
             # A bay that continues into the next register must overlap
             # the next floor slightly. Merely making it 96% of this storey
             # leaves a visible gap before the next level begins.
-            continues_up = in_southern_collapse and level < 3 and i%(survival_stride*2)==0
+            continues_up = in_southern_collapse and level < 3 and i in SOUTHERN_SURVIVORS[level+1]
             support_height=(P["facade_levels"][level+1]-z0+.24) if continues_up else None
             for side in (-1,1):
                 px=x+tx*side*spacing*.43; py=y+ty*side*spacing*.43
@@ -381,6 +428,20 @@ def build_facade():
                               (x,y,z0+height*.55+height*.34*.96),
                               (spacing*.19,3.0,.92),CUT,.045)
                 keystone.rotation_euler[2]=math.atan2(ty,tx)
+            elif level < 3 and in_southern_collapse and i in SOUTHERN_BROKEN_ARCHES[level]:
+                # Keep only the two lower limbs of selected southern arches.
+                # The crown is missing, but both springings still land on the
+                # paired piers below; upper levels become progressively rarer.
+                for segment_name, angle_start, angle_end in (
+                    ("right limb",0.0,1.18),
+                    ("left limb",1.48,math.pi),
+                ):
+                    broken_arch_segment(
+                        "Southern broken arch | L%d bay %02d | %s"%
+                        (level+1,i+1,segment_name),
+                        (x,y),(tx,ty),(nx,ny),spacing*.66,height*.34,
+                        z0+height*.55,5.2,CUT,angle_start,angle_end,12,
+                    )
             elif level==3 and not in_southern_collapse:
                 # The attic is a masonry register with recessed rectangular
                 # windows, not a fourth open arcade. Infill each bay between
@@ -1418,6 +1479,7 @@ def validate():
     assert sum("Hypogeum lift" in n and "| handwheel rim" in n for n in names)==8, "Each lift must have an open handwheel rim"
     assert sum("Hypogeum lift" in n and "| handwheel spoke" in n for n in names)==64, "Each handwheel must have eight spokes"
     assert sum("| fractured stump crown " in n for n in names)>=120, "The stepped southern collapse needs fractured crowns across multiple surviving storeys"
+    assert sum("Southern broken arch |" in n for n in names)==28, "The southern ruin needs 14 paired, load-bearing broken arch remnants"
     buttress_end_bricks=sum("buttress | west end brick course" in n or "buttress | east end brick course" in n for n in names)
     assert buttress_end_bricks>=300, "Both southern buttresses need individually modelled brickwork on their narrow end faces"
     for buttress_name in ("Stern","Valadier"):
