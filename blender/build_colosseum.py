@@ -509,8 +509,8 @@ def build_cavea():
             # deterministic bay-scale changes leave broken seating ends at
             # different depths while keeping the broad southern loss intact.
             edge_wear=2.6*math.sin(row*1.71)+1.4*math.sin(row*.63+1.2)
-            collapse_start=math.radians(214.0-20.0*damage_t+edge_wear)
-            collapse_end=math.radians(326.0+20.0*damage_t+edge_wear*.72)
+            collapse_start=math.radians(200.0-22.0*damage_t+edge_wear)
+            collapse_end=math.radians(340.0+22.0*damage_t+edge_wear*.72)
             visible_ranges=[]
             if base_start<collapse_start:
                 visible_ranges.append((base_start,min(base_end,collapse_start)))
