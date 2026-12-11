@@ -1630,7 +1630,10 @@ def setup_camera(name, location, target, scale, filepath):
     bpy.context.scene.camera=cam
     scene=bpy.context.scene
     scene.render.resolution_x=1800; scene.render.resolution_y=1400
-    scene.render.resolution_percentage=100
+    preview_percentage = int(os.environ.get("COLOSSEUM_PREVIEW_RESOLUTION", "50"))
+    if not 10 <= preview_percentage <= 100:
+        raise ValueError("COLOSSEUM_PREVIEW_RESOLUTION must be between 10 and 100")
+    scene.render.resolution_percentage = preview_percentage if RENDER_QUALITY == "preview" else 70
     scene.render.image_settings.file_format="PNG"; scene.render.filepath=str(filepath)
     return cam
 
