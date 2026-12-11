@@ -27,10 +27,9 @@ def run_stage(label, function):
 def render_plate():
     global _RENDER_PASS
     _RENDER_PASS += 1
-    # Preview produces three independent exterior checks: southern
-    # elevation, oblique exterior profile, and the hero three-quarter view.
-    # Interior/cutaway and hypogeum plates remain reserved for full builds.
-    if RENDER_QUALITY == "preview" and _RENDER_PASS > 3:
+    # Preview includes three exterior plates and a dedicated view through
+    # the southern collapse into the new inner arcade.
+    if RENDER_QUALITY == "preview" and _RENDER_PASS > 4:
         progress("SKIP render pass %d in preview mode" % _RENDER_PASS)
         return
     progress("START render pass %d" % _RENDER_PASS)
@@ -875,6 +874,95 @@ def build_southern_shoulder_returns():
         pier.rotation_euler[2] = angle
 
 
+def build_southern_inner_wall():
+    """Build the damaged inner arcade behind the collapsed southern exterior.
+
+    A second structural line of piers carries surviving arches, fractured
+    springings and fully open bays. Uneven upper panels connect it to the cavea.
+    """
+    rx,ry=88.0,72.0
+    start,end=math.radians(198.0),math.radians(342.0)
+    bays=12
+    step=(end-start)/bays
+    pier_heights=(12.2,9.4,11.0,6.2,10.3,4.8,8.5,12.0,5.6,9.8,7.1,11.4,8.2)
+    intact={0,3,6,9}
+    fractured={1,4,7,10}
+    open_bays={2,5,8,11}
+
+    for index in range(bays+1):
+        a=start+step*index
+        x,y,_=ellipse_point(rx,ry,a)
+        tx,ty=-rx*math.sin(a),ry*math.cos(a)
+        tangent=math.hypot(tx,ty)
+        tx,ty=tx/tangent,ty/tangent
+        angle=math.atan2(ty,tx)
+        height=pier_heights[index]
+        pier=cube("Inner south wall | structural pier %02d"%(index+1),
+                  (x,y,1.45+height*.5),(2.65,3.25,height),TUFA,.09)
+        pier.rotation_euler[2]=angle
+        foot=cube("Inner south wall | pier foot %02d"%(index+1),
+                  (x,y,1.72),(3.15,3.75,.62),CUT,.06)
+        foot.rotation_euler[2]=angle
+        cap=cube("Inner south wall | broken pier cap %02d"%(index+1),
+                 (x,y,1.45+height+.12),(2.95,3.55,.38),CUT,.055)
+        cap.rotation_euler[2]=angle
+
+    for bay in range(bays):
+        a0=start+step*bay
+        a1=start+step*(bay+1)
+        a=(a0+a1)*.5
+        x,y,_=ellipse_point(rx,ry,a)
+        tx,ty=-rx*math.sin(a),ry*math.cos(a)
+        tangent=math.hypot(tx,ty)
+        tx,ty=tx/tangent,ty/tangent
+        nx,ny=math.cos(a)/rx,math.sin(a)/ry
+        normal=math.hypot(nx,ny)
+        nx,ny=nx/normal,ny/normal
+        spacing=step*math.hypot(rx*math.sin(a),ry*math.cos(a))
+        width=spacing-3.0
+        if bay in intact:
+            arch_ring("Inner south wall | bay %02d | surviving arch"%(bay+1),
+                      (x,y),(tx,ty),(nx,ny),width,3.05,2.35,2.55,CUT,18)
+        elif bay in fractured:
+            broken_arch_segment(
+                "Inner south wall | bay %02d | broken arch limb west"%(bay+1),
+                (x,y),(tx,ty),(nx,ny),width,3.05,2.35,2.55,CUT,0.0,.92,12)
+            broken_arch_segment(
+                "Inner south wall | bay %02d | broken arch limb east"%(bay+1),
+                (x,y),(tx,ty),(nx,ny),width,3.05,2.35,2.55,CUT,2.20,math.pi,12)
+
+        if bay not in open_bays:
+            top=min(pier_heights[bay],pier_heights[bay+1])+1.45
+            panel_bottom=5.55
+            if top>panel_bottom+.45:
+                panel=ellipse_wall_sector(
+                    "Inner south wall | spandrel panel bay %02d"%(bay+1),
+                    rx,ry,2.65,panel_bottom,top,TUFA,
+                    a0+.012,a1-.012,18)
+                panel.hide_render=False
+                for block in range(2):
+                    fraction=.28+.42*block
+                    aa=a0+(a1-a0)*fraction
+                    bx,by,_=ellipse_point(rx-.10,ry-.10,aa)
+                    bx2,by2,_=ellipse_point(rx-.10,ry-.10,aa+.018)
+                    length=math.hypot(bx2-bx,by2-by)
+                    stone=cube(
+                        "Inner south wall | exposed crown stone bay %02d-%d"%(bay+1,block+1),
+                        ((bx+bx2)*.5,(by+by2)*.5,top-.12),
+                        (max(1.1,length),2.8,.42),CUT,.045)
+                    stone.rotation_euler[2]=math.atan2(ty,tx)
+
+    for side,deg,height in (("west",198.0,7.4),("east",342.0,8.6)):
+        a=math.radians(deg)
+        x,y,_=ellipse_point(rx,ry,a)
+        tx,ty=-rx*math.sin(a),ry*math.cos(a)
+        tangent=math.hypot(tx,ty)
+        tx,ty=tx/tangent,ty/tangent
+        ret=cube("Inner south wall | %s shoulder return"%side,
+                 (x,y,1.45+height*.5),(5.2,3.25,height),TUFA,.08)
+        ret.rotation_euler[2]=math.atan2(ty,tx)
+
+
 def build_cavea():
     rows=P["cavea_rows"]
     rx0,ry0=P["arena_rx"]+3,P["arena_ry"]+3
@@ -1490,6 +1578,11 @@ def validate():
             end_count=sum(buttress_name+" buttress | "+end_name+" brick course" in n for n in names)
             assert end_count>=50, "%s buttress needs visible individual bricks on its %s face"%(buttress_name,end_name)
     assert sum("Southern collapse | fallen masonry" in n for n in names)==42, "Southern cavea collapse needs a substantial but discontinuous fallen-masonry field"
+    assert sum("Inner south wall | structural pier" in n for n in names)==13, "The inner southern arcade needs thirteen load-bearing piers"
+    assert sum("Inner south wall | surviving arch" in n for n in names)==4, "The inner wall needs four surviving arch openings"
+    assert sum("Inner south wall | broken arch limb" in n for n in names)==8, "Four inner openings must retain paired broken arch limbs"
+    assert sum("Inner south wall | spandrel panel" in n for n in names)>=8, "The inner arcade needs surviving upper masonry panels"
+    assert sum("Inner south wall | shoulder return" in n for n in names)==2, "The inner wall must connect into both cavea shoulders"
     collapsed_south_rows=max(0,P["cavea_rows"]-30)
     expected_vomitoria_steps=P["cavea_rows"]*4-collapsed_south_rows
     expected_vomitoria_cheeks=P["cavea_rows"]*8-collapsed_south_rows*2
@@ -1592,6 +1685,7 @@ def main():
         ("monumental entrances", build_main_entrances),
         ("cavea seating", build_cavea),
         ("cavea collapse edge", build_cavea_collapse_edge),
+        ("broken southern inner wall", build_southern_inner_wall),
         ("present-day ruin debris", build_present_day_ruins),
         ("southern buttresses", build_southern_buttresses),
         ("vomitoria passages", build_vomitoria_passages),
@@ -1663,6 +1757,16 @@ def main():
                            OUT/"colosseum-three-quarter.png")
     hero_cam.data.type="PERSP"
     hero_cam.data.lens=58
+    render_plate()
+
+    # Look north through the missing southern façade to inspect the second
+    # structural wall, its broken arches, the cavea and the open arena together.
+    interior_cam=setup_camera(
+        "Presentation | southern interior wall",
+        (0,-166,48),(0,-58,11),148,
+        OUT/"colosseum-interior-wall.png")
+    interior_cam.data.type="PERSP"
+    interior_cam.data.lens=52
     render_plate()
 
     # Reveal the near-side interior for a real sectional presentation image.
@@ -1753,7 +1857,7 @@ def main():
         }
         (OUT/"preview-renders.json").write_text(
             json.dumps(preview_report,indent=2)+"\n",encoding="utf-8")
-        progress("PREVIEW complete: saved editable .blend and %d exterior review renders; skipped GLB export" % len(_RENDER_RECORDS))
+        progress("PREVIEW complete: saved editable .blend and %d review renders; skipped GLB export" % len(_RENDER_RECORDS))
         print("COLOSSEUM_BUILD_REPORT="+json.dumps(report), flush=True)
         print("COLOSSEUM_PREVIEW_REPORT="+json.dumps(preview_report), flush=True)
         return
