@@ -798,6 +798,65 @@ def build_cavea():
         annular_floor_sector("Section | praecinctio %d"%idx,rx-1.2,ry-1.2,
                              rx+1.8,ry+1.8,z,.28,CUT)
 
+
+def build_cavea_collapse_edge():
+    """Expose broken seating ends and the masonry core at both southern shoulders."""
+    rows=P["cavea_rows"]
+    rx0,ry0=P["arena_rx"]+3,P["arena_ry"]+3
+    rx1,ry1=P["outer_rx"]-8,P["outer_ry"]-8
+    # The two surviving cavea edges are battered, not clean radial cuts.
+    # Displaced seat blocks sit across the broken tread/riser profile, with
+    # occasional exposed bearing stumps below the missing outer seating.
+    for edge,base_angle,direction in (("west",200.0,-1.0),("east",340.0,1.0)):
+        for row in range(7,rows-1,3):
+            t=row/max(1,rows-1)
+            rx=rx0+(rx1-rx0)*t
+            ry=ry0+(ry1-ry0)*t
+            z=1.8+row*.34
+            wear=2.6*math.sin(row*1.71)+1.4*math.sin(row*.63+1.2)
+            angle=math.radians(base_angle+direction*22.0*t+wear*.55)
+            # Irregular fragments overlap the last surviving seats and
+            # project into the void at different radial depths.
+            count=2+(row%3==1)
+            for part in range(count):
+                da=math.radians((part-(count-1)*.5)*1.05)
+                a=angle+da
+                radial_shift=(part-1)*.85
+                px=rx+radial_shift*math.cos(a)
+                py=ry+radial_shift*math.sin(a)
+                x,y,_=ellipse_point(px,py,a)
+                tangent=(-px*math.sin(a),py*math.cos(a))
+                tangent_len=math.hypot(*tangent)
+                tx,ty=tangent[0]/tangent_len,tangent[1]/tangent_len
+                width=1.25+((row*7+part*3)%5)*.31
+                depth=1.15+((row*3+part*5)%4)*.28
+                height=.42+((row+part*2)%4)*.16
+                block=cube(
+                    "Cavea collapse | %s shoulder | displaced seat %02d-%d"%(edge,row+1,part+1),
+                    (x,y,z-.16+(.12 if part==1 else -.04)),
+                    (width,depth,height),CUT if (row+part)%3==0 else TRAV,.055
+                )
+                block.rotation_euler[2]=math.atan2(ty,tx)+((part-1)*.11)
+                block.rotation_euler[0]=(.035 if (row+part)%2 else -.055)
+                block.rotation_euler[1]=(.04 if part==0 else -.035 if part==2 else .015)
+            # Broken radial bearing piers remain visible beneath selected
+            # gaps in the seating, linking the cavea failure to its structure.
+            if row in (16,25,34,43):
+                support_x,support_y,_=ellipse_point(rx+2.4,ry+2.4,angle)
+                stump_height=1.8+(row%3)*.42
+                stump=cube(
+                    "Cavea collapse | %s shoulder | exposed bearing stump %02d"%(edge,row+1),
+                    (support_x,support_y,z-1.65),
+                    (1.35,1.75,stump_height),TUFA,.08
+                )
+                stump.rotation_euler[2]=math.atan2(ty,tx)
+                cap=cube(
+                    "Cavea collapse | %s shoulder | broken bearing cap %02d"%(edge,row+1),
+                    (support_x,support_y,z-1.65+stump_height*.5),
+                    (1.72,2.0,.38),CUT,.05
+                )
+                cap.rotation_euler[2]=math.atan2(ty,tx)
+
 def build_vomitoria_passages():
     """Build four covered radial access passages through the cavea."""
     rx0,ry0=P["arena_rx"]+6,P["arena_ry"]+6
@@ -1321,7 +1380,7 @@ def validate():
 
 def main():
     bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(use_global=False)
-    build_ground(); build_foundation(); build_facade(); build_southern_shoulder_returns(); build_main_entrances(); build_cavea(); build_present_day_ruins(); build_southern_buttresses(); build_vomitoria_passages(); build_ambulacrum_arcades(); build_radial_vaults(); build_arena_and_hypogeum()
+    build_ground(); build_foundation(); build_facade(); build_southern_shoulder_returns(); build_main_entrances(); build_cavea(); build_cavea_collapse_edge(); build_present_day_ruins(); build_southern_buttresses(); build_vomitoria_passages(); build_ambulacrum_arcades(); build_radial_vaults(); build_arena_and_hypogeum()
     report=validate()
     (OUT/"build-report.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
     scene=bpy.context.scene
