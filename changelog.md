@@ -168,8 +168,49 @@ Each task stays open until its local preview visibly matches the reference. A co
      - Commit: 74cd879 — speed up local preview mesh generation.
 
 5. **Decision:**
-   - **Reopened on 12 December 2026 — the user cannot see the inner southern arcade in the current Blender scene.**
-   - The earlier closure was premature: committed source code does not establish that the geometry is present in the generated .blend.
-   - The latest local build at commit 4fdfc53 failed to produce a valid .blend plus preview QA report; the cause remains unresolved.
-   - Do not start Task 3 until the inner arcade is successfully built and visible in the local Blender scene.
-   - First diagnose the failed build, then verify the generated .blend and the dedicated interior preview.
+   - **Accepted by the user on 12 December 2026.** The user confirmed that the inner-structure progress is now visible and explicitly asked to move on.
+   - This acceptance closes the inner-wall milestone based on the user's local preview; it does not claim that the assistant independently inspected the Blender viewport.
+   - Continue with the next structural pass: connect the radial vault ribs into continuous masonry galleries and expose that work in a dedicated cutaway preview.
+
+
+## Task 3 — Turn the radial vault ribs into connected masonry galleries
+
+1. **Goal:**
+   - Make the cavea read as a supported Roman building rather than seating tiers above isolated arch ribs.
+   - Connect the radial vaults into continuous, load-bearing masonry galleries between the circumferential ambulacra.
+   - Make the structural relationship visible in a dedicated cutaway render.
+
+2. **Reference preview:**
+
+   **Radial vaults and circulation — full-width reference image**
+
+   ![Colosseum radial vaults, piers and circulation structure](https://www.architecturecourses.org/sites/default/files/2026-07/colosseum-vaults-structure-diagram.png)
+
+   **Interior seating and structural depth — full-width reference image**
+
+   ![Colosseum interior overview with seating and surviving structure](https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Rome_-_Colosseum%2C_interior_overview.jpg/960px-Rome_-_Colosseum%2C_interior_overview.jpg)
+
+   - The vaults should read as continuous curved soffits between adjacent radial ribs.
+   - Their spring lines should land on the annular gallery levels and remain below the seating structure.
+   - The southern collapsed sector must remain open; do not bridge the archaeological void with reconstructed vaults.
+   - Sources: [Radial vault and circulation diagram](https://www.architecturecourses.org/architecture/colosseum-architecture) · [Interior overview photograph](https://commons.wikimedia.org/wiki/File:Rome_-_Colosseum,_interior_overview.jpg).
+
+3. **What I'll change:**
+   - Keep the existing radial arch ribs and three annular ambulacrum levels.
+   - Add closed masonry web panels between adjacent surviving radial ribs.
+   - Match each web panel to the sloping spring line and circular arch profile of its neighbouring ribs.
+   - Preserve the two-tier radial-vault arrangement and leave the southern collapse sector unbuilt.
+   - Add geometry validation for every expected surviving vault web.
+   - Include the existing sectional cutaway as a fifth local preview render so the new underside and its connection to the galleries can be inspected.
+   - Require all five review images before the live-preview supervisor reloads Blender.
+   - Keep the work procedural and editable; do not merge the new panels into opaque scene-wide meshes.
+
+4. **Result:**
+   - Added closed concrete web panels between the surviving radial-vault ribs on both tiers.
+   - Each panel follows the sloping gallery spring line and curved arch profile, with a closed underside and perimeter.
+   - Added an exact geometry check for the expected surviving web-panel count and included the count in the build report.
+   - Expanded local preview QA to require a fifth render, output/colosseum-cutaway.png, alongside the three exterior views and the southern interior-wall view.
+   - The next local Blender build must confirm that the vault webs render cleanly, the cutaway remains structurally legible, and all five preview files are fresh.
+
+5. **Decision:**
+   - **Pending local Blender preview.** Do not mark this task accepted until the user confirms the new cutaway and vault structure look right.
