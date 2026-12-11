@@ -151,7 +151,9 @@ Each task stays open until its local preview visibly matches the reference. A co
    - Follow-up commits:
      - c805602 — prevent stale preview reports from passing local QA.
      - 4c0b22e — stamp preview reports with the commit and enforce the exact four-image set.
-   - The latest corrected build has not yet run locally. The actual project preview images are still pending.
+   - The 12 December 03:13 local build completed geometry generation but failed validation at the two inner-wall shoulder returns. The objects are named `Inner south wall | west shoulder return` and `Inner south wall | east shoulder return`; validation incorrectly expected the words `shoulder return` immediately after the wall prefix.
+   - Corrected the shoulder-return check to match both actual object names by their shared prefix and suffix. This is a validation-name mismatch, not a missing geometry feature.
+   - The corrected source is committed on `development`; a fresh local build is still required to confirm the remaining geometry checks, save the `.blend`, and generate all four review renders.
 
 5. **Decision:**
    - **Reopened on 12 December 2026 — the user cannot see the inner southern arcade in the current Blender scene.**
