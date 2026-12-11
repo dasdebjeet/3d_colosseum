@@ -27,9 +27,9 @@ def run_stage(label, function):
 def render_plate():
     global _RENDER_PASS
     _RENDER_PASS += 1
-    # Preview includes three exterior plates and a dedicated view through
-    # the southern collapse into the new inner arcade.
-    if RENDER_QUALITY == "preview" and _RENDER_PASS > 4:
+    # Preview includes three exterior plates, the southern interior wall,
+    # and a dedicated structural cutaway of the radial vault webs.
+    if RENDER_QUALITY == "preview" and _RENDER_PASS > 5:
         progress("SKIP render pass %d in preview mode" % _RENDER_PASS)
         return
     progress("START render pass %d" % _RENDER_PASS)
@@ -1330,6 +1330,73 @@ def build_radial_vaults():
                 width,rise,spring,1.35,CONC,18,
                 spring_end_z=spring_end
             )
+
+        # Fill the bays between adjacent radial ribs with closed masonry webs.
+        # Each panel follows the sloping spring line and circular arch profile.
+        web_radial_steps=12
+        web_angular_steps=4
+        web_t0,web_t1=.03,.97
+        for i in range(P["bays"]):
+            a_mid=2*math.pi*(i+.5)/P["bays"]
+            if 195.0 <= math.degrees(a_mid) <= 345.0:
+                continue
+            a0=2*math.pi*i/P["bays"]
+            a1=2*math.pi*(i+1)/P["bays"]
+            verts=[]
+            layer_size=(web_angular_steps+1)*(web_radial_steps+1)
+            for layer in range(2):
+                thickness_offset=.32*layer
+                for angular_idx in range(web_angular_steps+1):
+                    angle=a0+(a1-a0)*angular_idx/web_angular_steps
+                    for radial_idx in range(web_radial_steps+1):
+                        local_t=radial_idx/web_radial_steps
+                        t=web_t0+(web_t1-web_t0)*local_t
+                        rx=rx_lo+(rx_hi-rx_lo)*t
+                        ry=ry_lo+(ry_hi-ry_lo)*t
+                        x,y,_=ellipse_point(rx,ry,angle)
+                        base_z=spring+(spring_end-spring)*local_t
+                        arch_profile=math.sqrt(max(0.0,1.0-(2.0*local_t-1.0)**2))
+                        z=base_z+rise*arch_profile-thickness_offset
+                        verts.append((x,y,z))
+            faces=[]
+            def web_ix(layer,angular_idx,radial_idx):
+                return (layer*layer_size+
+                        angular_idx*(web_radial_steps+1)+radial_idx)
+            for angular_idx in range(web_angular_steps):
+                for radial_idx in range(web_radial_steps):
+                    faces.append((
+                        web_ix(0,angular_idx,radial_idx),
+                        web_ix(0,angular_idx,radial_idx+1),
+                        web_ix(0,angular_idx+1,radial_idx+1),
+                        web_ix(0,angular_idx+1,radial_idx)))
+                    faces.append((
+                        web_ix(1,angular_idx,radial_idx),
+                        web_ix(1,angular_idx+1,radial_idx),
+                        web_ix(1,angular_idx+1,radial_idx+1),
+                        web_ix(1,angular_idx,radial_idx+1)))
+            for radial_idx in range(web_radial_steps):
+                faces.append((
+                    web_ix(0,0,radial_idx),web_ix(1,0,radial_idx),
+                    web_ix(1,0,radial_idx+1),web_ix(0,0,radial_idx+1)))
+                faces.append((
+                    web_ix(0,web_angular_steps,radial_idx+1),
+                    web_ix(1,web_angular_steps,radial_idx+1),
+                    web_ix(1,web_angular_steps,radial_idx),
+                    web_ix(0,web_angular_steps,radial_idx)))
+            for angular_idx in range(web_angular_steps):
+                faces.append((
+                    web_ix(0,angular_idx+1,0),web_ix(1,angular_idx+1,0),
+                    web_ix(1,angular_idx,0),web_ix(0,angular_idx,0)))
+                faces.append((
+                    web_ix(0,angular_idx,web_radial_steps),
+                    web_ix(1,angular_idx,web_radial_steps),
+                    web_ix(1,angular_idx+1,web_radial_steps),
+                    web_ix(0,angular_idx+1,web_radial_steps)))
+            mesh_obj(
+                "Radial vault | tier %d | bay %02d | web"%(tier,i+1),
+                verts,faces,CONC
+            )
+
         # A continuous annular spandrel band closes the outer spring line and
         # visually ties the radial vaults back into the gallery structure.
         # Only the northern bearing arc survives. A continuous ring
@@ -1614,6 +1681,12 @@ def validate():
     assert sum("Ambulacrum | level" in n and "| arch" in n for n in names)>=int(P["bays"]*3*.55), "Surviving ambulacrum arcades are incomplete"
     assert sum("Ambulacrum | level" in n and "| spandrel" in n for n in names)>=int(P["bays"]*3*.55), "Ambulacrum arch crowns must connect into the gallery structure"
     assert sum("Radial vault | tier" in n and "| arch" in n for n in names)>=int(P["bays"]*2*.55), "Surviving radial vault tiers are incomplete"
+    radial_vault_webs=sum("Radial vault | tier" in n and "| web" in n for n in names)
+    expected_radial_vault_webs=sum(
+        1 for _tier in (1,2) for bay in range(P["bays"])
+        if not 195.0 <= math.degrees(2*math.pi*(bay+.5)/P["bays"]) <= 345.0
+    )
+    assert radial_vault_webs==expected_radial_vault_webs, "Every surviving radial-vault bay needs a closed masonry web"
     # Match the cavea radii used by build_cavea(); keep these local to
     # validation so the analytical clearance check is self-contained.
     rx0,ry0=P["arena_rx"]+3,P["arena_ry"]+3
@@ -1684,6 +1757,7 @@ def validate():
             "surviving_ambulacrum_arches":sum("Ambulacrum | level" in n and "| arch" in n for n in names),
             "ambulacrum_spandrels":sum("Ambulacrum | level" in n and "| spandrel" in n for n in names),
             "surviving_radial_vault_arches":sum("Radial vault | tier" in n and "| arch" in n for n in names),
+            "radial_vault_web_panels":radial_vault_webs,
             "hypogeum":"connected service corridors, chambers, 14 recessed wall niches, 8 detailed lift hoists with cross-braced timber frames and slatted cages",
             "hypogeum_service_niches":sum("Hypogeum service niche" in n and "| arch" in n for n in names),
             "hoist_frame_braces":32,"hoist_cage_floor_slats":40,
@@ -1875,9 +1949,10 @@ def main():
             "colosseum-exterior.png",
             "colosseum-three-quarter.png",
             "colosseum-interior-wall.png",
+            "colosseum-cutaway.png",
         }
         actual_preview_files={record["file"] for record in _RENDER_RECORDS}
-        if actual_preview_files != expected_preview_files or len(_RENDER_RECORDS) != 4:
+        if actual_preview_files != expected_preview_files or len(_RENDER_RECORDS) != 5:
             raise RuntimeError(
                 "Preview render set incomplete. Expected %s; got %s" %
                 (sorted(expected_preview_files), sorted(actual_preview_files))
