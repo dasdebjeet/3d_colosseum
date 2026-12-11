@@ -1437,6 +1437,15 @@ def main():
     exterior_cam.data.lens=58
     bpy.ops.render.render(write_still=True)
 
+    # Three-quarter hero plate: show the retained northern shell in depth
+    # while keeping the southern collapse and both buttress shoulders visible.
+    hero_cam=setup_camera("Presentation | three-quarter Colosseum ruin",
+                          (-235,-185,78),(0,0,15),205,
+                          OUT/"colosseum-three-quarter.png")
+    hero_cam.data.type="PERSP"
+    hero_cam.data.lens=52
+    bpy.ops.render.render(write_still=True)
+
     # Reveal the near-side interior for a real sectional presentation image.
     # Replace continuous elliptical rings with closed far-side half-rings so
     # the cut edge is deliberate rather than a set of disconnected fragments.
