@@ -97,8 +97,8 @@ def build(commit):
     try:
         report = json.loads(report_path.read_text(encoding="utf-8"))
         renders = report.get("renders", [])
-        if not report.get("all_renders_present") or len(renders) != 3:
-            raise ValueError("expected three valid exterior review renders")
+        if not report.get("all_renders_present") or len(renders) != 4:
+            raise ValueError("expected four valid review renders (three exterior and one interior)")
     except (OSError, ValueError, TypeError) as exc:
         print(f"[Live Preview] Preview QA failed: {exc}", flush=True)
         return False
