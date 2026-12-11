@@ -122,12 +122,12 @@ def varied_stone(name, material):
 def mesh_obj(name, verts, faces, material):
     me=bpy.data.meshes.new(name+" mesh"); me.from_pydata(verts,[],faces)
     me.materials.append(material)
-    # All procedural builders below create their own explicit, closed topology.
-    # Re-validating thousands of tiny generated meshes is expensive and adds
-    # no value to the fast local preview. Keep Blender's full validation on
-    # final builds; preview geometry is still checked by the scene-level QA.
-    if RENDER_QUALITY == "final":
-        me.validate()
+    # Validate every generated mesh before it enters the dependency graph.
+    # Skipping this in preview mode made geometry generation much faster, but
+    # the first render then crashed inside Blender's TBB allocator. Keep this
+    # safety check enabled for both preview and final builds until a safer
+    # batching strategy replaces the per-object validation cost.
+    me.validate()
     me.update()
     ob=bpy.data.objects.new(name,me); bpy.context.collection.objects.link(ob)
     return ob
