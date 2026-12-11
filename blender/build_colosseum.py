@@ -85,6 +85,7 @@ MARBLE=mat("Marble | podium",(.60,.51,.38),.72)
 WOOD=mat("Timber | upper seating",(.25,.15,.08),.78)
 GROUND=mat("Archaeological ground",(.105,.085,.06))
 DARK=mat("Hypogeum shadow",(.075,.065,.05))
+BRICK_MORTAR=mat("Roman brick | recessed dark mortar",(.18,.105,.075),.98)
 BRICK=mat("Roman brick | weathered red",(.32,.14,.095),.92)
 BRICK_LIGHT=mat("Roman brick | faded faces",(.41,.22,.15),.9)
 
@@ -624,11 +625,10 @@ def build_southern_buttresses():
                for u,v,z in local]
         faces=[(0,3,2,1),(4,5,6,7),(0,1,5,4),(1,2,6,5),
                (2,3,7,6),(3,0,4,7)]
-        body=mesh_obj(name+" buttress | tapered brick mass",verts,faces,
-                      BRICK if name=="Stern" else BRICK_LIGHT)
+        body=mesh_obj(name+" buttress | tapered masonry core",verts,faces,
+                      BRICK_MORTAR)
         body["historic_intervention"]=name+" buttress"
-        body["geometry"]="tapered battered masonry mass"
-
+        body["geometry"]="tapered masonry core with individually laid brick facing"
         # Brick courses articulate both exposed faces. The viewer's approach
         # sees the inner face on one buttress and the outer face on the other,
         # so neither intervention should read as a smooth blank wedge.
@@ -1407,6 +1407,10 @@ def validate():
     assert sum("| fractured stump crown " in n for n in names)==42, "Southern ground-storey pier stumps must have irregular fractured crowns"
     buttress_end_bricks=sum("buttress | west end brick course" in n or "buttress | east end brick course" in n for n in names)
     assert buttress_end_bricks>=300, "Both southern buttresses need individually modelled brickwork on their narrow end faces"
+    for buttress_name in ("Stern","Valadier"):
+        for end_name in ("west end","east end"):
+            end_count=sum(buttress_name+" buttress | "+end_name+" brick course" in n for n in names)
+            assert end_count>=50, "%s buttress needs visible individual bricks on its %s face"%(buttress_name,end_name)
     assert sum("Southern collapse | fallen masonry" in n for n in names)==24, "Southern cavea collapse needs a discontinuous fallen-masonry scatter"
     collapsed_south_rows=max(0,P["cavea_rows"]-30)
     expected_vomitoria_steps=P["cavea_rows"]*4-collapsed_south_rows
