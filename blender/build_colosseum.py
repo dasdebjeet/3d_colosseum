@@ -1328,6 +1328,8 @@ def validate():
     # rather than the obsolete near-complete-facade threshold.
     assert sum("voussoir arch" in n for n in names)>=int(P["bays"]*3*.40), "Surviving northern façade arcades are incomplete"
     assert sum("projecting entablature fascia" in n for n in names)==4, "Each surviving façade register needs a projecting entablature fascia"
+    assert sum("Attic | masonry window bay" in n for n in names)>=30, "The surviving attic needs continuous masonry infill between its pilasters"
+    assert sum("Attic | recessed rectangular window" in n for n in names)>=30, "The surviving attic needs deep rectangular window openings"
     # Two northern quadrants remain complete; the southern quadrants retain\n    # broken fragments only. The stepped collapse profile yields about 3.1\n    # surviving fragments per row, so require 75% of the former full-ring count.\n    assert sum("Cavea | row" in n for n in names)>=int(P["cavea_rows"]*4*.75), "Surviving cavea seating sectors are incomplete"
     cavea_treads=sum("Cavea | row" in n and " riser " not in n for n in names)
     cavea_risers=sum("Cavea | row" in n and " riser " in n for n in names)
