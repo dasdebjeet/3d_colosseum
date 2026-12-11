@@ -78,6 +78,37 @@ DARK=mat("Hypogeum shadow",(.075,.065,.05))
 BRICK=mat("Roman brick | weathered red",(.32,.14,.095),.92)
 BRICK_LIGHT=mat("Roman brick | faded faces",(.41,.22,.15),.9)
 
+# A restrained, deterministic travertine palette prevents the thousands of
+# individually modelled masonry blocks from reading as one flat beige surface.
+# Variants remain simple Principled materials and export cleanly to glTF.
+STONE_VARIANTS = {
+    TRAV.name: [
+        mat("Travertine variation | warm",(.43,.32,.22)),
+        mat("Travertine variation | pale",(.49,.37,.26)),
+        mat("Travertine variation | weathered",(.37,.28,.20)),
+        mat("Travertine variation | ochre",(.46,.33,.21)),
+    ],
+    CUT.name: [
+        mat("Cut travertine variation | light",(.58,.44,.29)),
+        mat("Cut travertine variation | cream",(.63,.49,.33)),
+        mat("Cut travertine variation | aged",(.53,.40,.27)),
+    ],
+    TUFA.name: [
+        mat("Tufa variation | deep",(.24,.19,.13)),
+        mat("Tufa variation | warm",(.28,.21,.14)),
+        mat("Tufa variation | cool",(.21,.18,.14)),
+    ],
+}
+
+def varied_stone(name, material):
+    variants=STONE_VARIANTS.get(material.name)
+    if not variants:
+        return material
+    # Stable across runs and Python versions; adjacent blocks do not share a
+    # single colour, but the palette remains spatially coherent.
+    seed=sum((index+1)*ord(char) for index,char in enumerate(name))
+    return variants[seed % len(variants)]
+
 def mesh_obj(name, verts, faces, material):
     me=bpy.data.meshes.new(name+" mesh"); me.from_pydata(verts,[],faces)
     me.materials.append(material); me.validate(); me.update()
@@ -93,7 +124,7 @@ def cube(name, loc, dims, material, bevel=0):
            (-dx,-dy,dz),(dx,-dy,dz),(dx,dy,dz),(-dx,dy,dz)]
     faces=[(0,3,2,1),(4,5,6,7),(0,1,5,4),
            (1,2,6,5),(2,3,7,6),(3,0,4,7)]
-    o=mesh_obj(name,verts,faces,material)
+    o=mesh_obj(name,verts,faces,varied_stone(name,material))
     o.location=loc
     if bevel:
         b=o.modifiers.new("Soft worn arris","BEVEL"); b.width=bevel; b.segments=2
@@ -1410,12 +1441,12 @@ def validate():
     assert sum(n.startswith("Southern paving | arch number") for n in names)==43, "Southern arch numbers XVIII–LX must be present"
     assert sum(n.startswith("Southern crepidoma |") for n in names)==2, "Double southern crepidoma must be present"
     surviving_arches=sum("voussoir arch" in n for n in names)
-    return {"mesh_objects":len(meshes),"facade_bays":P["bays"],
+    return {"mesh_objects":len(meshes),"stone_material_variants":sum(len(v) for v in STONE_VARIANTS.values()),"facade_bays":P["bays"],
             "facade_levels":4,"surviving_facade_arches":surviving_arches,
             "fractured_southern_stump_crowns":sum("| fractured stump crown " in n for n in names),
             "southern_collapse_fallen_masonry":sum("Southern collapse | fallen masonry" in n for n in names),
             "ruin_profile":"present-day southern collapse; 2026 paving, lost-pier imprints, numbered arches and restored crepidoma",
-            "cavea_rows":P["cavea_rows"],"cavea_masonry_risers":sum("Cavea | row" in n and "| riser" in n for n in names),"vomitoria_steps":sum("Vomitorium | lane" in n and "| step" in n for n in names),
+            "cavea_rows":P["cavea_rows"],"cavea_masonry_risers":sum("Cavea | row" in n and " riser " in n for n in names),"vomitoria_steps":sum("Vomitorium | lane" in n and "| step" in n for n in names),
             "praecinctiones":3,
             "surviving_ambulacrum_arches":sum("Ambulacrum | level" in n and "| arch" in n for n in names),
             "ambulacrum_spandrels":sum("Ambulacrum | level" in n and "| spandrel" in n for n in names),
