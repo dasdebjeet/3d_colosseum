@@ -661,6 +661,29 @@ def build_southern_buttresses():
                     )
                     block.rotation_euler[2]=math.atan2(ty,tx)
 
+            # The two narrow end faces are also built from individual bricks.
+            # Without these, an oblique view exposes a huge smooth triangular
+            # slab at the end of each buttress, unlike the real layered ruin.
+            depth=outer_face-inner_face
+            depth_count=max(4,int(depth/1.72))
+            depth_span=depth/depth_count
+            for side_name,side_sign in (("west end", -1),("east end", 1)):
+                for brick in range(depth_count):
+                    across=inner_face+(brick+.5)*depth_span
+                    if course%2:
+                        across+=depth_span*.18
+                    side_block=cube(
+                        name+" buttress | "+side_name+" brick course %02d block %02d"%
+                        (course+1,brick+1),
+                        (cx+tx*side_sign*(width*.5+.24)+nx*across,
+                         cy+ty*side_sign*(width*.5+.24)+ny*across,
+                         z0+(course+.5)*course_h),
+                        (depth_span*.94,.48,course_h*.82),
+                        BRICK_LIGHT if (course+brick+(side_sign>0))%7==0 else BRICK,
+                        .035,
+                    )
+                    side_block.rotation_euler[2]=math.atan2(ty,tx)+math.pi/2
+
         # A few pale travertine bearing stones distinguish the ancient
         # arcade fabric caught within the later brick reinforcement.
         for idx in range(3):
@@ -1382,6 +1405,8 @@ def validate():
     assert sum("Hypogeum lift" in n and "| handwheel rim" in n for n in names)==8, "Each lift must have an open handwheel rim"
     assert sum("Hypogeum lift" in n and "| handwheel spoke" in n for n in names)==64, "Each handwheel must have eight spokes"
     assert sum("| fractured stump crown " in n for n in names)==42, "Southern ground-storey pier stumps must have irregular fractured crowns"
+    buttress_end_bricks=sum("buttress | west end brick course" in n or "buttress | east end brick course" in n for n in names)
+    assert buttress_end_bricks>=300, "Both southern buttresses need individually modelled brickwork on their narrow end faces"
     assert sum("Southern collapse | fallen masonry" in n for n in names)==24, "Southern cavea collapse needs a discontinuous fallen-masonry scatter"
     collapsed_south_rows=max(0,P["cavea_rows"]-30)
     expected_vomitoria_steps=P["cavea_rows"]*4-collapsed_south_rows
@@ -1454,6 +1479,7 @@ def validate():
     return {"mesh_objects":len(meshes),"stone_material_variants":sum(len(v) for v in STONE_VARIANTS.values()),"facade_bays":P["bays"],
             "facade_levels":4,"surviving_facade_arches":surviving_arches,
             "fractured_southern_stump_crowns":sum("| fractured stump crown " in n for n in names),
+            "southern_buttress_end_face_bricks":sum("buttress | west end brick course" in n or "buttress | east end brick course" in n for n in names),
             "southern_collapse_fallen_masonry":sum("Southern collapse | fallen masonry" in n for n in names),
             "ruin_profile":"present-day southern collapse; 2026 paving, lost-pier imprints, numbered arches and restored crepidoma",
             "cavea_rows":P["cavea_rows"],"cavea_masonry_risers":sum("Cavea | row" in n and " riser " in n for n in names),"vomitoria_steps":sum("Vomitorium | lane" in n and "| step" in n for n in names),
