@@ -215,7 +215,7 @@ def build_facade():
         annular_floor_sector("Section | level %d gallery ring"%(level+1),
                              ex-4.0,ey-4.0,ex+1.2,ey+1.2,z0+height*.18,.62,CUT)
         spandrel=ellipse_wall_sector("Level %d | surviving north spandrel"%(level+1),
-            ex-1.0,ey-1.0,1.2,z0+height*.90,z1,TRAV,shell_start,shell_end,240)
+            ex-1.0,ey-1.0,2.2,z0+height*.90,z1,TRAV,shell_start,shell_end,240)
         spandrel.name="Level %d | surviving north spandrel"%(level+1)
         spandrel.hide_render=False
         ellipse_wall_sector("Section | level %d spandrel wall"%(level+1),
@@ -248,7 +248,7 @@ def build_facade():
                 remnant_height=height*stump_factor if in_southern_collapse else height*.96
                 remnant_z=z0+remnant_height*.5 if in_southern_collapse else z0+height*.48
                 pier=cube("L%d bay %02d | pier"%(level+1,i+1),(px,py,remnant_z),
-                          (pier_w,2.0,remnant_height),TRAV,.08)
+                          (pier_w,3.8,remnant_height),TRAV,.12)
                 pier.rotation_euler[2]=math.atan2(ty,tx)
                 # Shallow engaged pilaster on the exterior face of each pier.
                 pilaster_height=remnant_height*.72 if in_southern_collapse else height*.68
