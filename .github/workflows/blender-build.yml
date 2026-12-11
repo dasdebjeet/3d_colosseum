@@ -60,6 +60,7 @@ jobs:
         run: |
           blender --background --python blender/build_colosseum.py
           python3 blender/validate_glb.py output/colosseum.glb
+          python3 blender/validate_render_outputs.py output
           test -s output/colosseum.blend
           test -s output/colosseum.glb
           test -s output/colosseum-exterior.png
