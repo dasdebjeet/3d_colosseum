@@ -25,9 +25,16 @@ if helpers:
     raise SystemExit("Cutaway-only helpers leaked into browser GLB: " + ", ".join(helpers[:8]))
 if not names:
     raise SystemExit("GLB contains no named scene nodes")
-buttress_stones = [name for name in names if "end buttress" in name and "course" in name]
+buttress_stones = [
+    name for name in names
+    if "buttress" in name and
+    ("brick face course" in name or "tapered brick mass" in name)
+]
 if len(buttress_stones) < 20:
-    raise SystemExit(f"Expected detailed buttress masonry, found {len(buttress_stones)} stones")
+    raise SystemExit(f"Expected detailed Stern/Valadier buttress masonry, found {len(buttress_stones)} stones")
+for buttress in ("Stern", "Valadier"):
+    if not any(name == f"{buttress} buttress | tapered brick mass" for name in names):
+        raise SystemExit(f"Missing surviving {buttress} buttress")
 
 # The present-day southern collapse must not be silently rebuilt as a complete
 # amphitheatre. Check each surviving arcade register independently.
@@ -47,7 +54,7 @@ for level in (2, 3, 4):
         name for name in names
         if name.startswith(f"L{level} bay ") and "voussoir arch" in name
     ]
-    if any("end buttress" not in name for name in southern_upper_arches) and len(southern_upper_arches) > 55:
+    if len(southern_upper_arches) > 55:
         raise SystemExit(
             f"Upper arcade L{level} looks unnaturally complete: "
             f"{len(southern_upper_arches)} arches"
