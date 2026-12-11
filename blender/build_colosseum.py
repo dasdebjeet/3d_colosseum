@@ -688,6 +688,17 @@ def build_cavea():
                 mesh_obj("Cavea | row %02d sector %d fragment %d"%
                          (row+1,sector+1,fragment),verts,faces,
                          WOOD if row>rows-7 else MARBLE if row<5 else TRAV)
+                # Close the exposed vertical step between successive
+                # seating treads. These short masonry risers overlap the
+                # tread edges and turn the thin horizontal bands into a
+                # continuous stepped cavea profile.
+                riser=ellipse_wall_sector(
+                    "Cavea | row %02d sector %d riser %d"%
+                    (row+1,sector+1,fragment),
+                    rx+.18,ry+.18,.22,z-.34,z-.18,
+                    TUFA if row%6==0 else TRAV,start,end,20
+                )
+                riser.hide_render=False
         # Four radial stair/vomitoria lanes occupy the reserved sector gaps.
         # Treads rise with the seating register and remain individually editable.
         stair_radius=rx0+(rx1-rx0)*(t+.5/rows)
@@ -1150,6 +1161,7 @@ def validate():
     assert sum("voussoir arch" in n for n in names)>=int(P["bays"]*3*.40), "Surviving northern façade arcades are incomplete"
     assert sum("projecting entablature fascia" in n for n in names)==4, "Each surviving façade register needs a projecting entablature fascia"
     # Two northern quadrants remain complete; the southern quadrants retain\n    # broken fragments only. The stepped collapse profile yields about 3.1\n    # surviving fragments per row, so require 75% of the former full-ring count.\n    assert sum("Cavea | row" in n for n in names)>=int(P["cavea_rows"]*4*.75), "Surviving cavea seating sectors are incomplete"
+    assert sum("Cavea | row" in n and "| riser" in n for n in names)>=int(P["cavea_rows"]*4*.75), "Surviving cavea treads need connected vertical masonry risers"
     assert any("Hypogeum longitudinal" in n for n in names)
     assert sum("Hypogeum lift" in n and "hemp hoist rope" in n for n in names)==16, "Eight lifts must each have paired hoist ropes"
     assert sum("Hypogeum lift" in n and "| diagonal frame brace" in n for n in names)==32, "Eight lift frames must each have four diagonal timber braces"
@@ -1231,7 +1243,7 @@ def validate():
             "fractured_southern_stump_crowns":sum("| fractured stump crown " in n for n in names),
             "southern_collapse_fallen_masonry":sum("Southern collapse | fallen masonry" in n for n in names),
             "ruin_profile":"present-day southern collapse; 2026 paving, lost-pier imprints, numbered arches and restored crepidoma",
-            "cavea_rows":P["cavea_rows"],"vomitoria_steps":sum("Vomitorium | lane" in n and "| step" in n for n in names),
+            "cavea_rows":P["cavea_rows"],"cavea_masonry_risers":sum("Cavea | row" in n and "| riser" in n for n in names),"vomitoria_steps":sum("Vomitorium | lane" in n and "| step" in n for n in names),
             "praecinctiones":3,
             "surviving_ambulacrum_arches":sum("Ambulacrum | level" in n and "| arch" in n for n in names),
             "ambulacrum_spandrels":sum("Ambulacrum | level" in n and "| spandrel" in n for n in names),
