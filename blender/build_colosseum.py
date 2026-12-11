@@ -1644,7 +1644,7 @@ def main():
             "geometry_report":str(OUT/"build-report.json"),
         }
         (OUT/"preview-renders.json").write_text(
-            json.dumps(preview_report,indent=2)+"\\n",encoding="utf-8")
+            json.dumps(preview_report,indent=2)+"\n",encoding="utf-8")
         progress("PREVIEW complete: saved editable .blend and %d exterior review renders; skipped GLB export" % len(_RENDER_RECORDS))
         print("COLOSSEUM_BUILD_REPORT="+json.dumps(report), flush=True)
         print("COLOSSEUM_PREVIEW_REPORT="+json.dumps(preview_report), flush=True)
