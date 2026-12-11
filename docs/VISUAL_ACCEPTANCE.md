@@ -40,7 +40,7 @@ This checklist is the release gate for the **present-day damaged monument**. A s
 
 ### E. Browser and deliverables
 
-- [ ] Browser GLB opens and contains no Section-pipe cutaway-only helper geometry.
+- [ ] Browser GLB opens and contains no Section | cutaway-only helper geometry.
 - [ ] Editable .blend retains the section helpers and all review cameras.
 - [ ] South, exterior, cutaway and hypogeum PNGs exist at review resolution.
 - [ ] Build report and automated GLB/render checks pass.
