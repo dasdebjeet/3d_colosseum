@@ -1091,6 +1091,7 @@ def validate():
     assert sum("Hypogeum lift" in n and "| cage floor slat" in n for n in names)==40, "Eight lift cages must each have five individual floor slats"
     assert sum("Hypogeum lift" in n and "| handwheel rim" in n for n in names)==8, "Each lift must have an open handwheel rim"
     assert sum("Hypogeum lift" in n and "| handwheel spoke" in n for n in names)==64, "Each handwheel must have eight spokes"
+    assert sum("| fractured stump crown " in n for n in names)==42, "Southern ground-storey pier stumps must have irregular fractured crowns"
     collapsed_south_rows=max(0,P["cavea_rows"]-30)
     expected_vomitoria_steps=P["cavea_rows"]*4-collapsed_south_rows
     expected_vomitoria_cheeks=P["cavea_rows"]*8-collapsed_south_rows*2
@@ -1159,6 +1160,7 @@ def validate():
     surviving_arches=sum("voussoir arch" in n for n in names)
     return {"mesh_objects":len(meshes),"facade_bays":P["bays"],
             "facade_levels":4,"surviving_facade_arches":surviving_arches,
+            "fractured_southern_stump_crowns":sum("| fractured stump crown " in n for n in names),
             "ruin_profile":"present-day southern collapse; 2026 paving, lost-pier imprints, numbered arches and restored crepidoma",
             "cavea_rows":P["cavea_rows"],"vomitoria_steps":sum("Vomitorium | lane" in n and "| step" in n for n in names),
             "praecinctiones":3,
