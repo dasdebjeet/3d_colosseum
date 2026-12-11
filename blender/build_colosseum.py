@@ -1289,7 +1289,7 @@ def build_lift_mechanisms():
              (x,0,.34),(3.2,3.2,.18),CUT,.025)
 
 def build_ground():
-    cube("Site ground",(0,0,-2.3),(230,205,1.0),GROUND,.2)
+    cube("Site ground",(0,0,-2.3),(820,820,1.0),GROUND,.2)
 
 def aim(obj, target):
     obj.rotation_euler=(Vector(target)-obj.location).to_track_quat("-Z","Y").to_euler()
@@ -1449,35 +1449,19 @@ def main():
     world_bg=world_nodes.get("Background")
     # Use a physically plausible clear-afternoon sky instead of the flat
     # studio-grey world that made the stone read as a pale monochrome mass.
-    sky=world_nodes.new("ShaderNodeTexSky")
-    sky.name="Roman daylight | clear afternoon"
-    sky.sky_type="MULTIPLE_SCATTERING"
-    # Sky-node properties differ between Blender versions and sky models.
-    # Apply only properties exposed by the active Blender 5.x RNA type.
-    sky_settings={
-        "sun_elevation":math.radians(34),
-        "sun_rotation":math.radians(142),
-        "altitude":.05,
-        "air_density":1.0,
-        "dust_density":1.15,
-        "ozone_density":1.0,
-        "sun_disc":True,
-    }
-    for setting,value in sky_settings.items():
-        if hasattr(sky,setting):
-            setattr(sky,setting,value)
-    world_links.new(sky.outputs["Color"],world_bg.inputs["Color"])
-    world_bg.inputs["Strength"].default_value=.14
+    # Stable outdoor environment: avoid the black horizon at this camera scale.
+    world_bg.inputs["Color"].default_value=(.42,.55,.66,1)
+    world_bg.inputs["Strength"].default_value=.55
     scene.render.film_transparent=False
     scene.view_settings.view_transform="AgX"
     scene.view_settings.look="AgX - Medium High Contrast"
-    scene.view_settings.exposure=-.45
+    scene.view_settings.exposure=-.15
     scene.view_settings.gamma=1.0
     bpy.ops.object.light_add(type="AREA",location=(25,-75,125))
-    key=bpy.context.object; key.data.energy=11500; key.data.shape="DISK"; key.data.size=82
+    key=bpy.context.object; key.data.energy=15500; key.data.shape="DISK"; key.data.size=82
     aim(key,(0,0,12))
     bpy.ops.object.light_add(type="AREA",location=(-90,35,75))
-    fill=bpy.context.object; fill.data.energy=4200; fill.data.size=110; aim(fill,(0,0,8))
+    fill=bpy.context.object; fill.data.energy=6200; fill.data.size=110; aim(fill,(0,0,8))
     bpy.ops.object.light_add(type="SUN",location=(0,0,100))
     sun=bpy.context.object; sun.data.energy=.72; sun.data.angle=math.radians(18)
     sun.rotation_euler=(math.radians(28),math.radians(-24),math.radians(-32))
@@ -1506,11 +1490,13 @@ def main():
     # arena, making the model read as a stadium bowl. From the north-west,
     # the multi-storey arcade becomes the dominant silhouette while the
     # broken western shoulder and a portion of the exposed interior remain legible.
+    # Approach from the collapsed southern flank so the open footprint
+    # and surviving northern shell read together in the hero composition.
     hero_cam=setup_camera("Presentation | three-quarter Colosseum ruin",
-                          (-215,235,66),(-2,0,17),205,
-                          OUT/"colosseum-three-quarter.png")
+                           (-225,-265,58),(-3,-7,15),205,
+                           OUT/"colosseum-three-quarter.png")
     hero_cam.data.type="PERSP"
-    hero_cam.data.lens=54
+    hero_cam.data.lens=58
     render_plate()
 
     # Reveal the near-side interior for a real sectional presentation image.
