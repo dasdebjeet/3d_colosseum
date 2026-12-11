@@ -219,14 +219,18 @@ def build_facade():
             pier_w=max(1.35,spacing*.18)
             for side in (-1,1):
                 px=x+tx*side*spacing*.43; py=y+ty*side*spacing*.43
-                remnant_height=height*.42 if in_southern_collapse else height*.96
+                # Surviving southern ground-storey stumps vary in height;
+                # the collapse should read as fractured masonry, not a row
+                # of identical cut-off piers.
+                stump_factor=.24+.22*(.5+.5*math.sin(i*2.17+level*.8))
+                remnant_height=height*stump_factor if in_southern_collapse else height*.96
                 remnant_z=z0+remnant_height*.5 if in_southern_collapse else z0+height*.48
                 pier=cube("L%d bay %02d | pier"%(level+1,i+1),(px,py,remnant_z),
                           (pier_w,2.0,remnant_height),TRAV,.08)
                 pier.rotation_euler[2]=math.atan2(ty,tx)
                 # Shallow engaged pilaster on the exterior face of each pier.
-                pilaster_height=height*.34 if in_southern_collapse else height*.68
-                pilaster_z=z0+remnant_height*.62 if in_southern_collapse else z0+height*.48
+                pilaster_height=remnant_height*.72 if in_southern_collapse else height*.68
+                pilaster_z=z0+remnant_height*.56 if in_southern_collapse else z0+height*.48
                 pilaster=cube("L%d bay %02d | engaged pilaster"%(level+1,i+1),
                                (px+nx*1.08,py+ny*1.08,pilaster_z),
                                (pier_w*.42,.24,pilaster_height),CUT,.035)
