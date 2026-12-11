@@ -28,4 +28,40 @@ if not names:
 buttress_stones = [name for name in names if "end buttress" in name and "course" in name]
 if len(buttress_stones) < 20:
     raise SystemExit(f"Expected detailed buttress masonry, found {len(buttress_stones)} stones")
-print(f"GLB validation passed: {len(nodes)} nodes; no cutaway helpers; {len(buttress_stones)} buttress course stones.")
+
+# The present-day southern collapse must not be silently rebuilt as a complete
+# amphitheatre. Check each surviving arcade register independently.
+for level in (1, 2, 3):
+    arches = [name for name in names
+              if name.startswith(f"L{level} bay ") and "voussoir arch" in name]
+    if len(arches) < 30:
+        raise SystemExit(
+            f"Surviving northern façade arcade L{level} is incomplete: "
+            f"found {len(arches)} arches"
+        )
+
+# Only the ground register may retain occasional southern pier stumps;
+# upper southern arcades are absent by design.
+for level in (2, 3, 4):
+    southern_upper_arches = [
+        name for name in names
+        if name.startswith(f"L{level} bay ") and "voussoir arch" in name
+    ]
+    if any("end buttress" not in name for name in southern_upper_arches) and len(southern_upper_arches) > 55:
+        raise SystemExit(
+            f"Upper arcade L{level} looks unnaturally complete: "
+            f"{len(southern_upper_arches)} arches"
+        )
+
+entrances = [name for name in names
+             if name.startswith("Main entrance ") and "| monumental arch" in name]
+if len(entrances) != 3:
+    raise SystemExit(f"Expected three surviving axial portals, found {len(entrances)}")
+if sum(name.startswith("Southern paving | slab") for name in names) != 129:
+    raise SystemExit("Modern southern archaeological paving inventory is incomplete")
+
+print(
+    f"GLB validation passed: {len(nodes)} nodes; no cutaway helpers; "
+    f"{len(buttress_stones)} buttress course stones; "
+    f"façade registers and southern ruin inventory checked."
+)
