@@ -1451,7 +1451,7 @@ def main():
     # studio-grey world that made the stone read as a pale monochrome mass.
     sky=world_nodes.new("ShaderNodeTexSky")
     sky.name="Roman daylight | clear afternoon"
-    sky.sky_type="NISHITA"
+    sky.sky_type="MULTIPLE_SCATTERING"
     sky.sun_elevation=math.radians(34)
     sky.sun_rotation=math.radians(142)
     sky.altitude=.05
