@@ -36,7 +36,7 @@ Generated files in `output/`:
 GitHub Actions runs the Blender 5.3.1 preview build on pushes to `development`, pull requests targeting `development`, and manual runs on that branch. The workflow:
 
 - downloads and checksum-verifies the official Blender 5.3.1 Linux build;
-- runs the procedural builder in preview mode;
+- runs the procedural builder in preview mode with compact 25% CI renders (900 × 700); local previews retain their 50% default (1800 × 1400) unless overridden;
 - verifies the saved `.blend`, all five current preview renders, the commit-stamped QA report, and the expected geometry inventory;
 - uploads the complete `output/` directory as a downloadable Actions artifact for 30 days.
 
