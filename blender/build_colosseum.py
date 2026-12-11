@@ -258,6 +258,16 @@ def build_facade():
                                (pier_w*.42,.24,pilaster_height),CUT,.035)
                 pilaster.rotation_euler[2]=math.atan2(ty,tx)
                 if not in_southern_collapse:
+                    # Projecting plinth and capital make the arcade supports
+                    # read as dressed masonry piers rather than thin posts.
+                    base=cube("L%d bay %02d | pier base"%(level+1,i+1),
+                              (px,py,z0+.38),
+                              (pier_w*1.28,2.55,.76),CUT,.055)
+                    base.rotation_euler[2]=math.atan2(ty,tx)
+                    capital=cube("L%d bay %02d | pier capital"%(level+1,i+1),
+                                 (px,py,z0+height*.87),
+                                 (pier_w*1.32,2.65,.78),CUT,.055)
+                    capital.rotation_euler[2]=math.atan2(ty,tx)
                     cylinder("L%d bay %02d | impost"%(level+1,i+1),
                              (px,py,z0+height*.90),pier_w*.72,.42,CUT,12)
             if level<3 and not in_southern_collapse:
