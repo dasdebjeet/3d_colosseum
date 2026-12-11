@@ -310,6 +310,16 @@ def build_facade():
             ex+1.5,ey+1.5,.85,z1-.65,z1,CUT,shell_start,shell_end,240)
         cornice.name="Level %d | surviving north cornice"%(level+1)
         cornice.hide_render=False
+        # A projecting horizontal fascia sits directly beneath the cornice.
+        # Its inner edge overlaps the spandrel and its outer edge nearly meets
+        # the cornice, giving each surviving register a legible entablature
+        # profile instead of a single flat wall-and-cap silhouette.
+        fascia=annular_floor_sector(
+            "Level %d | projecting entablature fascia"%(level+1),
+            ex+.12,ey+.12,ex+1.43,ey+1.43,
+            z1-.56,.28,CUT,shell_start,shell_end,240
+        )
+        fascia.hide_render=False
         ellipse_wall_sector("Section | level %d cornice band"%(level+1),
                             ex+1.5,ey+1.5,.85,z1-.65,z1,CUT)
 
@@ -1096,6 +1106,7 @@ def validate():
     # Validate the remaining north shell against its actual ~40% bay coverage,
     # rather than the obsolete near-complete-facade threshold.
     assert sum("voussoir arch" in n for n in names)>=int(P["bays"]*3*.40), "Surviving northern façade arcades are incomplete"
+    assert sum("projecting entablature fascia" in n for n in names)==4, "Each surviving façade register needs a projecting entablature fascia"
     # Two northern quadrants remain complete; the southern quadrants retain\n    # broken fragments only. The stepped collapse profile yields about 3.1\n    # surviving fragments per row, so require 75% of the former full-ring count.\n    assert sum("Cavea | row" in n for n in names)>=int(P["cavea_rows"]*4*.75), "Surviving cavea seating sectors are incomplete"
     assert any("Hypogeum longitudinal" in n for n in names)
     assert sum("Hypogeum lift" in n and "hemp hoist rope" in n for n in names)==16, "Eight lifts must each have paired hoist ropes"
