@@ -1848,8 +1848,22 @@ def main():
     bpy.ops.wm.save_as_mainfile(filepath=str(OUT/"colosseum.blend"))
     progress("DONE saving editable Blender project (%.1fs)" % (time.perf_counter()-save_started))
     if RENDER_QUALITY == "preview":
+        expected_preview_files={
+            "colosseum-south.png",
+            "colosseum-exterior.png",
+            "colosseum-three-quarter.png",
+            "colosseum-interior-wall.png",
+        }
+        actual_preview_files={record["file"] for record in _RENDER_RECORDS}
+        if actual_preview_files != expected_preview_files or len(_RENDER_RECORDS) != 4:
+            raise RuntimeError(
+                "Preview render set incomplete. Expected %s; got %s" %
+                (sorted(expected_preview_files), sorted(actual_preview_files))
+            )
         preview_report={
             "quality":"preview",
+            "commit":os.environ.get("COLOSSEUM_BUILD_COMMIT","unknown"),
+            "generated_at":time.time(),
             "renders":_RENDER_RECORDS,
             "all_renders_present":bool(_RENDER_RECORDS) and all(r["exists"] and r["bytes"]>10000 for r in _RENDER_RECORDS),
             "editable_blend":str(OUT/"colosseum.blend"),
