@@ -137,8 +137,11 @@ Each task stays open until its local preview visibly matches the reference. A co
      - c0ca10b — add the broken inner southern arcade and interior review camera.
      - e7bca2a — require the fourth interior render in local preview QA.
    - The first local attempt at commit 8d313d144b produced only the three earlier exterior records in output/preview-renders.json; the dedicated interior image was not recorded.
-   - Diagnosis: the supervisor did not remove an old preview report before starting Blender, so a stale three-image report could be mistaken for the current run's report.
-   - Fixed the supervisor to delete the previous report before each build, pass the source commit into Blender, and reject reports that do not match that commit.
+   - The stale-report safeguard was added, but it was not the underlying Blender build failure.
+   - The user's 12 December log exposed the actual first failure: geometry validation searched for object-name fragments in the wrong order. The builder creates names such as "Inner south wall | bay 01 | surviving arch", while validation searched for "Inner south wall | surviving arch". The same mismatch affected broken arch limbs and spandrel panels.
+   - Corrected all three validation predicates to match the names actually created by build_southern_inner_wall().
+   - The subsequent log excerpt for commit 8bc028c ends during "arena and hypogeum"; it does not include a completion line, so that run is not treated as successful or as evidence that the wall reached the saved .blend.
+   - The stale-report safeguard remains useful: it deletes the previous report before each build, passes the source commit into Blender, and rejects reports that do not match that commit.
    - Blender now checks for exactly these four files before writing a successful preview report:
      - colosseum-south.png
      - colosseum-exterior.png
