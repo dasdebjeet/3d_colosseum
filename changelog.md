@@ -18,8 +18,8 @@ Each task stays open until its local preview visibly matches the reference. A co
 
    The finished preview should show tall surviving rows of arches on one side, a genuinely uneven broken outline on the opposite side, and thick brick supports with visible individual brick courses on their exposed faces. Sources: [South view (CC0)](https://commons.wikimedia.org/wiki/File:Colosseum_from_the_south.jpg) · [Brick buttress detail (CC0)](https://commons.wikimedia.org/wiki/File:Outer_ring_of_the_Colosseum_and_the_Pius_VII_buttress,_Rome.jpg).
 
-3. **What I'll change:** Add individual brick blocks across the exposed narrow sides of both southern supports (Stern and Valadier), with alternating placement and subtle colour variation. Add a geometry check requiring at least 300 end-face bricks. Code change committed on `development` as `6a4f9f2` (the subsequent branch commit also contains this change).
+3. **What I'll change:** Build the two southern supports around a darker recessed mortar core, then lay individual red and faded bricks over the broad faces and both narrow ends. This makes the gaps read as real joints instead of the same solid brick colour. Strengthen the geometry check so each of the four exposed end faces must contain at least 50 individual bricks, as well as keeping the 300-brick total. Changes committed on `development` as `e16742c`.
 
-4. **Result:** The code change is committed, and the geometry validation is in place. The updated Blender preview has not yet been visually checked against the reference, so a visual match is not confirmed.
+4. **Result:** The darker recessed mortar core and per-face brick checks are committed. The live preview build and rendered images have not yet been inspected, so the visual match is still unconfirmed.
 
 5. **Decision:** Keep improving / verification pending. Do not move to another task until the local preview clearly shows both supports as layered brick structures and the overall broken Colosseum shape matches the reference.
