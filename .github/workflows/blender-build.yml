@@ -92,6 +92,7 @@ jobs:
       - name: Build development preview
         env:
           COLOSSEUM_RENDER_QUALITY: preview
+          COLOSSEUM_PREVIEW_RESOLUTION: "25"
           COLOSSEUM_BUILD_COMMIT: ${{ github.sha }}
           OMP_NUM_THREADS: "2"
           TBB_NUM_THREADS: "2"
