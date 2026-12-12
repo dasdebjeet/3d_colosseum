@@ -401,10 +401,12 @@ Each task stays open until its local preview visibly matches the reference. A co
 4. **Result:**
    - Added a CI-only `COLOSSEUM_PREVIEW_SAMPLES` setting; the builder records the actual EEVEE sample count in `preview-renders.json`, and CI validates it.
    - Local preview defaults to 64 samples unless explicitly overridden; final rendering remains unchanged.
-   - The first 32-sample attempt stopped before Blender installation because the official checksum endpoint returned HTTP 403. Added a fallback to Blender's official mirror while retaining SHA-256 verification of the cached official archive.
-   - Run `48911653181` passed build, validation and Pages deployment using 32 samples. All five 900 × 700 images were inspected; no meaningful visual quality loss was apparent compared with the 64-sample reference.
-   - Full workflow duration was 5 minutes 40 seconds, down from approximately 8 minutes on the preceding full run.
+   - Added a fallback to Blender's official mirror for the checksum file after the official endpoint returned HTTP 403; SHA-256 verification of the cached official archive remains mandatory.
+   - Run `48911653181` passed with 32 samples. All five images were inspected and showed no meaningful quality loss; full workflow duration was 5 minutes 40 seconds.
+   - Run `48912427862` passed with 24 samples and full deployment in 5 minutes 30 seconds. Image comparison against the 32-sample artifact showed negligible pixel differences (mean absolute difference below 0.2/255), but render time did not improve meaningfully.
+   - The 24-sample experiment is not retained as the preferred quality/performance setting.
 
 5. **Decision:**
-   - 32 samples are visually acceptable, but the run is still 40 seconds over the five-minute target.
-   - Test 24 samples in CI only; preserve local 64-sample preview and final rendering. Accept only if all five images remain clean and the full workflow reaches approximately five minutes.
+   - Keep 32 EEVEE samples for CI; reducing samples further does not reduce render time.
+   - Test 45% render resolution (810 × 630) with the existing 800 × 600 validation floor. This preserves a usable preview while reducing pixel count enough to target a five-minute workflow.
+   - Local preview remains at 50% and 64 samples; final rendering remains unchanged.
