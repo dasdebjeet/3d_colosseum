@@ -202,3 +202,12 @@
 3. **What I'll change:** Batch temporary export-only mesh copies by matching material slots, preserving the individually editable Blender scene; disable competing auto-rotation, increase camera interpolation smoothing, and pin the model-viewer runtime to a fixed version.
 4. **Result:** Added export-time draw-call batching and smoother, deterministic viewer controls. The source Blender scene remains unmerged and editable. Fresh GLB node-count check and browser interaction review pending.
 5. **Decision:** Pending validation. Accept only if the exported node count drops substantially, the GLB retains all geometry, and orbit/zoom/pan remain smooth without visible jumps.
+
+
+## Task 25 — expose the northern vaulted ambulatory
+
+1. **Goal:** Make the connector between the inner ambulacrum and second arcade read as open vaulted passage bays rather than a continuous solid ring.
+2. **Reference preview:** Task 24 cutaway and three-quarter renders showed the connector's broad web skins and continuous bearing courses merging into horizontal bands.
+3. **What I'll change:** Remove the web infill and annular bearing-course skins while retaining the 24 radial vault ribs and 48 discrete springing blocks across the surviving northern arc.
+4. **Result:** The connector is now structurally represented by separated ribs and compact supports, with the passage bays left open. Fresh build and render review pending.
+5. **Decision:** Pending visual review; accept only when the openings are clearly legible from exterior and cutaway views without rebuilding the southern collapse.
