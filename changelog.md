@@ -79,21 +79,21 @@
 1. **Goal:** Replace the flat blue-grey world background and improve separation between travertine, brick and interior shadows.
 2. **Reference preview:** Five-view artifact from run `48915290213`; material guidance in `references/colosseum/README.md`.
 3. **What I'll change:** Use Blender 5.3-compatible Hosek/Wilkie sky lighting with the existing Sun, area lights and GLB-compatible materials.
-4. **Result:** Replaced the unsupported Nishita sky setting and completed the Blender 5.3.1 build; a brighter revision now raises sky fill, key/fill lights and exposure for clearer stone and interior detail.
-5. **Decision:** **Visual review pending.** Compare the brighter render against the previous plates; retain it only if stone texture and interior depth remain readable.
+4. **Result:** Hosek/Wilkie lighting builds successfully, but run `48963692572` remains visibly underlit; the next revision raises exposure to 0.8, sky fill to 0.55 and key/fill illumination.
+5. **Decision:** **Not accepted yet.** Run `48963692572` still looks too dark; inspect the next brighter render before approving the daylight setup.
 
 ## Task 11 — Strengthen radial stair support walls
 
 1. **Goal:** Show substantial masonry walls beside the three surviving stair lanes, connected to the annular galleries.
 2. **Reference preview:** Development preview from run `48956752184`; retain the southern collapsed lane.
 3. **What I'll change:** Build six continuous radial walls and 18 gallery buttresses; increase thickness, height and visual contrast if the first pass remains too subtle.
-4. **Result:** Replaced 60 short blocks with six continuous wall meshes and 18 buttresses; the latest revision increases wall thickness to 1.55 m and height to 7 m.
-5. **Decision:** **Pending fresh CI and visual review.** The earlier walls were too recessive; accept the revision only when the interior and cutaway renders show clear stair-side supports.
+4. **Result:** Replaced 60 short blocks with six continuous walls and 18 buttresses; the latest revision increases thickness to 1.9 m, height to 8.4 m and stair-side offset to 4.15 m.
+5. **Decision:** **Pending CI and visual review.** The latest dimensions are in commit `de63964`; accept only when stair-side walls are clearly visible in the interior and cutaway renders.
 
 ## Task 12 — Complete the southern inner wall
 
 1. **Goal:** Join the southern inner arcade into a continuous lower wall while retaining an irregular, damaged upper profile.
 2. **Reference preview:** Run `48960943479`; inspect `colosseum-south.png` and `colosseum-interior-wall.png`.
 3. **What I'll change:** Add a continuous lower plinth and coping, expand the arcade to 16 bays, and infill surviving spandrels without closing the archaeological opening.
-4. **Result:** Added the plinth, coping and 16-bay arcade. Fixed the 17-pier indexing and validation (17 piers, 7 intact arches, 18 fractured limbs); run `48962410593` passed and generated all five renders plus the GLB. A lighter plinth revision is now in CI.
-5. **Decision:** **Build passed; visual acceptance pending.** Run `48962410593` passed, but the south/interior images still need clearer lower-wall definition. Review the brighter revision from run `48963692572` before acceptance.
+4. **Result:** Added the plinth, coping and 16-bay arcade; fixed 17-pier indexing and validation (17 piers, 7 intact arches, 18 fractured limbs). Run `48962410593` passed; subsequent revisions move the lower plinth outward by 1.25 m for a visible continuous face.
+5. **Decision:** **Not accepted yet.** Run `48963692572` still shows a broken-looking lower course; inspect the outward-shifted plinth and brighter lighting in the next build.
