@@ -211,3 +211,12 @@
 3. **What I'll change:** Remove the web infill and annular bearing-course skins while retaining the 24 radial vault ribs and 48 discrete springing blocks across the surviving northern arc.
 4. **Result:** The connector is now structurally represented by separated ribs and compact supports, with the passage bays left open. Fresh build and render review pending.
 5. **Decision:** Pending visual review; accept only when the openings are clearly legible from exterior and cutaway views without rebuilding the southern collapse.
+
+
+## Task 26 — apply a realistic weathered Roman material palette
+
+1. **Goal:** Replace the muted, dark stone appearance with believable colour while keeping the reconstruction archaeological rather than stylised.
+2. **Reference preview:** Latest exterior and cutaway renders; use the Colosseum's aged travertine, exposed brick, tufa/concrete cores and weathered timber as material references.
+3. **What I'll change:** Use warm ivory and ochre travertine, pale cut-stone edges, grey-brown tufa, mineral concrete, restrained terracotta brick, aged oak and dusty earth; preserve subtle per-block stone variation.
+4. **Result:** Updated the shared material palette and slightly lifted daylight/world exposure. The colours remain earthy and glTF-compatible. Fresh renders and GLB review pending.
+5. **Decision:** Pending visual review; accept only if stone reads as aged limestone, exposed brick is distinct but restrained, and lighting retains natural shadows without a cartoon-like finish.
