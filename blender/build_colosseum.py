@@ -529,7 +529,7 @@ def build_main_entrances():
             px=x+tx*4.35*side; py=y+ty*4.35*side
             pier=cube("Main entrance %d | flanking pier"%portal,
                       (px,py,4.45),(1.55,2.8,9.0),TRAV,.08)
-            pier.rotation_euler[2]=math.atan2(ty,tx)
+            pier.rotation_euler[2]=bearing_rotation
             cap=cube("Main entrance %d | capital"%portal,
                      (px,py,8.95),(2.15,3.1,.62),CUT,.05)
             cap.rotation_euler[2]=math.atan2(ty,tx)
@@ -1356,6 +1356,7 @@ def build_ambulacrum_arcades():
             normal_len=math.hypot(nx,ny)
             nx/=normal_len
             ny/=normal_len
+            bearing_rotation=math.atan2(-nx,ny)
             pier_height=1.45 if in_southern_collapse else 3.0
             pier=cube(
                 "Ambulacrum | level %d | pier %02d"%(level,i+1),
@@ -1383,6 +1384,7 @@ def build_ambulacrum_arcades():
             normal_len=math.hypot(nx,ny)
             nx/=normal_len
             ny/=normal_len
+            bearing_rotation=math.atan2(-nx,ny)
             spacing=2*math.pi/bays*math.hypot(rx*math.sin(a),ry*math.cos(a))
             width=max(1.8,spacing-2.2)
             arch_ring(
