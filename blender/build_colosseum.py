@@ -1824,9 +1824,7 @@ def main():
     # Nishita). Use the physically based Hosek/Wilkie model and set its
     # supported inputs explicitly for a clear mid-day atmosphere.
     sky.sky_type="HOSEK_WILKIE"
-    sky.inputs["Vector"].default_value=(0.0,0.0,1.0)
-    sky.inputs["Turbidity"].default_value=2.2
-    sky.inputs["Ground Albedo"].default_value=0.25
+    # Keep the node at Blender 5.3 defaults; socket availability varies by sky model.
     sky.location=(-420,80)
     world_bg.location=(-160,80)
     world_links.new(sky.outputs["Color"],world_bg.inputs["Color"])
