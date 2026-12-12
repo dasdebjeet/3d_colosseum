@@ -185,3 +185,11 @@
 3. **What I'll change:** Build the connector only across the surviving northern arc: eight radial ribs, seven continuous web bays at each of three tiers, compact spring bearings, and six northern bearing-course sectors.
 4. **Result:** Replaced the full-circumference rib layout with a northern vaulted ceiling (24 ribs and 21 web panels); 48 compact bearing blocks land on the two structural rings. Fresh build and visual review pending.
 5. **Decision:** Pending visual review. Accept only when the vault reads as a continuous roof over open passage bays, its springings meet both rings, and the southern collapse remains open.
+
+## Task 23 — align second arcade collapse with outer shell
+
+1. **Goal:** Remove the pristine duplicate oval silhouette and make the second arcade read as part of the same damaged Colosseum structure.
+2. **Reference preview:** Supplied Google Maps aerial reference and the latest three-quarter/cutaway renders; retain the second ring at 88 × 72 m.
+3. **What I'll change:** Apply the principal façade's stepped southern collapse to the second arcade, including nested surviving piers, fractured crowns, selected broken arch limbs, and shortened upper registers.
+4. **Result:** Replaced four complete annular spandrels with surviving northern sectors and aligned the second arcade's southern survivors with the outer shell's collapse profile. Build and visual review pending.
+5. **Decision:** Pending fresh render review; accept only when the second ring no longer reads as an intact duplicate oval and the southern ruin remains coherent.
