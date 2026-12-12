@@ -95,5 +95,5 @@
 1. **Goal:** Join the southern inner arcade into a continuous lower wall while retaining an irregular, damaged upper profile.
 2. **Reference preview:** Run `48960943479`; inspect `colosseum-south.png` and `colosseum-interior-wall.png`.
 3. **What I'll change:** Add a continuous lower plinth and coping, expand the arcade to 16 bays, and infill surviving spandrels without closing the archaeological opening.
-4. **Result:** The 16-bay arcade retains 17 piers, 7 intact arches and 18 fractured limbs; the lower course is now a continuous 3.55 m-thick wall with a projecting footing and upper coping.
-5. **Decision:** **Not accepted yet.** Run `48964265703` still shows a fragmented lower course; verify that the new wall visibly binds the arcade before acceptance.
+4. **Result:** Run `48965690401` passed with six radial support walls, 18 buttresses, 18 footings and 18 capitals. The southern lower wall is being raised to 5.35 m, thickened to 4.25 m and changed to lighter cut travertine, with a wider footing and higher coping.
+5. **Decision:** **Not accepted yet.** The south and interior renders from run `48965690401` still show the arcade as fragments above a dark low band; inspect the raised lighter wall in the next render before acceptance.
