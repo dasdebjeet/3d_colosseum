@@ -54,10 +54,13 @@ if RENDER_QUALITY not in {"preview", "final"}:
 P = {
     "outer_rx": 94.0, "outer_ry": 78.0,
     "arena_rx": 43.0, "arena_ry": 27.0,
-    "facade_levels": [0.0, 10.5, 20.8, 31.0],
-    "level_heights": [10.5, 10.3, 10.2, 8.0],
+    # Three full arcade registers and the solid attic reach the documented
+    # 48.5 m historic façade height while preserving the measured oval plan.
+    "facade_levels": [0.0, 12.0, 24.0, 36.0],
+    "level_heights": [12.0, 12.0, 12.0, 12.5],
     "bays": 80, "facade_depth": 4.2,
-    "cavea_rows": 48, "cavea_inner_scale": 1.10,
+    # A steeper, taller seating bowl: 48 rows rise 0.58 m per row.
+    "cavea_rows": 48, "cavea_row_rise": 0.58, "cavea_inner_scale": 1.10,
     "hypogeum_depth": 5.0, "segments": 12,
 }
 
@@ -1023,7 +1026,7 @@ def build_cavea():
     rx1,ry1=P["outer_rx"]-8,P["outer_ry"]-8
     for row in range(rows):
         t=row/rows; rx=rx0+(rx1-rx0)*t; ry=ry0+(ry1-ry0)*t
-        z=1.8+row*.34
+        z=1.8+row*P["cavea_row_rise"]
         # Each tread is a continuous ellipse segment; gaps at cardinal axes
         # reserve broad radial access vomitoria in this first structural pass.
         for sector in range(4):
@@ -1080,14 +1083,14 @@ def build_cavea():
                 riser=ellipse_wall_sector(
                     "Cavea | row %02d sector %d riser %d"%
                     (row+1,sector+1,fragment),
-                    rx+.22,ry+.22,.30,z-.34,z-.04,
+                    rx+.22,ry+.22,.30,z-P["cavea_row_rise"],z-.04,
                     TUFA if row%6==0 else TRAV,start,end,20
                 )
                 riser.hide_render=False
         # Four radial stair/vomitoria lanes occupy the reserved sector gaps.
         # Treads rise with the seating register and remain individually editable.
         stair_radius=rx0+(rx1-rx0)*(t+.5/rows)
-        stair_z=1.8+row*.34-.02
+        stair_z=1.8+row*P["cavea_row_rise"]-.02
         for lane in range(4):
             if row>=30 and lane==3:
                 continue
@@ -1121,7 +1124,7 @@ def build_cavea():
     for idx,row in enumerate((12,24,36),start=1):
         t=row/rows
         rx=rx0+(rx1-rx0)*t; ry=ry0+(ry1-ry0)*t
-        z=1.8+row*.34+.04
+        z=1.8+row*P["cavea_row_rise"]+.04
         # The southern gallery arc was lost with the collapsed seating.
         # Keep only the surviving northern half; a full ellipse bridges the
         # ruin opening and falsely makes the cavea look intact.
@@ -1144,7 +1147,7 @@ def build_cavea_collapse_edge():
             t=row/max(1,rows-1)
             rx=rx0+(rx1-rx0)*t
             ry=ry0+(ry1-ry0)*t
-            z=1.8+row*.34
+            z=1.8+row*P["cavea_row_rise"]
             wear=2.6*math.sin(row*1.71)+1.4*math.sin(row*.63+1.2)
             angle=math.radians(base_angle+direction*22.0*t+wear*.55)
             # Irregular fragments overlap the last surviving seats and
@@ -1223,7 +1226,7 @@ def build_radial_stair_support_walls():
                 ty/=tangent_len
                 cx=x+tx*side*lane_half_width
                 cy=y+ty*side*lane_half_width
-                base_z=1.8+t*(P["cavea_rows"]*.34)
+                base_z=1.8+t*(P["cavea_rows"]*P["cavea_row_rise"])
                 for offset in (-wall_thickness*.5,wall_thickness*.5):
                     px=cx+tx*offset
                     py=cy+ty*offset
@@ -1260,7 +1263,7 @@ def build_radial_stair_support_walls():
                 tangent_len=math.hypot(tx,ty)
                 tx/=tangent_len
                 ty/=tangent_len
-                base_z=1.8+t*(P["cavea_rows"]*.34)
+                base_z=1.8+t*(P["cavea_rows"]*P["cavea_row_rise"])
                 cx=x+tx*side*lane_half_width
                 cy=y+ty*side*lane_half_width
                 pier=cube(
@@ -1299,7 +1302,7 @@ def build_vomitoria_passages():
             rx=rx0+(rx1-rx0)*t
             ry=ry0+(ry1-ry0)*t
             x,y,_=ellipse_point(rx,ry,a)
-            floor_z=1.8+t*(P["cavea_rows"]*.34)
+            floor_z=1.8+t*(P["cavea_rows"]*P["cavea_row_rise"])
             length=(math.hypot(rx1-rx0,ry1-ry0)/segments)*1.08
             for side in (-1,1):
                 wall=cube("Vomitoria passage | lane %d | wall %02d"%(lane,idx+1),
@@ -1328,7 +1331,7 @@ def build_ambulacrum_arcades():
         t=row/rows
         rx=rx0+(rx1-rx0)*t
         ry=ry0+(ry1-ry0)*t
-        gallery_z=1.8+row*.34+.04
+        gallery_z=1.8+row*P["cavea_row_rise"]+.04
         spring_z=gallery_z-3.25
 
         # Seat treads occupy the radial band from the cavea ellipse outwards.
@@ -1457,8 +1460,8 @@ def build_radial_vaults():
         hi=upper_row/rows
         rx_lo=rx0+(rx1-rx0)*lo; ry_lo=ry0+(ry1-ry0)*lo
         rx_hi=rx0+(rx1-rx0)*hi; ry_hi=ry0+(ry1-ry0)*hi
-        z_lo=1.8+lower_row*.34+.04
-        z_hi=1.8+upper_row*.34+.04
+        z_lo=1.8+lower_row*P["cavea_row_rise"]+.04
+        z_hi=1.8+upper_row*P["cavea_row_rise"]+.04
         # Radial vault ribs occupy every bay and align with the repeated
         # ambulacrum pier rhythm; the elliptical radial vector sets their span.
         for i in range(P["bays"]):
@@ -1849,6 +1852,9 @@ def validate():
     expected_vomitoria_cheeks=P["cavea_rows"]*8-collapsed_south_rows*2
     assert sum("Vomitorium | lane" in n and "| step" in n for n in names)==expected_vomitoria_steps
     assert sum("Vomitorium | lane" in n and "| cheek wall" in n for n in names)==expected_vomitoria_cheeks, "Surviving vomitoria stair flights must have paired cheek walls"
+    facade_top=P["facade_levels"][-1]+P["level_heights"][-1]
+    assert abs(facade_top-48.5)<.01, "The exterior massing must reach the 48.5 m reference height"
+    assert abs(P["cavea_rows"]*P["cavea_row_rise"]-27.84)<.01, "The cavea must retain the revised 27.84 m seating rise"
     assert sum("Praecinctio | gallery" in n for n in names)==3
     assert sum("Ambulacrum | level" in n and "| arch" in n for n in names)==P["bays"]*3, "All three inner annular arcades must complete 360 degrees"
     assert sum("Ambulacrum | level" in n and "| spandrel" in n for n in names)==P["bays"]*3, "Every inner annular arch crown must connect into the gallery structure"
@@ -1870,8 +1876,8 @@ def validate():
     # wider than the intrados by 0.55 m at each end, so evaluate its true
     # elliptical arc parameter and map it onto the sloping seating envelope.
     for lower_row,upper_row in zip((12,24),(24,36)):
-        z_lo=1.8+lower_row*.34+.04
-        z_hi=1.8+upper_row*.34+.04
+        z_lo=1.8+lower_row*P["cavea_row_rise"]+.04
+        z_hi=1.8+upper_row*P["cavea_row_rise"]+.04
         spring=z_lo-1.10
         spring_end=z_hi-1.10
         rise=.20
