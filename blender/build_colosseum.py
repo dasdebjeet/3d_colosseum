@@ -1194,27 +1194,29 @@ def build_cavea_collapse_edge():
 
 
 def build_radial_stair_support_walls():
-    """Build six substantial radial masonry walls enclosing three stair lanes.
+    """Build six integrated radial retaining walls beneath the cavea.
 
-    Each wall is a single closed, continuous mesh from the inner cavea support
-    zone to the outer gallery zone. The paired walls flank each surviving
-    stair/vomitorium lane; broad, full-height bearing piers lock all three
-    gallery crossings into the wall bodies.
+    The previous 16 m-high walls and full-height gallery buttress blocks read
+    as isolated towers. These lower retaining walls follow the seating slope,
+    physically overlap the annular gallery bearing zones, and use short
+    engaged cross-buttresses rather than freestanding piers.
     """
     rx0,ry0=P["arena_rx"]+6,P["arena_ry"]+6
     rx1,ry1=P["outer_rx"]-12,P["outer_ry"]-12
-    segments=32
-    wall_thickness=4.2
+    segments=48
+    wall_thickness=3.2
     lane_half_width=7.2
-    wall_height=16.0
+    wall_height=5.6
     gallery_rows=(12,24,36)
 
     for lane,a in enumerate((0,math.pi/2,math.pi),start=1):
+        tx0,ty0=-math.sin(a),math.cos(a)
         for side in (-1,1):
             side_name="left" if side<0 else "right"
             verts=[]
-            # Two continuous wall faces follow the elliptical radial axis.
-            # Each station has bottom/top vertices on both wall faces.
+            # A continuous inclined wall follows the rising cavea datum.
+            # Its lower edge bears on the rising radial access floor; its
+            # upper edge stays close to the seating/ambulacrum underside.
             for idx in range(segments+1):
                 t=idx/segments
                 rx=rx0+(rx1-rx0)*t
@@ -1244,16 +1246,18 @@ def build_radial_stair_support_walls():
             faces.extend(((0,1,3,2),(segments*4,segments*4+2,
                                     segments*4+3,segments*4+1)))
             wall=mesh_obj(
-                "Radial stair support | lane %d | %s | continuous wall"%
+                "Radial stair support | lane %d | %s | continuous inclined wall"%
                 (lane,side_name),verts,faces,TUFA
             )
-            wall["structural_role"]="continuous stair enclosure and gallery bearing"
+            wall["structural_role"]="inclined retaining wall tied into annular gallery bearings"
             wall["wall_thickness_m"]=wall_thickness
             wall["wall_height_m"]=wall_height
+            wall["lane_angle_rad"]=a
+            wall["side_offset_m"]=lane_half_width
 
-            # Three oversized bearing piers overlap each wall at the exact
-            # gallery elevations. Their wide footings and projecting capitals
-            # make the load path visible in both the cutaway and GLB.
+            # Engaged buttresses are deliberately short and broad. They
+            # overlap the continuous wall body at each gallery datum and
+            # reinforce the bearing without creating detached 16 m pylons.
             for level,row in enumerate(gallery_rows,start=1):
                 t=row/P["cavea_rows"]
                 rx=rx0+(rx1-rx0)*t
@@ -1266,25 +1270,15 @@ def build_radial_stair_support_walls():
                 base_z=1.8+t*(P["cavea_rows"]*P["cavea_row_rise"])
                 cx=x+tx*side*lane_half_width
                 cy=y+ty*side*lane_half_width
-                pier=cube(
-                    "Radial stair support | lane %d | %s | gallery buttress %d"%
+                buttress=cube(
+                    "Radial stair support | lane %d | %s | engaged gallery buttress %d"%
                     (lane,side_name,level),
-                    (cx,cy,base_z+wall_height*.5),
-                    (6.8,5.2,wall_height+1.0),TUFA,.12
+                    (cx,cy,base_z+2.75),
+                    (5.0,5.0,5.9),TUFA,.10
                 )
-                pier.rotation_euler[2]=a
-                footing=cube(
-                    "Radial stair support | lane %d | %s | buttress footing %d"%
-                    (lane,side_name,level),
-                    (cx,cy,base_z+.46),(7.4,6.0,.92),TUFA,.10
-                )
-                footing.rotation_euler[2]=a
-                capital=cube(
-                    "Radial stair support | lane %d | %s | buttress capital %d"%
-                    (lane,side_name,level),
-                    (cx,cy,base_z+wall_height+.46),(7.2,5.6,.84),TUFA,.10
-                )
-                capital.rotation_euler[2]=a
+                buttress.rotation_euler[2]=a
+                buttress["structural_role"]="engaged bearing thickening overlapping continuous wall"
+                buttress["gallery_row"]=row
 
 def build_vomitoria_passages():
     """Build four covered radial access passages through the cavea."""
@@ -1908,12 +1902,15 @@ def validate():
     assert sum("Main entrance" in n and "| inner threshold" in n for n in names)==3, "Each surviving entrance must have an inner stone threshold"
     assert sum("Main entrance" in n and "| approach step" in n for n in names)==24, "Each surviving entrance must have eight approach steps"
     assert sum("Vomitoria passage" in n and "| vault" in n for n in names)==24, "Only three surviving covered radial vomitoria passages must remain"
-    stair_support_walls=sum("Radial stair support |" in n and "| continuous wall" in n for n in names)
-    stair_support_piers=sum("Radial stair support |" in n and "| gallery buttress " in n for n in names)
-    assert stair_support_walls==6, "Three surviving stair lanes need paired continuous masonry support walls"
-    assert stair_support_piers==18, "Each surviving stair lane needs paired buttresses at all three gallery crossings"
-    assert sum("Radial stair support |" in n and "| buttress footing " in n for n in names)==18, "Every gallery buttress needs a broad masonry footing"
-    assert sum("Radial stair support |" in n and "| buttress capital " in n for n in names)==18, "Every gallery buttress needs a projecting capital"
+    stair_support_walls=sum("Radial stair support |" in n and "| continuous inclined wall" in n for n in names)
+    stair_support_piers=sum("Radial stair support |" in n and "| engaged gallery buttress " in n for n in names)
+    assert stair_support_walls==6, "Three surviving stair lanes need paired continuous inclined masonry walls"
+    assert stair_support_piers==18, "Each paired wall needs three engaged gallery bearing thickenings"
+    support_wall_objects=[o for o in meshes if "Radial stair support |" in o.name and "| continuous inclined wall" in o.name]
+    assert all(abs(float(o.get("wall_height_m",0))-5.6)<.01 for o in support_wall_objects), "Radial walls must use the integrated 5.6 m retaining profile"
+    assert all(abs(float(o.get("wall_thickness_m",0))-3.2)<.01 for o in support_wall_objects), "Radial retaining walls must retain substantial masonry thickness"
+    assert sum("Radial stair support |" in n and "| buttress footing " in n for n in names)==0, "Detached footing blocks must not return"
+    assert sum("Radial stair support |" in n and "| buttress capital " in n for n in names)==0, "Detached capital blocks must not return"
     assert sum("Hypogeum doorway" in n and "| longitudinal arch" in n for n in names)==36
     assert sum("Hypogeum doorway" in n and "| transverse arch" in n for n in names)==40
     assert sum("Hypogeum service niche" in n and "| arch" in n for n in names)==14, "Outer hypogeum corridors need fourteen recessed service niches"
