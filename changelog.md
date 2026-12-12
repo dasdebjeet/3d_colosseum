@@ -463,11 +463,12 @@ Each task stays open until its local preview visibly matches the reference. A co
    - Inspect all five review renders and the browser GLB before accepting the architectural change.
 
 4. **Result:**
-   - Added 60 radial stair-support wall segments: paired runs along three surviving lanes, ten segments per side.
-   - Added 24 enlarged gallery-crossing bearing piers.
-   - Added geometry assertions and build-report fields for both structural element counts.
-   - Changes are committed on `development`; a fresh Blender 5.3.1 build and five-image review are required before visual acceptance.
+   - First pass added 60 short wall blocks and 24 piers. CI passed, but visual inspection of the cutaway and interior plates showed that the supports still read as disconnected fragments rather than a continuous structural system.
+   - Replaced those blocks with six watertight continuous radial wall meshes: paired walls along the three surviving stair lanes. Each wall follows the rising stair profile from the inner gallery zone to the outer gallery zone.
+   - Added 18 enlarged buttresses, one on each side of every surviving stair lane at all three annular gallery crossings.
+   - Updated geometry assertions and build-report fields to require exactly six continuous walls and 18 gallery buttresses.
+   - Revision committed on `development`; the new geometry still requires a fresh Blender 5.3.1 build and visual review.
 
 5. **Decision:**
-   - **Pending CI and visual review.** Confirm that the new walls visibly flank the stairs, connect convincingly to the annular gallery structure, and do not obstruct the arena or make the interior appear overbuilt.
+   - **Pending CI and visual review.** The fragmented first pass was rejected after inspecting the actual renders. Accept the continuous-wall revision only if it visibly ties the stair flights into all three gallery levels without obstructing the arena or overbuilding the interior.
    - Keep the southern collapsed lane open.
