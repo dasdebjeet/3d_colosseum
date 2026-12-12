@@ -1194,29 +1194,27 @@ def build_cavea_collapse_edge():
 
 
 def build_radial_stair_support_walls():
-    """Build six integrated radial retaining walls beneath the cavea.
+    """Build six continuous radial retaining walls as part of the cavea frame.
 
-    The previous 16 m-high walls and full-height gallery buttress blocks read
-    as isolated towers. These lower retaining walls follow the seating slope,
-    physically overlap the annular gallery bearing zones, and use short
-    engaged cross-buttresses rather than freestanding piers.
+    Each paired wall follows the actual cavea ellipse from the arena-side
+    retaining zone to the outer gallery bearing line. Their tops rise with
+    the seating profile and widen into the three annular gallery landings.
     """
-    rx0,ry0=P["arena_rx"]+6,P["arena_ry"]+6
-    rx1,ry1=P["outer_rx"]-12,P["outer_ry"]-12
-    segments=48
-    wall_thickness=3.2
-    lane_half_width=7.2
-    wall_height=5.6
+    # Match the cavea and ambulacrum radii exactly. The previous support
+    # system started several metres outside this datum, so the walls read
+    # as detached ribs instead of carrying the seating bowl.
+    rx0,ry0=P["arena_rx"]+3,P["arena_ry"]+3
+    rx1,ry1=P["outer_rx"]-8,P["outer_ry"]-8
+    segments=64
+    wall_thickness=4.0
+    lane_half_width=8.2
+    wall_height=7.0
     gallery_rows=(12,24,36)
 
     for lane,a in enumerate((0,math.pi/2,math.pi),start=1):
-        tx0,ty0=-math.sin(a),math.cos(a)
         for side in (-1,1):
             side_name="left" if side<0 else "right"
             verts=[]
-            # A continuous inclined wall follows the rising cavea datum.
-            # Its lower edge bears on the rising radial access floor; its
-            # upper edge stays close to the seating/ambulacrum underside.
             for idx in range(segments+1):
                 t=idx/segments
                 rx=rx0+(rx1-rx0)*t
@@ -1226,9 +1224,12 @@ def build_radial_stair_support_walls():
                 tangent_len=math.hypot(tx,ty)
                 tx/=tangent_len
                 ty/=tangent_len
+                # Wall centreline is the edge of a broad radial stair lane.
                 cx=x+tx*side*lane_half_width
                 cy=y+ty*side*lane_half_width
                 base_z=1.8+t*(P["cavea_rows"]*P["cavea_row_rise"])
+                # Four vertices per station form a closed, substantial
+                # retaining blade with a continuous top following the bowl.
                 for offset in (-wall_thickness*.5,wall_thickness*.5):
                     px=cx+tx*offset
                     py=cy+ty*offset
@@ -1238,26 +1239,26 @@ def build_radial_stair_support_walls():
                 a0=idx*4
                 a1=(idx+1)*4
                 faces.extend((
-                    (a0,a0+2,a1+2,a1),
-                    (a0+1,a1+1,a1+3,a0+3),
-                    (a0,a1,a1+1,a0+1),
-                    (a0+2,a0+3,a1+3,a1+2),
+                    (a0,a1,a1+2,a0+2),
+                    (a0+1,a0+3,a1+3,a1+1),
+                    (a0,a0+1,a1+1,a1),
+                    (a0+2,a1+2,a1+3,a0+3),
                 ))
-            faces.extend(((0,1,3,2),(segments*4,segments*4+2,
-                                    segments*4+3,segments*4+1)))
+            faces.extend(((0,2,3,1),(segments*4,segments*4+1,
+                                    segments*4+3,segments*4+2)))
             wall=mesh_obj(
-                "Radial stair support | lane %d | %s | continuous inclined wall"%
+                "Radial stair support | lane %d | %s | continuous cavea retaining wall"%
                 (lane,side_name),verts,faces,TUFA
             )
-            wall["structural_role"]="inclined retaining wall tied into annular gallery bearings"
+            wall["structural_role"]="continuous cavea retaining wall with gallery landings"
             wall["wall_thickness_m"]=wall_thickness
             wall["wall_height_m"]=wall_height
             wall["lane_angle_rad"]=a
             wall["side_offset_m"]=lane_half_width
 
-            # Engaged buttresses are deliberately short and broad. They
-            # overlap the continuous wall body at each gallery datum and
-            # reinforce the bearing without creating detached 16 m pylons.
+            # Broad bearing shoulders are part of the wall, not isolated
+            # columns. They overlap the wall at every gallery datum and
+            # extend radially inward to meet the annular gallery structure.
             for level,row in enumerate(gallery_rows,start=1):
                 t=row/P["cavea_rows"]
                 rx=rx0+(rx1-rx0)*t
@@ -1270,42 +1271,15 @@ def build_radial_stair_support_walls():
                 base_z=1.8+t*(P["cavea_rows"]*P["cavea_row_rise"])
                 cx=x+tx*side*lane_half_width
                 cy=y+ty*side*lane_half_width
-                buttress=cube(
-                    "Radial stair support | lane %d | %s | engaged gallery buttress %d"%
+                shoulder=cube(
+                    "Radial stair support | lane %d | %s | gallery bearing shoulder %d"%
                     (lane,side_name,level),
-                    (cx,cy,base_z+2.75),
-                    (5.0,5.0,5.9),TUFA,.10
+                    (cx,cy,base_z+3.45),
+                    (6.4,6.4,7.2),TUFA,.12
                 )
-                buttress.rotation_euler[2]=a
-                buttress["structural_role"]="engaged bearing thickening overlapping continuous wall"
-                buttress["gallery_row"]=row
-
-def build_vomitoria_passages():
-    """Build four covered radial access passages through the cavea."""
-    rx0,ry0=P["arena_rx"]+6,P["arena_ry"]+6
-    rx1,ry1=P["outer_rx"]-12,P["outer_ry"]-12
-    segments=8
-    for lane,a in enumerate((0,math.pi/2,math.pi,3*math.pi/2),start=1):
-        # The southern vomitorium and its covered passage were lost with the
-        # collapsed southern seating and are not rebuilt as intact tunnels.
-        if lane==4:
-            continue
-        tx,ty=-math.sin(a),math.cos(a)
-        for idx in range(segments):
-            t=(idx+.5)/segments
-            rx=rx0+(rx1-rx0)*t
-            ry=ry0+(ry1-ry0)*t
-            x,y,_=ellipse_point(rx,ry,a)
-            floor_z=1.8+t*(P["cavea_rows"]*P["cavea_row_rise"])
-            length=(math.hypot(rx1-rx0,ry1-ry0)/segments)*1.08
-            for side in (-1,1):
-                wall=cube("Vomitoria passage | lane %d | wall %02d"%(lane,idx+1),
-                          (x+tx*side*2.05,y+ty*side*2.05,floor_z+1.75),
-                          (length,.42,3.5),TUFA,.035)
-                wall.rotation_euler[2]=a
-            arch_ring("Vomitoria passage | lane %d | vault %02d"%(lane,idx+1),
-                      (x,y),(tx,ty),(math.cos(a),math.sin(a)),
-                      3.8,1.85,floor_z+1.9,.52,CONC,18)
+                shoulder.rotation_euler[2]=a
+                shoulder["structural_role"]="integral gallery bearing shoulder overlapping retaining wall"
+                shoulder["gallery_row"]=row
 
 
 def build_ambulacrum_arcades():
