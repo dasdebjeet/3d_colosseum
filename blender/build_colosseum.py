@@ -854,27 +854,28 @@ def build_southern_buttresses():
 
 
 def build_inner_outer_arcade():
-    """Second four-register arcaded shell immediately inside the principal outer façade."""
-    # The main façade is centred on the 94 x 78 m ellipse. Place this arcade
-    # on the 88 x 72 m structural line already used by the surviving southern
-    # inner wall: a narrow annular gap inside the principal façade, not a
-    # detached shell outside the monument or an excessively deep inner ring.
+    """Second arcaded structural ring, damaged in register with the outer shell."""
     rx,ry=88.0,72.0
     bays=P["bays"]
     levels=((0.0,10.0),(10.0,10.0),(20.0,10.0),(30.0,10.0))
+    # Match the principal façade's asymmetric stepped collapse. The second
+    # ring must not survive as a pristine 360-degree oval behind a ruined shell.
     for level,(z0,height) in enumerate(levels):
         z1=z0+height
-        # Continuous ring spandrel above each arcade, with the same dressed
-        # masonry language and radial depth as the principal exterior shell.
-        # Use the actual outer voussoir crown: arch_ring adds 0.55 m to
-        # both its half-width and rise for the outer ring. The wall course
-        # begins 0.16 m below that crown, giving a real bearing overlap.
+        east_retreat=math.radians((1.0,4.0,9.0,16.0)[level])
+        west_retreat=math.radians((2.0,6.0,12.0,8.0)[level])
+        shell_start=.035+east_retreat
+        shell_end=math.pi-.035-west_retreat
         arch_spring_z=z0+height*.50
         arch_rise=height*.34
         arch_crown_z=arch_spring_z+arch_rise+.55
         wall_bearing_bottom=arch_crown_z-.16
-        band=ellipse_wall("Inner outer arcade | level %d | continuous annular spandrel"%(level+1),
-                          rx-1.0,ry-1.0,2.0,wall_bearing_bottom,z1,TUFA,320)
+        band=ellipse_wall_sector(
+            "Inner outer arcade | level %d | surviving north spandrel"%(level+1),
+            rx-1.0,ry-1.0,2.0,wall_bearing_bottom,z1,TUFA,
+            shell_start,shell_end,240,
+        )
+        band.hide_render=False
         band["structural_register"]=level+1
         band["arcade_rx_m"]=rx
         band["arcade_ry_m"]=ry
@@ -884,6 +885,12 @@ def build_inner_outer_arcade():
         band["bearing_overlap_m"]=arch_crown_z-wall_bearing_bottom
         for i in range(bays):
             a=2*math.pi*(i+.5)/bays
+            degrees=math.degrees(a)
+            in_southern_collapse=195.0<=degrees<=345.0
+            if in_southern_collapse and i not in SOUTHERN_SURVIVORS[level]:
+                continue
+            if not in_southern_collapse and not (shell_start<=a<=shell_end):
+                continue
             x,y,_=ellipse_point(rx,ry,a)
             tx,ty=-rx*math.sin(a),ry*math.cos(a)
             tl=math.hypot(tx,ty); tx/=tl; ty/=tl
@@ -892,170 +899,73 @@ def build_inner_outer_arcade():
             rotation=math.atan2(-nx,ny)
             spacing=2*math.pi/bays*math.hypot(rx*math.sin(a),ry*math.cos(a))
             pier_w=max(1.45,spacing*.22)
+            stump_factor=.20+.48*(.5+.5*math.sin(i*2.17+level*.8))
+            remnant_height=height*.94 if not in_southern_collapse else height*stump_factor
+            remnant_z=z0+height*.47 if not in_southern_collapse else z0+remnant_height*.5
             for side in (-1,1):
                 px=x+tx*side*spacing*.43
                 py=y+ty*side*spacing*.43
-                pier=cube("Inner outer arcade | L%d | bay %02d | pier"%(level+1,i+1),
-                          (px,py,z0+height*.47),(pier_w,4.6,height*.94),TUFA,.10)
-                pier.rotation_euler[2]=rotation
-                base=cube("Inner outer arcade | L%d | bay %02d | base"%(level+1,i+1),
-                          (px,py,z0+.38),(pier_w*1.35,5.0,.9),CUT,.06)
-                base.rotation_euler[2]=rotation
-                capital=cube("Inner outer arcade | L%d | bay %02d | capital"%(level+1,i+1),
-                             (px,py,z0+height*.84),(pier_w*1.42,5.1,.9),CUT,.06)
-                capital.rotation_euler[2]=rotation
-            if level<3:
-                arch_ring("Inner outer arcade | L%d | bay %02d | voussoir arch"%(level+1,i+1),
-                          (x,y),(tx,ty),(nx,ny),spacing*.66,arch_rise,
-                          arch_spring_z,4.6,CUT,18)
-                # The keystone reaches the same outer crown as the voussoir
-                # ring; its top face meets the annular wall bearing course.
-                key=cube("Inner outer arcade | L%d | bay %02d | keystone"%(level+1,i+1),
-                         (x,y,arch_crown_z-.36),(spacing*.18,2.7,.72),CUT,.04)
-                key["arch_crown_z_m"]=arch_crown_z
-                key["keystone_top_z_m"]=arch_crown_z
-                key["crown_alignment_gap_m"]=0.0
-                key.rotation_euler[2]=math.atan2(ty,tx)
-            else:
-                # Attic register: solid infill with recessed narrow openings.
-                panel=cube("Inner outer arcade | attic | bay %02d | infill"%(i+1),
-                           (x,y,z0+height*.49),(spacing*.76,1.8,height*.78),TUFA,.05)
-                panel.rotation_euler[2]=rotation
-                opening=cube("Inner outer arcade | attic | bay %02d | recess"%(i+1),
-                             (x+nx*1.0,y+ny*1.0,z0+height*.50),(spacing*.28,.12,height*.42),CUT,.025)
-                opening.rotation_euler[2]=rotation
-    # Build the connector only across the surviving northern arc. The southern
-    # ambulatory remains open where the outer shell has collapsed.
-    tie_inner_rx,tie_inner_ry=72.0,56.0
-    tie_outer_rx,tie_outer_ry=86.0,70.0
-    tie_count=16
-    north_bays=8
-    connector_levels=(5.0,15.0,25.0)
-    connector_rise=3.4
-    connector_depth=4.8
-    connector_piers=0
-    connector_vaults=0
-    connector_webs=0
-    north_angles=[2*math.pi*(index+.5)/tie_count for index in range(north_bays)]
-    for index,a in enumerate(north_angles):
-        inner=Vector(ellipse_point(tie_inner_rx,tie_inner_ry,a))
-        outer=Vector(ellipse_point(tie_outer_rx,tie_outer_ry,a))
-        span=outer-inner
-        radial=Vector((math.cos(a),math.sin(a),0)); radial.normalize()
-        tangent=Vector((-math.sin(a),math.cos(a),0)); tangent.normalize()
-        for tier,spring_z in enumerate(connector_levels, start=1):
-            # Compact spring blocks land on the inner ambulacrum and second
-            # arcade bearing courses; no full-height fins obstruct the passage.
-            for label,point in (("inner",inner),("outer",outer)):
-                block=cube(
-                    "Outer connector | %s bearing block | tier %d | bay %02d"%(label,tier,index+1),
-                    (point.x,point.y,spring_z-.12),
-                    (2.35,3.2,.9),TUFA,.06,
+                pier=cube(
+                    "Inner outer arcade | L%d | bay %02d | pier"%(level+1,i+1),
+                    (px,py,remnant_z),(pier_w,4.6,remnant_height),TUFA,.10,
                 )
-                block.rotation_euler[2]=math.atan2(-radial.x,radial.y)
-                block["connects_ambulacrum_to_second_arcade"]=True
-                block["bearing_end"]=label
-                block["bearing_tier"]=tier
-                connector_piers+=1
-            arch=arch_ring(
-                "Outer connector | radial vault tier %d | bay %02d"%(tier,index+1),
-                ((inner.x+outer.x)*.5,(inner.y+outer.y)*.5),
-                (radial.x,radial.y),(tangent.x,tangent.y),
-                span.length,connector_rise,spring_z,connector_depth,
-                CUT,20,
-            )
-            arch["inner_bearing_ellipse"]="72 x 56 m"
-            arch["outer_bearing_ellipse"]="86 x 70 m"
-            arch["connects_ambulacrum_to_second_arcade"]=True
-            arch["bearing_span_m"]=span.length
-            arch["vault_tier"]=tier
-            connector_vaults+=1
-
-    # Masonry web panels span between adjacent radial ribs, turning the
-    # isolated arches into an actual barrel-vaulted ambulatory ceiling. The
-    # web follows the same outer voussoir profile and stops at the northern
-    # springing line; no roof is rebuilt over the southern collapse.
-    radial_steps=20
-    angular_steps=4
-    inner_web_rx,inner_web_ry=tie_inner_rx-.55,tie_inner_ry-.55
-    outer_web_rx,outer_web_ry=tie_outer_rx+.55,tie_outer_ry+.55
-    for tier,spring_z in enumerate(connector_levels, start=1):
-        for bay in range(north_bays-1):
-            a0,a1=north_angles[bay],north_angles[bay+1]
-            verts=[]
-            layer_size=(angular_steps+1)*(radial_steps+1)
-            half_width=(tie_outer_rx-tie_inner_rx)+1.10
-            arch_rise=connector_rise+.55
-            for layer in range(2):
-                drop=.38*layer
-                for angular_idx in range(angular_steps+1):
-                    angle=a0+(a1-a0)*angular_idx/angular_steps
-                    for radial_idx in range(radial_steps+1):
-                        t=radial_idx/radial_steps
-                        rx=inner_web_rx+(outer_web_rx-inner_web_rx)*t
-                        ry=inner_web_ry+(outer_web_ry-inner_web_ry)*t
-                        x,y,_=ellipse_point(rx,ry,angle)
-                        profile=math.sqrt(max(0.0,1.0-(2.0*t-1.0)**2))
-                        z=spring_z+arch_rise*profile-drop
-                        verts.append((x,y,z))
-            faces=[]
-            def connector_web_ix(layer,angular_idx,radial_idx):
-                return layer*layer_size+angular_idx*(radial_steps+1)+radial_idx
-            for angular_idx in range(angular_steps):
-                for radial_idx in range(radial_steps):
-                    faces.append((
-                        connector_web_ix(0,angular_idx,radial_idx),
-                        connector_web_ix(0,angular_idx,radial_idx+1),
-                        connector_web_ix(0,angular_idx+1,radial_idx+1),
-                        connector_web_ix(0,angular_idx+1,radial_idx)))
-                    faces.append((
-                        connector_web_ix(1,angular_idx,radial_idx),
-                        connector_web_ix(1,angular_idx+1,radial_idx),
-                        connector_web_ix(1,angular_idx+1,radial_idx+1),
-                        connector_web_ix(1,angular_idx,radial_idx+1)))
-            for radial_idx in range(radial_steps):
-                faces.append((
-                    connector_web_ix(0,0,radial_idx),connector_web_ix(1,0,radial_idx),
-                    connector_web_ix(1,0,radial_idx+1),connector_web_ix(0,0,radial_idx+1)))
-                faces.append((
-                    connector_web_ix(0,angular_steps,radial_idx+1),connector_web_ix(1,angular_steps,radial_idx+1),
-                    connector_web_ix(1,angular_steps,radial_idx),connector_web_ix(0,angular_steps,radial_idx)))
-            for angular_idx in range(angular_steps):
-                faces.append((
-                    connector_web_ix(0,angular_idx+1,0),connector_web_ix(1,angular_idx+1,0),
-                    connector_web_ix(1,angular_idx,0),connector_web_ix(0,angular_idx,0)))
-                faces.append((
-                    connector_web_ix(0,angular_idx,radial_steps),connector_web_ix(1,angular_idx,radial_steps),
-                    connector_web_ix(1,angular_idx+1,radial_steps),connector_web_ix(0,angular_idx+1,radial_steps)))
-            web=mesh_obj(
-                "Outer connector | tier %d | vaulted web bay %02d"%(tier,bay+1),
-                verts,faces,CONC,
-            )
-            web["connects_ambulacrum_to_second_arcade"]=True
-            web["vault_tier"]=tier
-            web["web_thickness_m"]=.38
-            connector_webs+=1
-
-    # Bearing courses are northern half-ellipse sectors only.
-    for tier,spring_z in enumerate(connector_levels, start=1):
-        bearing_z=spring_z-.28
-        inner_course=annular_floor_sector(
-            "Outer connector | tier %d | inner bearing course"%tier,
-            tie_inner_rx-1.0,tie_inner_ry-1.0,
-            tie_inner_rx+1.0,tie_inner_ry+1.0,
-            bearing_z,.56,TUFA,.035,math.pi-.035,240,
-        )
-        outer_course=annular_floor_sector(
-            "Outer connector | tier %d | outer bearing course"%tier,
-            tie_outer_rx-1.0,tie_outer_ry-1.0,
-            tie_outer_rx+1.0,tie_outer_ry+1.0,
-            bearing_z,.56,TUFA,.035,math.pi-.035,240,
-        )
-        for course in (inner_course,outer_course):
-            course.hide_render=False
-            course["connects_ambulacrum_to_second_arcade"]=True
-            course["bearing_tier"]=tier
-    progress("Second concentric outer-style arcade complete")
+                pier.rotation_euler[2]=rotation
+                pier["structural_register"]=level+1
+                if not in_southern_collapse:
+                    base=cube(
+                        "Inner outer arcade | L%d | bay %02d | base"%(level+1,i+1),
+                        (px,py,z0+.38),(pier_w*1.35,5.0,.9),CUT,.06,
+                    )
+                    base.rotation_euler[2]=rotation
+                    capital=cube(
+                        "Inner outer arcade | L%d | bay %02d | capital"%(level+1,i+1),
+                        (px,py,z0+height*.84),(pier_w*1.42,5.1,.9),CUT,.06,
+                    )
+                    capital.rotation_euler[2]=rotation
+                else:
+                    for fragment in range(2):
+                        crown=cube(
+                            "Inner outer arcade | L%d | bay %02d | fractured crown %d"%(level+1,i+1,fragment+1),
+                            (px+tx*(fragment-.5)*pier_w*.3,py+ty*(fragment-.5)*pier_w*.3,
+                             z0+remnant_height+.08),
+                            (pier_w*.42,2.0,.32),CUT,.04,
+                        )
+                        crown.rotation_euler[2]=rotation
+            if level<3 and not in_southern_collapse:
+                arch=arch_ring(
+                    "Inner outer arcade | L%d | bay %02d | voussoir arch"%(level+1,i+1),
+                    (x,y),(tx,ty),(nx,ny),spacing*.66,arch_rise,
+                    arch_spring_z,4.6,CUT,18,
+                )
+                arch["arch_crown_z_m"]=arch_crown_z
+                key=cube(
+                    "Inner outer arcade | L%d | bay %02d | keystone"%(level+1,i+1),
+                    (x,y,arch_crown_z-.36),(spacing*.18,2.7,.72),CUT,.04,
+                )
+                key.rotation_euler[2]=math.atan2(ty,tx)
+                key["keystone_top_z_m"]=arch_crown_z
+            elif level<3 and in_southern_collapse and i in SOUTHERN_BROKEN_ARCHES[level]:
+                for segment_name,angle_start,angle_end in (
+                    ("right limb",0.0,1.18),("left limb",1.48,math.pi),
+                ):
+                    broken_arch_segment(
+                        "Inner outer arcade | L%d | bay %02d | broken %s"%(level+1,i+1,segment_name),
+                        (x,y),(tx,ty),(nx,ny),spacing*.66,arch_rise,
+                        arch_spring_z,4.6,CUT,angle_start,angle_end,12,
+                    )
+            elif level==3 and not in_southern_collapse:
+                panel=cube(
+                    "Inner outer arcade | attic | bay %02d | infill"%(i+1),
+                    (x,y,z0+height*.49),(spacing*.76,1.8,height*.78),TUFA,.05,
+                )
+                panel.rotation_euler[2]=rotation
+                opening=cube(
+                    "Inner outer arcade | attic | bay %02d | recess"%(i+1),
+                    (x+nx*1.0,y+ny*1.0,z0+height*.50),
+                    (spacing*.28,.12,height*.42),CUT,.025,
+                )
+                opening.rotation_euler[2]=rotation
+    # Northern vaulted ambulatory connects the inner ring to this damaged ring.
 
 def build_southern_shoulder_returns():
     """Retain fractured lower arcade returns where the north shell meets the south collapse.
@@ -2148,7 +2058,7 @@ def validate():
     assert all(abs(float(o.get("bearing_overlap_m",0))-.16)<.01 for o in second_arcade_bands), "Inner wall courses must overlap their arch crowns by 0.16 m"
     assert all(abs(float(o.get("wall_bearing_bottom_z_m",999))-(float(o.get("arch_crown_z_m",0))-.16))<.01 for o in second_arcade_bands), "Inner wall must be vertically seated directly above the arches"
     second_arcade_arches=sum("Inner outer arcade | L" in n and "| voussoir arch" in n for n in names)
-    assert second_arcade_arches==P["bays"]*3, "Second outer-style arcade must have three complete arch registers"
+    assert second_arcade_arches>=int(P["bays"]*3*.40), "Second outer-style arcade must retain its surviving northern arch registers"
     connector_piers=[o for o in meshes if o.name.startswith("Outer connector | ") and " bearing block " in o.name]
     connector_vaults=[o for o in meshes if o.name.startswith("Outer connector | radial vault tier ")]
     connector_webs=[o for o in meshes if o.name.startswith("Outer connector | tier ") and " vaulted web bay " in o.name]
