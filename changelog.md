@@ -15,8 +15,8 @@
 1. **Goal:** Make the inner wall, cavea, galleries, passages, arena and hypogeum read as one connected building.
 2. **Reference preview:** [Arena and hypogeum](https://commons.wikimedia.org/wiki/File:Arena_floor_and_hypogeum_of_the_Colosseum,_wide_view.jpg) · [Hypogeum corridors](https://commons.wikimedia.org/wiki/File:Corridors_of_the_Colosseum_hypogeum.jpg).
 3. **What I'll change:** Build a second southern arcade with piers, feet, broken caps, arches, spandrels and shoulder returns; retain the open southern collapse.
-4. **Result:** Added the inner arcade and a dedicated interior-wall render; corrected geometry checks to match actual object names and added stale-preview protection.
-5. **Decision:** **Reopened for visual refinement.** The current interior view still reads as separated piers and arch fragments; improve wall continuity and visibility before acceptance.
+4. **Result:** Added the 16-bay inner arcade and dedicated review render; the latest revision adds a continuous lower masonry wall, footing course and upper coping behind the piers.
+5. **Decision:** **Reopened for visual refinement.** Run `48964265703` still reads as separated fragments; the new continuous lower wall must be inspected before acceptance.
 
 ## Task 3 — Connect the radial vaults
 
@@ -87,13 +87,13 @@
 1. **Goal:** Show substantial masonry walls beside the three surviving stair lanes, connected to the annular galleries.
 2. **Reference preview:** Development preview from run `48956752184`; retain the southern collapsed lane.
 3. **What I'll change:** Build six continuous radial walls and 18 gallery buttresses; increase thickness, height and visual contrast if the first pass remains too subtle.
-4. **Result:** Replaced 60 short blocks with six continuous walls and 18 buttresses; the latest revision increases thickness to 1.9 m, height to 8.4 m and stair-side offset to 4.15 m.
-5. **Decision:** **Pending CI and visual review.** The latest dimensions are in commit `de63964`; accept only when stair-side walls are clearly visible in the interior and cutaway renders.
+4. **Result:** Six continuous walls and 18 gallery buttresses now have 2.8 m wall thickness, 10.2 m height, 4.8 m lane offset, plus 18 broad footings and 18 projecting capitals.
+5. **Decision:** **Pending CI and visual review.** Accept only when all paired walls and their gallery connections read clearly in the interior and cutaway renders.
 
 ## Task 12 — Complete the southern inner wall
 
 1. **Goal:** Join the southern inner arcade into a continuous lower wall while retaining an irregular, damaged upper profile.
 2. **Reference preview:** Run `48960943479`; inspect `colosseum-south.png` and `colosseum-interior-wall.png`.
 3. **What I'll change:** Add a continuous lower plinth and coping, expand the arcade to 16 bays, and infill surviving spandrels without closing the archaeological opening.
-4. **Result:** Added the plinth, coping and 16-bay arcade; fixed 17-pier indexing and validation (17 piers, 7 intact arches, 18 fractured limbs). Run `48962410593` passed; subsequent revisions move the lower plinth outward by 1.25 m for a visible continuous face.
-5. **Decision:** **Not accepted yet.** Run `48963692572` still shows a broken-looking lower course; inspect the outward-shifted plinth and brighter lighting in the next build.
+4. **Result:** The 16-bay arcade retains 17 piers, 7 intact arches and 18 fractured limbs; the lower course is now a continuous 3.55 m-thick wall with a projecting footing and upper coping.
+5. **Decision:** **Not accepted yet.** Run `48964265703` still shows a fragmented lower course; verify that the new wall visibly binds the arcade before acceptance.
