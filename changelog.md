@@ -156,5 +156,5 @@
 1. **Goal:** Make the second concentric arcade read as a real load-bearing structure, with its continuous inner wall course resting on the arches.
 2. **Reference preview:** Task 18 second-arcade geometry at 72 × 56 m, between the principal outer façade and the inner retaining ring.
 3. **What I'll change:** Lower each of the four annular spandrel-course bearing faces to overlap its corresponding arch crown by 0.16 m; preserve the four-storey shell and three arched registers.
-4. **Result:** Added explicit arch-crown and wall-bearing metadata plus validator checks for all four courses and all 240 arches; build and visual review pending.
-5. **Decision:** **Pending visual review.** Accept only when the inner wall visibly sits above and contacts the arches in the interior and cutaway renders.
+4. **Result:** Corrected the bearing datum to the actual outer voussoir crown (including the arch ring's 0.55 m outer-profile rise), moved each keystone so its top meets that crown, and retained the 0.16 m wall overlap. Build and visual review pending.
+5. **Decision:** **Pending visual review.** Accept only when the continuous wall course visibly bears on both the arch crowns and keystones in the interior and cutaway renders.
