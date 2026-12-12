@@ -1157,6 +1157,51 @@ def build_cavea_collapse_edge():
                 )
                 cap.rotation_euler[2]=math.atan2(ty,tx)
 
+
+def build_radial_stair_support_walls():
+    """Build substantial radial masonry walls that flank the surviving stair lanes.
+
+    Paired stepped wall runs follow the three surviving cardinal vomitoria.
+    Their overlapping masonry lifts rise with the seating register, while
+    broad bearing piers mark the intersections with the annular galleries.
+    The southern lane remains absent with the collapsed seating.
+    """
+    rx0,ry0=P["arena_rx"]+6,P["arena_ry"]+6
+    rx1,ry1=P["outer_rx"]-12,P["outer_ry"]-12
+    segments=10
+    for lane,a in enumerate((0,math.pi/2,math.pi),start=1):
+        tx,ty=-math.sin(a),math.cos(a)
+        for side in (-1,1):
+            side_name="left" if side<0 else "right"
+            for idx in range(segments):
+                t0=idx/segments
+                t1=(idx+1)/segments
+                tm=(t0+t1)*.5
+                rx=rx0+(rx1-rx0)*tm
+                ry=ry0+(ry1-ry0)*tm
+                x,y,_=ellipse_point(rx,ry,a)
+                base0=1.8+t0*(P["cavea_rows"]*.34)
+                base1=1.8+t1*(P["cavea_rows"]*.34)
+                height=3.65
+                center_z=(base0+base1)*.5+height*.5
+                length=math.hypot(rx1-rx0,ry1-ry0)/segments+.18
+                wall=cube(
+                    "Radial stair support | lane %d | %s | wall %02d"%
+                    (lane,side_name,idx+1),
+                    (x+tx*side*2.45,y+ty*side*2.45,center_z),
+                    (length,.78,height),TUFA,.065
+                )
+                wall.rotation_euler[2]=a
+                if idx in (0,3,6,9):
+                    pier=cube(
+                        "Radial stair support | lane %d | %s | gallery pier %02d"%
+                        (lane,side_name,idx+1),
+                        (x+tx*side*2.45,y+ty*side*2.45,center_z+.42),
+                        (2.15,1.12,4.45),CUT,.07
+                    )
+                    pier.rotation_euler[2]=a
+
+
 def build_vomitoria_passages():
     """Build four covered radial access passages through the cavea."""
     rx0,ry0=P["arena_rx"]+6,P["arena_ry"]+6
@@ -1788,6 +1833,7 @@ def main():
         ("present-day ruin debris", build_present_day_ruins),
         ("southern buttresses", build_southern_buttresses),
         ("vomitoria passages", build_vomitoria_passages),
+        ("radial stair support walls", build_radial_stair_support_walls),
         ("ambulacrum arcades", build_ambulacrum_arcades),
         ("radial vaults", build_radial_vaults),
         ("arena and hypogeum", build_arena_and_hypogeum),
