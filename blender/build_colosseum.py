@@ -2047,6 +2047,10 @@ def validate():
     assert sum("Ambulacrum | level" in n and "| spandrel" in n for n in names)==P["bays"]*3, "Every inner annular arch crown must connect into the gallery structure"
     assert sum("Ambulacrum | level" in n and "| pier" in n for n in names)==P["bays"]*3, "All three inner annular galleries need a full 360-degree pier rhythm"
     assert sum("Ambulacrum | level" in n and "continuous 360-degree wall body" in n for n in names)==3, "Each inner annular gallery needs a substantial continuous 360-degree masonry wall body"
+    inner_bearing_walls=[o for o in meshes if o.name.startswith("Ambulacrum | level ") and "continuous 360-degree wall body" in o.name]
+    assert len(inner_bearing_walls)==3, "All three inner wall courses must remain present"
+    assert all(abs(float(o.get("bearing_overlap_m",999))-.16)<.01 for o in inner_bearing_walls), "Inner wall bases must overlap the arch crowns by 0.16 m"
+    assert all(abs(float(o.get("wall_bearing_bottom_z_m",999))-(float(o.get("arch_crown_z_m",0))-.16))<.01 for o in inner_bearing_walls), "Inner wall bottoms must use the actual arch-crown datum"
     assert sum("Ambulacrum | level" in n and "| radial wall return " in n for n in names)==48, "Each annular wall needs sixteen full-height radial masonry returns tying it to the arcade"
     assert sum("Radial vault | tier" in n and "| arch" in n for n in names)>=int(P["bays"]*2*.55), "Surviving radial vault tiers are incomplete"
     radial_vault_webs=sum("Radial vault | tier" in n and "| web" in n for n in names)
@@ -2125,7 +2129,7 @@ def validate():
     assert all(o.get("connects_ambulacrum_to_second_arcade",False) for o in connector_piers+connector_vaults+connector_webs+connector_courses), "Every connector element must bear on both structural rings"
     radial_returns=[o for o in meshes if o.name.startswith("Ambulacrum |") and "| radial wall return " in o.name]
     assert len(radial_returns)==48, "Each of three annular levels needs sixteen radial wall returns"
-    assert all(abs(float(o.get("radial_span_m",0))-4.9)<.01 and o.get("connects_inner_ring_to_arcade_bearing",False) for o in radial_returns), "Short radial buttresses must remain centred on the shared wall-and-arch bearing line"
+    assert all(abs(float(o.get("radial_span_m",0))-1.8)<.01 and o.get("connects_inner_ring_to_arcade_bearing",False) for o in radial_returns), "Short radial buttresses must remain centred on the shared wall-and-arch bearing line"
     for ret in radial_returns:
         row=int(ret.get("gallery_row",0))
         t=row/P["cavea_rows"]
