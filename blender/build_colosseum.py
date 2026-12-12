@@ -2263,53 +2263,21 @@ def validate():
             "units":"metres","status":"procedural geometry checks passed; dimensions are reconstruction parameters"}
 
 def export_optimized_browser_glb(path):
-    """Export a draw-call-optimized GLB without changing the editable Blender scene.
+    """Export the current scene directly for a fast, lossless browser GLB.
 
-    The source scene intentionally keeps architectural pieces individually named.
-    Browser viewing does not need thousands of separate objects, so temporary
-    duplicates are joined by identical material-slot layouts for export only.
+    Keep architectural objects separate in the editable scene and avoid the
+    expensive duplicate/apply/join pass. Viewer interaction improvements are
+    handled by the web component; geometry batching needs a separately
+    benchmarked exporter before it is enabled.
     """
-    scene=bpy.context.scene
-    temp=bpy.data.collections.new("TEMP | browser export batches")
-    scene.collection.children.link(temp)
-    buckets={}
-    for source in list(scene.objects):
-        if source.type!="MESH" or source.name.startswith("Section |") or source.name=="Site ground":
-            continue
-        slots=tuple(slot.material.name if slot.material else "__none__" for slot in source.material_slots)
-        key=slots or ("__none__",)
-        duplicate=source.copy()
-        duplicate.data=source.data.copy()
-        duplicate.name="Browser batch source | "+source.name
-        temp.objects.link(duplicate)
-        duplicate.matrix_world=source.matrix_world.copy()
-        buckets.setdefault(key,[]).append(duplicate)
-
-    merged=[]
-    for index,(material_key,objects) in enumerate(buckets.items(),start=1):
-        # Apply modifiers on the temporary copies so joining cannot silently
-        # discard modifiers that were attached to non-active source objects.
-        for obj in objects:
-            bpy.ops.object.select_all(action="DESELECT")
-            obj.select_set(True)
-            bpy.context.view_layer.objects.active=obj
-            for modifier in list(obj.modifiers):
-                bpy.ops.object.modifier_apply(modifier=modifier.name)
-        bpy.ops.object.select_all(action="DESELECT")
-        for obj in objects:
-            obj.select_set(True)
-        active=objects[0]
-        bpy.context.view_layer.objects.active=active
-        if len(objects)>1:
-            bpy.ops.object.join()
-        active.name="Colosseum browser batch %02d"%index
-        active.data.name=active.name+" mesh"
-        merged.append(active)
-
     bpy.ops.object.select_all(action="DESELECT")
-    for obj in merged:
+    export_objects=[]
+    for obj in bpy.context.scene.objects:
+        if obj.type!="MESH" or obj.name.startswith("Section |") or obj.name=="Site ground":
+            continue
         obj.select_set(True)
-    bpy.context.view_layer.objects.active=merged[0] if merged else None
+        export_objects.append(obj)
+    bpy.context.view_layer.objects.active=export_objects[0] if export_objects else None
     bpy.ops.export_scene.gltf(
         filepath=str(path),
         export_format="GLB",
@@ -2317,11 +2285,6 @@ def export_optimized_browser_glb(path):
         export_lights=False,
         use_selection=True,
     )
-    # Remove all temporary objects and their collection. The original,
-    # individually editable architectural scene remains untouched.
-    for obj in list(temp.objects):
-        bpy.data.objects.remove(obj,do_unlink=True)
-    bpy.data.collections.remove(temp)
     bpy.ops.object.select_all(action="DESELECT")
 
 
