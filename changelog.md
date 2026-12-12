@@ -340,15 +340,40 @@ Each task stays open until its local preview visibly matches the reference. A co
    - Keep the render gallery, editable Blender download, geometry report and separate final-release placeholder.
 
 4. **Result:**
-   - Preview builds now export a browser-viewable GLB alongside the editable Blender scene and five PNG review renders.
-   - CI checks that the GLB exists, is non-trivial in size and has a valid glTF binary header.
-   - The development page now includes an interactive model viewer above the supporting photo gallery.
-   - README updated to document the GLB preview and Pages experience.
-   - Changes are committed to `development`; a fresh Actions run must complete and deploy before the live page will show the viewer.
+   - Preview builds export a browser-viewable GLB alongside the editable Blender scene and five PNG review renders.
+   - The exporter excludes both render-only `Section |` helpers and the oversized `Site ground` object from the browser model; both remain available in the editable Blender scene and rendered previews.
+   - CI parses the GLB v2 JSON chunk and fails if a `Site ground` node is present, in addition to checking the binary header, declared file length and minimum size.
+   - The development page includes an interactive `<model-viewer>` above the five supporting renders, with orbit, zoom, pan and auto-rotation controls.
+   - README documents the GLB preview and Pages experience.
 
 5. **Decision:**
-   - GLB export, CI validation and GitHub Pages deployment succeeded in run `48902576015`.
-   - The first exported GLB included the 820 × 820 m site-ground plane. The Colosseum itself spans approximately 214 × 178 m, so the ground plane dominated automatic browser framing.
-   - The five CI renders were downloaded and visually inspected on 12 December 2026. They confirm the five review angles and the generated structural systems, but the radial-vault webs remain difficult to distinguish in the cutaway at this camera angle and need a clearer visual review.
-   - Exclude the oversized site-ground object from the browser GLB while retaining it in the editable Blender scene and rendered previews. Add a CI check that rejects a GLB containing the site-ground node.
-   - Browser interaction on the deployed page still needs a real desktop/mobile check. This does not constitute visual acceptance of the architecture or publication of the final release.
+   - GLB export, framing validation and GitHub Pages deployment succeeded in run `48905397109`; the browser GLB is approximately 14.4 MB.
+   - The CI check confirms the exported model contains no `Site ground` node, preventing the 820 × 820 m plane from dominating automatic viewer framing.
+   - The deployed artifact includes the interactive viewer, GLB, editable `.blend`, five renders and reports. The final-release route remains a placeholder.
+   - The page source and deployment succeeded, but actual orbit/zoom/pan interaction still needs a real desktop/mobile browser check. Do not mark browser interaction or architectural visual acceptance complete until that check is performed.
+
+
+## Task 8 — Make the radial-vault webs legible in the structural cutaway
+
+1. **Goal:**
+   - Make the cutaway communicate the connected masonry webs between the radial ribs, rather than allowing the cavea seating and vomitoria stairs to dominate the image.
+   - Preserve the exterior and interior review renders as unchanged architectural context.
+
+2. **Reference preview:**
+   - Current five-image artifact from run `48902576015`, especially `colosseum-cutaway.png`.
+   - Structural source: the 92 procedural radial-vault web panels and their paired radial ribs.
+
+3. **What I'll change:**
+   - Hide the cavea seating rows and vomitoria stair runs only during the dedicated cutaway render.
+   - Lower the cutaway camera to inspect the vault structure from beneath/along the gallery level.
+   - Keep these objects visible in the editable Blender scene and all other review views.
+   - Inspect the new cutaway image before accepting the visual change.
+
+4. **Result:**
+   - Updated the cutaway visibility pass to hide all `Cavea | row` and `Vomitorium | lane` objects for that render only.
+   - Lowered the cutaway camera from `(130, -225, 118)` to `(130, -225, 4)`, aiming at `(0, -1, 10)`.
+   - A fresh Blender 5.3.1 build and five-image artifact are running in Actions run `48909181470`.
+
+5. **Decision:**
+   - **Pending visual review.** Inspect the new `colosseum-cutaway.png` before accepting the camera and visibility changes.
+   - Do not mark Task 3's radial-vault web milestone visually accepted based on geometry counts alone.
