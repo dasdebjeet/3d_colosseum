@@ -406,17 +406,17 @@ def build_facade():
                 pier=cube("L%d bay %02d | pier"%(level+1,i+1),(px,py,remnant_z),
                           (pier_w,5.2,remnant_height),TRAV,.12)
                 # Rectangular masonry blocks must use the true ellipse normal,
-            # not the perpendicular to the ellipse tangent (those differ on
-            # a non-circular ellipse). Local Y is the radial bearing axis.
-            bearing_rotation=math.atan2(-nx,ny)
-            pier.rotation_euler[2]=bearing_rotation
+                # not the perpendicular to the ellipse tangent (those differ on
+                # a non-circular ellipse). Local Y is the radial bearing axis.
+                bearing_rotation=math.atan2(-nx,ny)
+                pier.rotation_euler[2]=bearing_rotation
                 # Shallow engaged pilaster on the exterior face of each pier.
                 pilaster_height=remnant_height*.72 if in_southern_collapse else height*.68
                 pilaster_z=z0+remnant_height*.56 if in_southern_collapse else z0+height*.48
                 pilaster=cube("L%d bay %02d | engaged pilaster"%(level+1,i+1),
                                (px+nx*1.08,py+ny*1.08,pilaster_z),
                                (pier_w*.48,.32,pilaster_height),CUT,.035)
-                pilaster.rotation_euler[2]=math.atan2(ty,tx)
+                pilaster.rotation_euler[2]=bearing_rotation
                 if in_southern_collapse:
                     # Exposed southern pier stumps terminate in broken,
                     # uneven masonry rather than a clean horizontal cut.
@@ -439,11 +439,11 @@ def build_facade():
                     base=cube("L%d bay %02d | pier base"%(level+1,i+1),
                               (px,py,z0+.38),
                               (pier_w*1.42,5.8,1.08),CUT,.075)
-                    base.rotation_euler[2]=math.atan2(ty,tx)
+                    base.rotation_euler[2]=bearing_rotation
                     capital=cube("L%d bay %02d | pier capital"%(level+1,i+1),
                                  (px,py,z0+height*.87),
                                  (pier_w*1.48,5.9,1.12),CUT,.075)
-                    capital.rotation_euler[2]=math.atan2(ty,tx)
+                    capital.rotation_euler[2]=bearing_rotation
                     cylinder("L%d bay %02d | impost"%(level+1,i+1),
                              (px,py,z0+height*.90),pier_w*.72,.42,CUT,12)
             if level<3 and not in_southern_collapse:
