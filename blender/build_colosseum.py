@@ -1418,7 +1418,7 @@ def build_ambulacrum_arcades():
         annular_wall=ellipse_wall(
             "Ambulacrum | level %d | continuous 360-degree wall body"%level,
             rx+bearing_offset+1.15,ry+bearing_offset+1.15,3.0,
-            gallery_z-.72,gallery_z+1.85,TUFA,max(320,bays*5))
+            spring_z-.25,gallery_z+1.85,TUFA,max(320,bays*5))
         annular_wall.hide_render=False
 
 
