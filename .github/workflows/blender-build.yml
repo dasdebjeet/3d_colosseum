@@ -123,6 +123,13 @@ jobs:
           if not blend.is_file() or blend.stat().st_size < 100_000:
               raise SystemExit("Editable Blender project is missing or unexpectedly small")
 
+          glb = out / "colosseum.glb"
+          if not glb.is_file() or glb.stat().st_size < 100_000:
+              raise SystemExit("Browser-viewable GLB is missing or unexpectedly small")
+          with glb.open("rb") as model:
+              if model.read(4) != b"glTF":
+                  raise SystemExit("Browser GLB has an invalid glTF binary header")
+
           preview_path = out / "preview-renders.json"
           if not preview_path.is_file():
               raise SystemExit("Blender did not write a fresh preview-renders.json")
@@ -169,6 +176,7 @@ jobs:
 
           print(f"Blender {os.environ.get('BLENDER_VERSION', '5.3.1')} preview validation passed")
           print(f"Editable scene: {blend.stat().st_size:,} bytes")
+          print(f"Browser GLB: {glb.stat().st_size:,} bytes")
           print(f"Review renders: {len(renders)} at {next(iter(dimensions))}")
           print(f"Radial-vault web panels: {report['radial_vault_web_panels']}")
           print(f"Mesh objects: {report['mesh_objects']:,}")
@@ -211,6 +219,11 @@ jobs:
               h1{font-weight:500;letter-spacing:-.045em;font-size:clamp(38px,6vw,68px);margin:.4rem 0}
               p{color:#b9b5aa;line-height:1.65}
               .hero{width:100%;max-height:720px;object-fit:cover;object-position:center;border:1px solid #ffffff22;border-radius:16px;margin:26px 0 12px}
+              .viewer{display:block;width:100%;height:min(72vh,760px);min-height:420px;margin:26px 0 12px;background:radial-gradient(ellipse at 50% 38%,#514532,#24231f 65%,#171916);border:1px solid #ffffff2b;border-radius:16px;--poster-color:transparent}
+              .viewer::part(default-progress-bar){background:#c5a978}
+              .viewer::part(default-progress-mask){background:#24231f}
+              .viewer-note{font-size:13px;color:#9f9a8d;margin-top:8px}
+              .section-title{font-size:22px;font-weight:500;letter-spacing:-.02em;margin-top:44px}
               .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px;margin:28px 0}
               figure{margin:0;background:#ffffff08;border:1px solid #ffffff1c;border-radius:12px;overflow:hidden}
               figure img{display:block;width:100%;height:auto}
@@ -224,7 +237,14 @@ jobs:
           <body>
             <p class="eyebrow">3D Colosseum / Blender reconstruction</p>
             <h1>Development build</h1>
-            <p>Latest validated procedural preview from the development branch. This is a work in progress, not the approved final release.</p>
+            <p>Latest validated procedural preview from the development branch. Rotate, zoom and inspect the reconstructed monument in 3D. This is a work in progress, not the approved final release.</p>
+            <h2 class="section-title">Explore the 3D model</h2>
+            <model-viewer class="viewer" src="colosseum.glb" alt="Interactive 3D reconstruction of the Colosseum" camera-controls touch-action="pan-y" auto-rotate rotation-per-second="8deg" shadow-intensity="1" exposure="1" environment-image="neutral" camera-orbit="35deg 68deg auto" min-camera-orbit="auto 10deg auto" max-camera-orbit="auto 100deg auto" interaction-prompt="auto" loading="eager">
+              <div slot="poster" style="color:#eee9df;padding:2rem">Loading interactive Colosseum model…</div>
+            </model-viewer>
+            <p class="viewer-note">Drag to orbit · Pinch or scroll to zoom · Right-drag to pan. The model is interactive; the images below are reference renders.</p>
+            <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer/dist/model-viewer.min.js"></script>
+            <h2 class="section-title">Render gallery</h2>
             <img class="hero" src="colosseum-three-quarter.png" alt="Three-quarter view of the Colosseum reconstruction">
             <section class="gallery" aria-label="Five review renders">
               <figure><a href="colosseum-south.png"><img loading="lazy" src="colosseum-south.png" alt="Southern ruin elevation"></a><figcaption>Southern ruin elevation</figcaption></figure>
@@ -254,7 +274,7 @@ jobs:
           HTML
 
           cat > site/index.html <<'HTML'
-          <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171916"><title>3D Colosseum — Blender reconstruction</title><style>:root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#171916;color:#eee9df}body{max-width:1000px;margin:0 auto;padding:clamp(24px,5vw,64px)}.eyebrow{letter-spacing:.18em;font-size:11px;color:#c5a978}h1{font-size:clamp(42px,8vw,86px);font-weight:500;letter-spacing:-.06em;line-height:.98;margin:20px 0}p{color:#b9b5aa;line-height:1.7;max-width:680px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:42px}.card{border:1px solid #ffffff24;background:#ffffff08;padding:24px;border-radius:14px}.card a{color:#d8c39a}.tag{font:11px ui-monospace,monospace;color:#a7a194}</style></head><body><p class="eyebrow">PROCEDURAL BLENDER RECONSTRUCTION</p><h1>The Flavian<br>Amphitheatre.</h1><p>An inspectable reconstruction of the Roman Colosseum, built from procedural Blender geometry. Explore the latest development build or the final release when approved.</p><section class="grid"><article class="card"><p class="tag">DEVELOPMENT / LATEST</p><h2>Work in progress</h2><p>Five review renders, build report and editable Blender project.</p><a href="./development/">Open latest build →</a></article><article class="card"><p class="tag">RELEASE / STABLE</p><h2>Final model</h2><p>The approved reconstruction will be published after visual and structural acceptance.</p><a href="./final/">Open final release →</a></article><article class="card"><p class="tag">HISTORY</p><h2>Build previews</h2><p>Commit-linked snapshots of validated development builds.</p><a href="./previews/">Open build archive →</a></article></section></body></html>
+          <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171916"><title>3D Colosseum — Blender reconstruction</title><style>:root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#171916;color:#eee9df}body{max-width:1000px;margin:0 auto;padding:clamp(24px,5vw,64px)}.eyebrow{letter-spacing:.18em;font-size:11px;color:#c5a978}h1{font-size:clamp(42px,8vw,86px);font-weight:500;letter-spacing:-.06em;line-height:.98;margin:20px 0}p{color:#b9b5aa;line-height:1.7;max-width:680px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:42px}.card{border:1px solid #ffffff24;background:#ffffff08;padding:24px;border-radius:14px}.card a{color:#d8c39a}.tag{font:11px ui-monospace,monospace;color:#a7a194}</style></head><body><p class="eyebrow">PROCEDURAL BLENDER RECONSTRUCTION</p><h1>The Flavian<br>Amphitheatre.</h1><p>An inspectable reconstruction of the Roman Colosseum, built from procedural Blender geometry. Explore the latest development build or the final release when approved.</p><section class="grid"><article class="card"><p class="tag">DEVELOPMENT / LATEST</p><h2>Work in progress</h2><p>Interactive 3D model, five review renders, build report and editable Blender project.</p><a href="./development/">Open latest build →</a></article><article class="card"><p class="tag">RELEASE / STABLE</p><h2>Final model</h2><p>The approved reconstruction will be published after visual and structural acceptance.</p><a href="./final/">Open final release →</a></article><article class="card"><p class="tag">HISTORY</p><h2>Build previews</h2><p>Commit-linked snapshots of validated development builds.</p><a href="./previews/">Open build archive →</a></article></section></body></html>
           HTML
 
           cat > site/build-info.json <<JSON
