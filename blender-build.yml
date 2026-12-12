@@ -1,0 +1,359 @@
+name: Colosseum — Blender CI
+
+on:
+  push:
+    branches: [development]
+    paths:
+      - "blender/**"
+      - ".github/workflows/blender-build.yml"
+  pull_request:
+    branches: [development]
+    paths:
+      - "blender/**"
+      - ".github/workflows/blender-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: colosseum-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  blender-preview:
+    name: Build and validate Blender preview
+    if: github.ref == 'refs/heads/development' || github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      BLENDER_VERSION: "5.3.1"
+      BLENDER_ARCHIVE: blender-5.3.1-linux-x64.tar.xz
+      BLENDER_BASE_URL: https://download.blender.org/release/Blender5.3
+
+    steps:
+      - name: Check out development source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install Blender runtime libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libegl1 libgl1 libgl1-mesa-dri libxkbcommon0 \
+            libx11-6 libxext6 libxi6 libxrender1 libxxf86vm1 \
+            libxfixes3 libxrandr2 libxinerama1 libxcursor1 \
+            libsm6 libice6 libdbus-1-3 libfontconfig1 libfreetype6
+
+      - name: Cache official Blender archive
+        id: blender-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/blender-5.3.1-linux-x64.tar.xz
+          key: blender-5.3.1-linux-x64-v1
+
+      - name: Download and verify Blender 5.3.1
+        if: steps.blender-cache.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/$BLENDER_ARCHIVE"
+          curl --fail --location --retry 3 --retry-delay 2 \
+            "$BLENDER_BASE_URL/$BLENDER_ARCHIVE" --output "$archive"
+
+      - name: Verify Blender archive checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          if ! curl --fail --location --retry 3 --retry-delay 2 \
+            "$BLENDER_BASE_URL/blender-$BLENDER_VERSION.sha256" \
+            --output blender.sha256; then
+            echo "Official checksum endpoint unavailable; retrying through Blender's mirror"
+            curl --fail --location --retry 3 --retry-delay 2 \
+              "https://mirror.blender.org/release/Blender5.3/blender-$BLENDER_VERSION.sha256" \
+              --output blender.sha256
+          fi
+          grep -F "$BLENDER_ARCHIVE" blender.sha256 | head -n 1 > blender-expected.sha256
+          test -s blender-expected.sha256
+          sha256sum --check blender-expected.sha256
+
+      - name: Install Blender 5.3.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          install_dir="$RUNNER_TEMP/blender-$BLENDER_VERSION"
+          mkdir -p "$install_dir"
+          tar -xJf "$RUNNER_TEMP/$BLENDER_ARCHIVE" \
+            --strip-components=1 -C "$install_dir"
+          echo "$install_dir" >> "$GITHUB_PATH"
+
+      - name: Confirm Blender version
+        run: |
+          blender --version | tee "$RUNNER_TEMP/blender-version.txt"
+          grep -F "Blender $BLENDER_VERSION" "$RUNNER_TEMP/blender-version.txt"
+
+      - name: Build development preview
+        env:
+          COLOSSEUM_RENDER_QUALITY: preview
+          COLOSSEUM_PREVIEW_RESOLUTION: "45"
+          COLOSSEUM_PREVIEW_SAMPLES: "8"
+          COLOSSEUM_BUILD_COMMIT: ${{ github.sha }}
+          OMP_NUM_THREADS: "2"
+          TBB_NUM_THREADS: "2"
+        run: |
+          blender --background --factory-startup --threads 2 \
+            --python-exit-code 1 --python blender/build_colosseum.py
+
+      - name: Validate preview outputs and geometry report
+        env:
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import struct
+          from pathlib import Path
+
+          out = Path("output")
+          required = {
+              "colosseum-south.png",
+              "colosseum-exterior.png",
+              "colosseum-three-quarter.png",
+              "colosseum-interior-wall.png",
+              "colosseum-stair-supports.png",
+              "colosseum-cutaway.png",
+          }
+
+          blend = out / "colosseum.blend"
+          if not blend.is_file() or blend.stat().st_size < 100_000:
+              raise SystemExit("Editable Blender project is missing or unexpectedly small")
+
+          glb = out / "colosseum.glb"
+          if not glb.is_file() or glb.stat().st_size < 100_000:
+              raise SystemExit("Browser-viewable GLB is missing or unexpectedly small")
+          with glb.open("rb") as model:
+              header = model.read(12)
+              if len(header) != 12 or header[:4] != b"glTF":
+                  raise SystemExit("Browser GLB has an invalid glTF binary header")
+              version, declared_length = struct.unpack("<II", header[4:])
+              if version != 2 or declared_length != glb.stat().st_size:
+                  raise SystemExit("Browser GLB has an invalid version or declared length")
+              chunk_header = model.read(8)
+              if len(chunk_header) != 8:
+                  raise SystemExit("Browser GLB JSON chunk is missing")
+              json_length, chunk_type = struct.unpack("<II", chunk_header)
+              if chunk_type != 0x4E4F534A:
+                  raise SystemExit("Browser GLB does not start with a JSON chunk")
+              gltf = json.loads(model.read(json_length).decode("utf-8").rstrip(" \\t\\r\\n\\0"))
+              node_names = {node.get("name", "") for node in gltf.get("nodes", [])}
+              if "Site ground" in node_names:
+                  raise SystemExit("Browser GLB still includes the oversized site-ground plane")
+
+          preview_path = out / "preview-renders.json"
+          if not preview_path.is_file():
+              raise SystemExit("Blender did not write a fresh preview-renders.json")
+          preview = json.loads(preview_path.read_text(encoding="utf-8"))
+          if preview.get("quality") != "preview":
+              raise SystemExit("Preview report has the wrong build quality")
+          if preview.get("commit") != os.environ["EXPECTED_COMMIT"]:
+              raise SystemExit("Preview report belongs to a different source commit")
+          if preview.get("all_renders_present") is not True:
+              raise SystemExit("Blender did not mark all preview renders present")
+          if preview.get("eevee_render_samples") != 8:
+              raise SystemExit(
+                   "CI preview must use 8 EEVEE render samples; found "
+                  f"{preview.get('eevee_render_samples')}"
+              )
+
+          renders = preview.get("renders", [])
+          actual = {item.get("file") for item in renders}
+          if len(renders) != 6 or actual != required:
+              raise SystemExit(f"Expected exactly six review renders; got {sorted(actual)}")
+
+          dimensions = set()
+          for item in renders:
+              name = item["file"]
+              image = out / name
+              if not image.is_file() or image.stat().st_size <= 10_000:
+                  raise SystemExit(f"Missing or undersized render: {name}")
+              data = image.read_bytes()
+              if data[:8] != b"\x89PNG\r\n\x1a\n" or len(data) < 24:
+                  raise SystemExit(f"Invalid PNG file: {name}")
+              width, height = struct.unpack_from(">II", data, 16)
+              if width < 800 or height < 600:
+                  raise SystemExit(f"Render resolution too small: {name} ({width}x{height})")
+              dimensions.add((width, height))
+          if len(dimensions) != 1:
+              raise SystemExit(f"Review renders have inconsistent dimensions: {dimensions}")
+
+          report_path = out / "build-report.json"
+          if not report_path.is_file():
+              raise SystemExit("Geometry build report is missing")
+          report = json.loads(report_path.read_text(encoding="utf-8"))
+          if report.get("radial_vault_web_panels") != 92:
+              raise SystemExit(
+                  "Expected 92 radial-vault masonry webs; found "
+                  f"{report.get('radial_vault_web_panels')}"
+              )
+          if report.get("mesh_objects", 0) < 5000:
+              raise SystemExit("Generated scene is missing expected architectural detail")
+
+          print(f"Blender {os.environ.get('BLENDER_VERSION', '5.3.1')} preview validation passed")
+          print(f"Editable scene: {blend.stat().st_size:,} bytes")
+          print(f"Browser GLB: {glb.stat().st_size:,} bytes")
+          print(f"Review renders: {len(renders)} at {next(iter(dimensions))}")
+          print(f"Radial-vault web panels: {report['radial_vault_web_panels']}")
+          print(f"Mesh objects: {report['mesh_objects']:,}")
+          PY
+
+      - name: Upload validated Blender preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: colosseum-preview-${{ github.sha }}
+          path: output/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Assemble development Pages site
+        if: github.ref == 'refs/heads/development'
+        env:
+          BUILD_COMMIT: ${{ github.sha }}
+          RUN_NUMBER: ${{ github.run_number }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p site/development site/previews/"$BUILD_COMMIT" site/final
+          cp -a output/. site/development/
+          cp -a output/. "site/previews/$BUILD_COMMIT/"
+
+          cat > site/development/index.html <<'HTML'
+          <!doctype html>
+          <html lang="en">
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width,initial-scale=1">
+            <meta name="theme-color" content="#171916">
+            <title>Colosseum — Development build</title>
+            <style>
+              :root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui;background:#171916;color:#eee9df}
+              *{box-sizing:border-box}
+              body{margin:0;padding:clamp(18px,4vw,56px);max-width:1440px;margin-inline:auto}
+              a{color:#d8c39a}
+              .eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#c5a978}
+              h1{font-weight:500;letter-spacing:-.045em;font-size:clamp(38px,6vw,68px);margin:.4rem 0}
+              p{color:#b9b5aa;line-height:1.65}
+              .hero{width:100%;max-height:720px;object-fit:cover;object-position:center;border:1px solid #ffffff22;border-radius:16px;margin:26px 0 12px}
+              .viewer{display:block;width:100%;height:min(72vh,760px);min-height:420px;margin:26px 0 12px;background:radial-gradient(ellipse at 50% 38%,#514532,#24231f 65%,#171916);border:1px solid #ffffff2b;border-radius:16px;--poster-color:transparent}
+              .viewer::part(default-progress-bar){background:#c5a978}
+              .viewer::part(default-progress-mask){background:#24231f}
+              .viewer-note{font-size:13px;color:#9f9a8d;margin-top:8px}
+              .section-title{font-size:22px;font-weight:500;letter-spacing:-.02em;margin-top:44px}
+              .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px;margin:28px 0}
+              figure{margin:0;background:#ffffff08;border:1px solid #ffffff1c;border-radius:12px;overflow:hidden}
+              figure img{display:block;width:100%;height:auto}
+              figcaption{padding:12px 15px;color:#c9c2b4;font-size:13px}
+              .preview-trigger{display:block;width:100%;padding:0;border:0;background:transparent;cursor:zoom-in;text-align:left}
+              .preview-trigger:focus-visible{outline:3px solid #d8c39a;outline-offset:4px}
+              .image-viewer{position:fixed;inset:0;z-index:50;display:none;background:#090a09ed;backdrop-filter:blur(10px);padding:clamp(12px,3vw,32px)}
+              .image-viewer[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px}
+              .image-viewer-bar,.image-viewer-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+              .image-viewer button{border:1px solid #ffffff35;background:#24231f;color:#eee9df;border-radius:9px;padding:10px 14px;font:inherit;cursor:pointer}
+              .image-viewer button:hover{background:#39352c}
+              .image-viewer-stage{min-height:0;display:grid;place-items:center;overflow:auto}
+              .image-viewer-stage img{display:block;max-width:100%;max-height:100%;object-fit:contain;transform-origin:center;transition:transform .15s ease;user-select:none}
+              .image-viewer-caption{color:#c9c2b4;font-size:13px;text-align:center}
+              .image-viewer-count{font:12px ui-monospace,monospace;color:#b9b5aa}
+              @media(max-width:600px){.image-viewer{padding:10px}.image-viewer button{padding:9px 11px}}
+              .downloads,.nav{display:flex;gap:18px;flex-wrap:wrap;margin:22px 0}
+              .downloads a{padding:11px 14px;border:1px solid #ffffff2b;border-radius:8px;text-decoration:none}
+              .meta{font:12px ui-monospace,monospace;color:#9c998f;overflow-wrap:anywhere}
+              footer{border-top:1px solid #ffffff20;margin-top:40px;padding-top:18px}
+            </style>
+          </head>
+          <body>
+            <p class="eyebrow">3D Colosseum / Blender reconstruction</p>
+            <h1>Development build</h1>
+            <p>Latest validated procedural preview from the development branch. Rotate, zoom and inspect the reconstructed monument in 3D. This is a work in progress, not the approved final release.</p>
+            <h2 class="section-title">Explore the 3D model</h2>
+            <model-viewer class="viewer" src="colosseum.glb" alt="Interactive 3D reconstruction of the Colosseum" camera-controls touch-action="pan-y" auto-rotate rotation-per-second="8deg" shadow-intensity="1" exposure="1" environment-image="neutral" camera-orbit="35deg 68deg auto" min-camera-orbit="auto 10deg auto" max-camera-orbit="auto 100deg auto" interaction-prompt="auto" loading="eager">
+              <div slot="poster" style="color:#eee9df;padding:2rem">Loading interactive Colosseum model…</div>
+            </model-viewer>
+            <p class="viewer-note">Drag to orbit · Pinch or scroll to zoom · Right-drag to pan. The model is interactive; the images below are reference renders.</p>
+            <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer/dist/model-viewer.min.js"></script>
+            <h2 class="section-title">Render gallery</h2>
+            <button class="preview-trigger" type="button" data-preview="0" aria-label="Open large preview: Three-quarter view"><img class="hero" src="colosseum-three-quarter.png" alt="Three-quarter view of the Colosseum reconstruction"></button>
+            <section class="gallery" aria-label="Six review renders">
+              <figure><button class="preview-trigger" type="button" data-preview="1" aria-label="Open large preview: Southern ruin elevation"><img loading="lazy" src="colosseum-south.png" alt="Southern ruin elevation"></button><figcaption>Southern ruin elevation</figcaption></figure>
+              <figure><button class="preview-trigger" type="button" data-preview="2" aria-label="Open large preview: Exterior presentation"><img loading="lazy" src="colosseum-exterior.png" alt="Exterior presentation view"></button><figcaption>Exterior presentation</figcaption></figure>
+              <figure><button class="preview-trigger" type="button" data-preview="3" aria-label="Open large preview: Southern inner wall"><img loading="lazy" src="colosseum-interior-wall.png" alt="Southern inner wall"></button><figcaption>Southern inner wall</figcaption></figure>
+              <figure><button class="preview-trigger" type="button" data-preview="4" aria-label="Open large preview: Paired radial stair support walls"><img loading="lazy" src="colosseum-stair-supports.png" alt="Dedicated view of six paired radial stair support walls and gallery bearings"></button><figcaption>Paired radial stair support walls</figcaption></figure>
+              <figure><button class="preview-trigger" type="button" data-preview="5" aria-label="Open large preview: Radial vault cutaway"><img loading="lazy" src="colosseum-cutaway.png" alt="Radial vault structural cutaway"></button><figcaption>Radial vault cutaway</figcaption></figure>
+            </section>
+            <nav class="downloads">
+              <a href="colosseum.blend" download>Download Blender project (.blend)</a>
+              <a href="build-report.json">Geometry report</a>
+              <a href="preview-renders.json">Preview QA report</a>
+            </nav>
+            <nav class="nav"><a href="../">Project home</a><a href="../final/">Final release</a><a href="../previews/">Build archive</a></nav>
+            <footer><p class="meta">Branch: development · Commit: BUILD_COMMIT_PLACEHOLDER · Actions build #BUILD_RUN_PLACEHOLDER</p></footer>
+            <section class="image-viewer" id="imageViewer" role="dialog" aria-modal="true" aria-label="Image preview" aria-hidden="true">
+              <div class="image-viewer-bar"><span class="image-viewer-count" id="imageViewerCount">1 / 5</span><button type="button" id="imageViewerClose" aria-label="Close image preview">Close ✕</button></div>
+              <div class="image-viewer-stage"><img id="imageViewerImage" alt=""></div>
+              <div><p class="image-viewer-caption" id="imageViewerCaption"></p><div class="image-viewer-controls"><div><button type="button" id="imageViewerPrev">← Previous</button> <button type="button" id="imageViewerNext">Next →</button></div><div><button type="button" id="imageViewerZoomOut">−</button> <button type="button" id="imageViewerReset">Reset zoom</button> <button type="button" id="imageViewerZoomIn">+</button></div></div></div>
+            </section>
+            <script>
+              (()=>{const triggers=[...document.querySelectorAll('[data-preview]')],dialog=document.getElementById('imageViewer'),image=document.getElementById('imageViewerImage'),caption=document.getElementById('imageViewerCaption'),count=document.getElementById('imageViewerCount'),entries=triggers.map(b=>({src:b.querySelector('img').getAttribute('src'),alt:b.querySelector('img').alt}));let index=0,zoom=1,lastFocus=null;const render=()=>{const item=entries[index];image.src=item.src;image.alt=item.alt;caption.textContent=item.alt;count.textContent=(index+1)+' / '+entries.length;image.style.transform='scale('+zoom+')';};const open=i=>{index=i;zoom=1;lastFocus=document.activeElement;render();dialog.setAttribute('aria-hidden','false');dialog.setAttribute('open','');document.body.style.overflow='hidden';document.getElementById('imageViewerClose').focus();};const close=()=>{dialog.removeAttribute('open');dialog.setAttribute('aria-hidden','true');document.body.style.overflow='';if(lastFocus)lastFocus.focus();};const move=d=>{index=(index+d+entries.length)%entries.length;zoom=1;render();};triggers.forEach(b=>b.addEventListener('click',()=>open(Number(b.dataset.preview))));document.getElementById('imageViewerClose').addEventListener('click',close);document.getElementById('imageViewerPrev').addEventListener('click',()=>move(-1));document.getElementById('imageViewerNext').addEventListener('click',()=>move(1));document.getElementById('imageViewerZoomIn').addEventListener('click',()=>{zoom=Math.min(zoom+.25,4);render();});document.getElementById('imageViewerZoomOut').addEventListener('click',()=>{zoom=Math.max(zoom-.25,.5);render();});document.getElementById('imageViewerReset').addEventListener('click',()=>{zoom=1;render();});dialog.addEventListener('click',e=>{if(e.target===dialog)close();});document.addEventListener('keydown',e=>{if(!dialog.hasAttribute('open'))return;if(e.key==='Escape')close();if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1);});})();
+            </script>
+          </body>
+          </html>
+          HTML
+          sed -i "s/BUILD_COMMIT_PLACEHOLDER/$BUILD_COMMIT/g; s/BUILD_RUN_PLACEHOLDER/$RUN_NUMBER/g" site/development/index.html
+          cp site/development/index.html "site/previews/$BUILD_COMMIT/index.html"
+
+          cat > site/previews/index.html <<HTML
+          <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Colosseum build archive</title><style>body{max-width:850px;margin:4rem auto;padding:0 1.5rem;background:#171916;color:#eee9df;font:16px system-ui;line-height:1.6}a{color:#d8c39a}code{overflow-wrap:anywhere}</style></head><body><p>3D COLOSSEUM / BUILD ARCHIVE</p><h1>Development previews</h1><p>Latest validated Pages build:</p><p><a href="./$BUILD_COMMIT/">Open build #$RUN_NUMBER</a></p><p><code>$BUILD_COMMIT</code></p><p><a href="../development/">Latest development build</a> · <a href="../">Project home</a></p></body></html>
+          HTML
+
+          cat > site/final/index.html <<'HTML'
+          <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Colosseum — Final release</title><style>body{max-width:800px;margin:5rem auto;padding:0 1.5rem;background:#171916;color:#eee9df;font:16px system-ui;line-height:1.6}a{color:#d8c39a}</style></head><body><p>3D COLOSSEUM / RELEASE</p><h1>Final model in progress</h1><p>The final model will be published here after the Blender reconstruction passes its visual and structural acceptance checks. Development previews are available now.</p><a href="../development/">View latest development build</a></body></html>
+          HTML
+
+          cat > site/index.html <<'HTML'
+          <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171916"><title>3D Colosseum — Blender reconstruction</title><style>:root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#171916;color:#eee9df}body{max-width:1000px;margin:0 auto;padding:clamp(24px,5vw,64px)}.eyebrow{letter-spacing:.18em;font-size:11px;color:#c5a978}h1{font-size:clamp(42px,8vw,86px);font-weight:500;letter-spacing:-.06em;line-height:.98;margin:20px 0}p{color:#b9b5aa;line-height:1.7;max-width:680px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:42px}.card{border:1px solid #ffffff24;background:#ffffff08;padding:24px;border-radius:14px}.card a{color:#d8c39a}.tag{font:11px ui-monospace,monospace;color:#a7a194}</style></head><body><p class="eyebrow">PROCEDURAL BLENDER RECONSTRUCTION</p><h1>The Flavian<br>Amphitheatre.</h1><p>An inspectable reconstruction of the Roman Colosseum, built from procedural Blender geometry. Explore the latest development build or the final release when approved.</p><section class="grid"><article class="card"><p class="tag">DEVELOPMENT / LATEST</p><h2>Work in progress</h2><p>Interactive 3D model, five review renders, build report and editable Blender project.</p><a href="./development/">Open latest build →</a></article><article class="card"><p class="tag">RELEASE / STABLE</p><h2>Final model</h2><p>The approved reconstruction will be published after visual and structural acceptance.</p><a href="./final/">Open final release →</a></article><article class="card"><p class="tag">HISTORY</p><h2>Build previews</h2><p>Commit-linked snapshots of validated development builds.</p><a href="./previews/">Open build archive →</a></article></section></body></html>
+          HTML
+
+          cat > site/build-info.json <<JSON
+          {"repository":"dasdebjeet/3d_colosseum","development_commit":"$BUILD_COMMIT","actions_run":$RUN_NUMBER,"final_available":false}
+          JSON
+
+      - name: Upload GitHub Pages artifact
+        if: github.ref == 'refs/heads/development'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./site
+
+  deploy-development-pages:
+    name: Publish development Pages site
+    if: github.ref == 'refs/heads/development'
+    needs: blender-preview
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: colosseum-pages-development
+      cancel-in-progress: true
+    environment:
+      name: github-pages-development
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Deploy development site
+        id: deployment
+        uses: actions/deploy-pages@v4
