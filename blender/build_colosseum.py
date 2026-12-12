@@ -1410,14 +1410,15 @@ def build_ambulacrum_arcades():
             )
             spandrel.rotation_euler[2]=math.atan2(ty,tx)
 
-        # A continuous annular masonry crown closes the top of every arcade.
-        # The arch openings remain below it, but the gallery is no longer read
-        # as a disconnected row of arches: each level has a full 360-degree
-        # load-bearing wall band tied into the radial partitions.
-        annular_wall=ellipse_wall_sector(
-            "Ambulacrum | level %d | continuous 360-degree wall crown"%level,
-            rx+bearing_offset,ry+bearing_offset,2.0,
-            gallery_z-.62,gallery_z+1.18,TUFA,0.0,2*math.pi, max(240,bays*4))
+        # A substantial concentric masonry wall body sits behind each arcade.
+        # It is a closed 360-degree ellipse, not a thin crown or a partial
+        # southern fragment. The arch ring remains on its inner face, while
+        # the deeper wall core provides a continuous bearing mass for the
+        # gallery and radial stair partitions.
+        annular_wall=ellipse_wall(
+            "Ambulacrum | level %d | continuous 360-degree wall body"%level,
+            rx+bearing_offset+1.15,ry+bearing_offset+1.15,3.0,
+            gallery_z-.72,gallery_z+1.85,TUFA,max(320,bays*5))
         annular_wall.hide_render=False
 
 
@@ -1833,7 +1834,7 @@ def validate():
     assert sum("Ambulacrum | level" in n and "| arch" in n for n in names)==P["bays"]*3, "All three inner annular arcades must complete 360 degrees"
     assert sum("Ambulacrum | level" in n and "| spandrel" in n for n in names)==P["bays"]*3, "Every inner annular arch crown must connect into the gallery structure"
     assert sum("Ambulacrum | level" in n and "| pier" in n for n in names)==P["bays"]*3, "All three inner annular galleries need a full 360-degree pier rhythm"
-    assert sum("Ambulacrum | level" in n and "continuous 360-degree wall crown" in n for n in names)==3, "Each inner annular gallery needs a continuous 360-degree masonry wall crown"
+    assert sum("Ambulacrum | level" in n and "continuous 360-degree wall body" in n for n in names)==3, "Each inner annular gallery needs a substantial continuous 360-degree masonry wall body"
     assert sum("Radial vault | tier" in n and "| arch" in n for n in names)>=int(P["bays"]*2*.55), "Surviving radial vault tiers are incomplete"
     radial_vault_webs=sum("Radial vault | tier" in n and "| web" in n for n in names)
     expected_radial_vault_webs=sum(
