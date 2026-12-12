@@ -400,10 +400,11 @@ Each task stays open until its local preview visibly matches the reference. A co
 
 4. **Result:**
    - Added a CI-only `COLOSSEUM_PREVIEW_SAMPLES=32` setting; the builder writes the actual EEVEE sample count into `preview-renders.json`.
-   - CI now rejects a preview artifact that does not report exactly 32 samples.
+   - CI rejects a preview artifact that does not report exactly 32 samples.
    - Local preview defaults to 64 samples unless explicitly overridden; final rendering remains unchanged.
-   - A new build is triggered by commit `15aa3d03628a1e75ebb6f388dfddbb0b702cd76c`.
+   - The first 32-sample run `48911464984` stopped before Blender installation because the official checksum endpoint returned HTTP 403; no render-quality conclusion can be drawn from that run.
+   - Added a fallback to Blender's official mirror for the checksum file, retaining SHA-256 verification of the cached official archive.
 
 5. **Decision:**
-   - **Pending performance and image-quality review.** Measure the complete build/deploy time and inspect all five images before deciding whether 32 samples is acceptable.
+   - **Pending a successful performance and image-quality run.** Measure the complete build/deploy time and inspect all five images before deciding whether 32 samples is acceptable.
    - The five-minute target is not yet achieved.
