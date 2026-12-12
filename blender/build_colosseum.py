@@ -78,37 +78,41 @@ def mat(name, color, rough=.88, metallic=0):
     # baked image textures if/when a dedicated bake pass is added.
     return m
 
-TRAV=mat("Travertine | sun-warmed",(.43,.32,.22))
-CUT=mat("Travertine | cut edges",(.58,.44,.29))
-TUFA=mat("Tufa | structural core",(.24,.19,.13))
-CONC=mat("Roman concrete | vaults",(.21,.17,.12))
-MARBLE=mat("Marble | podium",(.60,.51,.38),.72)
-WOOD=mat("Timber | upper seating",(.25,.15,.08),.78)
-GROUND=mat("Archaeological ground",(.105,.085,.06))
-DARK=mat("Hypogeum shadow",(.075,.065,.05))
-BRICK_MORTAR=mat("Roman brick | recessed dark mortar",(.18,.105,.075),.98)
-BRICK=mat("Roman brick | weathered red",(.32,.14,.095),.92)
-BRICK_LIGHT=mat("Roman brick | faded faces",(.41,.22,.15),.9)
+# A natural, sun-aged Roman palette: warm ivory/ochre travertine, slightly
+# darker tufa and concrete cores, restrained terracotta brick, pale stone
+# trim, dark recessed joints and weathered timber. Values are intentionally
+# earthy rather than saturated so the exported GLB reads like real masonry.
+TRAV=mat("Travertine | sun-warmed ivory",(.62,.49,.33))
+CUT=mat("Travertine | fresh cut edges",(.73,.61,.43))
+TUFA=mat("Tufa | warm grey-brown structural core",(.36,.31,.24))
+CONC=mat("Roman concrete | warm mineral vaults",(.31,.27,.21))
+MARBLE=mat("Marble | pale limestone podium",(.76,.67,.51),.78)
+WOOD=mat("Timber | aged dark oak",(.29,.18,.095),.82)
+GROUND=mat("Archaeological ground | dusty earth",(.19,.15,.105))
+DARK=mat("Hypogeum shadow | deep umber",(.085,.071,.052))
+BRICK_MORTAR=mat("Roman brick | recessed dark mortar",(.20,.115,.075),.98)
+BRICK=mat("Roman brick | weathered terracotta",(.48,.205,.125),.92)
+BRICK_LIGHT=mat("Roman brick | sun-faded terracotta faces",(.61,.31,.205),.9)
 
 # A restrained, deterministic travertine palette prevents the thousands of
 # individually modelled masonry blocks from reading as one flat beige surface.
 # Variants remain simple Principled materials and export cleanly to glTF.
 STONE_VARIANTS = {
     TRAV.name: [
-        mat("Travertine variation | warm",(.43,.32,.22)),
-        mat("Travertine variation | pale",(.49,.37,.26)),
-        mat("Travertine variation | weathered",(.37,.28,.20)),
-        mat("Travertine variation | ochre",(.46,.33,.21)),
+        mat("Travertine variation | warm cream",(.64,.51,.35)),
+        mat("Travertine variation | pale ivory",(.72,.60,.43)),
+        mat("Travertine variation | weathered beige",(.55,.44,.31)),
+        mat("Travertine variation | golden ochre",(.67,.52,.33)),
     ],
     CUT.name: [
-        mat("Cut travertine variation | light",(.58,.44,.29)),
-        mat("Cut travertine variation | cream",(.63,.49,.33)),
-        mat("Cut travertine variation | aged",(.53,.40,.27)),
+        mat("Cut travertine variation | limestone",(.75,.63,.46)),
+        mat("Cut travertine variation | cream",(.80,.69,.52)),
+        mat("Cut travertine variation | aged",(.67,.55,.39)),
     ],
     TUFA.name: [
-        mat("Tufa variation | deep",(.24,.19,.13)),
-        mat("Tufa variation | warm",(.28,.21,.14)),
-        mat("Tufa variation | cool",(.21,.18,.14)),
+        mat("Tufa variation | deep grey-brown",(.32,.27,.21)),
+        mat("Tufa variation | warm brown",(.40,.33,.25)),
+        mat("Tufa variation | cool ash",(.31,.30,.26)),
     ],
 }
 
@@ -2264,11 +2268,11 @@ def main():
     sky.location=(-420,80)
     world_bg.location=(-160,80)
     world_links.new(sky.outputs["Color"],world_bg.inputs["Color"])
-    world_bg.inputs["Strength"].default_value=.55
+    world_bg.inputs["Strength"].default_value=.62
     scene.render.film_transparent=False
     scene.view_settings.view_transform="AgX"
     scene.view_settings.look="AgX - Medium High Contrast"
-    scene.view_settings.exposure=.8
+    scene.view_settings.exposure=1.0
     scene.view_settings.gamma=1.0
     bpy.ops.object.light_add(type="AREA",location=(25,-75,125))
     key=bpy.context.object; key.data.energy=24000; key.data.shape="DISK"; key.data.size=82
