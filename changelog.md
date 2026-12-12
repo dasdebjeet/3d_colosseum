@@ -144,9 +144,9 @@
 
 ## Task 18 — Add the second concentric outer-style arcade
 
-1. **Goal:** Add the missing substantial oval arcade immediately outside the inner retaining ring, echoing the principal exterior façade.
+1. **Goal:** Add a substantial second oval arcade immediately outside the principal outer façade, echoing its four-storey architectural language.
 2. **Reference preview:** Latest successful structural-alignment build, run `49009570923`, plus the current four-level outer façade.
-3. **What I'll change:** Add a four-register, 80-bay concentric arcade at the intermediate oval (72 × 56 m), with paired piers, bases, capitals, three tiers of voussoir arches, keystones and a solid attic register.
+3. **What I'll change:** Add a four-register, 80-bay concentric arcade at 101 × 85 m (7 m beyond the principal 94 × 78 m façade), with paired piers, bases, capitals, three tiers of voussoir arches, keystones and a solid attic register.
 4. **Result:** Added the second arcaded shell as a separate Blender build stage on `development`; build validation and fresh renders are pending.
 5. **Decision:** **Pending visual review.** Accept only if the new ring is clearly visible between the principal outer structure and the inner retaining wall, with arches and supports aligned and no floating intersections.
 
@@ -158,3 +158,12 @@
 3. **What I'll change:** Lower each of the four annular spandrel-course bearing faces to overlap its corresponding arch crown by 0.16 m; preserve the four-storey shell and three arched registers.
 4. **Result:** Corrected the bearing datum to the actual outer voussoir crown (including the arch ring's 0.55 m outer-profile rise), moved each keystone so its top meets that crown, and retained the 0.16 m wall overlap. Build and visual review pending.
 5. **Decision:** **Pending visual review.** Accept only when the continuous wall course visibly bears on both the arch crowns and keystones in the interior and cutaway renders.
+
+
+## Task 20 — Move the second arcade outside the principal façade
+
+1. **Goal:** Place the second outer-style arcade where requested: immediately outside and concentric with the main outer wall, not between the main façade and inner retaining ring.
+2. **Reference preview:** Task 18 preview, run `49010351192`, where the 72 × 56 m arcade was incorrectly placed inward of the 94 × 78 m principal façade.
+3. **What I'll change:** Move the complete four-register arcade to a 101 × 85 m ellipse, 7 m outward on both axes from the principal 94 × 78 m façade; preserve its 80 bays, three arched registers, attic register and wall-on-arch bearing geometry.
+4. **Result:** Updated the geometry and added validator assertions for the 101 × 85 m placement and 7 m outward offset; fresh build and visual review pending.
+5. **Decision:** **Pending visual review.** Accept only if the second arcade reads as the next outer concentric shell beyond the main façade, with a clear gap and no intersection.
