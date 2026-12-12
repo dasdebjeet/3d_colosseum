@@ -2262,6 +2262,69 @@ def validate():
             "section_half_rings":20,"southern_paving_slabs":129,"pillar_imprints":44,"flush_route_markers":8,"southern_arch_numbers":"XVIII–LX","southern_crepidoma_steps":2,
             "units":"metres","status":"procedural geometry checks passed; dimensions are reconstruction parameters"}
 
+def export_optimized_browser_glb(path):
+    """Export a draw-call-optimized GLB without changing the editable Blender scene.
+
+    The source scene intentionally keeps architectural pieces individually named.
+    Browser viewing does not need thousands of separate objects, so temporary
+    duplicates are joined by identical material-slot layouts for export only.
+    """
+    scene=bpy.context.scene
+    temp=bpy.data.collections.new("TEMP | browser export batches")
+    scene.collection.children.link(temp)
+    buckets={}
+    for source in list(scene.objects):
+        if source.type!="MESH" or source.name.startswith("Section |") or source.name=="Site ground":
+            continue
+        slots=tuple(slot.material.name if slot.material else "__none__" for slot in source.material_slots)
+        key=slots or ("__none__",)
+        duplicate=source.copy()
+        duplicate.data=source.data.copy()
+        duplicate.name="Browser batch source | "+source.name
+        temp.objects.link(duplicate)
+        duplicate.matrix_world=source.matrix_world.copy()
+        buckets.setdefault(key,[]).append(duplicate)
+
+    merged=[]
+    for index,(material_key,objects) in enumerate(buckets.items(),start=1):
+        # Apply modifiers on the temporary copies so joining cannot silently
+        # discard modifiers that were attached to non-active source objects.
+        for obj in objects:
+            bpy.ops.object.select_all(action="DESELECT")
+            obj.select_set(True)
+            bpy.context.view_layer.objects.active=obj
+            for modifier in list(obj.modifiers):
+                bpy.ops.object.modifier_apply(modifier=modifier.name)
+        bpy.ops.object.select_all(action="DESELECT")
+        for obj in objects:
+            obj.select_set(True)
+        active=objects[0]
+        bpy.context.view_layer.objects.active=active
+        if len(objects)>1:
+            bpy.ops.object.join()
+        active.name="Colosseum browser batch %02d"%index
+        active.data.name=active.name+" mesh"
+        merged.append(active)
+
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in merged:
+        obj.select_set(True)
+    bpy.context.view_layer.objects.active=merged[0] if merged else None
+    bpy.ops.export_scene.gltf(
+        filepath=str(path),
+        export_format="GLB",
+        export_cameras=False,
+        export_lights=False,
+        use_selection=True,
+    )
+    # Remove all temporary objects and their collection. The original,
+    # individually editable architectural scene remains untouched.
+    for obj in list(temp.objects):
+        bpy.data.objects.remove(obj,do_unlink=True)
+    bpy.data.collections.remove(temp)
+    bpy.ops.object.select_all(action="DESELECT")
+
+
 def main():
     progress("Clearing previous scene")
     bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(use_global=False)
@@ -2517,19 +2580,9 @@ def main():
         # Export a browser-viewable GLB for the development viewer as well as
         # the editable .blend. Section helper meshes are deliberately excluded:
         # they exist only to make the dedicated cutaway render read correctly.
-        bpy.ops.object.select_all(action="DESELECT")
-        for ob in scene.objects:
-            if not ob.name.startswith("Section |") and ob.name != "Site ground":
-                ob.select_set(True)
-        progress("START GLB export")
+        progress("START optimized GLB export")
         export_started = time.perf_counter()
-        bpy.ops.export_scene.gltf(
-            filepath=str(OUT/"colosseum.glb"),
-            export_format="GLB",
-            export_cameras=False,
-            export_lights=False,
-            use_selection=True,
-        )
+        export_optimized_browser_glb(OUT/"colosseum.glb")
         glb_path = OUT/"colosseum.glb"
         if not glb_path.is_file() or glb_path.stat().st_size < 100_000:
             raise RuntimeError("Browser GLB export missing or unexpectedly small")
@@ -2550,20 +2603,10 @@ def main():
     # but hide_render is not a glTF visibility flag, so explicitly exclude
     # these helper meshes from the browser model instead of exporting a false
     # complete outer oval.
-    bpy.ops.object.select_all(action="DESELECT")
-    for ob in scene.objects:
-        if not ob.name.startswith("Section |") and ob.name != "Site ground":
-            ob.select_set(True)
-    progress("START GLB export")
+    progress("START optimized GLB export")
     export_started = time.perf_counter()
-    bpy.ops.export_scene.gltf(
-        filepath=str(OUT/"colosseum.glb"),
-        export_format="GLB",
-        export_cameras=False,
-        export_lights=False,
-        use_selection=True,
-    )
-    progress("DONE GLB export (%.1fs)" % (time.perf_counter()-export_started))
+    export_optimized_browser_glb(OUT/"colosseum.glb")
+    progress("DONE optimized GLB export (%.1fs)" % (time.perf_counter()-export_started))
     print("COLOSSEUM_BUILD_REPORT="+json.dumps(report), flush=True)
     progress("BUILD COMPLETE")
 
