@@ -198,7 +198,6 @@ def annular_floor(name, rx0, ry0, rx1, ry1, z, thickness, material, n=320):
         j=(i+1)%n
         faces += [(i,j,k+j,k+i),(2*k+i,2*k+j,3*k+j,3*k+i),
                   (i,2*k+i,2*k+j,j),(k+j,3*k+j,3*k+i,k+i)]    return mesh_obj(name,verts,faces,material)
-
 def arch_ring(name, center, tangent, normal, width, rise, spring_z, depth, material, steps=20, spring_end_z=None):
     # A thick semicircular voussoir ring in the local tangent/elevation plane.
     cx,cy=center; tx,ty=tangent; nx,ny=normal
@@ -397,8 +396,7 @@ def build_facade():
             for side in (-1,1):
                 px=x+tx*side*spacing*.43; py=y+ty*side*spacing*.43
                 # Non-continuing fragments end at varied heights. Continuing                # piers rise through the exact storey height and overlap the
-                # upper floor by 24 cm, so no upper fragment can hover.
-                stump_factor=.18+.52*(.5+.5*math.sin(i*2.17+level*.8))
+                # upper floor by 24 cm, so no upper fragment can hover.                stump_factor=.18+.52*(.5+.5*math.sin(i*2.17+level*.8))
                 remnant_height=(support_height if continues_up else height*stump_factor) if in_southern_collapse else height*.96
                 remnant_z=z0+remnant_height*.5 if in_southern_collapse else z0+height*.48
                 pier=cube("L%d bay %02d | pier"%(level+1,i+1),(px,py,remnant_z),
@@ -597,8 +595,7 @@ def build_present_day_ruins():
     bays=43
     for band in range(3):        for bay in range(bays):
             a0=start+(end-start)*(bay+.07)/bays
-            a1=start+(end-start)*(bay+.93)/bays
-            corners=(
+            a1=start+(end-start)*(bay+.93)/bays            corners=(
                 ellipse_point(rx_bands[band],ry_bands[band],a0),
                 ellipse_point(rx_bands[band+1],ry_bands[band+1],a0),
                 ellipse_point(rx_bands[band+1],ry_bands[band+1],a1),
@@ -797,8 +794,7 @@ def build_southern_buttresses():
             z=z0+height-(.25 if j%2 else .95)            cap=cube(
                 name+" buttress | broken crown block %02d"%(j+1),
                 (cx+tx*along+nx*(top_outer+.2),
-                 cy+ty*along+ny*(top_outer+.2),z),
-                (tw*.24,3.0,1.1 if j%2 else .8),
+                 cy+ty*along+ny*(top_outer+.2),z),                (tw*.24,3.0,1.1 if j%2 else .8),
                 CUT if j==1 else BRICK_LIGHT,.06,
             )
             cap.rotation_euler[2]=math.atan2(ty,tx)+.025*(j-1.5)
@@ -998,7 +994,6 @@ def build_southern_shoulder_returns():
         )
         pier.rotation_euler[2] = angle
 
-
 def build_southern_inner_wall():
     """Build the damaged inner arcade behind the collapsed southern exterior.
 
@@ -1197,8 +1192,7 @@ def build_cavea():
             a=lane*math.pi/2
             px,py,_=ellipse_point(stair_radius, (ry0+(ry1-ry0)*(t+.5/rows)),a)
             step=cube("Vomitorium | lane %d | step %02d"%(lane+1,row+1),
-                      (px,py,stair_z),(2.15,4.6,.24),CUT,.025)
-            step.rotation_euler[2]=a+math.pi/2  # Long axis follows the radial access lane.
+                      (px,py,stair_z),(2.15,4.6,.24),CUT,.025)            step.rotation_euler[2]=a+math.pi/2  # Long axis follows the radial access lane.
 
             # Low stone cheek walls frame each vomitorium stair flight.
             # Their segmented profile follows the stepped seating rise and
@@ -1397,8 +1391,7 @@ def build_radial_stair_support_walls():
                 tx/=tangent_len
                 ty/=tangent_len
                 cx=x+tx*side*lane_half_width
-                cy=y+ty*side*lane_half_width
-                gallery_z=1.8+row*P["cavea_row_rise"]+.04
+                cy=y+ty*side*lane_half_width                gallery_z=1.8+row*P["cavea_row_rise"]+.04
                 shoulder=cube(
                     "Radial stair support | lane %d | %s | integrated gallery cross-head %d"%
                     (lane,side_name,level),
@@ -1597,8 +1590,7 @@ def build_radial_vaults():
             # The rib plane follows the radial span, not the circumferential
             # tangent. A clearance check in validate() protects this envelope.
             arch_ring(
-                "Radial vault | tier %d | bay %02d | arch"%(tier,i+1),
-                (center.x,center.y),
+                "Radial vault | tier %d | bay %02d | arch"%(tier,i+1),                (center.x,center.y),
                 (radial.x,radial.y),
                 (tangent.x,tangent.y),
                 width,rise,spring,1.35,CONC,18,
@@ -1797,8 +1789,7 @@ def build_arena_and_hypogeum():
                      (x+jamb_side*1.12,face_y,-3.82),
                      (.22,.42,1.92),CUT,.025)
             arch_ring(
-                "Hypogeum service niche | %s | arch"%(label),
-                (x,wall_y),(1,0),(0,side),
+                "Hypogeum service niche | %s | arch"%(label),                (x,wall_y),(1,0),(0,side),
                 2.24,.92,-4.72,.42,CUT,14
             )
     # Eight representative lift shafts rise from the service floor.
@@ -1997,8 +1988,7 @@ def validate():
         for bay in range(P["bays"]):
             a=2*math.pi*(bay+.5)/P["bays"]
             span=math.hypot((rx_hi-rx_lo)*math.cos(a),
-                            (ry_hi-ry_lo)*math.sin(a))
-            width=span*.94
+                            (ry_hi-ry_lo)*math.sin(a))            width=span*.94
             outer_half_width=width/2+.55
             for sample in range(101):
                 phi=math.pi*sample/100
@@ -2035,6 +2025,10 @@ def validate():
     assert all(abs(float(o.get("wall_bearing_bottom_z_m",999))-(float(o.get("arch_crown_z_m",0))-.16))<.01 for o in second_arcade_bands), "Inner wall must be vertically seated directly above the arches"
     second_arcade_arches=sum("Inner outer arcade | L" in n and "| voussoir arch" in n for n in names)
     assert second_arcade_arches==P["bays"]*3, "Second outer-style arcade must have three complete arch registers"
+    connector_webs=[o for o in meshes if o.name.startswith("Outer connector | radial tie web ")]
+    assert len(connector_webs)==16, "Second arcade must be tied to the outer ambulacrum by sixteen radial webs"
+    assert all(abs(float(o.get("wall_thickness_m",0))-1.05)<.01 and o.get("connects_ambulacrum_to_second_arcade",False) for o in connector_webs), "Radial connector webs must remain thin and connect both structural lines"
+
     radial_returns=[o for o in meshes if o.name.startswith("Ambulacrum |") and "| radial wall return " in o.name]
     assert len(radial_returns)==48, "Each of three annular levels needs sixteen radial wall returns"
     assert all(abs(float(o.get("radial_span_m",0))-4.9)<.01 and o.get("connects_inner_ring_to_arcade_bearing",False) for o in radial_returns), "Radial returns must overlap both the annular wall and arcade bearing line"
@@ -2197,8 +2191,7 @@ def main():
     hero_cam=setup_camera("Presentation | three-quarter Colosseum ruin",
                            (-225,-265,58),(-3,-7,15),205,
                            OUT/"colosseum-three-quarter.png")
-    hero_cam.data.type="PERSP"
-    hero_cam.data.lens=58
+    hero_cam.data.type="PERSP"    hero_cam.data.lens=58
     render_plate()
 
     # Look north through the missing southern façade to inspect the second
@@ -2397,8 +2390,7 @@ def main():
         use_selection=True,
     )
     progress("DONE GLB export (%.1fs)" % (time.perf_counter()-export_started))
-    print("COLOSSEUM_BUILD_REPORT="+json.dumps(report), flush=True)
-    progress("BUILD COMPLETE")
+    print("COLOSSEUM_BUILD_REPORT="+json.dumps(report), flush=True)    progress("BUILD COMPLETE")
 
 if __name__=="__main__":
     main()
