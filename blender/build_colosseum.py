@@ -1169,9 +1169,9 @@ def build_radial_stair_support_walls():
     rx0,ry0=P["arena_rx"]+6,P["arena_ry"]+6
     rx1,ry1=P["outer_rx"]-12,P["outer_ry"]-12
     segments=24
-    wall_thickness=1.15
-    lane_half_width=3.05
-    wall_height=5.0
+    wall_thickness=1.55
+    lane_half_width=3.35
+    wall_height=7.0
     gallery_rows=(12,24,36)
 
     for lane,a in enumerate((0,math.pi/2,math.pi),start=1):
@@ -1209,7 +1209,7 @@ def build_radial_stair_support_walls():
             faces.extend(((0,1,3,2),(segments*4,segments*4+2,segments*4+3,segments*4+1)))
             mesh_obj(
                 "Radial stair support | lane %d | %s | continuous wall"%(lane,side_name),
-                verts,faces,TUFA
+                verts,faces,CUT
             )
 
             # Heavy buttress piers sit exactly at the three gallery crossings,
@@ -1229,7 +1229,7 @@ def build_radial_stair_support_walls():
                     (lane,side_name,level),
                     (x+tx*side*lane_half_width,y+ty*side*lane_half_width,
                      base_z+wall_height*.5),
-                    (3.2,1.9,wall_height+.45),CUT,.08
+                    (3.8,2.2,wall_height+.65),CUT,.10
                 )
                 pier.rotation_euler[2]=a
 
