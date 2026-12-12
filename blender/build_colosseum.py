@@ -1242,7 +1242,7 @@ def build_radial_stair_support_walls():
             faces.extend(((0,1,3,2),(segments*4,segments*4+2,
                                     segments*4+3,segments*4+1)))
             wall=mesh_obj(
-                "Radial stair support | lane %d | %s | continuous full-height wall"%
+                "Radial stair support | lane %d | %s | continuous wall"%
                 (lane,side_name),verts,faces,CUT
             )
             wall["structural_role"]="continuous stair enclosure and gallery bearing"
@@ -1265,20 +1265,20 @@ def build_radial_stair_support_walls():
                 cx=x+tx*side*lane_half_width
                 cy=y+ty*side*lane_half_width
                 pier=cube(
-                    "Radial stair support | lane %d | %s | gallery bearing pier %d"%
+                    "Radial stair support | lane %d | %s | gallery buttress %d"%
                     (lane,side_name,level),
                     (cx,cy,base_z+wall_height*.5),
                     (6.2,4.8,wall_height+1.0),CUT,.12
                 )
                 pier.rotation_euler[2]=a
                 footing=cube(
-                    "Radial stair support | lane %d | %s | bearing footing %d"%
+                    "Radial stair support | lane %d | %s | buttress footing %d"%
                     (lane,side_name,level),
                     (cx,cy,base_z+.46),(7.0,5.6,.92),CUT,.10
                 )
                 footing.rotation_euler[2]=a
                 capital=cube(
-                    "Radial stair support | lane %d | %s | bearing capital %d"%
+                    "Radial stair support | lane %d | %s | buttress capital %d"%
                     (lane,side_name,level),
                     (cx,cy,base_z+wall_height+.46),(6.8,5.2,.84),CUT,.10
                 )
