@@ -2198,8 +2198,8 @@ def validate():
     connector_courses=[o for o in meshes if o.name.startswith("Outer connector | tier ") and (" inner bearing course" in o.name or " outer bearing course" in o.name)]
     assert len(connector_piers)==48, "Northern connector needs compact bearing blocks at both ends of eight bays across three tiers"
     assert len(connector_vaults)==24, "Northern connector needs three radial vault tiers across eight surviving ribs"
-    assert len(connector_webs)==21, "Northern connector needs seven vaulted web bays across three tiers"
-    assert len(connector_courses)==6, "Each vault tier needs inner and outer surviving-north bearing courses"
+    assert len(connector_webs)==0, "Northern connector must keep its vault bays open"
+    assert len(connector_courses)==0, "Northern connector must not have continuous annular bands"
     assert all(o.get("connects_ambulacrum_to_second_arcade",False) for o in connector_piers+connector_vaults+connector_webs+connector_courses), "Every connector element must bear on both structural rings"
     radial_returns=[o for o in meshes if o.name.startswith("Ambulacrum |") and "| radial wall return " in o.name]
     assert len(radial_returns)==48, "Each of three annular levels needs sixteen radial wall returns"
