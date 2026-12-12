@@ -405,7 +405,11 @@ def build_facade():
                 remnant_z=z0+remnant_height*.5 if in_southern_collapse else z0+height*.48
                 pier=cube("L%d bay %02d | pier"%(level+1,i+1),(px,py,remnant_z),
                           (pier_w,5.2,remnant_height),TRAV,.12)
-                pier.rotation_euler[2]=math.atan2(ty,tx)
+                # Rectangular masonry blocks must use the true ellipse normal,
+            # not the perpendicular to the ellipse tangent (those differ on
+            # a non-circular ellipse). Local Y is the radial bearing axis.
+            bearing_rotation=math.atan2(-nx,ny)
+            pier.rotation_euler[2]=bearing_rotation
                 # Shallow engaged pilaster on the exterior face of each pier.
                 pilaster_height=remnant_height*.72 if in_southern_collapse else height*.68
                 pilaster_z=z0+remnant_height*.56 if in_southern_collapse else z0+height*.48
@@ -1404,7 +1408,7 @@ def build_ambulacrum_arcades():
                 TUFA,
                 .045,
             )
-            spandrel.rotation_euler[2]=math.atan2(ty,tx)
+            spandrel.rotation_euler[2]=bearing_rotation
 
         # Set the continuous wall body on the arena-facing edge of the
         # gallery band, clear of the cavea tread faces. Its full storey-height
@@ -1444,7 +1448,9 @@ def build_ambulacrum_arcades():
                 return_center,
                 (1.2,4.9,wall_top-wall_bottom),
                 TUFA,.08)
-            return_wall.rotation_euler[2]=math.atan2(ty,tx)
+            # Align the return's long local-Y axis to the same true
+            # ellipse normal used by the arcade bearing geometry.
+            return_wall.rotation_euler[2]=math.atan2(-nx,ny)
             return_wall["radial_span_m"]=4.9
             return_wall["connects_inner_ring_to_arcade_bearing"]=True
             return_wall["gallery_row"]=row
