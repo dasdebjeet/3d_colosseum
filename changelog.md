@@ -164,6 +164,6 @@
 
 1. **Goal:** Place the second outer-style arcade where requested: immediately outside and concentric with the main outer wall, not between the main façade and inner retaining ring.
 2. **Reference preview:** Task 18 preview, run `49010351192`, where the 72 × 56 m arcade was incorrectly placed inward of the 94 × 78 m principal façade.
-3. **What I'll change:** Move the complete four-register arcade to a 101 × 85 m ellipse, 7 m outward on both axes from the principal 94 × 78 m façade; preserve its 80 bays, three arched registers, attic register and wall-on-arch bearing geometry.
-4. **Result:** Updated the geometry and added validator assertions for the 101 × 85 m placement and 7 m outward offset; fresh build and visual review pending.
-5. **Decision:** **Pending visual review.** Accept only if the second arcade reads as the next outer concentric shell beyond the main façade, with a clear gap and no intersection.
+3. **What I'll change:** Move the complete four-register arcade closer, to a 99.5 × 83.5 m ellipse (5.5 m beyond the nominal 94 × 78 m façade); account for the main piers and capitals projecting beyond that ellipse so only a narrow physical gap remains. Preserve its 80 bays, three arched registers, attic register and wall-on-arch bearing geometry.
+4. **Result:** Updated the geometry and validator assertions for the 99.5 × 83.5 m placement and 5.5 m nominal offset; fresh build and visual review pending.
+5. **Decision:** **Pending visual review.** Accept only if the second arcade sits immediately beyond the main façade with a narrow, visible gap and no intersections.
