@@ -140,3 +140,12 @@
 3. **What I'll change:** Keep the slimmer 1.35 m ring and stair walls, but align all rectangular arcade piers, spandrels and radial returns to the true ellipse normal; retain the shared bearing datum, single 1.54 m inset and 1.2 × 4.9 m return section.
 4. **Result:** Visual inspection of run `49008154524` showed the return centres were corrected but their long axes still followed the perpendicular to the ellipse tangent, which is not the ellipse normal. Rotated the masonry blocks to the true normal; the first run then exposed a misplaced indentation at line 414. Corrected the indentation and applied the same bearing rotation to piers, pilasters, bases and capitals; the next run exposed a missing per-bay bearing variable in the ambulacrum loops. Defined it after each loop's ellipse normal calculation and aligned arcade piers and spandrels; the next run exposed an unintended replacement in the separate monumental entrance builder. Restored that entrance pier's own local ellipse bearing; commit `047d641`. Fresh renders pending.
 5. **Decision:** **Not accepted yet.** Accept only after the new interior-wall and cutaway renders show continuous contact between annular wall, radial returns, arcade piers and arches.
+
+
+## Task 18 — Add the second concentric outer-style arcade
+
+1. **Goal:** Add the missing substantial oval arcade immediately outside the inner retaining ring, echoing the principal exterior façade.
+2. **Reference preview:** Latest successful structural-alignment build, run `49009570923`, plus the current four-level outer façade.
+3. **What I'll change:** Add a four-register, 80-bay concentric arcade at the intermediate oval (72 × 56 m), with paired piers, bases, capitals, three tiers of voussoir arches, keystones and a solid attic register.
+4. **Result:** Added the second arcaded shell as a separate Blender build stage on `development`; build validation and fresh renders are pending.
+5. **Decision:** **Pending visual review.** Accept only if the new ring is clearly visible between the principal outer structure and the inner retaining wall, with arches and supports aligned and no floating intersections.
