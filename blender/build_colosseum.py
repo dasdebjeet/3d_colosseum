@@ -2051,8 +2051,8 @@ def validate():
     assert all(float(o.get("top_clearance_m",99))<=.35 for o in support_wall_objects), "Retaining web crowns must meet the cavea soffit"
     assert sum("Radial stair support |" in n and "| buttress footing " in n for n in names)==0, "Detached footing blocks must not return"
     assert sum("Radial stair support |" in n and "| buttress capital " in n for n in names)==0, "Detached capital blocks must not return"
-    second_arcade_bands=[o for o in meshes if o.name.startswith("Inner outer arcade | level ") and "| continuous annular spandrel" in o.name]
-    assert len(second_arcade_bands)==4, "Second concentric arcade needs four continuous upper wall courses"
+    second_arcade_bands=[o for o in meshes if o.name.startswith("Inner outer arcade | level ") and "| surviving north spandrel" in o.name]
+    assert len(second_arcade_bands)==4, "Second concentric arcade needs four surviving northern upper wall courses"
     assert all(abs(float(o.get("arcade_rx_m",0))-88.0)<.01 and abs(float(o.get("arcade_ry_m",0))-72.0)<.01 for o in second_arcade_bands), "Second arcade must align with the 88 x 72 m inner structural line"
     assert all(abs(float(o.get("inner_façade_clearance_m",0))-6.0)<.01 for o in second_arcade_bands), "Second arcade must retain a narrow 6.0 m nominal inward offset"
     assert all(abs(float(o.get("bearing_overlap_m",0))-.16)<.01 for o in second_arcade_bands), "Inner wall courses must overlap their arch crowns by 0.16 m"
