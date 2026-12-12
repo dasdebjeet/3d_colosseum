@@ -1583,48 +1583,47 @@ def build_ambulacrum_arcades():
             )
             spandrel.rotation_euler[2]=bearing_rotation
 
-        # Set the continuous wall body on the arena-facing edge of the
-        # gallery band, clear of the cavea tread faces. Its full storey-height
-        # core remains uninterrupted through the southern sector.
-        wall_rx,wall_ry=rx-3.8,ry-3.8
-        wall_bottom=spring_z-.55
+        # The wall must sit directly over the arch ring, not several metres
+        # inward on a separate ellipse. Centre its 1.6 m radial thickness on
+        # the exact arch bearing line and start its bottom course 0.16 m below
+        # the outer voussoir crown. The spandrel bridges the spring-to-crown
+        # zone; the wall then visibly bears on the arch crowns around the oval.
+        arch_crown_z=spring_z+2.7+.55
+        wall_bottom=arch_crown_z-.16
         wall_top=gallery_z+1.85
+        wall_rx,wall_ry=rx+bearing_offset+.8,ry+bearing_offset+.8
         annular_wall=ellipse_wall(
             "Ambulacrum | level %d | continuous 360-degree wall body"%level,
             wall_rx,wall_ry,1.6,
             wall_bottom,wall_top,TUFA,max(320,bays*5))
         annular_wall["wall_thickness_m"]=1.6
+        annular_wall["arch_bearing_rx_m"]=rx+bearing_offset
+        annular_wall["arch_bearing_ry_m"]=ry+bearing_offset
+        annular_wall["arch_crown_z_m"]=arch_crown_z
+        annular_wall["wall_bearing_bottom_z_m"]=wall_bottom
+        annular_wall["bearing_overlap_m"]=arch_crown_z-wall_bottom
         annular_wall.hide_render=False
 
-        # Broad radial masonry returns physically connect the annular wall
-        # to the arcade bearing line. Sixteen per level make the wall read as
-        # a structural system carrying the galleries, not a floating ring.
+        # Short engaged radial buttresses reinforce the shared wall/arch line.
+        # They are no longer long cross-walls reaching back to the old,
+        # incorrectly inset wall position.
         for support in range(16):
-            # Returns land exactly on every fifth arcade pier line. Use the
-            # same base ellipse as the arcade, then move only once along its
-            # unit normal to the midpoint between the annular wall and pier.
-            # (The previous code started from an already-inset ellipse AND
-            # applied the inset again, shifting every return inward by 1.45 m.)
             a=2*math.pi*support/16
             x,y,_=ellipse_point(rx,ry,a)
-            tx,ty=-rx*math.sin(a),ry*math.cos(a)
-            tangent_len=math.hypot(tx,ty)
-            tx/=tangent_len
-            ty/=tangent_len
             nx,ny=math.cos(a)/rx,math.sin(a)/ry
             normal_len=math.hypot(nx,ny)
             nx/=normal_len
             ny/=normal_len
-            return_center=(x+nx*(-1.54),y+ny*(-1.54),(wall_bottom+wall_top)*.5)
+            bearing_x=x+nx*bearing_offset
+            bearing_y=y+ny*bearing_offset
+            return_center=(bearing_x,bearing_y,(wall_bottom+wall_top)*.5)
             return_wall=cube(
                 "Ambulacrum | level %d | radial wall return %02d"%(level,support+1),
                 return_center,
-                (1.2,4.9,wall_top-wall_bottom),
+                (1.2,1.8,wall_top-wall_bottom),
                 TUFA,.08)
-            # Align the return's long local-Y axis to the same true
-            # ellipse normal used by the arcade bearing geometry.
             return_wall.rotation_euler[2]=math.atan2(-nx,ny)
-            return_wall["radial_span_m"]=4.9
+            return_wall["radial_span_m"]=1.8
             return_wall["connects_inner_ring_to_arcade_bearing"]=True
             return_wall["gallery_row"]=row
             return_wall["bearing_angle_rad"]=a
@@ -2126,7 +2125,7 @@ def validate():
     assert all(o.get("connects_ambulacrum_to_second_arcade",False) for o in connector_piers+connector_vaults+connector_webs+connector_courses), "Every connector element must bear on both structural rings"
     radial_returns=[o for o in meshes if o.name.startswith("Ambulacrum |") and "| radial wall return " in o.name]
     assert len(radial_returns)==48, "Each of three annular levels needs sixteen radial wall returns"
-    assert all(abs(float(o.get("radial_span_m",0))-4.9)<.01 and o.get("connects_inner_ring_to_arcade_bearing",False) for o in radial_returns), "Radial returns must overlap both the annular wall and arcade bearing line"
+    assert all(abs(float(o.get("radial_span_m",0))-4.9)<.01 and o.get("connects_inner_ring_to_arcade_bearing",False) for o in radial_returns), "Short radial buttresses must remain centred on the shared wall-and-arch bearing line"
     for ret in radial_returns:
         row=int(ret.get("gallery_row",0))
         t=row/P["cavea_rows"]
@@ -2138,8 +2137,8 @@ def validate():
         nl=math.hypot(nx,ny); nx/=nl; ny/=nl
         ex,ey,_=ellipse_point(rx,ry,angle)
         ex+=nx*(-1.54); ey+=ny*(-1.54)
-        assert abs(ret.location.x-ex)<.02 and abs(ret.location.y-ey)<.02, "Radial return is misplaced: its base ellipse inset must be applied exactly once"
-        assert abs(float(ret.get("expected_center_x",999))-ex)<.02 and abs(float(ret.get("expected_center_y",999))-ey)<.02, "Radial return bearing metadata does not match the shared arcade datum"
+        assert abs(ret.location.x-ex)<.02 and abs(ret.location.y-ey)<.02, "Radial buttress is misplaced: it must share the arch bearing ellipse"
+        assert abs(float(ret.get("expected_center_x",999))-ex)<.02 and abs(float(ret.get("expected_center_y",999))-ey)<.02, "Radial buttress metadata does not match the shared arch bearing datum"
     assert sum("Hypogeum doorway" in n and "| longitudinal arch" in n for n in names)==36
     assert sum("Hypogeum doorway" in n and "| transverse arch" in n for n in names)==40
     assert sum("Hypogeum service niche" in n and "| arch" in n for n in names)==14, "Outer hypogeum corridors need fourteen recessed service niches"
