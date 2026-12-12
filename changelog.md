@@ -114,3 +114,11 @@
 3. **What I'll change:** Raise the four façade registers to a 48.5 m top elevation and reprofile all 48 cavea rows to a consistent 0.58 m rise; carry the new datum through galleries, stairs, vaults and structural checks.
 4. **Result:** Updated the procedural geometry and added explicit validation/report fields for the 48.5 m façade and 27.84 m seating rise; fresh Blender build and 3D preview are running.
 5. **Decision:** **Pending fresh GLB and visual review.** Accept only after the exterior silhouette, seating bowl and interior connections are inspected together.
+
+## Task 15 — Integrate radial supports with the cavea
+
+1. **Goal:** Make the six radial stair-support walls read as continuous retaining structure beneath the seating, not detached oversized pylons.
+2. **Reference preview:** Task 14 three-quarter, interior-wall, stair-support and cutaway renders from run `48999524767`.
+3. **What I'll change:** Replace 16 m-high support walls with 5.6 m inclined retaining walls; replace full-height gallery blocks, footings and capitals with short engaged bearing thickenings at all three gallery levels.
+4. **Result:** Reprofiled the six walls along the rising cavea datum and added geometry checks for wall count, thickness, height and removal of detached footing/capital blocks; fresh Blender renders and GLB are pending.
+5. **Decision:** **Pending fresh visual review.** Accept only when the walls visibly merge into the annular galleries and remain subordinate to the cavea rather than appearing as isolated towers.
