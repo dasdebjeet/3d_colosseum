@@ -2396,3 +2396,4 @@ if __name__=="__main__":
     main()
 
 # Rebuild trigger: restore the earlier architectural-systems baseline for visual review.
+
