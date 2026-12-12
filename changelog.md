@@ -404,10 +404,11 @@ Each task stays open until its local preview visibly matches the reference. A co
    - Added a fallback to Blender's official mirror for the checksum file after the official endpoint returned HTTP 403; SHA-256 verification of the cached official archive remains mandatory.
    - Run `48911653181` passed with 32 samples in 5 minutes 40 seconds; the five images showed no meaningful quality loss.
    - Run `48912427862` passed with 24 samples in 5 minutes 30 seconds. Pixel differences from the 32-sample images were negligible, but render time did not improve; 24 samples is not retained.
-   - Run `48913135333` passed at 45% (810 × 630) in 5 minutes 22 seconds; all five images remained usable.
-   - Run `48913953720` passed at 42% (756 × 588) in 5 minutes 32 seconds. The smaller resolution did not improve runtime and is not retained.
+   - Run `48913135333` passed at 45% (810 × 630) with 32 samples and two threads in 5 minutes 22 seconds; all five images remained usable.
+   - Run `48913953720` passed at 42% (756 × 588) in 5 minutes 32 seconds; the smaller resolution did not improve runtime and is not retained.
+   - Run `48914633676` passed at 45% and 32 samples with four threads in 5 minutes 35 seconds; four threads did not improve runtime.
 
 5. **Decision:**
-   - Keep 32 EEVEE samples and 45% resolution (810 × 630) for CI; both lower sample count and lower resolution failed to improve the measured runtime consistently.
-   - Test four Blender/OMP/TBB threads instead of two, preserving the 45% output resolution and 32 samples.
-   - Local preview remains at 50% and 64 samples; final rendering remains unchanged.
+   - **Accept the approximate five-minute target.** The best measured configuration is 45% resolution (810 × 630), 32 EEVEE samples and two threads, completing the full build/deploy workflow in 5 minutes 22 seconds.
+   - Keep local preview at 50% and 64 samples; final rendering remains unchanged.
+   - Further reductions in samples, resolution or increased thread count did not improve the measured runtime enough to justify the quality or stability trade-off.
