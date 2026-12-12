@@ -1159,47 +1159,79 @@ def build_cavea_collapse_edge():
 
 
 def build_radial_stair_support_walls():
-    """Build substantial radial masonry walls that flank the surviving stair lanes.
+    """Build continuous, stepped radial masonry partitions beside surviving stairs.
 
-    Paired stepped wall runs follow the three surviving cardinal vomitoria.
-    Their overlapping masonry lifts rise with the seating register, while
-    broad bearing piers mark the intersections with the annular galleries.
-    The southern lane remains absent with the collapsed seating.
+    Each side wall is one closed mesh, not a row of disconnected cubes. Its
+    base follows the stair rise and its top remains continuous between the
+    inner and outer gallery zones. Enlarged bearing piers mark the three
+    annular gallery intersections. The collapsed southern lane stays open.
     """
     rx0,ry0=P["arena_rx"]+6,P["arena_ry"]+6
     rx1,ry1=P["outer_rx"]-12,P["outer_ry"]-12
-    segments=10
+    segments=24
+    wall_thickness=1.15
+    lane_half_width=3.05
+    wall_height=5.0
+    gallery_rows=(12,24,36)
+
     for lane,a in enumerate((0,math.pi/2,math.pi),start=1):
-        tx,ty=-math.sin(a),math.cos(a)
         for side in (-1,1):
             side_name="left" if side<0 else "right"
-            for idx in range(segments):
-                t0=idx/segments
-                t1=(idx+1)/segments
-                tm=(t0+t1)*.5
-                rx=rx0+(rx1-rx0)*tm
-                ry=ry0+(ry1-ry0)*tm
+            verts=[]
+            # Four vertices at each radial station: bottom/top on the two
+            # faces of the wall. This produces one watertight continuous mesh.
+            for idx in range(segments+1):
+                t=idx/segments
+                rx=rx0+(rx1-rx0)*t
+                ry=ry0+(ry1-ry0)*t
                 x,y,_=ellipse_point(rx,ry,a)
-                base0=1.8+t0*(P["cavea_rows"]*.34)
-                base1=1.8+t1*(P["cavea_rows"]*.34)
-                height=3.65
-                center_z=(base0+base1)*.5+height*.5
-                length=math.hypot(rx1-rx0,ry1-ry0)/segments+.18
-                wall=cube(
-                    "Radial stair support | lane %d | %s | wall %02d"%
-                    (lane,side_name,idx+1),
-                    (x+tx*side*2.45,y+ty*side*2.45,center_z),
-                    (length,.78,height),TUFA,.065
+                tx,ty=-rx*math.sin(a),ry*math.cos(a)
+                tangent_len=math.hypot(tx,ty)
+                tx/=tangent_len
+                ty/=tangent_len
+                cx=x+tx*side*lane_half_width
+                cy=y+ty*side*lane_half_width
+                base_z=1.8+t*(P["cavea_rows"]*.34)
+                for offset in (-wall_thickness*.5,wall_thickness*.5):
+                    px=cx+tx*offset
+                    py=cy+ty*offset
+                    verts.extend(((px,py,base_z),(px,py,base_z+wall_height)))
+            faces=[]
+            for idx in range(segments):
+                a0=idx*4
+                a1=(idx+1)*4
+                faces.extend((
+                    (a0,a0+2,a1+2,a1),
+                    (a0+1,a1+1,a1+3,a0+3),
+                    (a0,a1,a1+1,a0+1),
+                    (a0+2,a0+3,a1+3,a1+2),
+                ))
+            faces.extend(((0,1,3,2),(segments*4,segments*4+2,segments*4+3,segments*4+1)))
+            mesh_obj(
+                "Radial stair support | lane %d | %s | continuous wall"%(lane,side_name),
+                verts,faces,TUFA
+            )
+
+            # Heavy buttress piers sit exactly at the three gallery crossings,
+            # overlapping the wall face so the structural load path is obvious.
+            for level,row in enumerate(gallery_rows,start=1):
+                t=row/P["cavea_rows"]
+                rx=rx0+(rx1-rx0)*t
+                ry=ry0+(ry1-ry0)*t
+                x,y,_=ellipse_point(rx,ry,a)
+                tx,ty=-rx*math.sin(a),ry*math.cos(a)
+                tangent_len=math.hypot(tx,ty)
+                tx/=tangent_len
+                ty/=tangent_len
+                base_z=1.8+t*(P["cavea_rows"]*.34)
+                pier=cube(
+                    "Radial stair support | lane %d | %s | gallery buttress %d"%
+                    (lane,side_name,level),
+                    (x+tx*side*lane_half_width,y+ty*side*lane_half_width,
+                     base_z+wall_height*.5),
+                    (3.2,1.9,wall_height+.45),CUT,.08
                 )
-                wall.rotation_euler[2]=a
-                if idx in (0,3,6,9):
-                    pier=cube(
-                        "Radial stair support | lane %d | %s | gallery pier %02d"%
-                        (lane,side_name,idx+1),
-                        (x+tx*side*2.45,y+ty*side*2.45,center_z+.42),
-                        (2.15,1.12,4.45),CUT,.07
-                    )
-                    pier.rotation_euler[2]=a
+                pier.rotation_euler[2]=a
 
 
 def build_vomitoria_passages():
@@ -1775,10 +1807,10 @@ def validate():
     assert sum("Main entrance" in n and "| inner threshold" in n for n in names)==3, "Each surviving entrance must have an inner stone threshold"
     assert sum("Main entrance" in n and "| approach step" in n for n in names)==24, "Each surviving entrance must have eight approach steps"
     assert sum("Vomitoria passage" in n and "| vault" in n for n in names)==24, "Only three surviving covered radial vomitoria passages must remain"
-    stair_support_walls=sum("Radial stair support |" in n and "| wall " in n for n in names)
-    stair_support_piers=sum("Radial stair support |" in n and "| gallery pier " in n for n in names)
-    assert stair_support_walls==60, "Three surviving stair lanes need paired ten-segment structural wall runs"
-    assert stair_support_piers==24, "Each surviving stair lane needs paired bearing piers at four gallery crossings"
+    stair_support_walls=sum("Radial stair support |" in n and "| continuous wall" in n for n in names)
+    stair_support_piers=sum("Radial stair support |" in n and "| gallery buttress " in n for n in names)
+    assert stair_support_walls==6, "Three surviving stair lanes need paired continuous masonry support walls"
+    assert stair_support_piers==18, "Each surviving stair lane needs paired buttresses at all three gallery crossings"
     assert sum("Hypogeum doorway" in n and "| longitudinal arch" in n for n in names)==36
     assert sum("Hypogeum doorway" in n and "| transverse arch" in n for n in names)==40
     assert sum("Hypogeum service niche" in n and "| arch" in n for n in names)==14, "Outer hypogeum corridors need fourteen recessed service niches"
@@ -1819,8 +1851,8 @@ def validate():
             "entrance_approach_steps":24,
             "vomitoria_cheek_walls":sum("Vomitorium | lane" in n and "| cheek wall" in n for n in names),
             "vomitoria_passage_vaults":sum("Vomitoria passage" in n and "| vault" in n for n in names),
-            "radial_stair_support_walls":stair_support_walls,
-            "radial_stair_support_gallery_piers":stair_support_piers,"hypogeum_doorway_arches":76,
+            "radial_stair_support_continuous_walls":stair_support_walls,
+            "radial_stair_support_gallery_buttresses":stair_support_piers,"hypogeum_doorway_arches":76,
             "section_half_rings":20,"southern_paving_slabs":129,"pillar_imprints":44,"flush_route_markers":8,"southern_arch_numbers":"XVIII–LX","southern_crepidoma_steps":2,
             "units":"metres","status":"procedural geometry checks passed; dimensions are reconstruction parameters"}
 
