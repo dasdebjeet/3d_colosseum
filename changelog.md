@@ -370,10 +370,11 @@ Each task stays open until its local preview visibly matches the reference. A co
    - Inspect the new cutaway image before accepting the visual change.
 
 4. **Result:**
-   - Updated the cutaway visibility pass to hide all `Cavea | row` and `Vomitorium | lane` objects for that render only.
-   - Lowered the cutaway camera from `(130, -225, 118)` to `(130, -225, 4)`, aiming at `(0, -1, 10)`.
-   - A fresh Blender 5.3.1 build and five-image artifact are running in Actions run `48909181470`.
+   - Updated the cutaway visibility pass to hide all `Cavea | row` and `Vomitorium | lane` objects for that render only; the editable scene and other renders retain them.
+   - First test build `48909181470` completed successfully and deployed to development Pages.
+   - Visual inspection showed the first lowered camera at `(130, -225, 4)` was too close to a horizontal elevation; it flattened the structure and still did not explain the webs.
+   - Raised the camera for the next test to `(130, -225, 70)`, aiming at `(0, -1, 12)`, and tightened orthographic scale from 225 to 205.
 
 5. **Decision:**
-   - **Pending visual review.** Inspect the new `colosseum-cutaway.png` before accepting the camera and visibility changes.
+   - **Pending second visual review.** The revised camera build must show the radial-vault web panels clearly while preserving the surrounding gallery context.
    - Do not mark Task 3's radial-vault web milestone visually accepted based on geometry counts alone.
