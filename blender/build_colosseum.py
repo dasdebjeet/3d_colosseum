@@ -1317,9 +1317,10 @@ def build_vomitoria_passages():
 def build_ambulacrum_arcades():
     """Build three concentric arcaded ambulacra beneath the seating registers.
 
-    Each gallery is carried by repeated masonry arches and shared piers.
-    The geometry is deliberately modular so the structural rhythm remains
-    editable and can be compared against the reference section drawings.
+    Each gallery is carried by repeated masonry arches and shared piers
+    around the complete 360-degree ellipse, including the southern sector.
+    The outer façade remains collapsed in the south; the inner annular rings
+    retain their continuous load-bearing paths.
     """
     rows=P["cavea_rows"]
     rx0,ry0=P["arena_rx"]+3,P["arena_ry"]+3
@@ -1344,9 +1345,8 @@ def build_ambulacrum_arcades():
             a=2*math.pi*i/bays
             degrees=math.degrees(a)
             in_southern_collapse=195.0 <= degrees <= 345.0
-            # A few truncated piers survive among the collapsed southern bays.
-            if in_southern_collapse and i%4!=0:
-                continue
+            # The outer southern shell is collapsed, but the inner annular
+            # load-bearing gallery survives as a continuous 360-degree ring.
             x,y,_=ellipse_point(rx,ry,a)
             tx,ty=-rx*math.sin(a),ry*math.cos(a)
             tangent_len=math.hypot(tx,ty)
@@ -1371,8 +1371,9 @@ def build_ambulacrum_arcades():
         for i in range(bays):
             a=2*math.pi*(i+.5)/bays
             degrees=math.degrees(a)
-            if 195.0 <= degrees <= 345.0:
-                continue
+            # Keep the inner annular arcade continuous through the southern
+            # sector; ruin damage is confined to the outer shell and selected
+            # exposed wall fragments, not a missing 150-degree ring segment.
             x,y,_=ellipse_point(rx,ry,a)
             tx,ty=-rx*math.sin(a),ry*math.cos(a)
             tangent_len=math.hypot(tx,ty)
