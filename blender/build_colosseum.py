@@ -2329,6 +2329,16 @@ def main():
     interior_cam.data.lens=52
     render_plate()
 
+    # True orthographic plan view: inspect the complete concentric wall and
+    # arch-bearing lines without perspective distortion or seating occlusion.
+    top_cam=setup_camera(
+        "Presentation | true top plan",
+        (0,0,230),(0,0,0),230,
+        OUT/"colosseum-top.png")
+    top_cam.data.type="ORTHO"
+    top_cam.data.ortho_scale=230
+    render_plate()
+
     # Dedicated structural plate: isolate the three paired radial stair lanes,
     # their six full-height masonry walls and all gallery bearing assemblies.
     # Keeping the annular galleries and radial vault webs provides scale while
@@ -2447,11 +2457,12 @@ def main():
             "colosseum-exterior.png",
             "colosseum-three-quarter.png",
             "colosseum-interior-wall.png",
+            "colosseum-top.png",
             "colosseum-stair-supports.png",
             "colosseum-cutaway.png",
         }
         actual_preview_files={record["file"] for record in _RENDER_RECORDS}
-        if actual_preview_files != expected_preview_files or len(_RENDER_RECORDS) != 6:
+        if actual_preview_files != expected_preview_files or len(_RENDER_RECORDS) != 7:
             raise RuntimeError(
                 "Preview render set incomplete. Expected %s; got %s" %
                 (sorted(expected_preview_files), sorted(actual_preview_files))
