@@ -1904,8 +1904,8 @@ def validate():
     assert sum("Main entrance" in n and "| inner threshold" in n for n in names)==3, "Each surviving entrance must have an inner stone threshold"
     assert sum("Main entrance" in n and "| approach step" in n for n in names)==24, "Each surviving entrance must have eight approach steps"
     assert sum("Vomitoria passage" in n and "| vault" in n for n in names)==24, "Only three surviving covered radial vomitoria passages must remain"
-    stair_support_walls=sum("Radial stair support |" in n and "| continuous cavea retaining wall" in n for n in names)
-    stair_support_piers=sum("Radial stair support |" in n and "| gallery bearing shoulder " in n for n in names)
+    stair_support_walls=sum("Radial stair support |" in n and "| full-height cavea retaining web" in n for n in names)
+    stair_support_piers=sum("Radial stair support |" in n and "| integrated gallery cross-head " in n for n in names)
     assert stair_support_walls==6, "Three surviving stair lanes need paired continuous cavea retaining walls"
     assert stair_support_piers==18, "Each paired wall needs three integrated gallery bearing shoulders"
     support_wall_objects=[o for o in meshes if "Radial stair support |" in o.name and "| full-height cavea retaining web" in o.name]
