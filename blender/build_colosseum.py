@@ -854,8 +854,11 @@ def build_southern_buttresses():
 
 
 def build_inner_outer_arcade():
-    """Second concentric four-register arcaded shell immediately outside the inner retaining ring."""
-    rx,ry=72.0,56.0
+    """Second four-register arcaded shell immediately outside the principal outer façade."""
+    # The main façade is centred on the 94 x 78 m ellipse. Place this arcade
+    # 7 m farther out on both axes so its inner face clears the main piers,
+    # while remaining the next substantial concentric structure.
+    rx,ry=101.0,85.0
     bays=P["bays"]
     levels=((0.0,10.0),(10.0,10.0),(20.0,10.0),(30.0,10.0))
     for level,(z0,height) in enumerate(levels):
@@ -872,6 +875,9 @@ def build_inner_outer_arcade():
         band=ellipse_wall("Inner outer arcade | level %d | continuous annular spandrel"%(level+1),
                           rx-1.0,ry-1.0,2.0,wall_bearing_bottom,z1,TUFA,320)
         band["structural_register"]=level+1
+        band["arcade_rx_m"]=rx
+        band["arcade_ry_m"]=ry
+        band["outer_façade_clearance_m"]=7.0
         band["arch_crown_z_m"]=arch_crown_z
         band["wall_bearing_bottom_z_m"]=wall_bearing_bottom
         band["bearing_overlap_m"]=arch_crown_z-wall_bearing_bottom
@@ -2005,6 +2011,8 @@ def validate():
     assert sum("Radial stair support |" in n and "| buttress capital " in n for n in names)==0, "Detached capital blocks must not return"
     second_arcade_bands=[o for o in meshes if o.name.startswith("Inner outer arcade | level ") and "| continuous annular spandrel" in o.name]
     assert len(second_arcade_bands)==4, "Second concentric arcade needs four continuous upper wall courses"
+    assert all(abs(float(o.get("arcade_rx_m",0))-101.0)<.01 and abs(float(o.get("arcade_ry_m",0))-85.0)<.01 for o in second_arcade_bands), "Second arcade must sit outside the principal 94 x 78 m façade"
+    assert all(abs(float(o.get("outer_façade_clearance_m",0))-7.0)<.01 for o in second_arcade_bands), "Second arcade must retain its 7 m outward offset"
     assert all(abs(float(o.get("bearing_overlap_m",0))-.16)<.01 for o in second_arcade_bands), "Inner wall courses must overlap their arch crowns by 0.16 m"
     assert all(abs(float(o.get("wall_bearing_bottom_z_m",999))-(float(o.get("arch_crown_z_m",0))-.16))<.01 for o in second_arcade_bands), "Inner wall must be vertically seated directly above the arches"
     second_arcade_arches=sum("Inner outer arcade | L" in n and "| voussoir arch" in n for n in names)
