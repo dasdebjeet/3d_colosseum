@@ -1805,6 +1805,13 @@ def main():
     if not 10 <= preview_percentage <= 100:
         raise ValueError("COLOSSEUM_PREVIEW_RESOLUTION must be between 10 and 100")
     scene.render.resolution_percentage = preview_percentage if RENDER_QUALITY == "preview" else 70
+    preview_samples = 64
+    if RENDER_QUALITY == "preview":
+        preview_samples = int(os.environ.get("COLOSSEUM_PREVIEW_SAMPLES", "64"))
+        if not 8 <= preview_samples <= 64:
+            raise ValueError("COLOSSEUM_PREVIEW_SAMPLES must be between 8 and 64")
+        scene.eevee.taa_render_samples = preview_samples
+        progress("EEVEE preview render samples: %d" % preview_samples)
     scene.world.use_nodes=True
     world_nodes=scene.world.node_tree.nodes
     world_links=scene.world.node_tree.links
@@ -1968,6 +1975,7 @@ def main():
             )
         preview_report={
             "quality":"preview",
+            "eevee_render_samples":preview_samples,
             "commit":os.environ.get("COLOSSEUM_BUILD_COMMIT","unknown"),
             "generated_at":time.time(),
             "renders":_RENDER_RECORDS,
