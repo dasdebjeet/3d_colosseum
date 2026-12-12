@@ -407,6 +407,7 @@ Each task stays open until its local preview visibly matches the reference. A co
    - Run `48913135333` passed at 45% (810 × 630) with 32 samples and two threads in 5 minutes 22 seconds; all five images remained usable.
    - Run `48913953720` passed at 42% (756 × 588) in 5 minutes 32 seconds; the smaller resolution did not improve runtime and is not retained.
    - Run `48914633676` passed at 45% and 32 samples with four threads in 5 minutes 35 seconds; four threads did not improve runtime.
+   - Restored the two-thread setting and confirmed it again in run `48915290213`; the full build/deploy completed successfully in 5 minutes 29 seconds.
 
 5. **Decision:**
    - **Accept the approximate five-minute target.** The best measured configuration is 45% resolution (810 × 630), 32 EEVEE samples and two threads, completing the full build/deploy workflow in 5 minutes 22 seconds.
