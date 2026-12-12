@@ -976,7 +976,7 @@ def build_southern_inner_wall():
 
         if bay not in open_bays:
             top=min(pier_heights[bay],pier_heights[bay+1])+1.45
-            panel_bottom=5.25
+            panel_bottom=5.10
             if top>panel_bottom+.45:
                 panel=ellipse_wall_sector(
                     "Inner south wall | spandrel panel bay %02d"%(bay+1),
