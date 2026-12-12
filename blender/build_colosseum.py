@@ -1820,7 +1820,7 @@ def main():
     # of the flat blue-grey world colour. Keep the sun disk disabled: the
     # separate Sun light below provides directional shadows consistently.
     sky=world_nodes.new("ShaderNodeTexSky")
-    sky.sky_type="NISHITA"
+    sky.sky_type="MULTIPLE_SCATTERING"
     sky.sun_elevation=math.radians(32)
     sky.sun_rotation=math.radians(135)
     sky.altitude=0.15
