@@ -1851,6 +1851,8 @@ def validate():
     stair_support_piers=sum("Radial stair support |" in n and "| gallery buttress " in n for n in names)
     assert stair_support_walls==6, "Three surviving stair lanes need paired continuous masonry support walls"
     assert stair_support_piers==18, "Each surviving stair lane needs paired buttresses at all three gallery crossings"
+    assert sum("Radial stair support |" in n and "| buttress footing " in n for n in names)==18, "Every gallery buttress needs a broad masonry footing"
+    assert sum("Radial stair support |" in n and "| buttress capital " in n for n in names)==18, "Every gallery buttress needs a projecting capital"
     assert sum("Hypogeum doorway" in n and "| longitudinal arch" in n for n in names)==36
     assert sum("Hypogeum doorway" in n and "| transverse arch" in n for n in names)==40
     assert sum("Hypogeum service niche" in n and "| arch" in n for n in names)==14, "Outer hypogeum corridors need fourteen recessed service niches"
