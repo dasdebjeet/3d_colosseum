@@ -916,13 +916,13 @@ def build_southern_inner_wall():
     # It is intentionally low: the upper arcade remains broken and inspectable.
     plinth=ellipse_wall_sector(
         "Inner south wall | continuous lower masonry plinth",
-        rx,ry,3.15,.82,3.05,CUT,start,end,220)
+        rx+1.25,ry+1.25,2.65,.82,3.05,CUT,start,end,220)
     plinth.hide_render=False
     # A lighter outer course exposes the wall thickness and gives the
     # surviving piers a common bearing line.
     coping=ellipse_wall_sector(
         "Inner south wall | lower cut-stone coping",
-        rx-.08,ry-.08,3.05,2.72,3.38,CUT,start,end,220)
+        rx+.95,ry+.95,2.75,2.72,3.38,CUT,start,end,220)
     coping.hide_render=False
 
     for index in range(bays+1):
@@ -1926,19 +1926,19 @@ def main():
     sky.location=(-420,80)
     world_bg.location=(-160,80)
     world_links.new(sky.outputs["Color"],world_bg.inputs["Color"])
-    world_bg.inputs["Strength"].default_value=.42
+    world_bg.inputs["Strength"].default_value=.55
     scene.render.film_transparent=False
     scene.view_settings.view_transform="AgX"
     scene.view_settings.look="AgX - Medium High Contrast"
-    scene.view_settings.exposure=.35
+    scene.view_settings.exposure=.8
     scene.view_settings.gamma=1.0
     bpy.ops.object.light_add(type="AREA",location=(25,-75,125))
-    key=bpy.context.object; key.data.energy=19000; key.data.shape="DISK"; key.data.size=82
+    key=bpy.context.object; key.data.energy=24000; key.data.shape="DISK"; key.data.size=82
     aim(key,(0,0,12))
     bpy.ops.object.light_add(type="AREA",location=(-90,35,75))
-    fill=bpy.context.object; fill.data.energy=9000; fill.data.size=110; aim(fill,(0,0,8))
+    fill=bpy.context.object; fill.data.energy=14500; fill.data.size=110; aim(fill,(0,0,8))
     bpy.ops.object.light_add(type="SUN",location=(0,0,100))
-    sun=bpy.context.object; sun.data.energy=.9; sun.data.angle=math.radians(18)
+    sun=bpy.context.object; sun.data.energy=1.05; sun.data.angle=math.radians(18)
     sun.rotation_euler=(math.radians(28),math.radians(-24),math.radians(-32))
     # Preserve the one-sided arena opening in exterior renders. The cutaway
     # pass below hides the remaining deck half to expose the full hypogeum.    # Dedicated southern elevation is a review plate for the archaeological ruin profile.
