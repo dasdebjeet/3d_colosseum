@@ -1201,9 +1201,9 @@ def build_radial_stair_support_walls():
     rx0,ry0=P["arena_rx"]+6,P["arena_ry"]+6
     rx1,ry1=P["outer_rx"]-12,P["outer_ry"]-12
     segments=32
-    wall_thickness=3.6
-    lane_half_width=5.4
-    wall_height=12.0
+    wall_thickness=4.2
+    lane_half_width=7.2
+    wall_height=16.0
     gallery_rows=(12,24,36)
 
     for lane,a in enumerate((0,math.pi/2,math.pi),start=1):
@@ -1242,7 +1242,7 @@ def build_radial_stair_support_walls():
                                     segments*4+3,segments*4+1)))
             wall=mesh_obj(
                 "Radial stair support | lane %d | %s | continuous wall"%
-                (lane,side_name),verts,faces,CUT
+                (lane,side_name),verts,faces,TUFA
             )
             wall["structural_role"]="continuous stair enclosure and gallery bearing"
             wall["wall_thickness_m"]=wall_thickness
@@ -1267,19 +1267,19 @@ def build_radial_stair_support_walls():
                     "Radial stair support | lane %d | %s | gallery buttress %d"%
                     (lane,side_name,level),
                     (cx,cy,base_z+wall_height*.5),
-                    (6.2,4.8,wall_height+1.0),CUT,.12
+                    (6.8,5.2,wall_height+1.0),TUFA,.12
                 )
                 pier.rotation_euler[2]=a
                 footing=cube(
                     "Radial stair support | lane %d | %s | buttress footing %d"%
                     (lane,side_name,level),
-                    (cx,cy,base_z+.46),(7.0,5.6,.92),CUT,.10
+                    (cx,cy,base_z+.46),(7.4,6.0,.92),TUFA,.10
                 )
                 footing.rotation_euler[2]=a
                 capital=cube(
                     "Radial stair support | lane %d | %s | buttress capital %d"%
                     (lane,side_name,level),
-                    (cx,cy,base_z+wall_height+.46),(6.8,5.2,.84),CUT,.10
+                    (cx,cy,base_z+wall_height+.46),(7.2,5.6,.84),TUFA,.10
                 )
                 capital.rotation_euler[2]=a
 
@@ -2075,24 +2075,17 @@ def main():
     for ob in scene.objects:
         if ob.type=="MESH":
             stair_support_visibility.append((ob,ob.hide_render))
-            name=ob.name
-            keep=(
-                name.startswith("Radial stair support |")
-                or name.startswith("Ambulacrum |")
-                or name.startswith("Radial vault |")
-                or name.startswith("Praecinctio |")
-                or name.startswith("Section |")
-            )
-            ob.hide_render=not keep
+            # Isolate paired radial walls so annular shells cannot mask their spans.
+            ob.hide_render=not ob.name.startswith("Radial stair support |")
     stair_cam=setup_camera(
         "Presentation | radial stair support walls",
-        (118,-158,126),
-        (0,0,24),
-        220,
+        (0,-238,78),
+        (0,0,12),
+        250,
         OUT/"colosseum-stair-supports.png",
     )
     stair_cam.data.type="PERSP"
-    stair_cam.data.lens=48
+    stair_cam.data.lens=42
     render_plate()
     for ob,was_hidden in stair_support_visibility:
         ob.hide_render=was_hidden
