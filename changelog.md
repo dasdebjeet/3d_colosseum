@@ -193,3 +193,12 @@
 3. **What I'll change:** Apply the principal façade's stepped southern collapse to the second arcade, including nested surviving piers, fractured crowns, selected broken arch limbs, and shortened upper registers.
 4. **Result:** Replaced four complete annular spandrels with surviving northern sectors and aligned the second arcade's southern survivors with the outer shell's collapse profile. Build and visual review pending.
 5. **Decision:** Pending fresh render review; accept only when the second ring no longer reads as an intact duplicate oval and the southern ruin remains coherent.
+
+
+## Task 24 — stabilize interactive model inspection
+
+1. **Goal:** Stop the browser model from stuttering or appearing to jump while the user orbits and inspects it.
+2. **Reference preview:** Task 23 development viewer and GLB; the previous export contained 7,698 separate mesh nodes and the viewer continuously auto-rotated during interaction.
+3. **What I'll change:** Batch temporary export-only mesh copies by matching material slots, preserving the individually editable Blender scene; disable competing auto-rotation, increase camera interpolation smoothing, and pin the model-viewer runtime to a fixed version.
+4. **Result:** Added export-time draw-call batching and smoother, deterministic viewer controls. The source Blender scene remains unmerged and editable. Fresh GLB node-count check and browser interaction review pending.
+5. **Decision:** Pending validation. Accept only if the exported node count drops substantially, the GLB retains all geometry, and orbit/zoom/pan remain smooth without visible jumps.
