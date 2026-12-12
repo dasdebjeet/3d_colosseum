@@ -906,7 +906,8 @@ def build_southern_inner_wall():
     start,end=math.radians(198.0),math.radians(342.0)
     bays=16
     step=(end-start)/bays
-    pier_heights=(12.2,9.4,11.0,6.2,10.3,4.8,8.5,12.0,5.6,9.8,7.1,11.4,8.2)
+    # One height per pier: 16 bays require 17 supports, including both ends.
+    pier_heights=(12.2,9.4,11.0,6.2,10.3,4.8,8.5,12.0,5.6,9.8,7.1,11.4,8.2,10.6,6.8,9.2,7.6)
     intact={0,2,4,7,9,12,14}
     fractured={1,3,5,6,8,10,11,13,15}
     open_bays=set()
