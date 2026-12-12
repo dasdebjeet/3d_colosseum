@@ -2075,8 +2075,16 @@ def main():
     for ob in scene.objects:
         if ob.type=="MESH":
             stair_support_visibility.append((ob,ob.hide_render))
-            # Isolate paired radial walls so annular shells cannot mask their spans.
-            ob.hide_render=not ob.name.startswith("Radial stair support |")
+            # Keep continuous gallery wall bodies and gallery decks as visible anchors.
+            # Hide arcade ornament that would obscure the six radial walls and their intersections.
+            name=ob.name
+            keep=(
+                name.startswith("Radial stair support |")
+                or "continuous 360-degree wall body" in name
+                or name.startswith("Praecinctio | gallery")
+                or ("Radial vault |" in name and "| web " in name)
+            )
+            ob.hide_render=not keep
     stair_cam=setup_camera(
         "Presentation | radial stair support walls",
         (0,-238,78),
