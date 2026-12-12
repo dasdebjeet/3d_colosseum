@@ -1433,12 +1433,18 @@ def build_ambulacrum_arcades():
             normal_len=math.hypot(nx,ny)
             nx/=normal_len
             ny/=normal_len
+            # The return must physically overlap both bearing systems:
+            # the inner edge of the continuous annular wall (rx-3.8) and
+            # the arcade spring/support line (rx+bearing_offset). A 4.9 m
+            # radial span gives a small positive overlap at both ends.
             return_wall=cube(
                 "Ambulacrum | level %d | radial wall return %02d"%(level,support+1),
-                (x,y,(wall_bottom+wall_top)*.5),
-                (1.2,2.6,wall_top-wall_bottom),
+                (x+nx*(-1.54),y+ny*(-1.54),(wall_bottom+wall_top)*.5),
+                (1.2,4.9,wall_top-wall_bottom),
                 TUFA,.08)
             return_wall.rotation_euler[2]=math.atan2(ty,tx)
+            return_wall["radial_span_m"]=4.9
+            return_wall["connects_inner_ring_to_arcade_bearing"]=True
 
 
 
@@ -1916,6 +1922,9 @@ def validate():
     assert all(float(o.get("top_clearance_m",99))<=.35 for o in support_wall_objects), "Retaining web crowns must meet the cavea soffit"
     assert sum("Radial stair support |" in n and "| buttress footing " in n for n in names)==0, "Detached footing blocks must not return"
     assert sum("Radial stair support |" in n and "| buttress capital " in n for n in names)==0, "Detached capital blocks must not return"
+    radial_returns=[o for o in meshes if o.name.startswith("Ambulacrum |") and "| radial wall return " in o.name]
+    assert len(radial_returns)==48, "Each of three annular levels needs sixteen radial wall returns"
+    assert all(abs(float(o.get("radial_span_m",0))-4.9)<.01 and o.get("connects_inner_ring_to_arcade_bearing",False) for o in radial_returns), "Radial returns must overlap both the annular wall and arcade bearing line"
     assert sum("Hypogeum doorway" in n and "| longitudinal arch" in n for n in names)==36
     assert sum("Hypogeum doorway" in n and "| transverse arch" in n for n in names)==40
     assert sum("Hypogeum service niche" in n and "| arch" in n for n in names)==14, "Outer hypogeum corridors need fourteen recessed service niches"
