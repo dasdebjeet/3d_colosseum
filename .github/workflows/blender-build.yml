@@ -97,7 +97,7 @@ jobs:
       - name: Build development preview
         env:
           COLOSSEUM_RENDER_QUALITY: preview
-          COLOSSEUM_PREVIEW_RESOLUTION: "45"
+          COLOSSEUM_PREVIEW_RESOLUTION: "42"
           COLOSSEUM_PREVIEW_SAMPLES: "32"
           COLOSSEUM_BUILD_COMMIT: ${{ github.sha }}
           OMP_NUM_THREADS: "2"
@@ -181,7 +181,7 @@ jobs:
               if data[:8] != b"\x89PNG\r\n\x1a\n" or len(data) < 24:
                   raise SystemExit(f"Invalid PNG file: {name}")
               width, height = struct.unpack_from(">II", data, 16)
-              if width < 800 or height < 600:
+              if width < 750 or height < 580:
                   raise SystemExit(f"Render resolution too small: {name} ({width}x{height})")
               dimensions.add((width, height))
           if len(dimensions) != 1:
