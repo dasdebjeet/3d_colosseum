@@ -924,35 +924,33 @@ def build_inner_outer_arcade():
                 opening=cube("Inner outer arcade | attic | bay %02d | recess"%(i+1),
                              (x+nx*1.0,y+ny*1.0,z0+height*.50),(spacing*.28,.12,height*.42),CUT,.025)
                 opening.rotation_euler[2]=rotation
-    # Build an open radial ambulatory between the outermost inner gallery and
-    # the second arcade. Paired bearing piers carry three tiers of radial vault
-    # ribs; annular courses distribute their loads at each spring line. The
-    # bays remain open instead of being filled by full-height radial fins.
+    # Build the connector only across the surviving northern arc. The southern
+    # ambulatory remains open where the outer shell has collapsed.
     tie_inner_rx,tie_inner_ry=72.0,56.0
     tie_outer_rx,tie_outer_ry=86.0,70.0
     tie_count=16
+    north_bays=8
     connector_levels=(5.0,15.0,25.0)
     connector_rise=3.4
     connector_depth=4.8
     connector_piers=0
     connector_vaults=0
-    for index in range(tie_count):
-        a=2*math.pi*(index+.5)/tie_count
+    connector_webs=0
+    north_angles=[2*math.pi*(index+.5)/tie_count for index in range(north_bays)]
+    for index,a in enumerate(north_angles):
         inner=Vector(ellipse_point(tie_inner_rx,tie_inner_ry,a))
         outer=Vector(ellipse_point(tie_outer_rx,tie_outer_ry,a))
         span=outer-inner
         radial=Vector((math.cos(a),math.sin(a),0)); radial.normalize()
         tangent=Vector((-math.sin(a),math.cos(a),0)); tangent.normalize()
         for tier,spring_z in enumerate(connector_levels, start=1):
-            # Use compact bearing blocks at each spring line. The ambulacrum
-            # walls and second arcade piers remain the continuous vertical
-            # supports; no extra 30 m fins are inserted into the passage.
+            # Compact spring blocks land on the inner ambulacrum and second
+            # arcade bearing courses; no full-height fins obstruct the passage.
             for label,point in (("inner",inner),("outer",outer)):
                 block=cube(
                     "Outer connector | %s bearing block | tier %d | bay %02d"%(label,tier,index+1),
                     (point.x,point.y,spring_z-.12),
-                    (2.35,3.2,.9),
-                    TUFA,.06,
+                    (2.35,3.2,.9),TUFA,.06,
                 )
                 block.rotation_euler[2]=math.atan2(-radial.x,radial.y)
                 block["connects_ambulacrum_to_second_arcade"]=True
@@ -972,8 +970,73 @@ def build_inner_outer_arcade():
             arch["bearing_span_m"]=span.length
             arch["vault_tier"]=tier
             connector_vaults+=1
-    # Bearing courses stop at the surviving northern arc. They do not bridge
-    # the southern collapse or recreate a complete annular gallery.
+
+    # Masonry web panels span between adjacent radial ribs, turning the
+    # isolated arches into an actual barrel-vaulted ambulatory ceiling. The
+    # web follows the same outer voussoir profile and stops at the northern
+    # springing line; no roof is rebuilt over the southern collapse.
+    radial_steps=20
+    angular_steps=4
+    inner_web_rx,inner_web_ry=tie_inner_rx-.55,tie_inner_ry-.55
+    outer_web_rx,outer_web_ry=tie_outer_rx+.55,tie_outer_ry+.55
+    for tier,spring_z in enumerate(connector_levels, start=1):
+        for bay in range(north_bays-1):
+            a0,a1=north_angles[bay],north_angles[bay+1]
+            verts=[]
+            layer_size=(angular_steps+1)*(radial_steps+1)
+            half_width=(tie_outer_rx-tie_inner_rx)+1.10
+            arch_rise=connector_rise+.55
+            for layer in range(2):
+                drop=.38*layer
+                for angular_idx in range(angular_steps+1):
+                    angle=a0+(a1-a0)*angular_idx/angular_steps
+                    for radial_idx in range(radial_steps+1):
+                        t=radial_idx/radial_steps
+                        rx=inner_web_rx+(outer_web_rx-inner_web_rx)*t
+                        ry=inner_web_ry+(outer_web_ry-inner_web_ry)*t
+                        x,y,_=ellipse_point(rx,ry,angle)
+                        profile=math.sqrt(max(0.0,1.0-(2.0*t-1.0)**2))
+                        z=spring_z+arch_rise*profile-drop
+                        verts.append((x,y,z))
+            faces=[]
+            def connector_web_ix(layer,angular_idx,radial_idx):
+                return layer*layer_size+angular_idx*(radial_steps+1)+radial_idx
+            for angular_idx in range(angular_steps):
+                for radial_idx in range(radial_steps):
+                    faces.append((
+                        connector_web_ix(0,angular_idx,radial_idx),
+                        connector_web_ix(0,angular_idx,radial_idx+1),
+                        connector_web_ix(0,angular_idx+1,radial_idx+1),
+                        connector_web_ix(0,angular_idx+1,radial_idx)))
+                    faces.append((
+                        connector_web_ix(1,angular_idx,radial_idx),
+                        connector_web_ix(1,angular_idx+1,radial_idx),
+                        connector_web_ix(1,angular_idx+1,radial_idx+1),
+                        connector_web_ix(1,angular_idx,radial_idx+1)))
+            for radial_idx in range(radial_steps):
+                faces.append((
+                    connector_web_ix(0,0,radial_idx),connector_web_ix(1,0,radial_idx),
+                    connector_web_ix(1,0,radial_idx+1),connector_web_ix(0,0,radial_idx+1)))
+                faces.append((
+                    connector_web_ix(0,angular_steps,radial_idx+1),connector_web_ix(1,angular_steps,radial_idx+1),
+                    connector_web_ix(1,angular_steps,radial_idx),connector_web_ix(0,angular_steps,radial_idx)))
+            for angular_idx in range(angular_steps):
+                faces.append((
+                    connector_web_ix(0,angular_idx+1,0),connector_web_ix(1,angular_idx+1,0),
+                    connector_web_ix(1,angular_idx,0),connector_web_ix(0,angular_idx,0)))
+                faces.append((
+                    connector_web_ix(0,angular_idx,radial_steps),connector_web_ix(1,angular_idx,radial_steps),
+                    connector_web_ix(1,angular_idx+1,radial_steps),connector_web_ix(0,angular_idx+1,radial_steps)))
+            web=mesh_obj(
+                "Outer connector | tier %d | vaulted web bay %02d"%(tier,bay+1),
+                verts,faces,CONC,
+            )
+            web["connects_ambulacrum_to_second_arcade"]=True
+            web["vault_tier"]=tier
+            web["web_thickness_m"]=.38
+            connector_webs+=1
+
+    # Bearing courses are northern half-ellipse sectors only.
     for tier,spring_z in enumerate(connector_levels, start=1):
         bearing_z=spring_z-.28
         inner_course=annular_floor_sector(
@@ -2088,11 +2151,13 @@ def validate():
     assert second_arcade_arches==P["bays"]*3, "Second outer-style arcade must have three complete arch registers"
     connector_piers=[o for o in meshes if o.name.startswith("Outer connector | ") and " bearing block " in o.name]
     connector_vaults=[o for o in meshes if o.name.startswith("Outer connector | radial vault tier ")]
+    connector_webs=[o for o in meshes if o.name.startswith("Outer connector | tier ") and " vaulted web bay " in o.name]
     connector_courses=[o for o in meshes if o.name.startswith("Outer connector | tier ") and (" inner bearing course" in o.name or " outer bearing course" in o.name)]
-    assert len(connector_piers)==96, "Open connector ambulatory needs compact bearing blocks at both ends of all three tiers"
-    assert len(connector_vaults)==48, "Open connector ambulatory needs three radial vault tiers across sixteen bays"
+    assert len(connector_piers)==48, "Northern connector needs compact bearing blocks at both ends of eight bays across three tiers"
+    assert len(connector_vaults)==24, "Northern connector needs three radial vault tiers across eight surviving ribs"
+    assert len(connector_webs)==21, "Northern connector needs seven vaulted web bays across three tiers"
     assert len(connector_courses)==6, "Each vault tier needs inner and outer surviving-north bearing courses"
-    assert all(o.get("connects_ambulacrum_to_second_arcade",False) for o in connector_piers+connector_vaults+connector_courses), "Every connector element must bear on both structural rings"
+    assert all(o.get("connects_ambulacrum_to_second_arcade",False) for o in connector_piers+connector_vaults+connector_webs+connector_courses), "Every connector element must bear on both structural rings"
     radial_returns=[o for o in meshes if o.name.startswith("Ambulacrum |") and "| radial wall return " in o.name]
     assert len(radial_returns)==48, "Each of three annular levels needs sixteen radial wall returns"
     assert all(abs(float(o.get("radial_span_m",0))-4.9)<.01 and o.get("connects_inner_ring_to_arcade_bearing",False) for o in radial_returns), "Radial returns must overlap both the annular wall and arcade bearing line"
