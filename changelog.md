@@ -122,3 +122,12 @@
 3. **What I'll change:** Replace 16 m-high support walls with 5.6 m inclined retaining walls; replace full-height gallery blocks, footings and capitals with short engaged bearing thickenings at all three gallery levels.
 4. **Result:** Reprofiled the six walls along the rising cavea datum and added geometry checks for wall count, thickness, height and removal of detached footing/capital blocks; fresh Blender renders and GLB are pending.
 5. **Decision:** **Pending fresh visual review.** Accept only when the walls visibly merge into the annular galleries and remain subordinate to the cavea rather than appearing as isolated towers.
+
+
+## Task 16 — Rebuild the cavea retaining frame
+
+1. **Goal:** Make the seating bowl visibly bear on a continuous radial masonry frame tied to the inner gallery system.
+2. **Reference preview:** Task 15 three-quarter, interior-wall, stair-support and cutaway renders from run `49002842429`.
+3. **What I'll change:** Align six paired retaining walls to the exact cavea ellipse, increase them to 4 m thick and 7 m high, and replace isolated buttresses with 18 integrated gallery-bearing shoulders.
+4. **Result:** Updated the wall geometry and validation to check the new dimensions and all 18 shoulders; fresh Blender build, GLB and renders are pending.
+5. **Decision:** **Pending visual review.** Accept only when the retaining frame reads as a connected load path beneath the seating and into the galleries.
