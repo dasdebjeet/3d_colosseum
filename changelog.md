@@ -399,12 +399,12 @@ Each task stays open until its local preview visibly matches the reference. A co
    - Compare measured run time and inspect the five resulting images for visible quality loss.
 
 4. **Result:**
-   - Added a CI-only `COLOSSEUM_PREVIEW_SAMPLES=32` setting; the builder writes the actual EEVEE sample count into `preview-renders.json`.
-   - CI rejects a preview artifact that does not report exactly 32 samples.
+   - Added a CI-only `COLOSSEUM_PREVIEW_SAMPLES` setting; the builder records the actual EEVEE sample count in `preview-renders.json`, and CI validates it.
    - Local preview defaults to 64 samples unless explicitly overridden; final rendering remains unchanged.
-   - The first 32-sample run `48911464984` stopped before Blender installation because the official checksum endpoint returned HTTP 403; no render-quality conclusion can be drawn from that run.
-   - Added a fallback to Blender's official mirror for the checksum file, retaining SHA-256 verification of the cached official archive.
+   - The first 32-sample attempt stopped before Blender installation because the official checksum endpoint returned HTTP 403. Added a fallback to Blender's official mirror while retaining SHA-256 verification of the cached official archive.
+   - Run `48911653181` passed build, validation and Pages deployment using 32 samples. All five 900 × 700 images were inspected; no meaningful visual quality loss was apparent compared with the 64-sample reference.
+   - Full workflow duration was 5 minutes 40 seconds, down from approximately 8 minutes on the preceding full run.
 
 5. **Decision:**
-   - **Pending a successful performance and image-quality run.** Measure the complete build/deploy time and inspect all five images before deciding whether 32 samples is acceptable.
-   - The five-minute target is not yet achieved.
+   - 32 samples are visually acceptable, but the run is still 40 seconds over the five-minute target.
+   - Test 24 samples in CI only; preserve local 64-sample preview and final rendering. Accept only if all five images remain clean and the full workflow reaches approximately five minutes.
