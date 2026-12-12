@@ -1789,8 +1789,8 @@ def setup_camera(name, location, target, scale, filepath):
     cam.name=name; cam.data.type="ORTHO"; cam.data.ortho_scale=scale; aim(cam,target)
     bpy.context.scene.camera=cam
     scene=bpy.context.scene
-    scene.render.resolution_x=1800; scene.render.resolution_y=1400
-    preview_percentage = int(os.environ.get("COLOSSEUM_PREVIEW_RESOLUTION", "50"))
+    scene.render.resolution_x=2000; scene.render.resolution_y=1500
+    preview_percentage = int(os.environ.get("COLOSSEUM_PREVIEW_RESOLUTION", "40"))
     if not 10 <= preview_percentage <= 100:
         raise ValueError("COLOSSEUM_PREVIEW_RESOLUTION must be between 10 and 100")
     scene.render.resolution_percentage = preview_percentage if RENDER_QUALITY == "preview" else 70
@@ -2084,13 +2084,15 @@ def main():
                 or name.startswith("Section |")
             )
             ob.hide_render=not keep
-    setup_camera(
+    stair_cam=setup_camera(
         "Presentation | radial stair support walls",
-        (0,-95,260),
-        (0,0,25),
+        (118,-158,126),
+        (0,0,24),
         220,
         OUT/"colosseum-stair-supports.png",
     )
+    stair_cam.data.type="PERSP"
+    stair_cam.data.lens=48
     render_plate()
     for ob,was_hidden in stair_support_visibility:
         ob.hide_render=was_hidden
