@@ -93,7 +93,7 @@
 ## Task 12 — Complete the southern inner wall
 
 1. **Goal:** Join the southern inner arcade into a continuous lower wall while retaining an irregular, damaged upper profile.
-2. **Reference preview:** Run `48960943479`; inspect `colosseum-south.png` and `colosseum-interior-wall.png`.
-3. **What I'll change:** Add a continuous lower plinth and coping, expand the arcade to 16 bays, and infill surviving spandrels without closing the archaeological opening.
-4. **Result:** Run `48965690401` passed with six radial support walls, 18 buttresses, 18 footings and 18 capitals. The southern lower wall is being raised to 5.35 m, thickened to 4.25 m and changed to lighter cut travertine, with a wider footing and higher coping.
-5. **Decision:** **Not accepted yet.** The south and interior renders from run `48965690401` still show the arcade as fragments above a dark low band; inspect the raised lighter wall in the next render before acceptance.
+2. **Reference preview:** Run `48966460456`; inspect `colosseum-south.png` and `colosseum-interior-wall.png`.
+3. **What I'll change:** Keep the 16-bay arcade, continuous footing and wall body; lower the wall top to 2.65 m so the upper arch openings remain visible.
+4. **Result:** Added seven surviving arches, nine fractured bays, 17 structural piers, 16 spandrel panels and explicit geometry assertions for the complete lower wall assembly.
+5. **Decision:** **Pending visual review.** The previous 5.35 m wall obscured too much of the arcade; accept only after the new south and interior renders show both a continuous lower register and readable upper arches.
