@@ -167,3 +167,12 @@
 3. **What I'll change:** Move the complete four-register arcade closer, to a 99.5 × 83.5 m ellipse (5.5 m beyond the nominal 94 × 78 m façade); account for the main piers and capitals projecting beyond that ellipse so only a narrow physical gap remains. Preserve its 80 bays, three arched registers, attic register and wall-on-arch bearing geometry.
 4. **Result:** Updated the geometry and validator assertions for the 99.5 × 83.5 m placement and 5.5 m nominal offset; fresh build and visual review pending.
 5. **Decision:** **Pending visual review.** Accept only if the second arcade sits immediately beyond the main façade with a narrow, visible gap and no intersections.
+
+
+## Task 21 — Place the second arcade just inside the principal façade
+
+1. **Goal:** Follow the supplied Google Maps reference: one principal outer façade, with the next concentric arcade immediately inside it.
+2. **Reference preview:** User-supplied Google Maps aerial/perspective reference; align the second arcade with the existing southern inner-wall structural line.
+3. **What I'll change:** Move the four-register, 80-bay arcade from outside the façade to the 88 × 72 m ellipse, leaving a narrow 6.0 m nominal inward offset from the 94 × 78 m principal façade. Preserve the three arch registers, attic register and wall-on-arch bearing.
+4. **Result:** Updated the build geometry and validator to enforce the inward 88 × 72 m placement; fresh Blender build and visual inspection pending.
+5. **Decision:** **Pending visual review.** Accept only if the arcade reads as the immediate inner structural ring, follows the oval consistently, and connects cleanly without intersections or oversized gaps.
