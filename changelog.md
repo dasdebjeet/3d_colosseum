@@ -97,3 +97,12 @@
 3. **What I'll change:** Raise the continuous wall to 4.72 m, lift the damaged upper arcade and add three deep radial stair-support webs while preserving the southern collapse.
 4. **Result:** Geometry revision committed; CI build and GLB export passed. The previous render still shows an under-height wall, so this revision requires fresh visual validation.
 5. **Decision:** **Not accepted yet.** Approve only when the next south and interior renders show a substantial connected wall, multiple stair supports and readable surviving arches.
+
+
+## Task 13 — Complete the inner annular walls and image previewer
+
+1. **Goal:** Make the three inner gallery levels read as substantial, continuous 360-degree masonry walls and improve image inspection.
+2. **Reference preview:** Run `48980732030`; the three arcades exist, but the inner structure still reads primarily as arches and piers.
+3. **What I'll change:** Add continuous masonry crowns above all three arcades; retain the 240 arches and radial supports; add a full-screen image viewer with navigation, zoom and keyboard controls.
+4. **Result:** Geometry and gallery updates committed; fresh Blender validation and Pages deployment are pending.
+5. **Decision:** **Not accepted yet.** Inspect the new 3D cutaway, interior render and image viewer before approval.
