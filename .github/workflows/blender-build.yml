@@ -100,10 +100,10 @@ jobs:
           COLOSSEUM_PREVIEW_RESOLUTION: "45"
           COLOSSEUM_PREVIEW_SAMPLES: "32"
           COLOSSEUM_BUILD_COMMIT: ${{ github.sha }}
-          OMP_NUM_THREADS: "4"
-          TBB_NUM_THREADS: "4"
+          OMP_NUM_THREADS: "2"
+          TBB_NUM_THREADS: "2"
         run: |
-          blender --background --factory-startup --threads 4 \
+          blender --background --factory-startup --threads 2 \
             --python-exit-code 1 --python blender/build_colosseum.py
 
       - name: Validate preview outputs and geometry report
