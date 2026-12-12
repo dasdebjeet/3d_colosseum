@@ -277,11 +277,11 @@ jobs:
             <h1>Development build</h1>
             <p>Latest validated procedural preview from the development branch. Rotate, zoom and inspect the reconstructed monument in 3D. This is a work in progress, not the approved final release.</p>
             <h2 class="section-title">Explore the 3D model</h2>
-            <model-viewer class="viewer" src="colosseum.glb" alt="Interactive 3D reconstruction of the Colosseum" camera-controls touch-action="pan-y" auto-rotate rotation-per-second="8deg" shadow-intensity="1" exposure="1" environment-image="neutral" camera-orbit="35deg 68deg auto" min-camera-orbit="auto 10deg auto" max-camera-orbit="auto 100deg auto" interaction-prompt="auto" loading="eager">
+            <model-viewer class="viewer" src="colosseum.glb" alt="Interactive 3D reconstruction of the Colosseum" camera-controls touch-action="pan-y" interpolation-decay="180" shadow-intensity="1" exposure="1" environment-image="neutral" camera-orbit="35deg 68deg auto" min-camera-orbit="auto 10deg auto" max-camera-orbit="auto 100deg auto" interaction-prompt="auto" loading="eager">
               <div slot="poster" style="color:#eee9df;padding:2rem">Loading interactive Colosseum model…</div>
             </model-viewer>
             <p class="viewer-note">Drag to orbit · Pinch or scroll to zoom · Right-drag to pan. The model is interactive; the images below are reference renders.</p>
-            <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer/dist/model-viewer.min.js"></script>
+            <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
             <h2 class="section-title">Render gallery</h2>
             <button class="preview-trigger" type="button" data-preview="0" aria-label="Open large preview: Three-quarter view"><img class="hero" src="colosseum-three-quarter.png" alt="Three-quarter view of the Colosseum reconstruction"></button>
             <section class="gallery" aria-label="Six review renders">
