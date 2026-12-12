@@ -39,8 +39,8 @@
 1. **Goal:** Bring the full five-view GitHub Actions build close to the requested five-minute target without reducing local preview quality.
 2. **Reference preview:** Successful five-view CI runs around 8–10 minutes before optimisation.
 3. **What I'll change:** Cache the Blender archive and tune CI-only render resolution, EEVEE samples and thread count while retaining all five images and the GLB.
-4. **Result:** Best measured full build/deploy time was about 5 min 22 sec at 45% resolution, 32 samples and two threads; lower samples, smaller resolution and more threads did not improve it.
-5. **Decision:** **Five-minute target approximately achieved.** Keep the measured stable settings; the newer two-minute target remains open and needs a separate optimisation plan.
+4. **Result:** Run `48963692572` completed in 4 min 56 sec at 45% resolution, 16 samples and two threads. Its five renders totalled 183.5 sec; the remaining build, validation, export and deploy time is still substantial.
+5. **Decision:** **Five-minute target achieved on run `48963692572`; two-minute target still open.** Next optimise render scheduling and repeated build work without dropping required review images or GLB validation.
 
 ## Task 6 — Publish the development preview
 
@@ -71,8 +71,8 @@
 1. **Goal:** Reduce the five-view build below the best measured time while preserving image dimensions, model export and validation.
 2. **Reference preview:** Run `48910202878`; five renders at 900 × 700 took about 8 min 56 sec.
 3. **What I'll change:** Test CI-only EEVEE sample counts, resolution and thread settings; compare full workflow duration and image quality.
-4. **Result:** Runs tested 32/24 samples, 45%/42% resolution and two/four threads; the best stable result remained about 5 min 22 sec.
-5. **Decision:** **No further speed setting accepted.** Keep the 45%, 32-sample, two-thread configuration until a better measured method is available.
+4. **Result:** Run `48963692572` measured 4 min 56 sec at 16 samples, 45% resolution and two threads; five render passes consumed 183.5 sec combined.
+5. **Decision:** **Two-minute target remains open.** Test lower-overhead rendering or safe selective rerendering; retain all five review images and GLB checks.
 
 ## Task 10 — Add physical daylight
 
