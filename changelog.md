@@ -436,8 +436,38 @@ Each task stays open until its local preview visibly matches the reference. A co
 4. **Result:**
    - The first CI attempt exposed an API mismatch: Blender 5.3.1 does not provide the Nishita sky enum. Replaced it with the supported Hosek/Wilkie sky model. A second CI run showed that the expected Turbidity socket is not exposed in this Blender build, so the sky node now uses its native defaults rather than assuming version-specific sockets.
    - Kept the separate Sun and area lights, with the sky strength at 0.32.
-   - Socket-compatibility fix committed on `development`; awaiting a fresh full build and five-image review.
+   - The Blender 5.3.1 compatibility correction passed the full preview build and development Pages deployment in run `48956752184`; all five images and the browser GLB were generated.
 
 5. **Decision:**
    - **Pending visual review.** Keep the change only if the sky gradient and daylight improve depth without washing out the travertine, losing the red-brick distinction, or obscuring the interior/cutaway.
    - Do not treat a successful render or GLB export as architectural visual acceptance.
+
+
+## Task 11 — Make the concentric structural rings and stair supports legible
+
+1. **Goal:**
+   - Make the Colosseum read as a connected load-bearing system rather than one outer shell with isolated interior arches.
+   - Show substantial radial masonry walls flanking the surviving stair/vomitoria lanes and carrying their loads into the annular galleries.
+   - Preserve the southern collapse and keep the five-view review set and interactive GLB in sync.
+
+2. **Reference preview:**
+   - Current development preview from run `48956752184`.
+   - Existing three ambulacrum arcade levels and two radial-vault tiers form the concentric gallery framework; the missing visual link is the substantial stair-side wall structure and its gallery bearing points.
+   - Structural intent: paired radial wall runs along the east, north and west surviving access lanes; no reconstructed southern lane.
+
+3. **What I'll change:**
+   - Add paired, stepped masonry wall runs beside each of the three surviving radial stair lanes.
+   - Build the walls as overlapping segments whose bases rise with the cavea, rather than flat uninterrupted screens.
+   - Add larger bearing piers at the gallery crossings to make the load path visible.
+   - Validate exact wall and pier counts and include them in the geometry report.
+   - Inspect all five review renders and the browser GLB before accepting the architectural change.
+
+4. **Result:**
+   - Added 60 radial stair-support wall segments: paired runs along three surviving lanes, ten segments per side.
+   - Added 24 enlarged gallery-crossing bearing piers.
+   - Added geometry assertions and build-report fields for both structural element counts.
+   - Changes are committed on `development`; a fresh Blender 5.3.1 build and five-image review are required before visual acceptance.
+
+5. **Decision:**
+   - **Pending CI and visual review.** Confirm that the new walls visibly flank the stairs, connect convincingly to the annular gallery structure, and do not obstruct the arena or make the interior appear overbuilt.
+   - Keep the southern collapsed lane open.
