@@ -9,7 +9,7 @@ A procedural, editable reconstruction of the Flavian Amphitheatre. Blender is th
 - **Latest development build:** https://dasdebjeet.github.io/3d_colosseum/development/
 - **Build previews:** https://dasdebjeet.github.io/3d_colosseum/previews/
 
-The final route is intentionally separate from development. It remains marked as in progress until the accepted Blender model is merged to `main`. The URLs above may contain the last manually published site; current CI runs do not update GitHub Pages.
+The final route is intentionally separate from development. It remains marked as in progress until the accepted Blender model is approved. Successful `development` CI runs publish the interactive 3D viewer and supporting renders to the development route; the final route remains a placeholder.
 
 ## Build locally
 
@@ -21,7 +21,7 @@ blender --background --python blender/build_colosseum.py
 
 Generated files in `output/`:
 - `colosseum.blend` — editable Blender scene
-- `colosseum.glb` — browser-viewable 3D model
+- `colosseum.glb` — browser-viewable 3D model (exported by preview and final builds)
 - `colosseum-south.png` — southern ruin elevation
 - `colosseum-exterior.png` — exterior presentation render
 - `colosseum-three-quarter.png` — three-quarter hero view
@@ -36,8 +36,8 @@ Generated files in `output/`:
 GitHub Actions runs the Blender 5.3.1 preview build on pushes to `development`, pull requests targeting `development`, and manual runs on that branch. The workflow:
 
 - downloads and checksum-verifies the official Blender 5.3.1 Linux build;
-- runs the procedural builder in preview mode with compact 25% CI renders (900 × 700); local previews retain their 50% default (1800 × 1400) unless overridden;
-- verifies the saved `.blend`, all five current preview renders, the commit-stamped QA report, and the expected geometry inventory;
+- runs the procedural builder in preview mode with five 900 × 700 review renders (50% of the 1800 × 1400 camera frame); local previews use the same default;
+- exports and verifies `colosseum.glb` for the browser-based 3D viewer; verifies the saved `.blend`, all five current preview renders, the commit-stamped QA report, and the expected geometry inventory;
 - uploads the complete `output/` directory as a downloadable Actions artifact for 30 days.
 
 The workflow is CI-only. It does not check out or modify `main`, build a release, publish GitHub Pages, or deploy anything. Visual acceptance remains a local Blender review.
