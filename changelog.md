@@ -92,8 +92,8 @@
 
 ## Task 12 — Complete the southern inner wall
 
-1. **Goal:** Join the southern inner arcade into a continuous lower wall while retaining an irregular, damaged upper profile.
-2. **Reference preview:** Run `48966460456`; inspect `colosseum-south.png` and `colosseum-interior-wall.png`.
-3. **What I'll change:** Keep the 16-bay arcade, continuous footing and wall body; lower the wall top to 2.65 m so the upper arch openings remain visible.
-4. **Result:** Added seven surviving arches, nine fractured bays, 17 structural piers, 16 spandrel panels and explicit geometry assertions for the complete lower wall assembly.
-5. **Decision:** **Pending visual review.** The previous 5.35 m wall obscured too much of the arcade; accept only after the new south and interior renders show both a continuous lower register and readable upper arches.
+1. **Goal:** Build a tall, continuous southern load-bearing wall with multiple supports tied into the inner stair structure.
+2. **Reference preview:** Run `48974598074`; inspect `colosseum-south.png` and `colosseum-interior-wall.png`.
+3. **What I'll change:** Raise the continuous wall to 4.72 m, lift the damaged upper arcade and add three deep radial stair-support webs while preserving the southern collapse.
+4. **Result:** Geometry revision committed; CI build and GLB export passed. The previous render still shows an under-height wall, so this revision requires fresh visual validation.
+5. **Decision:** **Not accepted yet.** Approve only when the next south and interior renders show a substantial connected wall, multiple stair supports and readable surviving arches.
