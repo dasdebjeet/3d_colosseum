@@ -1972,9 +1972,34 @@ def main():
             "editable_blend":str(OUT/"colosseum.blend"),
             "geometry_report":str(OUT/"build-report.json"),
         }
+        # Export a browser-viewable GLB for the development viewer as well as
+        # the editable .blend. Section helper meshes are deliberately excluded:
+        # they exist only to make the dedicated cutaway render read correctly.
+        bpy.ops.object.select_all(action="DESELECT")
+        for ob in scene.objects:
+            if not ob.name.startswith("Section |"):
+                ob.select_set(True)
+        progress("START GLB export")
+        export_started = time.perf_counter()
+        bpy.ops.export_scene.gltf(
+            filepath=str(OUT/"colosseum.glb"),
+            export_format="GLB",
+            export_cameras=False,
+            export_lights=False,
+            use_selection=True,
+        )
+        glb_path = OUT/"colosseum.glb"
+        if not glb_path.is_file() or glb_path.stat().st_size < 100_000:
+            raise RuntimeError("Browser GLB export missing or unexpectedly small")
+        preview_report["browser_model"] = {
+            "file": glb_path.name,
+            "bytes": glb_path.stat().st_size,
+        }
         (OUT/"preview-renders.json").write_text(
             json.dumps(preview_report,indent=2)+"\n",encoding="utf-8")
-        progress("PREVIEW complete: saved editable .blend and %d review renders; skipped GLB export" % len(_RENDER_RECORDS))
+        progress("DONE GLB export (%.1fs; %d bytes)" %
+                 (time.perf_counter()-export_started, glb_path.stat().st_size))
+        progress("PREVIEW complete: saved editable .blend, browser GLB and %d review renders" % len(_RENDER_RECORDS))
         print("COLOSSEUM_BUILD_REPORT="+json.dumps(report), flush=True)
         print("COLOSSEUM_PREVIEW_REPORT="+json.dumps(preview_report), flush=True)
         return
