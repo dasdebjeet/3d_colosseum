@@ -907,30 +907,38 @@ def build_southern_inner_wall():
     bays=16
     step=(end-start)/bays
     # One height per pier: 16 bays require 17 supports, including both ends.
-    pier_heights=(12.2,9.4,11.0,6.2,10.3,4.8,8.5,12.0,5.6,9.8,7.1,11.4,8.2,10.6,6.8,9.2,7.6)
+    pier_heights=(12.2,9.4,11.0,7.2,10.3,6.8,8.5,12.0,7.0,9.8,7.1,11.4,8.2,10.6,6.8,9.2,7.6)
     intact={0,2,4,7,9,12,14}
     fractured={1,3,5,6,8,10,11,13,15}
     open_bays=set()
 
-    # A continuous battered lower plinth ties the southern piers together.
-    # It is intentionally low: the upper arcade remains broken and inspectable.
-    # A continuous battered lower wall now rises behind the full arcade.
-    # It binds every pier into one load-bearing masonry line; the upper arch
-    # openings remain visible above this solid lower register.
+    # A substantial continuous lower masonry register ties the entire south
+    # arcade together. Its top stays just below the surviving arch springings,
+    # leaving the upper openings readable instead of filling the whole facade.
     plinth=ellipse_wall_sector(
-        "Inner south wall | continuous lower masonry wall",
-        rx+1.35,ry+1.35,4.25,.82,2.65,CUT,start,end,300)
+        "Inner south wall | tall continuous load-bearing wall",
+        rx+1.35,ry+1.35,4.25,.82,4.72,CUT,start,end,300)
     plinth.hide_render=False
-    # Two projecting cut-stone courses make the wall's base and crown legible
-    # in the south elevation instead of letting the lower arcade read as posts.
     base_course=ellipse_wall_sector(
         "Inner south wall | continuous lower footing course",
         rx+1.65,ry+1.65,4.45,.82,1.72,CUT,start,end,300)
     base_course.hide_render=False
     coping=ellipse_wall_sector(
         "Inner south wall | continuous upper coping",
-        rx+1.45,ry+1.45,4.15,2.55,2.95,CUT,start,end,300)
+        rx+1.45,ry+1.45,4.15,4.58,4.98,CUT,start,end,300)
     coping.hide_render=False
+
+    # Three deep radial masonry returns tie the inner wall directly into the
+    # southern stair/cavea structure. These are structural webs, not posts.
+    for label,deg,length in (("south-west",222.0,14.0),
+                             ("south-centre",270.0,16.0),
+                             ("south-east",318.0,14.0)):
+        a=math.radians(deg)
+        bx,by,_=ellipse_point(rx-7.0,ry-7.0,a)
+        support=cube(
+            "Inner south wall | %s radial stair support"%label,
+            (bx,by,4.55),(length,2.35,7.45),TUFA,.08)
+        support.rotation_euler[2]=a
 
     for index in range(bays+1):
         a=start+step*index
@@ -969,18 +977,18 @@ def build_southern_inner_wall():
         width=spacing-3.0
         if bay in intact:
             arch_ring("Inner south wall | bay %02d | surviving arch"%(bay+1),
-                      (x,y),(tx,ty),(nx,ny),width,3.05,2.35,2.55,CUT,18)
+                      (x,y),(tx,ty),(nx,ny),width,4.98,2.35,2.55,CUT,18)
         elif bay in fractured:
             broken_arch_segment(
                 "Inner south wall | bay %02d | broken arch limb west"%(bay+1),
-                (x,y),(tx,ty),(nx,ny),width,3.05,2.35,2.55,CUT,0.0,.92,12)
+                (x,y),(tx,ty),(nx,ny),width,4.98,2.35,2.55,CUT,0.0,.92,12)
             broken_arch_segment(
                 "Inner south wall | bay %02d | broken arch limb east"%(bay+1),
-                (x,y),(tx,ty),(nx,ny),width,3.05,2.35,2.55,CUT,2.20,math.pi,12)
+                (x,y),(tx,ty),(nx,ny),width,4.98,2.35,2.55,CUT,2.20,math.pi,12)
 
         if bay not in open_bays:
             top=min(pier_heights[bay],pier_heights[bay+1])+1.45
-            panel_bottom=5.10
+            panel_bottom=7.35
             if top>panel_bottom+.45:
                 panel=ellipse_wall_sector(
                     "Inner south wall | spandrel panel bay %02d"%(bay+1),
@@ -999,7 +1007,7 @@ def build_southern_inner_wall():
                         (max(1.1,length),2.8,.42),CUT,.045)
                     stone.rotation_euler[2]=math.atan2(ty,tx)
 
-    for side,deg,height in (("west",198.0,7.4),("east",342.0,8.6)):
+    for side,deg,height in (("west",198.0,8.8),("east",342.0,9.2)):
         a=math.radians(deg)
         x,y,_=ellipse_point(rx,ry,a)
         tx,ty=-rx*math.sin(a),ry*math.cos(a)
