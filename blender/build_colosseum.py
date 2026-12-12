@@ -862,10 +862,12 @@ def build_inner_outer_arcade():
         z1=z0+height
         # Continuous ring spandrel above each arcade, with the same dressed
         # masonry language and radial depth as the principal exterior shell.
-        # The continuous inner wall course must bear directly on the arch crowns.
-        # Arch crown = z0 + 0.84 * height; start the wall 0.16 m lower
-        # to create a deliberate masonry overlap rather than a visible gap.
-        arch_crown_z=z0+height*.84
+        # Use the actual outer voussoir crown: arch_ring adds 0.55 m to
+        # both its half-width and rise for the outer ring. The wall course
+        # begins 0.16 m below that crown, giving a real bearing overlap.
+        arch_spring_z=z0+height*.50
+        arch_rise=height*.34
+        arch_crown_z=arch_spring_z+arch_rise+.55
         wall_bearing_bottom=arch_crown_z-.16
         band=ellipse_wall("Inner outer arcade | level %d | continuous annular spandrel"%(level+1),
                           rx-1.0,ry-1.0,2.0,wall_bearing_bottom,z1,TUFA,320)
@@ -897,10 +899,15 @@ def build_inner_outer_arcade():
                 capital.rotation_euler[2]=rotation
             if level<3:
                 arch_ring("Inner outer arcade | L%d | bay %02d | voussoir arch"%(level+1,i+1),
-                          (x,y),(tx,ty),(nx,ny),spacing*.66,height*.34,
-                          z0+height*.50,4.6,CUT,18)
+                          (x,y),(tx,ty),(nx,ny),spacing*.66,arch_rise,
+                          arch_spring_z,4.6,CUT,18)
+                # The keystone reaches the same outer crown as the voussoir
+                # ring; its top face meets the annular wall bearing course.
                 key=cube("Inner outer arcade | L%d | bay %02d | keystone"%(level+1,i+1),
-                         (x,y,z0+height*.50+height*.34*.96),(spacing*.18,2.7,.72),CUT,.04)
+                         (x,y,arch_crown_z-.36),(spacing*.18,2.7,.72),CUT,.04)
+                key["arch_crown_z_m"]=arch_crown_z
+                key["keystone_top_z_m"]=arch_crown_z
+                key["crown_alignment_gap_m"]=0.0
                 key.rotation_euler[2]=math.atan2(ty,tx)
             else:
                 # Attic register: solid infill with recessed narrow openings.
