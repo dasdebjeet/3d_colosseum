@@ -97,8 +97,8 @@ jobs:
       - name: Build development preview
         env:
           COLOSSEUM_RENDER_QUALITY: preview
-          COLOSSEUM_PREVIEW_RESOLUTION: "50"
-          COLOSSEUM_PREVIEW_SAMPLES: "24"
+          COLOSSEUM_PREVIEW_RESOLUTION: "45"
+          COLOSSEUM_PREVIEW_SAMPLES: "32"
           COLOSSEUM_BUILD_COMMIT: ${{ github.sha }}
           OMP_NUM_THREADS: "2"
           TBB_NUM_THREADS: "2"
@@ -160,9 +160,9 @@ jobs:
               raise SystemExit("Preview report belongs to a different source commit")
           if preview.get("all_renders_present") is not True:
               raise SystemExit("Blender did not mark all preview renders present")
-          if preview.get("eevee_render_samples") != 24:
+          if preview.get("eevee_render_samples") != 32:
               raise SystemExit(
-                  "CI preview must use 24 EEVEE render samples; found "
+                  "CI preview must use 32 EEVEE render samples; found "
                   f"{preview.get('eevee_render_samples')}"
               )
 
