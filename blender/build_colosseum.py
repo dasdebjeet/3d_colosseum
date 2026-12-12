@@ -852,6 +852,58 @@ def build_southern_buttresses():
         stone.rotation_euler[2]=tangent+.28*math.sin(j*1.29)
 
 
+
+def build_inner_outer_arcade():
+    """Second concentric four-register arcaded shell immediately outside the inner retaining ring."""
+    rx,ry=72.0,56.0
+    bays=P["bays"]
+    levels=((0.0,10.0),(10.0,10.0),(20.0,10.0),(30.0,10.0))
+    for level,(z0,height) in enumerate(levels):
+        z1=z0+height
+        # Continuous ring spandrel above each arcade, with the same dressed
+        # masonry language and radial depth as the principal exterior shell.
+        band=ellipse_wall("Inner outer arcade | level %d | continuous annular spandrel"%(level+1),
+                          rx-1.0,ry-1.0,2.0,z0+height*.88,z1,TUFA,320)
+        band["structural_register"]=level+1
+        for i in range(bays):
+            a=2*math.pi*(i+.5)/bays
+            x,y,_=ellipse_point(rx,ry,a)
+            tx,ty=-rx*math.sin(a),ry*math.cos(a)
+            tl=math.hypot(tx,ty); tx/=tl; ty/=tl
+            nx,ny=math.cos(a)/rx,math.sin(a)/ry
+            nl=math.hypot(nx,ny); nx/=nl; ny/=nl
+            rotation=math.atan2(-nx,ny)
+            spacing=2*math.pi/bays*math.hypot(rx*math.sin(a),ry*math.cos(a))
+            pier_w=max(1.45,spacing*.22)
+            for side in (-1,1):
+                px=x+tx*side*spacing*.43
+                py=y+ty*side*spacing*.43
+                pier=cube("Inner outer arcade | L%d | bay %02d | pier"%(level+1,i+1),
+                          (px,py,z0+height*.47),(pier_w,4.6,height*.94),TUFA,.10)
+                pier.rotation_euler[2]=rotation
+                base=cube("Inner outer arcade | L%d | bay %02d | base"%(level+1,i+1),
+                          (px,py,z0+.38),(pier_w*1.35,5.0,.9),CUT,.06)
+                base.rotation_euler[2]=rotation
+                capital=cube("Inner outer arcade | L%d | bay %02d | capital"%(level+1,i+1),
+                             (px,py,z0+height*.84),(pier_w*1.42,5.1,.9),CUT,.06)
+                capital.rotation_euler[2]=rotation
+            if level<3:
+                arch_ring("Inner outer arcade | L%d | bay %02d | voussoir arch"%(level+1,i+1),
+                          (x,y),(tx,ty),(nx,ny),spacing*.66,height*.34,
+                          z0+height*.50,4.6,CUT,18)
+                key=cube("Inner outer arcade | L%d | bay %02d | keystone"%(level+1,i+1),
+                         (x,y,z0+height*.50+height*.34*.96),(spacing*.18,2.7,.72),CUT,.04)
+                key.rotation_euler[2]=math.atan2(ty,tx)
+            else:
+                # Attic register: solid infill with recessed narrow openings.
+                panel=cube("Inner outer arcade | attic | bay %02d | infill"%(i+1),
+                           (x,y,z0+height*.49),(spacing*.76,1.8,height*.78),TUFA,.05)
+                panel.rotation_euler[2]=rotation
+                opening=cube("Inner outer arcade | attic | bay %02d | recess"%(i+1),
+                             (x+nx*1.0,y+ny*1.0,z0+height*.50),(spacing*.28,.12,height*.42),CUT,.025)
+                opening.rotation_euler[2]=rotation
+    progress("Second concentric outer-style arcade complete")
+
 def build_southern_shoulder_returns():
     """Retain fractured lower arcade returns where the north shell meets the south collapse.
 
@@ -2004,6 +2056,7 @@ def main():
         ("site ground", build_ground),
         ("foundation", build_foundation),
         ("four-level exterior facade", build_facade),
+        ("second inner outer-style arcade", build_inner_outer_arcade),
         ("southern shoulder returns", build_southern_shoulder_returns),
         ("monumental entrances", build_main_entrances),
         ("cavea seating", build_cavea),
