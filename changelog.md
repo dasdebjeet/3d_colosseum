@@ -178,10 +178,10 @@
 5. **Decision:** **Pending visual review.** Accept only if the arcade reads as the immediate inner structural ring, follows the oval consistently, and connects cleanly without intersections or oversized gaps.
 
 
-## Task 22 — Tie the second arcade into the inner ambulacrum
+## Task 22 — Build an open vaulted connector ambulatory
 
-1. **Goal:** Remove the detached-ring appearance by giving the second arcade direct structural connections to the outermost inner ambulacrum.
-2. **Reference preview:** Task 21 inward-placement build, run `49014446900`; retain the 88 × 72 m arcade position shown against the supplied aerial reference.
-3. **What I'll change:** Add sixteen slim radial masonry tie webs between the 72 × 56 m ambulacrum wall line and the 86 × 70 m inner bearing face of the second arcade; keep the webs between the main stair lanes and avoid another continuous thick ring.
-4. **Result:** Added the radial connector geometry and validation for all sixteen ties. Fresh Blender build and render inspection pending.
-5. **Decision:** **Pending visual review.** Accept only if the connectors visibly land on both structural systems, subdivide the annular gap cleanly and do not obstruct the southern collapse.
+1. **Goal:** Make the second arcade and outermost inner ambulacrum read as one connected structural system without filling their annular gap with solid radial fins.
+2. **Reference preview:** Task 21 inward-placement model and supplied Google Maps reference; retain the 88 × 72 m second-arcade position.
+3. **What I'll change:** Replace sixteen full-height thin tie webs with sixteen open radial bays, paired bearing piers, three tiers of radial vault ribs (48 total), and six continuous inner/outer annular bearing courses. Preserve the southern collapse and clear passage openings.
+4. **Result:** Rebuilt the connector geometry and updated validation to require 32 bearing piers, 48 vault ribs and six bearing courses. Fresh Blender build and visual review pending.
+5. **Decision:** **Pending visual review.** Accept only if the vaults visibly land on both rings, create open traversable bays, and avoid a continuous thick wall or interference with the southern collapse.
