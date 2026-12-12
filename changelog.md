@@ -79,8 +79,8 @@
 1. **Goal:** Replace the flat blue-grey world background and improve separation between travertine, brick and interior shadows.
 2. **Reference preview:** Five-view artifact from run `48915290213`; material guidance in `references/colosseum/README.md`.
 3. **What I'll change:** Use Blender 5.3-compatible Hosek/Wilkie sky lighting with the existing Sun, area lights and GLB-compatible materials.
-4. **Result:** Replaced the unsupported Nishita sky setting; the Hosek/Wilkie setup uses Blender 5.3.1 defaults and the full preview/Pages build passed.
-5. **Decision:** **Pending visual review.** Keep the lighting only if it improves depth without washing out stone or hiding interior details.
+4. **Result:** Replaced the unsupported Nishita sky setting and completed the Blender 5.3.1 build; a brighter revision now raises sky fill, key/fill lights and exposure for clearer stone and interior detail.
+5. **Decision:** **Visual review pending.** Compare the brighter render against the previous plates; retain it only if stone texture and interior depth remain readable.
 
 ## Task 11 — Strengthen radial stair support walls
 
@@ -95,5 +95,5 @@
 1. **Goal:** Join the southern inner arcade into a continuous lower wall while retaining an irregular, damaged upper profile.
 2. **Reference preview:** Run `48960943479`; inspect `colosseum-south.png` and `colosseum-interior-wall.png`.
 3. **What I'll change:** Add a continuous lower plinth and coping, expand the arcade to 16 bays, and infill surviving spandrels without closing the archaeological opening.
-4. **Result:** Added the plinth, coping and 16-bay arcade. Fixed the 17-pier height indexing and updated validation to expect 17 piers, 7 intact arches and 18 fractured arch limbs; commits `9709925` and `827084d` are on `development`.
-5. **Decision:** **Build queued; visual acceptance pending.** Run `48962112070` must pass and its south/interior renders must show a connected lower wall with a broken upper ruin profile.
+4. **Result:** Added the plinth, coping and 16-bay arcade. Fixed the 17-pier indexing and validation (17 piers, 7 intact arches, 18 fractured limbs); run `48962410593` passed and generated all five renders plus the GLB. A lighter plinth revision is now in CI.
+5. **Decision:** **Build passed; visual acceptance pending.** Run `48962410593` passed, but the south/interior images still need clearer lower-wall definition. Review the brighter revision from run `48963692572` before acceptance.
