@@ -2390,7 +2390,8 @@ def main():
         use_selection=True,
     )
     progress("DONE GLB export (%.1fs)" % (time.perf_counter()-export_started))
-    print("COLOSSEUM_BUILD_REPORT="+json.dumps(report), flush=True)    progress("BUILD COMPLETE")
+    print("COLOSSEUM_BUILD_REPORT="+json.dumps(report), flush=True)
+    progress("BUILD COMPLETE")
 
 if __name__=="__main__":
     main()
