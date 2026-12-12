@@ -943,19 +943,22 @@ def build_inner_outer_arcade():
         span=outer-inner
         radial=Vector((math.cos(a),math.sin(a),0)); radial.normalize()
         tangent=Vector((-math.sin(a),math.cos(a),0)); tangent.normalize()
-        # Paired end piers land on the inner ambulacrum and the second arcade.
-        for label,point in (("inner",inner),("outer",outer)):
-            pier=cube(
-                "Outer connector | %s bearing pier %02d"%(label,index+1),
-                (point.x,point.y,15.0),
-                (2.35,3.2,30.0),
-                TUFA,.08,
-            )
-            pier.rotation_euler[2]=math.atan2(-radial.x,radial.y)
-            pier["connects_ambulacrum_to_second_arcade"]=True
-            pier["bearing_end"]=label
-            connector_piers+=1
         for tier,spring_z in enumerate(connector_levels, start=1):
+            # Use compact bearing blocks at each spring line. The ambulacrum
+            # walls and second arcade piers remain the continuous vertical
+            # supports; no extra 30 m fins are inserted into the passage.
+            for label,point in (("inner",inner),("outer",outer)):
+                block=cube(
+                    "Outer connector | %s bearing block | tier %d | bay %02d"%(label,tier,index+1),
+                    (point.x,point.y,spring_z-.12),
+                    (2.35,3.2,.9),
+                    TUFA,.06,
+                )
+                block.rotation_euler[2]=math.atan2(-radial.x,radial.y)
+                block["connects_ambulacrum_to_second_arcade"]=True
+                block["bearing_end"]=label
+                block["bearing_tier"]=tier
+                connector_piers+=1
             arch=arch_ring(
                 "Outer connector | radial vault tier %d | bay %02d"%(tier,index+1),
                 ((inner.x+outer.x)*.5,(inner.y+outer.y)*.5),
@@ -969,22 +972,24 @@ def build_inner_outer_arcade():
             arch["bearing_span_m"]=span.length
             arch["vault_tier"]=tier
             connector_vaults+=1
-    # Continuous, shallow annular bearing courses receive the vault springings.
+    # Bearing courses stop at the surviving northern arc. They do not bridge
+    # the southern collapse or recreate a complete annular gallery.
     for tier,spring_z in enumerate(connector_levels, start=1):
         bearing_z=spring_z-.28
-        inner_course=annular_floor(
+        inner_course=annular_floor_sector(
             "Outer connector | tier %d | inner bearing course"%tier,
             tie_inner_rx-1.0,tie_inner_ry-1.0,
             tie_inner_rx+1.0,tie_inner_ry+1.0,
-            bearing_z,.56,TUFA,320,
+            bearing_z,.56,TUFA,.035,math.pi-.035,240,
         )
-        outer_course=annular_floor(
+        outer_course=annular_floor_sector(
             "Outer connector | tier %d | outer bearing course"%tier,
             tie_outer_rx-1.0,tie_outer_ry-1.0,
             tie_outer_rx+1.0,tie_outer_ry+1.0,
-            bearing_z,.56,TUFA,320,
+            bearing_z,.56,TUFA,.035,math.pi-.035,240,
         )
         for course in (inner_course,outer_course):
+            course.hide_render=False
             course["connects_ambulacrum_to_second_arcade"]=True
             course["bearing_tier"]=tier
     progress("Second concentric outer-style arcade complete")
@@ -2081,12 +2086,12 @@ def validate():
     assert all(abs(float(o.get("wall_bearing_bottom_z_m",999))-(float(o.get("arch_crown_z_m",0))-.16))<.01 for o in second_arcade_bands), "Inner wall must be vertically seated directly above the arches"
     second_arcade_arches=sum("Inner outer arcade | L" in n and "| voussoir arch" in n for n in names)
     assert second_arcade_arches==P["bays"]*3, "Second outer-style arcade must have three complete arch registers"
-    connector_piers=[o for o in meshes if o.name.startswith("Outer connector | ") and " bearing pier " in o.name]
+    connector_piers=[o for o in meshes if o.name.startswith("Outer connector | ") and " bearing block " in o.name]
     connector_vaults=[o for o in meshes if o.name.startswith("Outer connector | radial vault tier ")]
     connector_courses=[o for o in meshes if o.name.startswith("Outer connector | tier ") and (" inner bearing course" in o.name or " outer bearing course" in o.name)]
-    assert len(connector_piers)==32, "Open connector ambulatory needs paired bearing piers at sixteen radial bays"
+    assert len(connector_piers)==96, "Open connector ambulatory needs compact bearing blocks at both ends of all three tiers"
     assert len(connector_vaults)==48, "Open connector ambulatory needs three radial vault tiers across sixteen bays"
-    assert len(connector_courses)==6, "Each vault tier needs inner and outer continuous bearing courses"
+    assert len(connector_courses)==6, "Each vault tier needs inner and outer surviving-north bearing courses"
     assert all(o.get("connects_ambulacrum_to_second_arcade",False) for o in connector_piers+connector_vaults+connector_courses), "Every connector element must bear on both structural rings"
     radial_returns=[o for o in meshes if o.name.startswith("Ambulacrum |") and "| radial wall return " in o.name]
     assert len(radial_returns)==48, "Each of three annular levels needs sixteen radial wall returns"
