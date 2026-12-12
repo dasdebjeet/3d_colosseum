@@ -1761,9 +1761,9 @@ def validate():
             end_count=sum(buttress_name+" buttress | "+end_name+" brick course" in n for n in names)
             assert end_count>=50, "%s buttress needs visible individual bricks on its %s face"%(buttress_name,end_name)
     assert sum("Southern collapse | fallen masonry" in n for n in names)==42, "Southern cavea collapse needs a substantial but discontinuous fallen-masonry field"
-    assert sum("Inner south wall | structural pier" in n for n in names)==13, "The inner southern arcade needs thirteen load-bearing piers"
-    assert sum(n.startswith("Inner south wall | bay ") and "| surviving arch" in n for n in names)==4, "The inner wall needs four surviving arch openings"
-    assert sum(n.startswith("Inner south wall | bay ") and "| broken arch limb " in n for n in names)==8, "Four inner openings must retain paired broken arch limbs"
+    assert sum("Inner south wall | structural pier" in n for n in names)==17, "The 16-bay inner southern arcade needs seventeen load-bearing piers"
+    assert sum(n.startswith("Inner south wall | bay ") and "| surviving arch" in n for n in names)==7, "The 16-bay inner wall needs seven surviving arches"
+    assert sum(n.startswith("Inner south wall | bay ") and "| broken arch limb " in n for n in names)==18, "Nine fractured inner openings must retain paired broken arch limbs"
     assert sum(n.startswith("Inner south wall | spandrel panel bay ") for n in names)>=8, "The inner arcade needs surviving upper masonry panels"
     assert sum(n.startswith("Inner south wall | ") and n.endswith(" shoulder return") for n in names)==2, "The inner wall must connect into both cavea shoulders"
     collapsed_south_rows=max(0,P["cavea_rows"]-30)
