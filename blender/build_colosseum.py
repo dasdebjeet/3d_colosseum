@@ -1193,6 +1193,34 @@ def build_cavea_collapse_edge():
                 cap.rotation_euler[2]=math.atan2(ty,tx)
 
 
+def build_vomitoria_passages():
+    """Build four covered radial access passages through the cavea."""
+    rx0,ry0=P["arena_rx"]+6,P["arena_ry"]+6
+    rx1,ry1=P["outer_rx"]-12,P["outer_ry"]-12
+    segments=8
+    for lane,a in enumerate((0,math.pi/2,math.pi,3*math.pi/2),start=1):
+        # The southern vomitorium and its covered passage were lost with the
+        # collapsed southern seating and are not rebuilt as intact tunnels.
+        if lane==4:
+            continue
+        tx,ty=-math.sin(a),math.cos(a)
+        for idx in range(segments):
+            t=(idx+.5)/segments
+            rx=rx0+(rx1-rx0)*t
+            ry=ry0+(ry1-ry0)*t
+            x,y,_=ellipse_point(rx,ry,a)
+            floor_z=1.8+t*(P["cavea_rows"]*P["cavea_row_rise"])
+            length=(math.hypot(rx1-rx0,ry1-ry0)/segments)*1.08
+            for side in (-1,1):
+                wall=cube("Vomitoria passage | lane %d | wall %02d"%(lane,idx+1),
+                          (x+tx*side*2.05,y+ty*side*2.05,floor_z+1.75),
+                          (length,.42,3.5),TUFA,.035)
+                wall.rotation_euler[2]=a
+            arch_ring("Vomitoria passage | lane %d | vault %02d"%(lane,idx+1),
+                      (x,y),(tx,ty),(math.cos(a),math.sin(a)),
+                      3.8,1.85,floor_z+1.9,.52,CONC,18)
+
+
 def build_radial_stair_support_walls():
     """Build six continuous radial retaining walls as part of the cavea frame.
 
