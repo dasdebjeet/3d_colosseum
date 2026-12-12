@@ -1816,11 +1816,22 @@ def main():
     world_nodes=scene.world.node_tree.nodes
     world_links=scene.world.node_tree.links
     world_bg=world_nodes.get("Background")
-    # Use a physically plausible clear-afternoon sky instead of the flat
-    # studio-grey world that made the stone read as a pale monochrome mass.
-    # Stable outdoor environment: avoid the black horizon at this camera scale.
-    world_bg.inputs["Color"].default_value=(.42,.55,.66,1)
-    world_bg.inputs["Strength"].default_value=.55
+    # A real Nishita sky gives the outdoor plates a daylight gradient instead
+    # of the flat blue-grey world colour. Keep the sun disk disabled: the
+    # separate Sun light below provides directional shadows consistently.
+    sky=world_nodes.new("ShaderNodeTexSky")
+    sky.sky_type="NISHITA"
+    sky.sun_elevation=math.radians(32)
+    sky.sun_rotation=math.radians(135)
+    sky.altitude=0.15
+    sky.air_density=1.0
+    sky.dust_density=1.0
+    sky.ozone_density=1.0
+    sky.sun_disc=False
+    sky.location=(-420,80)
+    world_bg.location=(-160,80)
+    world_links.new(sky.outputs["Color"],world_bg.inputs["Color"])
+    world_bg.inputs["Strength"].default_value=.32
     scene.render.film_transparent=False
     scene.view_settings.view_transform="AgX"
     scene.view_settings.look="AgX - Medium High Contrast"
