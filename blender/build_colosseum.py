@@ -904,12 +904,25 @@ def build_southern_inner_wall():
     """
     rx,ry=88.0,72.0
     start,end=math.radians(198.0),math.radians(342.0)
-    bays=12
+    bays=16
     step=(end-start)/bays
     pier_heights=(12.2,9.4,11.0,6.2,10.3,4.8,8.5,12.0,5.6,9.8,7.1,11.4,8.2)
-    intact={0,3,6,9}
-    fractured={1,4,7,10}
-    open_bays={2,5,8,11}
+    intact={0,2,4,7,9,12,14}
+    fractured={1,3,5,6,8,10,11,13,15}
+    open_bays=set()
+
+    # A continuous battered lower plinth ties the southern piers together.
+    # It is intentionally low: the upper arcade remains broken and inspectable.
+    plinth=ellipse_wall_sector(
+        "Inner south wall | continuous lower masonry plinth",
+        rx,ry,3.15,.82,3.05,TUFA,start,end,220)
+    plinth.hide_render=False
+    # A lighter outer course exposes the wall thickness and gives the
+    # surviving piers a common bearing line.
+    coping=ellipse_wall_sector(
+        "Inner south wall | lower cut-stone coping",
+        rx-.08,ry-.08,3.05,2.72,3.38,CUT,start,end,220)
+    coping.hide_render=False
 
     for index in range(bays+1):
         a=start+step*index
@@ -955,11 +968,11 @@ def build_southern_inner_wall():
 
         if bay not in open_bays:
             top=min(pier_heights[bay],pier_heights[bay+1])+1.45
-            panel_bottom=5.55
+            panel_bottom=5.25
             if top>panel_bottom+.45:
                 panel=ellipse_wall_sector(
                     "Inner south wall | spandrel panel bay %02d"%(bay+1),
-                    rx,ry,2.65,panel_bottom,top,TUFA,
+                    rx,ry,2.65,panel_bottom,top,CUT if bay%3==0 else TUFA,
                     a0+.012,a1-.012,18)
                 panel.hide_render=False
                 for block in range(2):
