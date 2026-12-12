@@ -1192,27 +1192,27 @@ def build_cavea_collapse_edge():
 
 
 def build_radial_stair_support_walls():
-    """Build continuous, stepped radial masonry partitions beside surviving stairs.
+    """Build six substantial radial masonry walls enclosing three stair lanes.
 
-    Each side wall is one closed mesh, not a row of disconnected cubes. Its
-    base follows the stair rise and its top remains continuous between the
-    inner and outer gallery zones. Enlarged bearing piers mark the three
-    annular gallery intersections. The collapsed southern lane stays open.
+    Each wall is a single closed, continuous mesh from the inner cavea support
+    zone to the outer gallery zone. The paired walls flank each surviving
+    stair/vomitorium lane; broad, full-height bearing piers lock all three
+    gallery crossings into the wall bodies.
     """
     rx0,ry0=P["arena_rx"]+6,P["arena_ry"]+6
     rx1,ry1=P["outer_rx"]-12,P["outer_ry"]-12
-    segments=24
-    wall_thickness=2.8
-    lane_half_width=4.8
-    wall_height=10.2
+    segments=32
+    wall_thickness=3.6
+    lane_half_width=5.4
+    wall_height=12.0
     gallery_rows=(12,24,36)
 
     for lane,a in enumerate((0,math.pi/2,math.pi),start=1):
         for side in (-1,1):
             side_name="left" if side<0 else "right"
             verts=[]
-            # Four vertices at each radial station: bottom/top on the two
-            # faces of the wall. This produces one watertight continuous mesh.
+            # Two continuous wall faces follow the elliptical radial axis.
+            # Each station has bottom/top vertices on both wall faces.
             for idx in range(segments+1):
                 t=idx/segments
                 rx=rx0+(rx1-rx0)*t
@@ -1239,14 +1239,19 @@ def build_radial_stair_support_walls():
                     (a0,a1,a1+1,a0+1),
                     (a0+2,a0+3,a1+3,a1+2),
                 ))
-            faces.extend(((0,1,3,2),(segments*4,segments*4+2,segments*4+3,segments*4+1)))
-            mesh_obj(
-                "Radial stair support | lane %d | %s | continuous wall"%(lane,side_name),
-                verts,faces,CUT
+            faces.extend(((0,1,3,2),(segments*4,segments*4+2,
+                                    segments*4+3,segments*4+1)))
+            wall=mesh_obj(
+                "Radial stair support | lane %d | %s | continuous full-height wall"%
+                (lane,side_name),verts,faces,CUT
             )
+            wall["structural_role"]="continuous stair enclosure and gallery bearing"
+            wall["wall_thickness_m"]=wall_thickness
+            wall["wall_height_m"]=wall_height
 
-            # Heavy buttress piers sit exactly at the three gallery crossings,
-            # overlapping the wall face so the structural load path is obvious.
+            # Three oversized bearing piers overlap each wall at the exact
+            # gallery elevations. Their wide footings and projecting capitals
+            # make the load path visible in both the cutaway and GLB.
             for level,row in enumerate(gallery_rows,start=1):
                 t=row/P["cavea_rows"]
                 rx=rx0+(rx1-rx0)*t
@@ -1257,34 +1262,27 @@ def build_radial_stair_support_walls():
                 tx/=tangent_len
                 ty/=tangent_len
                 base_z=1.8+t*(P["cavea_rows"]*.34)
+                cx=x+tx*side*lane_half_width
+                cy=y+ty*side*lane_half_width
                 pier=cube(
-                    "Radial stair support | lane %d | %s | gallery buttress %d"%
+                    "Radial stair support | lane %d | %s | gallery bearing pier %d"%
                     (lane,side_name,level),
-                    (x+tx*side*lane_half_width,y+ty*side*lane_half_width,
-                     base_z+wall_height*.5),
-                    (5.4,3.6,wall_height+1.2),CUT,.12
+                    (cx,cy,base_z+wall_height*.5),
+                    (6.2,4.8,wall_height+1.0),CUT,.12
                 )
                 pier.rotation_euler[2]=a
-                # A broad footing and a projecting capital lock each gallery
-                # crossing into the continuous radial wall, not just a tall
-                # isolated pier touching its face.
                 footing=cube(
-                    "Radial stair support | lane %d | %s | buttress footing %d"%
+                    "Radial stair support | lane %d | %s | bearing footing %d"%
                     (lane,side_name,level),
-                    (x+tx*side*lane_half_width,y+ty*side*lane_half_width,
-                     base_z+.42),
-                    (6.2,4.5,.84),CUT,.10
+                    (cx,cy,base_z+.46),(7.0,5.6,.92),CUT,.10
                 )
                 footing.rotation_euler[2]=a
                 capital=cube(
-                    "Radial stair support | lane %d | %s | buttress capital %d"%
+                    "Radial stair support | lane %d | %s | bearing capital %d"%
                     (lane,side_name,level),
-                    (x+tx*side*lane_half_width,y+ty*side*lane_half_width,
-                     base_z+wall_height+.42),
-                    (6.0,4.2,.72),CUT,.10
+                    (cx,cy,base_z+wall_height+.46),(6.8,5.2,.84),CUT,.10
                 )
                 capital.rotation_euler[2]=a
-
 
 def build_vomitoria_passages():
     """Build four covered radial access passages through the cavea."""
