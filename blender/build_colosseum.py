@@ -1410,14 +1410,16 @@ def build_ambulacrum_arcades():
             )
             spandrel.rotation_euler[2]=math.atan2(ty,tx)
 
-        # A substantial concentric masonry wall body sits behind each arcade.
-        # It is a closed 360-degree ellipse, not a thin crown or a partial
-        # southern fragment. The arch ring remains on its inner face, while
-        # the deeper wall core provides a continuous bearing mass for the
-        # gallery and radial stair partitions.
+        # Place the full-height annular bearing wall on the arena-facing
+        # side of the arcade, immediately inside its springing line. The
+        # previous outward placement was swallowed by the cavea seating and
+        # made the three rings read as one low band in the preview renders.
+        # This creates three separately legible, continuous masonry rings;
+        # the arcade remains just outside each wall and the radial supports
+        # tie the gallery structure back into the bowl.
         annular_wall=ellipse_wall(
             "Ambulacrum | level %d | continuous 360-degree wall body"%level,
-            rx+bearing_offset+1.15,ry+bearing_offset+1.15,3.0,
+            rx+bearing_offset-.35,ry+bearing_offset-.35,3.0,
             spring_z-.25,gallery_z+1.85,TUFA,max(320,bays*5))
         annular_wall.hide_render=False
 
