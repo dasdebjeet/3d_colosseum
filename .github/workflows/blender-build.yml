@@ -98,7 +98,7 @@ jobs:
         env:
           COLOSSEUM_RENDER_QUALITY: preview
           COLOSSEUM_PREVIEW_RESOLUTION: "45"
-          COLOSSEUM_PREVIEW_SAMPLES: "16"
+          COLOSSEUM_PREVIEW_SAMPLES: "8"
           COLOSSEUM_BUILD_COMMIT: ${{ github.sha }}
           OMP_NUM_THREADS: "2"
           TBB_NUM_THREADS: "2"
@@ -122,6 +122,7 @@ jobs:
               "colosseum-exterior.png",
               "colosseum-three-quarter.png",
               "colosseum-interior-wall.png",
+              "colosseum-stair-supports.png",
               "colosseum-cutaway.png",
           }
 
@@ -160,16 +161,16 @@ jobs:
               raise SystemExit("Preview report belongs to a different source commit")
           if preview.get("all_renders_present") is not True:
               raise SystemExit("Blender did not mark all preview renders present")
-          if preview.get("eevee_render_samples") != 16:
+          if preview.get("eevee_render_samples") != 8:
               raise SystemExit(
-                   "CI preview must use 16 EEVEE render samples; found "
+                   "CI preview must use 8 EEVEE render samples; found "
                   f"{preview.get('eevee_render_samples')}"
               )
 
           renders = preview.get("renders", [])
           actual = {item.get("file") for item in renders}
-          if len(renders) != 5 or actual != required:
-              raise SystemExit(f"Expected exactly five review renders; got {sorted(actual)}")
+          if len(renders) != 6 or actual != required:
+              raise SystemExit(f"Expected exactly six review renders; got {sorted(actual)}")
 
           dimensions = set()
           for item in renders:
@@ -283,11 +284,12 @@ jobs:
             <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer/dist/model-viewer.min.js"></script>
             <h2 class="section-title">Render gallery</h2>
             <button class="preview-trigger" type="button" data-preview="0" aria-label="Open large preview: Three-quarter view"><img class="hero" src="colosseum-three-quarter.png" alt="Three-quarter view of the Colosseum reconstruction"></button>
-            <section class="gallery" aria-label="Five review renders">
+            <section class="gallery" aria-label="Six review renders">
               <figure><button class="preview-trigger" type="button" data-preview="1" aria-label="Open large preview: Southern ruin elevation"><img loading="lazy" src="colosseum-south.png" alt="Southern ruin elevation"></button><figcaption>Southern ruin elevation</figcaption></figure>
               <figure><button class="preview-trigger" type="button" data-preview="2" aria-label="Open large preview: Exterior presentation"><img loading="lazy" src="colosseum-exterior.png" alt="Exterior presentation view"></button><figcaption>Exterior presentation</figcaption></figure>
               <figure><button class="preview-trigger" type="button" data-preview="3" aria-label="Open large preview: Southern inner wall"><img loading="lazy" src="colosseum-interior-wall.png" alt="Southern inner wall"></button><figcaption>Southern inner wall</figcaption></figure>
-              <figure><button class="preview-trigger" type="button" data-preview="4" aria-label="Open large preview: Radial vault cutaway"><img loading="lazy" src="colosseum-cutaway.png" alt="Radial vault structural cutaway"></button><figcaption>Radial vault cutaway</figcaption></figure>
+              <figure><button class="preview-trigger" type="button" data-preview="4" aria-label="Open large preview: Paired radial stair support walls"><img loading="lazy" src="colosseum-stair-supports.png" alt="Dedicated view of six paired radial stair support walls and gallery bearings"></button><figcaption>Paired radial stair support walls</figcaption></figure>
+              <figure><button class="preview-trigger" type="button" data-preview="5" aria-label="Open large preview: Radial vault cutaway"><img loading="lazy" src="colosseum-cutaway.png" alt="Radial vault structural cutaway"></button><figcaption>Radial vault cutaway</figcaption></figure>
             </section>
             <nav class="downloads">
               <a href="colosseum.blend" download>Download Blender project (.blend)</a>
