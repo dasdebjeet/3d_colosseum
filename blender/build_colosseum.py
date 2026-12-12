@@ -1775,9 +1775,10 @@ def validate():
     assert sum("Inner south wall | bay " in n and "| surviving arch" in n for n in names)==7, "Southern inner wall needs seven surviving arches"
     assert sum("Inner south wall | bay " in n and "| broken arch limb " in n for n in names)==18, "Southern inner wall needs two fractured limbs in each of nine damaged bays"
     assert sum(n.startswith("Inner south wall | spandrel panel bay ") for n in names)==16, "Southern inner wall needs infill across all 16 bays"
-    assert any(n=="Inner south wall | continuous lower masonry wall" for n in names), "Continuous southern inner wall body is missing"
+    assert any(n=="Inner south wall | tall continuous load-bearing wall" for n in names), "Continuous southern inner wall body is missing"
     assert any(n=="Inner south wall | continuous lower footing course" for n in names), "Southern inner wall footing course is missing"
     assert any(n=="Inner south wall | continuous upper coping" for n in names), "Southern inner wall upper coping is missing"
+    assert sum(n.startswith("Inner south wall | ") and "radial stair support" in n for n in names)==3, "Southern inner wall needs three radial stair-support webs"
     # The present-day model intentionally removes the southern 150-degree arcade sector.
     # Validate the remaining north shell against its actual ~40% bay coverage,
     # rather than the obsolete near-complete-facade threshold.
