@@ -919,17 +919,17 @@ def build_southern_inner_wall():
     # openings remain visible above this solid lower register.
     plinth=ellipse_wall_sector(
         "Inner south wall | continuous lower masonry wall",
-        rx+1.35,ry+1.35,3.55,.82,4.55,TUFA,start,end,260)
+        rx+1.35,ry+1.35,4.25,.82,5.35,CUT,start,end,300)
     plinth.hide_render=False
     # Two projecting cut-stone courses make the wall's base and crown legible
     # in the south elevation instead of letting the lower arcade read as posts.
     base_course=ellipse_wall_sector(
         "Inner south wall | continuous lower footing course",
-        rx+1.65,ry+1.65,3.85,.82,1.62,CUT,start,end,260)
+        rx+1.65,ry+1.65,4.45,.82,1.72,CUT,start,end,300)
     base_course.hide_render=False
     coping=ellipse_wall_sector(
         "Inner south wall | continuous upper coping",
-        rx+1.45,ry+1.45,3.75,4.42,4.92,CUT,start,end,260)
+        rx+1.45,ry+1.45,4.15,5.12,5.62,CUT,start,end,300)
     coping.hide_render=False
 
     for index in range(bays+1):
