@@ -429,14 +429,14 @@ Each task stays open until its local preview visibly matches the reference. A co
 
 3. **What I'll change:**
    - Replace the constant world colour with Blender's Blender 5.3-compatible Hosek/Wilkie sky texture.
-   - Use the supported Hosek/Wilkie sky model with turbidity 2.2 and ground albedo 0.25; retain the separate directional Sun light.
+   - Use the supported Hosek/Wilkie sky model with Blender 5.3's default socket configuration; retain the separate directional Sun light.
    - Retain the existing area key/fill lights, AgX contrast and GLB-compatible material nodes.
    - Compare all five renders against the current deployed set before accepting the change.
 
 4. **Result:**
-   - The first CI attempt exposed an API mismatch: Blender 5.3.1 does not provide the Nishita sky enum. Replaced it with the supported Hosek/Wilkie sky model and explicit turbidity (2.2) and ground-albedo (0.25) inputs.
+   - The first CI attempt exposed an API mismatch: Blender 5.3.1 does not provide the Nishita sky enum. Replaced it with the supported Hosek/Wilkie sky model. A second CI run showed that the expected Turbidity socket is not exposed in this Blender build, so the sky node now uses its native defaults rather than assuming version-specific sockets.
    - Kept the separate Sun and area lights, with the sky strength at 0.32.
-   - Compatibility fix committed on `development`; awaiting a fresh full build and five-image review.
+   - Socket-compatibility fix committed on `development`; awaiting a fresh full build and five-image review.
 
 5. **Decision:**
    - **Pending visual review.** Keep the change only if the sky gradient and daylight improve depth without washing out the travertine, losing the red-brick distinction, or obscuring the interior/cutaway.
