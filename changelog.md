@@ -137,6 +137,6 @@
 
 1. **Goal:** Keep the cavea retaining frame structurally continuous while reducing the visual bulk of the inner ring and stair-side walls.
 2. **Reference preview:** Task 16 cutaway and stair-support renders, followed by Task 16's accepted slimmer-wall build in run `49005902294`.
-3. **What I'll change:** Reduce the inner retaining ring to 1.35 m, radial retaining webs to 1.35 m, radial returns to 1.2 × 2.6 m, and gallery cross-heads to 3.4 × 4.4 × 1.0 m; raise the stair-support camera to an oblique angle so the wall-to-gallery junctions are visible.
+3. **What I'll change:** Reduce the inner retaining ring to 1.35 m, radial retaining webs to 1.35 m, radial returns to 1.2 m thick × 4.9 m radial span, overlapping the ring wall and arch-bearing line, and gallery cross-heads to 3.4 × 4.4 × 1.0 m; raise the stair-support camera to an oblique angle so the wall-to-gallery junctions are visible.
 4. **Result:** Updated geometry, dimensional validation and the dedicated structural preview camera; fresh Blender build, GLB and six renders are pending.
 5. **Decision:** **Pending visual review.** Accept only if the slimmer walls remain continuous and visibly meet the gallery levels without reading as oversized fins.
