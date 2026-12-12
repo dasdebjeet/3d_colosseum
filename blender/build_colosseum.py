@@ -1410,18 +1410,38 @@ def build_ambulacrum_arcades():
             )
             spandrel.rotation_euler[2]=math.atan2(ty,tx)
 
-        # Place the full-height annular bearing wall on the arena-facing
-        # side of the arcade, immediately inside its springing line. The
-        # previous outward placement was swallowed by the cavea seating and
-        # made the three rings read as one low band in the preview renders.
-        # This creates three separately legible, continuous masonry rings;
-        # the arcade remains just outside each wall and the radial supports
-        # tie the gallery structure back into the bowl.
+        # Set the continuous wall body on the arena-facing edge of the
+        # gallery band, clear of the cavea tread faces. Its full storey-height
+        # core remains uninterrupted through the southern sector.
+        wall_rx,wall_ry=rx-3.8,ry-3.8
+        wall_bottom=spring_z-.55
+        wall_top=gallery_z+1.85
         annular_wall=ellipse_wall(
             "Ambulacrum | level %d | continuous 360-degree wall body"%level,
-            rx+bearing_offset-.35,ry+bearing_offset-.35,3.0,
-            spring_z-.25,gallery_z+1.85,TUFA,max(320,bays*5))
+            wall_rx,wall_ry,3.0,
+            wall_bottom,wall_top,TUFA,max(320,bays*5))
         annular_wall.hide_render=False
+
+        # Broad radial masonry returns physically connect the annular wall
+        # to the arcade bearing line. Sixteen per level make the wall read as
+        # a structural system carrying the galleries, not a floating ring.
+        for support in range(16):
+            a=2*math.pi*(support+.5)/16
+            x,y,_=ellipse_point(rx-1.45,ry-1.45,a)
+            tx,ty=-rx*math.sin(a),ry*math.cos(a)
+            tangent_len=math.hypot(tx,ty)
+            tx/=tangent_len
+            ty/=tangent_len
+            nx,ny=math.cos(a)/rx,math.sin(a)/ry
+            normal_len=math.hypot(nx,ny)
+            nx/=normal_len
+            ny/=normal_len
+            return_wall=cube(
+                "Ambulacrum | level %d | radial wall return %02d"%(level,support+1),
+                (x,y,(wall_bottom+wall_top)*.5),
+                (3.2,5.0,wall_top-wall_bottom),
+                TUFA,.08)
+            return_wall.rotation_euler[2]=math.atan2(ty,tx)
 
 
 
@@ -1837,6 +1857,7 @@ def validate():
     assert sum("Ambulacrum | level" in n and "| spandrel" in n for n in names)==P["bays"]*3, "Every inner annular arch crown must connect into the gallery structure"
     assert sum("Ambulacrum | level" in n and "| pier" in n for n in names)==P["bays"]*3, "All three inner annular galleries need a full 360-degree pier rhythm"
     assert sum("Ambulacrum | level" in n and "continuous 360-degree wall body" in n for n in names)==3, "Each inner annular gallery needs a substantial continuous 360-degree masonry wall body"
+    assert sum("Ambulacrum | level" in n and "| radial wall return " in n for n in names)==48, "Each annular wall needs sixteen full-height radial masonry returns tying it to the arcade"
     assert sum("Radial vault | tier" in n and "| arch" in n for n in names)>=int(P["bays"]*2*.55), "Surviving radial vault tiers are incomplete"
     radial_vault_webs=sum("Radial vault | tier" in n and "| web" in n for n in names)
     expected_radial_vault_webs=sum(
