@@ -161,9 +161,9 @@ jobs:
               raise SystemExit("Preview report belongs to a different source commit")
           if preview.get("all_renders_present") is not True:
               raise SystemExit("Blender did not mark all preview renders present")
-          if preview.get("eevee_render_samples") != 8:
+          if preview.get("eevee_render_samples") != 6:
               raise SystemExit(
-                   "CI preview must use 8 EEVEE render samples; found "
+                   "CI preview must use 6 EEVEE render samples; found "
                   f"{preview.get('eevee_render_samples')}"
               )
 
