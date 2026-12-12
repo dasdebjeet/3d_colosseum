@@ -220,3 +220,12 @@
 3. **What I'll change:** Use warm ivory and ochre travertine, pale cut-stone edges, grey-brown tufa, mineral concrete, restrained terracotta brick, aged oak and dusty earth; preserve subtle per-block stone variation.
 4. **Result:** Updated the shared material palette and slightly lifted daylight/world exposure. The colours remain earthy and glTF-compatible. Fresh renders and GLB review pending.
 5. **Decision:** Pending visual review; accept only if stone reads as aged limestone, exposed brick is distinct but restrained, and lighting retains natural shadows without a cartoon-like finish.
+
+
+## Task 27 — correct cool daylight colour cast
+
+1. **Goal:** Make the new travertine palette visibly warm and natural in the actual renders rather than blue-grey under cool ambient lighting.
+2. **Reference preview:** Task 26 exterior, three-quarter and cutaway renders; the stone remained noticeably cyan-grey despite warmer material base colours.
+3. **What I'll change:** Reduce the blue sky's ambient contribution, warm the key/fill/sun light colours, and modestly strengthen direct daylight while preserving directional shadows.
+4. **Result:** Updated the world strength and all three light colour temperatures on development. Fresh renders pending.
+5. **Decision:** Pending visual review; accept only if travertine reads as sun-aged cream/ochre, shadow areas remain neutral, and brick stays restrained terracotta.
