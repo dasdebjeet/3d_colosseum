@@ -329,8 +329,8 @@ def build_foundation():
                          P["outer_rx"],P["outer_ry"],1.35,.8,CUT,.035,math.pi-.035,240)
     annular_floor_sector("Section | podium walking surface",P["outer_rx"]-3.2,P["outer_ry"]-3.2,
                          P["outer_rx"],P["outer_ry"],1.35,.8,CUT)
-    ellipse_wall_sector("Inner cavea retaining ring | surviving north",P["arena_rx"]+17,P["arena_ry"]+17,2,0,2.4,TUFA,.035,math.pi-.035,240)
-    ellipse_wall_sector("Section | inner cavea retaining ring",P["arena_rx"]+17,P["arena_ry"]+17,2,0,2.4,TUFA)
+    ellipse_wall_sector("Inner cavea retaining ring | surviving north",P["arena_rx"]+17,P["arena_ry"]+17,1.35,0,2.4,TUFA,.035,math.pi-.035,240)
+    ellipse_wall_sector("Section | inner cavea retaining ring",P["arena_rx"]+17,P["arena_ry"]+17,1.35,0,2.4,TUFA)
 
 def build_facade():
     bays=P["bays"]; rx=P["outer_rx"]; ry=P["outer_ry"]
@@ -1233,7 +1233,7 @@ def build_radial_stair_support_walls():
     rx0,ry0=P["arena_rx"]+3,P["arena_ry"]+3
     rx1,ry1=P["outer_rx"]-8,P["outer_ry"]-8
     segments=72
-    wall_thickness=1.8
+    wall_thickness=1.35
     lane_half_width=8.2
     foundation_z=1.8
     seating_clearance=.34
@@ -1304,7 +1304,7 @@ def build_radial_stair_support_walls():
                     "Radial stair support | lane %d | %s | integrated gallery cross-head %d"%
                     (lane,side_name,level),
                     (cx,cy,gallery_z-1.05),
-                    (4.2,5.8,1.5),TUFA,.08
+                    (3.4,4.4,1.0),TUFA,.06
                 )
                 shoulder.rotation_euler[2]=a
                 shoulder["structural_role"]="cross-head overlapping radial web and annular gallery"
@@ -1436,7 +1436,7 @@ def build_ambulacrum_arcades():
             return_wall=cube(
                 "Ambulacrum | level %d | radial wall return %02d"%(level,support+1),
                 (x,y,(wall_bottom+wall_top)*.5),
-                (1.6,3.4,wall_top-wall_bottom),
+                (1.2,2.6,wall_top-wall_bottom),
                 TUFA,.08)
             return_wall.rotation_euler[2]=math.atan2(ty,tx)
 
@@ -1911,7 +1911,7 @@ def validate():
     assert stair_support_piers==18, "Each paired wall needs three integrated gallery bearing shoulders"
     support_wall_objects=[o for o in meshes if "Radial stair support |" in o.name and "| full-height cavea retaining web" in o.name]
     assert len(support_wall_objects)==6, "All six full-height cavea retaining webs must be present"
-    assert all(abs(float(o.get("wall_thickness_m",0))-1.8)<.01 for o in support_wall_objects), "Radial retaining webs must use the revised 1.8 m thickness"
+    assert all(abs(float(o.get("wall_thickness_m",0))-1.35)<.01 for o in support_wall_objects), "Radial retaining webs must use the revised 1.35 m thickness"
     assert all(abs(float(o.get("profile_height_m",0))-P["cavea_rows"]*P["cavea_row_rise"])<.01 for o in support_wall_objects), "Radial retaining webs must follow the full cavea profile"
     assert all(float(o.get("top_clearance_m",99))<=.35 for o in support_wall_objects), "Retaining web crowns must meet the cavea soffit"
     assert sum("Radial stair support |" in n and "| buttress footing " in n for n in names)==0, "Detached footing blocks must not return"
@@ -2095,9 +2095,9 @@ def main():
             ob.hide_render=not keep
     stair_cam=setup_camera(
         "Presentation | radial stair support walls",
-        (0,-238,78),
+        (-168,-192,142),
         (0,0,12),
-        250,
+        235,
         OUT/"colosseum-stair-supports.png",
     )
     stair_cam.data.type="PERSP"
