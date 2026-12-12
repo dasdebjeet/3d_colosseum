@@ -1190,9 +1190,9 @@ def build_radial_stair_support_walls():
     rx0,ry0=P["arena_rx"]+6,P["arena_ry"]+6
     rx1,ry1=P["outer_rx"]-12,P["outer_ry"]-12
     segments=24
-    wall_thickness=1.9
-    lane_half_width=4.15
-    wall_height=8.4
+    wall_thickness=2.8
+    lane_half_width=4.8
+    wall_height=10.2
     gallery_rows=(12,24,36)
 
     for lane,a in enumerate((0,math.pi/2,math.pi),start=1):
@@ -1250,9 +1250,28 @@ def build_radial_stair_support_walls():
                     (lane,side_name,level),
                     (x+tx*side*lane_half_width,y+ty*side*lane_half_width,
                      base_z+wall_height*.5),
-                    (4.4,2.8,wall_height+.9),CUT,.10
+                    (5.4,3.6,wall_height+1.2),CUT,.12
                 )
                 pier.rotation_euler[2]=a
+                # A broad footing and a projecting capital lock each gallery
+                # crossing into the continuous radial wall, not just a tall
+                # isolated pier touching its face.
+                footing=cube(
+                    "Radial stair support | lane %d | %s | buttress footing %d"%
+                    (lane,side_name,level),
+                    (x+tx*side*lane_half_width,y+ty*side*lane_half_width,
+                     base_z+.42),
+                    (6.2,4.5,.84),CUT,.10
+                )
+                footing.rotation_euler[2]=a
+                capital=cube(
+                    "Radial stair support | lane %d | %s | buttress capital %d"%
+                    (lane,side_name,level),
+                    (x+tx*side*lane_half_width,y+ty*side*lane_half_width,
+                     base_z+wall_height+.42),
+                    (6.0,4.2,.72),CUT,.10
+                )
+                capital.rotation_euler[2]=a
 
 
 def build_vomitoria_passages():
