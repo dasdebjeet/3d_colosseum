@@ -529,7 +529,7 @@ def build_main_entrances():
             px=x+tx*4.35*side; py=y+ty*4.35*side
             pier=cube("Main entrance %d | flanking pier"%portal,
                       (px,py,4.45),(1.55,2.8,9.0),TRAV,.08)
-            pier.rotation_euler[2]=bearing_rotation
+            pier.rotation_euler[2]=math.atan2(-nx,ny)
             cap=cube("Main entrance %d | capital"%portal,
                      (px,py,8.95),(2.15,3.1,.62),CUT,.05)
             cap.rotation_euler[2]=math.atan2(ty,tx)
