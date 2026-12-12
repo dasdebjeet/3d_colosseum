@@ -399,7 +399,11 @@ Each task stays open until its local preview visibly matches the reference. A co
    - Compare measured run time and inspect the five resulting images for visible quality loss.
 
 4. **Result:**
-   - Not started.
+   - Added a CI-only `COLOSSEUM_PREVIEW_SAMPLES=32` setting; the builder writes the actual EEVEE sample count into `preview-renders.json`.
+   - CI now rejects a preview artifact that does not report exactly 32 samples.
+   - Local preview defaults to 64 samples unless explicitly overridden; final rendering remains unchanged.
+   - A new build is triggered by commit `15aa3d03628a1e75ebb6f388dfddbb0b702cd76c`.
 
 5. **Decision:**
-   - **Pending performance test.** Do not claim the five-minute target until a successful full build and Pages deployment are measured.
+   - **Pending performance and image-quality review.** Measure the complete build/deploy time and inspect all five images before deciding whether 32 samples is acceptable.
+   - The five-minute target is not yet achieved.
