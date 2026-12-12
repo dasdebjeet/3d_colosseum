@@ -919,7 +919,7 @@ def build_southern_inner_wall():
     # openings remain visible above this solid lower register.
     plinth=ellipse_wall_sector(
         "Inner south wall | continuous lower masonry wall",
-        rx+1.35,ry+1.35,4.25,.82,5.35,CUT,start,end,300)
+        rx+1.35,ry+1.35,4.25,.82,2.65,CUT,start,end,300)
     plinth.hide_render=False
     # Two projecting cut-stone courses make the wall's base and crown legible
     # in the south elevation instead of letting the lower arcade read as posts.
@@ -929,7 +929,7 @@ def build_southern_inner_wall():
     base_course.hide_render=False
     coping=ellipse_wall_sector(
         "Inner south wall | continuous upper coping",
-        rx+1.45,ry+1.45,4.15,5.12,5.62,CUT,start,end,300)
+        rx+1.45,ry+1.45,4.15,2.55,2.95,CUT,start,end,300)
     coping.hide_render=False
 
     for index in range(bays+1):
@@ -1758,6 +1758,14 @@ def validate():
     meshes=[o for o in bpy.context.scene.objects if o.type=="MESH"]
     names=[o.name for o in meshes]
     assert len(meshes)>500, "Expected a detailed procedural monument; got %d"%len(meshes)
+    # Southern inner arcade: a continuous lower register must coexist with visible upper arch openings.
+    assert sum(n.startswith("Inner south wall | structural pier ") for n in names)==17, "Southern inner wall needs 17 structural piers for 16 bays"
+    assert sum("Inner south wall | bay " in n and "| surviving arch" in n for n in names)==7, "Southern inner wall needs seven surviving arches"
+    assert sum("Inner south wall | bay " in n and "| broken arch limb " in n for n in names)==18, "Southern inner wall needs two fractured limbs in each of nine damaged bays"
+    assert sum(n.startswith("Inner south wall | spandrel panel bay ") for n in names)==16, "Southern inner wall needs infill across all 16 bays"
+    assert any(n=="Inner south wall | continuous lower masonry wall" for n in names), "Continuous southern inner wall body is missing"
+    assert any(n=="Inner south wall | continuous lower footing course" for n in names), "Southern inner wall footing course is missing"
+    assert any(n=="Inner south wall | continuous upper coping" for n in names), "Southern inner wall upper coping is missing"
     # The present-day model intentionally removes the southern 150-degree arcade sector.
     # Validate the remaining north shell against its actual ~40% bay coverage,
     # rather than the obsolete near-complete-facade threshold.
