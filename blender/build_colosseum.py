@@ -1988,9 +1988,9 @@ def main():
     scene.render.resolution_percentage = preview_percentage if RENDER_QUALITY == "preview" else 70
     preview_samples = 64
     if RENDER_QUALITY == "preview":
-        preview_samples = int(os.environ.get("COLOSSEUM_PREVIEW_SAMPLES", "8"))
-        if not 8 <= preview_samples <= 64:
-            raise ValueError("COLOSSEUM_PREVIEW_SAMPLES must be between 8 and 64")
+        preview_samples = int(os.environ.get("COLOSSEUM_PREVIEW_SAMPLES", "6"))
+        if not 6 <= preview_samples <= 64:
+            raise ValueError("COLOSSEUM_PREVIEW_SAMPLES must be between 6 and 64")
         scene.eevee.taa_render_samples = preview_samples
         progress("EEVEE preview render samples: %d" % preview_samples)
     scene.world.use_nodes=True
@@ -2086,9 +2086,9 @@ def main():
             ob.hide_render=not keep
     setup_camera(
         "Presentation | radial stair support walls",
-        (168,-205,142),
-        (0,0,23),
-        252,
+        (0,-95,260),
+        (0,0,25),
+        220,
         OUT/"colosseum-stair-supports.png",
     )
     render_plate()
