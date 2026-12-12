@@ -122,6 +122,7 @@ jobs:
               "colosseum-exterior.png",
               "colosseum-three-quarter.png",
               "colosseum-interior-wall.png",
+              "colosseum-top.png",
               "colosseum-stair-supports.png",
               "colosseum-cutaway.png",
           }
@@ -169,7 +170,7 @@ jobs:
 
           renders = preview.get("renders", [])
           actual = {item.get("file") for item in renders}
-          if len(renders) != 6 or actual != required:
+          if len(renders) != 7 or actual != required:
               raise SystemExit(f"Expected exactly six review renders; got {sorted(actual)}")
 
           dimensions = set()
