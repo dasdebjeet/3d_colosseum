@@ -82,8 +82,10 @@ Each task stays open until its local preview visibly matches the reference. A co
    - These three project previews still need visual review and must then be embedded here.
 
 5. **Decision:**
-   - **Accepted by the user on 12 December 2026.** The user explicitly approved moving on from Task 1.
-   - The latest local render was not independently inspected in this conversation; this acceptance records the user's decision, not a claim of fresh visual verification.
+   - **Visual recheck passed on 12 December 2026** using the latest five-image CI preview (south, exterior, three-quarter, interior-wall and cutaway views).
+   - The south and three-quarter renders show an uneven multi-storey collapse, surviving upper arcade on the opposite side, two brick-faced end supports and a varied debris field. The southern silhouette no longer reads as a complete stadium with a few isolated broken props.
+   - The broken remains still have a deliberately simplified, block-built appearance; this is a procedural reconstruction, not a photorealistic match. No critical Task 1 requirement is visibly missing in these review angles.
+   - Preserve the accepted geometry. Do not reopen Task 1 for cosmetic changes while Task 2 and Task 3 are under review.
 
 ## Task 2 — Make the interior read as a layered Roman structure
 
@@ -168,9 +170,10 @@ Each task stays open until its local preview visibly matches the reference. A co
      - Commit: 74cd879 — speed up local preview mesh generation.
 
 5. **Decision:**
-   - **Accepted by the user on 12 December 2026.** The user confirmed that the inner-structure progress is now visible and explicitly asked to move on.
-   - This acceptance closes the inner-wall milestone based on the user's local preview; it does not claim that the assistant independently inspected the Blender viewport.
-   - Continue with the next structural pass: connect the radial vault ribs into continuous masonry galleries and expose that work in a dedicated cutaway preview.
+   - The user previously confirmed that the inner-structure progress was visible. A fresh independent visual recheck of the latest CI renders on 12 December 2026 shows the arena, seating bowl, hypogeum opening and southern inner-arcade piers/arch remnants together.
+   - **Reopened for visual refinement, not because the geometry checks failed.** In the dedicated interior-wall render, the new arcade reads mainly as isolated piers and broken arch fragments; the wall's continuity, thickness and connection into the cavea are not yet convincing at a glance. The hypogeum is visible, but its corridors and lift structure are too dark/small to read clearly.
+   - Improve the interior review camera, lighting/contrast and visible wall connections before calling Task 2 visually complete again. Preserve the existing geometry unless the next review proves a structural correction is needed.
+   - Keep Task 3's connected radial-vault galleries as a separate milestone; do not use its scope to conceal unresolved Task 2 visibility issues.
 
 
 ## Task 3 — Turn the radial vault ribs into connected masonry galleries
