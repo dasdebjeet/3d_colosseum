@@ -1014,90 +1014,9 @@ def build_inner_outer_arcade():
             arch["vault_tier"]=tier
             connector_vaults+=1
 
-    # Masonry web panels span between adjacent radial ribs, turning the
-    # isolated arches into an actual barrel-vaulted ambulatory ceiling. The
-    # web follows the same outer voussoir profile and stops at the northern
-    # springing line; no roof is rebuilt over the southern collapse.
-    radial_steps=20
-    angular_steps=4
-    inner_web_rx,inner_web_ry=tie_inner_rx-.55,tie_inner_ry-.55
-    outer_web_rx,outer_web_ry=tie_outer_rx+.55,tie_outer_ry+.55
-    for tier,spring_z in enumerate(connector_levels, start=1):
-        for bay in range(north_bays-1):
-            a0,a1=north_angles[bay],north_angles[bay+1]
-            verts=[]
-            layer_size=(angular_steps+1)*(radial_steps+1)
-            half_width=(tie_outer_rx-tie_inner_rx)+1.10
-            arch_rise=connector_rise+.55
-            for layer in range(2):
-                drop=.38*layer
-                for angular_idx in range(angular_steps+1):
-                    angle=a0+(a1-a0)*angular_idx/angular_steps
-                    for radial_idx in range(radial_steps+1):
-                        t=radial_idx/radial_steps
-                        rx=inner_web_rx+(outer_web_rx-inner_web_rx)*t
-                        ry=inner_web_ry+(outer_web_ry-inner_web_ry)*t
-                        x,y,_=ellipse_point(rx,ry,angle)
-                        profile=math.sqrt(max(0.0,1.0-(2.0*t-1.0)**2))
-                        z=spring_z+arch_rise*profile-drop
-                        verts.append((x,y,z))
-            faces=[]
-            def connector_web_ix(layer,angular_idx,radial_idx):
-                return layer*layer_size+angular_idx*(radial_steps+1)+radial_idx
-            for angular_idx in range(angular_steps):
-                for radial_idx in range(radial_steps):
-                    faces.append((
-                        connector_web_ix(0,angular_idx,radial_idx),
-                        connector_web_ix(0,angular_idx,radial_idx+1),
-                        connector_web_ix(0,angular_idx+1,radial_idx+1),
-                        connector_web_ix(0,angular_idx+1,radial_idx)))
-                    faces.append((
-                        connector_web_ix(1,angular_idx,radial_idx),
-                        connector_web_ix(1,angular_idx+1,radial_idx),
-                        connector_web_ix(1,angular_idx+1,radial_idx+1),
-                        connector_web_ix(1,angular_idx,radial_idx+1)))
-            for radial_idx in range(radial_steps):
-                faces.append((
-                    connector_web_ix(0,0,radial_idx),connector_web_ix(1,0,radial_idx),
-                    connector_web_ix(1,0,radial_idx+1),connector_web_ix(0,0,radial_idx+1)))
-                faces.append((
-                    connector_web_ix(0,angular_steps,radial_idx+1),connector_web_ix(1,angular_steps,radial_idx+1),
-                    connector_web_ix(1,angular_steps,radial_idx),connector_web_ix(0,angular_steps,radial_idx)))
-            for angular_idx in range(angular_steps):
-                faces.append((
-                    connector_web_ix(0,angular_idx+1,0),connector_web_ix(1,angular_idx+1,0),
-                    connector_web_ix(1,angular_idx,0),connector_web_ix(0,angular_idx,0)))
-                faces.append((
-                    connector_web_ix(0,angular_idx,radial_steps),connector_web_ix(1,angular_idx,radial_steps),
-                    connector_web_ix(1,angular_idx+1,radial_steps),connector_web_ix(0,angular_idx+1,radial_steps)))
-            web=mesh_obj(
-                "Outer connector | tier %d | vaulted web bay %02d"%(tier,bay+1),
-                verts,faces,CONC,
-            )
-            web["connects_ambulacrum_to_second_arcade"]=True
-            web["vault_tier"]=tier
-            web["web_thickness_m"]=.38
-            connector_webs+=1
-
-    # Bearing courses are northern half-ellipse sectors only.
-    for tier,spring_z in enumerate(connector_levels, start=1):
-        bearing_z=spring_z-.28
-        inner_course=annular_floor_sector(
-            "Outer connector | tier %d | inner bearing course"%tier,
-            tie_inner_rx-1.0,tie_inner_ry-1.0,
-            tie_inner_rx+1.0,tie_inner_ry+1.0,
-            bearing_z,.56,TUFA,.035,math.pi-.035,240,
-        )
-        outer_course=annular_floor_sector(
-            "Outer connector | tier %d | outer bearing course"%tier,
-            tie_outer_rx-1.0,tie_outer_ry-1.0,
-            tie_outer_rx+1.0,tie_outer_ry+1.0,
-            bearing_z,.56,TUFA,.035,math.pi-.035,240,
-        )
-        for course in (inner_course,outer_course):
-            course.hide_render=False
-            course["connects_ambulacrum_to_second_arcade"]=True
-            course["bearing_tier"]=tier
+    # Leave the connector bays open. The radial vault ribs and compact
+    # springing blocks remain; web skins and annular courses obscured the
+    # openings and made the connector read as a continuous solid ring.
     progress("Second concentric outer-style arcade complete")
 
 def build_southern_shoulder_returns():
