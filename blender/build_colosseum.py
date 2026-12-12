@@ -862,9 +862,17 @@ def build_inner_outer_arcade():
         z1=z0+height
         # Continuous ring spandrel above each arcade, with the same dressed
         # masonry language and radial depth as the principal exterior shell.
+        # The continuous inner wall course must bear directly on the arch crowns.
+        # Arch crown = z0 + 0.84 * height; start the wall 0.16 m lower
+        # to create a deliberate masonry overlap rather than a visible gap.
+        arch_crown_z=z0+height*.84
+        wall_bearing_bottom=arch_crown_z-.16
         band=ellipse_wall("Inner outer arcade | level %d | continuous annular spandrel"%(level+1),
-                          rx-1.0,ry-1.0,2.0,z0+height*.88,z1,TUFA,320)
+                          rx-1.0,ry-1.0,2.0,wall_bearing_bottom,z1,TUFA,320)
         band["structural_register"]=level+1
+        band["arch_crown_z_m"]=arch_crown_z
+        band["wall_bearing_bottom_z_m"]=wall_bearing_bottom
+        band["bearing_overlap_m"]=arch_crown_z-wall_bearing_bottom
         for i in range(bays):
             a=2*math.pi*(i+.5)/bays
             x,y,_=ellipse_point(rx,ry,a)
@@ -1988,6 +1996,12 @@ def validate():
     assert all(float(o.get("top_clearance_m",99))<=.35 for o in support_wall_objects), "Retaining web crowns must meet the cavea soffit"
     assert sum("Radial stair support |" in n and "| buttress footing " in n for n in names)==0, "Detached footing blocks must not return"
     assert sum("Radial stair support |" in n and "| buttress capital " in n for n in names)==0, "Detached capital blocks must not return"
+    second_arcade_bands=[o for o in meshes if o.name.startswith("Inner outer arcade | level ") and "| continuous annular spandrel" in o.name]
+    assert len(second_arcade_bands)==4, "Second concentric arcade needs four continuous upper wall courses"
+    assert all(abs(float(o.get("bearing_overlap_m",0))-.16)<.01 for o in second_arcade_bands), "Inner wall courses must overlap their arch crowns by 0.16 m"
+    assert all(abs(float(o.get("wall_bearing_bottom_z_m",999))-(float(o.get("arch_crown_z_m",0))-.16))<.01 for o in second_arcade_bands), "Inner wall must be vertically seated directly above the arches"
+    second_arcade_arches=sum("Inner outer arcade | L" in n and "| voussoir arch" in n for n in names)
+    assert second_arcade_arches==P["bays"]*3, "Second outer-style arcade must have three complete arch registers"
     radial_returns=[o for o in meshes if o.name.startswith("Ambulacrum |") and "| radial wall return " in o.name]
     assert len(radial_returns)==48, "Each of three annular levels needs sixteen radial wall returns"
     assert all(abs(float(o.get("radial_span_m",0))-4.9)<.01 and o.get("connects_inner_ring_to_arcade_bearing",False) for o in radial_returns), "Radial returns must overlap both the annular wall and arcade bearing line"
