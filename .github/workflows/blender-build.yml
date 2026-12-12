@@ -67,9 +67,14 @@ jobs:
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP"
-          curl --fail --location --retry 3 \
+          if ! curl --fail --location --retry 3 --retry-delay 2 \
             "$BLENDER_BASE_URL/blender-$BLENDER_VERSION.sha256" \
-            --output blender.sha256
+            --output blender.sha256; then
+            echo "Official checksum endpoint unavailable; retrying through Blender's mirror"
+            curl --fail --location --retry 3 --retry-delay 2 \
+              "https://mirror.blender.org/release/Blender5.3/blender-$BLENDER_VERSION.sha256" \
+              --output blender.sha256
+          fi
           grep -F "$BLENDER_ARCHIVE" blender.sha256 | head -n 1 > blender-expected.sha256
           test -s blender-expected.sha256
           sha256sum --check blender-expected.sha256
