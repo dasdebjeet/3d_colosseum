@@ -428,15 +428,15 @@ Each task stays open until its local preview visibly matches the reference. A co
    - Reference context: clear outdoor daylight and the distinct warm travertine / darker Roman brick material families in `references/colosseum/README.md`.
 
 3. **What I'll change:**
-   - Replace the constant world colour with Blender's Nishita sky texture.
-   - Set a clear-afternoon sun elevation and atmospheric densities; keep the sun disk disabled because the scene already has a separate directional Sun light.
+   - Replace the constant world colour with Blender's Blender 5.3-compatible Hosek/Wilkie sky texture.
+   - Use the supported Hosek/Wilkie sky model with turbidity 2.2 and ground albedo 0.25; retain the separate directional Sun light.
    - Retain the existing area key/fill lights, AgX contrast and GLB-compatible material nodes.
    - Compare all five renders against the current deployed set before accepting the change.
 
 4. **Result:**
-   - Replaced the flat world colour with a Nishita sky texture (32° sun elevation, 135° rotation, 0.15 km altitude, standard air/dust/ozone densities).
+   - The first CI attempt exposed an API mismatch: Blender 5.3.1 does not provide the Nishita sky enum. Replaced it with the supported Hosek/Wilkie sky model and explicit turbidity (2.2) and ground-albedo (0.25) inputs.
    - Kept the separate Sun and area lights, with the sky strength at 0.32.
-   - Change committed on `development`; awaiting the full five-render CI build and image review.
+   - Compatibility fix committed on `development`; awaiting a fresh full build and five-image review.
 
 5. **Decision:**
    - **Pending visual review.** Keep the change only if the sky gradient and daylight improve depth without washing out the travertine, losing the red-brick distinction, or obscuring the interior/cutaway.
