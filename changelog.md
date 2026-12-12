@@ -403,10 +403,10 @@ Each task stays open until its local preview visibly matches the reference. A co
    - Local preview defaults to 64 samples unless explicitly overridden; final rendering remains unchanged.
    - Added a fallback to Blender's official mirror for the checksum file after the official endpoint returned HTTP 403; SHA-256 verification of the cached official archive remains mandatory.
    - Run `48911653181` passed with 32 samples. All five images were inspected and showed no meaningful quality loss; full workflow duration was 5 minutes 40 seconds.
-   - Run `48912427862` passed with 24 samples and full deployment in 5 minutes 30 seconds. Image comparison against the 32-sample artifact showed negligible pixel differences (mean absolute difference below 0.2/255), but render time did not improve meaningfully.
-   - The 24-sample experiment is not retained as the preferred quality/performance setting.
+   - Run `48912427862` passed with 24 samples in 5 minutes 30 seconds. Image comparison showed negligible differences from the 32-sample images, but render time did not improve; 24 samples is not retained.
+   - Run `48913135333` passed with 32 samples at 45% resolution (810 × 630) in 5 minutes 22 seconds. All five images were inspected and remain usable; the cutaway webs are still legible.
 
 5. **Decision:**
-   - Keep 32 EEVEE samples for CI; reducing samples further does not reduce render time.
-   - Test 45% render resolution (810 × 630) with the existing 800 × 600 validation floor. This preserves a usable preview while reducing pixel count enough to target a five-minute workflow.
+   - Keep 32 EEVEE samples for CI; lowering samples does not meaningfully improve render time.
+   - Test 42% render resolution (756 × 588) and lower the CI validation floor to 750 × 580. This is the smallest practical adjustment expected to close the remaining 22-second gap.
    - Local preview remains at 50% and 64 samples; final rendering remains unchanged.
