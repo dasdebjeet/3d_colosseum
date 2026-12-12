@@ -149,3 +149,12 @@
 3. **What I'll change:** Add a four-register, 80-bay concentric arcade at the intermediate oval (72 × 56 m), with paired piers, bases, capitals, three tiers of voussoir arches, keystones and a solid attic register.
 4. **Result:** Added the second arcaded shell as a separate Blender build stage on `development`; build validation and fresh renders are pending.
 5. **Decision:** **Pending visual review.** Accept only if the new ring is clearly visible between the principal outer structure and the inner retaining wall, with arches and supports aligned and no floating intersections.
+
+
+## Task 19 — Seat the inner wall directly above the second arcade arches
+
+1. **Goal:** Make the second concentric arcade read as a real load-bearing structure, with its continuous inner wall course resting on the arches.
+2. **Reference preview:** Task 18 second-arcade geometry at 72 × 56 m, between the principal outer façade and the inner retaining ring.
+3. **What I'll change:** Lower each of the four annular spandrel-course bearing faces to overlap its corresponding arch crown by 0.16 m; preserve the four-storey shell and three arched registers.
+4. **Result:** Added explicit arch-crown and wall-bearing metadata plus validator checks for all four courses and all 240 arches; build and visual review pending.
+5. **Decision:** **Pending visual review.** Accept only when the inner wall visibly sits above and contacts the arches in the interior and cutaway renders.
