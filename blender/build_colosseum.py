@@ -939,7 +939,11 @@ def build_southern_inner_wall():
         tangent=math.hypot(tx,ty)
         tx,ty=tx/tangent,ty/tangent
         angle=math.atan2(ty,tx)
-        height=pier_heights[index]
+        # Resolve heights against the actual support count. This keeps the
+        # wall builder safe if the bay count changes without a matching edit
+        # to the hand-authored height profile.
+        profile_index=round(index*(len(pier_heights)-1)/bays)
+        height=pier_heights[profile_index]
         pier=cube("Inner south wall | structural pier %02d"%(index+1),
                   (x,y,1.45+height*.5),(2.65,3.25,height),TUFA,.09)
         pier.rotation_euler[2]=angle
