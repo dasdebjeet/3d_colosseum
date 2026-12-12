@@ -27,9 +27,11 @@ def run_stage(label, function):
 def render_plate():
     global _RENDER_PASS
     _RENDER_PASS += 1
-    # Preview includes the exterior, interior, stair-support and structural cutaway plates.
-    if RENDER_QUALITY == "preview" and _RENDER_PASS > 6:
-        progress("SKIP render pass %d in preview mode" % _RENDER_PASS)
+    # Quick pushes render only the four views most useful for structural iteration.
+    # Full manual reviews render the complete seven-image inspection set.
+    if RENDER_QUALITY == "preview" and _RENDER_PASS not in PREVIEW_RENDER_PASSES:
+        progress("SKIP render pass %d in %s preview profile" %
+                 (_RENDER_PASS, PREVIEW_PROFILE))
         return
     progress("START render pass %d" % _RENDER_PASS)
     started = time.perf_counter()
@@ -50,6 +52,13 @@ OUT.mkdir(exist_ok=True)
 RENDER_QUALITY = os.environ.get("COLOSSEUM_RENDER_QUALITY", "final").lower()
 if RENDER_QUALITY not in {"preview", "final"}:
     raise ValueError("COLOSSEUM_RENDER_QUALITY must be preview or final")
+PREVIEW_PROFILE = os.environ.get("COLOSSEUM_PREVIEW_PROFILE", "full").lower()
+if PREVIEW_PROFILE not in {"quick", "full"}:
+    raise ValueError("COLOSSEUM_PREVIEW_PROFILE must be quick or full")
+PREVIEW_RENDER_PASSES = (
+    {3, 4, 5, 7} if PREVIEW_PROFILE == "quick"
+    else {1, 2, 3, 4, 5, 6, 7}
+)
 
 P = {
     "outer_rx": 94.0, "outer_ry": 78.0,
@@ -2452,7 +2461,7 @@ def main():
     bpy.ops.wm.save_as_mainfile(filepath=str(OUT/"colosseum.blend"))
     progress("DONE saving editable Blender project (%.1fs)" % (time.perf_counter()-save_started))
     if RENDER_QUALITY == "preview":
-        expected_preview_files={
+        full_preview_files={
             "colosseum-south.png",
             "colosseum-exterior.png",
             "colosseum-three-quarter.png",
@@ -2461,14 +2470,25 @@ def main():
             "colosseum-stair-supports.png",
             "colosseum-cutaway.png",
         }
+        quick_preview_files={
+            "colosseum-three-quarter.png",
+            "colosseum-interior-wall.png",
+            "colosseum-top.png",
+            "colosseum-cutaway.png",
+        }
+        expected_preview_files=(
+            quick_preview_files if PREVIEW_PROFILE == "quick"
+            else full_preview_files
+        )
         actual_preview_files={record["file"] for record in _RENDER_RECORDS}
-        if actual_preview_files != expected_preview_files or len(_RENDER_RECORDS) != 7:
+        if actual_preview_files != expected_preview_files or len(_RENDER_RECORDS) != len(expected_preview_files):
             raise RuntimeError(
                 "Preview render set incomplete. Expected %s; got %s" %
                 (sorted(expected_preview_files), sorted(actual_preview_files))
             )
         preview_report={
             "quality":"preview",
+            "profile":PREVIEW_PROFILE,
             "eevee_render_samples":preview_samples,
             "commit":os.environ.get("COLOSSEUM_BUILD_COMMIT","unknown"),
             "generated_at":time.time(),
