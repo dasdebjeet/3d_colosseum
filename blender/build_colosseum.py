@@ -1820,8 +1820,9 @@ def validate():
     assert sum("Vomitorium | lane" in n and "| step" in n for n in names)==expected_vomitoria_steps
     assert sum("Vomitorium | lane" in n and "| cheek wall" in n for n in names)==expected_vomitoria_cheeks, "Surviving vomitoria stair flights must have paired cheek walls"
     assert sum("Praecinctio | gallery" in n for n in names)==3
-    assert sum("Ambulacrum | level" in n and "| arch" in n for n in names)>=int(P["bays"]*3*.55), "Surviving ambulacrum arcades are incomplete"
-    assert sum("Ambulacrum | level" in n and "| spandrel" in n for n in names)>=int(P["bays"]*3*.55), "Ambulacrum arch crowns must connect into the gallery structure"
+    assert sum("Ambulacrum | level" in n and "| arch" in n for n in names)==P["bays"]*3, "All three inner annular arcades must complete 360 degrees"
+    assert sum("Ambulacrum | level" in n and "| spandrel" in n for n in names)==P["bays"]*3, "Every inner annular arch crown must connect into the gallery structure"
+    assert sum("Ambulacrum | level" in n and "| pier" in n for n in names)==P["bays"]*3, "All three inner annular galleries need a full 360-degree pier rhythm"
     assert sum("Radial vault | tier" in n and "| arch" in n for n in names)>=int(P["bays"]*2*.55), "Surviving radial vault tiers are incomplete"
     radial_vault_webs=sum("Radial vault | tier" in n and "| web" in n for n in names)
     expected_radial_vault_webs=sum(
