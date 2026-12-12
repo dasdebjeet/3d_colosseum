@@ -12,6 +12,15 @@ on:
       - "blender/**"
       - ".github/workflows/blender-build.yml"
   workflow_dispatch:
+    inputs:
+      profile:
+        description: "Preview profile to run"
+        type: choice
+        options:
+          - full
+          - quick
+        default: full
+        required: true
 
 permissions:
   contents: read
@@ -27,6 +36,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:
+      COLOSSEUM_PREVIEW_PROFILE: ${{ github.event_name == 'workflow_dispatch' && inputs.profile || 'quick' }}
       BLENDER_VERSION: "5.3.1"
       BLENDER_ARCHIVE: blender-5.3.1-linux-x64.tar.xz
       BLENDER_BASE_URL: https://download.blender.org/release/Blender5.3
@@ -79,7 +89,15 @@ jobs:
           test -s blender-expected.sha256
           sha256sum --check blender-expected.sha256
 
+      - name: Cache extracted Blender installation
+        id: blender-install-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/blender-5.3.1
+          key: blender-5.3.1-linux-x64-extracted-v1
+
       - name: Install Blender 5.3.1
+        if: steps.blender-install-cache.outputs.cache-hit != 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -117,7 +135,7 @@ jobs:
           from pathlib import Path
 
           out = Path("output")
-          required = {
+          full_required = {
               "colosseum-south.png",
               "colosseum-exterior.png",
               "colosseum-three-quarter.png",
@@ -126,6 +144,14 @@ jobs:
               "colosseum-stair-supports.png",
               "colosseum-cutaway.png",
           }
+          quick_required = {
+              "colosseum-three-quarter.png",
+              "colosseum-interior-wall.png",
+              "colosseum-top.png",
+              "colosseum-cutaway.png",
+          }
+          profile = os.environ.get("COLOSSEUM_PREVIEW_PROFILE", "quick")
+          required = quick_required if profile == "quick" else full_required
 
           blend = out / "colosseum.blend"
           if not blend.is_file() or blend.stat().st_size < 100_000:
@@ -170,8 +196,10 @@ jobs:
 
           renders = preview.get("renders", [])
           actual = {item.get("file") for item in renders}
-          if len(renders) != 7 or actual != required:
-              raise SystemExit(f"Expected exactly six review renders; got {sorted(actual)}")
+          if preview.get("profile") != profile:
+              raise SystemExit(f"Preview profile mismatch: expected {profile}, got {preview.get('profile')}")
+          if len(renders) != len(required) or actual != required:
+              raise SystemExit(f"Expected {len(required)} {profile} review renders; got {sorted(actual)}")
 
           dimensions = set()
           for item in renders:
@@ -218,7 +246,7 @@ jobs:
           retention-days: 30
 
       - name: Assemble development Pages site
-        if: github.ref == 'refs/heads/development'
+        if: github.ref == 'refs/heads/development' && github.event_name == 'workflow_dispatch' && inputs.profile == 'full'
         env:
           BUILD_COMMIT: ${{ github.sha }}
           RUN_NUMBER: ${{ github.run_number }}
@@ -330,14 +358,14 @@ jobs:
           JSON
 
       - name: Upload GitHub Pages artifact
-        if: github.ref == 'refs/heads/development'
+        if: github.ref == 'refs/heads/development' && github.event_name == 'workflow_dispatch' && inputs.profile == 'full'
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./site
 
   deploy-development-pages:
     name: Publish development Pages site
-    if: github.ref == 'refs/heads/development'
+    if: github.ref == 'refs/heads/development' && github.event_name == 'workflow_dispatch' && inputs.profile == 'full'
     needs: blender-preview
     runs-on: ubuntu-24.04
     permissions:
