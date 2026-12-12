@@ -914,15 +914,22 @@ def build_southern_inner_wall():
 
     # A continuous battered lower plinth ties the southern piers together.
     # It is intentionally low: the upper arcade remains broken and inspectable.
+    # A continuous battered lower wall now rises behind the full arcade.
+    # It binds every pier into one load-bearing masonry line; the upper arch
+    # openings remain visible above this solid lower register.
     plinth=ellipse_wall_sector(
-        "Inner south wall | continuous lower masonry plinth",
-        rx+1.25,ry+1.25,2.65,.82,3.05,CUT,start,end,220)
+        "Inner south wall | continuous lower masonry wall",
+        rx+1.35,ry+1.35,3.55,.82,4.55,TUFA,start,end,260)
     plinth.hide_render=False
-    # A lighter outer course exposes the wall thickness and gives the
-    # surviving piers a common bearing line.
+    # Two projecting cut-stone courses make the wall's base and crown legible
+    # in the south elevation instead of letting the lower arcade read as posts.
+    base_course=ellipse_wall_sector(
+        "Inner south wall | continuous lower footing course",
+        rx+1.65,ry+1.65,3.85,.82,1.62,CUT,start,end,260)
+    base_course.hide_render=False
     coping=ellipse_wall_sector(
-        "Inner south wall | lower cut-stone coping",
-        rx+.95,ry+.95,2.75,2.72,3.38,CUT,start,end,220)
+        "Inner south wall | continuous upper coping",
+        rx+1.45,ry+1.45,3.75,4.42,4.92,CUT,start,end,260)
     coping.hide_render=False
 
     for index in range(bays+1):
