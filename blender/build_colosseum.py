@@ -1820,14 +1820,13 @@ def main():
     # of the flat blue-grey world colour. Keep the sun disk disabled: the
     # separate Sun light below provides directional shadows consistently.
     sky=world_nodes.new("ShaderNodeTexSky")
-    sky.sky_type="MULTIPLE_SCATTERING"
-    sky.sun_elevation=math.radians(32)
-    sky.sun_rotation=math.radians(135)
-    sky.altitude=0.15
-    sky.air_density=1.0
-    sky.dust_density=1.0
-    sky.ozone_density=1.0
-    sky.sun_disc=False
+    # Blender 5.3 exposes the Hosek/Wilkie and Preetham sky models (not
+    # Nishita). Use the physically based Hosek/Wilkie model and set its
+    # supported inputs explicitly for a clear mid-day atmosphere.
+    sky.sky_type="HOSEK_WILKIE"
+    sky.inputs["Vector"].default_value=(0.0,0.0,1.0)
+    sky.inputs["Turbidity"].default_value=2.2
+    sky.inputs["Ground Albedo"].default_value=0.25
     sky.location=(-420,80)
     world_bg.location=(-160,80)
     world_links.new(sky.outputs["Color"],world_bg.inputs["Color"])
