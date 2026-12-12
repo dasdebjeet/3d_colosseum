@@ -1977,7 +1977,7 @@ def main():
         # they exist only to make the dedicated cutaway render read correctly.
         bpy.ops.object.select_all(action="DESELECT")
         for ob in scene.objects:
-            if not ob.name.startswith("Section |"):
+            if not ob.name.startswith("Section |") and ob.name != "Site ground":
                 ob.select_set(True)
         progress("START GLB export")
         export_started = time.perf_counter()
@@ -2010,7 +2010,7 @@ def main():
     # complete outer oval.
     bpy.ops.object.select_all(action="DESELECT")
     for ob in scene.objects:
-        if not ob.name.startswith("Section |"):
+        if not ob.name.startswith("Section |") and ob.name != "Site ground":
             ob.select_set(True)
     progress("START GLB export")
     export_started = time.perf_counter()
