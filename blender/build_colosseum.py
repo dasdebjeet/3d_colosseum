@@ -1775,6 +1775,10 @@ def validate():
     assert sum("Main entrance" in n and "| inner threshold" in n for n in names)==3, "Each surviving entrance must have an inner stone threshold"
     assert sum("Main entrance" in n and "| approach step" in n for n in names)==24, "Each surviving entrance must have eight approach steps"
     assert sum("Vomitoria passage" in n and "| vault" in n for n in names)==24, "Only three surviving covered radial vomitoria passages must remain"
+    stair_support_walls=sum("Radial stair support |" in n and "| wall " in n for n in names)
+    stair_support_piers=sum("Radial stair support |" in n and "| gallery pier " in n for n in names)
+    assert stair_support_walls==60, "Three surviving stair lanes need paired ten-segment structural wall runs"
+    assert stair_support_piers==24, "Each surviving stair lane needs paired bearing piers at four gallery crossings"
     assert sum("Hypogeum doorway" in n and "| longitudinal arch" in n for n in names)==36
     assert sum("Hypogeum doorway" in n and "| transverse arch" in n for n in names)==40
     assert sum("Hypogeum service niche" in n and "| arch" in n for n in names)==14, "Outer hypogeum corridors need fourteen recessed service niches"
@@ -1814,7 +1818,9 @@ def validate():
             "entrance_inner_arches":3,"entrance_thresholds":3,
             "entrance_approach_steps":24,
             "vomitoria_cheek_walls":sum("Vomitorium | lane" in n and "| cheek wall" in n for n in names),
-            "vomitoria_passage_vaults":sum("Vomitoria passage" in n and "| vault" in n for n in names),"hypogeum_doorway_arches":76,
+            "vomitoria_passage_vaults":sum("Vomitoria passage" in n and "| vault" in n for n in names),
+            "radial_stair_support_walls":stair_support_walls,
+            "radial_stair_support_gallery_piers":stair_support_piers,"hypogeum_doorway_arches":76,
             "section_half_rings":20,"southern_paving_slabs":129,"pillar_imprints":44,"flush_route_markers":8,"southern_arch_numbers":"XVIII–LX","southern_crepidoma_steps":2,
             "units":"metres","status":"procedural geometry checks passed; dimensions are reconstruction parameters"}
 
