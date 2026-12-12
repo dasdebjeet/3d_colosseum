@@ -1423,8 +1423,13 @@ def build_ambulacrum_arcades():
         # to the arcade bearing line. Sixteen per level make the wall read as
         # a structural system carrying the galleries, not a floating ring.
         for support in range(16):
-            a=2*math.pi*(support+.5)/16
-            x,y,_=ellipse_point(rx-1.45,ry-1.45,a)
+            # Returns land exactly on every fifth arcade pier line. Use the
+            # same base ellipse as the arcade, then move only once along its
+            # unit normal to the midpoint between the annular wall and pier.
+            # (The previous code started from an already-inset ellipse AND
+            # applied the inset again, shifting every return inward by 1.45 m.)
+            a=2*math.pi*support/16
+            x,y,_=ellipse_point(rx,ry,a)
             tx,ty=-rx*math.sin(a),ry*math.cos(a)
             tangent_len=math.hypot(tx,ty)
             tx/=tangent_len
@@ -1433,18 +1438,19 @@ def build_ambulacrum_arcades():
             normal_len=math.hypot(nx,ny)
             nx/=normal_len
             ny/=normal_len
-            # The return must physically overlap both bearing systems:
-            # the inner edge of the continuous annular wall (rx-3.8) and
-            # the arcade spring/support line (rx+bearing_offset). A 4.9 m
-            # radial span gives a small positive overlap at both ends.
+            return_center=(x+nx*(-1.54),y+ny*(-1.54),(wall_bottom+wall_top)*.5)
             return_wall=cube(
                 "Ambulacrum | level %d | radial wall return %02d"%(level,support+1),
-                (x+nx*(-1.54),y+ny*(-1.54),(wall_bottom+wall_top)*.5),
+                return_center,
                 (1.2,4.9,wall_top-wall_bottom),
                 TUFA,.08)
             return_wall.rotation_euler[2]=math.atan2(ty,tx)
             return_wall["radial_span_m"]=4.9
             return_wall["connects_inner_ring_to_arcade_bearing"]=True
+            return_wall["gallery_row"]=row
+            return_wall["bearing_angle_rad"]=a
+            return_wall["expected_center_x"]=return_center[0]
+            return_wall["expected_center_y"]=return_center[1]
 
 
 
@@ -1925,6 +1931,19 @@ def validate():
     radial_returns=[o for o in meshes if o.name.startswith("Ambulacrum |") and "| radial wall return " in o.name]
     assert len(radial_returns)==48, "Each of three annular levels needs sixteen radial wall returns"
     assert all(abs(float(o.get("radial_span_m",0))-4.9)<.01 and o.get("connects_inner_ring_to_arcade_bearing",False) for o in radial_returns), "Radial returns must overlap both the annular wall and arcade bearing line"
+    for ret in radial_returns:
+        row=int(ret.get("gallery_row",0))
+        t=row/P["cavea_rows"]
+        rx=P["arena_rx"]+3+(P["outer_rx"]-8-(P["arena_rx"]+3))*t
+        ry=P["arena_ry"]+3+(P["outer_ry"]-8-(P["arena_ry"]+3))*t
+        angle=float(ret.get("bearing_angle_rad",-1))
+        assert angle>=0, "Radial return is missing its arcade bearing angle"
+        nx,ny=math.cos(angle)/rx,math.sin(angle)/ry
+        nl=math.hypot(nx,ny); nx/=nl; ny/=nl
+        ex,ey,_=ellipse_point(rx,ry,angle)
+        ex+=nx*(-1.54); ey+=ny*(-1.54)
+        assert abs(ret.location.x-ex)<.02 and abs(ret.location.y-ey)<.02, "Radial return is misplaced: its base ellipse inset must be applied exactly once"
+        assert abs(float(ret.get("expected_center_x",999))-ex)<.02 and abs(float(ret.get("expected_center_y",999))-ey)<.02, "Radial return bearing metadata does not match the shared arcade datum"
     assert sum("Hypogeum doorway" in n and "| longitudinal arch" in n for n in names)==36
     assert sum("Hypogeum doorway" in n and "| transverse arch" in n for n in names)==40
     assert sum("Hypogeum service niche" in n and "| arch" in n for n in names)==14, "Outer hypogeum corridors need fourteen recessed service niches"
