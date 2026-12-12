@@ -178,10 +178,10 @@
 5. **Decision:** **Pending visual review.** Accept only if the arcade reads as the immediate inner structural ring, follows the oval consistently, and connects cleanly without intersections or oversized gaps.
 
 
-## Task 22 — Build an open vaulted connector ambulatory
+## Task 22 — open vaulted connector ambulatory
 
-1. **Goal:** Connect the second arcade and outermost inner ambulacrum with open radial vaulted bays, not full-height radial fins.
-2. **Reference preview:** Task 21 inward-placement model and supplied Google Maps reference; retain the 88 × 72 m second-arcade position.
-3. **What I'll change:** Use compact spring-line bearing blocks, 48 radial vault ribs, and six bearing-course sectors restricted to the surviving northern arc; leave the southern collapse open.
-4. **Result:** Replaced 32 full-height piers with 96 compact bearing blocks (both ends across three tiers); changed the six courses to northern half-ellipse sectors. Fresh build and visual review pending.
-5. **Decision:** **Pending visual review.** Accept only when the bays read as open passages, the vaults land on both structural rings, and the southern collapse remains visibly broken.
+1. **Goal:** Connect the inner ambulacrum to the second arcade with a legible vaulted passage, not isolated ribs or full-height fins.
+2. **Reference preview:** Supplied Google Maps aerial reference and the latest cutaway/interior renders; retain the second arcade at 88 × 72 m and the southern ruin.
+3. **What I'll change:** Build the connector only across the surviving northern arc: eight radial ribs, seven continuous web bays at each of three tiers, compact spring bearings, and six northern bearing-course sectors.
+4. **Result:** Replaced the full-circumference rib layout with a northern vaulted ceiling (24 ribs and 21 web panels); 48 compact bearing blocks land on the two structural rings. Fresh build and visual review pending.
+5. **Decision:** Pending visual review. Accept only when the vault reads as a continuous roof over open passage bays, its springings meet both rings, and the southern collapse remains open.
