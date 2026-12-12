@@ -370,11 +370,36 @@ Each task stays open until its local preview visibly matches the reference. A co
    - Inspect the new cutaway image before accepting the visual change.
 
 4. **Result:**
-   - Updated the cutaway visibility pass to hide all `Cavea | row` and `Vomitorium | lane` objects for that render only; the editable scene and other renders retain them.
-   - First test build `48909181470` completed successfully and deployed to development Pages.
-   - Visual inspection showed the first lowered camera at `(130, -225, 4)` was too close to a horizontal elevation; it flattened the structure and still did not explain the webs.
-   - Raised the camera for the next test to `(130, -225, 70)`, aiming at `(0, -1, 12)`, and tightened orthographic scale from 225 to 205.
+   - The cutaway hides all `Cavea | row` and `Vomitorium | lane` objects for that render only; the editable scene and other renders retain them.
+   - First test build `48909181470` showed the camera was too low and flattened the structure.
+   - Second test build `48910202878` raised the camera to `(130, -225, 70)`, aimed at `(0, -1, 12)`, and tightened orthographic scale to 205.
+   - Visual inspection of the second artifact shows both radial-vault tiers as connected curved masonry panels between the ribs, with the annular gallery context retained.
+   - The second build, five-image validation and development Pages deployment succeeded.
 
 5. **Decision:**
-   - **Pending second visual review.** The revised camera build must show the radial-vault web panels clearly while preserving the surrounding gallery context.
-   - Do not mark Task 3's radial-vault web milestone visually accepted based on geometry counts alone.
+   - **Technical cutaway review passed.** The webs are now substantially more legible than in the original cutaway and the first low-angle experiment.
+   - Task 3 remains subject to the user's final visual acceptance; geometry counts alone are not treated as approval.
+
+
+## Task 9 — Bring the CI preview build closer to five minutes
+
+1. **Goal:**
+   - Reduce the current 8–10 minute GitHub Actions preview build toward the requested five-minute target.
+   - Keep all five 900 × 700 review renders, the editable Blender scene, GLB export, geometry checks and Pages deployment.
+   - Avoid reducing the local preview's render quality.
+
+2. **Reference preview:**
+   - Successful Blender 5.3.1 run `48910202878`: five renders at 900 × 700, with the render passes taking approximately 8 minutes 56 seconds in total.
+   - EEVEE's render anti-aliasing sample count is configurable through `scene.eevee.taa_render_samples`.
+
+3. **What I'll change:**
+   - Set a lower EEVEE sample count only for GitHub Actions preview builds.
+   - Keep the local preview and final render sample settings unchanged.
+   - Preserve output resolution, all five review views, geometry validation and artifact publishing.
+   - Compare measured run time and inspect the five resulting images for visible quality loss.
+
+4. **Result:**
+   - Not started.
+
+5. **Decision:**
+   - **Pending performance test.** Do not claim the five-minute target until a successful full build and Pages deployment are measured.
