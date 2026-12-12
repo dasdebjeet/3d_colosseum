@@ -213,7 +213,9 @@ Each task stays open until its local preview visibly matches the reference. A co
    - The next local Blender build must confirm that the vault webs render cleanly, the cutaway remains structurally legible, and all five preview files are fresh.
 
 5. **Decision:**
-   - **Pending local Blender preview.** Do not mark this task accepted until the user confirms the new cutaway and vault structure look right.
+   - **Still pending visual acceptance.** The latest five-image CI artifact was inspected on 12 December 2026.
+   - The build report confirms 92 radial-vault web panels, but the cutaway image does not make the continuous masonry webs sufficiently legible; the ribs and dark surfaces dominate the view.
+   - Revisit the cutaway camera, lighting and material contrast before asking the user to accept this milestone. Do not mark it complete based on geometry counts alone.
 
 
 ## Task 4 — Make GitHub Actions a reliable CI-only Blender build
@@ -243,8 +245,9 @@ Each task stays open until its local preview visibly matches the reference. A co
    - CI implementation is committed on `development`; the first run must confirm the official binary download, headless EEVEE rendering, all five preview images, and artifact upload.
 
 5. **Decision:**
-   - Pending the first successful GitHub Actions run on Blender 5.3.1.
-   - A green CI run confirms build integrity only; it does not replace local visual review or approve a release.
+   - The official Blender 5.3.1 build, five-image output validation, geometry report and artifact upload succeeded in run `48902576015`.
+   - The workflow now also assembles and deploys the development Pages site after validation, as recorded in Task 6; it is no longer CI-only.
+   - A green run confirms build integrity only. It does not replace visual review or approve a release.
 
 
 ## Task 5 — Reduce GitHub Actions preview build to approximately five minutes
@@ -272,8 +275,9 @@ Each task stays open until its local preview visibly matches the reference. A co
    - The first optimization attempt did not change actual output resolution: `setup_camera()` reset the scene to 100% after the workflow's 25% setting was applied.
    - Run `48893347867` therefore still rendered at 1800 × 1400; its five render passes took about 8 minutes 5 seconds, and the full job completed in about 9 minutes 12 seconds.
    - Corrected `setup_camera()` to apply `COLOSSEUM_PREVIEW_RESOLUTION` whenever a camera is created.
-   - CI now requests 50%, which should produce 900 × 700 renders and satisfy the existing 800 × 600 minimum. This is one quarter of the previous pixel count.
-   - Local preview keeps its 50% default. The corrected runtime is pending a fresh Actions run.
+   - CI now requests 50%, producing 900 × 700 renders and satisfying the existing 800 × 600 minimum. This is one quarter of the previous pixel count.
+   - Run `48902576015` rendered all five images at 900 × 700. The five render passes took approximately 7 minutes 49 seconds; the full build-and-deploy run took about 9 minutes 36 seconds.
+   - The resolution correction worked, but the five-minute target was not reached. Local preview keeps its 50% default.
 
 5. **Decision:**
    - Pending the next successful GitHub Actions run.
@@ -308,9 +312,10 @@ Each task stays open until its local preview visibly matches the reference. A co
    - Changes are committed on `development`; the next Actions run must verify the actual 900 × 700 output dimensions, complete validation, and successful Pages deployment.
 
 5. **Decision:**
-   - Pending successful GitHub Actions build and deployment.
-   - Confirm that `https://dasdebjeet.github.io/3d_colosseum/development/` shows the new five-image gallery and that `/final/` remains the placeholder.
-   - Do not treat Pages deployment as visual acceptance of the architectural model.
+   - The Blender build, five-image validation, Pages artifact assembly and `Publish development Pages site` job all succeeded in run `48902576015`.
+   - The published artifact contains the five PNGs, editable `.blend`, reports and browser GLB under `/development/`; `/final/` remains the placeholder.
+   - The page artifact itself was inspected. Live browser loading and interaction still need desktop/mobile verification.
+   - Pages deployment is not visual acceptance of the architectural model.
 
 
 ## Task 7 — Add an interactive browser-based 3D preview
@@ -339,6 +344,8 @@ Each task stays open until its local preview visibly matches the reference. A co
    - Changes are committed to `development`; a fresh Actions run must complete and deploy before the live page will show the viewer.
 
 5. **Decision:**
-   - Pending successful GLB export, CI validation and GitHub Pages deployment.
-   - Confirm the live development page loads the model and supports orbit, zoom and pan on desktop and mobile.
-   - This does not constitute visual acceptance of the architecture or publication of the final release.
+   - GLB export, CI validation and GitHub Pages deployment succeeded in run `48902576015`.
+   - The first exported GLB included the 820 × 820 m site-ground plane. The Colosseum itself spans approximately 214 × 178 m, so the ground plane dominated automatic browser framing.
+   - The five CI renders were downloaded and visually inspected on 12 December 2026. They confirm the five review angles and the generated structural systems, but the radial-vault webs remain difficult to distinguish in the cutaway at this camera angle and need a clearer visual review.
+   - Exclude the oversized site-ground object from the browser GLB while retaining it in the editable Blender scene and rendered previews. Add a CI check that rejects a GLB containing the site-ground node.
+   - Browser interaction on the deployed page still needs a real desktop/mobile check. This does not constitute visual acceptance of the architecture or publication of the final release.
