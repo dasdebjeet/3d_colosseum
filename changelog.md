@@ -413,3 +413,31 @@ Each task stays open until its local preview visibly matches the reference. A co
    - **Accept the approximate five-minute target.** The best measured configuration is 45% resolution (810 × 630), 32 EEVEE samples and two threads, completing the full build/deploy workflow in 5 minutes 22 seconds.
    - Keep local preview at 50% and 64 samples; final rendering remains unchanged.
    - Further reductions in samples, resolution or increased thread count did not improve the measured runtime enough to justify the quality or stability trade-off.
+
+
+## Task 10 — Replace the flat preview environment with physical daylight
+
+1. **Goal:**
+   - Improve the current muted, flat blue-grey background and help the travertine, red-brick buttresses and recessed interiors separate more clearly.
+   - Use a physically based daylight environment while keeping the GLB's simple Principled material palette unchanged.
+   - Preserve all five review cameras and the CI preview quality/performance settings.
+
+2. **Reference preview:**
+   - Latest deployed five-view artifact from run `48915290213`.
+   - Visual issue: the background is a uniform blue-grey field, and the broad fill lighting reduces depth in the exterior and cutaway plates.
+   - Reference context: clear outdoor daylight and the distinct warm travertine / darker Roman brick material families in `references/colosseum/README.md`.
+
+3. **What I'll change:**
+   - Replace the constant world colour with Blender's Nishita sky texture.
+   - Set a clear-afternoon sun elevation and atmospheric densities; keep the sun disk disabled because the scene already has a separate directional Sun light.
+   - Retain the existing area key/fill lights, AgX contrast and GLB-compatible material nodes.
+   - Compare all five renders against the current deployed set before accepting the change.
+
+4. **Result:**
+   - Replaced the flat world colour with a Nishita sky texture (32° sun elevation, 135° rotation, 0.15 km altitude, standard air/dust/ozone densities).
+   - Kept the separate Sun and area lights, with the sky strength at 0.32.
+   - Change committed on `development`; awaiting the full five-render CI build and image review.
+
+5. **Decision:**
+   - **Pending visual review.** Keep the change only if the sky gradient and daylight improve depth without washing out the travertine, losing the red-brick distinction, or obscuring the interior/cutaway.
+   - Do not treat a successful render or GLB export as architectural visual acceptance.
