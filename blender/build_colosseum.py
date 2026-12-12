@@ -1233,7 +1233,7 @@ def build_radial_stair_support_walls():
     rx0,ry0=P["arena_rx"]+3,P["arena_ry"]+3
     rx1,ry1=P["outer_rx"]-8,P["outer_ry"]-8
     segments=72
-    wall_thickness=3.6
+    wall_thickness=1.8
     lane_half_width=8.2
     foundation_z=1.8
     seating_clearance=.34
@@ -1304,7 +1304,7 @@ def build_radial_stair_support_walls():
                     "Radial stair support | lane %d | %s | integrated gallery cross-head %d"%
                     (lane,side_name,level),
                     (cx,cy,gallery_z-1.05),
-                    (5.8,7.6,2.1),TUFA,.10
+                    (4.2,5.8,1.5),TUFA,.08
                 )
                 shoulder.rotation_euler[2]=a
                 shoulder["structural_role"]="cross-head overlapping radial web and annular gallery"
@@ -1414,8 +1414,9 @@ def build_ambulacrum_arcades():
         wall_top=gallery_z+1.85
         annular_wall=ellipse_wall(
             "Ambulacrum | level %d | continuous 360-degree wall body"%level,
-            wall_rx,wall_ry,3.0,
+            wall_rx,wall_ry,1.6,
             wall_bottom,wall_top,TUFA,max(320,bays*5))
+        annular_wall["wall_thickness_m"]=1.6
         annular_wall.hide_render=False
 
         # Broad radial masonry returns physically connect the annular wall
@@ -1435,7 +1436,7 @@ def build_ambulacrum_arcades():
             return_wall=cube(
                 "Ambulacrum | level %d | radial wall return %02d"%(level,support+1),
                 (x,y,(wall_bottom+wall_top)*.5),
-                (3.2,5.0,wall_top-wall_bottom),
+                (1.6,3.4,wall_top-wall_bottom),
                 TUFA,.08)
             return_wall.rotation_euler[2]=math.atan2(ty,tx)
 
@@ -1910,7 +1911,7 @@ def validate():
     assert stair_support_piers==18, "Each paired wall needs three integrated gallery bearing shoulders"
     support_wall_objects=[o for o in meshes if "Radial stair support |" in o.name and "| full-height cavea retaining web" in o.name]
     assert len(support_wall_objects)==6, "All six full-height cavea retaining webs must be present"
-    assert all(abs(float(o.get("wall_thickness_m",0))-3.6)<.01 for o in support_wall_objects), "Radial retaining webs must retain substantial masonry thickness"
+    assert all(abs(float(o.get("wall_thickness_m",0))-1.8)<.01 for o in support_wall_objects), "Radial retaining webs must use the revised 1.8 m thickness"
     assert all(abs(float(o.get("profile_height_m",0))-P["cavea_rows"]*P["cavea_row_rise"])<.01 for o in support_wall_objects), "Radial retaining webs must follow the full cavea profile"
     assert all(float(o.get("top_clearance_m",99))<=.35 for o in support_wall_objects), "Retaining web crowns must meet the cavea soffit"
     assert sum("Radial stair support |" in n and "| buttress footing " in n for n in names)==0, "Detached footing blocks must not return"
