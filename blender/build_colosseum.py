@@ -1222,21 +1222,21 @@ def build_vomitoria_passages():
 
 
 def build_radial_stair_support_walls():
-    """Build six continuous radial retaining walls as part of the cavea frame.
+    """Build six full-height radial retaining webs beneath the cavea.
 
-    Each paired wall follows the actual cavea ellipse from the arena-side
-    retaining zone to the outer gallery bearing line. Their tops rise with
-    the seating profile and widen into the three annular gallery landings.
+    The walls now rise from a common foundation datum to the underside of
+    the seating bowl. Their sloping crowns follow the cavea profile, so the
+    masonry carries the seating rather than forming short detached struts.
+    Gallery-level bearing blocks overlap each web at the three annular
+    landings, preserving a visible load path through the structure.
     """
-    # Match the cavea and ambulacrum radii exactly. The previous support
-    # system started several metres outside this datum, so the walls read
-    # as detached ribs instead of carrying the seating bowl.
     rx0,ry0=P["arena_rx"]+3,P["arena_ry"]+3
     rx1,ry1=P["outer_rx"]-8,P["outer_ry"]-8
-    segments=64
-    wall_thickness=4.0
+    segments=72
+    wall_thickness=3.6
     lane_half_width=8.2
-    wall_height=7.0
+    foundation_z=1.8
+    seating_clearance=.34
     gallery_rows=(12,24,36)
 
     for lane,a in enumerate((0,math.pi/2,math.pi),start=1):
@@ -1244,7 +1244,7 @@ def build_radial_stair_support_walls():
             side_name="left" if side<0 else "right"
             verts=[]
             for idx in range(segments+1):
-                t=idx/segments
+                t=.055+.945*idx/segments
                 rx=rx0+(rx1-rx0)*t
                 ry=ry0+(ry1-ry0)*t
                 x,y,_=ellipse_point(rx,ry,a)
@@ -1252,16 +1252,15 @@ def build_radial_stair_support_walls():
                 tangent_len=math.hypot(tx,ty)
                 tx/=tangent_len
                 ty/=tangent_len
-                # Wall centreline is the edge of a broad radial stair lane.
                 cx=x+tx*side*lane_half_width
                 cy=y+ty*side*lane_half_width
-                base_z=1.8+t*(P["cavea_rows"]*P["cavea_row_rise"])
-                # Four vertices per station form a closed, substantial
-                # retaining blade with a continuous top following the bowl.
+                top_z=1.8+t*(P["cavea_rows"]*P["cavea_row_rise"])-seating_clearance
+                # A broad trapezoidal retaining web: fixed foundation,
+                # inclined crown directly beneath the seating profile.
                 for offset in (-wall_thickness*.5,wall_thickness*.5):
                     px=cx+tx*offset
                     py=cy+ty*offset
-                    verts.extend(((px,py,base_z),(px,py,base_z+wall_height)))
+                    verts.extend(((px,py,foundation_z),(px,py,top_z)))
             faces=[]
             for idx in range(segments):
                 a0=idx*4
@@ -1275,18 +1274,20 @@ def build_radial_stair_support_walls():
             faces.extend(((0,2,3,1),(segments*4,segments*4+1,
                                     segments*4+3,segments*4+2)))
             wall=mesh_obj(
-                "Radial stair support | lane %d | %s | continuous cavea retaining wall"%
+                "Radial stair support | lane %d | %s | full-height cavea retaining web"%
                 (lane,side_name),verts,faces,TUFA
             )
-            wall["structural_role"]="continuous cavea retaining wall with gallery landings"
+            wall["structural_role"]="full-height radial retaining web carrying cavea seating"
             wall["wall_thickness_m"]=wall_thickness
-            wall["wall_height_m"]=wall_height
+            wall["foundation_z_m"]=foundation_z
+            wall["top_clearance_m"]=seating_clearance
             wall["lane_angle_rad"]=a
             wall["side_offset_m"]=lane_half_width
+            wall["profile_height_m"]=P["cavea_rows"]*P["cavea_row_rise"]
 
-            # Broad bearing shoulders are part of the wall, not isolated
-            # columns. They overlap the wall at every gallery datum and
-            # extend radially inward to meet the annular gallery structure.
+            # Gallery landings are broad masonry cross-heads. Each intersects
+            # the radial web and reaches the annular bearing line, rather than
+            # standing as a separate column or isolated footing.
             for level,row in enumerate(gallery_rows,start=1):
                 t=row/P["cavea_rows"]
                 rx=rx0+(rx1-rx0)*t
@@ -1296,19 +1297,18 @@ def build_radial_stair_support_walls():
                 tangent_len=math.hypot(tx,ty)
                 tx/=tangent_len
                 ty/=tangent_len
-                base_z=1.8+t*(P["cavea_rows"]*P["cavea_row_rise"])
                 cx=x+tx*side*lane_half_width
                 cy=y+ty*side*lane_half_width
+                gallery_z=1.8+row*P["cavea_row_rise"]+.04
                 shoulder=cube(
-                    "Radial stair support | lane %d | %s | gallery bearing shoulder %d"%
+                    "Radial stair support | lane %d | %s | integrated gallery cross-head %d"%
                     (lane,side_name,level),
-                    (cx,cy,base_z+3.45),
-                    (6.4,6.4,7.2),TUFA,.12
+                    (cx,cy,gallery_z-1.05),
+                    (5.8,7.6,2.1),TUFA,.10
                 )
                 shoulder.rotation_euler[2]=a
-                shoulder["structural_role"]="integral gallery bearing shoulder overlapping retaining wall"
+                shoulder["structural_role"]="cross-head overlapping radial web and annular gallery"
                 shoulder["gallery_row"]=row
-
 
 def build_ambulacrum_arcades():
     """Build three concentric arcaded ambulacra beneath the seating registers.
@@ -1908,9 +1908,11 @@ def validate():
     stair_support_piers=sum("Radial stair support |" in n and "| gallery bearing shoulder " in n for n in names)
     assert stair_support_walls==6, "Three surviving stair lanes need paired continuous cavea retaining walls"
     assert stair_support_piers==18, "Each paired wall needs three integrated gallery bearing shoulders"
-    support_wall_objects=[o for o in meshes if "Radial stair support |" in o.name and "| continuous inclined wall" in o.name]
-    assert all(abs(float(o.get("wall_height_m",0))-7.0)<.01 for o in support_wall_objects), "Radial walls must use the integrated 7 m retaining profile"
-    assert all(abs(float(o.get("wall_thickness_m",0))-4.0)<.01 for o in support_wall_objects), "Radial retaining walls must retain substantial masonry thickness"
+    support_wall_objects=[o for o in meshes if "Radial stair support |" in o.name and "| full-height cavea retaining web" in o.name]
+    assert len(support_wall_objects)==6, "All six full-height cavea retaining webs must be present"
+    assert all(abs(float(o.get("wall_thickness_m",0))-3.6)<.01 for o in support_wall_objects), "Radial retaining webs must retain substantial masonry thickness"
+    assert all(abs(float(o.get("profile_height_m",0))-P["cavea_rows"]*P["cavea_row_rise"])<.01 for o in support_wall_objects), "Radial retaining webs must follow the full cavea profile"
+    assert all(float(o.get("top_clearance_m",99))<=.35 for o in support_wall_objects), "Retaining web crowns must meet the cavea soffit"
     assert sum("Radial stair support |" in n and "| buttress footing " in n for n in names)==0, "Detached footing blocks must not return"
     assert sum("Radial stair support |" in n and "| buttress capital " in n for n in names)==0, "Detached capital blocks must not return"
     assert sum("Hypogeum doorway" in n and "| longitudinal arch" in n for n in names)==36
