@@ -137,6 +137,6 @@
 
 1. **Goal:** Keep the cavea retaining frame structurally continuous while reducing the visual bulk of the inner ring and stair-side walls.
 2. **Reference preview:** Task 16 cutaway and stair-support renders, followed by Task 16's accepted slimmer-wall build in run `49005902294`.
-3. **What I'll change:** Keep the slimmer 1.35 m ring and stair walls, but place each radial return from the shared arcade ellipse datum, align its bearing angle with an arcade pier line, and apply the 1.54 m normal offset exactly once; retain the 1.2 × 4.9 m return section and slimmer cross-heads.
-4. **Result:** The prior returns were double-inset by 1.45 m because the ellipse was already reduced before a second normal offset. Corrected the placement and added location-based checks against the calculated arcade bearing coordinates. Commit `cc3949c`; fresh renders pending.
-5. **Decision:** **Not accepted yet.** The previous run `49007168473` passed dimensional validation but its renders still showed a disconnected junction; accept only after the corrected build visibly joins wall, returns, piers and arches.
+3. **What I'll change:** Keep the slimmer 1.35 m ring and stair walls, but align all rectangular arcade piers, spandrels and radial returns to the true ellipse normal; retain the shared bearing datum, single 1.54 m inset and 1.2 × 4.9 m return section.
+4. **Result:** Visual inspection of run `49008154524` showed the return centres were corrected but their long axes still followed the perpendicular to the ellipse tangent, which is not the ellipse normal. Rotated the masonry blocks to the true normal so they meet the arch bearing geometry; commit `0d60756`. Fresh renders pending.
+5. **Decision:** **Not accepted yet.** Accept only after the new interior-wall and cutaway renders show continuous contact between annular wall, radial returns, arcade piers and arches.
