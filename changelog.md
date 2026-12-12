@@ -238,3 +238,11 @@
 3. **What I'll change:** Move each wall body onto the shared arch-bearing ellipse, set its underside 0.16 m into the actual outer voussoir crown, and replace long misplaced radial returns with short engaged buttresses on that same bearing line.
 4. **Result:** Updated all three wall courses and their bearing metadata; added explicit validation for the shared ellipse, crown datum and 0.16 m overlap. Fresh Blender renders and GLB validation pending.
 5. **Decision:** Pending visual review. Accept only when every inner wall visibly sits directly over its arches in the interior and cutaway views, with continuous contact around the surviving structure.
+
+
+## Task 29 — true top-down structural inspection
+1. **Goal:** verify that the inner annular wall rings and their supporting arches share the same plan alignment around the full ellipse.
+2. **Reference preview:** latest development interior-wall and cutaway renders; neither provides a true top-down view.
+3. **Change:** add a distortion-free orthographic top render at 230 m framing and include it in the CI preview validation.
+4. **Result:** development preview now requires seven review images, including `colosseum-top.png`; visual inspection pending.
+5. **Decision:** pending top-view review; accept only after checking concentric spacing, arch continuity, and any offsets around the complete ring.
