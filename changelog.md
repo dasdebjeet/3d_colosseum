@@ -180,8 +180,8 @@
 
 ## Task 22 — Build an open vaulted connector ambulatory
 
-1. **Goal:** Make the second arcade and outermost inner ambulacrum read as one connected structural system without filling their annular gap with solid radial fins.
+1. **Goal:** Connect the second arcade and outermost inner ambulacrum with open radial vaulted bays, not full-height radial fins.
 2. **Reference preview:** Task 21 inward-placement model and supplied Google Maps reference; retain the 88 × 72 m second-arcade position.
-3. **What I'll change:** Replace sixteen full-height thin tie webs with sixteen open radial bays, paired bearing piers, three tiers of radial vault ribs (48 total), and six continuous inner/outer annular bearing courses. Preserve the southern collapse and clear passage openings.
-4. **Result:** Rebuilt the connector geometry and updated validation to require 32 bearing piers, 48 vault ribs and six bearing courses. Fresh Blender build and visual review pending.
-5. **Decision:** **Pending visual review.** Accept only if the vaults visibly land on both rings, create open traversable bays, and avoid a continuous thick wall or interference with the southern collapse.
+3. **What I'll change:** Use compact spring-line bearing blocks, 48 radial vault ribs, and six bearing-course sectors restricted to the surviving northern arc; leave the southern collapse open.
+4. **Result:** Replaced 32 full-height piers with 96 compact bearing blocks (both ends across three tiers); changed the six courses to northern half-ellipse sectors. Fresh build and visual review pending.
+5. **Decision:** **Pending visual review.** Accept only when the bays read as open passages, the vaults land on both structural rings, and the southern collapse remains visibly broken.
