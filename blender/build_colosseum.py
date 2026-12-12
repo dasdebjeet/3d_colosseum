@@ -27,9 +27,8 @@ def run_stage(label, function):
 def render_plate():
     global _RENDER_PASS
     _RENDER_PASS += 1
-    # Preview includes three exterior plates, the southern interior wall,
-    # and a dedicated structural cutaway of the radial vault webs.
-    if RENDER_QUALITY == "preview" and _RENDER_PASS > 5:
+    # Preview includes the exterior, interior, stair-support and structural cutaway plates.
+    if RENDER_QUALITY == "preview" and _RENDER_PASS > 6:
         progress("SKIP render pass %d in preview mode" % _RENDER_PASS)
         return
     progress("START render pass %d" % _RENDER_PASS)
@@ -1989,7 +1988,7 @@ def main():
     scene.render.resolution_percentage = preview_percentage if RENDER_QUALITY == "preview" else 70
     preview_samples = 64
     if RENDER_QUALITY == "preview":
-        preview_samples = int(os.environ.get("COLOSSEUM_PREVIEW_SAMPLES", "64"))
+        preview_samples = int(os.environ.get("COLOSSEUM_PREVIEW_SAMPLES", "8"))
         if not 8 <= preview_samples <= 64:
             raise ValueError("COLOSSEUM_PREVIEW_SAMPLES must be between 8 and 64")
         scene.eevee.taa_render_samples = preview_samples
@@ -2067,6 +2066,34 @@ def main():
     interior_cam.data.type="PERSP"
     interior_cam.data.lens=52
     render_plate()
+
+    # Dedicated structural plate: isolate the three paired radial stair lanes,
+    # their six full-height masonry walls and all gallery bearing assemblies.
+    # Keeping the annular galleries and radial vault webs provides scale while
+    # hiding seating, facade and passage clutter that previously obscured them.
+    stair_support_visibility=[]
+    for ob in scene.objects:
+        if ob.type=="MESH":
+            stair_support_visibility.append((ob,ob.hide_render))
+            name=ob.name
+            keep=(
+                name.startswith("Radial stair support |")
+                or name.startswith("Ambulacrum |")
+                or name.startswith("Radial vault |")
+                or name.startswith("Praecinctio |")
+                or name.startswith("Section |")
+            )
+            ob.hide_render=not keep
+    setup_camera(
+        "Presentation | radial stair support walls",
+        (168,-205,142),
+        (0,0,23),
+        252,
+        OUT/"colosseum-stair-supports.png",
+    )
+    render_plate()
+    for ob,was_hidden in stair_support_visibility:
+        ob.hide_render=was_hidden
 
     # Reveal the near-side interior for a real sectional presentation image.
     # Replace continuous elliptical rings with closed far-side half-rings so
@@ -2155,6 +2182,7 @@ def main():
             "colosseum-exterior.png",
             "colosseum-three-quarter.png",
             "colosseum-interior-wall.png",
+            "colosseum-stair-supports.png",
             "colosseum-cutaway.png",
         }
         actual_preview_files={record["file"] for record in _RENDER_RECORDS}
