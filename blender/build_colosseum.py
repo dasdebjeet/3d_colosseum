@@ -2140,7 +2140,7 @@ def validate():
         nx,ny=math.cos(angle)/rx,math.sin(angle)/ry
         nl=math.hypot(nx,ny); nx/=nl; ny/=nl
         ex,ey,_=ellipse_point(rx,ry,angle)
-        ex+=nx*.72; ey+=ny*.72
+        ex+=nx*.72; ey+=ny*.72  # same +0.72 m offset used by the generated buttress
         assert abs(ret.location.x-ex)<.02 and abs(ret.location.y-ey)<.02, "Radial buttress is misplaced: it must share the arch bearing ellipse"
         assert abs(float(ret.get("expected_center_x",999))-ex)<.02 and abs(float(ret.get("expected_center_y",999))-ey)<.02, "Radial buttress metadata does not match the shared arch bearing datum"
     assert sum("Hypogeum doorway" in n and "| longitudinal arch" in n for n in names)==36
