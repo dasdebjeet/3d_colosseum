@@ -95,5 +95,5 @@
 1. **Goal:** Join the southern inner arcade into a continuous lower wall while retaining an irregular, damaged upper profile.
 2. **Reference preview:** Run `48960943479`; inspect `colosseum-south.png` and `colosseum-interior-wall.png`.
 3. **What I'll change:** Add a continuous lower plinth and coping, expand the arcade to 16 bays, and infill surviving spandrels without closing the archaeological opening.
-4. **Result:** Added the plinth, coping and 16-bay arcade. Fixed a build-stopping pier-height indexing error by defining 17 heights for the 17 supports; fix commit `9709925` is on `development`.
+4. **Result:** Added the plinth, coping and 16-bay arcade. Fixed the 17-pier height indexing and updated validation to expect 17 piers, 7 intact arches and 18 fractured arch limbs; commits `9709925` and `827084d` are on `development`.
 5. **Decision:** **Build queued; visual acceptance pending.** Run `48962112070` must pass and its south/interior renders must show a connected lower wall with a broken upper ruin profile.
