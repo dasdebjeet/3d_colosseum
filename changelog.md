@@ -475,3 +475,27 @@ Each task stays open until its local preview visibly matches the reference. A co
 5. **Decision:**
    - **Pending CI and visual review.** The fragmented first pass was rejected after inspecting the actual renders. The first continuous-wall pass is also not yet accepted: the walls are present but visually recessive. Accept the taller/lighter revision only if it visibly ties the stair flights into all three gallery levels without obstructing the arena or overbuilding the interior.
    - Keep the southern collapsed lane open.
+
+## Task 12 — Complete the southern inner wall
+
+1. **Goal:**
+   - Reconnect the southern inner wall visually so it reads as a continuous surviving masonry structure rather than isolated piers and arch fragments.
+   - Preserve the irregular upper collapse and keep the southern opening archaeologically legible.
+
+2. **Reference preview:**
+   - Development preview from run `48960943479`, especially `colosseum-south.png` and `colosseum-interior-wall.png`.
+   - Visual inspection showed separated piers, too many completely open bays and no continuous lower wall course tying the structure together.
+
+3. **What I'll change:**
+   - Add a continuous, low battered masonry plinth along the southern inner arc.
+   - Add a cut-stone coping course to clarify the top of the lower wall.
+   - Increase the arcade rhythm to 16 bays and retain a mix of intact and fractured arch limbs.
+   - Close the oversized open-bay gaps with spandrel infill while preserving the broken upper silhouette and two historic shoulder returns.
+
+4. **Result:**
+   - Added the lower plinth and coping as visible masonry meshes.
+   - Reworked the southern arcade from 12 to 16 bays; all bays now retain either an intact arch or fractured arch limbs, with spandrel infill where the surviving pier heights allow it.
+   - Committed on `development`; Blender build and visual review are pending.
+
+5. **Decision:**
+   - **Pending CI and visual review.** Accept only if the south view reads as a connected inner wall with a broken upper profile, without closing the archaeological collapse into a complete modern ring.
