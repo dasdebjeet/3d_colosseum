@@ -1897,7 +1897,10 @@ def main():
         # Preserve structural rings, podium and rear spandrels. A cutaway
         # should read as a section through a building, not disconnected parts.
         hide=("Site ground" in name or "Podium walking surface" in name)
-        if "Cavea | row" in name and (name.endswith("sector 3") or name.endswith("sector 4")):
+        # Remove the seating and vomitoria stair runs in this dedicated
+        # structural plate. They sit directly above the radial vaults and
+        # conceal the masonry webs that this view is intended to explain.
+        if name.startswith("Cavea | row") or name.startswith("Vomitorium | lane"):
             hide=True
         # Keep the ambulacrum piers in the section: removing these supports
         # makes the new annular galleries read as detached floating rings.
@@ -1915,7 +1918,7 @@ def main():
         if hide:
             changed.append((ob,ob.hide_render))
             ob.hide_render=True
-    setup_camera("Presentation | sectional cutaway",(130,-225,118),(0,-1,13),225,OUT/"colosseum-cutaway.png")
+    setup_camera("Presentation | sectional cutaway",(130,-225,4),(0,-1,10),225,OUT/"colosseum-cutaway.png")
     render_plate()
     for ob,was_hidden in changed:
         ob.hide_render=was_hidden
