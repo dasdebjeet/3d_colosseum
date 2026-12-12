@@ -127,8 +127,22 @@ jobs:
           if not glb.is_file() or glb.stat().st_size < 100_000:
               raise SystemExit("Browser-viewable GLB is missing or unexpectedly small")
           with glb.open("rb") as model:
-              if model.read(4) != b"glTF":
+              header = model.read(12)
+              if len(header) != 12 or header[:4] != b"glTF":
                   raise SystemExit("Browser GLB has an invalid glTF binary header")
+              version, declared_length = struct.unpack("<II", header[4:])
+              if version != 2 or declared_length != glb.stat().st_size:
+                  raise SystemExit("Browser GLB has an invalid version or declared length")
+              chunk_header = model.read(8)
+              if len(chunk_header) != 8:
+                  raise SystemExit("Browser GLB JSON chunk is missing")
+              json_length, chunk_type = struct.unpack("<II", chunk_header)
+              if chunk_type != 0x4E4F534A:
+                  raise SystemExit("Browser GLB does not start with a JSON chunk")
+              gltf = json.loads(model.read(json_length).decode("utf-8").rstrip(" \\t\\r\\n\\0"))
+              node_names = {node.get("name", "") for node in gltf.get("nodes", [])}
+              if "Site ground" in node_names:
+                  raise SystemExit("Browser GLB still includes the oversized site-ground plane")
 
           preview_path = out / "preview-renders.json"
           if not preview_path.is_file():
