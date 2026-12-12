@@ -311,3 +311,34 @@ Each task stays open until its local preview visibly matches the reference. A co
    - Pending successful GitHub Actions build and deployment.
    - Confirm that `https://dasdebjeet.github.io/3d_colosseum/development/` shows the new five-image gallery and that `/final/` remains the placeholder.
    - Do not treat Pages deployment as visual acceptance of the architectural model.
+
+
+## Task 7 — Add an interactive browser-based 3D preview
+
+1. **Goal:**
+   - Make the development Pages route an actual interactive 3D preview rather than a page containing only rendered photographs.
+   - Allow visitors to orbit, zoom and pan around the current procedural Colosseum model.
+   - Retain the five review renders as supporting architectural views.
+
+2. **Reference preview:**
+   - The Blender scene is the source of truth: `output/colosseum.blend`.
+   - Browser delivery format: glTF Binary (`.glb`), using the same export settings as the established final-build exporter.
+
+3. **What I'll change:**
+   - Export `output/colosseum.glb` during preview builds as well as final builds.
+   - Exclude the render-only `Section |` helper meshes from the browser model.
+   - Validate the GLB file and binary header in GitHub Actions before publishing.
+   - Add an interactive browser viewer with orbit, zoom, pan and optional auto-rotation to the development Pages page.
+   - Keep the render gallery, editable Blender download, geometry report and separate final-release placeholder.
+
+4. **Result:**
+   - Preview builds now export a browser-viewable GLB alongside the editable Blender scene and five PNG review renders.
+   - CI checks that the GLB exists, is non-trivial in size and has a valid glTF binary header.
+   - The development page now includes an interactive model viewer above the supporting photo gallery.
+   - README updated to document the GLB preview and Pages experience.
+   - Changes are committed to `development`; a fresh Actions run must complete and deploy before the live page will show the viewer.
+
+5. **Decision:**
+   - Pending successful GLB export, CI validation and GitHub Pages deployment.
+   - Confirm the live development page loads the model and supports orbit, zoom and pan on desktop and mobile.
+   - This does not constitute visual acceptance of the architecture or publication of the final release.
