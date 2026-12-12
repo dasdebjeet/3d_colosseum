@@ -2186,7 +2186,7 @@ def main():
             "colosseum-cutaway.png",
         }
         actual_preview_files={record["file"] for record in _RENDER_RECORDS}
-        if actual_preview_files != expected_preview_files or len(_RENDER_RECORDS) != 5:
+        if actual_preview_files != expected_preview_files or len(_RENDER_RECORDS) != 6:
             raise RuntimeError(
                 "Preview render set incomplete. Expected %s; got %s" %
                 (sorted(expected_preview_files), sorted(actual_preview_files))
