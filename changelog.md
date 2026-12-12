@@ -176,3 +176,12 @@
 3. **What I'll change:** Move the four-register, 80-bay arcade from outside the façade to the 88 × 72 m ellipse, leaving a narrow 6.0 m nominal inward offset from the 94 × 78 m principal façade. Preserve the three arch registers, attic register and wall-on-arch bearing.
 4. **Result:** Updated the build geometry and validator to enforce the inward 88 × 72 m placement; fresh Blender build and visual inspection pending.
 5. **Decision:** **Pending visual review.** Accept only if the arcade reads as the immediate inner structural ring, follows the oval consistently, and connects cleanly without intersections or oversized gaps.
+
+
+## Task 22 — Tie the second arcade into the inner ambulacrum
+
+1. **Goal:** Remove the detached-ring appearance by giving the second arcade direct structural connections to the outermost inner ambulacrum.
+2. **Reference preview:** Task 21 inward-placement build, run `49014446900`; retain the 88 × 72 m arcade position shown against the supplied aerial reference.
+3. **What I'll change:** Add sixteen slim radial masonry tie webs between the 72 × 56 m ambulacrum wall line and the 86 × 70 m inner bearing face of the second arcade; keep the webs between the main stair lanes and avoid another continuous thick ring.
+4. **Result:** Added the radial connector geometry and validation for all sixteen ties. Fresh Blender build and render inspection pending.
+5. **Decision:** **Pending visual review.** Accept only if the connectors visibly land on both structural systems, subdivide the annular gap cleanly and do not obstruct the southern collapse.
