@@ -467,8 +467,11 @@ Each task stays open until its local preview visibly matches the reference. A co
    - Replaced those blocks with six watertight continuous radial wall meshes: paired walls along the three surviving stair lanes. Each wall follows the rising stair profile from the inner gallery zone to the outer gallery zone.
    - Added 18 enlarged buttresses, one on each side of every surviving stair lane at all three annular gallery crossings.
    - Updated geometry assertions and build-report fields to require exactly six continuous walls and 18 gallery buttresses.
-   - Revision committed on `development`; the new geometry still requires a fresh Blender 5.3.1 build and visual review.
+   - First continuous-wall build passed CI and deployed, but inspection of the cutaway/interior renders showed the walls remain too visually recessive against the seating and surrounding masonry.
+   - Increased wall thickness from 1.15 m to 1.55 m, raised wall height from 5.0 m to 7.0 m, widened the stair-side offset, switched the wall faces to the lighter cut-travertine material, and enlarged the gallery buttresses.
+   - Reduced CI preview samples from 32 to 16 as a measured speed experiment; the full 810×630 five-view set and GLB validation remain enabled. Compare the render quality and measured run time before keeping this trade-off.
+   - The current geometry/performance revision is committed on `development` and requires a fresh Blender 5.3.1 build and visual review.
 
 5. **Decision:**
-   - **Pending CI and visual review.** The fragmented first pass was rejected after inspecting the actual renders. Accept the continuous-wall revision only if it visibly ties the stair flights into all three gallery levels without obstructing the arena or overbuilding the interior.
+   - **Pending CI and visual review.** The fragmented first pass was rejected after inspecting the actual renders. The first continuous-wall pass is also not yet accepted: the walls are present but visually recessive. Accept the taller/lighter revision only if it visibly ties the stair flights into all three gallery levels without obstructing the arena or overbuilding the interior.
    - Keep the southern collapsed lane open.
