@@ -229,3 +229,12 @@
 3. **What I'll change:** Reduce the blue sky's ambient contribution, warm the key/fill/sun light colours, and modestly strengthen direct daylight while preserving directional shadows.
 4. **Result:** Updated the world strength and all three light colour temperatures on development. Fresh renders pending.
 5. **Decision:** Pending visual review; accept only if travertine reads as sun-aged cream/ochre, shadow areas remain neutral, and brick stays restrained terracotta.
+
+
+## Task 28 — seat the inner annular walls directly on their arches
+
+1. **Goal:** Make all three inner ambulacrum walls bear directly on the arches beneath them, with matching elliptical alignment and no visible radial or vertical separation.
+2. **Reference preview:** Latest development interior-wall and cutaway renders; the continuous wall bodies were several metres inward from the arch bearing line and started below the arch crowns.
+3. **What I'll change:** Move each wall body onto the shared arch-bearing ellipse, set its underside 0.16 m into the actual outer voussoir crown, and replace long misplaced radial returns with short engaged buttresses on that same bearing line.
+4. **Result:** Updated all three wall courses and their bearing metadata; added explicit validation for the shared ellipse, crown datum and 0.16 m overlap. Fresh Blender renders and GLB validation pending.
+5. **Decision:** Pending visual review. Accept only when every inner wall visibly sits directly over its arches in the interior and cutaway views, with continuous contact around the surviving structure.
