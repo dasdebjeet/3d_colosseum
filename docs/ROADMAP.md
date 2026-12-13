@@ -42,7 +42,7 @@
 - [ ] Preserve the integrated southern collapse while confirming the surviving inner annular structure remains continuous.
 - [ ] Accept this milestone only after close-up, plan, elevation, interior and cutaway renders have been inspected—not from CI assertions alone.
 
-#**Active structural QA — Task 44:** The closer Task 43 elevation now makes all three arcade tiers readable; its full Blender build and Pages deployment passed (run `49060191347`). The plan confirms three concentric oval rings. Next, strengthen the bearing QA around the actual arch mesh depth and wall-to-arch contact, rather than relying only on parameter metadata and render appearance. The complete bearing assembly is still not accepted.
+#**Active structural QA — Task 44:** Full-build validation now measures generated arch-mesh depth and crown height, plus annular-wall vertex offsets along the true ellipse normals. This replaces reliance on design metadata alone for the 1.6 m bearing depth and complements the 0.30 m overlap assertions. Await the full build and inspect all bearing diagnostics before acceptance.
 
 ## Milestone 2B — Monument proportions and architectural coherence
 - [ ] Compare the elliptical footprint, arena and outer-shell proportions with the reference gallery.
