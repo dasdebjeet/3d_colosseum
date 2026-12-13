@@ -1419,14 +1419,22 @@ def build_vomitoria_passages():
             x,y,_=ellipse_point(rx,ry,a)
             floor_z=1.8+t*(P["cavea_rows"]*P["cavea_row_rise"])
             length=(math.hypot(rx1-rx0,ry1-ry0)/segments)*1.08
+            nx,ny=math.cos(a),math.sin(a)
             for side in (-1,1):
+                # Side walls run longitudinally along the passage tangent;
+                # their centres are offset across the passage normal. The
+                # former frame used tangent offsets and radial wall axes,
+                # placing transverse barriers instead of corridor side walls.
                 wall=cube("Vomitoria passage | lane %d | wall %02d"%(lane,idx+1),
-                          (x+tx*side*2.05,y+ty*side*2.05,floor_z+1.75),
+                          (x+nx*side*2.05,y+ny*side*2.05,floor_z+1.75),
                           (length,.42,3.5),TUFA,.035)
-                wall.rotation_euler[2]=a
+                wall.rotation_euler[2]=a+math.pi/2
                 wall["passage_floor_datum_z_m"]=floor_z
                 wall["passage_profile_t"]=t
                 wall["passage_lane_angle_rad"]=a
+                wall["passage_side_sign"]=side
+                wall["passage_centerline_x_m"]=x
+                wall["passage_centerline_y_m"]=y
                 wall["floor_datum_source"]="procedural wall base; reconstruction parameter, not measured survey"
             arch_ring("Vomitoria passage | lane %d | vault %02d"%(lane,idx+1),
                       (x,y),(tx,ty),(math.cos(a),math.sin(a)),
@@ -2156,11 +2164,30 @@ def validate():
         assert abs(float(web.get("intrados_rise_m",0))-1.85)<1e-6, "Passage vault intrados profile changed unexpectedly"
         assert len(web.data.vertices)==2*65*25, "Continuous passage vault web has an incomplete mesh grid"
     passage_floor_errors=[]
+    passage_wall_frame_errors=[]
     for wall in passage_walls:
         expected_floor=float(wall.get("passage_floor_datum_z_m",float("nan")))
         assert math.isfinite(expected_floor), "Radial passage wall is missing its floor datum metadata"
         actual_bottom=min((wall.matrix_world @ v.co).z for v in wall.data.vertices)
         passage_floor_errors.append(abs(actual_bottom-expected_floor))
+        lane_angle=float(wall.get("passage_lane_angle_rad",float("nan")))
+        profile_t=float(wall.get("passage_profile_t",float("nan")))
+        side=float(wall.get("passage_side_sign",0.0))
+        assert math.isfinite(lane_angle) and math.isfinite(profile_t) and side in (-1.0,1.0), "Passage wall is missing its local frame metadata"
+        expected_rx=rx0+(rx1-rx0)*profile_t
+        expected_ry=ry0+(ry1-ry0)*profile_t
+        center_x,center_y,_=ellipse_point(expected_rx,expected_ry,lane_angle)
+        normal_x,normal_y=math.cos(lane_angle),math.sin(lane_angle)
+        expected_x=center_x+normal_x*side*2.05
+        expected_y=center_y+normal_y*side*2.05
+        actual_center=wall.matrix_world.translation
+        center_error=math.hypot(actual_center.x-expected_x,actual_center.y-expected_y)
+        tangent=Vector((-math.sin(lane_angle),math.cos(lane_angle),0)).normalized()
+        actual_axis=(wall.matrix_world.to_3x3() @ Vector((1,0,0))).normalized()
+        axis_alignment=abs(actual_axis.dot(tangent))
+        passage_wall_frame_errors.append((center_error,1.0-axis_alignment))
+    assert max(error[0] for error in passage_wall_frame_errors)<.015, "Passage side-wall centres are not offset along the passage normal"
+    assert max(error[1] for error in passage_wall_frame_errors)<1e-4, "Passage side walls are not oriented along the longitudinal lane tangent"
     assert max(passage_floor_errors)<.015, "Radial passage wall bases do not match their encoded walking-surface datum"
     passage_gallery_checks=[]
     for row in (12,24,36):
@@ -3089,7 +3116,8 @@ def main():
             if (n.startswith("Vomitoria passage | lane 2 | vault ") or
                     n=="Vomitoria passage | lane 2 | continuous barrel vault web"):
                 north_vaults.append(ob)
-            elif n.startswith("Radial vault | tier 1 | bay 21 |"):
+            elif (n.startswith("Radial vault | tier 1 | bay 20 |") or
+                    n.startswith("Radial vault | tier 1 | bay 21 |")):
                 t50_objects.append(ob)
             elif n.startswith("Praecinctio | gallery "):
                 t50_objects.append(ob)
@@ -3186,8 +3214,8 @@ def main():
         allpts.extend(p for seg in datum_segments for p in seg)
         cx=(min(p[0] for p in allpts)+max(p[0] for p in allpts))*.5
         cz=(min(p[2] for p in allpts)+max(p[2] for p in allpts))*.5
-        t50_text("BAY 21 / NORTH LANE 2 — TRUE MESH SECTION",note_ink)
-        t50_text("ORANGE: PASSAGE VAULTS  |  GOLD: RADIAL VAULT BAY 21",radial_ink)
+        t50_text("BAYS 20–21 / NORTH LANE 2 — TRUE MESH SECTION",note_ink)
+        t50_text("ORANGE: PASSAGE VAULTS  |  GOLD: RADIAL VAULT BAYS 20–21",radial_ink)
         t50_text("CYAN: GALLERY SURFACES  |  RED DASH: PROCEDURAL WALL-BASE DATUM",datum_ink)
         t50_text("NO FLOOR SLAB IS MODELLED; DATUM IS NOT AN ARCHAEOLOGICAL SURVEY",note_ink)
         # Isolate the section contours and labels for an unambiguous plate.
