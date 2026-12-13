@@ -336,7 +336,7 @@ def ellipse_wall_sector(name,rx,ry,thickness,z0,z1,material,start=0.0,end=math.p
     return ob
 
 
-def annular_floor_sector(name,rx0,ry0,rx1,ry1,z,thickness,material,start=0.0,end=math.pi,n=160):
+def annular_floor_sector(name,rx0,ry0,rx1,ry1,z,thickness,material,start=0.0,end=math.pi,n=160,hide_render=True):
     """A closed half-ellipse floor ring for the far-side section cut."""
     angles=[start+(end-start)*i/n for i in range(n+1)]
     verts=[]
@@ -353,7 +353,7 @@ def annular_floor_sector(name,rx0,ry0,rx1,ry1,z,thickness,material,start=0.0,end
                   (stride+j,3*stride+j,3*stride+i,stride+i)]
     faces += [(0,stride,3*stride,2*stride),
               (n,2*stride+n,3*stride+n,stride+n)]
-    ob=mesh_obj(name,verts,faces,material); ob.hide_render=True
+    ob=mesh_obj(name,verts,faces,material); ob.hide_render=hide_render
     return ob
 
 
@@ -1637,6 +1637,21 @@ def build_ambulacrum_arcades():
         # carried beneath the seating instead of projecting into the bowl.
         bearing_offset=0.72
 
+        # Give every arcade level a real, visible annular bearing floor.
+        # The previous section-only floor helper hid these surfaces, leaving
+        # the full-height piers visually terminating in empty space.
+        floor_top_z=(1.8 if level==1 else
+                     1.8+(row-12)*P["cavea_row_rise"]+.04)
+        footing_floor=annular_floor_sector(
+            "Ambulacrum | level %d | visible annular bearing floor"%level,
+            rx+bearing_offset-1.45,ry+bearing_offset-1.45,
+            rx+bearing_offset+1.45,ry+bearing_offset+1.45,
+            floor_top_z,.80,TUFA,0.0,2*math.pi,max(360,bays*8),False)
+        footing_floor["bearing_floor_top_z_m"]=floor_top_z
+        footing_floor["bearing_floor_thickness_m"]=.80
+        footing_floor["bearing_floor_radial_width_m"]=2.90
+        footing_floor["supports_ambulacrum_level"]=level
+
         # Shared piers sit at bay boundaries on the same recessed bearing
         # line as the arches; adjacent arches meet the same supports.
         for i in range(bays):
@@ -2430,6 +2445,21 @@ def validate():
     assert sum("Ambulacrum | level" in n and "| pier" in n for n in names)==P["bays"]*3, "All three inner annular galleries need a full 360-degree pier rhythm"
     arcade_piers=[o for o in meshes if o.name.startswith("Ambulacrum | level ") and "| pier " in o.name]
     assert len(arcade_piers)==P["bays"]*3, "Every inner arcade arch needs a full-height supporting pier"
+    bearing_floors=[o for o in meshes if o.name.startswith("Ambulacrum | level ") and "visible annular bearing floor" in o.name]
+    assert len(bearing_floors)==3, "Each inner arcade level needs a visible annular bearing floor"
+    assert all(not o.hide_render for o in bearing_floors), "Ambulacrum bearing floors must be visible in the rendered structure"
+    for level in (1,2,3):
+        floor=next(o for o in bearing_floors if int(o.get("supports_ambulacrum_level",0))==level)
+        floor_top=float(floor.get("bearing_floor_top_z_m",-999))
+        floor_bottom=floor_top-float(floor.get("bearing_floor_thickness_m",0))
+        level_piers=[p for p in arcade_piers if p.name.startswith("Ambulacrum | level %d |"%level)]
+        assert len(level_piers)==P["bays"], "Each visible bearing floor must support every pier at its arcade level"
+        for pier in level_piers:
+            base=float(pier.get("pier_base_z_m",999))
+            assert floor_bottom<base<floor_top-.24, "Inner arcade pier foot must physically overlap its visible bearing floor by at least 0.24 m"
+            px,py=pier.location.x,pier.location.y
+            nearest=min(math.hypot(v.co.x+floor.location.x-px,v.co.y+floor.location.y-py) for v in floor.data.vertices)
+            assert nearest<2.5, "Inner arcade pier footprint is not located over its actual bearing-floor mesh"
     for pier in arcade_piers:
         # Mesh vertices are stored in object-local coordinates; compare their
         # transformed world-space Z values with the world-space bearing datums.
