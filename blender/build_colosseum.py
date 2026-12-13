@@ -3107,7 +3107,7 @@ def main():
         t50_curve("Task 50 | procedural passage wall-base datum (not a floor slab)",datum_segments,datum_ink,.035)
         allpts=[p for group in t50_segments.values() for seg in group for p in seg]
         allpts.extend(p for seg in datum_segments for p in seg)
-        cx=(min(p[0] for p in allpts)+max(p[0] for p in allpts))*.5
+        cy=(min(p[1] for p in allpts)+max(p[1] for p in allpts))*.5
         cz=(min(p[2] for p in allpts)+max(p[2] for p in allpts))*.5
         t50_text("BAY 21 / NORTH LANE 2 — TRUE MESH SECTION",note_ink)
         t50_text("ORANGE: PASSAGE VAULTS  |  GOLD: RADIAL VAULT BAY 21",radial_ink)
@@ -3121,7 +3121,7 @@ def main():
                 t50_visibility.append((ob.name,ob.hide_render))
                 if ob not in keep: ob.hide_render=True
         cam=setup_camera("Presentation | Task 50 bay-21 passage section",
-                         (-34,0,cz),(0,0,cz),42,
+                         (-34,cy,cz),(0,cy,cz),42,
                          OUT/"colosseum-bay21-passage-section.png")
         cam.data.type="ORTHO"; cam.data.ortho_scale=42
         for i,ob in enumerate([o for o in t50_labels if o.type=="FONT"]):
