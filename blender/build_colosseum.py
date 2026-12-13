@@ -3114,7 +3114,7 @@ def main():
                 t50_visibility.append((ob.name,ob.hide_render))
                 if ob not in keep: ob.hide_render=True
         cam=setup_camera("Presentation | Task 50 bay-21 passage section",
-                         (cx,-34,cz),(cx,0,cz),42,
+                         (-34,0,cz),(0,0,cz),42,
                          OUT/"colosseum-bay21-passage-section.png")
         cam.data.type="ORTHO"; cam.data.ortho_scale=42
         for i,ob in enumerate([o for o in t50_labels if o.type=="FONT"]):
