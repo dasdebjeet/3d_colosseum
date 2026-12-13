@@ -1733,7 +1733,7 @@ def build_radial_vaults():
             rise=.20
             # The rib plane follows the radial span, not the circumferential
             # tangent. A clearance check in validate() protects this envelope.
-            arch_ring(
+            rib=arch_ring(
                 "Radial vault | tier %d | bay %02d | arch"%(tier,i+1),
                 (center.x,center.y),
                 (radial.x,radial.y),
@@ -1741,12 +1741,24 @@ def build_radial_vaults():
                 width,rise,spring,1.35,CONC,18,
                 spring_end_z=spring_end
             )
+            rib["vault_tier"]=tier
+            rib["lower_gallery_row"]=lower_row
+            rib["upper_gallery_row"]=upper_row
+            rib["radial_span_m"]=span.length
+            rib["lower_bearing_x_m"]=p0.x
+            rib["lower_bearing_y_m"]=p0.y
+            rib["upper_bearing_x_m"]=p1.x
+            rib["upper_bearing_y_m"]=p1.y
+            rib["lower_spring_z_m"]=spring
+            rib["upper_spring_z_m"]=spring_end
 
         # Fill the bays between adjacent radial ribs with closed masonry webs.
         # Each panel follows the sloping spring line and circular arch profile.
         web_radial_steps=12
         web_angular_steps=4
-        web_t0,web_t1=.03,.97
+        # Web panels must terminate at the same gallery bearing ellipses as
+        # the radial ribs; the former 3% inset left unsupported corridor edges.
+        web_t0,web_t1=0.0,1.0
         for i in range(P["bays"]):
             a_mid=2*math.pi*(i+.5)/P["bays"]
             if 195.0 <= math.degrees(a_mid) <= 345.0:
@@ -1803,10 +1815,16 @@ def build_radial_vaults():
                     web_ix(1,angular_idx,web_radial_steps),
                     web_ix(1,angular_idx+1,web_radial_steps),
                     web_ix(0,angular_idx+1,web_radial_steps)))
-            mesh_obj(
+            web=mesh_obj(
                 "Radial vault | tier %d | bay %02d | web"%(tier,i+1),
                 verts,faces,CONC
             )
+            web["vault_tier"]=tier
+            web["lower_gallery_row"]=lower_row
+            web["upper_gallery_row"]=upper_row
+            web["radial_span_m"]=math.hypot(rx_hi-rx_lo,ry_hi-ry_lo)
+            web["radial_t_start"]=web_t0
+            web["radial_t_end"]=web_t1
 
         # A continuous annular spandrel band closes the outer spring line and
         # visually ties the radial vaults back into the gallery structure.
@@ -2148,6 +2166,54 @@ def validate():
         if not 195.0 <= math.degrees(2*math.pi*(bay+.5)/P["bays"]) <= 345.0
     )
     assert radial_vault_webs==expected_radial_vault_webs, "Every surviving radial-vault bay needs a closed masonry web"
+    # Inspect the generated radial vault meshes at their actual springings.
+    # Every intrados end must land on the lower/upper gallery bearing ellipse,
+    # and each closed web must span the full radial corridor between those same
+    # two gallery datums. These checks measure mesh vertices, not metadata.
+    vault_ribs=[o for o in meshes if o.name.startswith("Radial vault | tier ") and o.name.endswith("| arch")]
+    vault_webs=[o for o in meshes if o.name.startswith("Radial vault | tier ") and o.name.endswith("| web")]
+    surviving_vault_bays=sum(
+        1 for bay in range(P["bays"])
+        if not 195.0 <= math.degrees(2*math.pi*(bay+.5)/P["bays"]) <= 345.0
+    )
+    assert len(vault_ribs)==surviving_vault_bays*2, "Every surviving radial bay needs one rib in each of the two vault tiers"
+    assert len(vault_webs)==surviving_vault_bays*2, "Every surviving radial bay needs one closed web in each vault tier"
+    for rib in vault_ribs:
+        span=float(rib["radial_span_m"])
+        steps=18
+        stride=steps+1
+        center=Vector((rib.location.x,rib.location.y,0))
+        radial=Vector((float(rib.data.vertices[stride].co.x-rib.data.vertices[0].co.x),
+                       float(rib.data.vertices[stride].co.y-rib.data.vertices[0].co.y),0))
+        # Use the authored radial bearing coordinates to independently test
+        # the four intrados endpoints on both depth faces.
+        p0=Vector((float(rib["lower_bearing_x_m"]),float(rib["lower_bearing_y_m"]),0))
+        p1=Vector((float(rib["upper_bearing_x_m"]),float(rib["upper_bearing_y_m"]),0))
+        endpoints=(rib.data.vertices[0],rib.data.vertices[steps],
+                   rib.data.vertices[2*stride],rib.data.vertices[2*stride+steps])
+        actual_xy=[Vector((v.co.x+rib.location.x,v.co.y+rib.location.y,0)) for v in endpoints]
+        assert min((actual_xy[0]-p0).length,(actual_xy[2]-p0).length)<.015, "Radial rib lower intrados springing misses its gallery bearing ellipse"
+        assert min((actual_xy[1]-p1).length,(actual_xy[3]-p1).length)<.015, "Radial rib upper intrados springing misses its gallery bearing ellipse"
+        assert abs(float(endpoints[0].co.z)-float(rib["lower_spring_z_m"]))<.015
+        assert abs(float(endpoints[1].co.z)-float(rib["upper_spring_z_m"]))<.015
+    for web in vault_webs:
+        radial_start=float(web["radial_t_start"]); radial_end=float(web["radial_t_end"])
+        assert abs(radial_start)<1e-6 and abs(radial_end-1.0)<1e-6, "Vault web must span both annular gallery bearing lines"
+        radial_values=[]
+        tier=int(web["vault_tier"]); lower_row=int(web["lower_gallery_row"]); upper_row=int(web["upper_gallery_row"])
+        lo=lower_row/P["cavea_rows"]; hi=upper_row/P["cavea_rows"]
+        rx0,ry0=P["arena_rx"]+3,P["arena_ry"]+3
+        rx1,ry1=P["outer_rx"]-8,P["outer_ry"]-8
+        rx_lo=rx0+(rx1-rx0)*lo; ry_lo=ry0+(ry1-ry0)*lo
+        rx_hi=rx0+(rx1-rx0)*hi; ry_hi=ry0+(ry1-ry0)*hi
+        a0=float(web.name.split("bay ")[1].split(" ")[0])-1
+        angle=2*math.pi*(a0+.5)/P["bays"]
+        radial=Vector((math.cos(angle),math.sin(angle),0))
+        for v in web.data.vertices:
+            radial_values.append(v.co.x*radial.x+v.co.y*radial.y)
+        expected_lo=rx_lo*math.cos(angle)**2+ry_lo*math.sin(angle)**2
+        expected_hi=rx_hi*math.cos(angle)**2+ry_hi*math.sin(angle)**2
+        assert min(radial_values)<=expected_lo+.02 and max(radial_values)>=expected_hi-.02, "Generated vault web vertices do not reach both gallery corridors"
     # Match the cavea radii used by build_cavea(); keep these local to
     # validation so the analytical clearance check is self-contained.
     rx0,ry0=P["arena_rx"]+3,P["arena_ry"]+3
@@ -2169,7 +2235,10 @@ def validate():
             a=2*math.pi*(bay+.5)/P["bays"]
             span=math.hypot((rx_hi-rx_lo)*math.cos(a),
                             (ry_hi-ry_lo)*math.sin(a))
-            width=span*.94
+            # The intrados must reach both gallery bearing ellipses. A 0.94-span
+            # width left a measurable gap at each springing despite the wider
+            # extrados overhang.
+            width=span
             outer_half_width=width/2+.55
             for sample in range(101):
                 phi=math.pi*sample/100
