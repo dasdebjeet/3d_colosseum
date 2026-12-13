@@ -2089,7 +2089,7 @@ def validate():
     # Verify the modeled radial passage floor datum from actual wall vertices.
     # The wall bases encode a parametric ramp line; no floor slab is implied.
     passage_walls=[o for o in meshes if o.name.startswith("Vomitoria passage | lane ") and "| wall " in o.name]
-    assert len(passage_walls)==24, "Three surviving radial passages need eight wall segments per lane"
+    assert len(passage_walls)==48, "Three surviving radial passages need eight paired wall segments per lane"
     passage_floor_errors=[]
     for wall in passage_walls:
         expected_floor=float(wall.get("passage_floor_datum_z_m",float("nan")))
