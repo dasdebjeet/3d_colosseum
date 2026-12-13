@@ -206,6 +206,13 @@ jobs:
               node_names = {node.get("name", "") for node in gltf.get("nodes", [])}
               if "Site ground" in node_names:
                   raise SystemExit("Browser GLB still includes the oversized site-ground plane")
+              mesh_count = len(gltf.get("meshes", []))
+              primitive_count = sum(len(mesh.get("primitives", [])) for mesh in gltf.get("meshes", []))
+              if mesh_count > 64 or primitive_count > 64:
+                  raise SystemExit(
+                      f"Browser GLB is not draw-call optimized: {mesh_count} meshes, "
+                      f"{primitive_count} primitives (limit 64)"
+                  )
 
           preview_path = out / "preview-renders.json"
           if not preview_path.is_file():
@@ -297,13 +304,24 @@ jobs:
             <style>
               :root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui;background:#171916;color:#eee9df}
               *{box-sizing:border-box}
-              body{margin:0;padding:clamp(18px,4vw,56px);max-width:1440px;margin-inline:auto}
+              body{margin:0;padding:clamp(16px,3.5vw,48px);max-width:1440px;margin-inline:auto;overflow-x:hidden}
+              img,model-viewer{max-width:100%}
+              button,a{-webkit-tap-highlight-color:transparent}
+              :focus-visible{outline:3px solid #d8c39a;outline-offset:3px}
               a{color:#d8c39a}
               .eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#c5a978}
               h1{font-weight:500;letter-spacing:-.045em;font-size:clamp(38px,6vw,68px);margin:.4rem 0}
               p{color:#b9b5aa;line-height:1.65}
               .hero{width:100%;max-height:720px;object-fit:cover;object-position:center;border:1px solid #ffffff22;border-radius:16px;margin:26px 0 12px}
-              .viewer{display:block;width:100%;height:min(72vh,760px);min-height:420px;margin:26px 0 12px;background:radial-gradient(ellipse at 50% 38%,#514532,#24231f 65%,#171916);border:1px solid #ffffff2b;border-radius:16px;--poster-color:transparent}
+              .viewer{display:block;width:100%;height:clamp(360px,72svh,760px);min-height:360px;max-height:760px;margin:22px 0 10px;background:radial-gradient(ellipse at 50% 38%,#514532,#24231f 65%,#171916);border:1px solid #ffffff2b;border-radius:16px;--poster-color:transparent;touch-action:pan-y;contain:layout paint}
+              .viewer-tools{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin:10px 0}
+              .viewer-tools button{min-height:44px;padding:10px 15px;border:1px solid #ffffff35;border-radius:9px;background:#292820;color:#eee9df;font:inherit;cursor:pointer}
+              .viewer-tools button:hover{background:#39352c}
+              .viewer-tools button[hidden]{display:none}
+              .viewer-note{max-width:760px}
+              @media(min-width:700px) and (max-width:1100px){body{padding:28px 24px 42px}.viewer{height:68svh;min-height:420px;max-height:680px}}
+              @media(max-width:699px){body{padding:18px 14px 34px}.viewer{height:62svh;min-height:340px;max-height:620px;margin:18px 0 8px;border-radius:12px}.section-title{font-size:20px;margin-top:34px}.gallery{grid-template-columns:1fr;gap:14px}.downloads{gap:10px}.downloads a{flex:1 1 100%;text-align:center;min-height:44px;display:flex;align-items:center;justify-content:center}}
+              @media(max-width:380px){.viewer{height:58svh;min-height:320px}.eyebrow{font-size:10px}h1{font-size:38px}}
               .viewer::part(default-progress-bar){background:#c5a978}
               .viewer::part(default-progress-mask){background:#24231f}
               .viewer-note{font-size:13px;color:#9f9a8d;margin-top:8px}
@@ -335,10 +353,11 @@ jobs:
             <h1>Development build</h1>
             <p>Latest validated procedural preview from the development branch. Rotate, zoom and inspect the reconstructed monument in 3D. This is a work in progress, not the approved final release.</p>
             <h2 class="section-title">Explore the 3D model</h2>
-            <model-viewer class="viewer" src="colosseum.glb" alt="Interactive 3D reconstruction of the Colosseum" camera-controls touch-action="pan-y" interpolation-decay="180" shadow-intensity="1" exposure="1" environment-image="neutral" camera-orbit="35deg 68deg auto" min-camera-orbit="auto 10deg auto" max-camera-orbit="auto 100deg auto" interaction-prompt="auto" loading="eager">
+            <model-viewer class="viewer" src="colosseum.glb" alt="Interactive 3D reconstruction of the Colosseum" camera-controls touch-action="pan-y" interpolation-decay="180" shadow-intensity="0.65" exposure="0.95" environment-image="neutral" camera-orbit="35deg 68deg auto" min-camera-orbit="auto 10deg auto" max-camera-orbit="auto 100deg auto" interaction-prompt="auto" loading="lazy" reveal="auto" max-pixel-ratio="1.25">
               <div slot="poster" style="color:#eee9df;padding:2rem">Loading interactive Colosseum model…</div>
             </model-viewer>
-            <p class="viewer-note">Drag to orbit · Pinch or scroll to zoom · Right-drag to pan. The model is interactive; the images below are reference renders.</p>
+            <div class="viewer-tools" aria-label="3D model controls"><button type="button" id="resetModelView">Reset 3D view</button><button type="button" id="fullscreenModel" hidden>Full screen</button></div>
+            <p class="viewer-note">Phone and tablet: drag to orbit, pinch to zoom, and scroll outside the model to move the page. Use full screen for a larger inspection view.</p>
             <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
             <h2 class="section-title">Render gallery</h2>
             <button class="preview-trigger" type="button" data-preview="0" aria-label="Open large preview: Three-quarter view"><img class="hero" src="colosseum-three-quarter.png" alt="Three-quarter view of the Colosseum reconstruction"></button>
@@ -369,6 +388,22 @@ jobs:
             </section>
             <script>
               (()=>{const triggers=[...document.querySelectorAll('[data-preview]')],dialog=document.getElementById('imageViewer'),image=document.getElementById('imageViewerImage'),caption=document.getElementById('imageViewerCaption'),count=document.getElementById('imageViewerCount'),entries=triggers.map(b=>({src:b.querySelector('img').getAttribute('src'),alt:b.querySelector('img').alt}));let index=0,zoom=1,lastFocus=null;const render=()=>{const item=entries[index];image.src=item.src;image.alt=item.alt;caption.textContent=item.alt;count.textContent=(index+1)+' / '+entries.length;image.style.transform='scale('+zoom+')';};const open=i=>{index=i;zoom=1;lastFocus=document.activeElement;render();dialog.setAttribute('aria-hidden','false');dialog.setAttribute('open','');document.body.style.overflow='hidden';document.getElementById('imageViewerClose').focus();};const close=()=>{dialog.removeAttribute('open');dialog.setAttribute('aria-hidden','true');document.body.style.overflow='';if(lastFocus)lastFocus.focus();};const move=d=>{index=(index+d+entries.length)%entries.length;zoom=1;render();};triggers.forEach(b=>b.addEventListener('click',()=>open(Number(b.dataset.preview))));document.getElementById('imageViewerClose').addEventListener('click',close);document.getElementById('imageViewerPrev').addEventListener('click',()=>move(-1));document.getElementById('imageViewerNext').addEventListener('click',()=>move(1));document.getElementById('imageViewerZoomIn').addEventListener('click',()=>{zoom=Math.min(zoom+.25,4);render();});document.getElementById('imageViewerZoomOut').addEventListener('click',()=>{zoom=Math.max(zoom-.25,.5);render();});document.getElementById('imageViewerReset').addEventListener('click',()=>{zoom=1;render();});dialog.addEventListener('click',e=>{if(e.target===dialog)close();});document.addEventListener('keydown',e=>{if(!dialog.hasAttribute('open'))return;if(e.key==='Escape')close();if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1);});})();
+              const model=document.querySelector(".viewer");
+              const resetButton=document.getElementById("resetModelView");
+              const fullscreenButton=document.getElementById("fullscreenModel");
+              resetButton.addEventListener("click",()=>{
+                model.cameraOrbit="35deg 68deg auto";
+                model.cameraTarget="auto auto auto";
+                model.fieldOfView="auto";
+              });
+              if(model.requestFullscreen) fullscreenButton.hidden=false;
+              fullscreenButton.addEventListener("click",async()=>{
+                if(document.fullscreenElement) await document.exitFullscreen();
+                else if(model.requestFullscreen) await model.requestFullscreen();
+              });
+              document.addEventListener("fullscreenchange",()=>{
+                fullscreenButton.textContent=document.fullscreenElement?"Exit full screen":"Full screen";
+              });
             </script>
           </body>
           </html>
