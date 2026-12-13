@@ -103,6 +103,11 @@ The project is complete only when (1) the editable Blender file opens and the GL
 Dimensions not directly established by reliable references remain explicit reconstruction parameters. Geometry generation success is not archaeological validation. Prefer connected structure and believable circulation over decorative detail.
 
 
+### Task 54 — inner arcade crown-to-wall bearing continuity
+- Run 396 passed the three-level pier-footprint, arch-springing and annular-floor checks and deployed Pages, but the inspected close-up still showed fragmented-looking spandrel blocks at the wall interface.
+- Increased the generated spandrel radial depth from 1.28 m to 1.90 m so each panel overlaps both faces of the 1.60 m annular wall by 0.15 m; its vertical extent crosses the wall's lower bearing plane.
+- Added generated-mesh validation for every bay's actual spandrel depth and vertical overlap. Await the full build and inspect the close-up and elevation before acceptance.
+
 ### Task 48 — isolate radial vault bearing interfaces
 - **Status:** Complete as a diagnostic; Task 47 remains unaccepted.
 - The focused render now isolates one northern bay across both vault tiers without the annular ring sectors obscuring the springing faces.
