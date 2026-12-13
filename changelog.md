@@ -299,3 +299,10 @@
 3. **Change:** Add an isolated middle-tier close-up showing its arches, piers, spandrels and continuous annular wall, and include it in full preview builds.
 4. **Result:** The full development build now produces a dedicated close-up bearing plate alongside the overall structural views.
 5. **Decision:** Pending fresh Blender render inspection; do not accept the bearing geometry until the contact is visually clear.
+
+## Task 37 — synchronize full-preview render validation
+1. **Goal:** Allow the new focused inner-bearing render to pass the full-build validator.
+2. **Reference preview:** Task 36 generated eight full-profile renders, including the new middle-tier bearing close-up.
+3. **Change:** Add `colosseum-inner-bearing-closeup.png` to the full-profile required-render set; leave the six-render quick profile unchanged.
+4. **Result:** The validator now expects the complete eight-image full review set produced by Blender.
+5. **Decision:** Pending a fresh full build, visual inspection of the bearing close-up and successful Pages deployment.
