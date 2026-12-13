@@ -2192,10 +2192,12 @@ def validate():
         endpoints=(rib.data.vertices[0],rib.data.vertices[steps],
                    rib.data.vertices[2*stride],rib.data.vertices[2*stride+steps])
         actual_xy=[Vector((v.co.x+rib.location.x,v.co.y+rib.location.y,0)) for v in endpoints]
-        assert min((actual_xy[0]-p0).length,(actual_xy[2]-p0).length)<.015, "Radial rib lower intrados springing misses its gallery bearing ellipse"
-        assert min((actual_xy[1]-p1).length,(actual_xy[3]-p1).length)<.015, "Radial rib upper intrados springing misses its gallery bearing ellipse"
-        assert abs(float(endpoints[0].co.z)-float(rib["lower_spring_z_m"]))<.015
-        assert abs(float(endpoints[1].co.z)-float(rib["upper_spring_z_m"]))<.015
+        # arch_ring() traverses from +radial to -radial as its angle runs
+        # from zero to pi: its first endpoint is the upper gallery, last is lower.
+        assert min((actual_xy[0]-p1).length,(actual_xy[2]-p1).length)<.015, "Radial rib upper intrados springing misses its gallery bearing ellipse"
+        assert min((actual_xy[1]-p0).length,(actual_xy[3]-p0).length)<.015, "Radial rib lower intrados springing misses its gallery bearing ellipse"
+        assert abs(float(endpoints[0].co.z)-float(rib["upper_spring_z_m"]))<.015
+        assert abs(float(endpoints[1].co.z)-float(rib["lower_spring_z_m"]))<.015
     for web in vault_webs:
         radial_start=float(web["radial_t_start"]); radial_end=float(web["radial_t_end"])
         assert abs(radial_start)<1e-6 and abs(radial_end-1.0)<1e-6, "Vault web must span both annular gallery bearing lines"
