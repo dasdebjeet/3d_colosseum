@@ -2788,6 +2788,96 @@ def main():
     for ob,was_hidden in vault_study_visibility:
         ob.hide_render=was_hidden
 
+    # Task 49: render a true-scale parametric section from the same dimensions
+    # used by the generated rib/web meshes and the clearance validator. This
+    # is a diagnostic drawing, not a fabricated floor or a replacement model.
+    section_objects=[]
+    def section_curve(name, points, material, radius=.035):
+        data=bpy.data.curves.new(name+" curve","CURVE")
+        data.dimensions="3D"
+        data.bevel_depth=radius
+        data.bevel_resolution=2
+        spline=data.splines.new("POLY")
+        spline.points.add(len(points)-1)
+        for point,co in zip(spline.points,points):
+            point.co=(co[0],co[1],co[2],1)
+        obj=bpy.data.objects.new(name,data)
+        bpy.context.collection.objects.link(obj)
+        obj.data.materials.append(material)
+        section_objects.append(obj)
+        return obj
+    def section_text(body, location, size=.30, material=CUT):
+        data=bpy.data.curves.new("Task 49 | "+body,"FONT")
+        data.body=body
+        data.size=size
+        data.extrude=.002
+        obj=bpy.data.objects.new("Task 49 | label | "+body,data)
+        bpy.context.collection.objects.link(obj)
+        obj.location=location
+        obj.rotation_euler[0]=math.pi/2
+        obj.data.materials.append(material)
+        section_objects.append(obj)
+        return obj
+    # Two successive 10 m tiers are shown at their actual world elevations.
+    # The floor is deliberately absent: no continuous corridor floor object
+    # or dimension is defined by the current reconstruction.
+    rx0,ry0=P["arena_rx"]+3,P["arena_ry"]+3
+    rx1,ry1=P["outer_rx"]-8,P["outer_ry"]-8
+    for tier,(lower_row,upper_row) in enumerate(((12,24),(24,36)),start=1):
+        z_lo=1.8+lower_row*P["cavea_row_rise"]+.04
+        z_hi=1.8+upper_row*P["cavea_row_rise"]+.04
+        spring_lo=z_lo-1.10
+        spring_hi=z_hi-1.10
+        width=10.0
+        soffit=[]
+        intrados=[]
+        web_back=[]
+        extrados=[]
+        for j in range(101):
+            t=j/100
+            x=width*t
+            base=spring_lo+(spring_hi-spring_lo)*t
+            arch=math.sqrt(max(0.0,1.0-(2.0*t-1.0)**2))
+            soffit.append((x,0,z_lo+(z_hi-z_lo)*t-.18))
+            intrados.append((x,0,base+.20*arch))
+            web_back.append((x,0,base+.20*arch-.32))
+            phi=math.pi*t
+            u=(width/2+.55)*math.cos(phi)
+            outer_base=(spring_lo+spring_hi)*.5+(spring_hi-spring_lo)*(u/width)
+            extrados.append((width/2-u,0,outer_base+.75*math.sin(phi)))
+        section_curve("Task 49 | tier %d | validator cavea soffit envelope"%tier,soffit,CUT,.045)
+        section_curve("Task 49 | tier %d | vault intrados and web face"%tier,intrados,CONC,.055)
+        section_curve("Task 49 | tier %d | web thickness face"%tier,web_back,TUFA,.035)
+        section_curve("Task 49 | tier %d | rib extrados"%tier,extrados,TRAV,.045)
+        for x,z,label in ((0,spring_lo,"lower bearing"),(10,spring_hi,"upper bearing")):
+            section_curve("Task 49 | tier %d | %s datum"%(tier,label),
+                          ((x,0,z-.16),(x,0,z+.16)),CUT,.045)
+        section_text("TIER %d  |  10.00 m span  |  0.20 m intrados rise"%(tier),
+                     (.10,-.10,min(z_lo,z_hi)-.10),.27,CUT)
+        section_text("gallery bearing",(.08,-.10,spring_lo-.52),.22,TRAV)
+        section_text("gallery bearing",(8.55,-.10,spring_hi-.52),.22,TRAV)
+    section_text("CAVEA SOFFIT ENVELOPE  (validator profile)",(.2,-.12,22.35),.28,CUT)
+    section_text("NO CONTINUOUS WALKING FLOOR DATUM IS DEFINED",(.2,-.12,6.45),.34,BRICK)
+    section_text("Floor/headroom assessment remains open",(.2,-.12,5.95),.25,BRICK)
+    # Hide the rest of the model and render the generated section at true scale.
+    for ob in scene.objects:
+        if ob.type=="MESH" or ob.type=="CURVE" or ob.type=="FONT":
+            if ob not in section_objects:
+                ob.hide_render=True
+    section_cam=setup_camera(
+        "Presentation | Task 49 radial vault section",
+        (5,-28,14),(5,0,14),20,
+        OUT/"colosseum-radial-vault-section.png",
+    )
+    section_cam.data.type="ORTHO"
+    section_cam.data.ortho_scale=20
+    render_plate()
+    for ob in section_objects:
+        bpy.data.objects.remove(ob,do_unlink=True)
+    for ob in scene.objects:
+        if ob.type=="MESH" or ob.type=="CURVE" or ob.type=="FONT":
+            ob.hide_render=False
+
     scene.camera=hero_cam if RENDER_QUALITY == "preview" else exterior_cam
     progress("START saving editable Blender project")
     save_started = time.perf_counter()
@@ -2807,6 +2897,7 @@ def main():
             "colosseum-inner-bearing-closeup.png",
             "colosseum-stair-support-connection.png",
             "colosseum-radial-vault-bearing.png",
+            "colosseum-radial-vault-section.png",
         }
         quick_preview_files={
             "colosseum-three-quarter.png",
