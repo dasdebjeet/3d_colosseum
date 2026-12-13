@@ -74,3 +74,33 @@ Reference sources:
 Caution: the Passage of Commodus is a distinct, later private passage through the foundation. Its published floor-level difference and barrel-vault description must not be transferred to bay 16's spectator circulation passage without independent evidence: https://pdfs.semanticscholar.org/46ae/2ca182ad214f867b4b8ff77aa4d1e568cb2b.pdf
 
 These sources establish the general circulation and structural typology, not a measured floor elevation for bay 16. The exact corridor floor datum remains unverified.
+
+
+## Task 50 — radial passage floor-datum audit
+
+The source audit found a floor-level definition in `build_vomitoria_passages()`, which had not been identified in Task 49. For each of the three surviving cardinal passage lanes, the builder computes:
+
+```python
+floor_z = 1.8 + t * (P["cavea_rows"] * P["cavea_row_rise"])
+```
+
+The passage side walls are centred at `floor_z + 1.75 m` and are 3.50 m high. Their actual lower mesh vertices therefore sit at the encoded `floor_z`. This gives a **procedural wall-base floor/ramp datum**, not a constructed floor slab and not an independently measured archaeological elevation.
+
+At the three annular gallery rows, the calculated passage datum is 0.04 m below the corresponding gallery surface. This is a deliberate builder relationship, not a measured survey dimension. The model uses 48 rows at 0.58 m rise, so the full parametric access profile rises 27.84 m across the radial cavea interval. The source does not define discrete treads on this particular covered passage; separate `Vomitorium | lane ... | step` objects belong to the stair-flight system and must not be assumed to be the floor of every radial vault bay.
+
+**Critical alignment correction:** the Task 49 section is through bay 16 (69.75°), selected because the cavea tread/riser meshes intersect that plane. The cardinal north passage wall lane is centred at 90°; its corresponding vault bay is bay 21 (92.25°). Bay 16 and the cardinal vomitorium are not the same passage. The Task 49 section therefore cannot be used to claim headroom or floor clearance for the lane-2 vomitorium. The bay-21 plane also passes through a reserved cavea opening, which is why the previous cavea-only section extractor failed there.
+
+A new validator now tags each radial passage wall with its floor datum and source, then checks the actual world-space bottom vertices of all 24 surviving passage-wall segments against that datum. It also checks the 0.04 m relationship at gallery rows 12, 24 and 36. This validates internal geometric consistency only; it does not establish archaeological accuracy or a continuous walkable floor surface.
+
+### Task 50 interpretation and remaining work
+
+- The broad circulation typology is supported by Gutiérrez et al. (2007): their model distinguishes annular corridors, radial access routes, stairs and corridors at different levels. Figures 7–8 show different passage conditions, including a stair in a well-lit corridor. This is a circulation study, not a measured survey of the exact bay used here.
+- The Soane Museum's catalogued historical drawings are useful primary visual evidence for the arrangement of stairs relative to annular corridors. The ground-level quadrant plan describes stair groups in two oval bands, with some stairways rising from an outer annular corridor, turning at a half-landing and continuing to the next level. Its composite section of adjacent wedges likewise depicts stair arrangements in relation to annular corridors. These drawings are historical interpretations and not a modern measured survey.
+- The official archaeological park's southern excavation account documents recovery of the original travertine pavement level and describes radial drainage channels and structural platforms. This confirms that pavement/floor datum is an archaeological layer that should be distinguished from a convenient generated surface, but it does not provide the missing upper radial-passage floor level for bay 21.
+- The next diagnostic must section bay 21 through the actual vomitoria wall bases, passage vaults, radial vault bay 21 and adjacent gallery surfaces. The bay-16 cavea section remains a separate cavea/vault relationship diagnostic. Do not create a finished floor slab or change vault dimensions until the two distinct systems are reconciled.
+
+Reference sources:
+- Gutiérrez et al., *AI and virtual crowds: Populating the Colosseum*, Journal of Cultural Heritage 8 (2007), especially Figures 4, 7 and 8: https://graphics.unizar.es/papers/colosseum.pdf
+- Sir John Soane's Museum, *Drawing 1: Colosseum (ground level quadrant)*: https://collections.soane.org/ARC17643
+- Sir John Soane's Museum, *Folio 25 verso of flap (Ashby 39A): Colosseum* (composite section of stairways and annular corridors): https://collections.soane.org/ARC14528
+- Parco archeologico del Colosseo, *Archaeological work on the Colosseum square: southern side and collapsed ambulatories*: https://colosseo.it/en/event/archaeological-colosseum-square-excavation-southern-side/
