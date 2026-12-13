@@ -28,6 +28,57 @@
 - [ ] Validate silhouette from ground-level and elevated views.
 - [ ] Match the reference set's architectural richness and proportions, while distinguishing documented ancient reconstruction from present-day remains.
 
+## Active structural verification track
+
+**Current task:** Task 36 — focused inner arcade bearing inspection. A dedicated close-up render of the middle inner arcade tier has been added to the full Blender preview profile. Its build and visual review are still pending; no bearing geometry is accepted yet.
+
+### Milestone 2A — Inner arcade and load-bearing geometry
+- [ ] Inspect the dedicated close-up render: arch crowns, 0.30 m wall/arch overlap, full 1.6 m bearing depth, spandrels and shared pier heads.
+- [ ] Verify all three concentric inner wall rings sit directly over their corresponding arch-bearing lines.
+- [ ] Verify inner arches, piers and wall rings align in plan and elevation; resolve any floating, offset or intersecting geometry.
+- [ ] Check the inner-to-outer arcade level alignment and the relationship between arcade walls, gallery decks and cavea.
+- [ ] Validate the six major radial stair/support walls and their intersections with the annular galleries.
+- [ ] Validate radial vault ribs, vault crowns, corridors and gallery connections as continuous, believable structure.
+- [ ] Preserve the integrated southern collapse while confirming the surviving inner annular structure remains continuous.
+- [ ] Accept this milestone only after close-up, plan, elevation, interior and cutaway renders have been inspected—not from CI assertions alone.
+
+### Milestone 2B — Monument proportions and architectural coherence
+- [ ] Compare the elliptical footprint, arena and outer-shell proportions with the reference gallery.
+- [ ] Verify the three storeys and attic heights, arcade rhythm and overall façade silhouette.
+- [ ] Review cavea height, slope, seating depth and its connection to the arena and circulation.
+- [ ] Verify hypogeum depth, chambers, lift positions and connections to the arena.
+- [ ] Review surviving façade, buttresses, end conditions and southern ruin profile against the reference images.
+
+### Milestone 3 — Interior and circulation
+- [ ] Complete cavea seating registers and praecinctiones.
+- [ ] Complete radial vomitoria and circumferential ambulacra.
+- [ ] Complete arena deck and removable/sectioned areas.
+- [ ] Complete hypogeum service corridors, chambers and lift positions.
+- [ ] Demonstrate connected spatial logic in sectional and cutaway views.
+- [ ] Verify entrances, vomitoria, annular circulation and structural transitions.
+
+### Milestone 4 — Historical architectural detail
+- [ ] Add historically appropriate columns and classical orders to the correct storeys.
+- [ ] Refine capitals, abaci, entablatures, cornices and attic articulation.
+- [ ] Refine arch profiles, voussoirs, masonry courses and façade openings.
+- [ ] Add historically grounded stair, entrance and circulation details.
+- [ ] Add irregular broken masonry and archaeological transitions around the southern collapse and buttresses.
+- [ ] Keep uncertain reconstructions distinguishable from documented surviving fabric.
+
+### Milestone 5 — Materials, realism and presentation
+- [ ] Differentiate travertine, tufa, brick and concrete with coherent stone colour separation.
+- [ ] Add restrained block joints, surface variation, weathering and broken-stone treatment.
+- [ ] Refine daylight, shadows, ambient occlusion and render contrast.
+- [ ] Produce accepted exterior, interior, top, sectional, cutaway and hypogeum presentation views.
+- [ ] Inspect the final GLB in the browser viewer and confirm material and geometry fidelity against the Blender scene.
+
+### Milestone 6 — Final validation and release
+- [ ] Regenerate the complete Blender build from the committed script.
+- [ ] Inspect the editable .blend, browser .glb, all required renders and build report.
+- [ ] Verify all published preview images and downloadable assets.
+- [ ] Complete the visual acceptance checklist against the reference gallery.
+- [ ] Update documentation and publish the accepted release from main only after explicit review.
+
 ## Milestone 3 — Interior and circulation
 - [ ] Cavea seating registers and praecinctiones.
 - [ ] Radial vomitoria and circumferential ambulacra.
