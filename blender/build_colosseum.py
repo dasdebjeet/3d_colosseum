@@ -2499,13 +2499,15 @@ def validate():
                 # arch_ring stores the intrados springing vertices first:
                 # front/back depth layers, then the outer voussoir ring.
                 spring_points=[]
+                spring_z_values=[]
                 for depth_layer in (0,1):
                     index=depth_layer*(2*(steps+1))+endpoint
                     co=arch.matrix_world @ arch.data.vertices[index].co
                     spring_points.append((co.x,co.y))
+                    spring_z_values.append(co.z)
                 assert all(point_in_polygon_xy(p,footprint) for p in spring_points), "Actual arch intrados springing face must land inside its shared pier footprint"
-                arch_spring=min((arch.matrix_world @ v.co).z for v in arch.data.vertices if abs(v.co.z-float(arch.location.z))<1e-6) if False else float(arch.location.z)
-                assert float(pier.get("pier_top_z_m",-999))>arch_spring, "Pier head must overlap the arch springing elevation"
+                arch_spring=min(spring_z_values)
+                assert float(pier.get("pier_top_z_m",-999))>arch_spring+.10, "Pier head must overlap the arch springing elevation by at least 0.10 m"
     for pier in arcade_piers:
         # Mesh vertices are stored in object-local coordinates; compare their
         # transformed world-space Z values with the world-space bearing datums.
