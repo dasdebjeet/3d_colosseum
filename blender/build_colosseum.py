@@ -2792,6 +2792,7 @@ def main():
     # through surviving northern bay 21. This is a mesh-derived section, not
     # a hand-drawn profile. The corridor floor remains explicitly unmodelled.
     section_objects=[]
+    section_label_objects=[]
     def section_curve(name, segments, material, radius=.025):
         data=bpy.data.curves.new(name+" curve","CURVE")
         data.dimensions="3D"
@@ -2818,6 +2819,7 @@ def main():
         obj.rotation_euler[0]=math.pi/2
         obj.data.materials.append(material)
         section_objects.append(obj)
+        section_label_objects.append(obj)
         return obj
 
     bay=16
@@ -2961,6 +2963,14 @@ def main():
     )
     section_cam.data.type="ORTHO"
     section_cam.data.ortho_scale=36
+    # Place annotations in camera-local coordinates. World-space text was
+    # being clipped despite a wider orthographic frame; camera-space placement
+    # keeps the legend fixed inside the exported section plate.
+    label_y=(15.2,13.4,11.8,10.2,-14.2,-16.0)
+    for label_index,label_obj in enumerate(section_label_objects):
+        label_obj.parent=section_cam
+        label_obj.location=(-22.0,label_y[label_index],-10.0)
+        label_obj.rotation_euler=(0.0,0.0,0.0)
     render_plate()
     for ob in section_objects:
         bpy.data.objects.remove(ob,do_unlink=True)
