@@ -1688,12 +1688,18 @@ def build_ambulacrum_arcades():
                 "Ambulacrum | level %d | pier %02d"%(level,i+1),
                 (x+nx*bearing_offset,y+ny*bearing_offset,
                  (pier_top+pier_base)*.5),
-                (1.35,1.60,pier_height),
+                # The arch rings are laid out in each bay's local tangent
+                # frame, while the shared pier follows the ellipse normal at
+                # the bay boundary. On this non-circular ellipse those frames
+                # diverge slightly across a bay, so a 1.68 m radial pier seat
+                # gives the 1.60 m arch springing face a real masonry overlap
+                # instead of relying on a permissive validator tolerance.
+                (1.35,1.68,pier_height),
                 TUFA,
                 .045,
             )
             pier["arch_support_tangential_width_m"]=1.35
-            pier["arch_support_radial_depth_m"]=1.60
+            pier["arch_support_radial_depth_m"]=1.68
             pier["arch_spring_overlap_m"]=.15
             pier["pier_base_z_m"]=pier_base
             pier["pier_top_z_m"]=pier_top
