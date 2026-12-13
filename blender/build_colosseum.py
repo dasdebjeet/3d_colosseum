@@ -57,7 +57,7 @@ if PREVIEW_PROFILE not in {"quick", "full"}:
     raise ValueError("COLOSSEUM_PREVIEW_PROFILE must be quick or full")
 PREVIEW_RENDER_PASSES = (
     {3, 4, 5, 7, 9, 10} if PREVIEW_PROFILE == "quick"
-    else {1, 2, 3, 4, 5, 6, 7, 11}
+    else {1, 2, 3, 4, 5, 6, 7, 9, 10, 11}
 )
 
 P = {
@@ -2570,6 +2570,8 @@ def main():
             "colosseum-top.png",
             "colosseum-stair-supports.png",
             "colosseum-cutaway.png",
+            "colosseum-inner-bearing-plan.png",
+            "colosseum-inner-bearing-elevation.png",
             "colosseum-inner-bearing-closeup.png",
         }
         quick_preview_files={
