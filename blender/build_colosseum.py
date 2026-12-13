@@ -2519,11 +2519,13 @@ def main():
             ob.hide_render=not ob.name.startswith("Ambulacrum |")
     elevation_cam=setup_camera(
         "Presentation | isolated inner bearing elevation",
-        (0,-190,28),(0,0,28),180,
+        (0,-190,28),(0,0,28),105,
         OUT/"colosseum-inner-bearing-elevation.png",
     )
     elevation_cam.data.type="ORTHO"
-    elevation_cam.data.ortho_scale=180
+    # Keep all three tiers in frame while enlarging their vertical bearing
+    # relationships enough to inspect piers, arch crowns and wall seats.
+    elevation_cam.data.ortho_scale=105
     render_plate()
     for ob,was_hidden in bearing_elevation_visibility:
         ob.hide_render=was_hidden
