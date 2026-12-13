@@ -2966,10 +2966,11 @@ def main():
     # Place annotations in camera-local coordinates. World-space text was
     # being clipped despite a wider orthographic frame; camera-space placement
     # keeps the legend fixed inside the exported section plate.
-    label_y=(15.2,13.4,11.8,10.2,-14.2,-16.0)
+    label_y=(11.2,9.8,8.4,7.0,-10.0,-11.4)
     for label_index,label_obj in enumerate(section_label_objects):
         label_obj.parent=section_cam
-        label_obj.location=(-22.0,label_y[label_index],-10.0)
+        label_obj.location=(-16.5,label_y[label_index],-10.0)
+        label_obj.data.size=(.46,.36,.36,.36,.38,.32)[label_index]
         label_obj.rotation_euler=(0.0,0.0,0.0)
     render_plate()
     for ob in section_objects:
