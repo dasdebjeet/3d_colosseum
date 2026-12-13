@@ -2569,8 +2569,11 @@ def validate():
     for panel in arcade_spandrels:
         coords=[v.co for v in panel.data.vertices]
         radial_depth=max(v.y for v in coords)-min(v.y for v in coords)
-        vertical_min=min(v.z for v in coords)
-        vertical_max=max(v.z for v in coords)
+        # Cube mesh vertices are object-local; compare their transformed
+        # world-space elevations with the wall's world-space bearing datum.
+        world_z=[(panel.matrix_world @ v.co).z for v in panel.data.vertices]
+        vertical_min=min(world_z)
+        vertical_max=max(world_z)
         wall_bottom=float(panel.get("wall_bottom_z_m",-999))
         assert abs(radial_depth-1.90)<.015, "Inner arcade spandrel must span the full wall depth with visible bearing overlap"
         assert abs(float(panel.get("bearing_depth_m",0))-radial_depth)<.015
