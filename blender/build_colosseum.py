@@ -2782,11 +2782,11 @@ def main():
             ob.hide_render=not keep
     vault_study_cam=setup_camera(
         "Presentation | radial vault bearing study",
-        (-11,52,21),(9,49,18),16,
+        (-11,52,31),(9,49,18),13,
         OUT/"colosseum-radial-vault-bearing.png",
     )
     vault_study_cam.data.type="ORTHO"
-    vault_study_cam.data.ortho_scale=16
+    vault_study_cam.data.ortho_scale=13
     render_plate()
     for ob,was_hidden in vault_study_visibility:
         ob.hide_render=was_hidden
