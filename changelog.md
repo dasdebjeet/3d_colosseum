@@ -314,3 +314,11 @@
 3. **Change:** Exclude radial wall-return meshes from the focused middle-tier close-up while retaining the annular wall, arches, piers and spandrels; keep all structural meshes in the actual model and other renders.
 4. **Result:** The next full build will produce a cleaner bearing diagnostic image without removing or modifying any load-bearing geometry.
 5. **Decision:** Pending fresh full-build validation, Pages deployment and visual inspection of the revised close-up.
+
+
+## Task 39 — fully isolate the bearing close-up
+1. **Goal:** Remove unrelated monument geometry from the focused inner-bearing diagnostic render.
+2. **Reference preview:** Task 38 excluded named radial returns, but the close-up still contained unrelated stair, gallery and surrounding meshes that obscured the bearing interface.
+3. **Change:** Hide every mesh during the close-up pass except middle-tier ambulacrum arches, piers, spandrels and the continuous annular wall; restore each mesh's prior render visibility immediately afterward.
+4. **Result:** The next full build will render the bearing assembly as an isolated structural study without changing the saved model geometry or other presentation views.
+5. **Decision:** Pending fresh Blender validation, Pages deployment and inspection of the isolated close-up before accepting bearing alignment.
