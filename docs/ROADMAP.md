@@ -37,7 +37,7 @@
 - [x] Verify all three concentric inner wall rings sit directly over their corresponding arch-bearing lines.
 - [x] Verify inner arches, piers and wall rings align in plan and elevation; resolve any floating, offset or intersecting geometry.
 - [ ] Check the inner-to-outer arcade level alignment and the relationship between arcade walls, gallery decks and cavea.
-- [ ] Validate the six major radial stair/support walls and their intersections with the annular galleries.
+- [x] Validate the six major radial stair/support walls and their intersections with the annular galleries.
 - [ ] Validate radial vault ribs, vault crowns, corridors and gallery connections as continuous, believable structure.
 - [ ] Preserve the integrated southern collapse while confirming the surviving inner annular structure remains continuous.
 - [ ] Accept this milestone only after close-up, plan, elevation, interior and cutaway renders have been inspected—not from CI assertions alone.
@@ -45,6 +45,8 @@
 #**Active structural QA — Task 44:** Full-build validation now measures generated arch-mesh depth and crown height, plus annular-wall vertex offsets along the true ellipse normals. This replaces reliance on design metadata alone for the 1.6 m bearing depth and complements the 0.30 m overlap assertions. Await the full build and inspect all bearing diagnostics before acceptance.
 
 **Active structural QA — Task 46:** Task 45's geometry checks and Pages deployment passed (run `49062297685`), but its wide support render is inconclusive at the individual bearing contacts. A focused render now isolates one paired support lane with the three annular wall bodies; inspect it before accepting the six radial supports. The new diagnostic is included in the full render validator and Pages gallery.
+
+**Active structural QA — Task 47:** The inner annular bearing assembly and six radial stair/support walls are now accepted. The next review targets radial vault ribs, crowns, corridor spans and their connections into the annular galleries; verify continuity and support at the gallery landings before proceeding to architectural detail.
 
 ## Milestone 2B — Monument proportions and architectural coherence
 - [ ] Compare the elliptical footprint, arena and outer-shell proportions with the reference gallery.
