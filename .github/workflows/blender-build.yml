@@ -107,6 +107,9 @@ jobs:
             --strip-components=1 -C "$install_dir"
           echo "$install_dir" >> "$GITHUB_PATH"
 
+      - name: Add cached Blender installation to PATH
+        run: echo "$RUNNER_TEMP/blender-$BLENDER_VERSION" >> "$GITHUB_PATH"
+
       - name: Confirm Blender version
         run: |
           blender --version | tee "$RUNNER_TEMP/blender-version.txt"
