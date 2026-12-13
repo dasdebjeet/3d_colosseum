@@ -131,3 +131,19 @@ The full-profile build and Pages deployment passed in run `49135083254`. The dow
 **Remaining limits:** the passage floor remains a procedural wall-base datum, not a measured archaeological elevation or a modeled finished walking surface. The section confirms a transverse arch profile and a gallery opening, but it does not establish the archaeological floor construction or prove the separate radial-vault/cavea load path. The radial-vault section still reads as a shallow strip and its clearance remains unresolved.
 
 **Decision:** the lane-2 wall orientation and gallery-crossing geometry are corrected and internally validated. Task 50 remains in progress pending a defensible walking-surface/floor treatment and final passage-to-annular-circulation review. Task 47 remains open; no radial-vault rise or floor slab is accepted from this diagnostic.
+
+
+### Task 51 — world-space stair, passage and gallery measurements (run 49145520403)
+
+The generated measurement file `task51-floor-stair-measurements.json` compares the north lane-2 passage against actual stair-tread mesh vertices at matching world-space Y positions. It samples 35 overlapping treads and samples the continuous barrel-web intrados across each tread's actual X extent.
+
+- Stair tread top minus passage wall-base datum ranges from **-2.642 m to +1.541 m**. The stair and passage ramp profiles are not aligned.
+- Mesh-derived stair-to-intrados clearance ranges from **1.952 m to 6.302 m** over the sampled tread widths. This is a geometric clearance measurement, not a code-compliance or historical dimension.
+- At gallery rows 12, 24 and 36, gallery surface minus passage wall-base datum is respectively **+1.095 m, -0.382 m and -1.858 m** at matching world-space Y positions.
+- The adjacent stair treads at each gallery transition straddle the gallery elevation: the lower-index tread is 0.52 m below and the next tread is 0.06 m above the gallery surface.
+
+A previous validator compared the passage and gallery using the same normalized row parameter. That was invalid because the passage and cavea use different radial extents. The normalized-parameter assertion has been removed; the builder now reports gallery offsets at matching world-space stations. The passage wall-base line remains a procedural datum, not a built floor or archaeological survey.
+
+**Visual review:** the transverse bay-21 section still shows the passage arch well above the gallery surface and a separate shallow radial-vault fragment. The 3D interface render shows the continuous barrel web and gallery returns, but does not establish a connected longitudinal floor/stair/landing system.
+
+**Decision:** Task 51 is a diagnostic result, not acceptance. Do not shift stairs, alter the passage ramp, or add a finished floor slab until a defensible common circulation profile is established from the historical references and the model's distinct radial extents. Task 47 remains open.
