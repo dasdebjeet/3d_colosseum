@@ -2214,60 +2214,114 @@ def validate():
         passage_gallery_checks.append(abs((gallery_z-floor_z)-.04))
     assert max(passage_gallery_checks)<1e-6, "Radial passage floor datum no longer aligns with gallery levels"
 
-    # Task 51: compare the procedural lane-2 ramp datum with the actual
-    # generated stair-tread top vertices. This is a measurement only: do not
-    # silently move stairs or invent a floor slab before reviewing the result.
+    # Task 51: compare the north passage ramp and stair flight at matching
+    # world-space Y positions. The cavea stair and passage use different
+    # radial extents, so their normalized row indices are not interchangeable.
     lane2_steps=[o for o in meshes
                  if o.name.startswith("Vomitorium | lane 2 | step ")]
+    lane2_walls=[o for o in meshes
+                 if o.name.startswith("Vomitoria passage | lane 2 | wall ")]
+    lane2_web=bpy.data.objects.get(
+        "Vomitoria passage | lane 2 | continuous barrel vault web")
     assert len(lane2_steps)==P["cavea_rows"], (
         "Task 51 expected one north lane-2 stair tread per cavea row; got %d"%
         len(lane2_steps))
+    assert len(lane2_walls)==16 and lane2_web is not None, (
+        "Task 51 requires 16 actual passage wall segments and the continuous vault web")
+
+    # Wall-base samples come from generated wall metadata and are checked
+    # against each wall's transformed lower mesh vertices above. Interpolate
+    # only within the actual station-centre range; do not extrapolate beyond it.
+    wall_stations=[]
+    for wall in lane2_walls:
+        station_y=float(wall.get("passage_centerline_y_m"))
+        datum_z=float(wall.get("passage_floor_datum_z_m"))
+        actual_bottom=min((wall.matrix_world @ v.co).z for v in wall.data.vertices)
+        assert abs(actual_bottom-datum_z)<.015, (
+            "Task 51 passage wall base differs from its encoded datum")
+        wall_stations.append((station_y,datum_z))
+    wall_stations.sort()
+    station_ys=[p[0] for p in wall_stations]
+
+    # Extract the actual intrados crown from the first (inner) shell of the
+    # generated barrel web. Its transverse midpoint is theta=pi/2.
+    longitudinal_steps=64
+    transverse_steps=24
+    crown_samples=[]
+    for longitudinal_idx in range(longitudinal_steps+1):
+        vertex_idx=longitudinal_idx*(transverse_steps+1)+transverse_steps//2
+        world=lane2_web.matrix_world @ lane2_web.data.vertices[vertex_idx].co
+        crown_samples.append((world.y,world.z))
+    crown_samples.sort()
+
+    def interpolate(samples, y):
+        ys=[p[0] for p in samples]
+        if y<ys[0] or y>ys[-1]:
+            return None
+        hi=next((i for i,v in enumerate(ys) if v>=y),len(ys)-1)
+        if hi==0 or abs(ys[hi]-y)<1e-8:
+            return samples[hi][1]
+        y0,z0=samples[hi-1]; y1,z1=samples[hi]
+        alpha=(y-y0)/(y1-y0)
+        return z0+(z1-z0)*alpha
+
     task51_samples=[]
-    for step in lane2_steps:
+    for step in sorted(lane2_steps,key=lambda o:o.name):
         row_number=int(step.name.rsplit(" ",1)[-1])
-        actual_top=max((step.matrix_world @ v.co).z for v in step.data.vertices)
-        radial_t=(row_number-.5)/P["cavea_rows"]
-        expected_floor=1.8+radial_t*(P["cavea_rows"]*P["cavea_row_rise"])
         center=step.matrix_world.translation
+        y=center.y
+        if y<station_ys[0] or y>station_ys[-1]:
+            continue
+        passage_datum=interpolate(wall_stations,y)
+        crown_z=interpolate(crown_samples,y)
+        actual_top=max((step.matrix_world @ v.co).z for v in step.data.vertices)
         task51_samples.append({
-            "row":row_number,
-            "radial_t":round(radial_t,6),
-            "world_y_m":round(center.y,4),
+            "stair_row":row_number,
+            "world_y_m":round(y,4),
             "stair_tread_top_z_m":round(actual_top,4),
-            "passage_wall_base_datum_z_m":round(expected_floor,4),
-            "stair_minus_passage_datum_m":round(actual_top-expected_floor,4),
+            "passage_wall_base_datum_z_m":round(passage_datum,4),
+            "stair_minus_passage_datum_m":round(actual_top-passage_datum,4),
+            "vault_intrados_crown_z_m":round(crown_z,4),
+            "datum_to_intrados_crown_m":round(crown_z-passage_datum,4),
         })
+    assert len(task51_samples)>=30, (
+        "Task 51 matched too few stair treads to the actual passage station range")
     task51_deltas=[x["stair_minus_passage_datum_m"] for x in task51_samples]
+    task51_headroom=[x["datum_to_intrados_crown_m"] for x in task51_samples]
     task51_metrics={
         "lane":2,
         "sample_count":len(task51_samples),
+        "comparison_method":"world-space Y matching; piecewise interpolation between actual passage wall-base station centres",
         "stair_minus_passage_datum_min_m":min(task51_deltas),
         "stair_minus_passage_datum_max_m":max(task51_deltas),
         "stair_minus_passage_datum_mean_m":sum(task51_deltas)/len(task51_deltas),
+        "datum_to_intrados_crown_min_m":min(task51_headroom),
+        "datum_to_intrados_crown_max_m":max(task51_headroom),
         "gallery_rows":{},
-        "interpretation":"Measured vertical offsets between actual stair-tread top vertices and the procedural passage wall-base datum; not a floor-slab or archaeological survey measurement.",
+        "interpretation":"The stair treads and passage datum are separate generated systems. Measurements use overlapping world-space positions only. The wall-base datum is procedural, not a constructed floor slab or archaeological survey elevation.",
         "samples":task51_samples,
     }
     for row_number in (12,24,36):
-        # A landing at cavea row N is reached by the next stair tread,
-        # whose one-based name is N+1 (the builder's loop is zero-based).
-        sample=next(x for x in task51_samples if x["row"]==row_number+1)
+        gallery_y=30.0+(40.0-30.0)*(row_number/P["cavea_rows"])
+        sample=min(lane2_steps,key=lambda o:abs(o.matrix_world.translation.y-gallery_y))
+        stair_top=max((sample.matrix_world @ v.co).z for v in sample.data.vertices)
+        passage_datum=interpolate(wall_stations,gallery_y)
         gallery_z=1.8+row_number*P["cavea_row_rise"]+.04
-        landing_t=row_number/P["cavea_rows"]
-        landing_passage_datum=1.8+landing_t*(P["cavea_rows"]*P["cavea_row_rise"])
         task51_metrics["gallery_rows"][str(row_number)]={
-            "approach_stair_row":sample["row"],
-            "stair_tread_top_z_m":sample["stair_tread_top_z_m"],
+            "gallery_centerline_y_m":round(gallery_y,4),
+            "approach_stair_row":int(sample.name.rsplit(" ",1)[-1]),
+            "approach_stair_world_y_m":round(sample.matrix_world.translation.y,4),
+            "stair_tread_top_z_m":round(stair_top,4),
             "gallery_surface_z_m":round(gallery_z,4),
-            "stair_minus_gallery_m":round(sample["stair_tread_top_z_m"]-gallery_z,4),
-            "passage_datum_z_m":round(landing_passage_datum,4),
-            "gallery_minus_passage_datum_m":round(gallery_z-landing_passage_datum,4),
+            "stair_minus_gallery_m":round(stair_top-gallery_z,4),
+            "passage_wall_base_datum_z_m":round(passage_datum,4),
+            "gallery_minus_passage_datum_m":round(gallery_z-passage_datum,4),
         }
     (OUT/"task51-floor-stair-measurements.json").write_text(
         json.dumps(task51_metrics,indent=2)+"\\n",encoding="utf-8")
-    progress("TASK51 lane-2 stair vs passage datum: min %.3fm / max %.3fm / mean %.3fm"%
-             (min(task51_deltas),max(task51_deltas),
-              sum(task51_deltas)/len(task51_deltas)))
+    progress("TASK51 world-matched lane-2 samples: %d; stair-datum %.3f..%.3fm; crown clearance %.3f..%.3fm"%
+             (len(task51_samples),min(task51_deltas),max(task51_deltas),
+              min(task51_headroom),max(task51_headroom)))
     # The present-day model intentionally removes the southern 150-degree arcade sector.
     # Validate the remaining north shell against its actual ~40% bay coverage,
     # rather than the obsolete near-complete-facade threshold.
