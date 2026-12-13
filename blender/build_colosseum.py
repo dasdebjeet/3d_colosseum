@@ -2764,29 +2764,78 @@ def validate():
             "units":"metres","status":"procedural geometry checks passed; dimensions are reconstruction parameters"}
 
 def export_optimized_browser_glb(path):
-    """Export the current scene directly for a fast, lossless browser GLB.
+    """Create a browser-only, material-batched copy of the scene.
 
-    Keep architectural objects separate in the editable scene and avoid the
-    expensive duplicate/apply/join pass. Viewer interaction improvements are
-    handled by the web component; geometry batching needs a separately
-    benchmarked exporter before it is enabled.
+    The editable .blend keeps every architectural object separate. For the
+    GLB, temporary object copies are joined by identical material-slot layout
+    to reduce thousands of tiny draw calls to a small set of material batches.
+    Source mesh datablocks and the authored scene are never modified.
     """
-    bpy.ops.object.select_all(action="DESELECT")
-    export_objects=[]
-    for obj in bpy.context.scene.objects:
-        if obj.type!="MESH" or obj.name.startswith("Section |") or obj.name=="Site ground":
-            continue
-        obj.select_set(True)
-        export_objects.append(obj)
-    bpy.context.view_layer.objects.active=export_objects[0] if export_objects else None
-    bpy.ops.export_scene.gltf(
-        filepath=str(path),
-        export_format="GLB",
-        export_cameras=False,
-        export_lights=False,
-        use_selection=True,
-    )
-    bpy.ops.object.select_all(action="DESELECT")
+    scene=bpy.context.scene
+    batch_collection=bpy.data.collections.new("__GLB_EXPORT_BATCHES__")
+    scene.collection.children.link(batch_collection)
+    groups={}
+    source_count=0
+    try:
+        for obj in scene.objects:
+            if obj.type!="MESH" or obj.name.startswith("Section |") or obj.name=="Site ground":
+                continue
+            source_count+=1
+            material_key=tuple(
+                mat.as_pointer() if mat else 0
+                for mat in obj.data.materials
+            )
+            copy_obj=obj.copy()
+            # Share the original mesh datablock: joining temporary objects
+            # creates a new combined mesh and leaves the authored source intact.
+            copy_obj.data=obj.data
+            copy_obj.parent=None
+            copy_obj.matrix_world=obj.matrix_world.copy()
+            copy_obj.hide_viewport=False
+            copy_obj.hide_render=False
+            copy_obj.hide_set(False)
+            batch_collection.objects.link(copy_obj)
+            groups.setdefault(material_key,[]).append(copy_obj)
+
+        batch_objects=[]
+        for batch_index,group in enumerate(groups.values(),start=1):
+            bpy.ops.object.select_all(action="DESELECT")
+            for obj in group:
+                obj.select_set(True)
+            active=group[0]
+            bpy.context.view_layer.objects.active=active
+            if len(group)>1:
+                bpy.ops.object.join()
+            active.name="GLB material batch %02d" % batch_index
+            batch_objects.append(active)
+
+        bpy.ops.object.select_all(action="DESELECT")
+        for obj in batch_objects:
+            obj.select_set(True)
+        bpy.context.view_layer.objects.active=batch_objects[0] if batch_objects else None
+        bpy.ops.export_scene.gltf(
+            filepath=str(path),
+            export_format="GLB",
+            export_cameras=False,
+            export_lights=False,
+            use_selection=True,
+        )
+        bpy.ops.object.select_all(action="DESELECT")
+        return {
+            "source_mesh_objects":source_count,
+            "export_mesh_objects":len(batch_objects),
+            "material_batches":len(groups),
+        }
+    finally:
+        # Remove only the temporary export objects/meshes. Original objects
+        # still own their shared mesh datablocks.
+        for obj in list(batch_collection.objects):
+            mesh=obj.data if obj.type=="MESH" else None
+            bpy.data.objects.remove(obj,do_unlink=True)
+            if mesh and mesh.users==0:
+                bpy.data.meshes.remove(mesh)
+        bpy.data.collections.remove(batch_collection)
+        bpy.ops.object.select_all(action="DESELECT")
 
 
 def main():
@@ -3771,13 +3820,14 @@ def main():
         # they exist only to make the dedicated cutaway render read correctly.
         progress("START optimized GLB export")
         export_started = time.perf_counter()
-        export_optimized_browser_glb(OUT/"colosseum.glb")
+        browser_export_stats=export_optimized_browser_glb(OUT/"colosseum.glb")
         glb_path = OUT/"colosseum.glb"
         if not glb_path.is_file() or glb_path.stat().st_size < 100_000:
             raise RuntimeError("Browser GLB export missing or unexpectedly small")
         preview_report["browser_model"] = {
             "file": glb_path.name,
             "bytes": glb_path.stat().st_size,
+            **browser_export_stats,
         }
         (OUT/"preview-renders.json").write_text(
             json.dumps(preview_report,indent=2)+"\n",encoding="utf-8")
