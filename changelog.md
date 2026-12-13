@@ -364,11 +364,11 @@
 2. **Reference preview:** Task 44's isolated support render showed the retaining webs and shoulders near the gallery rings, but their previous elevations left small vertical gaps at the bearing interfaces.
 3. **Change:** Raise retaining-web crowns to 0.02 m below the cavea soffit, raise gallery cross-heads by 0.60 m, and validate generated mesh overlap vertically and against the annular wall footprint in plan.
 4. **Result:** The full build now checks all six retaining webs and eighteen cross-heads for actual vertical intersections and plan overlap with their corresponding gallery bearing bands.
-5. **Decision:** Generated-mesh overlap checks passed in Blender CI and Pages deployed successfully (run `49062297685`). The wide support render is still too distant to visually confirm each connection, so a dedicated close-up is required before accepting the radial supports.
+5. **Decision:** Generated-mesh overlap checks passed in Blender CI and Pages deployed successfully (run `49062297685`). The focused Task 46 view then confirmed both support walls meet the three annular bearing rings through their raised cross-heads.
 
 ## Task 46 — add a focused radial support connection view
 1. **Goal:** Make the radial retaining-web and gallery cross-head connections visually inspectable at useful scale.
 2. **Reference preview:** Task 45 passed mesh-overlap validation and Pages deployment, but the wide isolated support view did not make individual cross-head contacts legible.
 3. **Change:** Add a dedicated render isolating one paired radial support lane with all three annular wall bodies; include it in full-profile renders, validation and the Pages preview gallery.
 4. **Result:** The next full development build will publish a focused connection study without changing the quick render profile.
-5. **Decision:** Pending full Blender validation, visual inspection of the new connection render and automatic Pages deployment.
+5. **Decision:** Accepted: the full Blender validator and Pages deployment passed in run `49063138510`; the focused render visibly confirms the paired support walls meet all three annular rings through the gallery cross-heads.
