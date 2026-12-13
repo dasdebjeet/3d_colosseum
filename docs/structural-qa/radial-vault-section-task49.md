@@ -118,3 +118,16 @@ The inspection exposes a source-geometry issue rather than another camera issue:
 - The generated passage wall bases do encode a longitudinal ramp profile, but the current scene has no explicit walkable floor mesh for this covered lane. The wall-base datum remains a procedural assumption, not archaeological survey evidence.
 
 **Decision:** Task 50 remains in progress and Task 47 remains unaccepted. This diagnostic is evidence that the current passage construction is incomplete as a continuous covered corridor; it is not evidence that the real Colosseum had eight exposed arch rings. Do not add a barrel-vault web, floor slab, or alter the radial vault rise until the corridor's structural typology and bay alignment are resolved against the historical/architectural references. The next source-level review must determine how the transverse rings, longitudinal vault web, radial bay-21 vault and annular gallery are intended to connect in three dimensions.
+
+
+### Task 50 follow-up — radial wall frame and gallery crossings (run 49135083254)
+
+A source-level coordinate audit corrected the lane frame. Passage stations progress radially from the arena toward the outer ambulatory; the ellipse tangent is the transverse direction, not the longitudinal passage axis. The earlier wall correction had therefore placed the side walls as repeated transverse barriers. The current builder offsets wall centres along the circumferential tangent and aligns each wall's long axis with the radial lane. The validator measures both the actual world-space centre and transformed local X axis for all 48 wall segments.
+
+The three surviving praecinctio walks now have a passage-width interruption at the north lane-2 crossing. Each gallery is split into west and east returns around a 4.90 m nominal opening (2.45 m half-width). The validator requires exactly two returns at each of the three levels and checks their opening metadata. This removes the previous continuous gallery slabs that physically crossed the covered passage.
+
+The full-profile build and Pages deployment passed in run `49135083254`. The downloaded 3D interface render was inspected: the side walls now follow the radial tunnel, the continuous barrel web is present between the transverse arch ribs, and the three annular gallery walks terminate on either side of the passage opening. The bay-21 section now visibly shows the gallery-surface interruption at the passage. The cutaway retains the overall monument and southern collapse.
+
+**Remaining limits:** the passage floor remains a procedural wall-base datum, not a measured archaeological elevation or a modeled finished walking surface. The section confirms a transverse arch profile and a gallery opening, but it does not establish the archaeological floor construction or prove the separate radial-vault/cavea load path. The radial-vault section still reads as a shallow strip and its clearance remains unresolved.
+
+**Decision:** the lane-2 wall orientation and gallery-crossing geometry are corrected and internally validated. Task 50 remains in progress pending a defensible walking-surface/floor treatment and final passage-to-annular-circulation review. Task 47 remains open; no radial-vault rise or floor slab is accepted from this diagnostic.
