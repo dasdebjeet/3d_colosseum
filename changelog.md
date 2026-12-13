@@ -389,3 +389,10 @@
 3. **Change:** Isolate one northern bay across both vault tiers, remove the obscuring bearing-ring sectors from this diagnostic only, and retain the real rib/web meshes.
 4. **Result:** Run `49076142017` passed Blender validation and Pages deployment; the focused render was downloaded and inspected.
 5. **Decision:** Accepted as a diagnostic. The image reveals a likely section/headroom problem, not proof of an acceptable vault. Task 47 remains open pending Task 49's structural section review.
+
+## Task 49 — measure the radial-vault section and clearance envelope
+1. **Goal:** Determine whether the current radial vault profile forms a plausible corridor roof and whether it clears the cavea soffit.
+2. **Reference preview:** Task 48's ring-free render showed a nearly flat vault strip; the source uses a 10.00 m radial span and 0.20 m intrados rise.
+3. **Change:** Audit the span/rise ratio, extrados envelope, spring-line offset and existing soffit-clearance checks; document what those checks do and do not establish.
+4. **Result:** Added `docs/structural-qa/radial-vault-section-task49.md`. The rise/span ratio is 2.0%; extrados rise is 0.75 m, and the existing validator requires at least 0.12 m soffit clearance.
+5. **Decision:** Not accepted. A finished corridor-floor datum is missing, so usable headroom is unknown. Establish the floor datum and inspect a complete section before changing vault geometry or accepting Task 47.
