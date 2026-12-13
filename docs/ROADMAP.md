@@ -104,8 +104,15 @@ Dimensions not directly established by reliable references remain explicit recon
 
 
 ### Task 48 — isolate radial vault bearing interfaces
-- **Status:** In progress.
-- Add a focused side-on Blender render of three adjacent surviving bays across both radial-vault tiers.
-- Keep the southern collapse unchanged and preserve the existing full/quick CI profile split.
-- Require the new render in the full-profile artifact validator and development Pages gallery.
-- Inspect the generated image before accepting Task 47's radial vault bearing correction.
+- **Status:** Complete as a diagnostic; Task 47 remains unaccepted.
+- The focused render now isolates one northern bay across both vault tiers without the annular ring sectors obscuring the springing faces.
+- Run `49076142017` passed Blender validation and development Pages deployment.
+- Visual inspection shows the selected vault assembly reads as an almost-flat strip rather than a legible vaulted corridor. The diagnostic therefore exposed a deeper geometry/headroom question; it does not prove the current vault form is architecturally acceptable.
+
+### Task 49 — verify radial-vault section, orientation and usable clearance
+- **Status:** Active.
+- Measure the actual generated web/rib profile, radial span, crown rise and clearance to the cavea soffit for both tiers.
+- Produce a true sectional diagnostic that shows the corridor cross-section and its connection to the gallery bearing lines.
+- Determine whether the current 0.20 m rise and spring-line placement create a passable corridor or merely a shallow structural shell.
+- Do not increase the rise or move the spring line until the seating envelope and bearing constraints are quantified.
+- Keep Task 47 open until the revised section is visually and dimensionally accepted.
