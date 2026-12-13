@@ -30,7 +30,7 @@
 
 ## Active structural verification track
 
-**Current task:** Task 37 — full-preview render validation. The full-profile validator now requires all eight renders, including the dedicated middle-tier bearing close-up; the quick profile remains at six renders. The corrected full build and Pages deployment are pending, followed by visual inspection. No bearing geometry is accepted yet.
+**Current task:** Task 38 — declutter the inner-bearing diagnostic view. Task 37's full build passed all eight-render validation, exported the editable BLEND and browser GLB, and deployed the development Pages site. Visual inspection found the close-up obstructed by radial wall returns, so Task 38 removes those returns from that diagnostic render only; the structural meshes remain in the model. No bearing geometry is accepted yet.
 
 ### Milestone 2A — Inner arcade and load-bearing geometry
 - [ ] Inspect the dedicated close-up render: arch crowns, 0.30 m wall/arch overlap, full 1.6 m bearing depth, spandrels and shared pier heads.
