@@ -1561,7 +1561,10 @@ def build_ambulacrum_arcades():
             nx/=normal_len
             ny/=normal_len
             bearing_rotation=math.atan2(-nx,ny)
-            pier_height=1.45 if in_southern_collapse else 3.0
+            # The southern collapse belongs to the outer shell. These inner
+            # ambulacrum rings remain continuous, so every pier must reach
+            # the arch spring line even in the southern sector.
+            pier_height=3.0
             pier=cube(
                 "Ambulacrum | level %d | pier %02d"%(level,i+1),
                 (x+nx*bearing_offset,y+ny*bearing_offset,spring_z-1.35),
