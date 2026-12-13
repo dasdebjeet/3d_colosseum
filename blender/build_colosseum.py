@@ -2853,16 +2853,23 @@ def main():
     # web remain in their authored positions, so both bearing ends are visible
     # against the neutral background and can be compared with mesh validation.
     vault_study_visibility=[]
-    selected_bays=("bay 21 ",)
+    # Show the two radial bays flanking north lane 2 together with the
+    # passage roof, its transverse rings, side walls and annular gallery
+    # surfaces. Lane 2 lies on the bay-20/21 boundary; showing only bay 21
+    # falsely suggests that it is the passage's own radial axis.
+    selected_bays=("bay 20 |","bay 21 |")
     for ob in scene.objects:
         if ob.type=="MESH":
             vault_study_visibility.append((ob,ob.hide_render))
             name=ob.name
-            keep=(
-                name.startswith("Radial vault | tier ")
+            radial_bay=(
+                name.startswith("Radial vault | tier 1 |")
                 and any(token in name for token in selected_bays)
                 and ("| arch" in name or "| web" in name)
             )
+            lane2_passage=name.startswith("Vomitoria passage | lane 2 |")
+            gallery=name.startswith("Praecinctio | gallery ")
+            keep=radial_bay or lane2_passage or gallery
             ob.hide_render=not keep
     vault_study_cam=setup_camera(
         "Presentation | radial vault bearing study",
