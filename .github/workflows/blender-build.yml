@@ -36,7 +36,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:
-      COLOSSEUM_PREVIEW_PROFILE: ${{ github.event_name == 'workflow_dispatch' && inputs.profile || 'quick' }}
+      COLOSSEUM_PREVIEW_PROFILE: ${{ github.event_name == 'workflow_dispatch' && inputs.profile || (github.event_name == 'push' && 'full' || 'quick') }}
       BLENDER_VERSION: "5.3.1"
       BLENDER_ARCHIVE: blender-5.3.1-linux-x64.tar.xz
       BLENDER_BASE_URL: https://download.blender.org/release/Blender5.3
@@ -251,7 +251,7 @@ jobs:
           retention-days: 30
 
       - name: Assemble development Pages site
-        if: github.ref == 'refs/heads/development' && github.event_name == 'workflow_dispatch' && inputs.profile == 'full'
+        if: github.ref == 'refs/heads/development' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.profile == 'full'))
         env:
           BUILD_COMMIT: ${{ github.sha }}
           RUN_NUMBER: ${{ github.run_number }}
@@ -363,7 +363,7 @@ jobs:
           JSON
 
       - name: Upload GitHub Pages artifact
-        if: github.ref == 'refs/heads/development' && github.event_name == 'workflow_dispatch' && inputs.profile == 'full'
+        if: github.ref == 'refs/heads/development' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.profile == 'full'))
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./site
@@ -380,7 +380,7 @@ jobs:
       group: colosseum-pages-development
       cancel-in-progress: true
     environment:
-      name: github-pages-development
+      name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Configure GitHub Pages
