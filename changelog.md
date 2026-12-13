@@ -322,3 +322,11 @@
 3. **Change:** Hide every mesh during the close-up pass except middle-tier ambulacrum arches, piers, spandrels and the continuous annular wall; restore each mesh's prior render visibility immediately afterward.
 4. **Result:** The next full build will render the bearing assembly as an isolated structural study without changing the saved model geometry or other presentation views.
 5. **Decision:** Pending fresh Blender validation, Pages deployment and inspection of the isolated close-up before accepting bearing alignment.
+
+
+## Task 40 — restore continuous southern inner-arcade supports
+1. **Goal:** Seat every inner ambulacrum arch on a full-height pier, including the southern sector.
+2. **Reference preview:** Task 39 isolated the bearing assembly and exposed shortened southern piers beneath otherwise continuous arches.
+3. **Change:** Keep the inner ambulacrum piers at 3.0 m throughout; confine southern collapse and shortened remnants to the outer shell.
+4. **Result:** The inner arcade now has pier geometry intended to reach the arch spring line around the full ellipse; verify with a fresh close-up and elevation.
+5. **Decision:** Pending Blender validation, Pages deployment and visual inspection of the new bearing renders.
