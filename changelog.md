@@ -351,3 +351,10 @@
 3. **Change:** Reduce the orthographic elevation scale from 180 m to 105 m while keeping the full three-tier assembly centered in the diagnostic view.
 4. **Result:** The next full preview will render a closer elevation intended to expose pier, arch-crown and annular-wall relationships more clearly.
 5. **Decision:** Accepted as a diagnostic framing improvement: the revised elevation visibly separates all three arcade levels; full bearing acceptance remains pending dimensional and contact verification. Blender validation and Pages deployment passed in run `49060191347`.
+
+## Task 44 — validate actual inner-bearing mesh dimensions
+1. **Goal:** Prove the generated annular walls and arch rings share the intended 1.6 m bearing depth and 0.30 m vertical crown overlap.
+2. **Reference preview:** Task 43 made the three-tier elevation readable, but the existing checks relied mainly on stored design parameters rather than measuring the generated mesh vertices.
+3. **Change:** Store each arch's bearing frame, measure actual arch vertex depth and crown height, and project annular-wall vertices onto their true ellipse normals to verify the full 1.6 m wall thickness.
+4. **Result:** Full-build validation now tests generated geometry dimensions directly across all three inner arcade tiers, in addition to the existing ring-count and overlap checks.
+5. **Decision:** Pending a fresh full Blender build, validator result, visual review and automatic Pages deployment.
