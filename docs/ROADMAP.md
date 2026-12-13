@@ -142,3 +142,12 @@ Dimensions not directly established by reliable references remain explicit recon
 - Run 395 measured a 0.0242 m radial overrun at level 2, pier 01. The cause is the small frame divergence between each bay's tangent-laid arch and the ellipse-normal pier at the bay boundary.
 - Corrected the actual pier radial bearing depth from 1.60 m to 1.68 m; the arch bearing depth remains 1.60 m. The larger footprint is still checked against the actual annular floor mesh.
 - Run 396 is validating the complete three-level geometry. Acceptance requires a successful full Blender build, inspected bearing close-up/elevation, and successful development Pages deployment.
+
+
+### Task 55 — unify the radial passage, stair and gallery datum
+- Task 51 exposed incompatible generated elevations: gallery-minus-passage offsets were +1.095 m, -0.382 m and -1.858 m at rows 12, 24 and 36.
+- The passage spans a shorter radial interval than the cavea. Its station parameter is now mapped onto the cavea's actual radial interval before deriving floor elevation from the 48-row, 0.58 m tread rise.
+- The shared profile is applied to passage wall bases, transverse arch rings and continuous barrel-vault webs; it is designed to meet all three generated annular gallery elevations exactly.
+- New validation checks transformed wall-base heights against the shared profile and checks gallery landing alignment. Existing world-space stair-to-intrados sampling remains the clearance gate.
+- This is a coordinated procedural reconstruction datum, not an archaeological survey elevation. Keep Task 47 open until the updated bay-21 section, 3D passage view, clearances and Pages deployment are inspected.
+- QA details: `docs/structural-qa/circulation-datum-task55.md`.
