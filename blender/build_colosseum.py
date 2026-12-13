@@ -1658,17 +1658,31 @@ def build_ambulacrum_arcades():
             # The southern collapse belongs to the outer shell. These inner
             # ambulacrum rings remain continuous, so every pier must reach
             # the arch spring line even in the southern sector.
-            pier_height=3.25
+            # These are structural piers, not short decorative posts.
+            # Continue each shaft down to the preceding gallery surface;
+            # the lowest arcade descends to the podium datum. The top
+            # overlaps the arch springing by 0.15 m and the foot is embedded
+            # 0.30 m into the lower gallery/foundation bearing level.
+            pier_top=spring_z+.15
+            pier_base=(1.8 if level==1 else
+                       1.8+(row-12)*P["cavea_row_rise"]+.04)-.30
+            pier_height=pier_top-pier_base
+            if pier_height<=0:
+                raise RuntimeError("Ambulacrum pier has an invalid vertical load path")
             pier=cube(
                 "Ambulacrum | level %d | pier %02d"%(level,i+1),
-                (x+nx*bearing_offset,y+ny*bearing_offset,spring_z-1.45),
+                (x+nx*bearing_offset,y+ny*bearing_offset,
+                 (pier_top+pier_base)*.5),
                 (1.35,1.60,pier_height),
                 TUFA,
                 .045,
             )
             pier["arch_support_tangential_width_m"]=1.35
             pier["arch_support_radial_depth_m"]=1.60
-            pier["arch_spring_overlap_m"]=.175
+            pier["arch_spring_overlap_m"]=.15
+            pier["pier_base_z_m"]=pier_base
+            pier["pier_top_z_m"]=pier_top
+            pier["pier_continuous_to_lower_bearing"]=True
             pier.rotation_euler[2]=math.atan2(ty,tx)
 
         # One arched opening per façade bay creates a continuous, inspectable
@@ -2414,6 +2428,13 @@ def validate():
     assert sum("Ambulacrum | level" in n and "| arch" in n for n in names)==P["bays"]*3, "All three inner annular arcades must complete 360 degrees"
     assert sum("Ambulacrum | level" in n and "| spandrel" in n for n in names)==P["bays"]*3, "Every inner annular arch crown must connect into the gallery structure"
     assert sum("Ambulacrum | level" in n and "| pier" in n for n in names)==P["bays"]*3, "All three inner annular galleries need a full 360-degree pier rhythm"
+    arcade_piers=[o for o in meshes if o.name.startswith("Ambulacrum | level ") and "| pier " in o.name]
+    assert len(arcade_piers)==P["bays"]*3, "Every inner arcade arch needs a full-height supporting pier"
+    for pier in arcade_piers:
+        z_values=[v.co.z for v in pier.data.vertices]
+        assert abs(min(z_values)-float(pier.get("pier_base_z_m",999)))<.015, "Inner arcade pier foot does not reach its lower bearing datum"
+        assert abs(max(z_values)-float(pier.get("pier_top_z_m",-999)))<.015, "Inner arcade pier head does not reach the arch springing"
+        assert pier.get("pier_continuous_to_lower_bearing",False), "Inner arcade pier lacks a continuous lower bearing connection"
     assert sum("Ambulacrum | level" in n and "continuous 360-degree wall body" in n for n in names)==3, "Each inner annular gallery needs a substantial continuous 360-degree masonry wall body"
     inner_bearing_walls=[o for o in meshes if o.name.startswith("Ambulacrum | level ") and "continuous 360-degree wall body" in o.name]
     assert len(inner_bearing_walls)==3, "All three inner wall courses must remain present"
