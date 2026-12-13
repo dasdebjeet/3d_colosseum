@@ -129,3 +129,10 @@ Dimensions not directly established by reliable references remain explicit recon
 - **Remaining uncertainty:** the wall bases still encode only a procedural ramp datum; no measured archaeological floor elevation or finished walking surface is established. The bay-16 radial-vault section still reads as a shallow strip and does not prove the separate cavea/radial-vault load path.
 - **Next:** inspect the passage floor/stair relationship against the historical circulation references and determine a defensible walking-surface treatment. Do not infer a surveyed floor elevation or alter radial-vault rise from the current procedural geometry.
 - **Acceptance:** a mesh-derived section and 3D view must demonstrate continuous supported passage construction, gallery connections, and a clearly labelled walking-surface datum with its evidence status. Task 47 remains open; Task 50 remains in progress.
+
+
+## Inner ambulacrum bearing contact — Task 53
+- Replace nearest-vertex support checks with world-space polygon containment for each complete pier footprint on its visible annular bearing floor.
+- Verify both adjacent arch intrados springing faces land inside each shared pier footprint and overlap vertically by at least 0.10 m.
+- Keep geometry changes evidence-led: only adjust pier width, arch span or floor footprint if the generated-mesh checks demonstrate a gap.
+- Acceptance requires a successful full Blender build, inspected bearing close-up/elevation, and successful development Pages deployment.
