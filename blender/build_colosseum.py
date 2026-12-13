@@ -2448,18 +2448,64 @@ def validate():
     bearing_floors=[o for o in meshes if o.name.startswith("Ambulacrum | level ") and "visible annular bearing floor" in o.name]
     assert len(bearing_floors)==3, "Each inner arcade level needs a visible annular bearing floor"
     assert all(not o.hide_render for o in bearing_floors), "Ambulacrum bearing floors must be visible in the rendered structure"
+    def point_in_polygon_xy(point, polygon):
+        x,y=point
+        inside=False
+        j=len(polygon)-1
+        for i,(xi,yi) in enumerate(polygon):
+            xj,yj=polygon[j]
+            if ((yi>y)!=(yj>y)) and x < (xj-xi)*(y-yi)/(yj-yi+1e-15)+xi:
+                inside=not inside
+            j=i
+        return inside
+
+    def world_xy_polygon(obj, local_points):
+        return [(obj.matrix_world @ Vector((x,y,0))).xy for x,y in local_points]
+
+    def mesh_boundary_xy(obj, start, end):
+        return [(obj.matrix_world @ obj.data.vertices[i].co).xy for i in range(start,end)]
+
+    def pier_footprint_xy(pier):
+        hx=float(pier.get("arch_support_tangential_width_m",0))*.5
+        hy=float(pier.get("arch_support_radial_depth_m",0))*.5
+        return world_xy_polygon(pier,[(-hx,-hy),(hx,-hy),(hx,hy),(-hx,hy)])
+
     for level in (1,2,3):
         floor=next(o for o in bearing_floors if int(o.get("supports_ambulacrum_level",0))==level)
         floor_top=float(floor.get("bearing_floor_top_z_m",-999))
         floor_bottom=floor_top-float(floor.get("bearing_floor_thickness_m",0))
         level_piers=[p for p in arcade_piers if p.name.startswith("Ambulacrum | level %d |"%level)]
+        level_arches=[o for o in meshes if o.name.startswith("Ambulacrum | level %d |"%level) and "| bay " in o.name and "| arch" in o.name]
         assert len(level_piers)==P["bays"], "Each visible bearing floor must support every pier at its arcade level"
+        assert len(level_arches)==P["bays"], "Each inner arcade level must have one arch per bay"
+        stride=len(floor.data.vertices)//4
+        inner_loop=mesh_boundary_xy(floor,2*stride,3*stride)
+        outer_loop=mesh_boundary_xy(floor,3*stride,4*stride)
         for pier in level_piers:
             base=float(pier.get("pier_base_z_m",999))
             assert floor_bottom<base<floor_top-.24, "Inner arcade pier foot must physically overlap its visible bearing floor by at least 0.24 m"
-            px,py=pier.location.x,pier.location.y
-            nearest=min(math.hypot(v.co.x+floor.location.x-px,v.co.y+floor.location.y-py) for v in floor.data.vertices)
-            assert nearest<2.5, "Inner arcade pier footprint is not located over its actual bearing-floor mesh"
+            footprint=pier_footprint_xy(pier)
+            assert all(point_in_polygon_xy(p,outer_loop) and not point_in_polygon_xy(p,inner_loop) for p in footprint), "Complete inner arcade pier footprint must lie on the actual annular bearing-floor mesh"
+            # The pier's world-space lower face must overlap the floor's top
+            # surface vertically; the footprint test above proves plan contact.
+            world_bottom=min((pier.matrix_world @ v.co).z for v in pier.data.vertices)
+            assert abs(world_bottom-base)<.015
+            bay=int(pier.name.rsplit(" ",1)[1])-1
+            adjacent=(level_arches[(bay-1)%P["bays"]],level_arches[bay])
+            for arch in adjacent:
+                arch_bay=int(arch.name.split("| bay ")[1].split("|")[0].strip())-1
+                endpoint= P["bays"]-1 if arch_bay==(bay-1)%P["bays"] else 0
+                steps=max(round((len(arch.data.vertices)//4)-1),1)
+                # arch_ring stores the intrados springing vertices first:
+                # front/back depth layers, then the outer voussoir ring.
+                spring_points=[]
+                for depth_layer in (0,1):
+                    index=depth_layer*(2*(steps+1))+endpoint
+                    co=arch.matrix_world @ arch.data.vertices[index].co
+                    spring_points.append((co.x,co.y))
+                assert all(point_in_polygon_xy(p,footprint) for p in spring_points), "Actual arch intrados springing face must land inside its shared pier footprint"
+                arch_spring=min((arch.matrix_world @ v.co).z for v in arch.data.vertices if abs(v.co.z-float(arch.location.z))<1e-6) if False else float(arch.location.z)
+                assert float(pier.get("pier_top_z_m",-999))>arch_spring, "Pier head must overlap the arch springing elevation"
     for pier in arcade_piers:
         # Mesh vertices are stored in object-local coordinates; compare their
         # transformed world-space Z values with the world-space bearing datums.
