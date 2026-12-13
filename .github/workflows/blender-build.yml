@@ -27,7 +27,7 @@ permissions:
 
 concurrency:
   group: colosseum-ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   blender-preview:
@@ -443,7 +443,7 @@ jobs:
       id-token: write
     concurrency:
       group: colosseum-pages-development
-      cancel-in-progress: true
+      cancel-in-progress: false
     environment:
       name: github-pages-development
       url: ${{ steps.deployment.outputs.page_url }}
