@@ -57,7 +57,7 @@ if PREVIEW_PROFILE not in {"quick", "full"}:
     raise ValueError("COLOSSEUM_PREVIEW_PROFILE must be quick or full")
 PREVIEW_RENDER_PASSES = (
     {3, 4, 5, 7, 9, 10} if PREVIEW_PROFILE == "quick"
-    else {1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16}
+    else {1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17}
 )
 
 P = {
@@ -3499,6 +3499,149 @@ def main():
             if existing is not None:
                 existing.hide_render=was_hidden
 
+    # Task 51: longitudinal mesh-derived section along north lane 2.
+    # The cutting plane is x=0; lane 2 advances along world Y. Actual stair
+    # treads and vault faces are intersected from polygon edges. Passage wall
+    # bases are sampled from their generated mesh vertices and remain labelled
+    # as a procedural datum, not a constructed or surveyed floor.
+    if RENDER_QUALITY == "preview" and PREVIEW_PROFILE != "quick":
+        t51_curves=[]
+        t51_texts=[]
+        t51_segments={"passage":[],"stairs":[],"radial":[],"gallery":[]}
+        lane2_wall_meshes=[]
+        section_targets=[]
+        for ob in scene.objects:
+            if ob.type!="MESH":
+                continue
+            n=ob.name
+            if n.startswith("Vomitoria passage | lane 2 | wall "):
+                lane2_wall_meshes.append(ob)
+            if (n=="Vomitoria passage | lane 2 | continuous barrel vault web" or
+                    n.startswith("Vomitoria passage | lane 2 | vault ")):
+                section_targets.append((ob,"passage"))
+            elif n.startswith("Vomitorium | lane 2 | step "):
+                section_targets.append((ob,"stairs"))
+            elif (n.startswith("Radial vault | tier 1 | bay 20 |") or
+                  n.startswith("Radial vault | tier 1 | bay 21 |")):
+                section_targets.append((ob,"radial"))
+            elif n.startswith("Praecinctio | gallery "):
+                section_targets.append((ob,"gallery"))
+        if len(lane2_wall_meshes)!=16:
+            raise RuntimeError("Task 51 longitudinal section expected 16 lane-2 passage wall meshes")
+        for ob,category in section_targets:
+            world=[ob.matrix_world @ v.co for v in ob.data.vertices]
+            for poly in ob.data.polygons:
+                hits=[]
+                ids=list(poly.vertices)
+                for j,vid in enumerate(ids):
+                    a=world[vid]; b=world[ids[(j+1)%len(ids)]]
+                    da=a.x; db=b.x
+                    if abs(da)<1e-6:
+                        hits.append(a)
+                    if (da < -1e-6 and db > 1e-6) or (da > 1e-6 and db < -1e-6):
+                        hits.append(a+(b-a)*(da/(da-db)))
+                unique=[]
+                for point in hits:
+                    if not any((point-other).length<1e-5 for other in unique):
+                        unique.append(point)
+                if len(unique)>=2:
+                    pair=max(((unique[i],unique[j]) for i in range(len(unique)) for j in range(i+1,len(unique))),
+                             key=lambda ab:(ab[0]-ab[1]).length)
+                    aa=(pair[0].y,0.0,pair[0].z)
+                    bb=(pair[1].y,0.0,pair[1].z)
+                    if (Vector(aa)-Vector(bb)).length>1e-5:
+                        t51_segments[category].append((aa,bb))
+        if len(t51_segments["passage"])<20:
+            raise RuntimeError("Task 51 longitudinal plane did not produce enough passage-vault mesh intersections")
+        if len(t51_segments["stairs"])<10:
+            raise RuntimeError("Task 51 longitudinal plane did not intersect the lane-2 stair treads")
+        wall_bases={}
+        for ob in lane2_wall_meshes:
+            verts=[ob.matrix_world @ v.co for v in ob.data.vertices]
+            base_z=min(p.z for p in verts)
+            base=[p for p in verts if abs(p.z-base_z)<1e-5]
+            station=round(ob.matrix_world.translation.y,4)
+            values=wall_bases.setdefault(station,[])
+            values.append((sum(p.y for p in base)/len(base),base_z))
+        ordered=[]
+        for station,values in wall_bases.items():
+            ordered.append((sum(v[0] for v in values)/len(values),
+                            sum(v[1] for v in values)/len(values)))
+        ordered.sort()
+        datum_segments=[((a[0],0,a[1]),(b[0],0,b[1]))
+                        for a,b in zip(ordered,ordered[1:])]
+        if len(datum_segments)!=7:
+            raise RuntimeError("Task 51 expected eight paired wall-base stations; got %d"%len(ordered))
+        def t51_material(name,color):
+            m=bpy.data.materials.new("Task 51 longitudinal section | "+name)
+            m.diffuse_color=(*color,1); m.use_nodes=True
+            nodes=m.node_tree.nodes; nodes.clear()
+            out=nodes.new("ShaderNodeOutputMaterial"); em=nodes.new("ShaderNodeEmission")
+            em.inputs["Color"].default_value=(*color,1); em.inputs["Strength"].default_value=1
+            m.node_tree.links.new(em.outputs["Emission"],out.inputs["Surface"])
+            return m
+        def t51_curve(name,segs,material,radius):
+            data=bpy.data.curves.new(name+" curve","CURVE")
+            data.dimensions="3D"; data.bevel_depth=radius; data.bevel_resolution=1
+            for a,b in segs:
+                spline=data.splines.new("POLY"); spline.points.add(1)
+                spline.points[0].co=(*a,1); spline.points[1].co=(*b,1)
+            obj=bpy.data.objects.new(name,data); bpy.context.collection.objects.link(obj)
+            obj.data.materials.append(material); t51_curves.append(obj)
+            return obj
+        def t51_text(body,material):
+            data=bpy.data.curves.new("Task 51 | "+body,"FONT")
+            data.body=body; data.size=.38; data.extrude=.001
+            obj=bpy.data.objects.new("Task 51 | label | "+body,data)
+            bpy.context.collection.objects.link(obj); obj.data.materials.append(material)
+            t51_texts.append(obj); return obj
+        passage_ink=t51_material("passage intrados",(1.0,.32,.08))
+        stair_ink=t51_material("actual stair treads",(.98,.78,.30))
+        radial_ink=t51_material("radial vaults",(.80,.55,1.0))
+        datum_ink=t51_material("wall-base datum",(1.0,.20,.20))
+        note_ink=t51_material("annotation",(.94,.96,1.0))
+        t51_curve("Task 51 | actual passage vault longitudinal intersections",
+                  t51_segments["passage"],passage_ink,.045)
+        t51_curve("Task 51 | actual lane-2 stair tread intersections",
+                  t51_segments["stairs"],stair_ink,.055)
+        if t51_segments["radial"]:
+            t51_curve("Task 51 | actual adjacent radial vault intersections",
+                      t51_segments["radial"],radial_ink,.035)
+        t51_curve("Task 51 | actual passage wall-base mesh datum",
+                  datum_segments,datum_ink,.035)
+        all_points=[p for group in t51_segments.values() for seg in group for p in seg]
+        all_points.extend(p for seg in datum_segments for p in seg)
+        min_y=min(p[0] for p in all_points); max_y=max(p[0] for p in all_points)
+        min_z=min(p[2] for p in all_points); max_z=max(p[2] for p in all_points)
+        center_y=(min_y+max_y)*.5; center_z=(min_z+max_z)*.5
+        t51_text("NORTH LANE 2  |  LONGITUDINAL TRUE-MESH SECTION",note_ink)
+        t51_text("ORANGE: PASSAGE VAULT  |  GOLD: ACTUAL STAIR TREADS",stair_ink)
+        t51_text("RED: WALL-BASE DATUM FROM GENERATED MESH; NOT A FLOOR SLAB",datum_ink)
+        t51_text("GALLERY RETURNS ARE OPEN AT THIS LANE; NO SURVEY FLOOR LEVEL IMPLIED",note_ink)
+        t51_visibility=[]
+        keep=set(t51_curves+t51_texts)
+        for ob in scene.objects:
+            if ob.type in {"MESH","CURVE","FONT"}:
+                t51_visibility.append((ob.name,ob.hide_render))
+                if ob not in keep:
+                    ob.hide_render=True
+        cam=setup_camera("Presentation | Task 51 lane-2 longitudinal section",
+                         (38,center_y,center_z),(0,center_y,center_z),52,
+                         OUT/"colosseum-lane2-longitudinal-section.png")
+        cam.data.type="ORTHO"; cam.data.ortho_scale=52
+        for index,obj in enumerate(t51_texts):
+            obj.parent=cam
+            obj.location=(-25,18-index*1.35,-15)
+            obj.rotation_euler=(0,0,0)
+            obj.data.size=.34 if index else .40
+        render_plate()
+        for obj in t51_curves+t51_texts:
+            bpy.data.objects.remove(obj,do_unlink=True)
+        for name,hidden in t51_visibility:
+            existing=bpy.data.objects.get(name)
+            if existing is not None:
+                existing.hide_render=hidden
+
     scene.camera=hero_cam if RENDER_QUALITY == "preview" else exterior_cam
     progress("START saving editable Blender project")
     save_started = time.perf_counter()
@@ -3521,6 +3664,7 @@ def main():
             "colosseum-radial-vault-section.png",
             "colosseum-bay21-passage-section.png",
             "colosseum-passage-bay-interface-3d.png",
+            "colosseum-lane2-longitudinal-section.png",
         }
         quick_preview_files={
             "colosseum-three-quarter.png",
