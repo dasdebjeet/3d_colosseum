@@ -2249,13 +2249,19 @@ def validate():
         "samples":task51_samples,
     }
     for row_number in (12,24,36):
-        sample=next(x for x in task51_samples if x["row"]==row_number)
+        # A landing at cavea row N is reached by the next stair tread,
+        # whose one-based name is N+1 (the builder's loop is zero-based).
+        sample=next(x for x in task51_samples if x["row"]==row_number+1)
         gallery_z=1.8+row_number*P["cavea_row_rise"]+.04
+        landing_t=row_number/P["cavea_rows"]
+        landing_passage_datum=1.8+landing_t*(P["cavea_rows"]*P["cavea_row_rise"])
         task51_metrics["gallery_rows"][str(row_number)]={
+            "approach_stair_row":sample["row"],
             "stair_tread_top_z_m":sample["stair_tread_top_z_m"],
             "gallery_surface_z_m":round(gallery_z,4),
             "stair_minus_gallery_m":round(sample["stair_tread_top_z_m"]-gallery_z,4),
-            "passage_datum_z_m":sample["passage_wall_base_datum_z_m"],
+            "passage_datum_z_m":round(landing_passage_datum,4),
+            "gallery_minus_passage_datum_m":round(gallery_z-landing_passage_datum,4),
         }
     (OUT/"task51-floor-stair-measurements.json").write_text(
         json.dumps(task51_metrics,indent=2)+"\\n",encoding="utf-8")
