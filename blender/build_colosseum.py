@@ -2760,10 +2760,11 @@ def main():
     for ob,was_hidden in support_connection_visibility:
         ob.hide_render=was_hidden
 
-    # Focused radial-vault study: isolate one surviving northern bay across
-    # both vault tiers. A close, low side-on view keeps the springing ends and
-    # their annular bearing rings large enough to inspect without overlap from
-    # neighboring bays.
+    # Isolate one real surviving northern bay across both vault tiers.
+    # Keep the bearing rings out of this diagnostic: their continuous half-
+    # ellipse occludes the springing faces at this scale. The arch and closed
+    # web remain in their authored positions, so both bearing ends are visible
+    # against the neutral background and can be compared with mesh validation.
     vault_study_visibility=[]
     selected_bays=("bay 21 ",)
     for ob in scene.objects:
@@ -2771,22 +2772,18 @@ def main():
             vault_study_visibility.append((ob,ob.hide_render))
             name=ob.name
             keep=(
-                name.startswith("Radial vault | tier 1 | upper bearing ring")
-                or name.startswith("Radial vault | tier 2 | upper bearing ring")
-                or (
-                    name.startswith("Radial vault | tier ")
-                    and any(token in name for token in selected_bays)
-                    and ("| arch" in name or "| web" in name)
-                )
+                name.startswith("Radial vault | tier ")
+                and any(token in name for token in selected_bays)
+                and ("| arch" in name or "| web" in name)
             )
             ob.hide_render=not keep
     vault_study_cam=setup_camera(
         "Presentation | radial vault bearing study",
-        (-11,52,31),(9,49,18),13,
+        (-11,52,31),(9,49,18),28,
         OUT/"colosseum-radial-vault-bearing.png",
     )
     vault_study_cam.data.type="ORTHO"
-    vault_study_cam.data.ortho_scale=13
+    vault_study_cam.data.ortho_scale=28
     render_plate()
     for ob,was_hidden in vault_study_visibility:
         ob.hide_render=was_hidden
