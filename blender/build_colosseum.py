@@ -2195,23 +2195,27 @@ def validate():
         endpoints=(rib.data.vertices[0],rib.data.vertices[steps],
                    rib.data.vertices[2*stride],rib.data.vertices[2*stride+steps])
         actual_xy=[Vector((v.co.x+rib.location.x,v.co.y+rib.location.y,0)) for v in endpoints]
-        # arch_ring() traverses from +radial to -radial as its angle runs
-        # from zero to pi: its first endpoint is the upper gallery, last is lower.
-        upper_error=min((actual_xy[0]-p1).length,(actual_xy[2]-p1).length)
-        lower_error=min((actual_xy[1]-p0).length,(actual_xy[3]-p0).length)
+        # The rib is a 1.35 m-deep solid: its two endpoint vertices sit
+        # +/-0.675 m either side of the bearing centreline. Validate their
+        # projection along the exact bearing chord, not Euclidean distance to
+        # the zero-depth ellipse point.
+        chord=(p1-p0).normalized()
+        upper_errors=[abs((actual_xy[k]-p1).dot(chord)) for k in (0,2)]
+        lower_errors=[abs((actual_xy[k]-p0).dot(chord)) for k in (1,3)]
+        upper_error=min(upper_errors); lower_error=min(lower_errors)
         assert upper_error<.015, (
-            "Radial rib upper intrados springing misses its gallery bearing ellipse: "
-            "bay=%s tier=%s error=%.6f endpoints=%s target=%s width=%.6f"
+            "Radial rib upper intrados springing misses its gallery bearing line: "
+            "bay=%s tier=%s chord_error=%.6f endpoints=%s target=%s"
             %(rib.name,rib.get("vault_tier"),upper_error,
               [tuple(round(c,5) for c in v) for v in actual_xy[::2]],
-              tuple(round(c,5) for c in p1),span)
+              tuple(round(c,5) for c in p1))
         )
         assert lower_error<.015, (
-            "Radial rib lower intrados springing misses its gallery bearing ellipse: "
-            "bay=%s tier=%s error=%.6f endpoints=%s target=%s width=%.6f"
+            "Radial rib lower intrados springing misses its gallery bearing line: "
+            "bay=%s tier=%s chord_error=%.6f endpoints=%s target=%s"
             %(rib.name,rib.get("vault_tier"),lower_error,
               [tuple(round(c,5) for c in v) for v in actual_xy[1::2]],
-              tuple(round(c,5) for c in p0),span)
+              tuple(round(c,5) for c in p0))
         )
         assert abs(float(endpoints[0].co.z)-float(rib["upper_spring_z_m"]))<.015
         assert abs(float(endpoints[1].co.z)-float(rib["lower_spring_z_m"]))<.015
