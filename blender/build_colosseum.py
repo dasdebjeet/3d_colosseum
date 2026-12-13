@@ -2088,8 +2088,8 @@ def validate():
     assert sum("Ambulacrum | level" in n and "continuous 360-degree wall body" in n for n in names)==3, "Each inner annular gallery needs a substantial continuous 360-degree masonry wall body"
     inner_bearing_walls=[o for o in meshes if o.name.startswith("Ambulacrum | level ") and "continuous 360-degree wall body" in o.name]
     assert len(inner_bearing_walls)==3, "All three inner wall courses must remain present"
-    assert all(abs(float(o.get("bearing_overlap_m",999))-.16)<.01 for o in inner_bearing_walls), "Inner wall bases must overlap the arch crowns by 0.16 m"
-    assert all(abs(float(o.get("wall_bearing_bottom_z_m",999))-(float(o.get("arch_crown_z_m",0))-.16))<.01 for o in inner_bearing_walls), "Inner wall bottoms must use the actual arch-crown datum"
+    assert all(abs(float(o.get("bearing_overlap_m",999))-.30)<.01 for o in inner_bearing_walls), "Inner wall bases must overlap the arch crowns by 0.30 m"
+    assert all(abs(float(o.get("wall_bearing_bottom_z_m",999))-(float(o.get("arch_crown_z_m",0))-.30))<.01 for o in inner_bearing_walls), "Inner wall bottoms must use the actual 0.30 m arch-crown bearing datum"
     assert all(abs(float(o.get("wall_inner_normal_offset_m",999))+.08)<.01 and abs(float(o.get("wall_outer_normal_offset_m",999))-1.52)<.01 for o in inner_bearing_walls), "Inner wall faces must follow the true ellipse normal around the arch bearing line"
     assert all(abs(float(o.get("wall_center_normal_offset_m",999))-.72)<.01 for o in inner_bearing_walls), "Inner wall centreline must share the arch and pier bearing offset"
     assert sum("Ambulacrum | level" in n and "| radial wall return " in n for n in names)==48, "Each annular wall needs sixteen full-height radial masonry returns tying it to the arcade"
