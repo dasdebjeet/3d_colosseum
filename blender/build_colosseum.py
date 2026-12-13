@@ -200,6 +200,29 @@ def ellipse_wall(name, rx, ry, thickness, z0, z1, material, n=320):
                   (layer+j,3*layer+j,3*layer+i,layer+i)]
     return mesh_obj(name,verts,faces,material)
 
+def ellipse_wall_normal_offset(name, rx, ry, inner_offset, outer_offset, z0, z1, material, n=640):
+    """Build an annular wall whose thickness follows the true ellipse normal."""
+    verts=[]
+    for z in (z0,z1):
+        for offset in (inner_offset,outer_offset):
+            for i in range(n):
+                a=2*math.pi*i/n
+                x,y,_=ellipse_point(rx,ry,a)
+                nx,ny=math.cos(a)/rx,math.sin(a)/ry
+                nl=math.hypot(nx,ny)
+                nx/=nl; ny/=nl
+                verts.append((x+nx*offset,y+ny*offset,z))
+    layer=n
+    faces=[]
+    for i in range(n):
+        j=(i+1)%n
+        faces += [(i,j,layer+j,layer+i),
+                  (2*layer+i,3*layer+i,3*layer+j,2*layer+j),
+                  (i,2*layer+i,2*layer+j,j),
+                  (layer+j,3*layer+j,3*layer+i,layer+i)]
+    return mesh_obj(name,verts,faces,material)
+
+
 def annular_floor(name, rx0, ry0, rx1, ry1, z, thickness, material, n=320):
     verts=[]; faces=[]
     for zz in (z-thickness,z):
@@ -1600,12 +1623,14 @@ def build_ambulacrum_arcades():
         arch_crown_z=spring_z+2.7+.55
         wall_bottom=arch_crown_z-.16
         wall_top=gallery_z+1.85
-        wall_rx,wall_ry=rx+bearing_offset+.8,ry+bearing_offset+.8
-        annular_wall=ellipse_wall(
+        annular_wall=ellipse_wall_normal_offset(
             "Ambulacrum | level %d | continuous 360-degree wall body"%level,
-            wall_rx,wall_ry,1.6,
-            wall_bottom,wall_top,TUFA,max(320,bays*5))
+            rx,ry,bearing_offset-.8,bearing_offset+.8,
+            wall_bottom,wall_top,TUFA,max(640,bays*8))
         annular_wall["wall_thickness_m"]=1.6
+        annular_wall["wall_inner_normal_offset_m"]=bearing_offset-.8
+        annular_wall["wall_outer_normal_offset_m"]=bearing_offset+.8
+        annular_wall["wall_center_normal_offset_m"]=bearing_offset
         annular_wall["arch_bearing_rx_m"]=rx+bearing_offset
         annular_wall["arch_bearing_ry_m"]=ry+bearing_offset
         annular_wall["arch_crown_z_m"]=arch_crown_z
@@ -2060,6 +2085,8 @@ def validate():
     assert len(inner_bearing_walls)==3, "All three inner wall courses must remain present"
     assert all(abs(float(o.get("bearing_overlap_m",999))-.16)<.01 for o in inner_bearing_walls), "Inner wall bases must overlap the arch crowns by 0.16 m"
     assert all(abs(float(o.get("wall_bearing_bottom_z_m",999))-(float(o.get("arch_crown_z_m",0))-.16))<.01 for o in inner_bearing_walls), "Inner wall bottoms must use the actual arch-crown datum"
+    assert all(abs(float(o.get("wall_inner_normal_offset_m",999))+.08)<.01 and abs(float(o.get("wall_outer_normal_offset_m",999))-1.52)<.01 for o in inner_bearing_walls), "Inner wall faces must follow the true ellipse normal around the arch bearing line"
+    assert all(abs(float(o.get("wall_center_normal_offset_m",999))-.72)<.01 for o in inner_bearing_walls), "Inner wall centreline must share the arch and pier bearing offset"
     assert sum("Ambulacrum | level" in n and "| radial wall return " in n for n in names)==48, "Each annular wall needs sixteen full-height radial masonry returns tying it to the arcade"
     assert sum("Radial vault | tier" in n and "| arch" in n for n in names)>=int(P["bays"]*2*.55), "Surviving radial vault tiers are incomplete"
     radial_vault_webs=sum("Radial vault | tier" in n and "| web" in n for n in names)

@@ -271,3 +271,10 @@
 3. **Change:** add an isolated south-elevation render containing only the three ambulacrum wall, arch, spandrel, pier and return assemblies; include it in quick CI validation.
 4. **Result:** added `colosseum-inner-bearing-elevation.png` as the sixth quick-profile review image, alongside the plan, interior and cutaway views.
 5. **Decision:** pending visual inspection; correct any visible gaps, floating walls or unsupported arch ends before accepting the inner bearing geometry.
+
+## Task 33 — true-normal inner wall alignment
+1. **Goal:** Make each inner annular wall follow the same true elliptical bearing line as its arches and piers.
+2. **Reference preview:** Latest isolated bearing plan and elevation; the rings looked concentric, but the wall generator still used coordinate-wise radius offsets.
+3. **Change:** Replace the inner arcade wall bodies with true ellipse-normal offsets, centred 0.72 m outward from the base ellipse and 1.6 m thick.
+4. **Result:** All three wall courses now use the same geometric normal as the arch bearing line and radial returns; add validation for inner/outer face offsets and shared centreline.
+5. **Decision:** Pending fresh CI and render inspection; accept only if the wall edges track the arch line consistently around the full ellipse.
