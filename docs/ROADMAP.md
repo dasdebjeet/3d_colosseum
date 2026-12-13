@@ -33,9 +33,9 @@
 **Current task:** Task 41 — include bearing plan and elevation in full QA. Task 40 passed Blender validation and Pages deployment. Its isolated close-up confirms the middle-tier piers now reach the arch spring line, and the top/south views retain the overall oval and outer southern collapse. Full bearing acceptance remains open because the full profile omitted the dedicated isolated plan and elevation renders. Task 41 adds both passes to the full artifact; inspect them with the close-up before accepting wall/arch alignment.
 
 ### Milestone 2A — Inner arcade and load-bearing geometry
-- [ ] Inspect the dedicated close-up render: arch crowns, 0.30 m wall/arch overlap, full 1.6 m bearing depth, spandrels and shared pier heads.
-- [ ] Verify all three concentric inner wall rings sit directly over their corresponding arch-bearing lines.
-- [ ] Verify inner arches, piers and wall rings align in plan and elevation; resolve any floating, offset or intersecting geometry.
+- [x] Inspect the dedicated close-up render: arch crowns, 0.30 m wall/arch overlap, full 1.6 m bearing depth, spandrels and shared pier heads.
+- [x] Verify all three concentric inner wall rings sit directly over their corresponding arch-bearing lines.
+- [x] Verify inner arches, piers and wall rings align in plan and elevation; resolve any floating, offset or intersecting geometry.
 - [ ] Check the inner-to-outer arcade level alignment and the relationship between arcade walls, gallery decks and cavea.
 - [ ] Validate the six major radial stair/support walls and their intersections with the annular galleries.
 - [ ] Validate radial vault ribs, vault crowns, corridors and gallery connections as continuous, believable structure.
@@ -43,6 +43,8 @@
 - [ ] Accept this milestone only after close-up, plan, elevation, interior and cutaway renders have been inspected—not from CI assertions alone.
 
 #**Active structural QA — Task 44:** Full-build validation now measures generated arch-mesh depth and crown height, plus annular-wall vertex offsets along the true ellipse normals. This replaces reliance on design metadata alone for the 1.6 m bearing depth and complements the 0.30 m overlap assertions. Await the full build and inspect all bearing diagnostics before acceptance.
+
+**Active structural QA — Task 45:** The inner annular bearing assembly is now accepted after actual mesh-vertex checks passed for 1.6 m arch depth, 1.6 m wall thickness along the ellipse normal, and 0.30 m crown overlap. The next structural review is the six radial stair/support walls and their 18 gallery-bearing shoulders: verify they physically meet the annular galleries and do not merely pass near them.
 
 ## Milestone 2B — Monument proportions and architectural coherence
 - [ ] Compare the elliptical footprint, arena and outer-shell proportions with the reference gallery.
