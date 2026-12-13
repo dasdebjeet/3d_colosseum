@@ -3088,8 +3088,12 @@ def main():
         datum_samples={}
         for ob in scene.objects:
             if ob.type=="MESH" and ob.name.startswith("Vomitoria passage | lane 2 | wall "):
-                idx=int(ob.name.rsplit(" ",1)[-1])
-                datum_samples[idx]=(float(ob.location.y),float(ob.get("passage_floor_datum_z_m",0.0)))
+                # Both side walls share the same profile station; deduplicate
+                # by stored parametric t rather than Blender's mutable object name.
+                station=round(float(ob.get("passage_profile_t",float("nan"))),6)
+                if math.isfinite(station):
+                    datum_samples[station]=(float(ob.location.y),
+                                            float(ob.get("passage_floor_datum_z_m",0.0)))
         if len(datum_samples)!=8:
             raise RuntimeError("Task 50 needs eight lane-2 wall-base datum stations; got %d"%len(datum_samples))
         ordered=sorted(datum_samples.items(),key=lambda item:item[0])
