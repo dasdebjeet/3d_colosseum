@@ -337,3 +337,10 @@
 3. **Change:** Add render passes 9 and 10 to the full profile and require both bearing diagnostic images in the full preview artifact.
 4. **Result:** The next full build will include close-up, plan and elevation evidence together with all monument review views; the quick profile remains unchanged.
 5. **Decision:** Pending full Blender validation, Pages deployment and inspection of all three bearing diagnostics.
+
+## Task 42 — synchronize full-profile bearing render validation
+1. **Goal:** Ensure CI accepts the complete full-profile review set introduced by Task 41.
+2. **Reference preview:** Blender generated all ten full-profile renders, including bearing plan and elevation, but CI still required only the previous eight-image set.
+3. **Change:** Add the bearing plan and elevation filenames to the full-profile validator; keep the quick-profile requirements unchanged.
+4. **Result:** The validator now matches the ten renders emitted by the full Blender build, removing the stale render-count failure.
+5. **Decision:** Pending a fresh full build, visual review of all bearing diagnostics and automatic Pages deployment.
