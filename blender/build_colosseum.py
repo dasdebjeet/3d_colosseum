@@ -1658,14 +1658,17 @@ def build_ambulacrum_arcades():
             # The southern collapse belongs to the outer shell. These inner
             # ambulacrum rings remain continuous, so every pier must reach
             # the arch spring line even in the southern sector.
-            pier_height=3.0
+            pier_height=3.25
             pier=cube(
                 "Ambulacrum | level %d | pier %02d"%(level,i+1),
-                (x+nx*bearing_offset,y+ny*bearing_offset,spring_z-1.35),
-                (1.12,1.35,pier_height),
+                (x+nx*bearing_offset,y+ny*bearing_offset,spring_z-1.45),
+                (1.35,1.60,pier_height),
                 TUFA,
                 .045,
             )
+            pier["arch_support_tangential_width_m"]=1.35
+            pier["arch_support_radial_depth_m"]=1.60
+            pier["arch_spring_overlap_m"]=.175
             pier.rotation_euler[2]=math.atan2(ty,tx)
 
         # One arched opening per façade bay creates a continuous, inspectable
@@ -1687,7 +1690,14 @@ def build_ambulacrum_arcades():
             ny/=normal_len
             bearing_rotation=math.atan2(-nx,ny)
             spacing=2*math.pi/bays*math.hypot(rx*math.sin(a),ry*math.cos(a))
-            width=max(1.8,spacing-2.2)
+            # Keep only a narrow 0.95 m clear interval between adjacent
+            # arch rings. The 1.35 m shared pier is wider than this interval,
+            # so both neighbouring arches visibly land on the same pier head.
+            # The old 2.2 m gap left unsupported-looking voids at every bay.
+            arch_gap=min(.95,max(.35,spacing-1.35))
+            width=spacing-arch_gap
+            if width<=0:
+                raise RuntimeError("Ambulacrum arch span is too narrow for its shared pier")
             arch_obj=arch_ring(
                 "Ambulacrum | level %d | bay %02d | arch"%(level,i+1),
                 (x+nx*bearing_offset,y+ny*bearing_offset),
@@ -1703,6 +1713,9 @@ def build_ambulacrum_arcades():
             # Record the actual arch bearing frame so validation can measure
             # the generated mesh vertices, not merely trust the input depth.
             arch_obj["bearing_depth_target_m"]=1.6
+            arch_obj["arch_bay_spacing_m"]=spacing
+            arch_obj["arch_span_width_m"]=width
+            arch_obj["arch_clear_gap_m"]=arch_gap
             arch_obj["bearing_center_x_m"]=x+nx*bearing_offset
             arch_obj["bearing_center_y_m"]=y+ny*bearing_offset
             arch_obj["bearing_normal_x"]=nx
@@ -2432,6 +2445,11 @@ def validate():
         projections=[(v.co.x-cx)*nx+(v.co.y-cy)*ny for v in arch.data.vertices]
         actual_depth=max(projections)-min(projections)
         assert abs(actual_depth-1.6)<.015, "Generated arch mesh depth does not match the 1.6 m wall bearing thickness"
+        span_width=float(arch.get("arch_span_width_m",0))
+        bay_spacing=float(arch.get("arch_bay_spacing_m",0))
+        clear_gap=float(arch.get("arch_clear_gap_m",999))
+        assert span_width>0 and abs((bay_spacing-span_width)-clear_gap)<.015, "Ambulacrum arch width metadata does not match its generated bay spacing"
+        assert clear_gap<=.96, "Adjacent ambulacrum arches leave an excessive unsupported gap"
         actual_crown=max(v.co.z for v in arch.data.vertices)
         assert abs(actual_crown-float(arch["arch_crown_z_m"]))<.015, "Generated arch crown does not reach the recorded wall bearing datum"
     assert sum("Ambulacrum | level" in n and "| radial wall return " in n for n in names)==48, "Each annular wall needs sixteen full-height radial masonry returns tying it to the arcade"
