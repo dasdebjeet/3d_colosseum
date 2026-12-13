@@ -3090,11 +3090,11 @@ def main():
             if ob.type=="MESH" and ob.name.startswith("Vomitoria passage | lane 2 | wall "):
                 idx=int(ob.name.rsplit(" ",1)[-1])
                 datum_samples[idx]=(float(ob.location.y),float(ob.get("passage_floor_datum_z_m",0.0)))
-        if len(datum_samples)!=16:
-            raise RuntimeError("Task 50 needs 16 paired lane-2 wall-base datum samples; got %d"%len(datum_samples))
+        if len(datum_samples)!=8:
+            raise RuntimeError("Task 50 needs eight lane-2 wall-base datum stations; got %d"%len(datum_samples))
         ordered=sorted(datum_samples.items(),key=lambda item:item[0])
         datum_segments=[]
-        for j in range(0,len(ordered)-1,2):
+        for j in range(len(ordered)-1):
             a=ordered[j][1]; b=ordered[j+1][1]
             datum_segments.append(((a[0],0,a[1]),(b[0],0,b[1])))
         t50_curve("Task 50 | procedural passage wall-base datum (not a floor slab)",datum_segments,datum_ink,.035)
