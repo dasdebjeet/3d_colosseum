@@ -2776,8 +2776,9 @@ def export_optimized_browser_glb(path):
     scene.collection.children.link(batch_collection)
     groups={}
     source_count=0
+    source_objects=list(scene.objects)
     try:
-        for obj in scene.objects:
+        for obj in source_objects:
             if obj.type!="MESH" or obj.name.startswith("Section |") or obj.name=="Site ground":
                 continue
             source_count+=1
