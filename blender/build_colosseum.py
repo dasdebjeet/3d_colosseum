@@ -1599,10 +1599,11 @@ def build_ambulacrum_arcades():
                 width,
                 2.7,
                 spring_z,
-                1.2,
+                1.6,
                 CONC,
                 16,
             )
+            # Match the arch depth to the wall's full radial bearing thickness.
             # A masonry spandrel closes the gap between each arch crown and
             # the gallery soffit. It overlaps the shared pier heads, so the
             # ambulacrum reads as a continuous load-bearing arcade rather
@@ -1618,11 +1619,11 @@ def build_ambulacrum_arcades():
 
         # The wall must sit directly over the arch ring, not several metres
         # inward on a separate ellipse. Centre its 1.6 m radial thickness on
-        # the exact arch bearing line and start its bottom course 0.16 m below
-        # the outer voussoir crown. The spandrel bridges the spring-to-crown
-        # zone; the wall then visibly bears on the arch crowns around the oval.
+        # the exact arch bearing line and start its bottom course 0.30 m below
+        # the outer voussoir crown. The arch and wall share a 1.6 m bearing
+        # depth, while the vertical overlap gives a robust masonry seat.
         arch_crown_z=spring_z+2.7+.55
-        wall_bottom=arch_crown_z-.16
+        wall_bottom=arch_crown_z-.30
         wall_top=gallery_z+1.85
         annular_wall=ellipse_wall_normal_offset(
             "Ambulacrum | level %d | continuous 360-degree wall body"%level,
@@ -1637,6 +1638,9 @@ def build_ambulacrum_arcades():
         annular_wall["arch_crown_z_m"]=arch_crown_z
         annular_wall["wall_bearing_bottom_z_m"]=wall_bottom
         annular_wall["bearing_overlap_m"]=arch_crown_z-wall_bottom
+        annular_wall["arch_bearing_depth_m"]=1.6
+        if abs((arch_crown_z-wall_bottom)-.30)>1e-6:
+            raise RuntimeError("Ambulacrum wall/arch vertical bearing overlap is not 0.30 m")
         annular_wall.hide_render=False
 
         # Short engaged radial buttresses reinforce the shared wall/arch line.
