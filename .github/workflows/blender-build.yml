@@ -146,6 +146,8 @@ jobs:
               "colosseum-top.png",
               "colosseum-stair-supports.png",
               "colosseum-cutaway.png",
+              "colosseum-inner-bearing-plan.png",
+              "colosseum-inner-bearing-elevation.png",
               "colosseum-inner-bearing-closeup.png",
           }
           quick_required = {
