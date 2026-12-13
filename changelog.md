@@ -396,3 +396,11 @@
 3. **Change:** Replace the parameter-only profile with a single-bay mesh-derived section through actual vault, cavea and gallery geometry; correct the camera legend and framing.
 4. **Result:** The final inspected section from run `49093590299` shows actual polygon-edge intersections, cavea treads/risers, vault rib/web contours and gallery limits. Labels are now fully visible. Added findings to `docs/structural-qa/radial-vault-section-task49.md`.
 5. **Decision:** Not accepted. Runs `49090547359`, `49091618899` and `49093590299` passed Blender and Pages. The section remains a shallow diagonal slice and does not establish full 3D bearing contact, a complete load path or usable headroom. The 0.20 m / 10.00 m rise/span ratio remains suspect; the cavea soffit check is still a synthetic envelope, and the corridor floor datum is missing. Resolve vault orientation/typology and the walking-surface datum before changing dimensions or accepting Task 47.
+
+
+## Task 50 — resolve radial passage orientation and floor datum
+1. **Goal:** Distinguish the transverse vault rib profile from the longitudinal slope of the radial passage and identify a defensible corridor-floor datum.
+2. **Reference preview:** Task 49's inspected mesh section shows a diagonal ramped assembly; the 0.20 m intrados rise describes the shallow rib arch, not the passage's full rise between galleries.
+3. **Change:** Review published Colosseum circulation/structural references and record their implications in the Task 49 structural QA note and roadmap.
+4. **Result:** Sources describe annular galleries intersected by radial passages and ramped vaulting over radial passageways; the official archaeological architecture overview confirms radial brick partitions and concrete vault construction.
+5. **Decision:** In progress. These references establish the general typology but do not provide a measured floor elevation for bay 16. Keep the floor unmodelled until a reliable datum is identified; do not alter vault dimensions yet.
