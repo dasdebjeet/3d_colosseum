@@ -2213,6 +2213,55 @@ def validate():
         gallery_z=1.8+row*P["cavea_row_rise"]+.04
         passage_gallery_checks.append(abs((gallery_z-floor_z)-.04))
     assert max(passage_gallery_checks)<1e-6, "Radial passage floor datum no longer aligns with gallery levels"
+
+    # Task 51: compare the procedural lane-2 ramp datum with the actual
+    # generated stair-tread top vertices. This is a measurement only: do not
+    # silently move stairs or invent a floor slab before reviewing the result.
+    lane2_steps=[o for o in meshes
+                 if o.name.startswith("Vomitorium | lane 2 | step ")]
+    assert len(lane2_steps)==P["cavea_rows"], (
+        "Task 51 expected one north lane-2 stair tread per cavea row; got %d"%
+        len(lane2_steps))
+    task51_samples=[]
+    for step in lane2_steps:
+        row_number=int(step.name.rsplit(" ",1)[-1])
+        actual_top=max((step.matrix_world @ v.co).z for v in step.data.vertices)
+        radial_t=(row_number-.5)/P["cavea_rows"]
+        expected_floor=1.8+radial_t*(P["cavea_rows"]*P["cavea_row_rise"])
+        center=step.matrix_world.translation
+        task51_samples.append({
+            "row":row_number,
+            "radial_t":round(radial_t,6),
+            "world_y_m":round(center.y,4),
+            "stair_tread_top_z_m":round(actual_top,4),
+            "passage_wall_base_datum_z_m":round(expected_floor,4),
+            "stair_minus_passage_datum_m":round(actual_top-expected_floor,4),
+        })
+    task51_deltas=[x["stair_minus_passage_datum_m"] for x in task51_samples]
+    task51_metrics={
+        "lane":2,
+        "sample_count":len(task51_samples),
+        "stair_minus_passage_datum_min_m":min(task51_deltas),
+        "stair_minus_passage_datum_max_m":max(task51_deltas),
+        "stair_minus_passage_datum_mean_m":sum(task51_deltas)/len(task51_deltas),
+        "gallery_rows":{},
+        "interpretation":"Measured vertical offsets between actual stair-tread top vertices and the procedural passage wall-base datum; not a floor-slab or archaeological survey measurement.",
+        "samples":task51_samples,
+    }
+    for row_number in (12,24,36):
+        sample=next(x for x in task51_samples if x["row"]==row_number)
+        gallery_z=1.8+row_number*P["cavea_row_rise"]+.04
+        task51_metrics["gallery_rows"][str(row_number)]={
+            "stair_tread_top_z_m":sample["stair_tread_top_z_m"],
+            "gallery_surface_z_m":round(gallery_z,4),
+            "stair_minus_gallery_m":round(sample["stair_tread_top_z_m"]-gallery_z,4),
+            "passage_datum_z_m":sample["passage_wall_base_datum_z_m"],
+        }
+    (OUT/"task51-floor-stair-measurements.json").write_text(
+        json.dumps(task51_metrics,indent=2)+"\\n",encoding="utf-8")
+    progress("TASK51 lane-2 stair vs passage datum: min %.3fm / max %.3fm / mean %.3fm"%
+             (min(task51_deltas),max(task51_deltas),
+              sum(task51_deltas)/len(task51_deltas)))
     # The present-day model intentionally removes the southern 150-degree arcade sector.
     # Validate the remaining north shell against its actual ~40% bay coverage,
     # rather than the obsolete near-complete-facade threshold.
@@ -2522,7 +2571,11 @@ def validate():
     assert sum(n.startswith("Southern paving | arch number") for n in names)==43, "Southern arch numbers XVIII–LX must be present"
     assert sum(n.startswith("Southern crepidoma |") for n in names)==2, "Double southern crepidoma must be present"
     surviving_arches=sum("voussoir arch" in n for n in names)
-    return {"mesh_objects":len(meshes),"stone_material_variants":sum(len(v) for v in STONE_VARIANTS.values()),"facade_bays":P["bays"],
+    return {"task51_floor_stair_measurements":"task51-floor-stair-measurements.json",
+            "task51_lane2_stair_minus_passage_datum_min_m":task51_metrics["stair_minus_passage_datum_min_m"],
+            "task51_lane2_stair_minus_passage_datum_max_m":task51_metrics["stair_minus_passage_datum_max_m"],
+            "task51_lane2_stair_minus_passage_datum_mean_m":task51_metrics["stair_minus_passage_datum_mean_m"],
+            "mesh_objects":len(meshes),"stone_material_variants":sum(len(v) for v in STONE_VARIANTS.values()),"facade_bays":P["bays"],
             "facade_levels":4,"surviving_facade_arches":surviving_arches,
             "fractured_southern_stump_crowns":sum("| fractured stump crown " in n for n in names),
             "southern_buttress_end_face_bricks":sum("buttress | west end brick course" in n or "buttress | east end brick course" in n for n in names),
