@@ -3800,8 +3800,8 @@ def main():
                 if len(unique)>=2:
                     pair=max(((unique[i],unique[j]) for i in range(len(unique)) for j in range(i+1,len(unique))),
                              key=lambda ab:(ab[0]-ab[1]).length)
-                    aa=(pair[0].y,0.0,pair[0].z)
-                    bb=(pair[1].y,0.0,pair[1].z)
+                    aa=(0.0,pair[0].y,pair[0].z)
+                    bb=(0.0,pair[1].y,pair[1].z)
                     if (Vector(aa)-Vector(bb)).length>1e-5:
                         t51_segments[category].append((aa,bb))
         if len(t51_segments["passage"])<20:
@@ -3821,7 +3821,7 @@ def main():
             ordered.append((sum(v[0] for v in values)/len(values),
                             sum(v[1] for v in values)/len(values)))
         ordered.sort()
-        datum_segments=[((a[0],0,a[1]),(b[0],0,b[1]))
+        datum_segments=[((0.0,a[0],a[1]),(0.0,b[0],b[1]))
                         for a,b in zip(ordered,ordered[1:])]
         if len(datum_segments)!=7:
             raise RuntimeError("Task 51 expected eight paired wall-base stations; got %d"%len(ordered))
@@ -3862,6 +3862,12 @@ def main():
                       t51_segments["radial"],radial_ink,.035)
         t51_curve("Task 51 | actual passage wall-base mesh datum",
                   datum_segments,datum_ink,.035)
+        # The longitudinal cut is the YZ plane (X=0); keep every diagnostic
+        # segment on that plane so the camera looking along -X can see it.
+        section_curve_points=[p for group in t51_segments.values() for seg in group for p in seg]
+        section_curve_points.extend(p for seg in datum_segments for p in seg)
+        if not section_curve_points or max(abs(p[0]) for p in section_curve_points)>1e-8:
+            raise RuntimeError("Task 51 longitudinal section curves must lie on the X=0 YZ cut plane")
         all_points=[p for group in t51_segments.values() for seg in group for p in seg]
         all_points.extend(p for seg in datum_segments for p in seg)
         min_y=min(p[0] for p in all_points); max_y=max(p[0] for p in all_points)
