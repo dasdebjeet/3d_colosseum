@@ -1761,14 +1761,20 @@ def build_ambulacrum_arcades():
             # the gallery soffit. It overlaps the shared pier heads, so the
             # ambulacrum reads as a continuous load-bearing arcade rather
             # than isolated arches suspended below a thin seating band.
+            spandrel_depth=1.90
             spandrel=cube(
                 "Ambulacrum | level %d | bay %02d | spandrel"%(level,i+1),
                 (x+nx*bearing_offset,y+ny*bearing_offset,gallery_z-.28),
-                (spacing-.55,1.28,.62),
+                (spacing-.55,spandrel_depth,.62),
                 TUFA,
                 .045,
             )
             spandrel.rotation_euler[2]=bearing_rotation
+            spandrel["bearing_depth_m"]=spandrel_depth
+            spandrel["wall_bearing_overlap_each_side_m"]=(spandrel_depth-1.60)*.5
+            spandrel["wall_bottom_z_m"]=gallery_z-.30
+            spandrel["spandrel_bottom_z_m"]=gallery_z-.59
+            spandrel["spandrel_top_z_m"]=gallery_z+.03
 
         # The wall must sit directly over the arch ring, not several metres
         # inward on a separate ellipse. Centre its 1.6 m radial thickness on
@@ -2558,6 +2564,20 @@ def validate():
     assert all(abs(float(o.get("wall_bearing_bottom_z_m",999))-(float(o.get("arch_crown_z_m",0))-.30))<.01 for o in inner_bearing_walls), "Inner wall bottoms must use the actual 0.30 m arch-crown bearing datum"
     assert all(abs(float(o.get("wall_inner_normal_offset_m",999))+.08)<.01 and abs(float(o.get("wall_outer_normal_offset_m",999))-1.52)<.01 for o in inner_bearing_walls), "Inner wall faces must follow the true ellipse normal around the arch bearing line"
     assert all(abs(float(o.get("wall_center_normal_offset_m",999))-.72)<.01 for o in inner_bearing_walls), "Inner wall centreline must share the arch and pier bearing offset"
+    arcade_spandrels=[o for o in meshes if o.name.startswith("Ambulacrum | level ") and "| spandrel" in o.name]
+    assert len(arcade_spandrels)==P["bays"]*3, "Every inner arcade bay needs a crown-to-wall spandrel"
+    for panel in arcade_spandrels:
+        coords=[v.co for v in panel.data.vertices]
+        radial_depth=max(v.y for v in coords)-min(v.y for v in coords)
+        vertical_min=min(v.z for v in coords)
+        vertical_max=max(v.z for v in coords)
+        wall_bottom=float(panel.get("wall_bottom_z_m",-999))
+        assert abs(radial_depth-1.90)<.015, "Inner arcade spandrel must span the full wall depth with visible bearing overlap"
+        assert abs(float(panel.get("bearing_depth_m",0))-radial_depth)<.015
+        assert radial_depth>=1.60+.20, "Spandrel must overlap the 1.60 m wall body by at least 0.10 m on each face"
+        assert vertical_min<wall_bottom<vertical_max, "Spandrel must physically cross the annular wall's lower bearing plane"
+        assert abs(vertical_min-float(panel.get("spandrel_bottom_z_m",999)))<.015
+        assert abs(vertical_max-float(panel.get("spandrel_top_z_m",-999)))<.015
     # Measure the generated wall vertices against their true ellipse normals.
     # Each wall stores two height layers, each with outer then inner loops.
     for wall in inner_bearing_walls:
