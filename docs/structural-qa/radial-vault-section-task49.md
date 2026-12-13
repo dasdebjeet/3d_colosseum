@@ -90,7 +90,7 @@ At the three annular gallery rows, the calculated passage datum is 0.04 m below 
 
 **Critical alignment correction:** the Task 49 section is through bay 16 (69.75°), selected because the cavea tread/riser meshes intersect that plane. The cardinal north passage wall lane is centred at 90°; its corresponding vault bay is bay 21 (92.25°). Bay 16 and the cardinal vomitorium are not the same passage. The Task 49 section therefore cannot be used to claim headroom or floor clearance for the lane-2 vomitorium. The bay-21 plane also passes through a reserved cavea opening, which is why the previous cavea-only section extractor failed there.
 
-A new validator now tags each radial passage wall with its floor datum and source, then checks the actual world-space bottom vertices of all 24 surviving passage-wall segments against that datum. It also checks the 0.04 m relationship at gallery rows 12, 24 and 36. This validates internal geometric consistency only; it does not establish archaeological accuracy or a continuous walkable floor surface.
+A new validator now tags each radial passage wall with its floor datum and source, then checks the actual world-space bottom vertices of all 48 surviving passage-wall segments against that datum. It also checks the 0.04 m relationship at gallery rows 12, 24 and 36. This validates internal geometric consistency only; it does not establish archaeological accuracy or a continuous walkable floor surface.
 
 ### Task 50 interpretation and remaining work
 
