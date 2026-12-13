@@ -350,4 +350,4 @@
 2. **Reference preview:** Task 42 passed the ten-render validator and Pages deployment; the full-ellipse elevation included all tiers but compressed their bearing details into a narrow band.
 3. **Change:** Reduce the orthographic elevation scale from 180 m to 105 m while keeping the full three-tier assembly centered in the diagnostic view.
 4. **Result:** The next full preview will render a closer elevation intended to expose pier, arch-crown and annular-wall relationships more clearly.
-5. **Decision:** Pending a fresh full Blender build, inspection of the revised elevation and verification of automatic Pages deployment.
+5. **Decision:** Accepted as a diagnostic framing improvement: the revised elevation visibly separates all three arcade levels; full bearing acceptance remains pending dimensional and contact verification. Blender validation and Pages deployment passed in run `49060191347`.
