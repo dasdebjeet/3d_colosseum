@@ -2826,14 +2826,15 @@ def main():
     rx0,ry0=P["arena_rx"]+3,P["arena_ry"]+3
     rx1,ry1=P["outer_rx"]-8,P["outer_ry"]-8
     lo=lower_row/P["cavea_rows"]; hi=upper_row/P["cavea_rows"]
-    p0=Vector(ellipse_point(rx0+(rx1-rx0)*lo,ry0+(ry1-ry0)*lo,angle))
-    p1=Vector(ellipse_point(rx0+(rx1-rx0)*hi,ry0+(ry1-ry0)*hi,angle))
-    axis=(p1-p0).normalized()
+    # Use the bay's radial centreline for the vertical section plane.
+    # The cavea is built as concentric ellipse sectors: a straight chord
+    # between two radial vault bearings falls inside the intervening ellipse
+    # and therefore misses the actual seating meshes.
+    axis=Vector((math.cos(angle),math.sin(angle),0)).normalized()
     plane_normal=Vector((-axis.y,axis.x,0)).normalized()
-    plane_origin=(p0+p1)*.5
+    plane_origin=Vector((0.0,0.0,0.0))
     def section_xy(world_point):
-        delta=world_point-plane_origin
-        return (delta.dot(axis)+5.0,0.0,world_point.z)
+        return (world_point.dot(axis)+5.0,0.0,world_point.z)
 
     section_targets=[]
     for ob in scene.objects:
