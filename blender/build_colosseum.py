@@ -2760,11 +2760,12 @@ def main():
     for ob,was_hidden in support_connection_visibility:
         ob.hide_render=was_hidden
 
-    # Focused radial-vault study: isolate three adjacent surviving northern
-    # bays across both vault tiers. The side-on orthographic view exposes the
-    # shallow arch profiles, full corridor spans and gallery-end interfaces.
+    # Focused radial-vault study: isolate one surviving northern bay across
+    # both vault tiers. A close, low side-on view keeps the springing ends and
+    # their annular bearing rings large enough to inspect without overlap from
+    # neighboring bays.
     vault_study_visibility=[]
-    selected_bays=("bay 19 ","bay 20 ","bay 21 ","bay 22 ","bay 23 ")
+    selected_bays=("bay 21 ",)
     for ob in scene.objects:
         if ob.type=="MESH":
             vault_study_visibility.append((ob,ob.hide_render))
@@ -2781,11 +2782,11 @@ def main():
             ob.hide_render=not keep
     vault_study_cam=setup_camera(
         "Presentation | radial vault bearing study",
-        (105,-28,34),(0,58,24),38,
+        (-11,52,21),(9,49,18),16,
         OUT/"colosseum-radial-vault-bearing.png",
     )
     vault_study_cam.data.type="ORTHO"
-    vault_study_cam.data.ortho_scale=38
+    vault_study_cam.data.ortho_scale=16
     render_plate()
     for ob,was_hidden in vault_study_visibility:
         ob.hide_render=was_hidden
