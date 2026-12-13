@@ -306,3 +306,11 @@
 3. **Change:** Add `colosseum-inner-bearing-closeup.png` to the full-profile required-render set; leave the six-render quick profile unchanged.
 4. **Result:** The validator now expects the complete eight-image full review set produced by Blender.
 5. **Decision:** Pending a fresh full build, visual inspection of the bearing close-up and successful Pages deployment.
+
+
+## Task 38 — declutter the inner-bearing diagnostic view
+1. **Goal:** Make the arch-crown and annular-wall bearing interface readable without changing the structural geometry.
+2. **Reference preview:** Task 37 passed Blender validation and Pages deployment, but its close-up was obstructed by radial wall returns crossing the foreground.
+3. **Change:** Exclude radial wall-return meshes from the focused middle-tier close-up while retaining the annular wall, arches, piers and spandrels; keep all structural meshes in the actual model and other renders.
+4. **Result:** The next full build will produce a cleaner bearing diagnostic image without removing or modifying any load-bearing geometry.
+5. **Decision:** Pending fresh full-build validation, Pages deployment and visual inspection of the revised close-up.
