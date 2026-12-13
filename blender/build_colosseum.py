@@ -57,7 +57,7 @@ if PREVIEW_PROFILE not in {"quick", "full"}:
     raise ValueError("COLOSSEUM_PREVIEW_PROFILE must be quick or full")
 PREVIEW_RENDER_PASSES = (
     {3, 4, 5, 7, 9, 10} if PREVIEW_PROFILE == "quick"
-    else {1, 2, 3, 4, 5, 6, 7, 9, 10, 11}
+    else {1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12}
 )
 
 P = {
@@ -2644,6 +2644,30 @@ def main():
     for ob,was_hidden in bearing_closeup_visibility:
         ob.hide_render=was_hidden
 
+    # Focused connection study: one complete paired stair-support lane and
+    # the three annular wall bodies. This view makes the gallery cross-heads
+    # and their contact with the rings readable at architectural scale.
+    support_connection_visibility=[]
+    for ob in scene.objects:
+        if ob.type=="MESH":
+            support_connection_visibility.append((ob,ob.hide_render))
+            name=ob.name
+            keep=(
+                name.startswith("Radial stair support | lane 1 |")
+                or "continuous 360-degree wall body" in name
+            )
+            ob.hide_render=not keep
+    support_connection_cam=setup_camera(
+        "Presentation | radial support gallery connection",
+        (128,-48,43),(67,0,13),92,
+        OUT/"colosseum-stair-support-connection.png",
+    )
+    support_connection_cam.data.type="ORTHO"
+    support_connection_cam.data.ortho_scale=92
+    render_plate()
+    for ob,was_hidden in support_connection_visibility:
+        ob.hide_render=was_hidden
+
     scene.camera=hero_cam if RENDER_QUALITY == "preview" else exterior_cam
     progress("START saving editable Blender project")
     save_started = time.perf_counter()
@@ -2661,6 +2685,7 @@ def main():
             "colosseum-inner-bearing-plan.png",
             "colosseum-inner-bearing-elevation.png",
             "colosseum-inner-bearing-closeup.png",
+            "colosseum-stair-support-connection.png",
         }
         quick_preview_files={
             "colosseum-three-quarter.png",
