@@ -134,5 +134,6 @@ Dimensions not directly established by reliable references remain explicit recon
 ## Inner ambulacrum bearing contact — Task 53
 - Replace nearest-vertex support checks with world-space polygon containment for each complete pier footprint on its visible annular bearing floor.
 - Verify both adjacent arch intrados springing faces land inside each shared pier footprint and overlap vertically by at least 0.10 m.
-- Keep geometry changes evidence-led: only adjust pier width, arch span or floor footprint if the generated-mesh checks demonstrate a gap.
-- Acceptance requires a successful full Blender build, inspected bearing close-up/elevation, and successful development Pages deployment.
+- Run 395 measured a 0.0242 m radial overrun at level 2, pier 01. The cause is the small frame divergence between each bay's tangent-laid arch and the ellipse-normal pier at the bay boundary.
+- Corrected the actual pier radial bearing depth from 1.60 m to 1.68 m; the arch bearing depth remains 1.60 m. The larger footprint is still checked against the actual annular floor mesh.
+- Run 396 is validating the complete three-level geometry. Acceptance requires a successful full Blender build, inspected bearing close-up/elevation, and successful development Pages deployment.
