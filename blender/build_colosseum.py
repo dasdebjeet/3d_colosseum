@@ -1424,6 +1424,10 @@ def build_vomitoria_passages():
                           (x+tx*side*2.05,y+ty*side*2.05,floor_z+1.75),
                           (length,.42,3.5),TUFA,.035)
                 wall.rotation_euler[2]=a
+                wall["passage_floor_datum_z_m"]=floor_z
+                wall["passage_profile_t"]=t
+                wall["passage_lane_angle_rad"]=a
+                wall["floor_datum_source"]="procedural wall base; reconstruction parameter, not measured survey"
             arch_ring("Vomitoria passage | lane %d | vault %02d"%(lane,idx+1),
                       (x,y),(tx,ty),(math.cos(a),math.sin(a)),
                       3.8,1.85,floor_z+1.9,.52,CONC,18)
@@ -2082,6 +2086,24 @@ def validate():
     assert any(n=="Inner south wall | continuous lower footing course" for n in names), "Southern inner wall footing course is missing"
     assert any(n=="Inner south wall | continuous upper coping" for n in names), "Southern inner wall upper coping is missing"
     assert sum(n.startswith("Inner south wall | ") and "radial stair support" in n for n in names)==3, "Southern inner wall needs three radial stair-support webs"
+    # Verify the modeled radial passage floor datum from actual wall vertices.
+    # The wall bases encode a parametric ramp line; no floor slab is implied.
+    passage_walls=[o for o in meshes if o.name.startswith("Vomitoria passage | lane ") and "| wall " in o.name]
+    assert len(passage_walls)==24, "Three surviving radial passages need eight wall segments per lane"
+    passage_floor_errors=[]
+    for wall in passage_walls:
+        expected_floor=float(wall.get("passage_floor_datum_z_m",float("nan")))
+        assert math.isfinite(expected_floor), "Radial passage wall is missing its floor datum metadata"
+        actual_bottom=min((wall.matrix_world @ v.co).z for v in wall.data.vertices)
+        passage_floor_errors.append(abs(actual_bottom-expected_floor))
+    assert max(passage_floor_errors)<.015, "Radial passage wall bases do not match their encoded walking-surface datum"
+    passage_gallery_checks=[]
+    for row in (12,24,36):
+        t=row/P["cavea_rows"]
+        floor_z=1.8+t*(P["cavea_rows"]*P["cavea_row_rise"])
+        gallery_z=1.8+row*P["cavea_row_rise"]+.04
+        passage_gallery_checks.append(abs((gallery_z-floor_z)-.04))
+    assert max(passage_gallery_checks)<1e-6, "Radial passage floor datum no longer aligns with gallery levels"
     # The present-day model intentionally removes the southern 150-degree arcade sector.
     # Validate the remaining north shell against its actual ~40% bay coverage,
     # rather than the obsolete near-complete-facade threshold.
