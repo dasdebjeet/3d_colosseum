@@ -113,6 +113,9 @@ These are additional research sources, not counted in the 18 visual prototypes a
 - [Coccia, Como, Conforto & Ianniruberto — Historical Static Analysis of the Coliseum](https://the-colosseum.net/docs/Coccia%20Como%20Conforto%20-%20Statical%20analysis.pdf) — describes ambulatory vaults as radial arches placed on walls and joined into a structural unit; Figure 1 includes plan and vertical section of the radial-arch system.
 - [Fabrizio Vestroni — The Colosseum: Dynamic Behaviour and Monitoring of the Monument (2023–24)](https://www.ilasl.org/Scienze/article/download/872/884) — describes radial masonry walls tied by concentric annular walls and inclined concrete vaults, forming concentric wedge-shaped cells; Figure 1 includes a plan and sectional model.
 - [Yale Open Courses — HSAR 252, Lecture 12: The Colosseum](https://oyc.yale.edu/history-art/hsar-252/lecture-12) — teaching reference distinguishing radial barrel-vaulted ramps/passages from annular vaulted corridors.
+- [D. Gutiérrez et al. — AI and virtual crowds: Populating the Colosseum](https://graphics.unizar.es/papers/colosseum.pdf) — Journal of Cultural Heritage 8 (2007), pp. 176–185; figures 3, 7 and 8 document the multi-level circulation section, routes and corridor forms.
+- [G.R.H. Wright — Ancient Building Technology, Volume 3: Construction](https://www.degruyterbrill.com/document/isbn/9789047430896/html) — Brill, 2009; chapter 2 discusses the radial passageways/vomitoria, annular corridors and ramped vaulting.
+- [Orlando et al. — Investigating the foundation of the Amphitheatrum Flavium through the Passage of Commodus](https://pdfs.semanticscholar.org/46ae/2ca182ad214f867b4b8ff77aa4d1e568cb2b.pdf) — Annals of Geophysics 60 (2017); a GPR study of the distinct private foundation passage, not a direct floor-level reference for ordinary spectator passages.
 
 ## 2026 southern ambulatory restoration — present-day reference
 
