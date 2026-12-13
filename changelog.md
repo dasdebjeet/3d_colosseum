@@ -292,3 +292,10 @@
 3. **Change:** Update both geometry assertions to validate the 0.30 m overlap and matching wall-bottom datum.
 4. **Result:** CI now checks the current bearing design instead of rejecting it against obsolete dimensions.
 5. **Decision:** Pending a fresh Blender build, render inspection and Pages deployment.
+
+## Task 36 — focused inner arcade bearing inspection
+1. **Goal:** Make the wall-to-arch bearing contact legible at useful scale across adjacent bays.
+2. **Reference preview:** Full-ellipse plan and elevation confirmed the three rings but were too distant to judge individual crown contacts.
+3. **Change:** Add an isolated middle-tier close-up showing its arches, piers, spandrels and continuous annular wall, and include it in full preview builds.
+4. **Result:** The full development build now produces a dedicated close-up bearing plate alongside the overall structural views.
+5. **Decision:** Pending fresh Blender render inspection; do not accept the bearing geometry until the contact is visually clear.
