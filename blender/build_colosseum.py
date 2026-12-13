@@ -2532,7 +2532,15 @@ def main():
     for ob in scene.objects:
         if ob.type=="MESH" and ob.name.startswith("Ambulacrum | level "):
             bearing_closeup_visibility.append((ob,ob.hide_render))
-            ob.hide_render=not ob.name.startswith("Ambulacrum | level 2 |")
+            # Radial wall returns are useful structural connectors in the
+            # complete model, but obscure the arch-crown/wall-seat interface
+            # in this diagnostic view. Keep the annular wall, arches, piers
+            # and spandrels visible without those foreground interruptions.
+            keep_for_closeup=(
+                ob.name.startswith("Ambulacrum | level 2 |")
+                and "radial wall return" not in ob.name
+            )
+            ob.hide_render=not keep_for_closeup
     closeup_cam=setup_camera(
         "Presentation | middle inner bearing close-up",
         (0,-122,34),(0,-50,16),27,
