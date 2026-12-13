@@ -2206,13 +2206,10 @@ def validate():
     assert max(error[0] for error in passage_wall_frame_errors)<.015, "Passage side-wall centres are not offset across the radial passage"
     assert max(error[1] for error in passage_wall_frame_errors)<1e-4, "Passage side walls are not oriented along the radial passage axis"
     assert max(passage_floor_errors)<.015, "Radial passage wall bases do not match their encoded walking-surface datum"
-    passage_gallery_checks=[]
-    for row in (12,24,36):
-        t=row/P["cavea_rows"]
-        floor_z=1.8+t*(P["cavea_rows"]*P["cavea_row_rise"])
-        gallery_z=1.8+row*P["cavea_row_rise"]+.04
-        passage_gallery_checks.append(abs((gallery_z-floor_z)-.04))
-    assert max(passage_gallery_checks)<1e-6, "Radial passage floor datum no longer aligns with gallery levels"
+    # Do not compare the passage and cavea using a shared normalized row t:
+    # their radial extents differ. Task 51 records gallery-to-datum offsets at
+    # matching world-space Y positions below; those offsets are diagnostic,
+    # not assumed to be zero or 0.04 m.
 
     # Task 51: compare the north passage ramp and stair flight at matching
     # world-space Y positions. The cavea stair and passage use different
@@ -2664,6 +2661,11 @@ def validate():
             "task51_lane2_stair_minus_passage_datum_min_m":task51_metrics["stair_minus_passage_datum_min_m"],
             "task51_lane2_stair_minus_passage_datum_max_m":task51_metrics["stair_minus_passage_datum_max_m"],
             "task51_lane2_stair_minus_passage_datum_mean_m":task51_metrics["stair_minus_passage_datum_mean_m"],
+            "task51_lane2_actual_stair_to_intrados_clearance_min_m":task51_metrics["actual_stair_to_intrados_clearance_min_m"],
+            "task51_lane2_actual_stair_to_intrados_clearance_max_m":task51_metrics["actual_stair_to_intrados_clearance_max_m"],
+            "task51_gallery12_gallery_minus_passage_datum_m":task51_metrics["gallery_rows"]["12"]["gallery_minus_passage_datum_m"],
+            "task51_gallery24_gallery_minus_passage_datum_m":task51_metrics["gallery_rows"]["24"]["gallery_minus_passage_datum_m"],
+            "task51_gallery36_gallery_minus_passage_datum_m":task51_metrics["gallery_rows"]["36"]["gallery_minus_passage_datum_m"],
             "mesh_objects":len(meshes),"stone_material_variants":sum(len(v) for v in STONE_VARIANTS.values()),"facade_bays":P["bays"],
             "facade_levels":4,"surviving_facade_arches":surviving_arches,
             "fractured_southern_stump_crowns":sum("| fractured stump crown " in n for n in names),
