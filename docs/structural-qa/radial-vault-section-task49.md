@@ -47,8 +47,16 @@ The bay-oriented mesh construction also needs a true single-bay section cut agai
 
 ## Decision
 
-Do not accept Task 47 yet. Do not increase the rise or move the spring line as a visual-only fix. Next, make a true single-bay section through the generated vault rib/web and the adjacent cavea tread/riser meshes, showing both gallery bearing lines and actual mesh intersections. Separately establish the corridor walking-surface datum from reliable reference evidence. Then compare the resulting clear height and load path before changing the geometry.
+The Task 49 mesh-section diagnostic is complete, but Task 47 remains unaccepted. The section confirms the selected mesh contours and their relative position; it does not verify a usable passage, complete 3D bearing contact or a complete load path. Do not increase the transverse arch rise or move the spring line as a visual-only fix. The next step is to reconcile the generated ramped radial passage with documented circulation plans and establish the actual walking-surface/ramp profile. Only then can passage clearance and the vault geometry be evaluated.
 
+
+## Source-code audit after reference review
+
+- `build_radial_vaults()` spans each vault tier between cavea rows 12–24 and 24–36. It sets the spring elevations to the corresponding gallery row datums minus 1.10 m, so the spring line rises longitudinally between the two annular galleries.
+- The current `0.20 m` value is the transverse intrados arch rise above that inclined spring line. It is not the total longitudinal rise of the passage. The section's diagonal direction is therefore consistent with an inclined radial passage, but the section alone does not prove the intended stair/ramp arrangement.
+- The selected bay's cavea tread/riser contours are seating geometry above the vault. They are not the passage walking surface. No floor or stair-flight mesh has been identified in the selected vault span that establishes a continuous passage datum.
+- The existing clearance validator compares the vault extrados against a linear synthetic envelope derived from the cavea row datums. It does not measure clearance to a built continuous cavea soffit or to a passage floor.
+- Published structural descriptions distinguish annular horizontal circulation corridors from radial passages containing stairways; some technical descriptions identify the radial passage vaulting as ramped. This supports treating the longitudinal slope and transverse vault profile as separate dimensions, but does not provide a measured floor elevation for bay 16.
 
 ## Reference interpretation added after the mesh-section review
 
