@@ -110,8 +110,8 @@ Dimensions not directly established by reliable references remain explicit recon
 - Visual inspection shows the selected vault assembly reads as an almost-flat strip rather than a legible vaulted corridor. The diagnostic therefore exposed a deeper geometry/headroom question; it does not prove the current vault form is architecturally acceptable.
 
 ### Task 49 — verify radial-vault section, orientation and usable clearance
-- **Status:** In progress; dimensional review documented.
-- Current radial span is 10.00 m and rib intrados rise is 0.20 m (2.0%); extrados rise is 0.75 m above the spring line.
-- Existing checks enforce at least 0.12 m extrados-to-cavea-soffit clearance and confirm bearing endpoints/web reach, but do not prove a usable passage height.
-- The corridor finished-floor datum is not currently defined, so clear headroom cannot yet be established. See `docs/structural-qa/radial-vault-section-task49.md`.
-- Next: establish the corridor floor datum and generate a section containing the walking surface, both bearing lines, full vault thickness and cavea soffit. Do not adjust rise or spring elevation before this review.
+- **Status:** In progress; CI and diagnostic render complete, structural section not accepted.
+- Full build and geometry-output validation passed in run `49079684237`; the development Pages deployment also succeeded.
+- The generated `colosseum-radial-vault-section.png` is a parameter-derived profile diagram, not a direct mesh-sliced section. Visual inspection confirms the 0.20 m / 10.00 m profile reads almost flat; the diagram is too cluttered to establish the full bearing/load path.
+- No verified continuous corridor finished-floor datum exists in the current model, so usable headroom remains unknown. The separate bearing diagnostic also remains visually inconclusive.
+- Next: identify the actual corridor walking surface from reference evidence, then produce a single-bay mesh section with that surface, both bearings, full rib/web thickness and cavea soffit. Do not adjust rise or spring elevation before this review. See `docs/structural-qa/radial-vault-section-task49.md`.
