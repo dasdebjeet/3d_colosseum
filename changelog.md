@@ -395,7 +395,7 @@
 2. **Reference preview:** Task 48's ring-free render showed a nearly flat vault strip; the source uses a 10.00 m radial span and 0.20 m intrados rise.
 3. **Change:** Replace the parameter-only profile with a single-bay mesh-derived section through actual vault, cavea and gallery geometry; correct the camera legend and framing.
 4. **Result:** The final inspected section from run `49093590299` shows actual polygon-edge intersections, cavea treads/risers, vault rib/web contours and gallery limits. Labels are now fully visible. Added findings to `docs/structural-qa/radial-vault-section-task49.md`.
-5. **Decision:** Not accepted. Runs `49090547359`, `49091618899` and `49093590299` passed Blender and Pages. The section remains a shallow diagonal slice and does not establish full 3D bearing contact, a complete load path or usable headroom. The 0.20 m / 10.00 m rise/span ratio remains suspect; the cavea soffit check is still a synthetic envelope, and the corridor floor datum is missing. Resolve vault orientation/typology and the walking-surface datum before changing dimensions or accepting Task 47.
+5. **Decision:** Not accepted. Runs `49090547359`, `49091618899` and `49093590299` passed Blender and Pages. The section does not establish full 3D bearing contact, a complete load path or usable headroom. The 0.20 m value is the transverse arch rise above an inclined spring line, not the longitudinal passage rise; the cavea soffit check remains a synthetic envelope, and the passage floor/ramp profile is missing. Resolve the circulation layout and walking-surface datum before changing dimensions or accepting Task 47.
 
 
 ## Task 50 — resolve radial passage orientation and floor datum
