@@ -384,8 +384,8 @@
 
 ## Task 48 — isolate radial vault bearing interfaces
 
-1. **Goal:** Make the radial vault ribs and web panels visually inspectable where both tiers meet their annular gallery bearing lines.
-2. **Reference preview:** Task 47's mesh checks passed, but the overall cutaway is too distant to judge the individual vault springings and corridor-end contact.
-3. **Change:** Add a focused side-on render of three adjacent northern bays across both vault tiers; require it in the full Blender preview, CI validator and development Pages gallery.
-4. **Result:** The dedicated diagnostic render and its synchronized full-profile output checks are added; fresh Blender output and visual inspection pending.
-5. **Decision:** Pending a successful full build, Pages deployment and inspection of the new bearing study. Keep Task 47 open until the rib and web ends are visually confirmed.
+1. **Goal:** Make the radial vault ribs and web panels visually inspectable at the gallery bearing lines.
+2. **Reference preview:** The ring-inclusive close-up hid the springing faces; the first ring-free view exposed the selected bay but showed only a very shallow strip.
+3. **Change:** Isolate one northern bay across both vault tiers, remove the obscuring bearing-ring sectors from this diagnostic only, and retain the real rib/web meshes.
+4. **Result:** Run `49076142017` passed Blender validation and Pages deployment; the focused render was downloaded and inspected.
+5. **Decision:** Accepted as a diagnostic. The image reveals a likely section/headroom problem, not proof of an acceptable vault. Task 47 remains open pending Task 49's structural section review.
