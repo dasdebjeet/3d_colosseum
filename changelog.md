@@ -262,3 +262,12 @@
 3. **Change:** add an isolated orthographic plan render showing only ambulacrum arches, piers, spandrels, wall bodies and radial returns; include it in quick CI validation.
 4. **Result:** quick previews now include a fifth structural diagnostic image while retaining all geometry, Blender and GLB checks.
 5. **Decision:** pending visual inspection of the isolated ring plan and interior elevation; no geometry is accepted from metadata alone.
+
+
+## Task 32 — isolate inner bearing elevation for vertical contact review
+
+1. **Goal:** verify that each inner annular wall physically bears on its arch crowns and that the arches land on their piers.
+2. **Reference preview:** Task 31 isolated plan confirms broad concentric alignment but cannot show vertical contact because it projects the structure from above.
+3. **Change:** add an isolated south-elevation render containing only the three ambulacrum wall, arch, spandrel, pier and return assemblies; include it in quick CI validation.
+4. **Result:** added `colosseum-inner-bearing-elevation.png` as the sixth quick-profile review image, alongside the plan, interior and cutaway views.
+5. **Decision:** pending visual inspection; correct any visible gaps, floating walls or unsupported arch ends before accepting the inner bearing geometry.
