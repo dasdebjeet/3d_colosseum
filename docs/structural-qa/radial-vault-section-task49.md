@@ -104,3 +104,17 @@ Reference sources:
 - Sir John Soane's Museum, *Drawing 1: Colosseum (ground level quadrant)*: https://collections.soane.org/ARC17643
 - Sir John Soane's Museum, *Folio 25 verso of flap (Ashby 39A): Colosseum* (composite section of stairways and annular corridors): https://collections.soane.org/ARC14528
 - Parco archeologico del Colosseo, *Archaeological work on the Colosseum square: southern side and collapsed ambulatories*: https://colosseo.it/en/event/archaeological-colosseum-square-excavation-southern-side/
+
+
+### Task 50 — inspected bay-21 section result (run 49119713464)
+
+The full-profile build and development Pages deployment passed, and the generated `colosseum-bay21-passage-section.png` was downloaded and visually inspected. The camera framing is now centred on the extracted geometry, but the section is not structurally legible.
+
+The inspection exposes a source-geometry issue rather than another camera issue:
+
+- `build_vomitoria_passages()` creates eight separate `arch_ring()` objects per lane. Each is a transverse arch ring with only 0.52 m depth; the current builder does not generate a continuous longitudinal barrel-vault web between these rings. A longitudinal plane through lane 2 therefore intersects the narrow arch-ring crowns as isolated short fragments.
+- The corresponding radial bay-21 vault is generated with a 0.20 m intrados rise over its radial span. Its section consequently reads as a shallow diagonal strip; the 0.75 m extrados rise does not make the intrados a tall corridor vault.
+- The gallery surfaces intersect the plane as separate short horizontal fragments. The red line is the procedural wall-base profile, not a constructed floor.
+- The generated passage wall bases do encode a longitudinal ramp profile, but the current scene has no explicit walkable floor mesh for this covered lane. The wall-base datum remains a procedural assumption, not archaeological survey evidence.
+
+**Decision:** Task 50 remains in progress and Task 47 remains unaccepted. This diagnostic is evidence that the current passage construction is incomplete as a continuous covered corridor; it is not evidence that the real Colosseum had eight exposed arch rings. Do not add a barrel-vault web, floor slab, or alter the radial vault rise until the corridor's structural typology and bay alignment are resolved against the historical/architectural references. The next source-level review must determine how the transverse rings, longitudinal vault web, radial bay-21 vault and annular gallery are intended to connect in three dimensions.
