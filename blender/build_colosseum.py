@@ -1416,6 +1416,25 @@ def build_cavea_collapse_edge():
                 cap.rotation_euler[2]=math.atan2(ty,tx)
 
 
+def passage_floor_datum(profile_t):
+    """Map passage stations onto the shared cavea stair/gallery elevation profile.
+
+    The passage spans a shorter radial interval than the cavea. Convert its
+    station parameter into the cavea's actual radial parameter before deriving
+    elevation, so passage floors meet the three praecinctio landings and follow
+    the same 0.58 m-per-row rise as the north stair flight.
+    """
+    passage_rx0, passage_ry0 = P["arena_rx"]+6, P["arena_ry"]+6
+    passage_rx1, passage_ry1 = P["outer_rx"]-12, P["outer_ry"]-12
+    cavea_rx0, cavea_ry0 = P["arena_rx"]+3, P["arena_ry"]+3
+    cavea_rx1, cavea_ry1 = P["outer_rx"]-8, P["outer_ry"]-8
+    cavea_t_x=(passage_rx0-cavea_rx0+profile_t*(passage_rx1-passage_rx0))/(cavea_rx1-cavea_rx0)
+    cavea_t_y=(passage_ry0-cavea_ry0+profile_t*(passage_ry1-passage_ry0))/(cavea_ry1-cavea_ry0)
+    if abs(cavea_t_x-cavea_t_y)>1e-8:
+        raise RuntimeError("Passage and cavea radial mappings do not share one elevation profile")
+    return 1.8 + cavea_t_x*(P["cavea_rows"]*P["cavea_row_rise"]) + .04
+
+
 def build_vomitoria_passages():
     """Build four covered radial access passages through the cavea."""
     rx0,ry0=P["arena_rx"]+6,P["arena_ry"]+6
@@ -1432,7 +1451,7 @@ def build_vomitoria_passages():
             rx=rx0+(rx1-rx0)*t
             ry=ry0+(ry1-ry0)*t
             x,y,_=ellipse_point(rx,ry,a)
-            floor_z=1.8+t*(P["cavea_rows"]*P["cavea_row_rise"])
+            floor_z=passage_floor_datum(t)
             length=(math.hypot(rx1-rx0,ry1-ry0)/segments)*1.08
             nx,ny=math.cos(a),math.sin(a)
             for side in (-1,1):
@@ -1450,7 +1469,8 @@ def build_vomitoria_passages():
                 wall["passage_side_sign"]=side
                 wall["passage_centerline_x_m"]=x
                 wall["passage_centerline_y_m"]=y
-                wall["floor_datum_source"]="procedural wall base; reconstruction parameter, not measured survey"
+                wall["floor_datum_source"]="shared cavea stair/gallery profile; reconstruction parameter, not measured survey"
+                wall["passage_profile_source"]="shared cavea radial datum"
             arch_ring("Vomitoria passage | lane %d | vault %02d"%(lane,idx+1),
                       (x,y),(tx,ty),(math.cos(a),math.sin(a)),
                       3.8,1.85,floor_z+1.9,.52,CONC,18)
@@ -1470,7 +1490,7 @@ def build_vomitoria_passages():
                 rx=rx0+(rx1-rx0)*local_t
                 ry=ry0+(ry1-ry0)*local_t
                 cx,cy,_=ellipse_point(rx,ry,a)
-                floor_z=1.8+local_t*(P["cavea_rows"]*P["cavea_row_rise"])
+                floor_z=passage_floor_datum(local_t)
                 for transverse_idx in range(transverse_steps+1):
                     theta=math.pi*transverse_idx/transverse_steps
                     u=-1.9*math.cos(theta)
@@ -1509,7 +1529,8 @@ def build_vomitoria_passages():
             "Vomitoria passage | lane %d | continuous barrel vault web"%lane,
             web_verts,web_faces,CONC)
         passage_web["passage_lane_angle_rad"]=a
-        passage_web["passage_floor_profile"]="same procedural ramp as wall bases"
+        passage_web["passage_floor_profile"]="shared cavea stair and gallery datum"
+        passage_web["floor_datum_source"]="shared cavea radial datum"
         passage_web["intrados_rise_m"]=1.85
         passage_web["shell_thickness_m"]=.35
         passage_web["continuous_between_transverse_rings"]=True
@@ -2244,6 +2265,8 @@ def validate():
         lane_angle=float(wall.get("passage_lane_angle_rad",float("nan")))
         profile_t=float(wall.get("passage_profile_t",float("nan")))
         side=float(wall.get("passage_side_sign",0.0))
+        assert abs(expected_floor-passage_floor_datum(profile_t))<.015, (
+            "Passage wall base does not follow the shared cavea stair/gallery datum")
         assert math.isfinite(lane_angle) and math.isfinite(profile_t) and side in (-1.0,1.0), "Passage wall is missing its local frame metadata"
         expected_rx=rx0+(rx1-rx0)*profile_t
         expected_ry=ry0+(ry1-ry0)*profile_t
@@ -2363,7 +2386,7 @@ def validate():
         "actual_stair_to_intrados_clearance_min_m":min(task51_headroom),
         "actual_stair_to_intrados_clearance_max_m":max(task51_headroom),
         "gallery_rows":{},
-        "interpretation":"The stair treads and passage datum are separate generated systems. Measurements use overlapping world-space positions only. The wall-base datum is procedural, not a constructed floor slab or archaeological survey elevation.",
+        "interpretation":"The passage floor now uses the same radial rise as the cavea stair and lands exactly on the three generated praecinctio elevations. This is a coordinated reconstruction datum, not an archaeological survey elevation.",
         "samples":task51_samples,
     }
     for row_number in (12,24,36):
@@ -2386,6 +2409,8 @@ def validate():
         assert passage_datum is not None, (
             "Task 51 gallery row %d lies outside the measured passage station range"%row_number)
         gallery_z=1.8+row_number*P["cavea_row_rise"]+.04
+        assert abs(gallery_z-passage_datum)<.015, (
+            "Passage floor must meet the row %d annular gallery landing"%row_number)
         task51_metrics["gallery_rows"][str(row_number)]={
             "gallery_centerline_y_m":round(gallery_y,4),
             "approach_stair_row":int(sample.name.rsplit(" ",1)[-1]),
