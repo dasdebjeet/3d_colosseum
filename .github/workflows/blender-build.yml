@@ -342,7 +342,7 @@ jobs:
             <nav class="nav"><a href="../">Project home</a><a href="../final/">Final release</a><a href="../previews/">Build archive</a></nav>
             <footer><p class="meta">Branch: development · Commit: BUILD_COMMIT_PLACEHOLDER · Actions build #BUILD_RUN_PLACEHOLDER</p></footer>
             <section class="image-viewer" id="imageViewer" role="dialog" aria-modal="true" aria-label="Image preview" aria-hidden="true">
-              <div class="image-viewer-bar"><span class="image-viewer-count" id="imageViewerCount">1 / 8</span><button type="button" id="imageViewerClose" aria-label="Close image preview">Close ✕</button></div>
+              <div class="image-viewer-bar"><span class="image-viewer-count" id="imageViewerCount">1 / 9</span><button type="button" id="imageViewerClose" aria-label="Close image preview">Close ✕</button></div>
               <div class="image-viewer-stage"><img id="imageViewerImage" alt=""></div>
               <div><p class="image-viewer-caption" id="imageViewerCaption"></p><div class="image-viewer-controls"><div><button type="button" id="imageViewerPrev">← Previous</button> <button type="button" id="imageViewerNext">Next →</button></div><div><button type="button" id="imageViewerZoomOut">−</button> <button type="button" id="imageViewerReset">Reset zoom</button> <button type="button" id="imageViewerZoomIn">+</button></div></div></div>
             </section>
