@@ -285,3 +285,10 @@
 3. **Change:** Increase arch depth from 1.2 m to 1.6 m to match the wall bearing thickness, and increase vertical crown overlap from 0.16 m to 0.30 m.
 4. **Result:** The wall and arch now share the same full bearing footprint, with a deeper vertical masonry seat and a build-time overlap assertion.
 5. **Decision:** Pending fresh Blender CI and visual inspection of the updated bearing geometry.
+
+## Task 35 — synchronize bearing validation
+1. **Goal:** Remove the stale CI checks that still enforced the previous 0.16 m wall/arch overlap.
+2. **Reference preview:** Task 34 changed the intended bearing overlap and wall-bottom datum to 0.30 m.
+3. **Change:** Update both geometry assertions to validate the 0.30 m overlap and matching wall-bottom datum.
+4. **Result:** CI now checks the current bearing design instead of rejecting it against obsolete dimensions.
+5. **Decision:** Pending a fresh Blender build, render inspection and Pages deployment.
