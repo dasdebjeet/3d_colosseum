@@ -380,3 +380,12 @@
 3. **Change:** Extend each rib intrados to the full radial span, extend web panels from 0% to 100% of the gallery-to-gallery span, and add generated-mesh endpoint/reach checks for both vault tiers.
 4. **Result:** The Blender validator now measures the actual rib springing vertices against both gallery bearing coordinates and checks that web vertices reach both corridor datums.
 5. **Decision:** Structural correction and mesh validation are committed; acceptance remains pending the full Blender build, cutaway inspection and confirmation that Pages publishes the corrected model.
+
+
+## Task 48 — isolate radial vault bearing interfaces
+
+1. **Goal:** Make the radial vault ribs and web panels visually inspectable where both tiers meet their annular gallery bearing lines.
+2. **Reference preview:** Task 47's mesh checks passed, but the overall cutaway is too distant to judge the individual vault springings and corridor-end contact.
+3. **Change:** Add a focused side-on render of three adjacent northern bays across both vault tiers; require it in the full Blender preview, CI validator and development Pages gallery.
+4. **Result:** The dedicated diagnostic render and its synchronized full-profile output checks are added; fresh Blender output and visual inspection pending.
+5. **Decision:** Pending a successful full build, Pages deployment and inspection of the new bearing study. Keep Task 47 open until the rib and web ends are visually confirmed.
