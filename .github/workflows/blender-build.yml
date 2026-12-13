@@ -370,7 +370,7 @@ jobs:
 
   deploy-development-pages:
     name: Publish development Pages site
-    if: github.ref == 'refs/heads/development' && github.event_name == 'workflow_dispatch' && inputs.profile == 'full'
+    if: github.ref == 'refs/heads/development' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.profile == 'full'))
     needs: blender-preview
     runs-on: ubuntu-24.04
     permissions:
