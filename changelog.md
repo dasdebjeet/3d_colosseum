@@ -433,9 +433,9 @@
 5. **Decision:** Diagnostic only, not accepted. The passage ramp, stair flight and gallery elevations are not reconciled; the wall-base profile remains procedural and is not an archaeological floor survey. Do not move stairs or add a floor slab until a defensible shared circulation profile is established. Task 47 remains open.
 
 
-## Task 53 — validate inner arcade bearing contact from generated mesh footprints
-1. **Goal:** Replace proximity-only pier checks with direct plan-footprint and vertical-overlap tests at the inner arcade bearings.
-2. **Reference preview:** Run 386 passed Blender and Pages; the close-up showed the piers seated on visible annular floors, but the validator only checked nearest floor vertices and stored metadata.
-3. **Change:** Test all four transformed pier-footprint corners against the actual inner/outer boundary polygons of each annular floor, then test both adjacent arch intrados springing points against the shared pier footprint and verify vertical overlap.
-4. **Result:** Blender validation now evaluates generated world-space mesh geometry for all three arcade levels, rather than accepting a nearby vertex as proof of bearing contact.
-5. **Decision:** Pending a fresh full build, geometry validation, render inspection and Pages deployment; retain the existing arcade dimensions unless the measured contact checks expose a real gap.
+## Task 53 — validate and seat inner arcade bearing contact
+1. **Goal:** Prove complete pier-footprint support on the annular floors and direct contact with both adjacent arch springing faces.
+2. **Reference preview:** Run 386 showed visible bearing floors, but its proximity-based validator did not prove plan contact; Run 395 exposed a 0.0242 m radial overrun at level 2, pier 01.
+3. **Change:** Validate transformed mesh footprints and springing vertices; correct the oval-frame curvature mismatch by widening the pier radial bearing depth from 1.60 m to 1.68 m while retaining the 1.60 m arch depth.
+4. **Result:** The geometry correction is committed on `development`; the full Blender validation and render inspection are running in Actions run 396.
+5. **Decision:** Pending proof that all three levels' piers remain fully supported, the bearing checks pass, renders are visually sound and Pages deploys. Do not accept Task 53 or close the wider load-path milestone before those checks pass.
