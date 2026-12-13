@@ -454,3 +454,11 @@
 3. **Change:** Map passage stations onto the cavea's actual radial interval and derive the passage floor from the shared 48-row, 0.58 m rise profile; apply it to walls, transverse rings and continuous vault webs.
 4. **Result:** Added transformed wall-base and exact gallery-landing checks while preserving vault rise, passage width, stair geometry and southern collapse.
 5. **Decision:** Pending full Blender validation, inspection of the updated bay-21 section/3D view, headroom review and Pages deployment. The shared datum remains a procedural reconstruction, not a surveyed archaeological elevation.
+
+
+## Task 56 — repair the lane-2 longitudinal section diagnostic
+1. **Goal:** Make the generated passage/stair longitudinal section show the actual mesh intersections instead of an empty plate.
+2. **Reference preview:** Run 399 produced the annotation text but no plotted geometry in `colosseum-lane2-longitudinal-section.png`.
+3. **Change:** Correct the section curve coordinates so passage vaults, stair treads and wall-base datum lie on the X=0 YZ cut plane viewed by the camera; add a plane-membership assertion.
+4. **Result:** The coordinate error is fixed in the Blender builder; the next full render must confirm the curves are visible and correctly framed.
+5. **Decision:** Pending full Blender validation, visual inspection of the corrected section, and successful development Pages deployment. No monument geometry is changed by this diagnostic repair.
