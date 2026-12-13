@@ -2496,18 +2496,17 @@ def validate():
             adjacent=(level_arches[(bay-1)%P["bays"]],level_arches[bay])
             for arch in adjacent:
                 arch_bay=int(arch.name.split("| bay ")[1].split("|")[0].strip())-1
-                steps=max(round((len(arch.data.vertices)//4)-1),1)
-                # arch_ring() samples the semicircle with steps+1 vertices.
-                # Its two springing endpoints are 0 and steps; bay indices
-                # are unrelated to vertex indices (there are only 68 vertices
-                # on a 16-step arch, not 80 bays).
-                endpoint=steps if arch_bay==(bay-1)%P["bays"] else 0
-                # arch_ring stores the intrados springing vertices first:
-                # front/back depth layers, then the outer voussoir ring.
+                # arch_ring() stores four equal vertex strips:
+                # front-intrados, front-extrados, back-intrados,
+                # back-extrados. Derive the strip width directly from the
+                # mesh so this remains correct for any arch step count.
+                strip=len(arch.data.vertices)//4
+                assert strip>=2 and len(arch.data.vertices)==4*strip, "Unexpected inner arcade arch vertex layout"
+                endpoint=strip-1 if arch_bay==(bay-1)%P["bays"] else 0
                 spring_points=[]
                 spring_z_values=[]
                 for depth_layer in (0,1):
-                    index=depth_layer*(2*(steps+1))+endpoint
+                    index=depth_layer*(2*strip)+endpoint
                     co=arch.matrix_world @ arch.data.vertices[index].co
                     spring_points.append((co.x,co.y))
                     spring_z_values.append(co.z)
