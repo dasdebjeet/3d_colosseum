@@ -2764,7 +2764,7 @@ def main():
     # bays across both vault tiers. The side-on orthographic view exposes the
     # shallow arch profiles, full corridor spans and gallery-end interfaces.
     vault_study_visibility=[]
-    selected_bays=("bay 20 ","bay 21 ","bay 22 ")
+    selected_bays=("bay 19 ","bay 20 ","bay 21 ","bay 22 ","bay 23 ")
     for ob in scene.objects:
         if ob.type=="MESH":
             vault_study_visibility.append((ob,ob.hide_render))
@@ -2781,11 +2781,11 @@ def main():
             ob.hide_render=not keep
     vault_study_cam=setup_camera(
         "Presentation | radial vault bearing study",
-        (112,58,26),(0,58,26),58,
+        (105,-28,34),(0,58,24),38,
         OUT/"colosseum-radial-vault-bearing.png",
     )
     vault_study_cam.data.type="ORTHO"
-    vault_study_cam.data.ortho_scale=58
+    vault_study_cam.data.ortho_scale=38
     render_plate()
     for ob,was_hidden in vault_study_visibility:
         ob.hide_render=was_hidden
