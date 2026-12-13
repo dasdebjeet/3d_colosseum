@@ -2502,7 +2502,7 @@ def validate():
                 # mesh so this remains correct for any arch step count.
                 strip=len(arch.data.vertices)//4
                 assert strip>=2 and len(arch.data.vertices)==4*strip, "Unexpected inner arcade arch vertex layout"
-                endpoint=strip-1 if arch_bay==(bay-1)%P["bays"] else 0
+                endpoint=0 if arch_bay==(bay-1)%P["bays"] else strip-1
                 spring_points=[]
                 spring_z_values=[]
                 for depth_layer in (0,1):
