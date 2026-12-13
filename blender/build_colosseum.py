@@ -2448,6 +2448,8 @@ def validate():
     bearing_floors=[o for o in meshes if o.name.startswith("Ambulacrum | level ") and "visible annular bearing floor" in o.name]
     assert len(bearing_floors)==3, "Each inner arcade level needs a visible annular bearing floor"
     assert all(not o.hide_render for o in bearing_floors), "Ambulacrum bearing floors must be visible in the rendered structure"
+    bpy.context.view_layer.update()
+
     def point_in_polygon_xy(point, polygon):
         x,y=point
         inside=False
