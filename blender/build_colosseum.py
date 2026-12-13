@@ -2302,10 +2302,14 @@ def validate():
         "samples":task51_samples,
     }
     for row_number in (12,24,36):
-        gallery_y=30.0+(70.0-30.0)*(row_number/P["cavea_rows"])
+        gallery_t=row_number/P["cavea_rows"]
+        gallery_ry0, gallery_ry1=P["arena_ry"]+3,P["outer_ry"]-8
+        gallery_y=gallery_ry0+(gallery_ry1-gallery_ry0)*gallery_t
         sample=min(lane2_steps,key=lambda o:abs(o.matrix_world.translation.y-gallery_y))
         stair_top=max((sample.matrix_world @ v.co).z for v in sample.data.vertices)
         passage_datum=interpolate(wall_stations,gallery_y)
+        assert passage_datum is not None, (
+            "Task 51 gallery row %d lies outside the measured passage station range"%row_number)
         gallery_z=1.8+row_number*P["cavea_row_rise"]+.04
         task51_metrics["gallery_rows"][str(row_number)]={
             "gallery_centerline_y_m":round(gallery_y,4),
