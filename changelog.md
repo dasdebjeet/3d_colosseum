@@ -254,3 +254,11 @@
 3. **Change:** add quick/full preview profiles, render four high-value views on pushes, retain all seven views for manual full reviews, and cache the extracted Blender installation.
 4. **Result:** quick builds retain geometry checks, Blender/GLB exports and preview artifacts; full manual runs additionally publish GitHub Pages.
 5. **Decision:** pending CI timing and output verification; preserve full profile for architectural acceptance reviews.
+
+
+## Task 31 — isolate the three inner bearing rings for plan review
+1. **Goal:** verify the concentric position of all three inner wall-and-arch rings without seating, arena, façade or radial-vault clutter.
+2. **Reference preview:** Task 30 top view; the complete monument obscures parts of the inner bearing lines.
+3. **Change:** add an isolated orthographic plan render showing only ambulacrum arches, piers, spandrels, wall bodies and radial returns; include it in quick CI validation.
+4. **Result:** quick previews now include a fifth structural diagnostic image while retaining all geometry, Blender and GLB checks.
+5. **Decision:** pending visual inspection of the isolated ring plan and interior elevation; no geometry is accepted from metadata alone.
