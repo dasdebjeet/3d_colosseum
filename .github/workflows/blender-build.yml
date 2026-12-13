@@ -153,6 +153,7 @@ jobs:
               "colosseum-radial-vault-bearing.png",
                 "colosseum-radial-vault-section.png",
             "colosseum-bay21-passage-section.png",
+            "colosseum-passage-bay-interface-3d.png",
           }
           quick_required = {
               "colosseum-three-quarter.png",
