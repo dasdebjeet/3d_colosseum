@@ -372,3 +372,11 @@
 3. **Change:** Add a dedicated render isolating one paired radial support lane with all three annular wall bodies; include it in full-profile renders, validation and the Pages preview gallery.
 4. **Result:** The next full development build will publish a focused connection study without changing the quick render profile.
 5. **Decision:** Accepted: the full Blender validator and Pages deployment passed in run `49063138510`; the focused render visibly confirms the paired support walls meet all three annular rings through the gallery cross-heads.
+
+
+## Task 47 — close radial vault gallery bearing gaps
+1. **Goal:** Ensure the two tiers of radial vault ribs and masonry webs meet the annular gallery bearing lines without unsupported corridor-end gaps.
+2. **Reference preview:** The Task 46 cutaway showed the radial vault assembly, but the generated rib width stopped short of the gallery ellipses and each web panel was inset 3% from both ends.
+3. **Change:** Extend each rib intrados to the full radial span, extend web panels from 0% to 100% of the gallery-to-gallery span, and add generated-mesh endpoint/reach checks for both vault tiers.
+4. **Result:** The Blender validator now measures the actual rib springing vertices against both gallery bearing coordinates and checks that web vertices reach both corridor datums.
+5. **Decision:** Structural correction and mesh validation are committed; acceptance remains pending the full Blender build, cutaway inspection and confirmation that Pages publishes the corrected model.
