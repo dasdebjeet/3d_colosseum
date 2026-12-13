@@ -150,6 +150,7 @@ jobs:
               "colosseum-inner-bearing-elevation.png",
               "colosseum-inner-bearing-closeup.png",
               "colosseum-stair-support-connection.png",
+              "colosseum-radial-vault-bearing.png",
           }
           quick_required = {
               "colosseum-three-quarter.png",
@@ -322,13 +323,14 @@ jobs:
             <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
             <h2 class="section-title">Render gallery</h2>
             <button class="preview-trigger" type="button" data-preview="0" aria-label="Open large preview: Three-quarter view"><img class="hero" src="colosseum-three-quarter.png" alt="Three-quarter view of the Colosseum reconstruction"></button>
-            <section class="gallery" aria-label="Six review renders">
+            <section class="gallery" aria-label="Seven review renders">
               <figure><button class="preview-trigger" type="button" data-preview="1" aria-label="Open large preview: Southern ruin elevation"><img loading="lazy" src="colosseum-south.png" alt="Southern ruin elevation"></button><figcaption>Southern ruin elevation</figcaption></figure>
               <figure><button class="preview-trigger" type="button" data-preview="2" aria-label="Open large preview: Exterior presentation"><img loading="lazy" src="colosseum-exterior.png" alt="Exterior presentation view"></button><figcaption>Exterior presentation</figcaption></figure>
               <figure><button class="preview-trigger" type="button" data-preview="3" aria-label="Open large preview: Southern inner wall"><img loading="lazy" src="colosseum-interior-wall.png" alt="Southern inner wall"></button><figcaption>Southern inner wall</figcaption></figure>
               <figure><button class="preview-trigger" type="button" data-preview="4" aria-label="Open large preview: Paired radial stair support walls"><img loading="lazy" src="colosseum-stair-supports.png" alt="Dedicated view of six paired radial stair support walls and gallery bearings"></button><figcaption>Paired radial stair support walls</figcaption></figure>
               <figure><button class="preview-trigger" type="button" data-preview="5" aria-label="Open large preview: Radial vault cutaway"><img loading="lazy" src="colosseum-cutaway.png" alt="Radial vault structural cutaway"></button><figcaption>Radial vault cutaway</figcaption></figure>
               <figure><button class="preview-trigger" type="button" data-preview="6" aria-label="Open large preview: Radial support gallery connection"><img loading="lazy" src="colosseum-stair-support-connection.png" alt="Focused connection between radial stair support walls and annular gallery bearing rings"></button><figcaption>Radial support gallery connection</figcaption></figure>
+              <figure><button class="preview-trigger" type="button" data-preview="7" aria-label="Open large preview: Radial vault bearing study"><img loading="lazy" src="colosseum-radial-vault-bearing.png" alt="Focused side view of radial vault ribs and web panels across two tiers"></button><figcaption>Radial vault bearing study</figcaption></figure>
             </section>
             <nav class="downloads">
               <a href="colosseum.blend" download>Download Blender project (.blend)</a>
