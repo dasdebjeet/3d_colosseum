@@ -110,9 +110,9 @@ Dimensions not directly established by reliable references remain explicit recon
 - Visual inspection shows the selected vault assembly reads as an almost-flat strip rather than a legible vaulted corridor. The diagnostic therefore exposed a deeper geometry/headroom question; it does not prove the current vault form is architecturally acceptable.
 
 ### Task 49 — verify radial-vault section, orientation and usable clearance
-- **Status:** In progress; CI and diagnostic render complete, structural section not accepted.
-- Full build and geometry-output validation passed in run `49079684237`; the development Pages deployment also succeeded.
-- The generated `colosseum-radial-vault-section.png` is a parameter-derived profile diagram, not a direct mesh-sliced section. Visual inspection confirms the 0.20 m / 10.00 m profile reads almost flat; the two-tier overlay does not establish the full bearing/load path.
-- Source audit found that cavea seating is built from discrete tread/riser meshes, not a continuous soffit. The validator's `row datum - 0.18 m` soffit is an interpolated clearance envelope, not a measured mesh surface; it must not be described as a mesh-clearance proof.
-- No verified continuous corridor finished-floor datum exists in the current model, so usable headroom remains unknown. The separate bearing diagnostic also remains visually inconclusive.
-- Next: slice one surviving bay through the actual vault rib/web and adjacent cavea tread/riser meshes; separately establish the corridor walking surface from reliable reference evidence. Do not adjust rise or spring elevation before this review. See `docs/structural-qa/radial-vault-section-task49.md`.
+- **Status:** In progress; mesh-section diagnostic implemented and visually inspected, structural decision pending.
+- Runs `49090547359`, `49091618899`, `49093590299` passed Blender build/output validation and development Pages deployment.
+- `colosseum-radial-vault-section.png` now uses polygon-edge intersections from actual vault rib/web, cavea tread/riser and gallery meshes in surviving bay 16. The camera-anchored legend is fully visible in the final inspected render.
+- The section still reads as a shallow diagonal strip. It does not establish complete three-dimensional bearing contact or a full load path.
+- Source audit remains unchanged: the validator's `row datum - 0.18 m` is a synthetic soffit envelope, not an actual continuous cavea soffit mesh. No verified corridor finished-floor datum exists, so usable headroom is unknown.
+- Next: compare the intended radial-vault/circulation orientation against the reference gallery (especially references 12 and 14) and authoritative architectural evidence; then establish the corridor walking-surface datum. Do not change rise or spring elevation yet. See `docs/structural-qa/radial-vault-section-task49.md`.
