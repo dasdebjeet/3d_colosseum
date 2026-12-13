@@ -446,3 +446,11 @@
 3. **Change:** Increase each bay spandrel's actual radial depth from 1.28 m to 1.90 m, giving 0.15 m overlap beyond each face of the 1.60 m annular wall; add generated-mesh checks for depth and vertical crossing of the wall bearing plane.
 4. **Result:** The first build exposed a validator coordinate-space bug: local cube vertex Z was compared with a world-space wall datum. The check now transforms spandrel vertices into world space before testing the real vertical overlap.
 5. **Decision:** Pending visual proof that all three levels read as continuous supported arcades and successful Pages deployment. Preserve arch spans, pier positions, annular wall alignment and the southern collapse.
+
+
+## Task 55 — unify radial passage, stair and gallery elevations
+1. **Goal:** Remove the measured elevation mismatch between the north radial passage, cavea stair pitch and three annular gallery landings.
+2. **Reference preview:** Task 51 measured gallery-to-passage offsets of +1.095 m, -0.382 m and -1.858 m at rows 12, 24 and 36.
+3. **Change:** Map passage stations onto the cavea's actual radial interval and derive the passage floor from the shared 48-row, 0.58 m rise profile; apply it to walls, transverse rings and continuous vault webs.
+4. **Result:** Added transformed wall-base and exact gallery-landing checks while preserving vault rise, passage width, stair geometry and southern collapse.
+5. **Decision:** Pending full Blender validation, inspection of the updated bay-21 section/3D view, headroom review and Pages deployment. The shared datum remains a procedural reconstruction, not a surveyed archaeological elevation.
