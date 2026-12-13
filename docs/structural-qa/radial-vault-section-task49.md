@@ -57,8 +57,12 @@ The current section must be interpreted as a radial passage through the cavea su
 This evidence makes the missing corridor floor more important: the passage's longitudinal floor/ramp datum must be distinguished from the cross-sectional vault rise. The current `0.20 m` intrados rise is the rib's shallow transverse arch parameter; it is not the total vertical rise of the radial passage between galleries. Do not use the 2.0% ratio alone to judge the passage slope.
 
 Reference sources:
-- D. Gutiérrez et al., *A Case Study of the Colosseum's Circulation System*, Journal of Cultural Heritage 8 (2007), pp. 176–185, including routes and corridor sections: https://graphics.unizar.es/papers/colosseum.pdf
+- D. Gutiérrez et al., *AI and virtual crowds: Populating the Colosseum*, Journal of Cultural Heritage 8 (2007), pp. 176–185. Figures 3, 7 and 8 document the multi-level circulation section, routes and corridor forms: https://graphics.unizar.es/papers/colosseum.pdf
+- G.R.H. Wright, *Ancient Building Technology, Volume 3: Construction*, Brill, 2009, chapter 2, “The Colosseum”. The text describes radial passageways/vomitoria between annular corridors and ramped vaulting ascending toward the outer margin. Bibliographic record: https://www.degruyterbrill.com/document/isbn/9789047430896/html
+- Simona Coccia et al., *Historical Static Analysis of the Coliseum*. Figure 1 discusses radial arch vaults as a series of arches placed on walls and joined into a unit: https://the-colosseum.net/docs/Coccia%20Como%20Conforto%20-%20Statical%20analysis.pdf
+- Fabrizio Vestroni, *The Colosseum: Dynamic Behaviour and Monitoring of the Monument* (2023–24), especially Figure 1 and the description of radial walls, annular walls and inclined concrete vaults: https://www.ilasl.org/Scienze/article/download/872/884
 - Parco archeologico del Colosseo, *Architecture*: https://colosseo-roma.it/en/explore/coliseum/architecture/
-- *Ancient Building Technology, Volume 3: Construction*, discussion of radial supports and ramped vaulting over radial passageways: https://dokumen.pub/ancient-building-technology-volume-3-construction-2-vols-9789004177451-9789004177451.html
+
+Caution: the Passage of Commodus is a distinct, later private passage through the foundation. Its published floor-level difference and barrel-vault description must not be transferred to bay 16's spectator circulation passage without independent evidence: https://pdfs.semanticscholar.org/46ae/2ca182ad214f867b4b8ff77aa4d1e568cb2b.pdf
 
 These sources establish the general circulation and structural typology, not a measured floor elevation for bay 16. The exact corridor floor datum remains unverified.
