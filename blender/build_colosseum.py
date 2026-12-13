@@ -1432,6 +1432,65 @@ def build_vomitoria_passages():
                       (x,y),(tx,ty),(math.cos(a),math.sin(a)),
                       3.8,1.85,floor_z+1.9,.52,CONC,18)
 
+        # A covered passage needs a continuous barrel-vault web between its
+        # transverse arch rings. Build the intrados/extrados as one closed
+        # mesh following the same radial ramp datum and arch profile.
+        longitudinal_steps=64
+        transverse_steps=24
+        inner_offset=0
+        outer_offset=1
+        layer_size=(longitudinal_steps+1)*(transverse_steps+1)
+        web_verts=[]
+        for layer in (0,1):
+            for longitudinal_idx in range(longitudinal_steps+1):
+                local_t=longitudinal_idx/longitudinal_steps
+                rx=rx0+(rx1-rx0)*local_t
+                ry=ry0+(ry1-ry0)*local_t
+                cx,cy,_=ellipse_point(rx,ry,a)
+                floor_z=1.8+local_t*(P["cavea_rows"]*P["cavea_row_rise"])
+                for transverse_idx in range(transverse_steps+1):
+                    theta=math.pi*transverse_idx/transverse_steps
+                    u=-1.9*math.cos(theta)
+                    z=floor_z+1.9+1.85*math.sin(theta)+(.35 if layer else 0.0)
+                    web_verts.append((cx+tx*u,cy+ty*u,z))
+        def passage_web_ix(layer,longitudinal_idx,transverse_idx):
+            return (layer*layer_size+
+                    longitudinal_idx*(transverse_steps+1)+transverse_idx)
+        web_faces=[]
+        for longitudinal_idx in range(longitudinal_steps):
+            for transverse_idx in range(transverse_steps):
+                web_faces.append((
+                    passage_web_ix(0,longitudinal_idx,transverse_idx),
+                    passage_web_ix(0,longitudinal_idx+1,transverse_idx),
+                    passage_web_ix(0,longitudinal_idx+1,transverse_idx+1),
+                    passage_web_ix(0,longitudinal_idx,transverse_idx+1)))
+                web_faces.append((
+                    passage_web_ix(1,longitudinal_idx,transverse_idx+1),
+                    passage_web_ix(1,longitudinal_idx+1,transverse_idx+1),
+                    passage_web_ix(1,longitudinal_idx+1,transverse_idx),
+                    passage_web_ix(1,longitudinal_idx,transverse_idx)))
+            for transverse_idx in (0,transverse_steps):
+                web_faces.append((
+                    passage_web_ix(0,longitudinal_idx,transverse_idx),
+                    passage_web_ix(1,longitudinal_idx,transverse_idx),
+                    passage_web_ix(1,longitudinal_idx+1,transverse_idx),
+                    passage_web_ix(0,longitudinal_idx+1,transverse_idx)))
+        for longitudinal_idx in (0,longitudinal_steps):
+            for transverse_idx in range(transverse_steps):
+                web_faces.append((
+                    passage_web_ix(0,longitudinal_idx,transverse_idx),
+                    passage_web_ix(0,longitudinal_idx,transverse_idx+1),
+                    passage_web_ix(1,longitudinal_idx,transverse_idx+1),
+                    passage_web_ix(1,longitudinal_idx,transverse_idx)))
+        passage_web=mesh_obj(
+            "Vomitoria passage | lane %d | continuous barrel vault web"%lane,
+            web_verts,web_faces,CONC)
+        passage_web["passage_lane_angle_rad"]=a
+        passage_web["passage_floor_profile"]="same procedural ramp as wall bases"
+        passage_web["intrados_rise_m"]=1.85
+        passage_web["shell_thickness_m"]=.35
+        passage_web["continuous_between_transverse_rings"]=True
+
 
 def build_radial_stair_support_walls():
     """Build six full-height radial retaining webs beneath the cavea.
@@ -2090,6 +2149,12 @@ def validate():
     # The wall bases encode a parametric ramp line; no floor slab is implied.
     passage_walls=[o for o in meshes if o.name.startswith("Vomitoria passage | lane ") and "| wall " in o.name]
     assert len(passage_walls)==48, "Three surviving radial passages need eight paired wall segments per lane"
+    passage_webs=[o for o in meshes if o.name.startswith("Vomitoria passage | lane ") and "continuous barrel vault web" in o.name]
+    assert len(passage_webs)==3, "Each surviving radial passage needs one continuous barrel-vault web"
+    for web in passage_webs:
+        assert web.get("continuous_between_transverse_rings") is True, "Passage vault web is missing continuity metadata"
+        assert abs(float(web.get("intrados_rise_m",0))-1.85)<1e-6, "Passage vault intrados profile changed unexpectedly"
+        assert len(web.data.vertices)==2*65*25, "Continuous passage vault web has an incomplete mesh grid"
     passage_floor_errors=[]
     for wall in passage_walls:
         expected_floor=float(wall.get("passage_floor_datum_z_m",float("nan")))
