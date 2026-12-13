@@ -431,3 +431,11 @@
 3. **Change:** Match 35 stair treads by world-space Y, sample actual intrados vertices over each tread width, measure both neighboring treads at gallery transitions, remove the invalid shared-normalized-`t` gallery assertion, and expose the measured values in the build report.
 4. **Result:** Stair top minus passage datum ranges from -2.642 m to +1.541 m; tread-to-intrados clearance ranges from 1.952 m to 6.302 m. Gallery-minus-passage offsets at rows 12/24/36 are +1.095 m, -0.382 m and -1.858 m. QA findings and roadmap updated.
 5. **Decision:** Diagnostic only, not accepted. The passage ramp, stair flight and gallery elevations are not reconciled; the wall-base profile remains procedural and is not an archaeological floor survey. Do not move stairs or add a floor slab until a defensible shared circulation profile is established. Task 47 remains open.
+
+
+## Task 53 — validate inner arcade bearing contact from generated mesh footprints
+1. **Goal:** Replace proximity-only pier checks with direct plan-footprint and vertical-overlap tests at the inner arcade bearings.
+2. **Reference preview:** Run 386 passed Blender and Pages; the close-up showed the piers seated on visible annular floors, but the validator only checked nearest floor vertices and stored metadata.
+3. **Change:** Test all four transformed pier-footprint corners against the actual inner/outer boundary polygons of each annular floor, then test both adjacent arch intrados springing points against the shared pier footprint and verify vertical overlap.
+4. **Result:** Blender validation now evaluates generated world-space mesh geometry for all three arcade levels, rather than accepting a nearby vertex as proof of bearing contact.
+5. **Decision:** Pending a fresh full build, geometry validation, render inspection and Pages deployment; retain the existing arcade dimensions unless the measured contact checks expose a real gap.
