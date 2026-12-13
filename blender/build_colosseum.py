@@ -2838,9 +2838,13 @@ def main():
             x=width*t
             base=spring_lo+(spring_hi-spring_lo)*t
             arch=math.sqrt(max(0.0,1.0-(2.0*t-1.0)**2))
-            soffit.append((x,0,z_lo+(z_hi-z_lo)*t-.18))
             intrados.append((x,0,base+.20*arch))
             web_back.append((x,0,base+.20*arch-.32))
+            # Extend the interpolated soffit envelope to the actual 0.55 m
+            # extrados overhang at both springings, as the clearance validator does.
+            envelope_t=-.055+1.11*t
+            soffit.append((width*envelope_t,0,
+                           z_lo+(z_hi-z_lo)*envelope_t-.18))
             phi=math.pi*t
             u=(width/2+.55)*math.cos(phi)
             outer_base=(spring_lo+spring_hi)*.5+(spring_hi-spring_lo)*(u/width)
