@@ -422,3 +422,12 @@
 3. **Change:** Align side walls with the radial lane, validate their actual mesh centres/axes, split each praecinctio walk into two returns around a 4.90 m opening, and validate all six gallery returns.
 4. **Result:** Run `49135083254` passed Blender validation and Pages deployment. The inspected bay-21 section shows the gallery opening; the focused 3D view shows radial side walls, the continuous barrel web and transverse ribs.
 5. **Decision:** Wall orientation and gallery crossings are corrected. Task 50 remains in progress because the floor datum is procedural and no finished walkable surface is established; Task 47 remains open because radial-vault clearance/load-path acceptance is pending.
+
+
+## Task 51 — measure stair, passage ramp and gallery transitions
+
+1. **Goal:** Compare the north lane-2 passage datum with actual stair treads, vault intrados and the three annular gallery landings at matching world-space positions.
+2. **Reference preview:** Run `49145520403` produced the mesh-derived measurement file and the bay-21 section/3D interface renders; the section still showed separated passage, gallery and radial-vault contours.
+3. **Change:** Match 35 stair treads by world-space Y, sample actual intrados vertices over each tread width, measure both neighboring treads at gallery transitions, remove the invalid shared-normalized-`t` gallery assertion, and expose the measured values in the build report.
+4. **Result:** Stair top minus passage datum ranges from -2.642 m to +1.541 m; tread-to-intrados clearance ranges from 1.952 m to 6.302 m. Gallery-minus-passage offsets at rows 12/24/36 are +1.095 m, -0.382 m and -1.858 m. QA findings and roadmap updated.
+5. **Decision:** Diagnostic only, not accepted. The passage ramp, stair flight and gallery elevations are not reconciled; the wall-base profile remains procedural and is not an archaeological floor survey. Do not move stairs or add a floor slab until a defensible shared circulation profile is established. Task 47 remains open.
