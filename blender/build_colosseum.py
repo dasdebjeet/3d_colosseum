@@ -2938,12 +2938,14 @@ def main():
     section_curve("Task 49 | lower and upper gallery bearing limits",
                   bearing_markers,gallery_ink,.035)
 
-    section_text("BAY 16  |  TRUE MESH SECTION",(min_x, -.16, max_z+2.1),.48,note_ink)
-    section_text("ORANGE: VAULT RIB + WEB",(min_x, -.16, max_z+1.25),.27,vault_ink)
-    section_text("GOLD: CAVEA TREADS + RISERS",(min_x, -.16, max_z+.65),.27,cavea_ink)
-    section_text("CYAN: GALLERY / BEARING LIMITS",(min_x, -.16, max_z+.05),.27,gallery_ink)
-    section_text("CORRIDOR FLOOR NOT MODELLED",(min_x, -.16, min_z-1.35),.34,warning_ink)
-    section_text("HEADROOM UNKNOWN: NO FLOOR DATUM",(min_x, -.16, min_z-2.0),.25,warning_ink)
+    # Keep the legend inside the camera's vertical bounds and make it readable
+    # at the exported 4:3 preview resolution.
+    section_text("BAY 16  |  TRUE MESH SECTION",(min_x, -.16, max_z+1.55),.62,note_ink)
+    section_text("ORANGE: VAULT RIB + WEB",(min_x, -.16, max_z+.88),.40,vault_ink)
+    section_text("GOLD: CAVEA TREADS + RISERS",(min_x, -.16, max_z+.30),.40,cavea_ink)
+    section_text("CYAN: GALLERY / BEARING LIMITS",(min_x, -.16, min_z-.45),.40,gallery_ink)
+    section_text("CORRIDOR FLOOR NOT MODELLED",(min_x, -.16, min_z-1.05),.43,warning_ink)
+    section_text("HEADROOM UNKNOWN: NO FLOOR DATUM",(min_x, -.16, min_z-1.62),.36,warning_ink)
 
     # Hide the rest of the model and render only true mesh intersections.
     section_visibility=[]
@@ -2954,11 +2956,11 @@ def main():
                 ob.hide_render=True
     section_cam=setup_camera(
         "Presentation | Task 49 true mesh section",
-        (center_x,-32,center_z),(center_x,0,center_z),22,
+        (center_x,-32,center_z+.10),(center_x,0,center_z+.10),28,
         OUT/"colosseum-radial-vault-section.png",
     )
     section_cam.data.type="ORTHO"
-    section_cam.data.ortho_scale=22
+    section_cam.data.ortho_scale=28
     render_plate()
     for ob in section_objects:
         bpy.data.objects.remove(ob,do_unlink=True)
