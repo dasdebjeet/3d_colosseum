@@ -3002,6 +3002,131 @@ def main():
         if existing is not None:
             existing.hide_render=was_hidden
 
+
+    # Task 50: separate longitudinal section through north vomitorium lane 2
+    # and radial-vault bay 21. This is distinct from the bay-16 cavea section.
+    if RENDER_QUALITY == "preview" and PREVIEW_PROFILE != "quick":
+        t50_objects=[]
+        t50_labels=[]
+        t50_segments={"passage":[],"radial":[],"gallery":[]}
+        north_vaults=[]
+        for ob in scene.objects:
+            if ob.type!="MESH":
+                continue
+            n=ob.name
+            if n.startswith("Vomitoria passage | lane 2 | vault "):
+                north_vaults.append(ob)
+            elif n.startswith("Radial vault | tier 1 | bay 21 |"):
+                t50_objects.append(ob)
+            elif n.startswith("Praecinctio | gallery "):
+                t50_objects.append(ob)
+        t50_objects.extend(north_vaults)
+        if len(north_vaults)!=8:
+            raise RuntimeError("Task 50 bay-21 section expected eight north lane-2 passage vaults; got %d"%len(north_vaults))
+        # Lane 2 runs north-south; the x=0 vertical plane cuts the actual
+        # passage-vault crowns and the corresponding radial bay-21 meshes.
+        plane_x=0.0
+        def t50_xy(p):
+            return (p.y,0.0,p.z)
+        for ob in t50_objects:
+            n=ob.name
+            category=("passage" if n.startswith("Vomitoria passage |") else
+                      "radial" if n.startswith("Radial vault |") else "gallery")
+            wv=[ob.matrix_world @ v.co for v in ob.data.vertices]
+            for poly in ob.data.polygons:
+                hits=[]
+                ids=list(poly.vertices)
+                for j,vid in enumerate(ids):
+                    a=wv[vid]; b=wv[ids[(j+1)%len(ids)]]
+                    da=a.x-plane_x; db=b.x-plane_x
+                    if abs(da)<1e-6: hits.append(a)
+                    if (da < -1e-6 and db > 1e-6) or (da > 1e-6 and db < -1e-6):
+                        hits.append(a+(b-a)*(da/(da-db)))
+                unique=[]
+                for p in hits:
+                    if not any((p-q).length<1e-5 for q in unique):
+                        unique.append(p)
+                if len(unique)>=2:
+                    pair=max(((unique[i],unique[j]) for i in range(len(unique)) for j in range(i+1,len(unique))),
+                             key=lambda ab:(ab[0]-ab[1]).length)
+                    aa,bb=t50_xy(pair[0]),t50_xy(pair[1])
+                    if (Vector(aa)-Vector(bb)).length>1e-5:
+                        t50_segments[category].append((aa,bb))
+        if not t50_segments["passage"]:
+            raise RuntimeError("Task 50 section plane did not intersect north lane-2 passage vault meshes")
+        if not t50_segments["radial"]:
+            raise RuntimeError("Task 50 section plane did not intersect radial vault bay 21")
+        def t50_material(name,color):
+            m=bpy.data.materials.new("Task 50 section | "+name)
+            m.diffuse_color=(*color,1); m.use_nodes=True
+            nodes=m.node_tree.nodes; nodes.clear()
+            out=nodes.new("ShaderNodeOutputMaterial"); em=nodes.new("ShaderNodeEmission")
+            em.inputs["Color"].default_value=(*color,1); em.inputs["Strength"].default_value=1
+            m.node_tree.links.new(em.outputs["Emission"],out.inputs["Surface"])
+            return m
+        def t50_curve(name,segs,mat,radius):
+            d=bpy.data.curves.new(name+" curve","CURVE"); d.dimensions="3D"; d.bevel_depth=radius; d.bevel_resolution=1
+            for a,b in segs:
+                sp=d.splines.new("POLY"); sp.points.add(1)
+                sp.points[0].co=(*a,1); sp.points[1].co=(*b,1)
+            ob=bpy.data.objects.new(name,d); bpy.context.collection.objects.link(ob); ob.data.materials.append(mat)
+            t50_labels.append(ob); return ob
+        def t50_text(body,mat):
+            d=bpy.data.curves.new("Task 50 | "+body,"FONT"); d.body=body; d.size=.4; d.extrude=.001
+            ob=bpy.data.objects.new("Task 50 | label | "+body,d); bpy.context.collection.objects.link(ob)
+            ob.data.materials.append(mat); t50_labels.append(ob); return ob
+        passage_ink=t50_material("passage vault",(1.0,.32,.08))
+        radial_ink=t50_material("radial bay 21",(1.0,.78,.25))
+        gallery_ink=t50_material("gallery",(0.12,.78,1.0))
+        datum_ink=t50_material("procedural datum",(1.0,.22,.22))
+        note_ink=t50_material("annotation",(.94,.96,1.0))
+        t50_curve("Task 50 | actual lane-2 passage vault intersections",t50_segments["passage"],passage_ink,.055)
+        t50_curve("Task 50 | actual radial vault bay-21 intersections",t50_segments["radial"],radial_ink,.065)
+        t50_curve("Task 50 | actual gallery surface intersections",t50_segments["gallery"],gallery_ink,.065)
+        # The passage wall bases encode the current procedural ramp datum.
+        # Draw it as a dashed diagnostic line; do not imply a constructed floor.
+        datum_samples={}
+        for ob in scene.objects:
+            if ob.type=="MESH" and ob.name.startswith("Vomitoria passage | lane 2 | wall "):
+                idx=int(ob.name.rsplit(" ",1)[-1])
+                datum_samples[idx]=(float(ob.location.y),float(ob.get("passage_floor_datum_z_m",0.0)))
+        if len(datum_samples)!=16:
+            raise RuntimeError("Task 50 needs 16 paired lane-2 wall-base datum samples; got %d"%len(datum_samples))
+        ordered=sorted(datum_samples.items(),key=lambda item:item[0])
+        datum_segments=[]
+        for j in range(0,len(ordered)-1,2):
+            a=ordered[j][1]; b=ordered[j+1][1]
+            datum_segments.append(((a[0],0,a[1]),(b[0],0,b[1])))
+        t50_curve("Task 50 | procedural passage wall-base datum (not a floor slab)",datum_segments,datum_ink,.035)
+        allpts=[p for group in t50_segments.values() for seg in group for p in seg]
+        allpts.extend(p for seg in datum_segments for p in seg)
+        cx=(min(p[0] for p in allpts)+max(p[0] for p in allpts))*.5
+        cz=(min(p[2] for p in allpts)+max(p[2] for p in allpts))*.5
+        t50_text("BAY 21 / NORTH LANE 2 — TRUE MESH SECTION",note_ink)
+        t50_text("ORANGE: PASSAGE VAULTS  |  GOLD: RADIAL VAULT BAY 21",radial_ink)
+        t50_text("CYAN: GALLERY SURFACES  |  RED DASH: PROCEDURAL WALL-BASE DATUM",datum_ink)
+        t50_text("NO FLOOR SLAB IS MODELLED; DATUM IS NOT AN ARCHAEOLOGICAL SURVEY",note_ink)
+        # Isolate the section contours and labels for an unambiguous plate.
+        t50_visibility=[]
+        keep=set(t50_labels)
+        for ob in scene.objects:
+            if ob.type in {"MESH","CURVE","FONT"}:
+                t50_visibility.append((ob.name,ob.hide_render))
+                if ob not in keep: ob.hide_render=True
+        cam=setup_camera("Presentation | Task 50 bay-21 passage section",
+                         (cx,-34,cz),(cx,0,cz),42,
+                         OUT/"colosseum-bay21-passage-section.png")
+        cam.data.type="ORTHO"; cam.data.ortho_scale=42
+        for i,ob in enumerate([o for o in t50_labels if o.type=="FONT"]):
+            ob.parent=cam; ob.location=(-20,13-i*1.35,-12); ob.rotation_euler=(0,0,0)
+            ob.data.size=.36 if i else .42
+        render_plate()
+        for ob in t50_labels:
+            bpy.data.objects.remove(ob,do_unlink=True)
+        for name,hidden in t50_visibility:
+            existing=bpy.data.objects.get(name)
+            if existing is not None: existing.hide_render=hidden
+
     scene.camera=hero_cam if RENDER_QUALITY == "preview" else exterior_cam
     progress("START saving editable Blender project")
     save_started = time.perf_counter()
@@ -3022,6 +3147,7 @@ def main():
             "colosseum-stair-support-connection.png",
             "colosseum-radial-vault-bearing.png",
             "colosseum-radial-vault-section.png",
+            "colosseum-bay21-passage-section.png",
         }
         quick_preview_files={
             "colosseum-three-quarter.png",
