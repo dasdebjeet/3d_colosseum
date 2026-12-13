@@ -56,7 +56,7 @@ PREVIEW_PROFILE = os.environ.get("COLOSSEUM_PREVIEW_PROFILE", "full").lower()
 if PREVIEW_PROFILE not in {"quick", "full"}:
     raise ValueError("COLOSSEUM_PREVIEW_PROFILE must be quick or full")
 PREVIEW_RENDER_PASSES = (
-    {3, 4, 5, 7} if PREVIEW_PROFILE == "quick"
+    {3, 4, 5, 7, 9} if PREVIEW_PROFILE == "quick"
     else {1, 2, 3, 4, 5, 6, 7}
 )
 
@@ -2455,6 +2455,25 @@ def main():
     for ob,was_hidden in hypogeum_visibility:
         ob.hide_render=was_hidden
 
+    # Isolated plan diagnostic: remove seating, arena, façade and radial vaults
+    # so the three ambulacrum rings, their arches, piers and wall bodies can be
+    # compared without unrelated geometry obscuring their shared ellipse lines.
+    bearing_visibility=[]
+    for ob in scene.objects:
+        if ob.type=="MESH":
+            bearing_visibility.append((ob,ob.hide_render))
+            ob.hide_render=not ob.name.startswith("Ambulacrum |")
+    bearing_cam=setup_camera(
+        "Presentation | isolated inner bearing plan",
+        (0,0,190),(0,0,0),170,
+        OUT/"colosseum-inner-bearing-plan.png",
+    )
+    bearing_cam.data.type="ORTHO"
+    bearing_cam.data.ortho_scale=170
+    render_plate()
+    for ob,was_hidden in bearing_visibility:
+        ob.hide_render=was_hidden
+
     scene.camera=hero_cam if RENDER_QUALITY == "preview" else exterior_cam
     progress("START saving editable Blender project")
     save_started = time.perf_counter()
@@ -2475,6 +2494,7 @@ def main():
             "colosseum-interior-wall.png",
             "colosseum-top.png",
             "colosseum-cutaway.png",
+            "colosseum-inner-bearing-plan.png",
         }
         expected_preview_files=(
             quick_preview_files if PREVIEW_PROFILE == "quick"
