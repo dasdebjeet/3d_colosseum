@@ -246,3 +246,11 @@
 3. **Change:** add a distortion-free orthographic top render at 230 m framing and include it in the CI preview validation.
 4. **Result:** development preview now requires seven review images, including `colosseum-top.png`; visual inspection pending.
 5. **Decision:** pending top-view review; accept only after checking concentric spacing, arch continuity, and any offsets around the complete ring.
+
+
+## Task 30 — faster development CI profiles
+1. **Goal:** shorten routine geometry iterations without reducing structural validation or final review quality.
+2. **Reference preview:** repeated full builds spend several minutes rendering; the new top-view addition also exposed an obsolete six-pass cutoff that skipped the cutaway.
+3. **Change:** add quick/full preview profiles, render four high-value views on pushes, retain all seven views for manual full reviews, and cache the extracted Blender installation.
+4. **Result:** quick builds retain geometry checks, Blender/GLB exports and preview artifacts; full manual runs additionally publish GitHub Pages.
+5. **Decision:** pending CI timing and output verification; preserve full profile for architectural acceptance reviews.
