@@ -46,7 +46,7 @@
 
 **Active structural QA — Task 46:** Task 45's geometry checks and Pages deployment passed (run `49062297685`), but its wide support render is inconclusive at the individual bearing contacts. A focused render now isolates one paired support lane with the three annular wall bodies; inspect it before accepting the six radial supports. The new diagnostic is included in the full render validator and Pages gallery.
 
-**Active structural QA — Task 47:** The inner annular bearing assembly and six radial stair/support walls are now accepted. The next review targets radial vault ribs, crowns, corridor spans and their connections into the annular galleries; verify continuity and support at the gallery landings before proceeding to architectural detail.
+**Active structural QA — Task 47:** The first mesh review found that radial rib intrados widths stopped short of the gallery bearing ellipses and the vault webs were inset by 3% at both corridor ends. The build now extends rib springings to the two gallery datums and carries each web across the full radial span; generated-mesh checks measure the rib endpoints and web reach. Await the full Blender build, then inspect the cutaway and bearing views before accepting the vault assembly.
 
 ## Milestone 2B — Monument proportions and architectural coherence
 - [ ] Compare the elliptical footprint, arena and outer-shell proportions with the reference gallery.
