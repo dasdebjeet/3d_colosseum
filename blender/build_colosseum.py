@@ -2889,23 +2889,62 @@ def main():
                     section_counts[category]+=1
 
 
+    # High-contrast diagnostic materials are deliberately isolated from the
+    # architectural materials and are removed with the temporary section.
+    def section_emission(name,color):
+        material=bpy.data.materials.new("Task 49 diagnostic | "+name)
+        material.diffuse_color=(*color,1)
+        material.use_nodes=True
+        nodes=material.node_tree.nodes
+        nodes.clear()
+        output=nodes.new("ShaderNodeOutputMaterial")
+        emission=nodes.new("ShaderNodeEmission")
+        emission.inputs["Color"].default_value=(*color,1)
+        emission.inputs["Strength"].default_value=1.0
+        material.node_tree.links.new(emission.outputs["Emission"],output.inputs["Surface"])
+        return material
+    vault_ink=section_emission("vault orange",(1.0,.22,.045))
+    cavea_ink=section_emission("cavea ivory",(.98,.78,.36))
+    gallery_ink=section_emission("gallery cyan",(.12,.78,1.0))
+    note_ink=section_emission("annotation white",(.92,.94,.96))
+    warning_ink=section_emission("missing floor red",(1.0,.24,.18))
+
     section_curve("Task 49 | actual vault rib and web mesh intersections",
-                  section_segments["vault"],CONC,.045)
+                  section_segments["vault"],vault_ink,.075)
     section_curve("Task 49 | actual cavea tread and riser intersections",
-                  section_segments["cavea"],TRAV,.035)
+                  section_segments["cavea"],cavea_ink,.060)
     section_curve("Task 49 | actual praecinctio gallery intersections",
-                  section_segments["gallery"],CUT,.055)
+                  section_segments["gallery"],gallery_ink,.085)
     if not section_segments["vault"]:
-        raise RuntimeError("Task 49 section plane did not intersect bay 21 vault meshes")
+        raise RuntimeError("Task 49 section plane did not intersect bay 16 vault meshes")
     if not section_segments["cavea"]:
         raise RuntimeError("Task 49 section plane did not intersect cavea tread/riser meshes; bay=%d angle=%.3f targets=%d" % (bay,math.degrees(angle),sum(1 for _,c in section_targets if c=="cavea")))
 
-    section_text("BAY 16  |  ACTUAL MESH-PLANE INTERSECTIONS",(0.0,-.12,30.0),.28,CUT)
-    section_text("VAULT RIB + WEB",(0.0,-.12,28.9),.22,CONC)
-    section_text("CAVEA TREADS + RISERS",(0.0,-.12,27.9),.22,TRAV)
-    section_text("PRAECINCTIO GALLERY",(0.0,-.12,26.9),.22,CUT)
-    section_text("CORRIDOR WALKING FLOOR: NOT MODELLED",(0.0,-.12,5.4),.27,BRICK)
-    section_text("Headroom cannot be assessed without a floor datum",(0.0,-.12,4.7),.20,BRICK)
+    all_section_points=[point for group in section_segments.values()
+                        for segment in group for point in segment]
+    min_x=min(point[0] for point in all_section_points)
+    max_x=max(point[0] for point in all_section_points)
+    min_z=min(point[2] for point in all_section_points)
+    max_z=max(point[2] for point in all_section_points)
+    center_x=(min_x+max_x)*.5
+    center_z=(min_z+max_z)*.5
+
+    # Mark the two true bearing limits of the section, rather than implying
+    # support at arbitrary positions along the vault.
+    bearing_markers=[
+        ((min_x,0,min_z-.25),(min_x,0,max_z+.25)),
+        ((max_x,0,min_z-.25),(max_x,0,max_z+.25)),
+    ]
+    section_curve("Task 49 | lower and upper gallery bearing limits",
+                  bearing_markers,gallery_ink,.035)
+
+    section_text("BAY 16  |  TRUE MESH SECTION",(min_x, -.16, max_z+2.1),.48,note_ink)
+    section_text("ORANGE: VAULT RIB + WEB",(min_x, -.16, max_z+1.25),.27,vault_ink)
+    section_text("GOLD: CAVEA TREADS + RISERS",(min_x, -.16, max_z+.65),.27,cavea_ink)
+    section_text("CYAN: GALLERY / BEARING LIMITS",(min_x, -.16, max_z+.05),.27,gallery_ink)
+    section_text("CORRIDOR FLOOR NOT MODELLED",(min_x, -.16, min_z-1.35),.34,warning_ink)
+    section_text("HEADROOM UNKNOWN: NO FLOOR DATUM",(min_x, -.16, min_z-2.0),.25,warning_ink)
+
     # Hide the rest of the model and render only true mesh intersections.
     section_visibility=[]
     for ob in scene.objects:
