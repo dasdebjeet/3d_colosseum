@@ -2860,8 +2860,10 @@ def main():
     section_text("NO CONTINUOUS WALKING FLOOR DATUM IS DEFINED",(.2,-.12,6.45),.34,BRICK)
     section_text("Floor/headroom assessment remains open",(.2,-.12,5.95),.25,BRICK)
     # Hide the rest of the model and render the generated section at true scale.
+    section_visibility=[]
     for ob in scene.objects:
         if ob.type=="MESH" or ob.type=="CURVE" or ob.type=="FONT":
+            section_visibility.append((ob,ob.hide_render))
             if ob not in section_objects:
                 ob.hide_render=True
     section_cam=setup_camera(
@@ -2874,9 +2876,9 @@ def main():
     render_plate()
     for ob in section_objects:
         bpy.data.objects.remove(ob,do_unlink=True)
-    for ob in scene.objects:
-        if ob.type=="MESH" or ob.type=="CURVE" or ob.type=="FONT":
-            ob.hide_render=False
+    for ob,was_hidden in section_visibility:
+        if ob.name in bpy.data.objects:
+            ob.hide_render=was_hidden
 
     scene.camera=hero_cam if RENDER_QUALITY == "preview" else exterior_cam
     progress("START saving editable Blender project")
