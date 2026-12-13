@@ -48,3 +48,17 @@ The bay-oriented mesh construction also needs a true single-bay section cut agai
 ## Decision
 
 Do not accept Task 47 yet. Do not increase the rise or move the spring line as a visual-only fix. Next, make a true single-bay section through the generated vault rib/web and the adjacent cavea tread/riser meshes, showing both gallery bearing lines and actual mesh intersections. Separately establish the corridor walking-surface datum from reliable reference evidence. Then compare the resulting clear height and load path before changing the geometry.
+
+
+## Reference interpretation added after the mesh-section review
+
+The current section must be interpreted as a radial passage through the cavea substructure, not as an isolated horizontal annular corridor. Published architectural analysis describes the Colosseum's structure as a system of annular corridors intersected by radial passages; the radial passages accommodate stairs and are roofed by vaults. A technical discussion of the substructure further describes the vaulting over radial passageways as ramped, ascending from a single storey at the inner margin to multiple storeys at the outer margin. The official Parco archeologico architectural overview independently identifies radial brick partitions as part of the load-bearing system and concrete vaults as the roof construction.
+
+This evidence makes the missing corridor floor more important: the passage's longitudinal floor/ramp datum must be distinguished from the cross-sectional vault rise. The current `0.20 m` intrados rise is the rib's shallow transverse arch parameter; it is not the total vertical rise of the radial passage between galleries. Do not use the 2.0% ratio alone to judge the passage slope.
+
+Reference sources:
+- D. Gutiérrez et al., *A Case Study of the Colosseum's Circulation System*, Journal of Cultural Heritage 8 (2007), pp. 176–185, including routes and corridor sections: https://graphics.unizar.es/papers/colosseum.pdf
+- Parco archeologico del Colosseo, *Architecture*: https://colosseo-roma.it/en/explore/coliseum/architecture/
+- *Ancient Building Technology, Volume 3: Construction*, discussion of radial supports and ramped vaulting over radial passageways: https://dokumen.pub/ancient-building-technology-volume-3-construction-2-vols-9789004177451-9789004177451.html
+
+These sources establish the general circulation and structural typology, not a measured floor elevation for bay 16. The exact corridor floor datum remains unverified.
