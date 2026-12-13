@@ -47,14 +47,29 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install Blender runtime libraries
+      - name: Install Blender runtime libraries when missing
+        shell: bash
         run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            libegl1 libgl1 libgl1-mesa-dri libxkbcommon0 \
-            libx11-6 libxext6 libxi6 libxrender1 libxxf86vm1 \
-            libxfixes3 libxrandr2 libxinerama1 libxcursor1 \
+          set -euo pipefail
+          packages=(
+            libegl1 libgl1 libgl1-mesa-dri libxkbcommon0
+            libx11-6 libxext6 libxi6 libxrender1 libxxf86vm1
+            libxfixes3 libxrandr2 libxinerama1 libxcursor1
             libsm6 libice6 libdbus-1-3 libfontconfig1 libfreetype6
+          )
+          missing=()
+          for package in "${packages[@]}"; do
+            if ! dpkg-query -W -f='${Status}' "$package" 2>/dev/null | grep -q 'install ok installed'; then
+              missing+=("$package")
+            fi
+          done
+          if (("${#missing[@]}" == 0)); then
+            echo "All Blender runtime libraries are already installed; skipping apt update."
+          else
+            echo "Installing missing Blender runtime libraries: ${missing[*]}"
+            sudo apt-get update
+            sudo apt-get install -y "${missing[@]}"
+          fi
 
       - name: Cache official Blender archive
         id: blender-cache
