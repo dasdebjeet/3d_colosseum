@@ -1719,10 +1719,13 @@ def build_radial_vaults():
             p0=Vector(ellipse_point(rx_lo,ry_lo,a))
             p1=Vector(ellipse_point(rx_hi,ry_hi,a))
             span=p1-p0
-            radial=Vector((math.cos(a),math.sin(a),0))
-            radial.normalize()
-            tangent=Vector((-math.sin(a),math.cos(a),0))
-            tangent.normalize()
+            # The bearing-to-bearing chord of an ellipse is not generally
+            # parallel to the radial ray at the bay midpoint. Align the arch
+            # plane to the actual chord so its springing vertices land exactly
+            # on both gallery bearing points.
+            vault_axis=Vector((span.x,span.y,0))
+            vault_axis.normalize()
+            depth_axis=Vector((-vault_axis.y,vault_axis.x,0))
             center=(p0+p1)*.5
             width=span.length
             # Incline the spring line between the two gallery levels. The
@@ -1736,8 +1739,8 @@ def build_radial_vaults():
             rib=arch_ring(
                 "Radial vault | tier %d | bay %02d | arch"%(tier,i+1),
                 (center.x,center.y),
-                (radial.x,radial.y),
-                (tangent.x,tangent.y),
+                (vault_axis.x,vault_axis.y),
+                (depth_axis.x,depth_axis.y),
                 width,rise,spring,1.35,CONC,18,
                 spring_end_z=spring_end
             )
