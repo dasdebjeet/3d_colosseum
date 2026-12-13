@@ -2197,8 +2197,22 @@ def validate():
         actual_xy=[Vector((v.co.x+rib.location.x,v.co.y+rib.location.y,0)) for v in endpoints]
         # arch_ring() traverses from +radial to -radial as its angle runs
         # from zero to pi: its first endpoint is the upper gallery, last is lower.
-        assert min((actual_xy[0]-p1).length,(actual_xy[2]-p1).length)<.015, "Radial rib upper intrados springing misses its gallery bearing ellipse"
-        assert min((actual_xy[1]-p0).length,(actual_xy[3]-p0).length)<.015, "Radial rib lower intrados springing misses its gallery bearing ellipse"
+        upper_error=min((actual_xy[0]-p1).length,(actual_xy[2]-p1).length)
+        lower_error=min((actual_xy[1]-p0).length,(actual_xy[3]-p0).length)
+        assert upper_error<.015, (
+            "Radial rib upper intrados springing misses its gallery bearing ellipse: "
+            "bay=%s tier=%s error=%.6f endpoints=%s target=%s width=%.6f"
+            %(rib.name,rib.get("vault_tier"),upper_error,
+              [tuple(round(c,5) for c in v) for v in actual_xy[::2]],
+              tuple(round(c,5) for c in p1),span)
+        )
+        assert lower_error<.015, (
+            "Radial rib lower intrados springing misses its gallery bearing ellipse: "
+            "bay=%s tier=%s error=%.6f endpoints=%s target=%s width=%.6f"
+            %(rib.name,rib.get("vault_tier"),lower_error,
+              [tuple(round(c,5) for c in v) for v in actual_xy[1::2]],
+              tuple(round(c,5) for c in p0),span)
+        )
         assert abs(float(endpoints[0].co.z)-float(rib["upper_spring_z_m"]))<.015
         assert abs(float(endpoints[1].co.z)-float(rib["lower_spring_z_m"]))<.015
     for web in vault_webs:
