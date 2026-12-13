@@ -444,5 +444,5 @@
 1. **Goal:** Make the inner ambulacrum arches visibly and physically read as masonry supporting the continuous annular wall, rather than isolated arches beneath it.
 2. **Reference preview:** Run 396 passed all geometry checks and Pages deployment, but its inspected close-up still showed narrow, dark gaps around the shallow spandrel blocks at the wall interface.
 3. **Change:** Increase each bay spandrel's actual radial depth from 1.28 m to 1.90 m, giving 0.15 m overlap beyond each face of the 1.60 m annular wall; add generated-mesh checks for depth and vertical crossing of the wall bearing plane.
-4. **Result:** Geometry and validator change committed on `development`; awaiting a full Blender build and new close-up/elevation renders.
+4. **Result:** The first build exposed a validator coordinate-space bug: local cube vertex Z was compared with a world-space wall datum. The check now transforms spandrel vertices into world space before testing the real vertical overlap.
 5. **Decision:** Pending visual proof that all three levels read as continuous supported arcades and successful Pages deployment. Preserve arch spans, pier positions, annular wall alignment and the southern collapse.
