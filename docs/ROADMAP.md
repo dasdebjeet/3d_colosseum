@@ -44,7 +44,7 @@
 
 #**Active structural QA — Task 44:** Full-build validation now measures generated arch-mesh depth and crown height, plus annular-wall vertex offsets along the true ellipse normals. This replaces reliance on design metadata alone for the 1.6 m bearing depth and complements the 0.30 m overlap assertions. Await the full build and inspect all bearing diagnostics before acceptance.
 
-**Active structural QA — Task 45:** The inner annular bearing assembly is now accepted after actual mesh-vertex checks passed for 1.6 m arch depth, 1.6 m wall thickness along the ellipse normal, and 0.30 m crown overlap. The next structural review is the six radial stair/support walls and their 18 gallery-bearing shoulders: verify they physically meet the annular galleries and do not merely pass near them.
+**Active structural QA — Task 45:** The radial stair support geometry has been raised to eliminate the vertical gaps at gallery landings. The full validator now checks the six generated retaining webs and eighteen cross-heads for vertical overlap with the annular wall and plan-footprint intersection. Await full Blender CI and inspection of the isolated support render.
 
 ## Milestone 2B — Monument proportions and architectural coherence
 - [ ] Compare the elliptical footprint, arena and outer-shell proportions with the reference gallery.
