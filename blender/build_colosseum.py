@@ -1444,7 +1444,7 @@ def build_radial_stair_support_walls():
     wall_thickness=1.35
     lane_half_width=8.2
     foundation_z=1.8
-    seating_clearance=.34
+    seating_clearance=.02
     gallery_rows=(12,24,36)
 
     for lane,a in enumerate((0,math.pi/2,math.pi),start=1):
@@ -1492,6 +1492,9 @@ def build_radial_stair_support_walls():
             wall["lane_angle_rad"]=a
             wall["side_offset_m"]=lane_half_width
             wall["profile_height_m"]=P["cavea_rows"]*P["cavea_row_rise"]
+            wall["profile_segments"]=segments
+            wall["profile_t_start"]=.055
+            wall["profile_t_span"]=.945
 
             # Gallery landings are broad masonry cross-heads. Each intersects
             # the radial web and reaches the annular bearing line, rather than
@@ -1511,12 +1514,17 @@ def build_radial_stair_support_walls():
                 shoulder=cube(
                     "Radial stair support | lane %d | %s | integrated gallery cross-head %d"%
                     (lane,side_name,level),
-                    (cx,cy,gallery_z-1.05),
+                    (cx,cy,gallery_z-.45),
                     (3.4,4.4,1.0),TUFA,.06
                 )
                 shoulder.rotation_euler[2]=a
                 shoulder["structural_role"]="cross-head overlapping radial web and annular gallery"
                 shoulder["gallery_row"]=row
+                shoulder["gallery_rx_m"]=rx
+                shoulder["gallery_ry_m"]=ry
+                shoulder["lane_angle_rad"]=a
+                shoulder["bearing_line_offset_m"]=.72
+                shoulder["gallery_z_m"]=gallery_z
 
 def build_ambulacrum_arcades():
     """Build three concentric arcaded ambulacra beneath the seating registers.
@@ -2188,7 +2196,48 @@ def validate():
     assert len(support_wall_objects)==6, "All six full-height cavea retaining webs must be present"
     assert all(abs(float(o.get("wall_thickness_m",0))-1.35)<.01 for o in support_wall_objects), "Radial retaining webs must use the revised 1.35 m thickness"
     assert all(abs(float(o.get("profile_height_m",0))-P["cavea_rows"]*P["cavea_row_rise"])<.01 for o in support_wall_objects), "Radial retaining webs must follow the full cavea profile"
-    assert all(float(o.get("top_clearance_m",99))<=.35 for o in support_wall_objects), "Retaining web crowns must meet the cavea soffit"
+    assert all(float(o.get("top_clearance_m",99))<=.05 for o in support_wall_objects), "Retaining web crowns must meet the cavea soffit"
+    support_head_objects=[o for o in meshes if "Radial stair support |" in o.name and "| integrated gallery cross-head " in o.name]
+    assert len(support_head_objects)==18, "All eighteen gallery cross-head meshes must be present"
+    for head in support_head_objects:
+        row=int(head["gallery_row"])
+        t=row/P["cavea_rows"]
+        gallery_z=float(head["gallery_z_m"])
+        wall_bottom=gallery_z-.30
+        head_top=max(v.co.z for v in head.data.vertices)+head.location.z
+        head_bottom=min(v.co.z for v in head.data.vertices)+head.location.z
+        assert head_top>wall_bottom+.05, "Gallery cross-head must overlap the annular wall vertically"
+        lane=float(head["lane_angle_rad"])
+        matching=[w for w in support_wall_objects
+                  if abs(float(w["lane_angle_rad"])-lane)<1e-5
+                  and (("left" in w.name)==("left" in head.name))]
+        assert len(matching)==1, "Each gallery cross-head must match one radial retaining web"
+        web=matching[0]
+        segments=int(web["profile_segments"])
+        seg_idx=round((t-float(web["profile_t_start"]))/float(web["profile_t_span"])*segments)
+        seg_idx=max(0,min(segments,seg_idx))
+        web_top=max(web.data.vertices[seg_idx*4+1].co.z,
+                    web.data.vertices[seg_idx*4+3].co.z)
+        assert min(web_top,head_top)-max(float(web["foundation_z_m"]),head_bottom)>.05, "Gallery cross-head must overlap its radial retaining web"
+        # Find the nearest ellipse point and test the cross-head footprint
+        # against the inner wall's 1.6 m normal bearing band.
+        rx=float(head["gallery_rx_m"]); ry=float(head["gallery_ry_m"])
+        cx,cy=head.location.x,head.location.y
+        best=None
+        for sample in range(1440):
+            angle=2*math.pi*sample/1440
+            ex,ey=rx*math.cos(angle),ry*math.sin(angle)
+            d2=(cx-ex)**2+(cy-ey)**2
+            if best is None or d2<best[0]:
+                best=(d2,angle,ex,ey)
+        _,angle,ex,ey=best
+        nx,ny=math.cos(angle)/rx,math.sin(angle)/ry
+        nl=math.hypot(nx,ny); nx/=nl; ny/=nl
+        wall_x,wall_y=ex+nx*float(head["bearing_line_offset_m"]),ey+ny*float(head["bearing_line_offset_m"])
+        dx,dy=wall_x-cx,wall_y-cy
+        local_x=dx*math.cos(lane)+dy*math.sin(lane)
+        local_y=dx*(-math.sin(lane))+dy*math.cos(lane)
+        assert abs(local_x)<=2.5 and abs(local_y)<=3.0, "Gallery cross-head footprint must overlap the annular wall bearing band in plan"
     assert sum("Radial stair support |" in n and "| buttress footing " in n for n in names)==0, "Detached footing blocks must not return"
     assert sum("Radial stair support |" in n and "| buttress capital " in n for n in names)==0, "Detached capital blocks must not return"
     second_arcade_bands=[o for o in meshes if o.name.startswith("Inner outer arcade | level ") and "| surviving north spandrel" in o.name]
