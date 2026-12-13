@@ -3089,14 +3089,19 @@ def main():
         t50_objects.extend(north_vaults)
         if len(north_vaults)!=9:
             raise RuntimeError("Task 50 bay-21 section expected eight transverse rings plus one continuous north lane-2 vault web; got %d"%len(north_vaults))
-        # Lane 2 runs north-south; the x=0 vertical plane cuts the actual
-        # passage-vault crowns and the corresponding radial bay-21 meshes.
-        plane_x=0.0
+        # Lane 2 runs along the Y direction. Use a transverse section
+        # through its middle station so the passage barrel's full arch profile
+        # is visible, rather than cutting along its crown ridge.
+        lane2_wall_stations=[]
+        for ob in scene.objects:
+            if ob.type=="MESH" and ob.name.startswith("Vomitoria passage | lane 2 | wall "):
+                lane2_wall_stations.append(float(ob.location.y))
+        if not lane2_wall_stations:
+            raise RuntimeError("Task 50 could not locate lane-2 passage wall stations")
+        plane_y=(min(lane2_wall_stations)+max(lane2_wall_stations))*.5
         def t50_xy(p):
-            # The camera looks along +X. Put the section's longitudinal
-            # coordinate on world Y (the camera's horizontal image axis);
-            # using world X collapses the whole section to a vertical line.
-            return (0.0,p.y,p.z)
+            # The camera looks along -Y; world X is the horizontal section axis.
+            return (p.x,0.0,p.z)
         for ob in t50_objects:
             n=ob.name
             category=("passage" if n.startswith("Vomitoria passage |") else
@@ -3107,7 +3112,7 @@ def main():
                 ids=list(poly.vertices)
                 for j,vid in enumerate(ids):
                     a=wv[vid]; b=wv[ids[(j+1)%len(ids)]]
-                    da=a.x-plane_x; db=b.x-plane_x
+                    da=a.y-plane_y; db=b.y-plane_y
                     if abs(da)<1e-6: hits.append(a)
                     if (da < -1e-6 and db > 1e-6) or (da > 1e-6 and db < -1e-6):
                         hits.append(a+(b-a)*(da/(da-db)))
@@ -3167,13 +3172,12 @@ def main():
             raise RuntimeError("Task 50 needs eight lane-2 wall-base datum stations; got %d"%len(datum_samples))
         ordered=sorted(datum_samples.items(),key=lambda item:item[0])
         datum_segments=[]
-        for j in range(len(ordered)-1):
-            a=ordered[j][1]; b=ordered[j+1][1]
-            datum_segments.append(((0,a[0],a[1]),(0,b[0],b[1])))
+        nearest=min(ordered,key=lambda item:abs(item[1][0]-plane_y))[1]
+        datum_segments.append(((-2.1,0,nearest[1]),(2.1,0,nearest[1])))
         t50_curve("Task 50 | procedural passage wall-base datum (not a floor slab)",datum_segments,datum_ink,.035)
         allpts=[p for group in t50_segments.values() for seg in group for p in seg]
         allpts.extend(p for seg in datum_segments for p in seg)
-        cy=(min(p[1] for p in allpts)+max(p[1] for p in allpts))*.5
+        cx=(min(p[0] for p in allpts)+max(p[0] for p in allpts))*.5
         cz=(min(p[2] for p in allpts)+max(p[2] for p in allpts))*.5
         t50_text("BAY 21 / NORTH LANE 2 — TRUE MESH SECTION",note_ink)
         t50_text("ORANGE: PASSAGE VAULTS  |  GOLD: RADIAL VAULT BAY 21",radial_ink)
@@ -3187,7 +3191,7 @@ def main():
                 t50_visibility.append((ob.name,ob.hide_render))
                 if ob not in keep: ob.hide_render=True
         cam=setup_camera("Presentation | Task 50 bay-21 passage section",
-                         (-34,cy,cz),(0,cy,cz),42,
+                         (cx,-34,cz),(cx,0,cz),42,
                          OUT/"colosseum-bay21-passage-section.png")
         cam.data.type="ORTHO"; cam.data.ortho_scale=42
         for i,ob in enumerate([o for o in t50_labels if o.type=="FONT"]):
