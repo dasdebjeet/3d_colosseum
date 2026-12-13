@@ -2530,12 +2530,13 @@ def main():
     # several adjacent bays rather than compressed into the full-ellipse view.
     bearing_closeup_visibility=[]
     for ob in scene.objects:
-        if ob.type=="MESH" and ob.name.startswith("Ambulacrum | level "):
+        if ob.type=="MESH":
             bearing_closeup_visibility.append((ob,ob.hide_render))
-            # Radial wall returns are useful structural connectors in the
-            # complete model, but obscure the arch-crown/wall-seat interface
-            # in this diagnostic view. Keep the annular wall, arches, piers
-            # and spandrels visible without those foreground interruptions.
+            # This is a diagnostic isolation pass: hide every mesh from the
+            # rest of the monument, not merely the other named ambulacrum
+            # tiers. Keep only middle-tier arches, piers, spandrels and the
+            # continuous annular wall. Radial returns are excluded because
+            # they cross the bearing interface in this camera view.
             keep_for_closeup=(
                 ob.name.startswith("Ambulacrum | level 2 |")
                 and "radial wall return" not in ob.name
