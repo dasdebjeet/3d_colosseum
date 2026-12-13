@@ -2820,7 +2820,7 @@ def main():
         section_objects.append(obj)
         return obj
 
-    bay=21
+    bay=16
     angle=2*math.pi*(bay-.5)/P["bays"]
     lower_row,upper_row=12,24
     rx0,ry0=P["arena_rx"]+3,P["arena_ry"]+3
@@ -2842,7 +2842,7 @@ def main():
             continue
         name=ob.name
         category=None
-        if name.startswith("Radial vault | tier ") and "bay 21 |" in name:
+        if name.startswith("Radial vault | tier ") and "bay 16 |" in name:
             category="vault"
         elif name.startswith("Cavea | row "):
             category="cavea"
@@ -2897,7 +2897,7 @@ def main():
     if not section_segments["cavea"]:
         raise RuntimeError("Task 49 section plane did not intersect cavea tread/riser meshes; bay=%d angle=%.3f targets=%d" % (bay,math.degrees(angle),sum(1 for _,c in section_targets if c=="cavea")))
 
-    section_text("BAY 21  |  ACTUAL MESH-PLANE INTERSECTIONS",(0.0,-.12,30.0),.28,CUT)
+    section_text("BAY 16  |  ACTUAL MESH-PLANE INTERSECTIONS",(0.0,-.12,30.0),.28,CUT)
     section_text("VAULT RIB + WEB",(0.0,-.12,28.9),.22,CONC)
     section_text("CAVEA TREADS + RISERS",(0.0,-.12,27.9),.22,TRAV)
     section_text("PRAECINCTIO GALLERY",(0.0,-.12,26.9),.22,CUT)
