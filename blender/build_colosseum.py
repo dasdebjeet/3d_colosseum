@@ -2788,29 +2788,31 @@ def main():
     for ob,was_hidden in vault_study_visibility:
         ob.hide_render=was_hidden
 
-    # Task 49: render a true-scale parametric section from the same dimensions
-    # used by the generated rib/web meshes and the clearance validator. This
-    # is a diagnostic drawing, not a fabricated floor or a replacement model.
+    # Task 49: intersect the actual generated meshes with a vertical plane
+    # through surviving northern bay 21. This is a mesh-derived section, not
+    # a hand-drawn profile. The corridor floor remains explicitly unmodelled.
+    import bmesh
     section_objects=[]
-    def section_curve(name, points, material, radius=.035):
+    def section_curve(name, segments, material, radius=.025):
         data=bpy.data.curves.new(name+" curve","CURVE")
         data.dimensions="3D"
         data.bevel_depth=radius
-        data.bevel_resolution=2
-        spline=data.splines.new("POLY")
-        spline.points.add(len(points)-1)
-        for point,co in zip(spline.points,points):
-            point.co=(co[0],co[1],co[2],1)
+        data.bevel_resolution=1
+        for a,b in segments:
+            spline=data.splines.new("POLY")
+            spline.points.add(1)
+            spline.points[0].co=(a[0],a[1],a[2],1)
+            spline.points[1].co=(b[0],b[1],b[2],1)
         obj=bpy.data.objects.new(name,data)
         bpy.context.collection.objects.link(obj)
         obj.data.materials.append(material)
         section_objects.append(obj)
         return obj
-    def section_text(body, location, size=.30, material=CUT):
+    def section_text(body, location, size=.26, material=CUT):
         data=bpy.data.curves.new("Task 49 | "+body,"FONT")
         data.body=body
         data.size=size
-        data.extrude=.002
+        data.extrude=.001
         obj=bpy.data.objects.new("Task 49 | label | "+body,data)
         bpy.context.collection.objects.link(obj)
         obj.location=location
@@ -2818,65 +2820,97 @@ def main():
         obj.data.materials.append(material)
         section_objects.append(obj)
         return obj
-    # Two successive 10 m tiers are shown at their actual world elevations.
-    # The floor is deliberately absent: no continuous corridor floor object
-    # or dimension is defined by the current reconstruction.
+
+    bay=21
+    angle=2*math.pi*(bay-.5)/P["bays"]
+    lower_row,upper_row=12,24
     rx0,ry0=P["arena_rx"]+3,P["arena_ry"]+3
     rx1,ry1=P["outer_rx"]-8,P["outer_ry"]-8
-    for tier,(lower_row,upper_row) in enumerate(((12,24),(24,36)),start=1):
-        z_lo=1.8+lower_row*P["cavea_row_rise"]+.04
-        z_hi=1.8+upper_row*P["cavea_row_rise"]+.04
-        spring_lo=z_lo-1.10
-        spring_hi=z_hi-1.10
-        width=10.0
-        soffit=[]
-        intrados=[]
-        web_back=[]
-        extrados=[]
-        for j in range(101):
-            t=j/100
-            x=width*t
-            base=spring_lo+(spring_hi-spring_lo)*t
-            arch=math.sqrt(max(0.0,1.0-(2.0*t-1.0)**2))
-            intrados.append((x,0,base+.20*arch))
-            web_back.append((x,0,base+.20*arch-.32))
-            # Extend the interpolated soffit envelope to the actual 0.55 m
-            # extrados overhang at both springings, as the clearance validator does.
-            envelope_t=-.055+1.11*t
-            soffit.append((width*envelope_t,0,
-                           z_lo+(z_hi-z_lo)*envelope_t-.18))
-            phi=math.pi*t
-            u=(width/2+.55)*math.cos(phi)
-            outer_base=(spring_lo+spring_hi)*.5+(spring_hi-spring_lo)*(u/width)
-            extrados.append((width/2-u,0,outer_base+.75*math.sin(phi)))
-        section_curve("Task 49 | tier %d | validator cavea soffit envelope"%tier,soffit,CUT,.045)
-        section_curve("Task 49 | tier %d | vault intrados and web face"%tier,intrados,CONC,.055)
-        section_curve("Task 49 | tier %d | web thickness face"%tier,web_back,TUFA,.035)
-        section_curve("Task 49 | tier %d | rib extrados"%tier,extrados,TRAV,.045)
-        for x,z,label in ((0,spring_lo,"lower bearing"),(10,spring_hi,"upper bearing")):
-            section_curve("Task 49 | tier %d | %s datum"%(tier,label),
-                          ((x,0,z-.16),(x,0,z+.16)),CUT,.045)
-        section_text("TIER %d  |  10.00 m span  |  0.20 m intrados rise"%(tier),
-                     (.10,-.10,min(z_lo,z_hi)-.10),.27,CUT)
-        section_text("gallery bearing",(.08,-.10,spring_lo-.52),.22,TRAV)
-        section_text("gallery bearing",(8.55,-.10,spring_hi-.52),.22,TRAV)
-    section_text("CAVEA SOFFIT ENVELOPE  (validator profile)",(.2,-.12,22.35),.28,CUT)
-    section_text("NO CONTINUOUS WALKING FLOOR DATUM IS DEFINED",(.2,-.12,6.45),.34,BRICK)
-    section_text("Floor/headroom assessment remains open",(.2,-.12,5.95),.25,BRICK)
-    # Hide the rest of the model and render the generated section at true scale.
+    lo=lower_row/P["cavea_rows"]; hi=upper_row/P["cavea_rows"]
+    p0=Vector(ellipse_point(rx0+(rx1-rx0)*lo,ry0+(ry1-ry0)*lo,angle))
+    p1=Vector(ellipse_point(rx0+(rx1-rx0)*hi,ry0+(ry1-ry0)*hi,angle))
+    axis=(p1-p0).normalized()
+    plane_normal=Vector((-axis.y,axis.x,0)).normalized()
+    plane_origin=(p0+p1)*.5
+    # Coordinates in the drawing are measured along the actual bearing chord.
+    def section_xy(world_point):
+        delta=world_point-plane_origin
+        return (delta.dot(axis)+5.0,0.0,world_point.z)
+
+    section_targets=[]
+    for ob in scene.objects:
+        if ob.type!="MESH":
+            continue
+        name=ob.name
+        category=None
+        if name.startswith("Radial vault | tier ") and ("bay 21 | arch" in name or "bay 21 | web" in name):
+            category="vault"
+        elif name.startswith("Cavea | row "):
+            try:
+                row=int(name.split("row ",1)[1][:2])
+            except (ValueError,IndexError):
+                row=0
+            if 13<=row<=37:
+                category="cavea"
+        elif name.startswith("Praecinctio | gallery "):
+            category="gallery"
+        if category:
+            section_targets.append((ob,category))
+
+    section_segments={"vault":[],"cavea":[],"gallery":[]}
+    section_counts={"vault":0,"cavea":0,"gallery":0}
+    for ob,category in section_targets:
+        bm=bmesh.new()
+        bm.from_mesh(ob.data)
+        matrix=ob.matrix_world.copy()
+        for vert in bm.verts:
+            vert.co=matrix @ vert.co
+        result=bmesh.ops.bisect_plane(
+            bm,geom=list(bm.verts)+list(bm.edges)+list(bm.faces),
+            dist=1e-5,plane_co=plane_origin,plane_no=plane_normal,
+            clear_inner=False,clear_outer=False
+        )
+        cut_edges=result.get("geom_cut",[])
+        for edge in cut_edges:
+            if isinstance(edge,bmesh.types.BMEdge) and edge.is_valid:
+                a=section_xy(edge.verts[0].co)
+                b=section_xy(edge.verts[1].co)
+                if (Vector(a)-Vector(b)).length>1e-5:
+                    section_segments[category].append((a,b))
+                    section_counts[category]+=1
+        bm.free()
+
+    section_curve("Task 49 | actual vault rib and web mesh intersections",
+                  section_segments["vault"],CONC,.045)
+    section_curve("Task 49 | actual cavea tread and riser intersections",
+                  section_segments["cavea"],TRAV,.035)
+    section_curve("Task 49 | actual praecinctio gallery intersections",
+                  section_segments["gallery"],CUT,.055)
+    if not section_segments["vault"]:
+        raise RuntimeError("Task 49 section plane did not intersect bay 21 vault meshes")
+    if not section_segments["cavea"]:
+        raise RuntimeError("Task 49 section plane did not intersect cavea tread/riser meshes")
+
+    section_text("BAY 21  |  ACTUAL MESH-PLANE INTERSECTIONS",(0.0,-.12,30.0),.28,CUT)
+    section_text("VAULT RIB + WEB",(0.0,-.12,28.9),.22,CONC)
+    section_text("CAVEA TREADS + RISERS",(0.0,-.12,27.9),.22,TRAV)
+    section_text("PRAECINCTIO GALLERY",(0.0,-.12,26.9),.22,CUT)
+    section_text("CORRIDOR WALKING FLOOR: NOT MODELLED",(0.0,-.12,5.4),.27,BRICK)
+    section_text("Headroom cannot be assessed without a floor datum",(0.0,-.12,4.7),.20,BRICK)
+    # Hide the rest of the model and render only true mesh intersections.
     section_visibility=[]
     for ob in scene.objects:
-        if ob.type=="MESH" or ob.type=="CURVE" or ob.type=="FONT":
+        if ob.type in {"MESH","CURVE","FONT"}:
             section_visibility.append((ob.name,ob.hide_render))
             if ob not in section_objects:
                 ob.hide_render=True
     section_cam=setup_camera(
-        "Presentation | Task 49 radial vault section",
-        (5,-28,14),(5,0,14),23,
+        "Presentation | Task 49 true mesh section",
+        (5,-32,18),(5,0,18),34,
         OUT/"colosseum-radial-vault-section.png",
     )
     section_cam.data.type="ORTHO"
-    section_cam.data.ortho_scale=23
+    section_cam.data.ortho_scale=34
     render_plate()
     for ob in section_objects:
         bpy.data.objects.remove(ob,do_unlink=True)
