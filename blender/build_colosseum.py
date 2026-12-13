@@ -2255,7 +2255,14 @@ def validate():
     facade_top=P["facade_levels"][-1]+P["level_heights"][-1]
     assert abs(facade_top-48.5)<.01, "The exterior massing must reach the 48.5 m reference height"
     assert abs(P["cavea_rows"]*P["cavea_row_rise"]-27.84)<.01, "The cavea must retain the revised 27.84 m seating rise"
-    assert sum("Praecinctio | gallery" in n for n in names)==3
+    praecinctio_returns=[o for o in meshes if o.name.startswith("Praecinctio | gallery ")]
+    assert len(praecinctio_returns)==6, "Three praecinctio walks need two returns each around the north radial-vomitorium openings"
+    for level in (1,2,3):
+        returns=[o for o in praecinctio_returns if o.name.startswith("Praecinctio | gallery %d |"%level)]
+        assert len(returns)==2, "Praecinctio %d is missing one side of its radial-vomitorium opening"%level
+        assert all(abs(float(o.get("radial_vomitorium_opening_angle_rad",0))-math.pi/2)<1e-6 and
+                   abs(float(o.get("radial_vomitorium_opening_half_width_m",0))-2.45)<1e-6
+                   for o in returns), "Praecinctio %d opening metadata does not match the passage width"%level
     assert sum("Ambulacrum | level" in n and "| arch" in n for n in names)==P["bays"]*3, "All three inner annular arcades must complete 360 degrees"
     assert sum("Ambulacrum | level" in n and "| spandrel" in n for n in names)==P["bays"]*3, "Every inner annular arch crown must connect into the gallery structure"
     assert sum("Ambulacrum | level" in n and "| pier" in n for n in names)==P["bays"]*3, "All three inner annular galleries need a full 360-degree pier rhythm"
