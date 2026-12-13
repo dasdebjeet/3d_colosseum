@@ -79,23 +79,6 @@
 - [ ] Complete the visual acceptance checklist against the reference gallery.
 - [ ] Update documentation and publish the accepted release from main only after explicit review.
 
-## Milestone 3 — Interior and circulation
-- [ ] Cavea seating registers and praecinctiones.
-- [ ] Radial vomitoria and circumferential ambulacra.
-- [ ] Arena deck with removable sections.
-- [ ] Hypogeum service corridors, chambers and lift positions.
-- [ ] Cutaway view demonstrates connected spatial logic.
-- [ ] Add believable entrances, vomitoria, annular circulation and structural transitions; exposed cut edges must read as deliberate architectural sections.
-
-## Milestone 4 — Detail and presentation
-- [ ] Improve physically legible daylight, material response and render contrast.
-- [ ] Produce a genuine sectional/cutaway render exposing the cavea and hypogeum.
-- [ ] Stone material variation, block joints and weathering.
-- [ ] Exterior, interior, section and cutaway cameras.
-- [ ] Optimize repeated geometry without losing editability.
-- [ ] Save final .blend, renders and a concise build report.
-- [ ] Produce reference-comparable exterior, interior, sectional and hypogeum views with coherent materials, lighting and framing.
-
 ## Hosting and release policy
 - `/development/` always serves the latest successful development build.
 - `/previews/<commit-sha>/` identifies the build source commit; Actions retains downloadable build artifacts for 90 days.
