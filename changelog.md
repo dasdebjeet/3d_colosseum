@@ -344,3 +344,10 @@
 3. **Change:** Add the bearing plan and elevation filenames to the full-profile validator; keep the quick-profile requirements unchanged.
 4. **Result:** The validator now matches the ten renders emitted by the full Blender build, removing the stale render-count failure.
 5. **Decision:** Pending a fresh full build, visual review of all bearing diagnostics and automatic Pages deployment.
+
+## Task 43 — enlarge the isolated bearing elevation
+1. **Goal:** Make the vertical relationships across all three inner arcade tiers readable in the full bearing elevation.
+2. **Reference preview:** Task 42 passed the ten-render validator and Pages deployment; the full-ellipse elevation included all tiers but compressed their bearing details into a narrow band.
+3. **Change:** Reduce the orthographic elevation scale from 180 m to 105 m while keeping the full three-tier assembly centered in the diagnostic view.
+4. **Result:** The next full preview will render a closer elevation intended to expose pier, arch-crown and annular-wall relationships more clearly.
+5. **Decision:** Pending a fresh full Blender build, inspection of the revised elevation and verification of automatic Pages deployment.
