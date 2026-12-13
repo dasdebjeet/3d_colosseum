@@ -27,15 +27,16 @@ The 10 m span follows from the current ellipse radii: the lower and upper galler
 
 ## Task 49 build and visual inspection
 
-- Full development run `49079684237` completed successfully: Blender build, preview-output validation, artifact upload and GitHub Pages deployment all passed.
-- The generated section preview is a parameter-derived profile diagram from the current builder values, not a direct section cut through the generated meshes. It displays both successive tiers together and is visually cluttered; it cannot be used as proof of mesh contact, full vault thickness or a load path.
-- The isolated bearing preview still reads as a narrow, shallow strip and does not make both bearing interfaces legible. The overall cutaway confirms the vault assemblies exist, but does not resolve their corridor cross-section.
+- The Task 49 diagnostic now intersects the generated vault rib/web, cavea tread/riser and gallery meshes with a vertical plane through surviving bay 16. The section contours are derived from polygon-edge intersections, not hand-drawn profile curves.
+- Runs `49090547359`, `49091618899` and `49093590299` passed Blender validation and development Pages deployment. The final inspected image is `colosseum-radial-vault-section.png` from run `49093590299`.
+- The final image has a readable camera-anchored legend and shows the cavea tread/riser contour, orange vault intersection and cyan gallery/bearing limits. It remains a narrow, shallow diagonal section; it does not by itself prove the complete three-dimensional bearing contact or load path.
+- The corridor floor and headroom warnings remain explicit; no floor datum was drawn or invented.
 
 ## Geometry-source audit after the Task 49 build
 
 - `build_cavea()` creates discrete seating tread meshes (`Cavea | row ...`) spanning `z - 0.26 m` to `z`, plus separate riser meshes. It does not create a continuous cavea soffit surface over the radial vaults.
 - The vault clearance validator instead interpolates a synthetic envelope at `row datum - 0.18 m`. That is a conservative/approximate parameter check, not a direct intersection or clearance measurement against the actual tread/riser meshes. The 0.12 m threshold therefore must not be reported as verified physical mesh clearance.
-- The Task 49 section image is generated from hand-built profile curves using the same parameters. It is not a cut through the generated vault or cavea meshes; the two tiers are overlaid in one view and cannot validate actual mesh intersections.
+- The Task 49 section image is generated from intersections of actual mesh polygon edges with the bay 16 vertical section plane. It provides a real mesh-derived section contour, but the selected plane and narrow section view still do not establish all three-dimensional bearing faces or a complete load path.
 - The three `Praecinctio | gallery` meshes are real annular walking surfaces at the gallery rows, but they do not establish the missing floor datum of the corridor between the gallery bearings.
 
 ## What remains unknown
