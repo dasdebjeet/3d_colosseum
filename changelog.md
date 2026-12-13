@@ -357,4 +357,4 @@
 2. **Reference preview:** Task 43 made the three-tier elevation readable, but the existing checks relied mainly on stored design parameters rather than measuring the generated mesh vertices.
 3. **Change:** Store each arch's bearing frame, measure actual arch vertex depth and crown height, and project annular-wall vertices onto their true ellipse normals to verify the full 1.6 m wall thickness.
 4. **Result:** Full-build validation now tests generated geometry dimensions directly across all three inner arcade tiers, in addition to the existing ring-count and overlap checks.
-5. **Decision:** Pending a fresh full Blender build, validator result, visual review and automatic Pages deployment.
+5. **Decision:** Actual mesh checks passed for all three tiers: 1.6 m arch depth, 1.6 m wall normal thickness, and 0.30 m crown overlap. Plan, elevation and close-up were visually inspected; the inner bearing geometry is accepted. The wider load-bearing milestone remains open.
