@@ -2275,6 +2275,19 @@ def validate():
         passage_datum=interpolate(wall_stations,y)
         crown_z=interpolate(crown_samples,y)
         actual_top=max((step.matrix_world @ v.co).z for v in step.data.vertices)
+        step_x=[(step.matrix_world @ v.co).x for v in step.data.vertices]
+        x_min,x_max=min(step_x),max(step_x)
+        nearest_station=min(range(longitudinal_steps+1),
+                            key=lambda idx:abs(crown_samples[idx][0]-y))
+        intrados_profile=[]
+        for transverse_idx in range(transverse_steps+1):
+            vertex_idx=nearest_station*(transverse_steps+1)+transverse_idx
+            point=lane2_web.matrix_world @ lane2_web.data.vertices[vertex_idx].co
+            if x_min-1e-5<=point.x<=x_max+1e-5:
+                intrados_profile.append(point.z)
+        assert intrados_profile, "Task 51 could not sample intrados above the actual stair tread width"
+        intrados_min_z=min(intrados_profile)
+        actual_clearance=intrados_min_z-actual_top
         task51_samples.append({
             "stair_row":row_number,
             "world_y_m":round(y,4),
@@ -2282,12 +2295,13 @@ def validate():
             "passage_wall_base_datum_z_m":round(passage_datum,4),
             "stair_minus_passage_datum_m":round(actual_top-passage_datum,4),
             "vault_intrados_crown_z_m":round(crown_z,4),
-            "datum_to_intrados_crown_m":round(crown_z-passage_datum,4),
+            "intrados_min_z_over_stair_width_m":round(intrados_min_z,4),
+            "actual_stair_to_intrados_clearance_m":round(actual_clearance,4),
         })
     assert len(task51_samples)>=30, (
         "Task 51 matched too few stair treads to the actual passage station range")
     task51_deltas=[x["stair_minus_passage_datum_m"] for x in task51_samples]
-    task51_headroom=[x["datum_to_intrados_crown_m"] for x in task51_samples]
+    task51_headroom=[x["actual_stair_to_intrados_clearance_m"] for x in task51_samples]
     task51_metrics={
         "lane":2,
         "sample_count":len(task51_samples),
@@ -2295,8 +2309,8 @@ def validate():
         "stair_minus_passage_datum_min_m":min(task51_deltas),
         "stair_minus_passage_datum_max_m":max(task51_deltas),
         "stair_minus_passage_datum_mean_m":sum(task51_deltas)/len(task51_deltas),
-        "datum_to_intrados_crown_min_m":min(task51_headroom),
-        "datum_to_intrados_crown_max_m":max(task51_headroom),
+        "actual_stair_to_intrados_clearance_min_m":min(task51_headroom),
+        "actual_stair_to_intrados_clearance_max_m":max(task51_headroom),
         "gallery_rows":{},
         "interpretation":"The stair treads and passage datum are separate generated systems. Measurements use overlapping world-space positions only. The wall-base datum is procedural, not a constructed floor slab or archaeological survey elevation.",
         "samples":task51_samples,
@@ -2305,7 +2319,17 @@ def validate():
         gallery_t=row_number/P["cavea_rows"]
         gallery_ry0, gallery_ry1=P["arena_ry"]+3,P["outer_ry"]-8
         gallery_y=gallery_ry0+(gallery_ry1-gallery_ry0)*gallery_t
-        sample=min(lane2_steps,key=lambda o:abs(o.matrix_world.translation.y-gallery_y))
+        nearest=sorted(lane2_steps,key=lambda o:abs(o.matrix_world.translation.y-gallery_y))[:2]
+        approach=[]
+        for sample in nearest:
+            stair_top=max((sample.matrix_world @ v.co).z for v in sample.data.vertices)
+            approach.append({
+                "stair_row":int(sample.name.rsplit(" ",1)[-1]),
+                "world_y_m":round(sample.matrix_world.translation.y,4),
+                "tread_top_z_m":round(stair_top,4),
+                "vertical_offset_to_gallery_m":round(stair_top-(1.8+row_number*P["cavea_row_rise"]+.04),4),
+            })
+        sample=nearest[0]
         stair_top=max((sample.matrix_world @ v.co).z for v in sample.data.vertices)
         passage_datum=interpolate(wall_stations,gallery_y)
         assert passage_datum is not None, (
@@ -2314,6 +2338,7 @@ def validate():
         task51_metrics["gallery_rows"][str(row_number)]={
             "gallery_centerline_y_m":round(gallery_y,4),
             "approach_stair_row":int(sample.name.rsplit(" ",1)[-1]),
+            "nearest_approach_treads":approach,
             "approach_stair_world_y_m":round(sample.matrix_world.translation.y,4),
             "stair_tread_top_z_m":round(stair_top,4),
             "gallery_surface_z_m":round(gallery_z,4),
@@ -2322,8 +2347,8 @@ def validate():
             "gallery_minus_passage_datum_m":round(gallery_z-passage_datum,4),
         }
     (OUT/"task51-floor-stair-measurements.json").write_text(
-        json.dumps(task51_metrics,indent=2)+"\\n",encoding="utf-8")
-    progress("TASK51 world-matched lane-2 samples: %d; stair-datum %.3f..%.3fm; crown clearance %.3f..%.3fm"%
+        json.dumps(task51_metrics,indent=2)+"\n",encoding="utf-8")
+    progress("TASK51 world-matched lane-2 samples: %d; stair-datum %.3f..%.3fm; actual tread-to-intrados clearance %.3f..%.3fm"%
              (len(task51_samples),min(task51_deltas),max(task51_deltas),
               min(task51_headroom),max(task51_headroom)))
     # The present-day model intentionally removes the southern 150-degree arcade sector.
