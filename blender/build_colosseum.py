@@ -1594,7 +1594,7 @@ def build_ambulacrum_arcades():
             bearing_rotation=math.atan2(-nx,ny)
             spacing=2*math.pi/bays*math.hypot(rx*math.sin(a),ry*math.cos(a))
             width=max(1.8,spacing-2.2)
-            arch_ring(
+            arch_obj=arch_ring(
                 "Ambulacrum | level %d | bay %02d | arch"%(level,i+1),
                 (x+nx*bearing_offset,y+ny*bearing_offset),
                 (tx,ty),
@@ -1606,6 +1606,14 @@ def build_ambulacrum_arcades():
                 CONC,
                 16,
             )
+            # Record the actual arch bearing frame so validation can measure
+            # the generated mesh vertices, not merely trust the input depth.
+            arch_obj["bearing_depth_target_m"]=1.6
+            arch_obj["bearing_center_x_m"]=x+nx*bearing_offset
+            arch_obj["bearing_center_y_m"]=y+ny*bearing_offset
+            arch_obj["bearing_normal_x"]=nx
+            arch_obj["bearing_normal_y"]=ny
+            arch_obj["arch_crown_z_m"]=spring_z+2.7+.55
             # Match the arch depth to the wall's full radial bearing thickness.
             # A masonry spandrel closes the gap between each arch crown and
             # the gallery soffit. It overlaps the shared pier heads, so the
@@ -1642,6 +1650,9 @@ def build_ambulacrum_arcades():
         annular_wall["wall_bearing_bottom_z_m"]=wall_bottom
         annular_wall["bearing_overlap_m"]=arch_crown_z-wall_bottom
         annular_wall["arch_bearing_depth_m"]=1.6
+        annular_wall["bearing_rx_m"]=rx
+        annular_wall["bearing_ry_m"]=ry
+        annular_wall["bearing_vertex_samples"]=max(640,bays*8)
         if abs((arch_crown_z-wall_bottom)-.30)>1e-6:
             raise RuntimeError("Ambulacrum wall/arch vertical bearing overlap is not 0.30 m")
         annular_wall.hide_render=False
@@ -2095,6 +2106,32 @@ def validate():
     assert all(abs(float(o.get("wall_bearing_bottom_z_m",999))-(float(o.get("arch_crown_z_m",0))-.30))<.01 for o in inner_bearing_walls), "Inner wall bottoms must use the actual 0.30 m arch-crown bearing datum"
     assert all(abs(float(o.get("wall_inner_normal_offset_m",999))+.08)<.01 and abs(float(o.get("wall_outer_normal_offset_m",999))-1.52)<.01 for o in inner_bearing_walls), "Inner wall faces must follow the true ellipse normal around the arch bearing line"
     assert all(abs(float(o.get("wall_center_normal_offset_m",999))-.72)<.01 for o in inner_bearing_walls), "Inner wall centreline must share the arch and pier bearing offset"
+    # Measure the generated wall vertices against their true ellipse normals.
+    # Each wall stores two height layers, each with outer then inner loops.
+    for wall in inner_bearing_walls:
+        rx=float(wall["bearing_rx_m"]); ry=float(wall["bearing_ry_m"])
+        samples=int(wall["bearing_vertex_samples"])
+        offsets=[]
+        for layer_index in range(4):
+            loop_offset=layer_index%2
+            for i in range(samples):
+                v=wall.data.vertices[layer_index*samples+i].co
+                a=2*math.pi*i/samples
+                bx,by,_=ellipse_point(rx,ry,a)
+                nx,ny=math.cos(a)/rx,math.sin(a)/ry
+                nl=math.hypot(nx,ny); nx/=nl; ny/=nl
+                offsets.append((v.x-bx)*nx+(v.y-by)*ny)
+        assert abs(min(offsets)-(-.08))<.015 and abs(max(offsets)-1.52)<.015, "Generated annular wall vertices do not provide the full 1.6 m normal bearing thickness"
+    inner_bearing_arches=[o for o in meshes if o.name.startswith("Ambulacrum | level ") and "| arch" in o.name]
+    assert len(inner_bearing_arches)==P["bays"]*3, "All three inner bearing arch rings must be present"
+    for arch in inner_bearing_arches:
+        cx=float(arch["bearing_center_x_m"]); cy=float(arch["bearing_center_y_m"])
+        nx=float(arch["bearing_normal_x"]); ny=float(arch["bearing_normal_y"])
+        projections=[(v.co.x-cx)*nx+(v.co.y-cy)*ny for v in arch.data.vertices]
+        actual_depth=max(projections)-min(projections)
+        assert abs(actual_depth-1.6)<.015, "Generated arch mesh depth does not match the 1.6 m wall bearing thickness"
+        actual_crown=max(v.co.z for v in arch.data.vertices)
+        assert abs(actual_crown-float(arch["arch_crown_z_m"]))<.015, "Generated arch crown does not reach the recorded wall bearing datum"
     assert sum("Ambulacrum | level" in n and "| radial wall return " in n for n in names)==48, "Each annular wall needs sixteen full-height radial masonry returns tying it to the arcade"
     assert sum("Radial vault | tier" in n and "| arch" in n for n in names)>=int(P["bays"]*2*.55), "Surviving radial vault tiers are incomplete"
     radial_vault_webs=sum("Radial vault | tier" in n and "| web" in n for n in names)
