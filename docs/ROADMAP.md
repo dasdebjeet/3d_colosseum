@@ -30,7 +30,7 @@
 
 ## Active structural verification track
 
-**Current task:** Task 40 — restore continuous southern inner-arcade supports. Task 39 passed Blender validation and Pages deployment and produced a clean isolated close-up. Visual inspection exposed shortened southern piers beneath continuous arches: the inner arcade incorrectly inherited the outer-shell collapse profile. Task 40 makes all inner ambulacrum piers full-height; the southern collapse remains confined to the outer shell. Bearing geometry remains unaccepted pending a fresh build and render inspection.
+**Current task:** Task 41 — include bearing plan and elevation in full QA. Task 40 passed Blender validation and Pages deployment. Its isolated close-up confirms the middle-tier piers now reach the arch spring line, and the top/south views retain the overall oval and outer southern collapse. Full bearing acceptance remains open because the full profile omitted the dedicated isolated plan and elevation renders. Task 41 adds both passes to the full artifact; inspect them with the close-up before accepting wall/arch alignment.
 
 ### Milestone 2A — Inner arcade and load-bearing geometry
 - [ ] Inspect the dedicated close-up render: arch crowns, 0.30 m wall/arch overlap, full 1.6 m bearing depth, spandrels and shared pier heads.
