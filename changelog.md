@@ -278,3 +278,10 @@
 3. **Change:** Replace the inner arcade wall bodies with true ellipse-normal offsets, centred 0.72 m outward from the base ellipse and 1.6 m thick.
 4. **Result:** All three wall courses now use the same geometric normal as the arch bearing line and radial returns; add validation for inner/outer face offsets and shared centreline.
 5. **Decision:** Pending fresh CI and render inspection; accept only if the wall edges track the arch line consistently around the full ellipse.
+
+## Task 34 — full-depth inner arcade bearing
+1. **Goal:** Strengthen the physical seat between each inner arcade arch and its continuous annular wall.
+2. **Reference preview:** Task 33 isolated elevation showed the wall bands aligned above the arches, but the bearing overlap was shallow.
+3. **Change:** Increase arch depth from 1.2 m to 1.6 m to match the wall bearing thickness, and increase vertical crown overlap from 0.16 m to 0.30 m.
+4. **Result:** The wall and arch now share the same full bearing footprint, with a deeper vertical masonry seat and a build-time overlap assertion.
+5. **Decision:** Pending fresh Blender CI and visual inspection of the updated bearing geometry.
