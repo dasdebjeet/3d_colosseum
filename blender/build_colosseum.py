@@ -57,7 +57,7 @@ if PREVIEW_PROFILE not in {"quick", "full"}:
     raise ValueError("COLOSSEUM_PREVIEW_PROFILE must be quick or full")
 PREVIEW_RENDER_PASSES = (
     {3, 4, 5, 7, 9, 10} if PREVIEW_PROFILE == "quick"
-    else {1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12}
+    else {1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13}
 )
 
 P = {
@@ -2760,6 +2760,36 @@ def main():
     for ob,was_hidden in support_connection_visibility:
         ob.hide_render=was_hidden
 
+    # Focused radial-vault study: isolate three adjacent surviving northern
+    # bays across both vault tiers. The side-on orthographic view exposes the
+    # shallow arch profiles, full corridor spans and gallery-end interfaces.
+    vault_study_visibility=[]
+    selected_bays=("bay 20 ","bay 21 ","bay 22 ")
+    for ob in scene.objects:
+        if ob.type=="MESH":
+            vault_study_visibility.append((ob,ob.hide_render))
+            name=ob.name
+            keep=(
+                name.startswith("Radial vault | tier 1 | upper bearing ring")
+                or name.startswith("Radial vault | tier 2 | upper bearing ring")
+                or (
+                    name.startswith("Radial vault | tier ")
+                    and any(token in name for token in selected_bays)
+                    and ("| arch" in name or "| web" in name)
+                )
+            )
+            ob.hide_render=not keep
+    vault_study_cam=setup_camera(
+        "Presentation | radial vault bearing study",
+        (112,58,26),(0,58,26),58,
+        OUT/"colosseum-radial-vault-bearing.png",
+    )
+    vault_study_cam.data.type="ORTHO"
+    vault_study_cam.data.ortho_scale=58
+    render_plate()
+    for ob,was_hidden in vault_study_visibility:
+        ob.hide_render=was_hidden
+
     scene.camera=hero_cam if RENDER_QUALITY == "preview" else exterior_cam
     progress("START saving editable Blender project")
     save_started = time.perf_counter()
@@ -2778,6 +2808,7 @@ def main():
             "colosseum-inner-bearing-elevation.png",
             "colosseum-inner-bearing-closeup.png",
             "colosseum-stair-support-connection.png",
+            "colosseum-radial-vault-bearing.png",
         }
         quick_preview_files={
             "colosseum-three-quarter.png",
