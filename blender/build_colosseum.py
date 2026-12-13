@@ -2431,7 +2431,9 @@ def validate():
     arcade_piers=[o for o in meshes if o.name.startswith("Ambulacrum | level ") and "| pier " in o.name]
     assert len(arcade_piers)==P["bays"]*3, "Every inner arcade arch needs a full-height supporting pier"
     for pier in arcade_piers:
-        z_values=[v.co.z for v in pier.data.vertices]
+        # Mesh vertices are stored in object-local coordinates; compare their
+        # transformed world-space Z values with the world-space bearing datums.
+        z_values=[v.co.z+pier.location.z for v in pier.data.vertices]
         assert abs(min(z_values)-float(pier.get("pier_base_z_m",999)))<.015, "Inner arcade pier foot does not reach its lower bearing datum"
         assert abs(max(z_values)-float(pier.get("pier_top_z_m",-999)))<.015, "Inner arcade pier head does not reach the arch springing"
         assert pier.get("pier_continuous_to_lower_bearing",False), "Inner arcade pier lacks a continuous lower bearing connection"
