@@ -57,7 +57,7 @@ if PREVIEW_PROFILE not in {"quick", "full"}:
     raise ValueError("COLOSSEUM_PREVIEW_PROFILE must be quick or full")
 PREVIEW_RENDER_PASSES = (
     {3, 4, 5, 7, 9, 10} if PREVIEW_PROFILE == "quick"
-    else {1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15}
+    else {1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16}
 )
 
 P = {
@@ -3211,6 +3211,95 @@ def main():
             existing=bpy.data.objects.get(name)
             if existing is not None: existing.hide_render=hidden
 
+
+    # Task 50 follow-up: inspect the actual 3D interface around north lane 2.
+    # Include both neighbouring radial bays (20 and 21) plus bay 22 as context;
+    # lane 2 lies on their shared angular boundary, not on bay 21's centreline.
+    if RENDER_QUALITY == "preview" and PREVIEW_PROFILE != "quick":
+        interface_objects=[]
+        gallery_objects=[]
+        for ob in scene.objects:
+            if ob.type!="MESH":
+                continue
+            n=ob.name
+            is_passage=(n.startswith("Vomitoria passage | lane 2 | wall ") or
+                        n.startswith("Vomitoria passage | lane 2 | vault ") or
+                        n=="Vomitoria passage | lane 2 | continuous barrel vault web")
+            is_radial=(
+                n.startswith("Radial vault | tier 1 | bay 20 |") or
+                n.startswith("Radial vault | tier 1 | bay 21 |") or
+                n.startswith("Radial vault | tier 1 | bay 22 |")
+            )
+            is_gallery=(n=="Praecinctio | gallery 1" or
+                        n=="Praecinctio | gallery 2")
+            if is_passage or is_radial:
+                interface_objects.append(ob)
+            elif is_gallery:
+                gallery_objects.append(ob)
+        if sum(o.name.startswith("Vomitoria passage | lane 2 | wall ") for o in interface_objects)!=16:
+            raise RuntimeError("Task 50 3D view expected 16 lane-2 passage side walls")
+        if sum(o.name.startswith("Vomitoria passage | lane 2 | vault ") for o in interface_objects)!=8:
+            raise RuntimeError("Task 50 3D view expected eight lane-2 transverse arch rings")
+        if sum(o.name.startswith("Radial vault | tier 1 | bay ") for o in interface_objects)!=6:
+            raise RuntimeError("Task 50 3D view expected arch and web meshes for bays 20-22")
+        if len(gallery_objects)!=2:
+            raise RuntimeError("Task 50 3D view expected lower and upper annular gallery surfaces")
+        previous_camera=scene.camera
+        interface_visibility=[]
+        keep=set(interface_objects+gallery_objects)
+        for ob in scene.objects:
+            if ob.type in {"MESH","CURVE","FONT"}:
+                interface_visibility.append((ob.name,ob.hide_render))
+                ob.hide_render=(ob not in keep)
+        # Frame the local passage/vault assembly, not the full elliptical galleries.
+        local_points=[]
+        for ob in interface_objects:
+            local_points.extend(ob.matrix_world @ v.co for v in ob.data.vertices)
+        if not local_points:
+            raise RuntimeError("Task 50 3D interface selection contains no mesh vertices")
+        min_v=Vector((min(p.x for p in local_points),min(p.y for p in local_points),min(p.z for p in local_points)))
+        max_v=Vector((max(p.x for p in local_points),max(p.y for p in local_points),max(p.z for p in local_points)))
+        center=(min_v+max_v)*.5
+        camera=setup_camera(
+            "Presentation | Task 50 north passage and adjacent radial bays",
+            center+Vector((34,-46,25)),center,48,
+            OUT/"colosseum-passage-bay-interface-3d.png")
+        camera.data.type="ORTHO"
+        camera.data.ortho_scale=48
+        label_mat=bpy.data.materials.new("Task 50 3D interface | annotation")
+        label_mat.diffuse_color=(.96,.94,.88,1)
+        label_mat.use_nodes=True
+        label_nodes=label_mat.node_tree.nodes
+        label_nodes.clear()
+        label_out=label_nodes.new("ShaderNodeOutputMaterial")
+        label_emission=label_nodes.new("ShaderNodeEmission")
+        label_emission.inputs["Color"].default_value=(.96,.94,.88,1)
+        label_emission.inputs["Strength"].default_value=1
+        label_mat.node_tree.links.new(label_emission.outputs["Emission"],label_out.inputs["Surface"])
+        label_objects=[]
+        for index,body in enumerate((
+            "TASK 50 — NORTH PASSAGE / BAYS 20–22",
+            "SOLID GEOMETRY: PASSAGE WEB + TRANSVERSE RINGS + RADIAL VAULTS",
+            "GALLERY SURFACES SHOWN IN CONTEXT; NO FLOOR SLAB ADDED",
+        )):
+            data=bpy.data.curves.new("Task 50 3D label","FONT")
+            data.body=body; data.size=.42 if index==0 else .30; data.extrude=.001
+            label=bpy.data.objects.new("Task 50 3D label | "+str(index),data)
+            bpy.context.collection.objects.link(label); label.data.materials.append(label_mat)
+            label.parent=camera
+            label.location=(-22,15-index*1.15,-12)
+            label.rotation_euler=(0,0,0)
+            label_objects.append(label)
+        render_plate()
+        for label in label_objects:
+            bpy.data.objects.remove(label,do_unlink=True)
+        bpy.data.objects.remove(camera,do_unlink=True)
+        scene.camera=previous_camera
+        for object_name,was_hidden in interface_visibility:
+            existing=bpy.data.objects.get(object_name)
+            if existing is not None:
+                existing.hide_render=was_hidden
+
     scene.camera=hero_cam if RENDER_QUALITY == "preview" else exterior_cam
     progress("START saving editable Blender project")
     save_started = time.perf_counter()
@@ -3232,6 +3321,7 @@ def main():
             "colosseum-radial-vault-bearing.png",
             "colosseum-radial-vault-section.png",
             "colosseum-bay21-passage-section.png",
+            "colosseum-passage-bay-interface-3d.png",
         }
         quick_preview_files={
             "colosseum-three-quarter.png",
