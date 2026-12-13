@@ -204,7 +204,8 @@ def ellipse_wall_normal_offset(name, rx, ry, inner_offset, outer_offset, z0, z1,
     """Build an annular wall whose thickness follows the true ellipse normal."""
     verts=[]
     for z in (z0,z1):
-        for offset in (inner_offset,outer_offset):
+        # Keep the outer loop first so face winding matches ellipse_wall().
+        for offset in (outer_offset,inner_offset):
             for i in range(n):
                 a=2*math.pi*i/n
                 x,y,_=ellipse_point(rx,ry,a)
