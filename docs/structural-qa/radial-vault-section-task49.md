@@ -31,12 +31,19 @@ The 10 m span follows from the current ellipse radii: the lower and upper galler
 - The generated section preview is a parameter-derived profile diagram from the current builder values, not a direct section cut through the generated meshes. It displays both successive tiers together and is visually cluttered; it cannot be used as proof of mesh contact, full vault thickness or a load path.
 - The isolated bearing preview still reads as a narrow, shallow strip and does not make both bearing interfaces legible. The overall cutaway confirms the vault assemblies exist, but does not resolve their corridor cross-section.
 
+## Geometry-source audit after the Task 49 build
+
+- `build_cavea()` creates discrete seating tread meshes (`Cavea | row ...`) spanning `z - 0.26 m` to `z`, plus separate riser meshes. It does not create a continuous cavea soffit surface over the radial vaults.
+- The vault clearance validator instead interpolates a synthetic envelope at `row datum - 0.18 m`. That is a conservative/approximate parameter check, not a direct intersection or clearance measurement against the actual tread/riser meshes. The 0.12 m threshold therefore must not be reported as verified physical mesh clearance.
+- The Task 49 section image is generated from hand-built profile curves using the same parameters. It is not a cut through the generated vault or cavea meshes; the two tiers are overlaid in one view and cannot validate actual mesh intersections.
+- The three `Praecinctio | gallery` meshes are real annular walking surfaces at the gallery rows, but they do not establish the missing floor datum of the corridor between the gallery bearings.
+
 ## What remains unknown
 
-The current builder does not define a verified finished-floor datum for the corridor directly beneath these vault panels. Therefore usable headroom cannot be calculated from the vault and seating soffit alone. The present 0.20 m rise / 10 m span ratio is visibly shallow, but changing it without resolving the floor datum and cavea envelope could create a collision or distort the seating profile.
+The current builder does not define a verified finished-floor datum for the corridor directly beneath these vault panels. It also does not contain a continuous cavea soffit mesh at that location. Therefore usable headroom and true vault-to-cavea mesh clearance cannot be calculated from the current validator profile alone. The present 0.20 m rise / 10 m span ratio is visibly shallow, but changing it without resolving the floor datum and cavea envelope could create a collision or distort the seating profile.
 
 The bay-oriented mesh construction also needs a true single-bay section cut against the intended circulation direction before deciding whether the radial rib/web arrangement is the correct vault typology. The walking surface must be established from reliable reference evidence; it must not be inferred from the gallery datum or invented to make the headroom calculation pass.
 
 ## Decision
 
-Do not accept Task 47 yet. Do not increase the rise or move the spring line as a visual-only fix. Next, establish the corridor floor datum and make a section through one surviving radial bay that includes the cavea soffit, both gallery bearing lines, the complete rib/web thickness and the walking surface. Then compare the resulting clear height and load path before changing the geometry.
+Do not accept Task 47 yet. Do not increase the rise or move the spring line as a visual-only fix. Next, make a true single-bay section through the generated vault rib/web and the adjacent cavea tread/riser meshes, showing both gallery bearing lines and actual mesh intersections. Separately establish the corridor walking-surface datum from reliable reference evidence. Then compare the resulting clear height and load path before changing the geometry.
