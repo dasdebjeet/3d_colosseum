@@ -25,11 +25,17 @@ The 10 m span follows from the current ellipse radii: the lower and upper galler
 - The extrados is checked against the interpolated cavea seating soffit; the minimum required clearance is 0.12 m.
 - These checks prove endpoint alignment and a non-intersection envelope only. They do not prove a usable passage height or an architecturally convincing vault section.
 
+## Task 49 build and visual inspection
+
+- Full development run `49079684237` completed successfully: Blender build, preview-output validation, artifact upload and GitHub Pages deployment all passed.
+- The generated section preview is a parameter-derived profile diagram from the current builder values, not a direct section cut through the generated meshes. It displays both successive tiers together and is visually cluttered; it cannot be used as proof of mesh contact, full vault thickness or a load path.
+- The isolated bearing preview still reads as a narrow, shallow strip and does not make both bearing interfaces legible. The overall cutaway confirms the vault assemblies exist, but does not resolve their corridor cross-section.
+
 ## What remains unknown
 
 The current builder does not define a verified finished-floor datum for the corridor directly beneath these vault panels. Therefore usable headroom cannot be calculated from the vault and seating soffit alone. The present 0.20 m rise / 10 m span ratio is visibly shallow, but changing it without resolving the floor datum and cavea envelope could create a collision or distort the seating profile.
 
-The bay-oriented mesh construction also needs a section review against the intended circulation direction before deciding whether the radial rib/web arrangement is the correct vault typology.
+The bay-oriented mesh construction also needs a true single-bay section cut against the intended circulation direction before deciding whether the radial rib/web arrangement is the correct vault typology. The walking surface must be established from reliable reference evidence; it must not be inferred from the gallery datum or invented to make the headroom calculation pass.
 
 ## Decision
 
