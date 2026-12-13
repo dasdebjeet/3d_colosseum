@@ -2514,6 +2514,7 @@ def main():
             "colosseum-top.png",
             "colosseum-cutaway.png",
             "colosseum-inner-bearing-plan.png",
+            "colosseum-inner-bearing-elevation.png",
         }
         expected_preview_files=(
             quick_preview_files if PREVIEW_PROFILE == "quick"
