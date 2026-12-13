@@ -402,7 +402,7 @@
 1. **Goal:** Identify the radial passage's generated walking-surface datum and distinguish it from the transverse vault section.
 2. **Reference preview:** Task 49's bay-16 section shows the cavea/vault relationship; historical circulation studies and Soane Museum drawings show radial stair routes meeting annular corridors.
 3. **Change:** Tag the 48 surviving radial passage wall segments with their encoded floor datum and source; validate actual wall-base vertices and gallery-level alignment; document the distinct bay-16 and bay-21 locations.
-4. **Result:** The wall bases define a continuous parametric ramp profile rising 27.84 m across the cavea span, with a 0.04 m offset below gallery surfaces at rows 12/24/36. No floor slab exists. Added the mesh-vertex validator and updated structural QA/roadmap evidence.
+4. **Result:** The wall bases define a continuous parametric ramp profile rising 27.84 m across the cavea span, the earlier normalized-station check reported a 0.04 m offset, later invalidated by Task 51 world-space matching. No floor slab exists. Added the mesh-vertex validator and updated structural QA/roadmap evidence.
 5. **Decision:** In progress, not accepted. The datum is a builder assumption, not a measured archaeological floor level. Bay 16 (69.75°) is not the north vomitorium; lane 2 at 90° aligns with bay 21 (92.25°), inside the reserved cavea opening. A separate bay-21 section is required; do not infer its headroom from the bay-16 section or change vault dimensions yet.
 
 
