@@ -380,7 +380,7 @@ jobs:
       group: colosseum-pages-development
       cancel-in-progress: true
     environment:
-      name: github-pages
+      name: github-pages-development
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Configure GitHub Pages
