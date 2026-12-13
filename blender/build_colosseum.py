@@ -2954,11 +2954,11 @@ def main():
                 ob.hide_render=True
     section_cam=setup_camera(
         "Presentation | Task 49 true mesh section",
-        (5,-32,18),(5,0,18),34,
+        (center_x,-32,center_z),(center_x,0,center_z),22,
         OUT/"colosseum-radial-vault-section.png",
     )
     section_cam.data.type="ORTHO"
-    section_cam.data.ortho_scale=34
+    section_cam.data.ortho_scale=22
     render_plate()
     for ob in section_objects:
         bpy.data.objects.remove(ob,do_unlink=True)
