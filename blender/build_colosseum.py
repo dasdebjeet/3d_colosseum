@@ -1421,14 +1421,14 @@ def build_vomitoria_passages():
             length=(math.hypot(rx1-rx0,ry1-ry0)/segments)*1.08
             nx,ny=math.cos(a),math.sin(a)
             for side in (-1,1):
-                # Side walls run longitudinally along the passage tangent;
-                # their centres are offset across the passage normal. The
-                # former frame used tangent offsets and radial wall axes,
-                # placing transverse barriers instead of corridor side walls.
+                # Passage stations move radially from the arena toward the
+                # outer ambulatory. At each cardinal lane the longitudinal
+                # axis is the ellipse radial direction; the arch width and
+                # side-wall offsets follow the circumferential tangent.
                 wall=cube("Vomitoria passage | lane %d | wall %02d"%(lane,idx+1),
-                          (x+nx*side*2.05,y+ny*side*2.05,floor_z+1.75),
+                          (x+tx*side*2.05,y+ty*side*2.05,floor_z+1.75),
                           (length,.42,3.5),TUFA,.035)
-                wall.rotation_euler[2]=a+math.pi/2
+                wall.rotation_euler[2]=a
                 wall["passage_floor_datum_z_m"]=floor_z
                 wall["passage_profile_t"]=t
                 wall["passage_lane_angle_rad"]=a
@@ -2179,17 +2179,17 @@ def validate():
         expected_rx=rx0+(rx1-rx0)*profile_t
         expected_ry=ry0+(ry1-ry0)*profile_t
         center_x,center_y,_=ellipse_point(expected_rx,expected_ry,lane_angle)
-        normal_x,normal_y=math.cos(lane_angle),math.sin(lane_angle)
-        expected_x=center_x+normal_x*side*2.05
-        expected_y=center_y+normal_y*side*2.05
+        tangent_x,tangent_y=-math.sin(lane_angle),math.cos(lane_angle)
+        expected_x=center_x+tangent_x*side*2.05
+        expected_y=center_y+tangent_y*side*2.05
         actual_center=wall.matrix_world.translation
         center_error=math.hypot(actual_center.x-expected_x,actual_center.y-expected_y)
-        tangent=Vector((-math.sin(lane_angle),math.cos(lane_angle),0)).normalized()
+        radial=Vector((math.cos(lane_angle),math.sin(lane_angle),0)).normalized()
         actual_axis=(wall.matrix_world.to_3x3() @ Vector((1,0,0))).normalized()
-        axis_alignment=abs(actual_axis.dot(tangent))
+        axis_alignment=abs(actual_axis.dot(radial))
         passage_wall_frame_errors.append((center_error,1.0-axis_alignment))
-    assert max(error[0] for error in passage_wall_frame_errors)<.015, "Passage side-wall centres are not offset along the passage normal"
-    assert max(error[1] for error in passage_wall_frame_errors)<1e-4, "Passage side walls are not oriented along the longitudinal lane tangent"
+    assert max(error[0] for error in passage_wall_frame_errors)<.015, "Passage side-wall centres are not offset across the radial passage"
+    assert max(error[1] for error in passage_wall_frame_errors)<1e-4, "Passage side walls are not oriented along the radial passage axis"
     assert max(passage_floor_errors)<.015, "Radial passage wall bases do not match their encoded walking-surface datum"
     passage_gallery_checks=[]
     for row in (12,24,36):
@@ -3125,10 +3125,10 @@ def main():
                 t50_objects.append(ob)
         t50_objects.extend(north_vaults)
         if len(north_vaults)!=9:
-            raise RuntimeError("Task 50 bay-21 section expected eight transverse rings plus one continuous north lane-2 vault web; got %d"%len(north_vaults))
-        # Lane 2 runs along world X. Use a transverse section through its
-        # middle station so the passage barrel's full arch profile is visible,
-        # rather than cutting along its crown ridge.
+            raise RuntimeError("Task 50 section expected eight transverse rings plus one continuous north lane-2 vault web; got %d"%len(north_vaults))
+        # Lane 2 progresses radially along world Y; its transverse arch
+        # spans world X. Cut at the middle radial station to expose the
+        # passage barrel's full arch profile, not its crown ridge.
         lane2_wall_stations=[]
         for ob in scene.objects:
             if ob.type=="MESH" and ob.name.startswith("Vomitoria passage | lane 2 | wall "):
