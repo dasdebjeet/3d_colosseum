@@ -413,3 +413,12 @@
 3. **Change:** Correct the section projection and framing, then download the full-profile artifact and inspect the rendered mesh intersections.
 4. **Result:** Run `49119713464` passed Blender and Pages. The image shows isolated passage-ring fragments, a shallow radial-vault strip, separate gallery intersections and the procedural wall-base datum.
 5. **Decision:** Not accepted. Source inspection confirms eight discrete transverse arch rings per lane, each 0.52 m deep, with no continuous longitudinal vault web; the radial bay-21 intrados rise is 0.20 m. Resolve the intended 3D corridor typology and load path before adding a vault web/floor slab or changing dimensions. Task 47 remains open.
+
+
+## Task 50 — correct radial passage walls and open annular gallery crossings
+
+1. **Goal:** Make the north lane-2 covered passage continuous through the three surviving praecinctio walks.
+2. **Reference preview:** Run `49119713464` exposed transverse barriers caused by a mistaken lane frame and annular gallery slabs crossing the passage.
+3. **Change:** Align side walls with the radial lane, validate their actual mesh centres/axes, split each praecinctio walk into two returns around a 4.90 m opening, and validate all six gallery returns.
+4. **Result:** Run `49135083254` passed Blender validation and Pages deployment. The inspected bay-21 section shows the gallery opening; the focused 3D view shows radial side walls, the continuous barrel web and transverse ribs.
+5. **Decision:** Wall orientation and gallery crossings are corrected. Task 50 remains in progress because the floor datum is procedural and no finished walkable surface is established; Task 47 remains open because radial-vault clearance/load-path acceptance is pending.
