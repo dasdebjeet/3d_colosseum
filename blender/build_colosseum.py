@@ -2868,11 +2868,11 @@ def main():
                 ob.hide_render=True
     section_cam=setup_camera(
         "Presentation | Task 49 radial vault section",
-        (5,-28,14),(5,0,14),20,
+        (5,-28,14),(5,0,14),23,
         OUT/"colosseum-radial-vault-section.png",
     )
     section_cam.data.type="ORTHO"
-    section_cam.data.ortho_scale=20
+    section_cam.data.ortho_scale=23
     render_plate()
     for ob in section_objects:
         bpy.data.objects.remove(ob,do_unlink=True)
