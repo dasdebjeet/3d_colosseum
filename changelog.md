@@ -358,3 +358,10 @@
 3. **Change:** Store each arch's bearing frame, measure actual arch vertex depth and crown height, and project annular-wall vertices onto their true ellipse normals to verify the full 1.6 m wall thickness.
 4. **Result:** Full-build validation now tests generated geometry dimensions directly across all three inner arcade tiers, in addition to the existing ring-count and overlap checks.
 5. **Decision:** Actual mesh checks passed for all three tiers: 1.6 m arch depth, 1.6 m wall normal thickness, and 0.30 m crown overlap. Plan, elevation and close-up were visually inspected; the inner bearing geometry is accepted. The wider load-bearing milestone remains open.
+
+## Task 45 — connect radial stair supports to annular galleries
+1. **Goal:** Remove vertical gaps between the six radial cavea retaining webs, their eighteen gallery cross-heads and the three annular bearing walls.
+2. **Reference preview:** Task 44's isolated support render showed the retaining webs and shoulders near the gallery rings, but their previous elevations left small vertical gaps at the bearing interfaces.
+3. **Change:** Raise retaining-web crowns to 0.02 m below the cavea soffit, raise gallery cross-heads by 0.60 m, and validate generated mesh overlap vertically and against the annular wall footprint in plan.
+4. **Result:** The full build now checks all six retaining webs and eighteen cross-heads for actual vertical intersections and plan overlap with their corresponding gallery bearing bands.
+5. **Decision:** Pending a fresh full Blender build, validator result, support-view inspection and automatic Pages deployment.
