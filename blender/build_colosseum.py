@@ -2163,6 +2163,8 @@ def validate():
         assert web.get("continuous_between_transverse_rings") is True, "Passage vault web is missing continuity metadata"
         assert abs(float(web.get("intrados_rise_m",0))-1.85)<1e-6, "Passage vault intrados profile changed unexpectedly"
         assert len(web.data.vertices)==2*65*25, "Continuous passage vault web has an incomplete mesh grid"
+    rx0,ry0=P["arena_rx"]+6,P["arena_ry"]+6
+    rx1,ry1=P["outer_rx"]-12,P["outer_ry"]-12
     passage_floor_errors=[]
     passage_wall_frame_errors=[]
     for wall in passage_walls:
@@ -3124,9 +3126,9 @@ def main():
         t50_objects.extend(north_vaults)
         if len(north_vaults)!=9:
             raise RuntimeError("Task 50 bay-21 section expected eight transverse rings plus one continuous north lane-2 vault web; got %d"%len(north_vaults))
-        # Lane 2 runs along the Y direction. Use a transverse section
-        # through its middle station so the passage barrel's full arch profile
-        # is visible, rather than cutting along its crown ridge.
+        # Lane 2 runs along world X. Use a transverse section through its
+        # middle station so the passage barrel's full arch profile is visible,
+        # rather than cutting along its crown ridge.
         lane2_wall_stations=[]
         for ob in scene.objects:
             if ob.type=="MESH" and ob.name.startswith("Vomitoria passage | lane 2 | wall "):
