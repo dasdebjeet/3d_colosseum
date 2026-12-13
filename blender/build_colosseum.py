@@ -2520,13 +2520,22 @@ def validate():
                               for p,z in zip(spring_points,spring_z_values)]
                 hx=float(pier.get("arch_support_tangential_width_m",0))*.5
                 hy=float(pier.get("arch_support_radial_depth_m",0))*.5
-                # Ellipse chord-to-tangent deviation is geometric, not
-                # numerical: the arch is laid out on the bay-centre tangent
-                # while the pier is centred on the ellipse boundary. Allow
-                # 0.20 m for that curvature while still requiring the full
-                # springing face to enter the pier's bearing footprint.
-                assert all(abs(p.x)<=hx+.20 and abs(p.y)<=hy+.20
-                           for p in spring_local), "Actual arch intrados springing face must meet its shared pier bearing footprint within 0.20 m"
+                # Diagnostic only: measure the actual springing-face overrun
+                # in the pier's local bearing frame. Do not guess a tolerance
+                # or modify the generated geometry until the worst bay and
+                # direction of the mismatch are known.
+                overrun_x=max(0.0,max(abs(p.x)-hx for p in spring_local))
+                overrun_y=max(0.0,max(abs(p.y)-hy for p in spring_local))
+                if max(overrun_x,overrun_y)>.02:
+                    print("TASK53 BEARING MISMATCH level=%d pier=%s arch=%s "
+                          "hx=%.4f hy=%.4f local_points=%s overrun_x=%.4f overrun_y=%.4f"%
+                          (level,pier.name,arch.name,hx,hy,
+                           [(round(p.x,4),round(p.y,4),round(p.z,4)) for p in spring_local],
+                           overrun_x,overrun_y))
+                assert max(overrun_x,overrun_y)<=.02, (
+                    "Actual arch springing face exceeds pier bearing footprint: "
+                    "level=%d pier=%s arch=%s overrun_x=%.4fm overrun_y=%.4fm"%
+                    (level,pier.name,arch.name,overrun_x,overrun_y))
                 arch_spring=min(spring_z_values)
                 assert float(pier.get("pier_top_z_m",-999))>arch_spring+.10, "Pier head must overlap the arch springing elevation by at least 0.10 m"
     for pier in arcade_piers:
