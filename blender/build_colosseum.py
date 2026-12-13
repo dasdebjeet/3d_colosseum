@@ -2510,7 +2510,18 @@ def validate():
                     co=arch.matrix_world @ arch.data.vertices[index].co
                     spring_points.append((co.x,co.y))
                     spring_z_values.append(co.z)
-                assert all(point_in_polygon_xy(p,footprint) for p in spring_points), "Actual arch intrados springing face must land inside its shared pier footprint"
+                # The arch and pier have equal 1.60 m bearing depths, so
+                # their springing vertices lie on the shared radial faces.
+                # Test in the pier's own frame with a small numerical
+                # tolerance; polygon ray-casting classifies boundary points
+                # inconsistently as inside/outside.
+                inverse_pier=pier.matrix_world.inverted()
+                spring_local=[inverse_pier @ Vector((p[0],p[1],z))
+                              for p,z in zip(spring_points,spring_z_values)]
+                hx=float(pier.get("arch_support_tangential_width_m",0))*.5
+                hy=float(pier.get("arch_support_radial_depth_m",0))*.5
+                assert all(abs(p.x)<=hx+.02 and abs(p.y)<=hy+.02
+                           for p in spring_local), "Actual arch intrados springing face must meet its shared pier bearing faces within 0.02 m"
                 arch_spring=min(spring_z_values)
                 assert float(pier.get("pier_top_z_m",-999))>arch_spring+.10, "Pier head must overlap the arch springing elevation by at least 0.10 m"
     for pier in arcade_piers:
