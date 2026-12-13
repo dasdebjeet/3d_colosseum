@@ -3079,15 +3079,16 @@ def main():
             if ob.type!="MESH":
                 continue
             n=ob.name
-            if n.startswith("Vomitoria passage | lane 2 | vault "):
+            if (n.startswith("Vomitoria passage | lane 2 | vault ") or
+                    n=="Vomitoria passage | lane 2 | continuous barrel vault web"):
                 north_vaults.append(ob)
             elif n.startswith("Radial vault | tier 1 | bay 21 |"):
                 t50_objects.append(ob)
             elif n.startswith("Praecinctio | gallery "):
                 t50_objects.append(ob)
         t50_objects.extend(north_vaults)
-        if len(north_vaults)!=8:
-            raise RuntimeError("Task 50 bay-21 section expected eight north lane-2 passage vaults; got %d"%len(north_vaults))
+        if len(north_vaults)!=9:
+            raise RuntimeError("Task 50 bay-21 section expected eight transverse rings plus one continuous north lane-2 vault web; got %d"%len(north_vaults))
         # Lane 2 runs north-south; the x=0 vertical plane cuts the actual
         # passage-vault crowns and the corresponding radial bay-21 meshes.
         plane_x=0.0
