@@ -108,8 +108,11 @@ These are additional research sources, not counted in the 18 visual prototypes a
 - [Wikimedia Commons — 1888 cross-section of the Colosseum](https://commons.wikimedia.org/wiki/File:Fig_225_Cross_section_of_Colosseum,_Rome.jpg) — public-domain historical illustration.
 - [Wikimedia Commons — Colosseum plan and elevation](https://commons.wikimedia.org/wiki/File:Colosseum_(Rome)_-_Plan_and_elevation_(11000010636).jpg) — historical plan/elevation; Commons records no known copyright restrictions.
 - [Colosseum.how — 3D model and reconstruction notes](https://www.colosseum.how/3d-model) — describes the plan, concentric rings, façade orders and downloadable AD 80/present-day GLB models; its stated reuse condition requires attribution with an active link.
-- [Parco archeologico del Colosseo — Architecture](https://colosseo-roma.it/en/explore/coliseum/architecture/) — authoritative architectural context.
+- [Parco archeologico del Colosseo — Architecture](https://colosseo-roma.it/en/explore/coliseum/architecture/) — architectural context for the cavea, structural piers, vaults and circulation.
 - [Parco archeologico del Colosseo — The lost ambulatories](https://colosseo.it/en/southern-ambulatories/) — surviving perimeter and structural context.
+- [Coccia, Como, Conforto & Ianniruberto — Historical Static Analysis of the Coliseum](https://the-colosseum.net/docs/Coccia%20Como%20Conforto%20-%20Statical%20analysis.pdf) — describes ambulatory vaults as radial arches placed on walls and joined into a structural unit; Figure 1 includes plan and vertical section of the radial-arch system.
+- [Fabrizio Vestroni — The Colosseum: Dynamic Behaviour and Monitoring of the Monument (2023–24)](https://www.ilasl.org/Scienze/article/download/872/884) — describes radial masonry walls tied by concentric annular walls and inclined concrete vaults, forming concentric wedge-shaped cells; Figure 1 includes a plan and sectional model.
+- [Yale Open Courses — HSAR 252, Lecture 12: The Colosseum](https://oyc.yale.edu/history-art/hsar-252/lecture-12) — teaching reference distinguishing radial barrel-vaulted ramps/passages from annular vaulted corridors.
 
 ## 2026 southern ambulatory restoration — present-day reference
 
