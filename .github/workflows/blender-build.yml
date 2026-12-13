@@ -152,6 +152,7 @@ jobs:
               "colosseum-stair-support-connection.png",
               "colosseum-radial-vault-bearing.png",
                 "colosseum-radial-vault-section.png",
+            "colosseum-bay21-passage-section.png",
           }
           quick_required = {
               "colosseum-three-quarter.png",
@@ -333,6 +334,7 @@ jobs:
               <figure><button class="preview-trigger" type="button" data-preview="6" aria-label="Open large preview: Radial support gallery connection"><img loading="lazy" src="colosseum-stair-support-connection.png" alt="Focused connection between radial stair support walls and annular gallery bearing rings"></button><figcaption>Radial support gallery connection</figcaption></figure>
               <figure><button class="preview-trigger" type="button" data-preview="7" aria-label="Open large preview: Radial vault bearing study"><img loading="lazy" src="colosseum-radial-vault-bearing.png" alt="Focused side view of radial vault ribs and web panels across two tiers"></button><figcaption>Radial vault bearing study</figcaption></figure>
               <figure><button class="preview-trigger" type="button" data-preview="8" aria-label="Open large preview: Radial vault section"><img loading="lazy" src="colosseum-radial-vault-section.png" alt="True-scale section showing both radial vault tiers, cavea soffit envelope and missing walking-floor datum"></button><figcaption>Radial vault section — floor datum unresolved</figcaption></figure>
+            <figure><button class="preview-trigger" type="button" data-preview="9" aria-label="Open large preview: Bay 21 north passage section"><img loading="lazy" src="colosseum-bay21-passage-section.png" alt="True mesh section through north lane-2 passage vaults, radial vault bay 21, gallery surfaces and procedural wall-base datum"></button><figcaption>Bay 21 north passage section — procedural datum, no floor slab</figcaption></figure>
             </section>
             <nav class="downloads">
               <a href="colosseum.blend" download>Download Blender project (.blend)</a>
