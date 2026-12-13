@@ -56,7 +56,7 @@ PREVIEW_PROFILE = os.environ.get("COLOSSEUM_PREVIEW_PROFILE", "full").lower()
 if PREVIEW_PROFILE not in {"quick", "full"}:
     raise ValueError("COLOSSEUM_PREVIEW_PROFILE must be quick or full")
 PREVIEW_RENDER_PASSES = (
-    {3, 4, 5, 7, 9} if PREVIEW_PROFILE == "quick"
+    {3, 4, 5, 7, 9, 10} if PREVIEW_PROFILE == "quick"
     else {1, 2, 3, 4, 5, 6, 7}
 )
 
@@ -2472,6 +2472,25 @@ def main():
     bearing_cam.data.ortho_scale=170
     render_plate()
     for ob,was_hidden in bearing_visibility:
+        ob.hide_render=was_hidden
+
+    # Isolated south elevation: show only the three inner bearing assemblies.
+    # This exposes the vertical relationship between each arch crown, spandrel,
+    # pier head and the underside of its annular wall without the cavea masking it.
+    bearing_elevation_visibility=[]
+    for ob in scene.objects:
+        if ob.type=="MESH":
+            bearing_elevation_visibility.append((ob,ob.hide_render))
+            ob.hide_render=not ob.name.startswith("Ambulacrum |")
+    elevation_cam=setup_camera(
+        "Presentation | isolated inner bearing elevation",
+        (0,-190,28),(0,0,28),180,
+        OUT/"colosseum-inner-bearing-elevation.png",
+    )
+    elevation_cam.data.type="ORTHO"
+    elevation_cam.data.ortho_scale=180
+    render_plate()
+    for ob,was_hidden in bearing_elevation_visibility:
         ob.hide_render=was_hidden
 
     scene.camera=hero_cam if RENDER_QUALITY == "preview" else exterior_cam
