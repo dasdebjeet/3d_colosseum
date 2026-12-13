@@ -2302,7 +2302,7 @@ def validate():
         "samples":task51_samples,
     }
     for row_number in (12,24,36):
-        gallery_y=30.0+(40.0-30.0)*(row_number/P["cavea_rows"])
+        gallery_y=30.0+(70.0-30.0)*(row_number/P["cavea_rows"])
         sample=min(lane2_steps,key=lambda o:abs(o.matrix_world.translation.y-gallery_y))
         stair_top=max((sample.matrix_world @ v.co).z for v in sample.data.vertices)
         passage_datum=interpolate(wall_stations,gallery_y)
