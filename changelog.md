@@ -404,3 +404,12 @@
 3. **Change:** Tag the 48 surviving radial passage wall segments with their encoded floor datum and source; validate actual wall-base vertices and gallery-level alignment; document the distinct bay-16 and bay-21 locations.
 4. **Result:** The wall bases define a continuous parametric ramp profile rising 27.84 m across the cavea span, with a 0.04 m offset below gallery surfaces at rows 12/24/36. No floor slab exists. Added the mesh-vertex validator and updated structural QA/roadmap evidence.
 5. **Decision:** In progress, not accepted. The datum is a builder assumption, not a measured archaeological floor level. Bay 16 (69.75°) is not the north vomitorium; lane 2 at 90° aligns with bay 21 (92.25°), inside the reserved cavea opening. A separate bay-21 section is required; do not infer its headroom from the bay-16 section or change vault dimensions yet.
+
+
+## Task 50 — inspect the bay-21 passage section
+
+1. **Goal:** Inspect the actual north lane-2 passage, radial bay-21 vault and adjacent gallery intersections in one longitudinal section.
+2. **Reference preview:** The prior run showed a blank plate; the camera was subsequently recentered on the extracted geometry.
+3. **Change:** Correct the section projection and framing, then download the full-profile artifact and inspect the rendered mesh intersections.
+4. **Result:** Run `49119713464` passed Blender and Pages. The image shows isolated passage-ring fragments, a shallow radial-vault strip, separate gallery intersections and the procedural wall-base datum.
+5. **Decision:** Not accepted. Source inspection confirms eight discrete transverse arch rings per lane, each 0.52 m deep, with no continuous longitudinal vault web; the radial bay-21 intrados rise is 0.20 m. Resolve the intended 3D corridor typology and load path before adding a vault web/floor slab or changing dimensions. Task 47 remains open.
