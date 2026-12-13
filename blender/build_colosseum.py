@@ -3027,7 +3027,10 @@ def main():
         # passage-vault crowns and the corresponding radial bay-21 meshes.
         plane_x=0.0
         def t50_xy(p):
-            return (p.y,0.0,p.z)
+            # The camera looks along +X. Put the section's longitudinal
+            # coordinate on world Y (the camera's horizontal image axis);
+            # using world X collapses the whole section to a vertical line.
+            return (0.0,p.y,p.z)
         for ob in t50_objects:
             n=ob.name
             category=("passage" if n.startswith("Vomitoria passage |") else
@@ -3100,7 +3103,7 @@ def main():
         datum_segments=[]
         for j in range(len(ordered)-1):
             a=ordered[j][1]; b=ordered[j+1][1]
-            datum_segments.append(((a[0],0,a[1]),(b[0],0,b[1])))
+            datum_segments.append(((0,a[0],a[1]),(0,b[0],b[1])))
         t50_curve("Task 50 | procedural passage wall-base datum (not a floor slab)",datum_segments,datum_ink,.035)
         allpts=[p for group in t50_segments.values() for seg in group for p in seg]
         allpts.extend(p for seg in datum_segments for p in seg)
