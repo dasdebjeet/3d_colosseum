@@ -110,9 +110,8 @@ Dimensions not directly established by reliable references remain explicit recon
 - Visual inspection shows the selected vault assembly reads as an almost-flat strip rather than a legible vaulted corridor. The diagnostic therefore exposed a deeper geometry/headroom question; it does not prove the current vault form is architecturally acceptable.
 
 ### Task 49 — verify radial-vault section, orientation and usable clearance
-- **Status:** Active.
-- Measure the actual generated web/rib profile, radial span, crown rise and clearance to the cavea soffit for both tiers.
-- Produce a true sectional diagnostic that shows the corridor cross-section and its connection to the gallery bearing lines.
-- Determine whether the current 0.20 m rise and spring-line placement create a passable corridor or merely a shallow structural shell.
-- Do not increase the rise or move the spring line until the seating envelope and bearing constraints are quantified.
-- Keep Task 47 open until the revised section is visually and dimensionally accepted.
+- **Status:** In progress; dimensional review documented.
+- Current radial span is 10.00 m and rib intrados rise is 0.20 m (2.0%); extrados rise is 0.75 m above the spring line.
+- Existing checks enforce at least 0.12 m extrados-to-cavea-soffit clearance and confirm bearing endpoints/web reach, but do not prove a usable passage height.
+- The corridor finished-floor datum is not currently defined, so clear headroom cannot yet be established. See `docs/structural-qa/radial-vault-section-task49.md`.
+- Next: establish the corridor floor datum and generate a section containing the walking surface, both bearing lines, full vault thickness and cavea soffit. Do not adjust rise or spring elevation before this review.
