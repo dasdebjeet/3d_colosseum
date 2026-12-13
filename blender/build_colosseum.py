@@ -57,7 +57,7 @@ if PREVIEW_PROFILE not in {"quick", "full"}:
     raise ValueError("COLOSSEUM_PREVIEW_PROFILE must be quick or full")
 PREVIEW_RENDER_PASSES = (
     {3, 4, 5, 7, 9, 10} if PREVIEW_PROFILE == "quick"
-    else {1, 2, 3, 4, 5, 6, 7}
+    else {1, 2, 3, 4, 5, 6, 7, 11}
 )
 
 P = {
@@ -2525,6 +2525,25 @@ def main():
     for ob,was_hidden in bearing_elevation_visibility:
         ob.hide_render=was_hidden
 
+    # Close inspection of the middle arcade tier. Keep only its arches, piers,
+    # spandrels and annular wall so the 0.30 m crown overlap is readable across
+    # several adjacent bays rather than compressed into the full-ellipse view.
+    bearing_closeup_visibility=[]
+    for ob in scene.objects:
+        if ob.type=="MESH" and ob.name.startswith("Ambulacrum | level "):
+            bearing_closeup_visibility.append((ob,ob.hide_render))
+            ob.hide_render=not ob.name.startswith("Ambulacrum | level 2 |")
+    closeup_cam=setup_camera(
+        "Presentation | middle inner bearing close-up",
+        (0,-122,34),(0,-50,16),27,
+        OUT/"colosseum-inner-bearing-closeup.png",
+    )
+    closeup_cam.data.type="ORTHO"
+    closeup_cam.data.ortho_scale=27
+    render_plate()
+    for ob,was_hidden in bearing_closeup_visibility:
+        ob.hide_render=was_hidden
+
     scene.camera=hero_cam if RENDER_QUALITY == "preview" else exterior_cam
     progress("START saving editable Blender project")
     save_started = time.perf_counter()
@@ -2539,6 +2558,7 @@ def main():
             "colosseum-top.png",
             "colosseum-stair-supports.png",
             "colosseum-cutaway.png",
+            "colosseum-inner-bearing-closeup.png",
         }
         quick_preview_files={
             "colosseum-three-quarter.png",
