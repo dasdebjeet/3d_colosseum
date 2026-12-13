@@ -399,8 +399,8 @@
 
 
 ## Task 50 — resolve radial passage orientation and floor datum
-1. **Goal:** Distinguish the transverse vault rib profile from the longitudinal slope of the radial passage and identify a defensible corridor-floor datum.
-2. **Reference preview:** Task 49's inspected mesh section shows a diagonal ramped assembly; the 0.20 m intrados rise describes the shallow rib arch, not the passage's full rise between galleries.
-3. **Change:** Review published Colosseum circulation/structural references and record their implications in the Task 49 structural QA note and roadmap.
-4. **Result:** Sources describe annular galleries intersected by radial passages and ramped vaulting over radial passageways; the official archaeological architecture overview confirms radial brick partitions and concrete vault construction.
-5. **Decision:** In progress. These references establish the general typology but do not provide a measured floor elevation for bay 16. Keep the floor unmodelled until a reliable datum is identified; do not alter vault dimensions yet.
+1. **Goal:** Identify the radial passage's generated walking-surface datum and distinguish it from the transverse vault section.
+2. **Reference preview:** Task 49's bay-16 section shows the cavea/vault relationship; historical circulation studies and Soane Museum drawings show radial stair routes meeting annular corridors.
+3. **Change:** Tag the 24 surviving radial passage wall segments with their encoded floor datum and source; validate actual wall-base vertices and gallery-level alignment; document the distinct bay-16 and bay-21 locations.
+4. **Result:** The wall bases define a continuous parametric ramp profile rising 27.84 m across the cavea span, with a 0.04 m offset below gallery surfaces at rows 12/24/36. No floor slab exists. Added the mesh-vertex validator and updated structural QA/roadmap evidence.
+5. **Decision:** In progress, not accepted. The datum is a builder assumption, not a measured archaeological floor level. Bay 16 (69.75°) is not the north vomitorium; lane 2 at 90° aligns with bay 21 (92.25°), inside the reserved cavea opening. A separate bay-21 section is required; do not infer its headroom from the bay-16 section or change vault dimensions yet.
