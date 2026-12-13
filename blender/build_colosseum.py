@@ -1336,8 +1336,23 @@ def build_cavea():
         # The southern gallery arc was lost with the collapsed seating.
         # Keep only the surviving northern half; a full ellipse bridges the
         # ruin opening and falsely makes the cavea look intact.
-        annular_floor_sector("Praecinctio | gallery %d"%idx,rx-1.2,ry-1.2,
-                             rx+1.8,ry+1.8,z,.28,CUT,.035,math.pi-.035,240)
+        # The north radial vomitorium opens into each surviving
+        # praecinctio. Keep a real passage-width interruption in the gallery
+        # walk instead of letting the annular floor slab block the tunnel.
+        # The 2.45 m half-width clears the 2.05 m wall offsets plus wall
+        # thickness and a small construction tolerance.
+        opening_half_angle=math.asin(2.45/rx)
+        west_return=annular_floor_sector(
+            "Praecinctio | gallery %d | west return"%idx,
+            rx-1.2,ry-1.2,rx+1.8,ry+1.8,z,.28,CUT,
+            .035,math.pi/2-opening_half_angle,180)
+        east_return=annular_floor_sector(
+            "Praecinctio | gallery %d | east return"%idx,
+            rx-1.2,ry-1.2,rx+1.8,ry+1.8,z,.28,CUT,
+            math.pi/2+opening_half_angle,math.pi-.035,180)
+        for gallery_return in (west_return,east_return):
+            gallery_return["radial_vomitorium_opening_angle_rad"]=math.pi/2
+            gallery_return["radial_vomitorium_opening_half_width_m"]=2.45
         annular_floor_sector("Section | praecinctio %d"%idx,rx-1.2,ry-1.2,
                              rx+1.8,ry+1.8,z,.28,CUT)
 
@@ -3260,8 +3275,11 @@ def main():
                 n.startswith("Radial vault | tier 1 | bay 21 |") or
                 n.startswith("Radial vault | tier 1 | bay 22 |")
             )
-            is_gallery=(n=="Praecinctio | gallery 1" or
-                        n=="Praecinctio | gallery 2")
+            is_gallery=n.startswith((
+                "Praecinctio | gallery 1 |",
+                "Praecinctio | gallery 2 |",
+                "Praecinctio | gallery 3 |",
+            ))
             if is_passage or is_radial:
                 interface_objects.append(ob)
             elif is_gallery:
@@ -3272,8 +3290,8 @@ def main():
             raise RuntimeError("Task 50 3D view expected eight lane-2 transverse arch rings")
         if sum(o.name.startswith("Radial vault | tier 1 | bay ") for o in interface_objects)!=6:
             raise RuntimeError("Task 50 3D view expected arch and web meshes for bays 20-22")
-        if len(gallery_objects)!=2:
-            raise RuntimeError("Task 50 3D view expected lower and upper annular gallery surfaces")
+        if len(gallery_objects)!=6:
+            raise RuntimeError("Task 50 3D view expected six gallery returns around three radial-vomitorium openings")
         previous_camera=scene.camera
         interface_visibility=[]
         keep=set(interface_objects+gallery_objects)
