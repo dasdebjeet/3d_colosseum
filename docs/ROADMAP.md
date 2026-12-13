@@ -116,3 +116,10 @@ Dimensions not directly established by reliable references remain explicit recon
 - The section still reads as a shallow diagonal strip. It does not establish complete three-dimensional bearing contact or a full load path.
 - Source audit remains unchanged: the validator's `row datum - 0.18 m` is a synthetic soffit envelope, not an actual continuous cavea soffit mesh. No verified corridor finished-floor datum exists, so usable headroom is unknown.
 - Next: compare the intended radial-vault/circulation orientation against the reference gallery (especially references 12 and 14) and authoritative architectural evidence; then establish the corridor walking-surface datum. Do not change rise or spring elevation yet. See `docs/structural-qa/radial-vault-section-task49.md`.
+
+### Task 50 — resolve radial passage orientation and floor datum
+- **Status:** In progress; reference review started.
+- Published architectural analysis describes the Colosseum as annular galleries intersected by radial passages for stairs and access; the vaults over radial passages are ramped rather than simply horizontal. The official Parco archeologico overview identifies radial brick partitions and concrete roofing vaults in the load-bearing system.
+- The Task 49 section's diagonal profile therefore represents a ramped radial assembly; its 0.20 m intrados rise is the shallow transverse rib arch, not the longitudinal passage rise.
+- **Next:** map the existing vault bay, radial supports, stairs and adjacent galleries against the circulation routes/sections in reference 12/14 and the published circulation study. Identify which mesh defines the passage floor, if any, without inferring it from the gallery datum. If no reliable floor geometry exists, keep the floor explicitly unmodelled and document the missing dimension.
+- **Acceptance:** orientation is consistent with the radial circulation system; actual support and vault meshes are shown in plan and section; floor datum is sourced or explicitly unresolved; no speculative vault dimension changes.
