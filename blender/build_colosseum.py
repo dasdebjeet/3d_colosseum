@@ -2791,7 +2791,6 @@ def main():
     # Task 49: intersect the actual generated meshes with a vertical plane
     # through surviving northern bay 21. This is a mesh-derived section, not
     # a hand-drawn profile. The corridor floor remains explicitly unmodelled.
-    import bmesh
     section_objects=[]
     def section_curve(name, segments, material, radius=.025):
         data=bpy.data.curves.new(name+" curve","CURVE")
@@ -2832,7 +2831,6 @@ def main():
     axis=(p1-p0).normalized()
     plane_normal=Vector((-axis.y,axis.x,0)).normalized()
     plane_origin=(p0+p1)*.5
-    # Coordinates in the drawing are measured along the actual bearing chord.
     def section_xy(world_point):
         delta=world_point-plane_origin
         return (delta.dot(axis)+5.0,0.0,world_point.z)
@@ -2843,15 +2841,10 @@ def main():
             continue
         name=ob.name
         category=None
-        if name.startswith("Radial vault | tier ") and ("bay 21 | arch" in name or "bay 21 | web" in name):
+        if name.startswith("Radial vault | tier ") and "bay 21 |" in name:
             category="vault"
         elif name.startswith("Cavea | row "):
-            try:
-                row=int(name.split("row ",1)[1][:2])
-            except (ValueError,IndexError):
-                row=0
-            if 13<=row<=37:
-                category="cavea"
+            category="cavea"
         elif name.startswith("Praecinctio | gallery "):
             category="gallery"
         if category:
@@ -2859,26 +2852,38 @@ def main():
 
     section_segments={"vault":[],"cavea":[],"gallery":[]}
     section_counts={"vault":0,"cavea":0,"gallery":0}
+    # Intersect every actual polygon edge with the vertical section plane.
+    # This avoids dependence on bmesh's geom_cut return ordering and retains
+    # contours even when the plane crosses a face exactly at a mesh vertex.
     for ob,category in section_targets:
-        bm=bmesh.new()
-        bm.from_mesh(ob.data)
-        matrix=ob.matrix_world.copy()
-        for vert in bm.verts:
-            vert.co=matrix @ vert.co
-        result=bmesh.ops.bisect_plane(
-            bm,geom=list(bm.verts)+list(bm.edges)+list(bm.faces),
-            dist=1e-5,plane_co=plane_origin,plane_no=plane_normal,
-            clear_inner=False,clear_outer=False
-        )
-        cut_edges=result.get("geom_cut",[])
-        for edge in cut_edges:
-            if isinstance(edge,bmesh.types.BMEdge) and edge.is_valid:
-                a=section_xy(edge.verts[0].co)
-                b=section_xy(edge.verts[1].co)
-                if (Vector(a)-Vector(b)).length>1e-5:
-                    section_segments[category].append((a,b))
+        mesh=ob.data
+        matrix=ob.matrix_world
+        world_verts=[matrix @ vertex.co for vertex in mesh.vertices]
+        for polygon in mesh.polygons:
+            points=[]
+            indices=list(polygon.vertices)
+            for idx,vid in enumerate(indices):
+                va=world_verts[vid]
+                vb=world_verts[indices[(idx+1)%len(indices)]]
+                da=(va-plane_origin).dot(plane_normal)
+                db=(vb-plane_origin).dot(plane_normal)
+                if abs(da)<1e-6:
+                    points.append(va)
+                if (da < -1e-6 and db > 1e-6) or (da > 1e-6 and db < -1e-6):
+                    t=da/(da-db)
+                    points.append(va+(vb-va)*t)
+            unique=[]
+            for point in points:
+                if not any((point-other).length<1e-5 for other in unique):
+                    unique.append(point)
+            if len(unique)>=2:
+                pair=max(((unique[i],unique[j]) for i in range(len(unique)) for j in range(i+1,len(unique))),
+                         key=lambda item:(item[0]-item[1]).length)
+                a2,b2=section_xy(pair[0]),section_xy(pair[1])
+                if (Vector(a2)-Vector(b2)).length>1e-5:
+                    section_segments[category].append((a2,b2))
                     section_counts[category]+=1
-        bm.free()
+
 
     section_curve("Task 49 | actual vault rib and web mesh intersections",
                   section_segments["vault"],CONC,.045)
@@ -2889,7 +2894,7 @@ def main():
     if not section_segments["vault"]:
         raise RuntimeError("Task 49 section plane did not intersect bay 21 vault meshes")
     if not section_segments["cavea"]:
-        raise RuntimeError("Task 49 section plane did not intersect cavea tread/riser meshes")
+        raise RuntimeError("Task 49 section plane did not intersect cavea tread/riser meshes; bay=%d angle=%.3f targets=%d" % (bay,math.degrees(angle),sum(1 for _,c in section_targets if c=="cavea")))
 
     section_text("BAY 21  |  ACTUAL MESH-PLANE INTERSECTIONS",(0.0,-.12,30.0),.28,CUT)
     section_text("VAULT RIB + WEB",(0.0,-.12,28.9),.22,CONC)
