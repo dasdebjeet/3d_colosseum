@@ -2534,3 +2534,5 @@ if __name__=="__main__":
     main()
 
 # Rebuild trigger: restore the earlier architectural-systems baseline for visual review.
+
+# CI profile wiring: quick push renders and full manual structural review.
