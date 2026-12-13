@@ -2867,7 +2867,7 @@ def main():
     section_visibility=[]
     for ob in scene.objects:
         if ob.type=="MESH" or ob.type=="CURVE" or ob.type=="FONT":
-            section_visibility.append((ob,ob.hide_render))
+            section_visibility.append((ob.name,ob.hide_render))
             if ob not in section_objects:
                 ob.hide_render=True
     section_cam=setup_camera(
@@ -2880,9 +2880,10 @@ def main():
     render_plate()
     for ob in section_objects:
         bpy.data.objects.remove(ob,do_unlink=True)
-    for ob,was_hidden in section_visibility:
-        if ob.name in bpy.data.objects:
-            ob.hide_render=was_hidden
+    for object_name,was_hidden in section_visibility:
+        existing=bpy.data.objects.get(object_name)
+        if existing is not None:
+            existing.hide_render=was_hidden
 
     scene.camera=hero_cam if RENDER_QUALITY == "preview" else exterior_cam
     progress("START saving editable Blender project")
