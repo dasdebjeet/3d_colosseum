@@ -329,4 +329,11 @@
 2. **Reference preview:** Task 39 isolated the bearing assembly and exposed shortened southern piers beneath otherwise continuous arches.
 3. **Change:** Keep the inner ambulacrum piers at 3.0 m throughout; confine southern collapse and shortened remnants to the outer shell.
 4. **Result:** The inner arcade now has pier geometry intended to reach the arch spring line around the full ellipse; verify with a fresh close-up and elevation.
-5. **Decision:** Pending Blender validation, Pages deployment and visual inspection of the new bearing renders.
+5. **Decision:** Pier continuity visually confirmed in the Task 40 isolated close-up; complete bearing acceptance remains pending precise plan/elevation inspection.
+
+## Task 41 — include bearing plan and elevation in full QA
+1. **Goal:** Make the complete development build prove the three inner bearing rings in plan and elevation, not only in the quick profile.
+2. **Reference preview:** Task 40 passed Blender and Pages; its close-up showed continuous middle-tier piers, but the full profile omitted the dedicated plan and elevation images.
+3. **Change:** Add render passes 9 and 10 to the full profile and require both bearing diagnostic images in the full preview artifact.
+4. **Result:** The next full build will include close-up, plan and elevation evidence together with all monument review views; the quick profile remains unchanged.
+5. **Decision:** Pending full Blender validation, Pages deployment and inspection of all three bearing diagnostics.
