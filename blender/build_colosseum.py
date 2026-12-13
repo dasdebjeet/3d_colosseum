@@ -1724,7 +1724,7 @@ def build_radial_vaults():
             tangent=Vector((-math.sin(a),math.cos(a),0))
             tangent.normalize()
             center=(p0+p1)*.5
-            width=span.length*.94
+            width=span.length
             # Incline the spring line between the two gallery levels. The
             # shallow arch rises above that line while retaining clearance
             # beneath the sloping cavea soffit, including its outer voussoirs.
