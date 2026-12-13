@@ -101,3 +101,11 @@ The project is complete only when (1) the editable Blender file opens and the GL
 
 ## Modelling discipline
 Dimensions not directly established by reliable references remain explicit reconstruction parameters. Geometry generation success is not archaeological validation. Prefer connected structure and believable circulation over decorative detail.
+
+
+### Task 48 — isolate radial vault bearing interfaces
+- **Status:** In progress.
+- Add a focused side-on Blender render of three adjacent surviving bays across both radial-vault tiers.
+- Keep the southern collapse unchanged and preserve the existing full/quick CI profile split.
+- Require the new render in the full-profile artifact validator and development Pages gallery.
+- Inspect the generated image before accepting Task 47's radial vault bearing correction.
