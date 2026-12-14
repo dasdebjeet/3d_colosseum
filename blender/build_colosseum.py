@@ -1454,7 +1454,10 @@ def passage_floor_datum(profile_t):
     cavea_t_y=(passage_ry0-cavea_ry0+profile_t*(passage_ry1-passage_ry0))/(cavea_ry1-cavea_ry0)
     if abs(cavea_t_x-cavea_t_y)>1e-8:
         raise RuntimeError("Passage and cavea radial mappings do not share one elevation profile")
-    return 1.8 + cavea_t_x*(P["cavea_rows"]*P["cavea_row_rise"]) + .04
+    # The vomitorium passage is a gallery access route, so its landing
+    # elevations must follow the independently fixed ambulacrum datum;
+    # only the seating treads use the gentler cavea row rise.
+    return 1.8 + cavea_t_x*(P["cavea_rows"]*P["inner_ring_gallery_row_rise_m"]) + .04
 
 
 def build_vomitoria_passages():
