@@ -748,8 +748,8 @@
 
 
 ## Task 92 — Render the actual cavea masonry profile
-1. **Goal:** Make the seating slope and its support legible in a dedicated north-side profile without changing validated dimensions or architecture.
-2. **Reference preview:** Task 91 verified 48 tread rows and zero designed overlap, but the existing longitudinal section remained dominated by diagnostic linework and did not clearly show the masonry profile.
-3. **What changed:** Add an orthographic profile using generated tread, riser, retaining-web, gallery cross-head and gallery meshes; register the render in the preview manifest and expose selected mesh counts in the build report.
-4. **Result:** Blender generated the new profile and reported 48 unique tread rows, 96 tread meshes, 96 risers, 16 retaining/cross-head meshes and 6 gallery meshes. CI then exposed a stale 17-render allowlist; the validator and development gallery now include the 18th render.
-5. **Decision:** Re-run full Blender CI, inspect the new profile alongside top, three-quarter, cutaway and support views, and verify Pages before acceptance. Preserve the validated seating dimensions, inner rings, radial vaults, historic buttresses and southern collapse; keep main untouched.
+1. **Goal:** Make the seating slope and its masonry support legible in a dedicated north-side profile without changing validated dimensions or architecture.
+2. **Reference preview:** Task 91 verified 48 tread rows and zero designed overlap, but the older longitudinal section showed mostly diagnostic linework rather than the actual seating masonry.
+3. **What changed:** Add a render from generated tread, riser, retaining-web, gallery cross-head and gallery meshes; register it in the 18-render manifest and development gallery. After visual review exposed an edge-on camera direction, correct the profile camera to look across the north-side YZ section from +X and center it on the selected geometry.
+4. **Result:** The first corrected CI passed Blender validation and Pages deployment, with 48 unique tread rows, 96 tread fragments, 96 risers, 16 retaining/cross-head meshes and 6 gallery meshes. Visual review rejected the initial profile framing; the camera-axis correction is now committed for a fresh render.
+5. **Decision:** Re-run full Blender CI and inspect the corrected profile and related support views before acceptance. Preserve the validated seating dimensions, inner rings, radial vaults, historic buttresses and southern collapse; keep main untouched.
