@@ -68,17 +68,20 @@ P = {
     "facade_levels": [0.0, 12.0, 24.0, 36.0],
     "level_heights": [12.0, 12.0, 12.0, 12.5],
     "bays": 80, "facade_depth": 4.2,
-    # A steeper, taller seating bowl: 48 rows rise 0.58 m per row.
-    "cavea_rows": 48, "cavea_row_rise": 0.58, "cavea_inner_scale": 1.10,
+    # A safer, broader-feeling seating profile: 48 rows rise 0.42 m each.
+    # Across the current ~40 m radial seating run, this reduces the nominal
+    # row slope from about 35 degrees to about 27 degrees without enlarging
+    # the historically proportioned outer footprint.
+    "cavea_rows": 48, "cavea_row_rise": 0.42, "cavea_inner_scale": 1.10,
     # Raise surviving northern seating above the fixed radial-vault extrados.
     "north_cavea_seat_lift": 3.0,
     # Raise all three inner annular wall crowns equally around north and south.
     "inner_ring_wall_crown_raise": 2.0,
-    "inner_ring_story_height": 12*0.58,  # normalization shift only: original row-to-row spacing
+    "inner_ring_story_height": 12*0.42,  # normalization shift only: revised row-to-row spacing
     # A complete arcade course must stack above the previous annular wall crown,
-    # not merely advance by the 6.96 m cavea-row interval. The true bearing pitch
-    # is podium floor (1.84 m) to wall crown (12.65 m) = 10.81 m.
-    "inner_ring_stack_pitch_m": (1.8+12*0.58+.04+1.85+2.0)-1.84,
+    # not merely advance by the cavea-row interval. Recompute the course
+    # bearing pitch from the revised 12-row gallery interval and wall crown.
+    "inner_ring_stack_pitch_m": (1.8+12*0.42+.04+1.85+2.0)-1.84,
     # Increase both radial gaps by moving Ring 1 inward and Ring 3 outward.
     "inner_ring_spacing_extra_m": 1.25,
     "hypogeum_depth": 5.0, "segments": 12,
@@ -1437,7 +1440,7 @@ def passage_floor_datum(profile_t):
     The passage spans a shorter radial interval than the cavea. Convert its
     station parameter into the cavea's actual radial parameter before deriving
     elevation, so passage floors meet the three praecinctio landings and follow
-    the same 0.58 m-per-row rise as the north stair flight.
+    the same 0.42 m-per-row rise as the north stair flight.
     """
     passage_rx0, passage_ry0 = P["arena_rx"]+6, P["arena_ry"]+6
     passage_rx1, passage_ry1 = P["outer_rx"]-12, P["outer_ry"]-12
@@ -2813,7 +2816,7 @@ def validate():
     assert sum("Vomitorium | lane" in n and "| cheek wall" in n for n in names)==expected_vomitoria_cheeks, "Surviving vomitoria stair flights must have paired cheek walls"
     facade_top=P["facade_levels"][-1]+P["level_heights"][-1]
     assert abs(facade_top-48.5)<.01, "The exterior massing must reach the 48.5 m reference height"
-    assert abs(P["cavea_rows"]*P["cavea_row_rise"]-27.84)<.01, "The cavea must retain the revised 27.84 m seating rise"
+    assert abs(P["cavea_rows"]*P["cavea_row_rise"]-20.16)<.01, "The cavea must retain the revised 20.16 m seating rise"
     praecinctio_returns=[o for o in meshes if o.name.startswith("Praecinctio | gallery ")]
     assert len(praecinctio_returns)==6, "Three praecinctio walks need two returns each around the north radial-vomitorium openings"
     for level in (1,2,3):
@@ -3977,12 +3980,9 @@ def main():
     # omitted the duplicated upper course, so it could not prove the stack.
     bearing_closeup_visibility=[]
     selected_bay=20
-    lower_prefix="Ambulacrum | level 2 |"
-    upper_prefix="Stacked arcade | ring 2 | story 2 |"
-    keep_names=(
-        lower_prefix+"bay %02d |"%selected_bay,
-        upper_prefix+"bay %02d |"%selected_bay,
-    )
+    lower_prefix="Ambulacrum | level 2 | bay %02d |"%selected_bay
+    upper_prefix="Stacked arcade | ring 2 | story 2 | bay %02d |"%selected_bay
+    keep_names=(lower_prefix,upper_prefix)
     focus_objects=[]
     for ob in scene.objects:
         if ob.type!="MESH":
