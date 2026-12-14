@@ -673,3 +673,11 @@
 3. **What changed:** Updated arcade gallery elevations, pier base datums, stair-to-gallery checks and shared gallery reference calculations to use the independent inner-gallery rise.
 4. **Result:** Seating geometry remains at 0.34 m per row; arcade piers and visible annular floors now share the 0.42 m structural datum. No validator was relaxed.
 5. **Decision:** Re-run full Blender validation and inspect seating, arcade elevation, bearing junctions and radial-vault interfaces before acceptance. Keep main untouched and preserve the southern collapse.
+
+
+## Task 83 — Keep vomitorium passages aligned with gallery landings
+1. **Goal:** Preserve the gentler 0.34 m cavea seating rise without disconnecting access passages from the fixed inner-gallery landings.
+2. **Reference preview:** Task 82 passed the arcade pier-to-bearing-floor checks, then validation exposed a 0.96 m mismatch where the passage profile still followed the seating rise instead of the 0.42 m gallery datum.
+3. **What changed:** Updated the passage-floor elevation profile to use the independent inner-gallery rise; seating treads continue to use the reduced cavea rise.
+4. **Result:** The passage at the row-12 landing now targets the same elevation as the ambulacrum gallery; all geometry checks remain enabled.
+5. **Decision:** Re-run the full Blender build and inspect seating, passage/gallery junctions, stacked arcades, bearing close-up and radial-vault interfaces before acceptance. Keep main untouched and preserve the southern collapse.
