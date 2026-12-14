@@ -378,7 +378,7 @@
 1. **Goal:** Ensure the two tiers of radial vault ribs and masonry webs meet the annular gallery bearing lines without unsupported corridor-end gaps.
 2. **Reference preview:** The Task 46 cutaway showed the radial vault assembly, but the generated rib width stopped short of the gallery ellipses and each web panel was inset 3% from both ends.
 3. **Change:** Extend each rib intrados to the full radial span, extend web panels from 0% to 100% of the gallery-to-gallery span, and add generated-mesh endpoint/reach checks for both vault tiers.
-4. **Result:** Run 402 confirms 92 ribs and 92 webs, full radial reach, 0.015 m springing-coordinate checks and analytic cavea-soffit clearance. The inspected section/close-up still does not prove a continuous mesh-derived bearing path into the annular gallery structure. Source audit finds a 0.80 m vertical offset between the vault spring line and annular wall-body bottom at each gallery datum.
+4. **Result:** Run 402 confirms 92 ribs and 92 webs, full radial reach, 0.015 m springing-coordinate checks and analytic cavea-soffit clearance. Source audit finds the web's 0.32 m lower shell may overlap the visible bearing floor by 0.62 m vertically and across its plan footprint; transformed-mesh contact is not yet proven. The spring endpoint itself is 0.30 m below the floor underside and 0.80 m below the wall-body bottom.
 5. **Decision:** Not accepted. Do not change the 0.20 m rise or add a floor slab yet; identify the actual intermediate bearing geometry and prove contact with transformed mesh vertices first. QA: `docs/structural-qa/radial-vault-bearing-task47.md`.
 
 
