@@ -350,3 +350,11 @@ The latest full build (run `49261171390`, commit `3308c157`) completed ring-base
 - Preserve the 8.89 m complete arcade-course pitch, 5.04 m source-ring normalization, arena dimensions, outer façade dimensions, entrances, historic buttresses and southern collapse.
 - Keep mesh-space bearing and doorway validators active; inspect the true seating section, top/three-quarter views, stacked arcade elevation, focused bearing junction and both radial-vault interfaces.
 - Status: geometry change committed on development; full Blender validation and visual inspection pending. Keep main untouched.
+
+
+### Task 83 — Align arcade piers to independent gallery floors
+- Keep cavea seats, stairs and seating retaining profiles on the 0.34 m seating rise.
+- Derive arcade gallery elevations, pier base datums, stair-to-gallery alignment checks and shared gallery reference levels from the independent 0.42 m inner-gallery rise.
+- Retain the strict visible bearing-floor overlap and full footprint-on-annular-floor checks; do not relax validation.
+- Rebuild and inspect seating section, overall views, stacked arcade elevation, focused bearing junction and both radial-vault interfaces.
+- Status: structural datum correction committed on development; full Blender validation and visual inspection pending. Keep main untouched and preserve the southern collapse.
