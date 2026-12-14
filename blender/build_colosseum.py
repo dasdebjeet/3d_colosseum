@@ -2732,10 +2732,9 @@ def validate():
         tier=int(web["vault_tier"])
         lower_row=int(web["lower_gallery_row"])
         upper_row=int(web["upper_gallery_row"])
-        rows_to_check=((lower_row,0),(upper_row,web.data.vertices.__len__() and 12))
+        rows_to_check=((lower_row,0),(upper_row,12))
         angular_steps=4
         radial_steps=12
-        layer_size=(angular_steps+1)*(radial_steps+1)
         for row,radial_idx in rows_to_check:
             datum=1.8+row*P["cavea_row_rise"]+.04
             upper_shell_indices=[a*(radial_steps+1)+radial_idx for a in range(angular_steps+1)]
