@@ -4858,14 +4858,17 @@ def main():
         if ob.type!="MESH":
             continue
         name=ob.name
+        # Use only the north-east quarter (sector 1). Selecting both
+        # northern quarters makes their mirrored seat surfaces overlap in
+        # the +X projection, visually filling the stair-step silhouette.
+        in_profile_sector="| sector 1 " in name
         is_tread=(name.startswith("Cavea | row ") and
-                  ob.get("cavea_row_index") is not None)
+                  ob.get("cavea_row_index") is not None and in_profile_sector)
         is_riser=(name.startswith("Cavea | row ") and
-                  " riser " in name)
-        # Keep this plate strictly to the seating masonry. The full-height
-        # retaining web obscures the tread/riser silhouette in an orthographic
-        # side view; its load-bearing junction is inspected in the separate
-        # stair-support connection plate instead.
+                  " riser " in name and in_profile_sector)
+        # Keep this plate strictly to one real seating quadrant. The
+        # retaining web is reviewed separately in the support-connection
+        # plate so neither mirrored geometry nor support masses obscure it.
         if not (is_tread or is_riser):
             continue
         world=[ob.matrix_world @ Vector(corner) for corner in ob.bound_box]
@@ -4904,7 +4907,7 @@ def main():
         OUT/"colosseum-cavea-masonry-profile.png",
     )
     profile_cam.data.type="ORTHO"
-    profile_cam.data.ortho_scale=100
+    profile_cam.data.ortho_scale=52
     render_plate()
     for name,hidden in task92_visibility:
         existing=bpy.data.objects.get(name)
@@ -4915,11 +4918,12 @@ def main():
         "north_unique_tread_rows":len({int(o["cavea_row_index"]) for o in task92_treads}),
         "north_riser_meshes":len(task92_risers),
         "profile_support_meshes_intentionally_hidden":True,
+        "profile_uses_single_north_east_quadrant":True,
         "support_junction_render":"colosseum-stair-support-connection.png",
         "render":"colosseum-cavea-masonry-profile.png",
         "uses_generated_masonry_meshes":True,
         "southern_geometry_modified":False,
-        "status":"dedicated north profile isolates all generated cavea treads and risers; retaining support is reviewed in the separate connection render",
+        "status":"dedicated north-east quadrant profile isolates one non-overlapping set of generated cavea treads and risers; retaining support is reviewed in the separate connection render",
     }
 
     report["task92_cavea_masonry_profile"]=task92_cavea_profile
