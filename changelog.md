@@ -748,8 +748,8 @@
 
 
 ## Task 92 — Render the actual cavea masonry profile
-1. **Goal:** Make the seating slope and its masonry support legible in a dedicated north-side profile without changing validated dimensions or architecture.
-2. **Reference preview:** Task 91 verified 48 tread rows and zero designed overlap, but the older longitudinal section showed mostly diagnostic linework rather than the actual seating masonry.
-3. **What changed:** Add a render from generated tread, riser, retaining-web, gallery cross-head and gallery meshes; register it in the 18-render manifest and development gallery. After visual review exposed an edge-on camera direction, correct the profile camera to look across the north-side YZ section from +X and center it on the selected geometry.
-4. **Result:** The first corrected CI passed Blender validation and Pages deployment, with 48 unique tread rows, 96 tread fragments, 96 risers, 16 retaining/cross-head meshes and 6 gallery meshes. Visual review rejected the initial profile framing; the camera-axis correction is now committed for a fresh render.
-5. **Decision:** Re-run full Blender CI and inspect the corrected profile and related support views before acceptance. Preserve the validated seating dimensions, inner rings, radial vaults, historic buttresses and southern collapse; keep main untouched.
+1. **Goal:** Make the 48-row seating slope legible in a dedicated north-side profile without changing validated dimensions or architecture.
+2. **Reference preview:** The first corrected camera run passed Blender validation and Pages deployment, but its actual image still showed the retaining web obscuring the tread/riser silhouette.
+3. **What changed:** Keep the profile render limited to generated cavea tread and riser meshes, hide the retaining web and gallery masses from this diagnostic view, and tighten the orthographic framing. The separate stair-support connection render remains the proof of support engagement.
+4. **Result:** The +X camera correction fixed the edge-on orientation but did not solve occlusion; artifact review caught that before acceptance. The clean-profile selection is now committed for a fresh build.
+5. **Decision:** Re-run full Blender CI and inspect the isolated seating profile alongside the separate support-connection, top, three-quarter and cutaway views. Preserve all seating dimensions, inner rings, radial vaults, historic buttresses and southern collapse; keep main untouched.
