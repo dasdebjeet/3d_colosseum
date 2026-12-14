@@ -1665,12 +1665,12 @@ def build_ambulacrum_arcades():
                      1.8+(row-12)*P["cavea_row_rise"]+.04)
         footing_floor=annular_floor_sector(
             "Ambulacrum | level %d | visible annular bearing floor"%level,
-            rx+bearing_offset-1.45,ry+bearing_offset-1.45,
-            rx+bearing_offset+1.45,ry+bearing_offset+1.45,
+            rx+bearing_offset-1.55,ry+bearing_offset-1.55,
+            rx+bearing_offset+1.55,ry+bearing_offset+1.55,
             floor_top_z,.80,TUFA,0.0,2*math.pi,max(360,bays*8),False)
         footing_floor["bearing_floor_top_z_m"]=floor_top_z
         footing_floor["bearing_floor_thickness_m"]=.80
-        footing_floor["bearing_floor_radial_width_m"]=2.90
+        footing_floor["bearing_floor_radial_width_m"]=3.10
         footing_floor["supports_ambulacrum_level"]=level
 
         # Shared piers sit at bay boundaries on the same recessed bearing
@@ -1715,12 +1715,12 @@ def build_ambulacrum_arcades():
                 # diverge slightly across a bay, so a 1.68 m radial pier seat
                 # gives the 1.60 m arch springing face a real masonry overlap
                 # instead of relying on a permissive validator tolerance.
-                (1.35,1.68,pier_height),
+                (1.35,1.74,pier_height),
                 TUFA,
                 .045,
             )
             pier["arch_support_tangential_width_m"]=1.35
-            pier["arch_support_radial_depth_m"]=1.68
+            pier["arch_support_radial_depth_m"]=1.74
             pier["arch_spring_overlap_m"]=.15
             pier["pier_base_z_m"]=pier_base
             pier["pier_top_z_m"]=pier_top
