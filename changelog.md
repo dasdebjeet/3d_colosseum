@@ -705,3 +705,11 @@
 3. **What changed:** Calculate each cross-head underside from the retaining-web crown at its exact row, extend it 0.20 m below that crown, and keep its upper bearing face at gallery_z + 0.25 m.
 4. **Result:** Cross-head depth now follows the difference between the gentler cavea profile and the independent gallery datum; the strict mesh-space overlap and annular bearing validators remain unchanged.
 5. **Decision:** Re-run full Blender validation and inspect support junctions, stacked arcade elevation, seating section and both radial-vault tiers before acceptance. Keep main untouched and preserve the southern collapse.
+
+
+## Task 87 — Remove the arbitrary cross-head depth cutoff
+1. **Goal:** Let gallery cross-head dimensions follow their actual retaining-web/gallery elevation difference at each lane and row.
+2. **Reference preview:** Run 49355984811 stopped during support generation at the new fixed 0.50 m minimum-depth guard, before the mesh-space validators could assess the generated junctions.
+3. **What changed:** Replaced the arbitrary 0.50 m cutoff with a positive-extent check; the cross-head underside still derives from the retaining-web crown and the top remains above the gallery datum.
+4. **Result:** Structurally valid variable-depth cross-heads can proceed to the unchanged retaining-web overlap and annular bearing checks; inverted geometry still fails immediately.
+5. **Decision:** Re-run the full Blender build and inspect the actual support junctions and all required renders; do not accept until validation and visual review pass. Keep main untouched and preserve the southern collapse.
