@@ -259,6 +259,6 @@ The latest full build (run `49261171390`, commit `3308c157`) completed ring-base
 ### Task 71 — Distinct radial spans at a shared vertical datum
 - Restore the original distinct ring radii for the two vault tiers: Ring 1–2 and Ring 2–3.
 - Set both tiers' springing elevation to the normalized first-storey gallery height, independently of their radial coordinates.
-- Increase the radial bearing ring depth so each web end has a measured 0.08 m overlap while remaining inside the 0.02–0.10 m acceptance range.
+- Retain the 0.74 m radial bearing-ring depth; a full build measured 0.188 m with an over-deepened course, so the original depth is restored to bring contact back inside the 0.02–0.10 m acceptance range.
 - Validate web endpoints against the actual radial-vault bearing course, not the annular podium floors.
-- Status: geometry and validator correction committed; pending full build, section/top/cutaway inspection and Pages deployment. Keep `main` untouched.
+- Status: radial geometry and validator correction committed; bearing depth recalibrated from measured mesh overlap; pending fresh full build, section/top/cutaway inspection and Pages deployment. Keep `main` untouched.
