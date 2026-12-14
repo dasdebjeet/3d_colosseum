@@ -57,7 +57,7 @@ if PREVIEW_PROFILE not in {"quick", "full"}:
     raise ValueError("COLOSSEUM_PREVIEW_PROFILE must be quick or full")
 PREVIEW_RENDER_PASSES = (
     {3, 4, 5, 7, 9, 10} if PREVIEW_PROFILE == "quick"
-    else {1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17}
+    else {1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18}
 )
 
 P = {
@@ -2713,6 +2713,66 @@ def validate():
         expected_lo=rx_lo*math.cos(angle)**2+ry_lo*math.sin(angle)**2
         expected_hi=rx_hi*math.cos(angle)**2+ry_hi*math.sin(angle)**2
         assert min(radial_values)<=expected_lo+.02 and max(radial_values)>=expected_hi-.02, "Generated vault web vertices do not reach both gallery corridors"
+    # Task 47: measure the actual transformed web-shell ends against
+    # the actual annular floor/ring meshes. The spring endpoint alone is not
+    # the web's bearing face: layer 0 is the upper shell surface and layer 1
+    # is its 0.32 m lower shell offset. Record the real vertical separation.
+    bearing_floors=[
+        o for o in meshes
+        if o.name.startswith("Ambulacrum | level ")
+        and o.name.endswith("| visible annular bearing floor")
+    ]
+    floor_world_ranges={}
+    for floor in bearing_floors:
+        z_values=[(floor.matrix_world @ v.co).z for v in floor.data.vertices]
+        floor_world_ranges[floor.name]=(min(z_values),max(z_values))
+    task47_endpoint_gaps=[]
+    task47_endpoint_checks=0
+    for web in vault_webs:
+        tier=int(web["vault_tier"])
+        lower_row=int(web["lower_gallery_row"])
+        upper_row=int(web["upper_gallery_row"])
+        rows_to_check=((lower_row,0),(upper_row,web.data.vertices.__len__() and 12))
+        angular_steps=4
+        radial_steps=12
+        layer_size=(angular_steps+1)*(radial_steps+1)
+        for row,radial_idx in rows_to_check:
+            datum=1.8+row*P["cavea_row_rise"]+.04
+            upper_shell_indices=[a*(radial_steps+1)+radial_idx for a in range(angular_steps+1)]
+            world_top=max(
+                (web.matrix_world @ web.data.vertices[index].co).z
+                for index in upper_shell_indices
+            )
+            matching=[
+                (name,zrange) for name,zrange in floor_world_ranges.items()
+                if abs(zrange[1]-datum)<.015
+            ]
+            if matching:
+                support_name,support_range=matching[0]
+            else:
+                support_name="Radial vault | tier %d | upper bearing ring"%tier
+                support=bpy.data.objects.get(support_name)
+                if support is None:
+                    raise AssertionError("Task 47 upper bearing ring is missing for row %d"%row)
+                support_z=[(support.matrix_world @ v.co).z for v in support.data.vertices]
+                support_range=(min(support_z),max(support_z))
+            gap=support_range[0]-world_top
+            task47_endpoint_gaps.append(gap)
+            task47_endpoint_checks+=1
+            assert gap>0.0, (
+                "Task 47 expected a measurable bearing interface, but the web "
+                "intersects/penetrates its support: %s row %d gap %.5f m"%
+                (web.name,row,gap)
+            )
+    assert task47_endpoint_checks==len(vault_webs)*2, (
+        "Task 47 did not inspect both transformed web ends in every surviving bay")
+    task47_bearing_metrics={
+        "transformed_web_endpoint_checks":task47_endpoint_checks,
+        "web_to_support_vertical_gap_min_m":min(task47_endpoint_gaps),
+        "web_to_support_vertical_gap_max_m":max(task47_endpoint_gaps),
+        "web_to_support_vertical_gap_mean_m":sum(task47_endpoint_gaps)/len(task47_endpoint_gaps),
+        "contact_status":"no mesh contact; positive vertical separation measured",
+    }
     # Match the cavea radii used by build_cavea(); keep these local to
     # validation so the analytical clearance check is self-contained.
     rx0,ry0=P["arena_rx"]+3,P["arena_ry"]+3
@@ -2860,7 +2920,8 @@ def validate():
     assert sum(n.startswith("Southern paving | arch number") for n in names)==43, "Southern arch numbers XVIII–LX must be present"
     assert sum(n.startswith("Southern crepidoma |") for n in names)==2, "Double southern crepidoma must be present"
     surviving_arches=sum("voussoir arch" in n for n in names)
-    return {"task51_floor_stair_measurements":"task51-floor-stair-measurements.json",
+    return {"task47_transformed_bearing_interface":task47_bearing_metrics,
+            "task51_floor_stair_measurements":"task51-floor-stair-measurements.json",
             "task51_lane2_stair_minus_passage_datum_min_m":task51_metrics["stair_minus_passage_datum_min_m"],
             "task51_lane2_stair_minus_passage_datum_max_m":task51_metrics["stair_minus_passage_datum_max_m"],
             "task51_lane2_stair_minus_passage_datum_mean_m":task51_metrics["stair_minus_passage_datum_mean_m"],
@@ -3328,6 +3389,42 @@ def main():
     vault_study_cam.data.ortho_scale=28
     render_plate()
     for ob,was_hidden in vault_study_visibility:
+        ob.hide_render=was_hidden
+
+    # Task 47: expose one real web-to-gallery bearing interface.
+    # Keep the actual vault web, both annular floors and the receiving arcade
+    # masonry; hide unrelated bays so the 0.30 m separation is inspectable.
+    task47_visibility=[]
+    for ob in scene.objects:
+        if ob.type!="MESH":
+            continue
+        task47_visibility.append((ob,ob.hide_render))
+        name=ob.name
+        selected_web=(
+            name.startswith("Radial vault | tier 1 | bay 16 |")
+            and ("| arch" in name or "| web" in name)
+        )
+        selected_support=(
+            name in {
+                "Ambulacrum | level 2 | visible annular bearing floor",
+                "Ambulacrum | level 3 | visible annular bearing floor",
+                "Radial vault | tier 1 | upper bearing ring",
+            }
+            or (
+                name.startswith(("Ambulacrum | level 2 |","Ambulacrum | level 3 |"))
+                and any(token in name for token in ("| pier ","| arch","| spandrel","continuous 360-degree wall body"))
+            )
+        )
+        ob.hide_render=not (selected_web or selected_support)
+    task47_cam=setup_camera(
+        "Presentation | radial web to gallery bearing interface",
+        (6,58,27),(23,47,12),19,
+        OUT/"colosseum-radial-vault-bearing-interface.png",
+    )
+    task47_cam.data.type="ORTHO"
+    task47_cam.data.ortho_scale=19
+    render_plate()
+    for ob,was_hidden in task47_visibility:
         ob.hide_render=was_hidden
 
     # Task 49: intersect the actual generated meshes with a vertical plane
@@ -3926,6 +4023,7 @@ def main():
             "colosseum-bay21-passage-section.png",
             "colosseum-passage-bay-interface-3d.png",
             "colosseum-lane2-longitudinal-section.png",
+            "colosseum-radial-vault-bearing-interface.png",
         }
         quick_preview_files={
             "colosseum-three-quarter.png",
