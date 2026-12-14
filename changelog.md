@@ -750,6 +750,6 @@
 ## Task 92 — Render the actual cavea masonry profile
 1. **Goal:** Make the seating slope and its support legible in a dedicated north-side profile without changing validated dimensions or architecture.
 2. **Reference preview:** Task 91 verified 48 tread rows and zero designed overlap, but the existing longitudinal section remained dominated by diagnostic linework and did not clearly show the masonry profile.
-3. **What changed:** Add a dedicated orthographic profile using generated tread, riser, retaining-web, gallery cross-head and gallery meshes; isolate the northern half and record selected mesh counts in the build report.
-4. **Result:** Source and preview manifest updated on development; a render-time guard requires all 48 tread rows, masonry risers and retaining support before rendering. Full Blender validation and visual inspection are pending.
-5. **Decision:** Run the full preview and inspect the new profile alongside top, three-quarter, cutaway and support views. Preserve the 48-row/0.34 m rise/45 m run profile, inner rings, radial vaults, historic buttresses and southern collapse; keep main untouched.
+3. **What changed:** Add an orthographic profile using generated tread, riser, retaining-web, gallery cross-head and gallery meshes; register the render in the preview manifest and expose selected mesh counts in the build report.
+4. **Result:** Blender generated the new profile and reported 48 unique tread rows, 96 tread meshes, 96 risers, 16 retaining/cross-head meshes and 6 gallery meshes. CI then exposed a stale 17-render allowlist; the validator and development gallery now include the 18th render.
+5. **Decision:** Re-run full Blender CI, inspect the new profile alongside top, three-quarter, cutaway and support views, and verify Pages before acceptance. Preserve the validated seating dimensions, inner rings, radial vaults, historic buttresses and southern collapse; keep main untouched.
