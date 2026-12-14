@@ -209,3 +209,5 @@ Dimensions not directly established by reliable references remain explicit recon
 - Raise the north retaining-wall crown to meet the revised seat soffit.
 - Add transformed-mesh clearance validation from northern vault-web vertices to the raised seating underside.
 - Status: implementation committed; pending Blender validation, section render inspection and development Pages deployment.
+
+- [ ] Task 64: verify northern cavea masonry haunches visibly and structurally connect the fixed radial-vault extrados to the raised seating soffit; inspect the focused section before acceptance.

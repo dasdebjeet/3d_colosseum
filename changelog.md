@@ -516,3 +516,11 @@
 3. **What changed:** Raised northern seat treads and risers by 3.0 m, lifted the north retaining-wall crown to meet them, and left radial vaults, ring arches and gallery bearing datums unchanged.
 4. **Result:** Added transformed-mesh clearance checks between sampled northern vault-web vertices and the seating soffit; awaiting CI and render inspection.
 5. **Decision:** **Not accepted yet.** Accept only after the northern section visibly shows seating above intact vaults and both build validation and Pages deployment pass.
+
+### Task 64 — connect northern seating to fixed radial-vault extrados
+- Build mesh-conforming masonry haunches over the surviving northern radial-vault webs, with lower faces following the actual extrados and upper faces following the raised seating soffit.
+- Keep the radial-vault geometry and elevations unchanged; overlap the web extrados and seating underside by 0.04 m to establish continuous physical contact.
+- Leave southern collapsed sectors and the radial vomitorium openings clear; generate support only in surviving northern bays.
+- Validate transformed support vertices against the source web extrados and seating soffit, and expose the panel/contact counts in the build report.
+- Status: implementation committed; pending full Blender validation, focused northern section inspection and development Pages deployment.
+

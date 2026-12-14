@@ -2292,6 +2292,81 @@ def build_lift_mechanisms():
         cube("Hypogeum lift %02d | trapdoor sill"%(i+1),
              (x,0,.34),(3.2,3.2,.18),CUT,.025)
 
+def build_northern_vault_seating_supports():
+    """Build continuous masonry haunches from fixed vault extrados to raised seats.
+
+    The lower face follows the actual transformed extrados vertices of each
+    double-curved vault web. The upper face follows the seating soffit profile.
+    Southern sectors and the three cardinal access openings remain open.
+    """
+    rows=P["cavea_rows"]
+    support_count=0
+    layer_size=17*25
+    for web in [o for o in bpy.context.scene.objects
+                if o.type=="MESH" and o.name.startswith("Radial vault | tier ")
+                and o.name.endswith("| web")]:
+        bay=int(web.name.split("bay ")[1].split(" ")[0])-1
+        a0=2*math.pi*(bay+.5)/P["bays"]
+        a1=2*math.pi*(bay+1.5)/P["bays"]
+        amid=(a0+a1)*.5
+        # Only build beneath the surviving north bowl, clear of the inner,
+        # north and west/east radial vomitorium openings.
+        if a0<.12 or a1>math.pi-.12:
+            continue
+        if abs(amid-math.pi/2)<.13:
+            continue
+        lower_row=int(web["lower_gallery_row"])
+        upper_row=int(web["upper_gallery_row"])
+        verts=[]
+        for layer in (0,1):
+            for angular_idx in range(17):
+                for radial_idx in range(25):
+                    idx=layer_size+angular_idx*25+radial_idx
+                    world=web.matrix_world @ web.data.vertices[idx].co
+                    row=lower_row+(upper_row-lower_row)*(radial_idx/24)
+                    seat_soffit=1.8+row*P["cavea_row_rise"]+P["north_cavea_seat_lift"]-.26
+                    if layer==0:
+                        verts.append((world.x,world.y,world.z-.04))
+                    else:
+                        verts.append((world.x,world.y,seat_soffit+.04))
+        faces=[]
+        def support_ix(layer,angular_idx,radial_idx):
+            return layer*layer_size+angular_idx*25+radial_idx
+        for angular_idx in range(16):
+            for radial_idx in range(24):
+                faces.append((support_ix(0,angular_idx,radial_idx),
+                              support_ix(0,angular_idx,radial_idx+1),
+                              support_ix(0,angular_idx+1,radial_idx+1),
+                              support_ix(0,angular_idx+1,radial_idx)))
+                faces.append((support_ix(1,angular_idx,radial_idx),
+                              support_ix(1,angular_idx+1,radial_idx),
+                              support_ix(1,angular_idx+1,radial_idx+1),
+                              support_ix(1,angular_idx,radial_idx+1)))
+        for radial_idx in range(24):
+            faces.append((support_ix(0,0,radial_idx),support_ix(1,0,radial_idx),
+                          support_ix(1,0,radial_idx+1),support_ix(0,0,radial_idx+1)))
+            faces.append((support_ix(0,16,radial_idx+1),support_ix(1,16,radial_idx+1),
+                          support_ix(1,16,radial_idx),support_ix(0,16,radial_idx)))
+        for angular_idx in range(16):
+            faces.append((support_ix(0,angular_idx+1,0),support_ix(1,angular_idx+1,0),
+                          support_ix(1,angular_idx,0),support_ix(0,angular_idx,0)))
+            faces.append((support_ix(0,angular_idx,24),support_ix(1,angular_idx,24),
+                          support_ix(1,angular_idx+1,24),support_ix(0,angular_idx+1,24)))
+        support=mesh_obj(
+            "Northern cavea | tier %d | bay %02d | vault-to-seat masonry haunch"%
+            (int(web["vault_tier"]),bay+1),verts,faces,TUFA)
+        support["supports_radial_vault_web"]=web.name
+        support["vault_tier"]=int(web["vault_tier"])
+        support["bay_number"]=bay+1
+        support["lower_bearing_overlap_m"]=.04
+        support["upper_seating_overlap_m"]=.04
+        support["north_seating_lift_m"]=P["north_cavea_seat_lift"]
+        support_count+=1
+    if support_count<100:
+        raise RuntimeError("Northern vault-to-seat support coverage is incomplete: %d panels"%support_count)
+    progress("Task 64: generated %d mesh-conforming northern vault-to-seat masonry haunches"%support_count)
+
+
 def build_ground():
     cube("Site ground",(0,0,-2.3),(820,820,1.0),GROUND,.2)
 
@@ -2963,6 +3038,43 @@ def validate():
                     "%s clearance %.4f m"%(web.name,clearance)
                 )
     assert task63_web_seat_clearances, "Task 63 did not sample any northern radial-vault web vertices"
+    task64_supports=[o for o in meshes if o.name.startswith("Northern cavea | tier ") and "vault-to-seat masonry haunch" in o.name]
+    task64_lower_overlaps=[]
+    task64_upper_overlaps=[]
+    for support in task64_supports:
+        web_name=str(support["supports_radial_vault_web"])
+        web=bpy.data.objects.get(web_name)
+        assert web is not None, "Northern seating support lost its source radial-vault web"
+        tier=int(support["vault_tier"])
+        bay=int(support["bay_number"])-1
+        assert math.sin(2*math.pi*(bay+1)/P["bays"])>0, "Vault-to-seat support must not rebuild the southern collapse"
+        # The first and second support vertex layers are the actual lower
+        # bearing face and seating soffit, respectively.
+        for idx in range(layer_size):
+            lower=(support.matrix_world @ support.data.vertices[idx].co).z
+            web_top=(web.matrix_world @ web.data.vertices[layer_size+idx].co).z
+            task64_lower_overlaps.append(web_top-lower)
+            upper=(support.matrix_world @ support.data.vertices[layer_size+idx].co).z
+            angular_idx=idx//25
+            radial_idx=idx%25
+            row=int(web["lower_gallery_row"])+(int(web["upper_gallery_row"])-int(web["lower_gallery_row"]))*(radial_idx/24)
+            soffit=1.8+row*P["cavea_row_rise"]+P["north_cavea_seat_lift"]-.26
+            task64_upper_overlaps.append(upper-soffit)
+            assert abs((web_top-lower)-.04)<.015, "Support underside must overlap the actual vault extrados by 0.04 m"
+            assert abs((upper-soffit)-.04)<.015, "Support crown must overlap the raised seating soffit by 0.04 m"
+    assert len(task64_supports)>=100, "Northern seating needs continuous support panels across both vault tiers"
+    task64_metrics={
+        "support_panels":len(task64_supports),
+        "transformed_vault_extrados_vertex_checks":len(task64_lower_overlaps),
+        "transformed_seating_soffit_vertex_checks":len(task64_upper_overlaps),
+        "vault_extrados_overlap_min_m":min(task64_lower_overlaps),
+        "vault_extrados_overlap_max_m":max(task64_lower_overlaps),
+        "seating_soffit_overlap_min_m":min(task64_upper_overlaps),
+        "seating_soffit_overlap_max_m":max(task64_upper_overlaps),
+        "vault_elevation_changed":False,
+        "southern_collapse_rebuilt":False,
+        "status":"north seating supported by mesh-conforming masonry haunches bearing on fixed radial-vault extrados",
+    }
     task63_metrics={
         "north_seating_lift_m":P["north_cavea_seat_lift"],
         "vault_web_to_seating_clearance_min_m":min(task63_web_seat_clearances),
@@ -3126,6 +3238,7 @@ def validate():
             "task57_three_ring_arch_junction":task57_junction_metrics,
             "task58_web_to_rib_seams":task58_seam_metrics,
             "task63_north_seating_clearance":task63_metrics,
+            "task64_north_vault_seating_support":task64_metrics,
             "task51_floor_stair_measurements":"task51-floor-stair-measurements.json",
             "task51_lane2_stair_minus_passage_datum_min_m":task51_metrics["stair_minus_passage_datum_min_m"],
             "task51_lane2_stair_minus_passage_datum_max_m":task51_metrics["stair_minus_passage_datum_max_m"],
@@ -3258,6 +3371,7 @@ def main():
         ("radial stair support walls", build_radial_stair_support_walls),
         ("ambulacrum arcades", build_ambulacrum_arcades),
         ("radial vaults", build_radial_vaults),
+        ("northern vault-to-seating masonry supports", build_northern_vault_seating_supports),
         ("arena and hypogeum", build_arena_and_hypogeum),
     ]
     for label, builder in stages:
