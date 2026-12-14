@@ -3870,7 +3870,9 @@ def main():
             raise RuntimeError("Task 51 longitudinal section curves must lie on the X=0 YZ cut plane")
         all_points=[p for group in t51_segments.values() for seg in group for p in seg]
         all_points.extend(p for seg in datum_segments for p in seg)
-        min_y=min(p[0] for p in all_points); max_y=max(p[0] for p in all_points)
+        min_y=min(p[1] for p in all_points); max_y=max(p[1] for p in all_points)
+        if max_y-min_y<1.0:
+            raise RuntimeError("Task 51 longitudinal section has no meaningful Y-axis extent")
         min_z=min(p[2] for p in all_points); max_z=max(p[2] for p in all_points)
         center_y=(min_y+max_y)*.5; center_z=(min_z+max_z)*.5
         t51_text("NORTH LANE 2  |  LONGITUDINAL TRUE-MESH SECTION",note_ink)
