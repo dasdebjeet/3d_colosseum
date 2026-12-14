@@ -3693,7 +3693,6 @@ def validate():
             "task66_stepped_inner_ring_story_stack":task66_metrics,
             "task88_north_gallery_crosshead_bearing":task88_north_crosshead_metrics,
              "task90_expanded_seating_footprint":task90_expanded_seating_footprint,
-            "task92_cavea_masonry_profile":task92_cavea_profile,
             "task74_inner_ring_doorway_bearings":task74_metrics,
             "task65_inner_ring_wall_crowns":{
                 "crown_raise_m":P["inner_ring_wall_crown_raise"],
@@ -4919,6 +4918,8 @@ def main():
         "southern_geometry_modified":False,
         "status":"dedicated north profile renders actual cavea treads, risers, retaining webs, gallery cross-heads and gallery returns",
     }
+
+    report["task92_cavea_masonry_profile"]=task92_cavea_profile
 
     scene.camera=hero_cam if RENDER_QUALITY == "preview" else exterior_cam
     progress("START saving editable Blender project")
