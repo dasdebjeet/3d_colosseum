@@ -68,16 +68,17 @@ P = {
     "facade_levels": [0.0, 12.0, 24.0, 36.0],
     "level_heights": [12.0, 12.0, 12.0, 12.5],
     "bays": 80, "facade_depth": 4.2,
-    # A safer, broader-feeling seating profile: 48 rows rise 0.42 m each.
-    # Across the current ~40 m radial seating run, this reduces the nominal
-    # row slope from about 35 degrees to about 27 degrees without enlarging
-    # the historically proportioned outer footprint.
-    "cavea_rows": 48, "cavea_row_rise": 0.42, "cavea_inner_scale": 1.10,
+    # A gentler seating profile: 48 rows rise 0.34 m each. Across the
+    # approximately 40 m radial run (about 0.83 m per row), the nominal
+    # seating slope is about 22 degrees. Keep arcade/gallery elevations
+    # independent so this does not compress the structural ring stories.
+    "cavea_rows": 48, "cavea_row_rise": 0.34, "cavea_inner_scale": 1.10,
+    "inner_ring_gallery_row_rise_m": 0.42,
     # Raise surviving northern seating above the fixed radial-vault extrados.
     "north_cavea_seat_lift": 3.0,
     # Raise all three inner annular wall crowns equally around north and south.
     "inner_ring_wall_crown_raise": 2.0,
-    "inner_ring_story_height": 12*0.42,  # normalization shift only: revised row-to-row spacing
+    "inner_ring_story_height": 12*0.42,  # independent source-geometry normalization interval
     # A complete arcade course must stack above the previous annular wall crown,
     # not merely advance by the cavea-row interval. Recompute the course
     # bearing pitch from the revised 12-row gallery interval and wall crown.
@@ -1443,7 +1444,7 @@ def passage_floor_datum(profile_t):
     The passage spans a shorter radial interval than the cavea. Convert its
     station parameter into the cavea's actual radial parameter before deriving
     elevation, so passage floors meet the three praecinctio landings and follow
-    the same 0.42 m-per-row rise as the north stair flight.
+    the same 0.34 m-per-row rise as the north stair flight.
     """
     passage_rx0, passage_ry0 = P["arena_rx"]+6, P["arena_ry"]+6
     passage_rx1, passage_ry1 = P["outer_rx"]-12, P["outer_ry"]-12
@@ -1640,7 +1641,7 @@ def build_radial_stair_support_walls():
                 ty/=tangent_len
                 cx=x+tx*side*lane_half_width
                 cy=y+ty*side*lane_half_width
-                gallery_z=1.8+row*P["cavea_row_rise"]+.04
+                gallery_z=1.8+row*P["inner_ring_gallery_row_rise_m"]+.04
                 shoulder=cube(
                     "Radial stair support | lane %d | %s | integrated gallery cross-head %d"%
                     (lane,side_name,level),
@@ -1690,7 +1691,7 @@ def build_ambulacrum_arcades():
         # The previous section-only floor helper hid these surfaces, leaving
         # the full-height piers visually terminating in empty space.
         floor_top_z=(1.84 if level==1 else
-                     1.8+(row-12)*P["cavea_row_rise"]+.04)
+                     1.8+(row-12)*P["inner_ring_gallery_row_rise_m"]+.04)
         footing_floor=annular_floor_sector(
             "Ambulacrum | level %d | visible annular bearing floor"%level,
             rx+bearing_offset-1.55,ry+bearing_offset-1.55,
@@ -1916,7 +1917,7 @@ def build_radial_vaults():
     # both radial-vault tiers meet the three rings at the common first-storey
     # arcade elevation, while upper courses are stacked explicitly.
     levels=(12,24,36)
-    common_gallery_z=1.8+12*P["cavea_row_rise"]+.04
+    common_gallery_z=1.8+12*P["inner_ring_gallery_row_rise_m"]+.04
     bearing_offset=.72
     def bearing_point(rx,ry,angle):
         x,y,_=ellipse_point(rx,ry,angle)
@@ -2819,7 +2820,7 @@ def validate():
     assert sum("Vomitorium | lane" in n and "| cheek wall" in n for n in names)==expected_vomitoria_cheeks, "Surviving vomitoria stair flights must have paired cheek walls"
     facade_top=P["facade_levels"][-1]+P["level_heights"][-1]
     assert abs(facade_top-48.5)<.01, "The exterior massing must reach the 48.5 m reference height"
-    assert abs(P["cavea_rows"]*P["cavea_row_rise"]-20.16)<.01, "The cavea must retain the revised 20.16 m seating rise"
+    assert abs(P["cavea_rows"]*P["cavea_row_rise"]-16.32)<.01, "The cavea must retain the revised 16.32 m seating rise"
     praecinctio_returns=[o for o in meshes if o.name.startswith("Praecinctio | gallery ")]
     assert len(praecinctio_returns)==6, "Three praecinctio walks need two returns each around the north radial-vomitorium openings"
     for level in (1,2,3):
@@ -3280,8 +3281,8 @@ def validate():
     # wider than the intrados by 0.55 m at each end, so evaluate its true
     # elliptical arc parameter and map it onto the sloping seating envelope.
     for lower_row,upper_row in zip((12,24),(24,36)):
-        z_lo=1.8+lower_row*P["cavea_row_rise"]+.04
-        z_hi=1.8+upper_row*P["cavea_row_rise"]+.04
+        z_lo=1.8+lower_row*P["inner_ring_gallery_row_rise_m"]+.04
+        z_hi=1.8+upper_row*P["inner_ring_gallery_row_rise_m"]+.04
         spring=z_lo-1.10
         spring_end=z_hi-1.10
         rise=.20
@@ -3984,7 +3985,7 @@ def main():
     bearing_closeup_visibility=[]
     selected_bay=20
     lower_prefix="Ambulacrum | level 2 | bay %02d |"%selected_bay
-    upper_prefix="Stacked arcade | ring 2 | story 2 | bay %02d |"%selected_bay
+    upper_prefix="Stacked arcade | ring 2 | story 2 | Ambulacrum | level 2 | bay %02d |"%selected_bay
     keep_names=(lower_prefix,upper_prefix)
     focus_objects=[]
     for ob in scene.objects:
