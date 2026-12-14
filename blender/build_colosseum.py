@@ -2996,12 +2996,18 @@ def validate():
                 (web.matrix_world @ web.data.vertices[index].co).z
                 for index in upper_shell_indices
             )
-            matching=[
-                (name,zrange) for name,zrange in floor_world_ranges.items()
-                if abs(zrange[1]-datum)<.015
-            ]
-            if matching:
-                support_name,support_range=matching[0]
+            # The common-datum normalization moves complete arcade floors
+            # with their rings. Their generated top face can differ slightly
+            # from the nominal row datum, so select the nearest transformed
+            # bearing floor rather than silently falling back to the old,
+            # unshifted radial-vault bearing ring.
+            nearest_floor=min(
+                floor_world_ranges.items(),
+                key=lambda item:abs(item[1][1]-datum),
+                default=None
+            )
+            if nearest_floor is not None and abs(nearest_floor[1][1]-datum)<=.15:
+                support_name,support_range=nearest_floor
             else:
                 support_name="Radial vault | tier %d | upper bearing ring"%tier
                 support=bpy.data.objects.get(support_name)
@@ -3009,6 +3015,11 @@ def validate():
                     raise AssertionError("Task 47 upper bearing ring is missing for row %d"%row)
                 support_z=[(support.matrix_world @ v.co).z for v in support.data.vertices]
                 support_range=(min(support_z),max(support_z))
+                assert abs(support_range[1]-datum)<=.15, (
+                    "Task 47 could not find a bearing course at row %d datum %.3f m; "
+                    "fallback %s spans %.3f..%.3f m"%
+                    (row,datum,support_name,support_range[0],support_range[1])
+                )
             overlap=world_top-support_range[0]
             task47_endpoint_gaps.append(overlap)
             task47_endpoint_checks+=1
