@@ -422,3 +422,12 @@ The latest full build (run `49261171390`, commit `3308c157`) completed ring-base
 - Preserve the three concentric inner-ring story counts, radial-vault bearing logic, podium relationships, historic buttresses and southern collapse; do not uniformly scale vertical dimensions.
 - Validate the actual generated geometry and inspect full, top, seating-section, arcade-elevation and radial-vault renders before visual acceptance.
 - Status: source and documentation committed on development; full Blender validation, visual inspection and Pages deployment pending.
+
+
+### Task 91 — Correct cavea tread boundaries and validate every seating row
+- Replace the oversized 1.018 radial tread multiplier with the exact next-row ellipse boundary so adjacent seat bands occupy one row pitch rather than overlapping.
+- Record the inner/outer ellipse radii and row index on every generated tread fragment.
+- Validate all 48 seating rows, every tread boundary and the radial depth on both ellipse axes; expose fragment count, pitch range, maximum boundary error and designed adjacent-row overlap in the build report.
+- Preserve the 48-row count, 0.34 m rise, 45 m radial run, approximately 19.93° slope, northern vault supports, inner-ring geometry, historic buttresses and southern collapse.
+- Run the full Blender build, inspect seating profile/top/three-quarter/support renders, and verify development Pages before visual acceptance. Keep main untouched.
+- Status: source and documentation committed on development; full Blender validation and visual inspection pending.
