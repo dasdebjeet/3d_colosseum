@@ -2090,11 +2090,11 @@ def build_radial_vaults():
         annular_floor_sector(
             "Radial vault | tier %d | upper bearing ring"%tier,
             rx_hi-1.1,ry_hi-1.1,rx_hi+1.1,ry_hi+1.1,
-            z_hi-.34,.84,TUFA,0.0,2*math.pi,320,False
+            z_hi-.34,.74,TUFA,0.0,2*math.pi,320,False
         )
         annular_floor_sector("Section | radial vault bearing tier %d"%tier,
                              rx_hi-1.1,ry_hi-1.1,rx_hi+1.1,ry_hi+1.1,
-                             z_hi-.34,.58,TUFA)
+                             z_hi-.34,.48,TUFA)
 
 
 def arena_deck_half(name, side, rx, ry, z, thickness, material, segments=160):
