@@ -286,3 +286,11 @@ The latest full build (run `49261171390`, commit `3308c157`) completed ring-base
 - Retain the three flat annular gallery landings (Ring 1–2 lower, Ring 2–3 lower, Ring 2–3 upper) and the widened radial gaps from the original Task 74 implementation.
 - Inspect the next elevation and close-up renders; do not accept based on CI alone. The doorway must read as a complete open arch with no wall/spandrel slab intruding into the opening.
 - Status: spandrel mesh correction and explicit intrusion validator committed on development; awaiting full Blender build and visual inspection. Keep main untouched and preserve the southern collapse.
+
+
+### Task 75 — Stack complete arcade courses on the previous wall crown
+- The Task 74 elevation revealed a fundamental pitch mismatch: 6.96 m was used both to normalize the original row-spaced source rings and to stack complete stories, but a complete arcade course is 10.81 m high from the 1.84 m floor datum to the 12.65 m wall crown.
+- Keep the 6.96 m normalization shift for moving original Ring 2 and Ring 3 geometry down to the shared ground-up datum; do not reuse it as the upper-story pitch.
+- Use the measured 10.81 m course pitch for upper arcade copies, the second Ring 2–3 radial-vault course, and the upper Ring 2–3 annular landing.
+- Validate shallow pier-to-wall crown bearing (0.10–0.50 m) and require upper arch springings to clear the lower wall crown by more than 2.0 m; do not allow the lower wall to occupy the upper arch doorway.
+- Status: geometry and mesh-space validation changes committed on development; pending full Blender build and visual inspection of elevation, vault interface and close-up. Keep main untouched and preserve the southern collapse.
