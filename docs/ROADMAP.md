@@ -219,3 +219,11 @@ Dimensions not directly established by reliable references remain explicit recon
 - Keep radial-vault ribs, double-curved webs, ring arches, springings and bearing elevations unchanged; do not alter the southern collapse profile.
 - Validate each wall crown and all 48 radial returns against transformed mesh vertices, and report the unchanged vault geometry.
 - Status: implementation committed; pending full Blender validation, render inspection and development Pages deployment.
+
+
+### Task 66 — stack the inner ring arcades and radial vaults
+- Build a stepped structural stack: Ring 1 has one arcade story, Ring 2 has two, and Ring 3 has three.
+- Extend the Ring 2-to-Ring 3 radial-vault system to a second vertically stacked story, including every radial rib, closed web and upper bearing ring.
+- Duplicate the full arcade components at each upper story: piers, arches, spandrels, annular wall bodies, bearing floors and radial returns.
+- Raise all three inner wall crowns to a total 2.00 m above their original crown datum; retain the original radial-vault geometry and southern collapse.
+- Validate actual transformed mesh offsets and upper-pier overlap with the wall below; pending full build and visual acceptance.

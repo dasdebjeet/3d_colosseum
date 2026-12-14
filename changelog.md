@@ -532,3 +532,11 @@
 3. **What changed:** Raised all three full-circumference inner ring wall crowns by 1.40 m and extended their 48 radial masonry returns to match.
 4. **Result:** Added transformed-mesh checks for all three wall crowns and every radial return; radial-vault ribs, webs, arches and springings remain unchanged.
 5. **Decision:** Pending full Blender validation, visual inspection and development Pages deployment.
+
+
+## Task 66 — stack the inner ring arcades and radial vaults
+1. **Goal:** Create a continuous stepped load-bearing structure with one storey at Ring 1, two at Ring 2 and three at Ring 3.
+2. **Reference preview:** The Colosseum structural references show radial vaults tied into annular walls and piers; the current model arranged its three arcade levels along the seating slope without the requested vertical stacking.
+3. **What changed:** Added complete upper arcade courses at Rings 2 and 3, a second Ring 2-to-Ring 3 radial-vault course, and raised all inner wall crowns to a 2.00 m total increase.
+4. **Result:** Added transformed-mesh checks for every duplicated component and physical overlap checks between upper piers and the wall course below.
+5. **Decision:** Pending full Blender build, render inspection and development Pages deployment.

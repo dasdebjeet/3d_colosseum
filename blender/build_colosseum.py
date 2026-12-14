@@ -73,7 +73,8 @@ P = {
     # Raise surviving northern seating above the fixed radial-vault extrados.
     "north_cavea_seat_lift": 3.0,
     # Raise all three inner annular wall crowns equally around north and south.
-    "inner_ring_wall_crown_raise": 1.4,
+    "inner_ring_wall_crown_raise": 2.0,
+    "inner_ring_story_height": 12*0.58,
     "hypogeum_depth": 5.0, "segments": 12,
 }
 
@@ -2298,6 +2299,57 @@ def build_lift_mechanisms():
         cube("Hypogeum lift %02d | trapdoor sill"%(i+1),
              (x,0,.34),(3.2,3.2,.18),CUT,.025)
 
+
+def build_stacked_inner_ring_stories():
+    """Stack the inner arcade assemblies as a stepped 1/2/3-storey system."""
+    story_height=float(P["inner_ring_story_height"])
+    scene=bpy.context.scene
+    arcade_clones=[]
+    for ring_level,extra_stories in ((2,1),(3,2)):
+        sources=[o for o in list(scene.objects)
+                 if o.type=="MESH" and o.name.startswith("Ambulacrum | level %d |"%ring_level)]
+        if not sources:
+            raise RuntimeError("Cannot stack missing ambulacrum ring level %d"%ring_level)
+        for story_index in range(2,extra_stories+2):
+            offset=story_height*(story_index-1)
+            for source in sources:
+                duplicate=source.copy()
+                duplicate.data=source.data.copy()
+                scene.collection.objects.link(duplicate)
+                duplicate.location.z+=offset
+                suffix=source.name.split(" | ",2)[-1]
+                duplicate.name="Stacked arcade | ring %d | story %d | %s"%(ring_level,story_index,suffix)
+                duplicate["stacked_source_object"]=source.name
+                duplicate["stacked_ring_level"]=ring_level
+                duplicate["stacked_story_index"]=story_index
+                duplicate["stacked_story_offset_m"]=offset
+                duplicate["stacked_story_height_m"]=story_height
+                duplicate["structural_role"]="vertically stacked load-bearing arcade course"
+                arcade_clones.append(duplicate)
+    vault_sources=[o for o in list(scene.objects)
+                   if o.type=="MESH" and o.name.startswith("Radial vault | tier 2 |")]
+    if not vault_sources:
+        raise RuntimeError("The Ring 2-to-Ring 3 radial-vault assembly is missing")
+    vault_clones=[]
+    for source in vault_sources:
+        duplicate=source.copy()
+        duplicate.data=source.data.copy()
+        scene.collection.objects.link(duplicate)
+        duplicate.location.z+=story_height
+        suffix=source.name.split(" | ",3)[-1]
+        duplicate.name="Stacked radial vault | ring 2-3 | story 2 | %s"%suffix
+        duplicate["stacked_source_object"]=source.name
+        duplicate["stacked_ring_pair"]="2-3"
+        duplicate["stacked_story_index"]=2
+        duplicate["stacked_story_offset_m"]=story_height
+        duplicate["structural_role"]="vertically stacked radial-vault course"
+        vault_clones.append(duplicate)
+    if not arcade_clones or not vault_clones:
+        raise RuntimeError("The stepped inner-ring story stack was not generated")
+    print("TASK66 stacked arcade clones=%d radial-vault clones=%d story_height=%.3fm"%
+          (len(arcade_clones),len(vault_clones),story_height))
+
+
 def build_northern_vault_seating_supports():
     """Build continuous masonry haunches from fixed vault extrados to raised seats.
 
@@ -3251,11 +3303,79 @@ def validate():
     assert sum(n.startswith("Southern paving | arch number") for n in names)==43, "Southern arch numbers XVIII–LX must be present"
     assert sum(n.startswith("Southern crepidoma |") for n in names)==2, "Double southern crepidoma must be present"
     surviving_arches=sum("voussoir arch" in n for n in names)
+
+    # Task 66: confirm the stepped 1/2/3-storey inner-ring load path.
+    stacked_arcades=[o for o in meshes if o.name.startswith("Stacked arcade | ring ")]
+    stacked_vaults=[o for o in meshes if o.name.startswith("Stacked radial vault | ring 2-3 |")]
+    expected_arcade_stories={(2,2),(3,2),(3,3)}
+    actual_arcade_stories={(int(o.get("stacked_ring_level",0)),
+                            int(o.get("stacked_story_index",0))) for o in stacked_arcades}
+    assert actual_arcade_stories==expected_arcade_stories, "The inner rings must stack as one, two and three arcade stories"
+    for ring_level,story_index in sorted(expected_arcade_stories):
+        group=[o for o in stacked_arcades
+               if int(o.get("stacked_ring_level",0))==ring_level
+               and int(o.get("stacked_story_index",0))==story_index]
+        source_group=[o for o in meshes if o.name.startswith("Ambulacrum | level %d |"%ring_level)]
+        assert len(group)==len(source_group), "A stacked arcade story is missing matching piers, arches, walls, floors or returns"
+        offset=(story_index-1)*P["inner_ring_story_height"]
+        for obj in group:
+            source=bpy.data.objects.get(str(obj.get("stacked_source_object","")))
+            assert source is not None, "A stacked arcade component has no source mesh"
+            assert abs(float(obj.get("stacked_story_offset_m",0))-offset)<.001
+            src_min=min((source.matrix_world @ v.co).z for v in source.data.vertices)
+            src_max=max((source.matrix_world @ v.co).z for v in source.data.vertices)
+            dst_min=min((obj.matrix_world @ v.co).z for v in obj.data.vertices)
+            dst_max=max((obj.matrix_world @ v.co).z for v in obj.data.vertices)
+            assert abs((dst_min-src_min)-offset)<.015 and abs((dst_max-src_max)-offset)<.015, "Stacked arcade geometry does not match its vertical story offset"
+    assert len([o for o in stacked_vaults if o.name.endswith("| arch")])==P["bays"], "The upper Ring 2-to-Ring 3 storey needs a radial arch in every bay"
+    assert len([o for o in stacked_vaults if o.name.endswith("| web")])==P["bays"], "The upper Ring 2-to-Ring 3 storey needs a closed radial web in every bay"
+    for obj in stacked_vaults:
+        source=bpy.data.objects.get(str(obj.get("stacked_source_object","")))
+        assert source is not None, "A stacked radial-vault component has no source mesh"
+        assert abs(float(obj.get("stacked_story_offset_m",0))-P["inner_ring_story_height"])<.001
+        src_min=min((source.matrix_world @ v.co).z for v in source.data.vertices)
+        src_max=max((source.matrix_world @ v.co).z for v in source.data.vertices)
+        dst_min=min((obj.matrix_world @ v.co).z for v in obj.data.vertices)
+        dst_max=max((obj.matrix_world @ v.co).z for v in obj.data.vertices)
+        assert abs((dst_min-src_min)-P["inner_ring_story_height"])<.015
+        assert abs((dst_max-src_max)-P["inner_ring_story_height"])<.015
+    vertical_pier_bearings=[]
+    for ring_level,story_index in sorted(expected_arcade_stories):
+        lower_wall=(bpy.data.objects.get("Ambulacrum | level %d | continuous 360-degree wall body"%ring_level)
+                    if story_index==2 else
+                    bpy.data.objects.get("Stacked arcade | ring %d | story %d | continuous 360-degree wall body"%(ring_level,story_index-1)))
+        assert lower_wall is not None, "Stacked arcade story has no lower annular bearing wall"
+        lower_min=min((lower_wall.matrix_world @ v.co).z for v in lower_wall.data.vertices)
+        lower_max=max((lower_wall.matrix_world @ v.co).z for v in lower_wall.data.vertices)
+        piers=[o for o in stacked_arcades
+               if int(o.get("stacked_ring_level",0))==ring_level
+               and int(o.get("stacked_story_index",0))==story_index
+               and "| pier " in o.name]
+        assert len(piers)==P["bays"], "Every upper arcade story needs a full ring of load-bearing piers"
+        for pier in piers:
+            pmin=min((pier.matrix_world @ v.co).z for v in pier.data.vertices)
+            pmax=max((pier.matrix_world @ v.co).z for v in pier.data.vertices)
+            overlap=min(pmax,lower_max)-max(pmin,lower_min)
+            assert overlap>.10, "Upper arcade pier does not physically overlap the wall course below"
+            vertical_pier_bearings.append(overlap)
+    task66_metrics={
+        "ring_story_counts":{"ring_1":1,"ring_2":2,"ring_3":3},
+        "story_height_m":P["inner_ring_story_height"],
+        "additional_arcade_components":len(stacked_arcades),
+        "upper_radial_vault_arches":sum(o.name.endswith("| arch") for o in stacked_vaults),
+        "upper_radial_vault_webs":sum(o.name.endswith("| web") for o in stacked_vaults),
+        "upper_pier_to_lower_wall_checks":len(vertical_pier_bearings),
+        "minimum_pier_to_wall_overlap_m":min(vertical_pier_bearings),
+        "inner_wall_crown_raise_m":P["inner_ring_wall_crown_raise"],
+        "status":"Ring 1 one storey, Ring 2 two stacked storeys and Ring 3 three stacked storeys; upper Ring 2-to-Ring 3 radial vault course added; original vault base geometry retained"
+    }
+
     return {"task47_transformed_bearing_interface":task47_bearing_metrics,
             "task57_three_ring_arch_junction":task57_junction_metrics,
             "task58_web_to_rib_seams":task58_seam_metrics,
             "task63_north_seating_clearance":task63_metrics,
             "task64_north_vault_seating_support":task64_metrics,
+            "task66_stepped_inner_ring_story_stack":task66_metrics,
             "task65_inner_ring_wall_crowns":{
                 "crown_raise_m":P["inner_ring_wall_crown_raise"],
                 "raised_full_circumference_walls":len(inner_bearing_walls),
@@ -3394,6 +3514,7 @@ def main():
         ("radial stair support walls", build_radial_stair_support_walls),
         ("ambulacrum arcades", build_ambulacrum_arcades),
         ("radial vaults", build_radial_vaults),
+        ("stacked inner ring arcade and vault stories", build_stacked_inner_ring_stories),
         ("northern vault-to-seating masonry supports", build_northern_vault_seating_supports),
         ("arena and hypogeum", build_arena_and_hypogeum),
     ]
