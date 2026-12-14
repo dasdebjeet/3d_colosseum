@@ -737,3 +737,11 @@
 3. **What changed:** Extend the outer ellipse by 5 m per side (94 × 78 m to 99 × 83 m), producing a 45 m seating run, 0.9375 m tread run per row and approximately 19.93° slope; derive the second arcade, southern inner wall and northern connector bearing ellipses from the expanded outer datum.
 4. **Result:** Cavea, outer façade, podium, second arcade, connector bearings, buttresses and southern ruin features now follow the expanded radial registers; strict geometry checks remain enabled and the build report records the new dimensions.
 5. **Decision:** Run full Blender validation, inspect overall/top/seating-section and inner-ring/vault renders, then verify development Pages. Preserve the arena dimensions, stacked inner rings, historic buttresses and southern collapse; do not uniformly scale vertical dimensions.
+
+
+## Task 91 — Correct cavea tread boundaries and validate every seating row
+1. **Goal:** Remove unintended overlap between adjacent seating treads while preserving the 48-row cavea, its approximately 20° slope and the expanded radial footprint.
+2. **Reference preview:** Task 90 used a 1.018 radial multiplier for each tread's outer edge; at the outer rows this extended each seat beyond the next row's start radius.
+3. **What changed:** Bound each tread between its own ellipse and the next row's ellipse; record row/radius metadata and validate tread boundaries and radial depth for every generated seat fragment.
+4. **Result:** The build report now records validated row coverage, fragment count, tread-run ranges, maximum boundary error and zero designed overlap between adjacent rows.
+5. **Decision:** Run the full Blender build and inspect the seating profile, top/three-quarter views, support junctions and southern collapse before acceptance. Keep the seating slope, vaults, inner rings, buttresses and southern ruin unchanged; keep main untouched.
