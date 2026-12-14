@@ -398,3 +398,10 @@ The latest full build (run `49261171390`, commit `3308c157`) completed ring-base
 - Retain the strict generated-mesh retaining-web overlap and annular bearing-line validators without changes.
 - Re-run the complete Blender build and visually inspect support junctions, stacked arcade elevation, seating section and both radial-vault tiers.
 - Status: correction committed on development; full Blender CI and visual review pending. Keep main untouched and preserve the southern collapse.
+
+
+### Task 88 — Align northern gallery and retaining-web datums
+- Apply the northern seating lift to both the northern retaining-web crown and its gallery bearing datum before computing cross-head depth.
+- Keep the other lanes unchanged; retain the positive-extent guard and all strict web-overlap and annular-bearing validators.
+- Re-run the full Blender build and inspect support junctions, seating section, stacked arcade elevation and both radial-vault tiers.
+- Status: source correction committed on development; full CI and visual review pending. Keep main untouched and preserve the southern collapse.
