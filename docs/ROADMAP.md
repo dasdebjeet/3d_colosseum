@@ -150,7 +150,8 @@ Dimensions not directly established by reliable references remain explicit recon
 - The passage spans a shorter radial interval than the cavea. Its station parameter is now mapped onto the cavea's actual radial interval before deriving floor elevation from the 48-row, 0.58 m tread rise.
 - The shared profile is applied to passage wall bases, transverse arch rings and continuous barrel-vault webs; it is designed to meet all three generated annular gallery elevations exactly.
 - New validation checks transformed wall-base heights against the shared profile and checks gallery landing alignment. Existing world-space stair-to-intrados sampling remains the clearance gate.
-- This is a coordinated procedural reconstruction datum, not an archaeological survey elevation. Keep Task 47 open until the updated bay-21 section, 3D passage view, clearances and Pages deployment are inspected.
+- Run 402's mesh-derived report confirms all three gallery-to-passage offsets are 0.000 m; actual stair-to-intrados clearance is 3.562–3.899 m. The inspected bay-21 section and 3D passage view show the vault, transverse ribs, sidewalls and open gallery returns. Run 402 passed full Blender validation, previews and development Pages deployment.
+- Accepted as a coordinated procedural datum only. No walkable floor slab is modeled and this is not an archaeological survey elevation; Task 47 remains open for radial-vault bearing and corridor integration.
 - QA details: `docs/structural-qa/circulation-datum-task55.md`.
 
 
@@ -158,4 +159,5 @@ Dimensions not directly established by reliable references remain explicit recon
 - Run 399's lane-2 longitudinal section rendered only its annotation text; the geometry curves were encoded as (Y, 0, Z) while the camera viewed the X=0 YZ plane.
 - Corrected passage-vault, stair-tread and wall-base curve coordinates to (0, Y, Z). Run 400 showed that the camera center was then incorrectly derived from X (constant zero); it now uses the actual Y-axis bounds, with plane and extent assertions.
 - This is a diagnostic/rendering correction only; it does not alter the Colosseum mesh geometry or the Task 55 shared elevation profile.
-- Acceptance requires a successful full Blender build, a visibly populated longitudinal section with correct framing, and successful development Pages deployment.
+- Run 402 passed the full Blender build, geometry validation, preview generation and development Pages deployment. The inspected longitudinal section visibly plots the actual passage-vault mesh intersections, stair-tread edges and generated wall-base datum on the correctly framed YZ plane.
+- Accepted as a diagnostic repair only. It changes no monument geometry and does not imply a surveyed floor slab.
