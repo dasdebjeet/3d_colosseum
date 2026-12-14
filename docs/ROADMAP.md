@@ -137,11 +137,12 @@ Dimensions not directly established by reliable references remain explicit recon
 
 
 ## Inner ambulacrum bearing contact — Task 53
-- Replace nearest-vertex support checks with world-space polygon containment for each complete pier footprint on its visible annular bearing floor.
-- Verify both adjacent arch intrados springing faces land inside each shared pier footprint and overlap vertically by at least 0.10 m.
-- Run 395 measured a 0.0242 m radial overrun at level 2, pier 01. The cause is the small frame divergence between each bay's tangent-laid arch and the ellipse-normal pier at the bay boundary.
-- Corrected the actual pier radial bearing depth from 1.60 m to 1.68 m; the arch bearing depth remains 1.60 m. The larger footprint is still checked against the actual annular floor mesh.
-- Run 396 is validating the complete three-level geometry. Acceptance requires a successful full Blender build, inspected bearing close-up/elevation, and successful development Pages deployment.
+- **Status: Accepted for procedural geometry and current preview evidence (Run 402, commit 87a4d19).**
+- The validator now uses world-space polygon containment for every complete pier footprint on its visible annular floor, plus actual springing vertices from both adjacent arches and vertical pier/arch overlap.
+- Run 395's 0.0242 m overrun was caused by the small frame divergence between tangent-laid bay arches and ellipse-normal piers; its earlier endpoint selection was also reversed and has been corrected.
+- The actual pier radial bearing depth is 1.74 m and the visible annular floor width is 3.10 m; arch bearing depth, bay spacing, span and spring elevations remain unchanged.
+- Run 402 passed Blender build, geometry validation, preview generation and development Pages deployment. Inspected close-up/elevation show the piers seated on the visible floor and the arches meeting their shared pier heads.
+- This is evidence for the procedural reconstruction, not an archaeological measured survey. Keep the separate circulation/radial-vault load-path reconciliation (Tasks 47/55) open.
 
 
 ### Task 55 — unify the radial passage, stair and gallery datum
