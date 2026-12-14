@@ -405,3 +405,11 @@ The latest full build (run `49261171390`, commit `3308c157`) completed ring-base
 - Keep the other lanes unchanged; retain the positive-extent guard and all strict web-overlap and annular-bearing validators.
 - Re-run the full Blender build and inspect support junctions, seating section, stacked arcade elevation and both radial-vault tiers.
 - Status: source correction committed on development; full CI and visual review pending. Keep main untouched and preserve the southern collapse.
+
+
+### Task 89 — Measure northern gallery cross-head engagement
+- Validate the expected lane-specific gallery elevation on all eighteen cross-heads and explicitly require all six northern lane-2 heads to include the 3.0 m lift.
+- Record the maximum gallery-datum error and minimum mesh-space vertical overlap from each cross-head to its retaining web and annular wall.
+- Keep the existing footprint-on-bearing-band and strict contact assertions; do not weaken geometry validation.
+- Re-run full Blender CI and inspect the new build-report metrics plus the support and vault renders.
+- Status: validation instrumentation committed on development; full Blender CI and visual review pending. Keep main untouched, do not scale the overall structure, and preserve the southern collapse.
