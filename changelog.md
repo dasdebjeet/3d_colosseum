@@ -600,8 +600,8 @@
 
 
 ## Task 74 — Clear inner arcade doorways and bridge ring landings
-1. **Goal:** Keep the inner arcade arch openings clear, provide flat bearing landings between connected ring doorways, and increase the radial spacing of both ring gaps.
-2. **Reference preview:** Colosseum structural references describe radial vaults tied into concentric annular walls and gallery corridors; the Task 73 elevation/close-up exposed the wall soffit descending too far into the arch-crown zone and no continuous landing across the ring gaps.
-3. **What changed:** Raised the annular wall soffit above the tangential arch crowns while retaining a controlled 0.04 m radial-vault crown bearing; added three flat annular landings (Ring 1–2 lower, Ring 2–3 lower, Ring 2–3 upper); moved Ring 1 inward and Ring 3 outward by 1.25 m each to widen both radial gaps.
-4. **Result:** Added mesh-derived checks for doorway head clearance, platform count/story placement, floor elevations and radial platform span; preserved the 1/2/3-storey stack and southern ruin geometry.
-5. **Decision:** Pending full Blender CI and inspection of the actual elevation, plan and radial-vault interface renders; do not accept until the arch openings remain visibly clear and all three landings visibly meet their ring floors.
+1. **Goal:** Keep the inner arcade arch openings visibly clear, provide flat bearing landings between connected ring doorways, and widen both radial gaps.
+2. **Reference preview:** Run 49316498080 passed and deployed, but its actual elevation/close-up showed the spandrel infill descending 0.59 m below the tangential arch crown; the wall-body clearance check had missed this separate obstruction.
+3. **What changed:** Raised each spandrel's lower face to only 0.04 m below the measured arch crown and retained 0.12 m overlap into the annular wall; added a mesh-space assertion against doorway intrusion. The three landings and 1.25 m-per-side ring spacing change remain.
+4. **Result:** The previous render is rejected as visually incorrect despite CI passing; the spandrel mesh now has a targeted correction and a stricter geometry gate. Preserve the 1/2/3-storey stack and southern collapse.
+5. **Decision:** Await a fresh full Blender build and inspect the new elevation/close-up; Task 74 remains open until the arch doorways are visibly unobstructed.
