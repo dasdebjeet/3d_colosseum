@@ -3298,7 +3298,33 @@ def main():
         OUT/"colosseum-top.png")
     top_cam.data.type="ORTHO"
     top_cam.data.ortho_scale=230
+
+    # Structural top-plan review: remove the cavea, gallery decks and solid
+    # annular bearing courses that visually cover the radial-vault junctions.
+    # Keep the actual tangential arcade arches and every generated radial rib
+    # and web, so Ring 1 -> Ring 2 -> Ring 3 continuity can be judged directly
+    # from above rather than inferred from hidden mesh intersections.
+    radial_plan_visibility=[]
+    for ob in scene.objects:
+        if ob.type!="MESH":
+            continue
+        radial_plan_visibility.append((ob,ob.hide_render))
+        name=ob.name
+        ring_arch=(
+            name.startswith(("Ambulacrum | level 1 | bay ",
+                             "Ambulacrum | level 2 | bay ",
+                             "Ambulacrum | level 3 | bay "))
+            and "| arch" in name
+        )
+        radial_vault=(
+            name.startswith(("Radial vault | tier 1 |",
+                             "Radial vault | tier 2 |"))
+            and ("| arch" in name or "| web" in name)
+        )
+        ob.hide_render=not (ring_arch or radial_vault)
     render_plate()
+    for ob,was_hidden in radial_plan_visibility:
+        ob.hide_render=was_hidden
 
     # Dedicated structural plate: isolate the three paired radial stair lanes,
     # their six full-height masonry walls and all gallery bearing assemblies.
