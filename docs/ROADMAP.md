@@ -278,3 +278,11 @@ The latest full build (run `49261171390`, commit `3308c157`) completed ring-base
 - Inspect the resulting elevation for the one-, two- and three-storey rings sharing one base datum.
 - Inspect the radial-vault bearing interface in the same build to verify the vault-to-ring junction remains connected.
 - Status: render visibility fix committed; pending full build and visual review. Keep `main` untouched.
+
+
+### Task 74 — Clear arch openings and add radial bearing landings
+- Raise the inner annular wall soffits above the tangential arcade arch crowns; retain a small, measured overlap with the radial-vault arch crown instead of letting the wall descend into the doorway zone.
+- Add flat annular gallery landings between Ring 1–2 and Ring 2–3 at the lower story, plus the upper Ring 2–3 connection; overlap each adjacent ring bearing floor so the threshold surfaces are continuous.
+- Increase both ring-to-ring radial gaps by shifting Ring 1 inward and Ring 3 outward by 1.25 m while preserving Ring 2 as the shared middle datum.
+- Validate clear doorway headroom, actual landing elevations/story pairs and minimum radial span in the generated meshes.
+- Status: implementation committed on development; pending full Blender CI and visual inspection of elevation, plan and both radial-vault connections. Keep main untouched and preserve the southern collapse.
