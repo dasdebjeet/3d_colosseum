@@ -227,3 +227,11 @@ Dimensions not directly established by reliable references remain explicit recon
 - Duplicate the full arcade components at each upper story: piers, arches, spandrels, annular wall bodies, bearing floors and radial returns.
 - Raise all three inner wall crowns to a total 2.00 m above their original crown datum; retain the original radial-vault geometry and southern collapse.
 - Validate actual transformed mesh offsets and upper-pier overlap with the wall below; pending full build and visual acceptance.
+
+
+### Task 67 — rebuild the inner rings from a common ground-up datum
+- Lower the complete Ring 2 assembly by one 6.96 m story and Ring 3 by two stories so all three lowest bearing floors begin together at the podium.
+- Lower both original radial-vault tiers by one story so their lower courses align with the shared ground-up structural sequence.
+- Rebuild the upper courses from these corrected bases: Ring 1 one storey, Ring 2 two storeys and Ring 3 three storeys.
+- Add mesh-derived checks proving the three lowest annular bearing floors share one elevation before accepting the stack.
+- Status: implementation committed; pending full Blender validation, section/render inspection and development Pages deployment.
