@@ -1733,8 +1733,12 @@ def build_ambulacrum_arcades():
             # overlaps the arch springing by 0.15 m and the foot is embedded
             # 0.30 m into the lower gallery/foundation bearing level.
             pier_top=spring_z+.15
-            pier_base=(1.8 if level==1 else
-                       1.8+(row-12)*P["inner_ring_gallery_row_rise_m"]+.04)-.30
+            # Embed every pier 0.30 m below the top of its own visible
+            # annular bearing floor. Level 1 uses the podium floor datum
+            # (1.84 m); upper levels use the preceding gallery datum.
+            # Deriving this from floor_top_z avoids the old level-1
+            # 1.80 m base, which left only 0.04 m of floor embedment.
+            pier_base=floor_top_z-.30
             pier_height=pier_top-pier_base
             if pier_height<=0:
                 raise RuntimeError("Ambulacrum pier has an invalid vertical load path")
