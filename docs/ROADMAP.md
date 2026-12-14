@@ -334,3 +334,11 @@ The latest full build (run `49261171390`, commit `3308c157`) completed ring-base
 - Retain strict mesh-space checks for 0.10–0.50 m pier overlap and more than 2.0 m arch clearance; do not relax validators.
 - Rebuild and inspect the seating cross-section, full model, stacked inner-ring elevation, focused bearing close-up, and northern/southern radial-vault interfaces.
 - Status: geometry correction committed on development; awaiting full CI and visual inspection. Keep main untouched and preserve the southern collapse.
+
+
+### Task 81 — Seat upper arcade courses without blocking the arches
+- Use an 8.89 m course pitch so the upper pier base overlaps the lower annular wall crown by 0.30 m; keep the 0.42 m cavea rise and 5.04 m base normalization.
+- Raise arcade spring lines by 0.25 m and raise the wall soffit by the same amount, preserving the 0.16 m arch-to-wall clearance while lifting the upper springing to approximately 2.04 m above the lower wall crown.
+- Retain strict mesh-space checks for shallow pier bearing and doorway clearance; do not relax validators.
+- Rebuild and visually inspect overall seating, inner-ring elevation, bearing close-up, and both northern and southern radial-vault connections.
+- Status: source correction committed on development; Blender CI and visual review pending. Keep main untouched and preserve the southern collapse.
