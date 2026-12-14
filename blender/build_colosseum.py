@@ -2044,7 +2044,7 @@ def build_radial_vaults():
         annular_floor_sector(
             "Radial vault | tier %d | upper bearing ring"%tier,
             rx_hi-1.1,ry_hi-1.1,rx_hi+1.1,ry_hi+1.1,
-            z_hi-.34,.84,TUFA,math.radians(345),
+            z_hi-.34,.74,TUFA,math.radians(345),
             2*math.pi+math.radians(195),280,False
         )
         annular_floor_sector("Section | radial vault bearing tier %d"%tier,
