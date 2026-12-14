@@ -366,3 +366,11 @@ The latest full build (run `49261171390`, commit `3308c157`) completed ring-base
 - Retain all passage, stair, pier/floor bearing, arcade-clearance and radial-vault validators.
 - Rebuild and inspect the passage-to-gallery junction alongside seating section, overall views, stacked arcade elevation, focused bearing close-up and both vault tiers.
 - Status: passage datum correction committed on development; full Blender validation and visual review pending. Keep main untouched.
+
+
+### Task 84 — Embed first-storey arcade piers into the podium bearing floor
+- Set each ambulacrum pier base to its own visible bearing-floor top minus 0.30 m; level 1 now embeds to 1.54 m in the 1.84 m podium floor, matching the upper levels' floor-relative bearing rule.
+- Keep the cavea rise at 0.34 m per row and gallery/vault rise at 0.42 m; do not move the seating or weaken the bearing validator.
+- Retain the full footprint-on-annular-floor and minimum 0.24 m embedment checks.
+- Re-run the complete Blender build and inspect the seating section, overall model, arcade elevation, focused bearing junction and both radial-vault tiers.
+- Status: source and documentation correction committed on development; full Blender validation and visual review pending. Keep main untouched and preserve the southern collapse.
