@@ -262,3 +262,11 @@ The latest full build (run `49261171390`, commit `3308c157`) completed ring-base
 - Retain the 0.74 m radial bearing-ring depth; a full build measured 0.188 m with an over-deepened course, so the original depth is restored to bring contact back inside the 0.02–0.10 m acceptance range.
 - Validate web endpoints against the actual radial-vault bearing course, not the annular podium floors.
 - Status: radial geometry and validator correction committed; bearing depth recalibrated from measured mesh overlap; pending fresh full build, section/top/cutaway inspection and Pages deployment. Keep `main` untouched.
+
+
+### Task 72 — Common ground-up bearing-floor datum
+- Set Ring 1's lowest annular bearing floor to 1.84 m, matching Ring 2 and Ring 3 after their ground-up normalization.
+- Record the common scene datum as 1.84 m and retain the strict less-than-0.015 m floor-spread validation.
+- Do not alter radial-vault springings, ring radii, stacked stories or the southern collapse.
+- Run the complete Blender build and inspect top, section and cutaway renders before accepting the reconstruction.
+- Status: datum correction committed; pending full build and visual review. Keep `main` untouched.
