@@ -72,6 +72,8 @@ P = {
     "cavea_rows": 48, "cavea_row_rise": 0.58, "cavea_inner_scale": 1.10,
     # Raise surviving northern seating above the fixed radial-vault extrados.
     "north_cavea_seat_lift": 3.0,
+    # Raise all three inner annular wall crowns equally around north and south.
+    "inner_ring_wall_crown_raise": 1.4,
     "hypogeum_depth": 5.0, "segments": 12,
 }
 
@@ -1813,7 +1815,7 @@ def build_ambulacrum_arcades():
         # depth, while the vertical overlap gives a robust masonry seat.
         arch_crown_z=spring_z+2.15+.55
         wall_bottom=arch_crown_z-.30
-        wall_top=gallery_z+1.85
+        wall_top=gallery_z+1.85+P["inner_ring_wall_crown_raise"]
         annular_wall=ellipse_wall_normal_offset(
             "Ambulacrum | level %d | continuous 360-degree wall body"%level,
             rx,ry,bearing_offset-.8,bearing_offset+.8,
@@ -1826,6 +1828,8 @@ def build_ambulacrum_arcades():
         annular_wall["arch_bearing_ry_m"]=ry+bearing_offset
         annular_wall["arch_crown_z_m"]=arch_crown_z
         annular_wall["wall_bearing_bottom_z_m"]=wall_bottom
+        annular_wall["wall_top_z_m"]=wall_top
+        annular_wall["wall_crown_raise_m"]=P["inner_ring_wall_crown_raise"]
         annular_wall["bearing_overlap_m"]=arch_crown_z-wall_bottom
         annular_wall["arch_bearing_depth_m"]=1.6
         annular_wall["bearing_rx_m"]=rx
@@ -1857,6 +1861,8 @@ def build_ambulacrum_arcades():
             return_wall["radial_span_m"]=1.8
             return_wall["connects_inner_ring_to_arcade_bearing"]=True
             return_wall["gallery_row"]=row
+            return_wall["wall_top_z_m"]=wall_top
+            return_wall["wall_crown_raise_m"]=P["inner_ring_wall_crown_raise"]
             return_wall["bearing_angle_rad"]=a
             return_wall["expected_center_x"]=return_center[0]
             return_wall["expected_center_y"]=return_center[1]
@@ -2745,6 +2751,14 @@ def validate():
     assert all(abs(float(o.get("wall_bearing_bottom_z_m",999))-(float(o.get("arch_crown_z_m",0))-.30))<.01 for o in inner_bearing_walls), "Inner wall bottoms must use the actual 0.30 m arch-crown bearing datum"
     assert all(abs(float(o.get("wall_inner_normal_offset_m",999))+.08)<.01 and abs(float(o.get("wall_outer_normal_offset_m",999))-1.52)<.01 for o in inner_bearing_walls), "Inner wall faces must follow the true ellipse normal around the arch bearing line"
     assert all(abs(float(o.get("wall_center_normal_offset_m",999))-.72)<.01 for o in inner_bearing_walls), "Inner wall centreline must share the arch and pier bearing offset"
+    inner_wall_crown_raise_checks=[]
+    for wall in inner_bearing_walls:
+        actual_top=max((wall.matrix_world @ v.co).z for v in wall.data.vertices)
+        expected_top=float(wall.get("wall_top_z_m",-999))
+        assert abs(actual_top-expected_top)<.015, "Inner annular wall crown does not reach its raised target elevation"
+        assert abs(float(wall.get("wall_crown_raise_m",0))-P["inner_ring_wall_crown_raise"])<.001, "Inner ring wall crown raise is inconsistent"
+        inner_wall_crown_raise_checks.append(actual_top)
+    assert len(inner_wall_crown_raise_checks)==3, "All three inner ring walls must receive the crown raise"
     arcade_spandrels=[o for o in meshes if o.name.startswith("Ambulacrum | level ") and "| spandrel" in o.name]
     assert len(arcade_spandrels)==P["bays"]*3, "Every inner arcade bay needs a crown-to-wall spandrel"
     for panel in arcade_spandrels:
@@ -3216,6 +3230,8 @@ def validate():
         ex+=nx*.72; ey+=ny*.72  # same +0.72 m offset used by the generated buttress
         assert abs(ret.location.x-ex)<.02 and abs(ret.location.y-ey)<.02, "Radial buttress is misplaced: it must share the arch bearing ellipse"
         assert abs(float(ret.get("expected_center_x",999))-ex)<.02 and abs(float(ret.get("expected_center_y",999))-ey)<.02, "Radial buttress metadata does not match the shared arch bearing datum"
+        return_top=max((ret.matrix_world @ v.co).z for v in ret.data.vertices)
+        assert abs(return_top-float(ret.get("wall_top_z_m",-999)))<.015, "Radial wall return must rise with the extended inner ring wall"
     assert sum("Hypogeum doorway" in n and "| longitudinal arch" in n for n in names)==36
     assert sum("Hypogeum doorway" in n and "| transverse arch" in n for n in names)==40
     assert sum("Hypogeum service niche" in n and "| arch" in n for n in names)==14, "Outer hypogeum corridors need fourteen recessed service niches"
@@ -3240,6 +3256,12 @@ def validate():
             "task58_web_to_rib_seams":task58_seam_metrics,
             "task63_north_seating_clearance":task63_metrics,
             "task64_north_vault_seating_support":task64_metrics,
+            "task65_inner_ring_wall_crowns":{
+                "crown_raise_m":P["inner_ring_wall_crown_raise"],
+                "raised_full_circumference_walls":len(inner_bearing_walls),
+                "radial_wall_returns_extended":len(radial_returns),
+                "vault_arches_or_webs_changed":False,
+                "status":"all three inner ring wall crowns and radial returns raised equally around north and south arcs; vault geometry unchanged"},
             "task51_floor_stair_measurements":"task51-floor-stair-measurements.json",
             "task51_lane2_stair_minus_passage_datum_min_m":task51_metrics["stair_minus_passage_datum_min_m"],
             "task51_lane2_stair_minus_passage_datum_max_m":task51_metrics["stair_minus_passage_datum_max_m"],

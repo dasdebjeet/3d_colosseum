@@ -211,3 +211,11 @@ Dimensions not directly established by reliable references remain explicit recon
 - Status: implementation committed; pending Blender validation, section render inspection and development Pages deployment.
 
 - [ ] Task 64: verify northern cavea masonry haunches visibly and structurally connect the fixed radial-vault extrados to the raised seating soffit; inspect the focused section before acceptance.
+
+
+### Task 65 — make the inner ring walls visible above the seating
+- Raise the top of all three continuous inner annular ring walls by 1.40 m, around both the northern and southern arcs.
+- Extend their sixteen radial masonry returns per level to the same new crown elevation so the raised wall remains structurally tied into its arcade.
+- Keep radial-vault ribs, double-curved webs, ring arches, springings and bearing elevations unchanged; do not alter the southern collapse profile.
+- Validate each wall crown and all 48 radial returns against transformed mesh vertices, and report the unchanged vault geometry.
+- Status: implementation committed; pending full Blender validation, render inspection and development Pages deployment.

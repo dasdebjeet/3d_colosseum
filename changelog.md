@@ -524,3 +524,11 @@
 - Validate transformed support vertices against the source web extrados and seating soffit, and expose the panel/contact counts in the build report.
 - Status: implementation committed; pending full Blender validation, focused northern section inspection and development Pages deployment.
 
+
+
+## Task 65 — raise the inner ring wall crowns on both sides
+1. **Goal:** Make the inner annular ring walls clearly visible above the seating on both the northern and southern sides.
+2. **Reference preview:** The raised northern seating visually obscures the existing inner ring wall crowns, while the radial-vault arches must retain their current elevations.
+3. **What changed:** Raised all three full-circumference inner ring wall crowns by 1.40 m and extended their 48 radial masonry returns to match.
+4. **Result:** Added transformed-mesh checks for all three wall crowns and every radial return; radial-vault ribs, webs, arches and springings remain unchanged.
+5. **Decision:** Pending full Blender validation, visual inspection and development Pages deployment.
