@@ -342,3 +342,11 @@ The latest full build (run `49261171390`, commit `3308c157`) completed ring-base
 - Retain strict mesh-space checks for shallow pier bearing and doorway clearance; do not relax validators.
 - Rebuild and visually inspect overall seating, inner-ring elevation, bearing close-up, and both northern and southern radial-vault connections.
 - Status: source correction committed on development; Blender CI and visual review pending. Keep main untouched and preserve the southern collapse.
+
+
+### Task 82 — Soften seating pitch without changing the historic footprint
+- Reduce each cavea row rise from 0.42 m to 0.34 m while retaining all 48 rows and the existing approximately 40 m radial seating run; target a nominal slope near 22°.
+- Keep the 0.42 m inner-gallery/vault elevation interval separate from the seating pitch so the ring bearing levels and radial-vault geometry do not descend with the seats.
+- Preserve the 8.89 m complete arcade-course pitch, 5.04 m source-ring normalization, arena dimensions, outer façade dimensions, entrances, historic buttresses and southern collapse.
+- Keep mesh-space bearing and doorway validators active; inspect the true seating section, top/three-quarter views, stacked arcade elevation, focused bearing junction and both radial-vault interfaces.
+- Status: geometry change committed on development; full Blender validation and visual inspection pending. Keep main untouched.
