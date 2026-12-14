@@ -1645,15 +1645,23 @@ def build_radial_stair_support_walls():
                 cx=x+tx*side*lane_half_width
                 cy=y+ty*side*lane_half_width
                 gallery_z=1.8+row*P["inner_ring_gallery_row_rise_m"]+.04
+                # The gallery datum rises faster than the softened cavea
+                # profile. Set the cross-head underside from the actual
+                # retaining-web crown at this row, not from a fixed block
+                # depth, while keeping its upper bearing face at gallery_z.
+                north_lane_lift=(P["north_cavea_seat_lift"] if lane==2 else 0.0)
+                web_crown_z=(1.8+t*(P["cavea_rows"]*P["cavea_row_rise"])
+                             +north_lane_lift-seating_clearance)
+                head_bottom=web_crown_z-.20
+                head_top=gallery_z+.25
+                head_height=head_top-head_bottom
+                if head_height<=.5:
+                    raise RuntimeError("Gallery cross-head has insufficient structural depth")
                 shoulder=cube(
                     "Radial stair support | lane %d | %s | integrated gallery cross-head %d"%
                     (lane,side_name,level),
-                    (cx,cy,gallery_z-.45),
-                    # The gentler seat profile sits lower than the fixed
-                    # gallery datum. Deepen this masonry cross-head so it
-                    # positively overlaps the sloping retaining web while
-                    # still reaching the annular bearing line.
-                    (3.4,4.4,1.4),TUFA,.06
+                    (cx,cy,(head_bottom+head_top)*.5),
+                    (3.4,4.4,head_height),TUFA,.06
                 )
                 shoulder.rotation_euler[2]=a
                 shoulder["structural_role"]="cross-head overlapping radial web and annular gallery"
