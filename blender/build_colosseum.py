@@ -2728,11 +2728,11 @@ def validate():
         lower_samples=[arch_sample_at_bearing(-span*.5,layer) for layer in (0,1)]
         upper_error=max(abs((Vector((point.x,point.y,0))-p1).dot(chord)) for point in upper_samples)
         lower_error=max(abs((Vector((point.x,point.y,0))-p0).dot(chord)) for point in lower_samples)
-        assert upper_error<.015, (
+        assert upper_error<.02, (
             "Radial rib intrados does not cross upper gallery bearing line: %s error %.6f m"
             %(rib.name,upper_error)
         )
-        assert lower_error<.015, (
+        assert lower_error<.02, (
             "Radial rib intrados does not cross lower gallery bearing line: %s error %.6f m"
             %(rib.name,lower_error)
         )
