@@ -3357,14 +3357,32 @@ def validate():
     assert all(float(o.get("top_clearance_m",99))<=.05 for o in support_wall_objects), "Retaining web crowns must meet the cavea soffit"
     support_head_objects=[o for o in meshes if "Radial stair support |" in o.name and "| integrated gallery cross-head " in o.name]
     assert len(support_head_objects)==18, "All eighteen gallery cross-head meshes must be present"
+    crosshead_web_overlaps=[]
+    crosshead_annular_overlaps=[]
+    north_crosshead_datum_errors=[]
+    north_crosshead_count=0
     for head in support_head_objects:
         row=int(head["gallery_row"])
         t=row/P["cavea_rows"]
         gallery_z=float(head["gallery_z_m"])
+        is_north_lane="lane 2 |" in head.name
+        expected_lane_lift=P["north_cavea_seat_lift"] if is_north_lane else 0.0
+        expected_gallery_z=(1.8+row*P["inner_ring_gallery_row_rise_m"]
+                            +.04+expected_lane_lift)
+        datum_error=abs(gallery_z-expected_gallery_z)
+        north_crosshead_datum_errors.append(datum_error)
+        if is_north_lane:
+            north_crosshead_count+=1
+        assert datum_error<.001, (
+            "Gallery cross-head datum must include its lane's seating lift: %s error %.4f m"
+            %(head.name,datum_error)
+        )
         wall_bottom=gallery_z-.30
         head_top=max(v.co.z for v in head.data.vertices)+head.location.z
         head_bottom=min(v.co.z for v in head.data.vertices)+head.location.z
-        assert head_top>wall_bottom+.05, "Gallery cross-head must overlap the annular wall vertically"
+        annular_overlap=head_top-wall_bottom
+        crosshead_annular_overlaps.append(annular_overlap)
+        assert annular_overlap>.05, "Gallery cross-head must overlap the annular wall vertically"
         lane=float(head["lane_angle_rad"])
         matching=[w for w in support_wall_objects
                   if abs(float(w["lane_angle_rad"])-lane)<1e-5
@@ -3376,7 +3394,9 @@ def validate():
         seg_idx=max(0,min(segments,seg_idx))
         web_top=max(web.data.vertices[seg_idx*4+1].co.z,
                     web.data.vertices[seg_idx*4+3].co.z)
-        assert min(web_top,head_top)-max(float(web["foundation_z_m"]),head_bottom)>.05, "Gallery cross-head must overlap its radial retaining web"
+        web_overlap=min(web_top,head_top)-max(float(web["foundation_z_m"]),head_bottom)
+        crosshead_web_overlaps.append(web_overlap)
+        assert web_overlap>.05, "Gallery cross-head must overlap its radial retaining web"
         # Find the nearest ellipse point and test the cross-head footprint
         # against the inner wall's 1.6 m normal bearing band.
         rx=float(head["gallery_rx_m"]); ry=float(head["gallery_ry_m"])
@@ -3396,6 +3416,18 @@ def validate():
         local_x=dx*math.cos(lane)+dy*math.sin(lane)
         local_y=dx*(-math.sin(lane))+dy*math.cos(lane)
         assert abs(local_x)<=2.5 and abs(local_y)<=3.0, "Gallery cross-head footprint must overlap the annular wall bearing band in plan"
+    assert north_crosshead_count==6, "All six northern gallery cross-heads must use the raised gallery datum"
+    assert crosshead_web_overlaps and min(crosshead_web_overlaps)>.05, "Every cross-head must retain measurable vertical engagement with its retaining web"
+    assert crosshead_annular_overlaps and min(crosshead_annular_overlaps)>.05, "Every cross-head must retain measurable vertical overlap with its annular wall"
+    task88_north_crosshead_metrics={
+        "cross_head_count":len(support_head_objects),
+        "north_lane_cross_heads":north_crosshead_count,
+        "north_gallery_lift_m":P["north_cavea_seat_lift"],
+        "gallery_datum_error_max_m":max(north_crosshead_datum_errors),
+        "crosshead_to_web_vertical_overlap_min_m":min(crosshead_web_overlaps),
+        "crosshead_to_annular_wall_vertical_overlap_min_m":min(crosshead_annular_overlaps),
+        "status":"all six northern cross-heads use the raised gallery datum; all eighteen cross-heads retain measured web and annular-wall engagement"
+    }
     assert sum("Radial stair support |" in n and "| buttress footing " in n for n in names)==0, "Detached footing blocks must not return"
     assert sum("Radial stair support |" in n and "| buttress capital " in n for n in names)==0, "Detached capital blocks must not return"
     second_arcade_bands=[o for o in meshes if o.name.startswith("Inner outer arcade | level ") and "| surviving north spandrel" in o.name]
@@ -3577,6 +3609,7 @@ def validate():
             "task63_north_seating_clearance":task63_metrics,
             "task64_north_vault_seating_support":task64_metrics,
             "task66_stepped_inner_ring_story_stack":task66_metrics,
+            "task88_north_gallery_crosshead_bearing":task88_north_crosshead_metrics,
             "task74_inner_ring_doorway_bearings":task74_metrics,
             "task65_inner_ring_wall_crowns":{
                 "crown_raise_m":P["inner_ring_wall_crown_raise"],
