@@ -281,8 +281,8 @@ The latest full build (run `49261171390`, commit `3308c157`) completed ring-base
 
 
 ### Task 74 — Clear arch openings and add radial bearing landings
-- Raise the inner annular wall soffits above the tangential arcade arch crowns; retain a small, measured overlap with the radial-vault arch crown instead of letting the wall descend into the doorway zone.
-- Add flat annular gallery landings between Ring 1–2 and Ring 2–3 at the lower story, plus the upper Ring 2–3 connection; overlap each adjacent ring bearing floor so the threshold surfaces are continuous.
-- Increase both ring-to-ring radial gaps by shifting Ring 1 inward and Ring 3 outward by 1.25 m while preserving Ring 2 as the shared middle datum.
-- Validate clear doorway headroom, actual landing elevations/story pairs and minimum radial span in the generated meshes.
-- Status: implementation and the stale radial-return validator correction are committed on development. First build failed only at that outdated validator after geometry generation; rerun full Blender CI and inspect elevation, plan and both radial-vault connections before acceptance. Keep main untouched and preserve the southern collapse.
+- The deployed Task 74 render (run 49316498080) exposed a real obstruction missed by the wall-body check: each tangential-arch spandrel block descended 0.59 m below the arch crown and filled the upper part of the doorway.
+- Correct each spandrel mesh so its lower face is only 0.04 m below the measured arch crown, while its upper face overlaps the annular wall by 0.12 m; validate the transformed mesh vertices, not only metadata.
+- Retain the three flat annular gallery landings (Ring 1–2 lower, Ring 2–3 lower, Ring 2–3 upper) and the widened radial gaps from the original Task 74 implementation.
+- Inspect the next elevation and close-up renders; do not accept based on CI alone. The doorway must read as a complete open arch with no wall/spandrel slab intruding into the opening.
+- Status: spandrel mesh correction and explicit intrusion validator committed on development; awaiting full Blender build and visual inspection. Keep main untouched and preserve the southern collapse.
