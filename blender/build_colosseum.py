@@ -3625,8 +3625,11 @@ def validate():
     cavea_run_x=(P["outer_rx"]-8)-(P["arena_rx"]+3)
     cavea_run_y=(P["outer_ry"]-8)-(P["arena_ry"]+3)
     cavea_rise=P["cavea_rows"]*P["cavea_row_rise"]
+    # Select actual tread fragments by their explicit metadata rather
+    # than parsing names: riser names use the phrase " riser " (not
+    # "| riser "), and both object families share the same row prefix.
     cavea_treads=[o for o in meshes if o.name.startswith("Cavea | row ")
-                  and "| riser " not in o.name]
+                  and o.get("cavea_row_index") is not None]
     assert len(cavea_treads)>=P["cavea_rows"]*2, (
         "The surviving cavea must contain both northern and southern seat fragments across all rows"
     )
