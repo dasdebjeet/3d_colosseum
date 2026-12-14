@@ -1667,9 +1667,9 @@ def build_ambulacrum_arcades():
             "Ambulacrum | level %d | visible annular bearing floor"%level,
             rx+bearing_offset-1.55,ry+bearing_offset-1.55,
             rx+bearing_offset+1.55,ry+bearing_offset+1.55,
-            floor_top_z,1.14,TUFA,0.0,2*math.pi,max(360,bays*8),False)
+            floor_top_z,1.06,TUFA,0.0,2*math.pi,max(360,bays*8),False)
         footing_floor["bearing_floor_top_z_m"]=floor_top_z
-        footing_floor["bearing_floor_thickness_m"]=1.14
+        footing_floor["bearing_floor_thickness_m"]=1.06
         footing_floor["vault_web_bearing_overlap_m"]=.04
         footing_floor["bearing_floor_radial_width_m"]=3.10
         footing_floor["supports_ambulacrum_level"]=level
