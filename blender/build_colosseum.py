@@ -2319,6 +2319,14 @@ def normalize_inner_ring_bases_to_common_datum():
             raise RuntimeError("Cannot establish common base for missing Ring %d"%level)
         for obj in objects:
             obj.location.z+=offset
+            # Keep absolute-elevation metadata synchronized with the mesh
+            # transform; validators use these values for pier/floor contact.
+            for key in list(obj.keys()):
+                if key.endswith("_z_m"):
+                    try:
+                        obj[key]=float(obj[key])+offset
+                    except (TypeError,ValueError):
+                        pass
             obj["ground_up_base_shift_m"]=offset
         moved[level]=len(objects)
     # Both radial-vault tiers are lowered one story so their lower springings
@@ -2333,6 +2341,12 @@ def normalize_inner_ring_bases_to_common_datum():
             raise RuntimeError("Cannot lower missing radial-vault tier %d"%tier)
         for obj in objects:
             obj.location.z-=story_height
+            for key in list(obj.keys()):
+                if key.endswith("_z_m"):
+                    try:
+                        obj[key]=float(obj[key])-story_height
+                    except (TypeError,ValueError):
+                        pass
             obj["ground_up_base_shift_m"]=-story_height
         vault_counts[tier]=len(objects)
     bpy.context.scene["ground_up_inner_ring_base_datum_z_m"]=1.8
