@@ -231,7 +231,7 @@ Dimensions not directly established by reliable references remain explicit recon
 
 ### Task 67 — rebuild the inner rings from a common ground-up datum
 - Lower the complete Ring 2 assembly by one 6.96 m story and Ring 3 by two stories so all three lowest bearing floors begin together at the podium.
-- Lower both original radial-vault tiers by one story so their lower courses align with the shared ground-up structural sequence.
+- Keep both radial-vault tiers at their generated shared first-storey bearing datum; only lower the complete Ring 2 and Ring 3 arcade assemblies.
 - Rebuild the upper courses from these corrected bases: Ring 1 one storey, Ring 2 two storeys and Ring 3 three storeys.
 - Add mesh-derived checks proving the three lowest annular bearing floors share one elevation before accepting the stack.
 - Status: implementation committed; pending full Blender validation, section/render inspection and development Pages deployment.
@@ -239,10 +239,18 @@ Dimensions not directly established by reliable references remain explicit recon
 
 ### Active structural QA — ground-up inner ring stack (Task 68)
 
-The latest full build (run `49260655193`, commit `7e2a754`) completed ring-base normalization and story duplication, then failed because the arch-crown validator compared local mesh Z coordinates against shifted world-elevation metadata. The validator now measures transformed world-space arch vertices. This is a validation-space correction, not a geometry acceptance. Next full run must pass all structural checks, generate the section/top/cutaway renders, and be visually inspected before the ground-up 1/2/3-story ring stack is accepted. Keep `main` untouched and preserve the southern collapse.
+The latest full build (run `49261171390`, commit `3308c157`) completed ring-base normalization and story duplication, then failed in Task 47 because an exact floor-top lookup missed the normalized annular floor and fell back to a bearing ring at the old elevation. The web-to-bearing overlap assertion itself remains strict. The validator now selects the nearest transformed annular floor within a bounded datum tolerance and checks the fallback bearing ring elevation before using it. This is still pending a fresh full build and visual inspection. Keep `main` untouched and preserve the southern collapse.
 
 
 ### Task 69 — Shared-datum radial vault alignment
 - [x] Generate both radial-vault tiers between the three inner rings at the common first-storey bearing datum.
 - [x] Remove the incorrect one-storey downward translation that disconnected vault webs from Ring 1.
 - [ ] Full Blender build, geometry validation, and visual inspection of the stacked arcade/vault section.
+
+
+### Task 70 — Match web endpoints to normalized bearing floors
+- Select the nearest transformed annular bearing floor for each web endpoint using the expected row datum, with a bounded 0.15 m lookup tolerance.
+- Retain the strict 0.02–0.10 m measured web-shell overlap assertion; do not relax the structural contact requirement.
+- Reject a fallback tier bearing ring if its transformed elevation does not match the expected row datum.
+- Run the complete Blender build and inspect top, cutaway and radial-vault section renders before accepting the ground-up 1/2/3-story stack.
+- Status: validator correction committed; pending full build and visual proof. Keep `main` untouched.
