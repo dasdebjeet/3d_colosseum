@@ -20,11 +20,11 @@
 
 ## Task 3 — Connect the radial vaults
 
-1. **Goal:** Make the radial ribs and annular galleries read as a continuous load-bearing masonry system beneath the seating.
+1. **Goal:** Connect Ring 1 to Ring 2 and Ring 2 to Ring 3 around the complete 360-degree inner ambulacrum, including the southern side.
 2. **Reference preview:** [Colosseum vault structure](https://www.architecturecourses.org/architecture/colosseum-architecture) · [Interior overview](https://commons.wikimedia.org/wiki/File:Rome_-_Colosseum,_interior_overview.jpg).
-3. **What I'll change:** Add closed curved web panels between surviving radial ribs, preserve the two vault tiers and leave the southern collapse open.
-4. **Result:** Added and validated 92 radial-vault web panels; the cutaway render is included in the five-view review set.
-5. **Decision:** **Pending user visual acceptance.** The cutaway geometry is present, but the webs must remain clearly legible in the final review.
+3. **What I'll change:** Build one radial rib per bay and a closed web between every adjacent rib pair in both tiers; keep the outer southern ruin collapsed without deleting the inner annular vault connections.
+4. **Result:** Replaced the previous north-only 92-rib/90-web arrangement with 160 ribs and 160 web panels across both complete tiers; validators and the isolated top-plan review now cover the southern sector too.
+5. **Decision:** **Pending visual acceptance.** CI must pass, then inspect the top and bearing renders to confirm both southern ring-to-ring connections are physically present and legible.
 
 ## Task 4 — Stabilise the Blender CI build
 
