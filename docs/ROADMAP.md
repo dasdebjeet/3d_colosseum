@@ -270,3 +270,11 @@ The latest full build (run `49261171390`, commit `3308c157`) completed ring-base
 - Do not alter radial-vault springings, ring radii, stacked stories or the southern collapse.
 - Run the complete Blender build and inspect top, section and cutaway renders before accepting the reconstruction.
 - Status: datum correction committed; pending full build and visual review. Keep `main` untouched.
+
+
+### Task 73 — Complete inner-ring elevation proof
+- Include duplicated upper arcade meshes in the isolated inner-bearing elevation render, not just the original first-storey meshes.
+- Preserve the plan view and all model geometry; this is a diagnostic visibility correction only.
+- Inspect the resulting elevation for the one-, two- and three-storey rings sharing one base datum.
+- Inspect the radial-vault bearing interface in the same build to verify the vault-to-ring junction remains connected.
+- Status: render visibility fix committed; pending full build and visual review. Keep `main` untouched.
