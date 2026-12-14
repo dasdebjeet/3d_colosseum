@@ -2742,25 +2742,9 @@ def validate():
     for web in vault_webs:
         radial_start=float(web["radial_t_start"]); radial_end=float(web["radial_t_end"])
         assert abs(radial_start)<1e-6 and abs(radial_end-1.0)<1e-6, "Vault web must span both annular gallery bearing lines"
-        radial_values=[]
-        tier=int(web["vault_tier"]); lower_row=int(web["lower_gallery_row"]); upper_row=int(web["upper_gallery_row"])
-        lo=lower_row/P["cavea_rows"]; hi=upper_row/P["cavea_rows"]
-        rx0,ry0=P["arena_rx"]+3,P["arena_ry"]+3
-        rx1,ry1=P["outer_rx"]-8,P["outer_ry"]-8
-        rx_lo=rx0+(rx1-rx0)*lo; ry_lo=ry0+(ry1-ry0)*lo
-        rx_hi=rx0+(rx1-rx0)*hi; ry_hi=ry0+(ry1-ry0)*hi
-        bay=int(web.name.split("bay ")[1].split(" ")[0])-1
-        angle=2*math.pi*(bay+1)/P["bays"]
-        radial=Vector((math.cos(angle),math.sin(angle),0))
-        for v in web.data.vertices:
-            radial_values.append(v.co.x*radial.x+v.co.y*radial.y)
-        def offset_projection(rx,ry):
-            nx,ny=math.cos(angle)/rx,math.sin(angle)/ry
-            nl=math.hypot(nx,ny); nx/=nl; ny/=nl
-            return rx*math.cos(angle)**2+ry*math.sin(angle)**2+.72*(nx*math.cos(angle)+ny*math.sin(angle))
-        expected_lo=offset_projection(rx_lo,ry_lo)
-        expected_hi=offset_projection(rx_hi,ry_hi)
-        assert min(radial_values)<=expected_lo+.03 and max(radial_values)>=expected_hi-.03, "Generated vault web vertices do not reach both offset gallery corridors"
+    # Exact transformed web-edge-to-rib seam checks follow in Task 58 below;
+    # the previous radial projection test assumed pier-boundary panel edges and
+    # is no longer valid now that panels correctly terminate on rib centrelines.
     # Task 47: verify actual transformed web-shell ends overlap their
     # annular bearing courses. The previous 0.80 m gallery floor and 0.48 m
     # upper ring stopped above the web crown, leaving a 0.28–0.30 m gap.
