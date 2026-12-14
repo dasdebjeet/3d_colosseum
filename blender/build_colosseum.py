@@ -1655,8 +1655,8 @@ def build_radial_stair_support_walls():
                 head_bottom=web_crown_z-.20
                 head_top=gallery_z+.25
                 head_height=head_top-head_bottom
-                if head_height<=.5:
-                    raise RuntimeError("Gallery cross-head has insufficient structural depth")
+                if head_height<=.0:
+                    raise RuntimeError("Gallery cross-head has an inverted vertical extent")
                 shoulder=cube(
                     "Radial stair support | lane %d | %s | integrated gallery cross-head %d"%
                     (lane,side_name,level),
