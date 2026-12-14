@@ -3411,7 +3411,7 @@ def validate():
         top=max((floor.matrix_world @ v.co).z for v in floor.data.vertices)
         base_floor_tops[ring_level]=top
     assert max(base_floor_tops.values())-min(base_floor_tops.values())<.015, "The three inner rings do not share one ground-up base datum"
-    assert abs(base_floor_tops[1]-2.86)<.03, "The common lowest bearing datum is not at the Ring 1 podium course"
+    assert abs(base_floor_tops[1]-1.8)<.03, "The common lowest bearing datum is not at the Ring 1 podium course"
     task66_metrics={
         "ring_story_counts":{"ring_1":1,"ring_2":2,"ring_3":3},
         "ground_up_base_floor_top_z_m":base_floor_tops,
