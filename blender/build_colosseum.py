@@ -75,6 +75,8 @@ P = {
     # Raise all three inner annular wall crowns equally around north and south.
     "inner_ring_wall_crown_raise": 2.0,
     "inner_ring_story_height": 12*0.58,
+    # Increase both radial gaps by moving Ring 1 inward and Ring 3 outward.
+    "inner_ring_spacing_extra_m": 1.25,
     "hypogeum_depth": 5.0, "segments": 12,
 }
 
@@ -1661,6 +1663,11 @@ def build_ambulacrum_arcades():
         t=row/rows
         rx=rx0+(rx1-rx0)*t
         ry=ry0+(ry1-ry0)*t
+        radial_offset={1:-P["inner_ring_spacing_extra_m"],
+                       2:0.0,
+                       3:P["inner_ring_spacing_extra_m"]}[level]
+        rx+=radial_offset
+        ry+=radial_offset
         gallery_z=1.8+row*P["cavea_row_rise"]+.04
         spring_z=gallery_z-3.25
 
@@ -1805,17 +1812,17 @@ def build_ambulacrum_arcades():
             spandrel.rotation_euler[2]=bearing_rotation
             spandrel["bearing_depth_m"]=spandrel_depth
             spandrel["wall_bearing_overlap_each_side_m"]=(spandrel_depth-1.60)*.5
-            spandrel["wall_bottom_z_m"]=gallery_z-.30
+            spandrel["wall_bottom_z_m"]=gallery_z-1.10+.75-.04
             spandrel["spandrel_bottom_z_m"]=gallery_z-1.14
             spandrel["spandrel_top_z_m"]=gallery_z-.20
 
-        # The wall must sit directly over the arch ring, not several metres
-        # inward on a separate ellipse. Centre its 1.6 m radial thickness on
-        # the exact arch bearing line and start its bottom course 0.30 m below
-        # the outer voussoir crown. The arch and wall share a 1.6 m bearing
-        # depth, while the vertical overlap gives a robust masonry seat.
+        # Keep the annular wall crown clear of the tangential arcade doorway.
+        # The radial vault arch crown is gallery_z-0.35 m; the wall starts
+        # 0.04 m below that crown for a controlled bearing overlap. The
+        # tangential arcade arch crown remains 0.16 m below the wall soffit,
+        # leaving its opening unobstructed rather than burying the voussoirs.
         arch_crown_z=spring_z+2.15+.55
-        wall_bottom=arch_crown_z-.30
+        wall_bottom=gallery_z-1.10+.75-.04
         wall_top=gallery_z+1.85+P["inner_ring_wall_crown_raise"]
         annular_wall=ellipse_wall_normal_offset(
             "Ambulacrum | level %d | continuous 360-degree wall body"%level,
@@ -1831,13 +1838,15 @@ def build_ambulacrum_arcades():
         annular_wall["wall_bearing_bottom_z_m"]=wall_bottom
         annular_wall["wall_top_z_m"]=wall_top
         annular_wall["wall_crown_raise_m"]=P["inner_ring_wall_crown_raise"]
-        annular_wall["bearing_overlap_m"]=arch_crown_z-wall_bottom
+        annular_wall["bearing_overlap_m"]=wall_bottom-arch_crown_z
+        annular_wall["radial_vault_crown_overlap_m"]=.04
+        annular_wall["arcade_doorway_head_clearance_m"]=wall_bottom-arch_crown_z
         annular_wall["arch_bearing_depth_m"]=1.6
         annular_wall["bearing_rx_m"]=rx
         annular_wall["bearing_ry_m"]=ry
         annular_wall["bearing_vertex_samples"]=max(640,bays*8)
-        if abs((arch_crown_z-wall_bottom)-.30)>1e-6:
-            raise RuntimeError("Ambulacrum wall/arch vertical bearing overlap is not 0.30 m")
+        if abs((wall_bottom-arch_crown_z)-.16)>1e-6:
+            raise RuntimeError("Ambulacrum wall must clear the tangential arch crown by 0.16 m")
         annular_wall.hide_render=False
 
         # Short engaged radial buttresses reinforce the shared wall/arch line.
@@ -1896,6 +1905,11 @@ def build_radial_vaults():
         hi=upper_row/rows
         rx_lo=rx0+(rx1-rx0)*lo; ry_lo=ry0+(ry1-ry0)*lo
         rx_hi=rx0+(rx1-rx0)*hi; ry_hi=ry0+(ry1-ry0)*hi
+        radial_offsets={12:-P["inner_ring_spacing_extra_m"],
+                        24:0.0,
+                        36:P["inner_ring_spacing_extra_m"]}
+        rx_lo+=radial_offsets[lower_row]; ry_lo+=radial_offsets[lower_row]
+        rx_hi+=radial_offsets[upper_row]; ry_hi+=radial_offsets[upper_row]
         z_lo=common_gallery_z
         z_hi=common_gallery_z
         # Radial vault ribs occupy every bay and align with the repeated
@@ -2402,6 +2416,54 @@ def build_stacked_inner_ring_stories():
           (len(arcade_clones),len(vault_clones),story_height))
 
 
+def build_inner_ring_radial_bearing_platforms():
+    """Add flat annular landings between the ring arcades at each connected story.
+
+    These are the doorway/gallery floor bases, not roofs over the arches.
+    Their inner and outer edges overlap the existing ring bearing floors so
+    the radial circulation surface is continuous without filling the openings.
+    """
+    rows=(12,24,36)
+    rx0,ry0=P["arena_rx"]+3,P["arena_ry"]+3
+    rx1,ry1=P["outer_rx"]-8,P["outer_ry"]-8
+    offsets={12:-P["inner_ring_spacing_extra_m"],24:0.0,
+             36:P["inner_ring_spacing_extra_m"]}
+    bearing_offset=.72
+    floor_top=1.84
+    floor_thickness=.32
+    platforms=[]
+    for lower_row,upper_row,story_index in ((12,24,1),(24,36,1),(24,36,2)):
+        t0=lower_row/P["cavea_rows"]
+        t1=upper_row/P["cavea_rows"]
+        lower_rx=rx0+(rx1-rx0)*t0+offsets[lower_row]+bearing_offset
+        lower_ry=ry0+(ry1-ry0)*t0+offsets[lower_row]+bearing_offset
+        upper_rx=rx0+(rx1-rx0)*t1+offsets[upper_row]+bearing_offset
+        upper_ry=ry0+(ry1-ry0)*t1+offsets[upper_row]+bearing_offset
+        inner_rx=lower_rx+1.55-.10
+        inner_ry=lower_ry+1.55-.10
+        outer_rx=upper_rx-1.55+.10
+        outer_ry=upper_ry-1.55+.10
+        if outer_rx-inner_rx<1.0 or outer_ry-inner_ry<1.0:
+            raise RuntimeError("Radial bearing landing is too narrow to bridge the ring floors")
+        z=floor_top+(story_index-1)*P["inner_ring_story_height"]
+        platform=annular_floor(
+            "Inner radial bearing platform | rings %d-%d | story %d"%
+            (lower_row//12,upper_row//12,story_index),
+            inner_rx,inner_ry,outer_rx,outer_ry,z,floor_thickness,CUT,max(640,P["bays"]*8))
+        platform["connects_ring_pair"]="%d-%d"%(lower_row//12,upper_row//12)
+        platform["story_index"]=story_index
+        platform["floor_top_z_m"]=z
+        platform["floor_thickness_m"]=floor_thickness
+        platform["radial_clear_span_x_m"]=outer_rx-inner_rx
+        platform["radial_clear_span_y_m"]=outer_ry-inner_ry
+        platform["structural_role"]="flat annular gallery landing joining adjacent arcade doorway thresholds"
+        platforms.append(platform)
+    if len(platforms)!=3:
+        raise RuntimeError("Expected lower Ring 1-2, lower Ring 2-3 and upper Ring 2-3 bearing platforms")
+    print("TASK74 radial bearing platforms=%d; ring spacing increased by %.2f m per gap"%
+          (len(platforms),P["inner_ring_spacing_extra_m"]))
+
+
 def build_northern_vault_seating_supports():
     """Build continuous masonry haunches from fixed vault extrados to raised seats.
 
@@ -2851,8 +2913,9 @@ def validate():
     assert sum("Ambulacrum | level" in n and "continuous 360-degree wall body" in n for n in names)==3, "Each inner annular gallery needs a substantial continuous 360-degree masonry wall body"
     inner_bearing_walls=[o for o in meshes if o.name.startswith("Ambulacrum | level ") and "continuous 360-degree wall body" in o.name]
     assert len(inner_bearing_walls)==3, "All three inner wall courses must remain present"
-    assert all(abs(float(o.get("bearing_overlap_m",999))-.30)<.01 for o in inner_bearing_walls), "Inner wall bases must overlap the arch crowns by 0.30 m"
-    assert all(abs(float(o.get("wall_bearing_bottom_z_m",999))-(float(o.get("arch_crown_z_m",0))-.30))<.01 for o in inner_bearing_walls), "Inner wall bottoms must use the actual 0.30 m arch-crown bearing datum"
+    assert all(abs(float(o.get("bearing_overlap_m",999))-.16)<.01 for o in inner_bearing_walls), "Inner wall soffits must clear the tangential arch crowns by 0.16 m"
+    assert all(abs(float(o.get("wall_bearing_bottom_z_m",999))-(float(o.get("arch_crown_z_m",0))+.16))<.01 for o in inner_bearing_walls), "Inner wall bottoms must remain above the tangential arch crown"
+    assert all(float(o.get("arcade_doorway_head_clearance_m",0))>=.12 for o in inner_bearing_walls), "Annular wall must not intrude into the clear arch doorway"
     assert all(abs(float(o.get("wall_inner_normal_offset_m",999))+.08)<.01 and abs(float(o.get("wall_outer_normal_offset_m",999))-1.52)<.01 for o in inner_bearing_walls), "Inner wall faces must follow the true ellipse normal around the arch bearing line"
     assert all(abs(float(o.get("wall_center_normal_offset_m",999))-.72)<.01 for o in inner_bearing_walls), "Inner wall centreline must share the arch and pier bearing offset"
     inner_wall_crown_raise_checks=[]
@@ -3405,6 +3468,25 @@ def validate():
         base_floor_tops[ring_level]=top
     assert max(base_floor_tops.values())-min(base_floor_tops.values())<.015, "The three inner rings do not share one ground-up base datum"
     assert abs(base_floor_tops[1]-1.84)<.03, "The common lowest bearing datum is not at the Ring 1 podium course"
+    radial_platforms=[o for o in meshes if o.name.startswith("Inner radial bearing platform |")]
+    assert len(radial_platforms)==3, "The two lower ring gaps and upper Ring 2-3 gap each need a flat bearing landing"
+    platform_story_pairs={(str(o.get("connects_ring_pair","")),int(o.get("story_index",0))) for o in radial_platforms}
+    assert platform_story_pairs=={("1-2",1),("2-3",1),("2-3",2)}, "Radial bearing platforms do not cover the three required doorway connections"
+    platform_top_checks=[]
+    for platform in radial_platforms:
+        world=[(platform.matrix_world @ v.co).z for v in platform.data.vertices]
+        expected=1.84+(int(platform["story_index"])-1)*P["inner_ring_story_height"]
+        assert abs(max(world)-expected)<.015, "Radial bearing platform is not at its arcade story floor datum"
+        assert float(platform.get("radial_clear_span_x_m",0))>=1.0, "Radial bearing platform has insufficient radial span"
+        platform_top_checks.append(max(world))
+    task74_metrics={
+        "flat_radial_bearing_platforms":len(radial_platforms),
+        "platform_story_pairs":sorted("%s/story-%d"%pair for pair in platform_story_pairs),
+        "platform_top_z_m":platform_top_checks,
+        "radial_spacing_extra_per_gap_m":P["inner_ring_spacing_extra_m"],
+        "arcade_doorway_head_clearance_min_m":min(float(o.get("arcade_doorway_head_clearance_m",0)) for o in inner_bearing_walls),
+        "status":"flat landing floors bridge each ring pair at the corresponding story datum; wall soffits remain above arcade arch crowns"
+    }
     task66_metrics={
         "ring_story_counts":{"ring_1":1,"ring_2":2,"ring_3":3},
         "ground_up_base_floor_top_z_m":base_floor_tops,
@@ -3425,6 +3507,7 @@ def validate():
             "task63_north_seating_clearance":task63_metrics,
             "task64_north_vault_seating_support":task64_metrics,
             "task66_stepped_inner_ring_story_stack":task66_metrics,
+            "task74_inner_ring_doorway_bearings":task74_metrics,
             "task65_inner_ring_wall_crowns":{
                 "crown_raise_m":P["inner_ring_wall_crown_raise"],
                 "raised_full_circumference_walls":len(inner_bearing_walls),
@@ -3565,6 +3648,7 @@ def main():
         ("radial vaults", build_radial_vaults),
         ("lower inner rings to common ground-up datum", normalize_inner_ring_bases_to_common_datum),
         ("stacked inner ring arcade and vault stories", build_stacked_inner_ring_stories),
+        ("flat radial bearing platforms between inner ring doorways", build_inner_ring_radial_bearing_platforms),
         ("northern vault-to-seating masonry supports", build_northern_vault_seating_supports),
         ("arena and hypogeum", build_arena_and_hypogeum),
     ]
