@@ -557,3 +557,11 @@
 3. **What changed:** Corrected the arch-crown validator to measure transformed world-space vertices, matching the world-space metadata shifted with each ring.
 4. **Result:** Committed as a targeted validation correction; a fresh full Blender build must confirm the next structural checks and produce review renders.
 5. **Decision:** **Not accepted yet.** Do not mark the ground-up stack complete until CI passes and the actual section/top renders show all three bases and their stacked radial vaults.
+
+
+## Task 69 — Align radial vault tiers to the shared ground-up datum
+1. **Goal:** Keep both radial-vault tiers structurally connected to the three inner rings after the common-base reconstruction.
+2. **Reference preview:** The established radial-vault section and annular arcade references; both tiers must bear on the first-storey ring course.
+3. **What changed:** Generated Ring 1–2 and Ring 2–3 vault spans at the same first-storey datum and removed the incorrect one-storey downward translation.
+4. **Result:** Vault springings now align with the shared ground-up arcade datum instead of being displaced below Ring 1.
+5. **Decision:** Rebuild and inspect the section and cutaway before accepting the stacked vault geometry.
