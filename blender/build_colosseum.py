@@ -2708,40 +2708,36 @@ def validate():
         span=float(rib["radial_span_m"])
         steps=18
         stride=steps+1
-        center=Vector((rib.location.x,rib.location.y,0))
-        radial=Vector((float(rib.data.vertices[stride].co.x-rib.data.vertices[0].co.x),
-                       float(rib.data.vertices[stride].co.y-rib.data.vertices[0].co.y),0))
-        # Use the authored radial bearing coordinates to independently test
-        # the four intrados endpoints on both depth faces.
+        # The rib now continues past both bearing lines. Sample the actual
+        # generated intrados at the original bearing coordinates on both
+        # depth faces; the extended end caps are deliberately beyond them.
         p0=Vector((float(rib["lower_bearing_x_m"]),float(rib["lower_bearing_y_m"]),0))
         p1=Vector((float(rib["upper_bearing_x_m"]),float(rib["upper_bearing_y_m"]),0))
-        endpoints=(rib.data.vertices[0],rib.data.vertices[steps],
-                   rib.data.vertices[2*stride],rib.data.vertices[2*stride+steps])
-        actual_xy=[Vector((v.co.x+rib.location.x,v.co.y+rib.location.y,0)) for v in endpoints]
-        # The rib is a 1.35 m-deep solid: its two endpoint vertices sit
-        # +/-0.675 m either side of the bearing centreline. Validate their
-        # projection along the exact bearing chord, not Euclidean distance to
-        # the zero-depth ellipse point.
         chord=(p1-p0).normalized()
-        upper_errors=[abs((actual_xy[k]-p1).dot(chord)) for k in (0,2)]
-        lower_errors=[abs((actual_xy[k]-p0).dot(chord)) for k in (1,3)]
-        upper_error=min(upper_errors); lower_error=min(lower_errors)
+        mesh_width=float(rib["radial_mesh_span_m"])
+        def arch_sample_at_bearing(u_target,depth_layer):
+            phi=math.acos(max(-1.0,min(1.0,u_target/(mesh_width*.5))))
+            position=steps*phi/math.pi
+            low=int(math.floor(position)); high=min(steps,low+1)
+            fraction=position-low
+            base=depth_layer*2*stride
+            left=rib.matrix_world @ rib.data.vertices[base+low].co
+            right=rib.matrix_world @ rib.data.vertices[base+high].co
+            return left.lerp(right,fraction)
+        upper_samples=[arch_sample_at_bearing(span*.5,layer) for layer in (0,1)]
+        lower_samples=[arch_sample_at_bearing(-span*.5,layer) for layer in (0,1)]
+        upper_error=max(abs((Vector((point.x,point.y,0))-p1).dot(chord)) for point in upper_samples)
+        lower_error=max(abs((Vector((point.x,point.y,0))-p0).dot(chord)) for point in lower_samples)
         assert upper_error<.015, (
-            "Radial rib upper intrados springing misses its gallery bearing line: "
-            "bay=%s tier=%s chord_error=%.6f endpoints=%s target=%s"
-            %(rib.name,rib.get("vault_tier"),upper_error,
-              [tuple(round(c,5) for c in v) for v in actual_xy[::2]],
-              tuple(round(c,5) for c in p1))
+            "Radial rib intrados does not cross upper gallery bearing line: %s error %.6f m"
+            %(rib.name,upper_error)
         )
         assert lower_error<.015, (
-            "Radial rib lower intrados springing misses its gallery bearing line: "
-            "bay=%s tier=%s chord_error=%.6f endpoints=%s target=%s"
-            %(rib.name,rib.get("vault_tier"),lower_error,
-              [tuple(round(c,5) for c in v) for v in actual_xy[1::2]],
-              tuple(round(c,5) for c in p0))
+            "Radial rib intrados does not cross lower gallery bearing line: %s error %.6f m"
+            %(rib.name,lower_error)
         )
-        assert abs(float(endpoints[0].co.z)-float(rib["upper_spring_z_m"]))<.015
-        assert abs(float(endpoints[1].co.z)-float(rib["lower_spring_z_m"]))<.015
+        assert all(abs(point.z-float(rib["upper_spring_z_m"]))<.015 for point in upper_samples)
+        assert all(abs(point.z-float(rib["lower_spring_z_m"]))<.015 for point in lower_samples)
     for web in vault_webs:
         radial_start=float(web["radial_t_start"]); radial_end=float(web["radial_t_end"])
         assert abs(radial_start)<1e-6 and abs(radial_end-1.0)<1e-6, "Vault web must span both annular gallery bearing lines"
