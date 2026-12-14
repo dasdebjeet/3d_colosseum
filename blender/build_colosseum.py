@@ -74,7 +74,11 @@ P = {
     "north_cavea_seat_lift": 3.0,
     # Raise all three inner annular wall crowns equally around north and south.
     "inner_ring_wall_crown_raise": 2.0,
-    "inner_ring_story_height": 12*0.58,
+    "inner_ring_story_height": 12*0.58,  # normalization shift only: original row-to-row spacing
+    # A complete arcade course must stack above the previous annular wall crown,
+    # not merely advance by the 6.96 m cavea-row interval. The true bearing pitch
+    # is podium floor (1.84 m) to wall crown (12.65 m) = 10.81 m.
+    "inner_ring_stack_pitch_m": (1.8+12*0.58+.04+1.85+2.0)-1.84,
     # Increase both radial gaps by moving Ring 1 inward and Ring 3 outward.
     "inner_ring_spacing_extra_m": 1.25,
     "hypogeum_depth": 5.0, "segments": 12,
@@ -2381,7 +2385,7 @@ def normalize_inner_ring_bases_to_common_datum():
 
 def build_stacked_inner_ring_stories():
     """Stack the inner arcade assemblies as a stepped 1/2/3-storey system."""
-    story_height=float(P["inner_ring_story_height"])
+    stack_pitch=float(P["inner_ring_stack_pitch_m"])
     scene=bpy.context.scene
     arcade_clones=[]
     for ring_level,extra_stories in ((2,1),(3,2)):
@@ -2390,7 +2394,7 @@ def build_stacked_inner_ring_stories():
         if not sources:
             raise RuntimeError("Cannot stack missing ambulacrum ring level %d"%ring_level)
         for story_index in range(2,extra_stories+2):
-            offset=story_height*(story_index-1)
+            offset=stack_pitch*(story_index-1)
             for source in sources:
                 duplicate=source.copy()
                 duplicate.data=source.data.copy()
@@ -2402,7 +2406,7 @@ def build_stacked_inner_ring_stories():
                 duplicate["stacked_ring_level"]=ring_level
                 duplicate["stacked_story_index"]=story_index
                 duplicate["stacked_story_offset_m"]=offset
-                duplicate["stacked_story_height_m"]=story_height
+                duplicate["stacked_story_height_m"]=stack_pitch
                 duplicate["structural_role"]="vertically stacked load-bearing arcade course"
                 arcade_clones.append(duplicate)
     vault_sources=[o for o in list(scene.objects)
@@ -2414,19 +2418,19 @@ def build_stacked_inner_ring_stories():
         duplicate=source.copy()
         duplicate.data=source.data.copy()
         scene.collection.objects.link(duplicate)
-        duplicate.location.z+=story_height
+        duplicate.location.z+=stack_pitch
         suffix=source.name.split(" | ",2)[-1]
         duplicate.name="Stacked radial vault | ring 2-3 | story 2 | %s"%suffix
         duplicate["stacked_source_object"]=source.name
         duplicate["stacked_ring_pair"]="2-3"
         duplicate["stacked_story_index"]=2
-        duplicate["stacked_story_offset_m"]=story_height
+        duplicate["stacked_story_offset_m"]=stack_pitch
         duplicate["structural_role"]="vertically stacked radial-vault course"
         vault_clones.append(duplicate)
     if not arcade_clones or not vault_clones:
         raise RuntimeError("The stepped inner-ring story stack was not generated")
-    print("TASK66 stacked arcade clones=%d radial-vault clones=%d story_height=%.3fm"%
-          (len(arcade_clones),len(vault_clones),story_height))
+    print("TASK66 stacked arcade clones=%d radial-vault clones=%d stack_pitch=%.3fm"%
+          (len(arcade_clones),len(vault_clones),stack_pitch))
 
 
 def build_inner_ring_radial_bearing_platforms():
@@ -2458,7 +2462,7 @@ def build_inner_ring_radial_bearing_platforms():
         outer_ry=upper_ry-1.55+.10
         if outer_rx-inner_rx<1.0 or outer_ry-inner_ry<1.0:
             raise RuntimeError("Radial bearing landing is too narrow to bridge the ring floors")
-        z=floor_top+(story_index-1)*P["inner_ring_story_height"]
+        z=floor_top+(story_index-1)*P["inner_ring_stack_pitch_m"]
         platform=annular_floor(
             "Inner radial bearing platform | rings %d-%d | story %d"%
             (lower_row//12,upper_row//12,story_index),
@@ -3435,7 +3439,7 @@ def validate():
                and int(o.get("stacked_story_index",0))==story_index]
         source_group=[o for o in meshes if o.name.startswith("Ambulacrum | level %d |"%ring_level)]
         assert len(group)==len(source_group), "A stacked arcade story is missing matching piers, arches, walls, floors or returns"
-        offset=(story_index-1)*P["inner_ring_story_height"]
+        offset=(story_index-1)*P["inner_ring_stack_pitch_m"]
         for obj in group:
             source=bpy.data.objects.get(str(obj.get("stacked_source_object","")))
             assert source is not None, "A stacked arcade component has no source mesh"
@@ -3455,12 +3459,12 @@ def validate():
     for obj in stacked_vaults:
         source=bpy.data.objects.get(str(obj.get("stacked_source_object","")))
         assert source is not None, "A stacked radial-vault component has no source mesh"
-        assert abs(float(obj.get("stacked_story_offset_m",0))-P["inner_ring_story_height"])<.001
+        assert abs(float(obj.get("stacked_story_offset_m",0))-P["inner_ring_stack_pitch_m"])<.001
         src_min=min((source.matrix_world @ v.co).z for v in source.data.vertices)
         src_max=max((source.matrix_world @ v.co).z for v in source.data.vertices)
         dst_min=min((obj.matrix_world @ v.co).z for v in obj.data.vertices)
         dst_max=max((obj.matrix_world @ v.co).z for v in obj.data.vertices)
-        assert abs((dst_min-src_min)-P["inner_ring_story_height"])<.015
+        assert abs((dst_min-src_min)-P["inner_ring_stack_pitch_m"])<.015
         assert abs((dst_max-src_max)-P["inner_ring_story_height"])<.015
     vertical_pier_bearings=[]
     for ring_level,story_index in sorted(expected_arcade_stories):
@@ -3497,7 +3501,7 @@ def validate():
     platform_top_checks=[]
     for platform in radial_platforms:
         world=[(platform.matrix_world @ v.co).z for v in platform.data.vertices]
-        expected=1.84+(int(platform["story_index"])-1)*P["inner_ring_story_height"]
+        expected=1.84+(int(platform["story_index"])-1)*P["inner_ring_stack_pitch_m"]
         assert abs(max(world)-expected)<.015, "Radial bearing platform is not at its arcade story floor datum"
         assert float(platform.get("radial_clear_span_x_m",0))>=1.0, "Radial bearing platform has insufficient radial span"
         platform_top_checks.append(max(world))
@@ -3513,7 +3517,8 @@ def validate():
         "ring_story_counts":{"ring_1":1,"ring_2":2,"ring_3":3},
         "ground_up_base_floor_top_z_m":base_floor_tops,
         "ground_up_base_datum_spread_m":max(base_floor_tops.values())-min(base_floor_tops.values()),
-        "story_height_m":P["inner_ring_story_height"],
+        "normalization_row_interval_m":P["inner_ring_story_height"],
+        "stack_pitch_m":P["inner_ring_stack_pitch_m"],
         "additional_arcade_components":len(stacked_arcades),
         "upper_radial_vault_arches":len(upper_arches),
         "upper_radial_vault_webs":len(upper_webs),
