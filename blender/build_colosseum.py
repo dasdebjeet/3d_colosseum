@@ -2874,7 +2874,7 @@ def validate():
     for web in vault_webs:
         tier=int(web["vault_tier"])
         web_bay=int(web.name.split("bay ")[1].split(" ")[0])-1
-        for angular_idx,rib_bay in ((0,web_bay),(4,(web_bay+1)%P["bays"])):
+        for angular_idx,rib_bay in ((0,web_bay),(8,(web_bay+1)%P["bays"])):
             rib=bpy.data.objects.get("Radial vault | tier %d | bay %02d | arch"%(tier,rib_bay+1))
             if rib is None:
                 raise AssertionError("Missing neighbouring radial rib for web seam: %s"%web.name)
