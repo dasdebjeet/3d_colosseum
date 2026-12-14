@@ -413,3 +413,12 @@ The latest full build (run `49261171390`, commit `3308c157`) completed ring-base
 - Keep the existing footprint-on-bearing-band and strict contact assertions; do not weaken geometry validation.
 - Re-run full Blender CI and inspect the new build-report metrics plus the support and vault renders.
 - Status: validation instrumentation committed on development; full Blender CI and visual review pending. Keep main untouched, do not scale the overall structure, and preserve the southern collapse.
+
+
+### Task 90 — Expand the radial footprint to accommodate the cavea
+- Extend the outer elliptical footprint by 5 m on each radial axis while retaining the arena dimensions and 48-row seating count.
+- Increase the cavea radial run from 40 m to 45 m; with 16.32 m total rise this targets a nominal 19.93° seating slope and 0.9375 m tread run per row.
+- Derive the second outer-style arcade, southern inner wall and northern connector bearing ellipses from the expanded outer datum instead of retaining stale fixed radii.
+- Preserve the three concentric inner-ring story counts, radial-vault bearing logic, podium relationships, historic buttresses and southern collapse; do not uniformly scale vertical dimensions.
+- Validate the actual generated geometry and inspect full, top, seating-section, arcade-elevation and radial-vault renders before visual acceptance.
+- Status: source and documentation committed on development; full Blender validation, visual inspection and Pages deployment pending.
