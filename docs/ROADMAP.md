@@ -201,3 +201,11 @@ Dimensions not directly established by reliable references remain explicit recon
 - Updated it to match the actual 24×16 grid: angular edges 0 and 16, 25 radial samples and a 25-vertex row stride.
 - Kept the 0.015 m seam tolerance unchanged; only the sampling coordinates and indexing were corrected.
 - Status: validator correction committed; await full Blender validation, underside render inspection and Pages deployment. Task 59 remains open.
+
+
+### Task 63 — separate northern seating elevation from radial-vault bearing levels
+- Raise only the surviving northern seat treads and risers by 3.0 m; preserve the existing southern collapse.
+- Keep radial ribs, double-curved webs, ring arches, ambulacrum floors and vault bearing elevations unchanged.
+- Raise the north retaining-wall crown to meet the revised seat soffit.
+- Add transformed-mesh clearance validation from northern vault-web vertices to the raised seating underside.
+- Status: implementation committed; pending Blender validation, section render inspection and development Pages deployment.

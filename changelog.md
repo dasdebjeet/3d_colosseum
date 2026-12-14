@@ -507,3 +507,12 @@
 3. **What changed:** Updated Task 58 to sample angular boundaries 0 and 16, all 25 radial vertices, and the correct 25-vertex row stride.
 4. **Result:** The seam validator now follows the generated 24 × 16 mesh layout; full Blender validation and visual inspection remain pending.
 5. **Decision:** **Not accepted yet.** Keep the 0.015 m seam tolerance unchanged and require successful full-build validation plus underside render inspection.
+
+
+## Task 63 — raise northern seating above the fixed radial vaults
+
+1. **Goal:** Restore the correct vertical order: radial vaults below, surviving northern seating above.
+2. **Reference preview:** Run 435 passed Blender validation and Pages deployment, but the northern seating still visually occupied the vault zone.
+3. **What changed:** Raised northern seat treads and risers by 3.0 m, lifted the north retaining-wall crown to meet them, and left radial vaults, ring arches and gallery bearing datums unchanged.
+4. **Result:** Added transformed-mesh clearance checks between sampled northern vault-web vertices and the seating soffit; awaiting CI and render inspection.
+5. **Decision:** **Not accepted yet.** Accept only after the northern section visibly shows seating above intact vaults and both build validation and Pages deployment pass.

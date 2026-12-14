@@ -70,6 +70,8 @@ P = {
     "bays": 80, "facade_depth": 4.2,
     # A steeper, taller seating bowl: 48 rows rise 0.58 m per row.
     "cavea_rows": 48, "cavea_row_rise": 0.58, "cavea_inner_scale": 1.10,
+    # Raise surviving northern seating above the fixed radial-vault extrados.
+    "north_cavea_seat_lift": 3.0,
     "hypogeum_depth": 5.0, "segments": 12,
 }
 
@@ -1240,6 +1242,8 @@ def build_cavea():
         for sector in range(4):
             base_start=sector*math.pi/2+.12
             base_end=(sector+1)*math.pi/2-.12
+            seat_lift=(P["north_cavea_seat_lift"]
+                       if math.sin((base_start+base_end)*.5)>0 else 0.0)
             # The upper southern cavea has also suffered progressive collapse.
             # Preserve full seating inward, then expose increasingly broad,
             # stepped losses across the outer southern tiers.
@@ -1263,7 +1267,7 @@ def build_cavea():
                 if end-start<.02:
                     continue
                 n=20; verts=[]; faces=[]
-                for zz in (z-.26,z):
+                for zz in (z-.26+seat_lift,z+seat_lift):
                     for rscale in (1.0,1.018):
                         for j in range(n+1):
                             a=start+(end-start)*j/n
@@ -1281,9 +1285,10 @@ def build_cavea():
                     (0,stride,3*stride,2*stride),
                     (n,2*stride+n,3*stride+n,stride+n),
                 ]
-                mesh_obj("Cavea | row %02d sector %d fragment %d"%
-                         (row+1,sector+1,fragment),verts,faces,
-                         WOOD if row>rows-7 else MARBLE if row<5 else TRAV)
+                seat=mesh_obj("Cavea | row %02d sector %d fragment %d"%
+                              (row+1,sector+1,fragment),verts,faces,
+                              WOOD if row>rows-7 else MARBLE if row<5 else TRAV)
+                seat["north_seating_lift_m"]=seat_lift
                 # Close the exposed vertical step between successive
                 # seating treads. These short masonry risers overlap the
                 # tread edges and turn the thin horizontal bands into a
@@ -1291,7 +1296,8 @@ def build_cavea():
                 riser=ellipse_wall_sector(
                     "Cavea | row %02d sector %d riser %d"%
                     (row+1,sector+1,fragment),
-                    rx+.22,ry+.22,.30,z-P["cavea_row_rise"],z-.04,
+                    rx+.22,ry+.22,.30,
+                    z-P["cavea_row_rise"]+seat_lift,z-.04+seat_lift,
                     TUFA if row%6==0 else TRAV,start,end,20
                 )
                 riser.hide_render=False
@@ -1569,7 +1575,9 @@ def build_radial_stair_support_walls():
                 ty/=tangent_len
                 cx=x+tx*side*lane_half_width
                 cy=y+ty*side*lane_half_width
-                top_z=1.8+t*(P["cavea_rows"]*P["cavea_row_rise"])-seating_clearance
+                north_lane_lift=(P["north_cavea_seat_lift"] if lane==2 else 0.0)
+                top_z=(1.8+t*(P["cavea_rows"]*P["cavea_row_rise"])
+                       +north_lane_lift-seating_clearance)
                 # A broad trapezoidal retaining web: fixed foundation,
                 # inclined crown directly beneath the seating profile.
                 for offset in (-wall_thickness*.5,wall_thickness*.5):
@@ -2926,6 +2934,42 @@ def validate():
         "web_to_rib_seam_gap_max_m":max(task58_seam_gaps),
         "web_to_rib_seam_status":"all web intrados edges meet adjacent radial ribs in transformed mesh space",
     }
+    # Task 63: verify that northern seating is above the actual transformed
+    # radial-vault web, not merely above the narrow rib extrados.
+    task63_web_seat_clearances=[]
+    for web in vault_webs:
+        lower_row=int(web["lower_gallery_row"])
+        upper_row=int(web["upper_gallery_row"])
+        web_bay=int(web.name.split("bay ")[1].split(" ")[0])-1
+        a0=2*math.pi*(web_bay+.5)/P["bays"]
+        a1=2*math.pi*(web_bay+1.5)/P["bays"]
+        for angular_idx in range(17):
+            angle=a0+(a1-a0)*angular_idx/16
+            # Omit the radial vomitorium gaps and the north stair opening.
+            if (math.sin(angle)<=0.0 or
+                min(angle,abs(angle-math.pi/2),math.pi-angle)<.12):
+                continue
+            for radial_idx in range(25):
+                local_t=radial_idx/24
+                row=lower_row+(upper_row-lower_row)*local_t
+                seat_soffit=(1.8+row*P["cavea_row_rise"]
+                             +P["north_cavea_seat_lift"]-.26)
+                web_idx=angular_idx*25+radial_idx
+                web_top_z=(web.matrix_world @ web.data.vertices[web_idx].co).z
+                clearance=seat_soffit-web_top_z
+                task63_web_seat_clearances.append(clearance)
+                assert clearance>=.12, (
+                    "Northern seating must clear the fixed radial-vault web by at least 0.12 m: "
+                    "%s clearance %.4f m"%(web.name,clearance)
+                )
+    assert task63_web_seat_clearances, "Task 63 did not sample any northern radial-vault web vertices"
+    task63_metrics={
+        "north_seating_lift_m":P["north_cavea_seat_lift"],
+        "vault_web_to_seating_clearance_min_m":min(task63_web_seat_clearances),
+        "vault_web_to_seating_vertex_checks":len(task63_web_seat_clearances),
+        "vault_elevation_changed":False,
+        "status":"northern seating is raised above the unchanged radial-vault webs",
+    }
     # Match the cavea radii used by build_cavea(); keep these local to
     # validation so the analytical clearance check is self-contained.
     rx0,ry0=P["arena_rx"]+3,P["arena_ry"]+3
@@ -3081,6 +3125,7 @@ def validate():
     return {"task47_transformed_bearing_interface":task47_bearing_metrics,
             "task57_three_ring_arch_junction":task57_junction_metrics,
             "task58_web_to_rib_seams":task58_seam_metrics,
+            "task63_north_seating_clearance":task63_metrics,
             "task51_floor_stair_measurements":"task51-floor-stair-measurements.json",
             "task51_lane2_stair_minus_passage_datum_min_m":task51_metrics["stair_minus_passage_datum_min_m"],
             "task51_lane2_stair_minus_passage_datum_max_m":task51_metrics["stair_minus_passage_datum_max_m"],
