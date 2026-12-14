@@ -3972,30 +3972,54 @@ def main():
     for ob,was_hidden in bearing_elevation_visibility:
         ob.hide_render=was_hidden
 
-    # Close inspection of the middle arcade tier. Keep only its arches, piers,
-    # spandrels and annular wall so the 0.30 m crown overlap is readable across
-    # several adjacent bays rather than compressed into the full-ellipse view.
+    # Task 75 follow-up: frame a real lower-wall / upper-arcade bearing
+    # junction. The former full-ellipse crop was dominated by empty space and
+    # omitted the duplicated upper course, so it could not prove the stack.
     bearing_closeup_visibility=[]
+    selected_bay=20
+    lower_prefix="Ambulacrum | level 2 |"
+    upper_prefix="Stacked arcade | ring 2 | story 2 |"
+    keep_names=(
+        lower_prefix+"bay %02d |"%selected_bay,
+        upper_prefix+"bay %02d |"%selected_bay,
+    )
+    focus_objects=[]
     for ob in scene.objects:
-        if ob.type=="MESH":
-            bearing_closeup_visibility.append((ob,ob.hide_render))
-            # This is a diagnostic isolation pass: hide every mesh from the
-            # rest of the monument, not merely the other named ambulacrum
-            # tiers. Keep only middle-tier arches, piers, spandrels and the
-            # continuous annular wall. Radial returns are excluded because
-            # they cross the bearing interface in this camera view.
-            keep_for_closeup=(
-                ob.name.startswith("Ambulacrum | level 2 |")
-                and "radial wall return" not in ob.name
-            )
-            ob.hide_render=not keep_for_closeup
+        if ob.type!="MESH":
+            continue
+        bearing_closeup_visibility.append((ob,ob.hide_render))
+        name=ob.name
+        is_bay_piece=name.startswith(keep_names)
+        is_lower_wall=name=="Ambulacrum | level 2 | continuous 360-degree wall body"
+        # Retain the supporting annular wall and the complete upper arcade
+        # bay (pier, arch and spandrel); omit unrelated rings and vaults.
+        keep_for_closeup=is_bay_piece or is_lower_wall
+        ob.hide_render=not keep_for_closeup
+        if is_bay_piece:
+            focus_objects.append(ob)
+    if not focus_objects:
+        raise RuntimeError("Task 75 bearing close-up could not find lower and upper Ring 2 bay 20 geometry")
+    focus_points=[]
+    for ob in focus_objects:
+        focus_points.extend(ob.matrix_world @ vertex.co for vertex in ob.data.vertices)
+    if len(focus_points)<20:
+        raise RuntimeError("Task 75 bearing close-up has insufficient actual mesh vertices")
+    focus_min=Vector((min(p.x for p in focus_points),min(p.y for p in focus_points),min(p.z for p in focus_points)))
+    focus_max=Vector((max(p.x for p in focus_points),max(p.y for p in focus_points),max(p.z for p in focus_points)))
+    focus_center=(focus_min+focus_max)*.5
+    radial_view=Vector((focus_center.x,focus_center.y,0))
+    if radial_view.length<1e-6:
+        radial_view=Vector((0,-1,0))
+    else:
+        radial_view.normalize()
     closeup_cam=setup_camera(
-        "Presentation | middle inner bearing close-up",
-        (0,-122,34),(0,-50,16),27,
+        "Presentation | Task 75 stacked arcade bearing junction",
+        focus_center+radial_view*34+Vector((0,0,8)),
+        focus_center,16,
         OUT/"colosseum-inner-bearing-closeup.png",
     )
     closeup_cam.data.type="ORTHO"
-    closeup_cam.data.ortho_scale=27
+    closeup_cam.data.ortho_scale=16
     render_plate()
     for ob,was_hidden in bearing_closeup_visibility:
         ob.hide_render=was_hidden
