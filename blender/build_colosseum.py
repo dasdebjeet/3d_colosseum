@@ -3831,7 +3831,12 @@ def main():
     for ob in scene.objects:
         if ob.type=="MESH":
             bearing_elevation_visibility.append((ob,ob.hide_render))
-            ob.hide_render=not ob.name.startswith("Ambulacrum |")
+            # Include the duplicated upper arcade courses as well as the
+            # original ground-up rings; otherwise this elevation falsely
+            # shows only the first story and hides the 1/2/3-storey stack.
+            is_inner_arcade=(ob.name.startswith("Ambulacrum |") or
+                             ob.name.startswith("Stacked arcade |"))
+            ob.hide_render=not is_inner_arcade
     elevation_cam=setup_camera(
         "Presentation | isolated inner bearing elevation",
         (0,-190,28),(0,0,28),105,
