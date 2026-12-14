@@ -618,6 +618,13 @@
 ## Task 76 — Prove the stacked arcade bearing junction in a focused render
 1. **Goal:** Make the lower wall crown, upper pier bearing and upper arch springing readable in one close-up render.
 2. **Reference preview:** Task 75 run 49325962668 passed and deployed, but the existing close-up was framed around empty space and showed only the lower arcade course; it did not prove the upper-story junction.
-3. **What changed:** Replaced the old crop with an isolated Ring 2 bay-20 study containing the lower annular wall and matching upper-story arch, pier and spandrel meshes; camera framing is derived from the selected geometry bounds.
-4. **Result:** The full preview now requires a focused stacked-bearing close-up alongside the elevation and radial-vault interface; missing source geometry fails the build rather than producing an empty plate.
-5. **Decision:** Inspect the new render before accepting the stack visually; preserve the 1/2/3-storey layout, common base datum, radial vaults and southern collapse. Keep main untouched.
+3. **What changed:** Replaced the old crop with an isolated Ring 2 bay-20 study; the first attempt failed because the selection prefix omitted the space before `bay`.
+4. **Result:** The close-up selection has been corrected to match the actual object names; the next full preview must still prove the bearing junction visually.
+5. **Decision:** Keep Task 76 open until the corrected close-up is inspected; preserve the 1/2/3-storey layout, common base datum, radial vaults and southern collapse. Keep main untouched.
+
+## Task 77 — Reduce the cavea seating slope
+1. **Goal:** Make the 48-row seating profile safer and more plausible without distorting the Colosseum's overall historic footprint.
+2. **Reference preview:** The existing 0.58 m rise over an approximately 0.83 m radial tread run produced a nominal slope of about 35 degrees, making the seating look uncomfortably steep.
+3. **What changed:** Reduced the per-row rise to 0.42 m, lowering the total 48-row rise from 27.84 m to 20.16 m and the nominal slope to about 27 degrees; recalculated the 12-row normalization interval and complete arcade-course bearing pitch from the revised profile.
+4. **Result:** All generated seating, stairs, gallery levels, retaining profiles and vault-to-seat checks derive from the shared rise parameter; the outer footprint and southern collapse remain unchanged. Also corrected the focused bearing render's bay-name selection.
+5. **Decision:** Run the full Blender validation and inspect seating cross-section, top, three-quarter, elevation and vault-interface renders before accepting the redesign. Keep main untouched.
