@@ -2869,10 +2869,15 @@ def validate():
             for radial_idx in range(13):
                 t=radial_idx/12
                 phi=math.acos(max(-1.0,min(1.0,2*t-1)))
-                rib_idx=round(18*phi/math.pi)
+                rib_position=18*phi/math.pi
+                rib_low=int(math.floor(rib_position))
+                rib_high=min(18,rib_low+1)
+                rib_fraction=rib_position-rib_low
                 rib_layer=2*19
-                rib_point=((rib.matrix_world @ rib.data.vertices[rib_idx].co)+
-                           (rib.matrix_world @ rib.data.vertices[rib_layer+rib_idx].co))*.5
+                def rib_centre_at(index):
+                    return ((rib.matrix_world @ rib.data.vertices[index].co)+
+                            (rib.matrix_world @ rib.data.vertices[rib_layer+index].co))*.5
+                rib_point=rib_centre_at(rib_low).lerp(rib_centre_at(rib_high),rib_fraction)
                 web_idx=angular_idx*13+radial_idx
                 web_point=web.matrix_world @ web.data.vertices[web_idx].co
                 gap=(rib_point-web_point).length
