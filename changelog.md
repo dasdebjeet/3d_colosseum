@@ -589,3 +589,11 @@
 3. **What changed:** Raised only Ring 1's lowest annular bearing floor to 1.84 m and synchronized the scene datum and validator expectation; the ring walls and vault geometry remain unchanged.
 4. **Result:** The three base-floor top faces now target the same 1.84 m podium datum, with the validator still requiring less than 0.015 m spread.
 5. **Decision:** Pending a fresh full Blender build and visual inspection of the complete ground-up stack.
+
+
+## Task 73 — Show the complete 1/2/3-storey ring stack in elevation
+1. **Goal:** Make the visual review render expose the complete vertical stack of the three inner ring walls.
+2. **Reference preview:** Run 49307187841 passed geometry validation, but its isolated inner-bearing elevation hid all objects named `Stacked arcade |`, showing only the original first-storey assemblies.
+3. **What changed:** Updated the elevation render visibility to include both original `Ambulacrum |` meshes and all duplicated `Stacked arcade |` meshes; geometry is unchanged.
+4. **Result:** The next elevation preview will show Ring 1's single storey, Ring 2's two storeys and Ring 3's three storeys together from the shared base.
+5. **Decision:** Pending the next full build and visual inspection of the corrected elevation alongside the radial-vault interface render.
