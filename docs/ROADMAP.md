@@ -235,3 +235,8 @@ Dimensions not directly established by reliable references remain explicit recon
 - Rebuild the upper courses from these corrected bases: Ring 1 one storey, Ring 2 two storeys and Ring 3 three storeys.
 - Add mesh-derived checks proving the three lowest annular bearing floors share one elevation before accepting the stack.
 - Status: implementation committed; pending full Blender validation, section/render inspection and development Pages deployment.
+
+
+### Active structural QA — ground-up inner ring stack (Task 68)
+
+The latest full build (run `49260655193`, commit `7e2a754`) completed ring-base normalization and story duplication, then failed because the arch-crown validator compared local mesh Z coordinates against shifted world-elevation metadata. The validator now measures transformed world-space arch vertices. This is a validation-space correction, not a geometry acceptance. Next full run must pass all structural checks, generate the section/top/cutaway renders, and be visually inspected before the ground-up 1/2/3-story ring stack is accepted. Keep `main` untouched and preserve the southern collapse.
