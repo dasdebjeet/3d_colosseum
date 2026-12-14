@@ -1667,9 +1667,10 @@ def build_ambulacrum_arcades():
             "Ambulacrum | level %d | visible annular bearing floor"%level,
             rx+bearing_offset-1.55,ry+bearing_offset-1.55,
             rx+bearing_offset+1.55,ry+bearing_offset+1.55,
-            floor_top_z,.80,TUFA,0.0,2*math.pi,max(360,bays*8),False)
+            floor_top_z,1.14,TUFA,0.0,2*math.pi,max(360,bays*8),False)
         footing_floor["bearing_floor_top_z_m"]=floor_top_z
-        footing_floor["bearing_floor_thickness_m"]=.80
+        footing_floor["bearing_floor_thickness_m"]=1.14
+        footing_floor["vault_web_bearing_overlap_m"]=.04
         footing_floor["bearing_floor_radial_width_m"]=3.10
         footing_floor["supports_ambulacrum_level"]=level
 
@@ -1997,7 +1998,8 @@ def build_radial_vaults():
         annular_floor_sector(
             "Radial vault | tier %d | upper bearing ring"%tier,
             rx_hi-1.1,ry_hi-1.1,rx_hi+1.1,ry_hi+1.1,
-            z_hi-.34,.48,TUFA,.035,math.pi-.035,240
+            z_hi-.34,.84,TUFA,math.radians(345),
+            2*math.pi+math.radians(195),280,False
         )
         annular_floor_sector("Section | radial vault bearing tier %d"%tier,
                              rx_hi-1.1,ry_hi-1.1,rx_hi+1.1,ry_hi+1.1,
@@ -2713,10 +2715,10 @@ def validate():
         expected_lo=rx_lo*math.cos(angle)**2+ry_lo*math.sin(angle)**2
         expected_hi=rx_hi*math.cos(angle)**2+ry_hi*math.sin(angle)**2
         assert min(radial_values)<=expected_lo+.02 and max(radial_values)>=expected_hi-.02, "Generated vault web vertices do not reach both gallery corridors"
-    # Task 47: measure the actual transformed web-shell ends against
-    # the actual annular floor/ring meshes. The spring endpoint alone is not
-    # the web's bearing face: layer 0 is the upper shell surface and layer 1
-    # is its 0.32 m lower shell offset. Record the real vertical separation.
+    # Task 47: verify actual transformed web-shell ends overlap their
+    # annular bearing courses. The previous 0.80 m gallery floor and 0.48 m
+    # upper ring stopped above the web crown, leaving a 0.28–0.30 m gap.
+    # Deepen the bearing courses while keeping their top elevations fixed.
     bearing_floors=[
         o for o in meshes
         if o.name.startswith("Ambulacrum | level ")
@@ -2755,22 +2757,22 @@ def validate():
                     raise AssertionError("Task 47 upper bearing ring is missing for row %d"%row)
                 support_z=[(support.matrix_world @ v.co).z for v in support.data.vertices]
                 support_range=(min(support_z),max(support_z))
-            gap=support_range[0]-world_top
-            task47_endpoint_gaps.append(gap)
+            overlap=world_top-support_range[0]
+            task47_endpoint_gaps.append(overlap)
             task47_endpoint_checks+=1
-            assert gap>0.0, (
-                "Task 47 expected a measurable bearing interface, but the web "
-                "intersects/penetrates its support: %s row %d gap %.5f m"%
-                (web.name,row,gap)
+            assert .02<=overlap<=.10, (
+                "Task 47 web must overlap its transformed annular bearing course "
+                "by 0.02–0.10 m: %s row %d overlap %.5f m"%
+                (web.name,row,overlap)
             )
     assert task47_endpoint_checks==len(vault_webs)*2, (
         "Task 47 did not inspect both transformed web ends in every surviving bay")
     task47_bearing_metrics={
         "transformed_web_endpoint_checks":task47_endpoint_checks,
-        "web_to_support_vertical_gap_min_m":min(task47_endpoint_gaps),
-        "web_to_support_vertical_gap_max_m":max(task47_endpoint_gaps),
-        "web_to_support_vertical_gap_mean_m":sum(task47_endpoint_gaps)/len(task47_endpoint_gaps),
-        "contact_status":"no mesh contact; positive vertical separation measured",
+        "web_to_support_vertical_overlap_min_m":min(task47_endpoint_gaps),
+        "web_to_support_vertical_overlap_max_m":max(task47_endpoint_gaps),
+        "web_to_support_vertical_overlap_mean_m":sum(task47_endpoint_gaps)/len(task47_endpoint_gaps),
+        "contact_status":"web shell overlaps annular bearing courses; transformed vertical interface validated",
     }
     # Match the cavea radii used by build_cavea(); keep these local to
     # validation so the analytical clearance check is self-contained.
