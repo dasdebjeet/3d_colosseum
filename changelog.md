@@ -462,3 +462,12 @@
 3. **Change:** Correct passage-vault, stair-tread and wall-base curves onto the X=0 YZ cut plane, and derive camera centering from the actual Y-axis bounds rather than the now-constant X coordinate; add plane and extent assertions.
 4. **Result:** Run 402 passed the full Blender build, geometry validation, preview generation and development Pages deployment. The inspected section now visibly plots the actual passage-vault intersections, stair-tread edges and generated wall-base datum with correct YZ framing.
 5. **Decision:** Accepted as a diagnostic repair only. The section verifies the generated geometry profile; it does not establish an archaeological floor slab or alter monument geometry.
+
+
+## Task 57 — expose the three-ring radial-vault junction
+
+1. **Goal:** Verify that corresponding arches on all three annular ring walls physically join the radial-vault ribs.
+2. **Reference preview:** Focused three-ring junction view, showing both radial-vault tiers and the matching bay-16 arcade arches at all three levels.
+3. **What I'll change:** Measure actual transformed rib-end vertices against the corresponding ring-wall arch crowns; expose both tiers and all three ring levels in one diagnostic render.
+4. **Result:** Added per-junction mesh measurements and expanded the bearing-interface preview. The existing web-to-floor overlap check remains separate and cannot stand in for arch continuity.
+5. **Decision:** **Diagnostic only; not accepted.** Await Run 407 measurements and visual inspection before changing the radial-vault geometry. Preserve the southern collapse.
