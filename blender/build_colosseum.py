@@ -1971,20 +1971,42 @@ def build_radial_vaults():
             right_hi=bearing_point(rx_hi,ry_hi,a1)
             verts=[]
             layer_size=(web_angular_steps+1)*(web_radial_steps+1)
+            boundary_ribs={
+                0:bpy.data.objects.get("Radial vault | tier %d | bay %02d | arch"%(tier,i+1)),
+                web_angular_steps:bpy.data.objects.get("Radial vault | tier %d | bay %02d | arch"%(tier,next_i+1)),
+            }
+            if any(rib is None for rib in boundary_ribs.values()):
+                raise RuntimeError("Radial vault web is missing one of its neighbouring rib meshes")
             for layer in range(2):
                 thickness_offset=.32*layer
                 for angular_idx in range(web_angular_steps+1):
-                    angle=a0+(a1-a0)*angular_idx/web_angular_steps
                     for radial_idx in range(web_radial_steps+1):
                         local_t=radial_idx/web_radial_steps
                         t=web_t0+(web_t1-web_t0)*local_t
-                        lower_point=left_lo.lerp(right_lo,angular_idx/web_angular_steps)
-                        upper_point=left_hi.lerp(right_hi,angular_idx/web_angular_steps)
-                        point=lower_point.lerp(upper_point,t)
-                        x,y=point.x,point.y
-                        base_z=spring+(spring_end-spring)*local_t
-                        arch_profile=math.sqrt(max(0.0,1.0-(2.0*local_t-1.0)**2))
-                        z=base_z+rise*arch_profile-thickness_offset
+                        if angular_idx in boundary_ribs:
+                            # Reuse the exact generated rib centreline at both
+                            # web edges; independent analytic sampling left a
+                            # small polygonal seam between the two meshes.
+                            rib=boundary_ribs[angular_idx]
+                            phi=math.acos(max(-1.0,min(1.0,2.0*t-1.0)))
+                            rib_position=18*phi/math.pi
+                            rib_low=int(math.floor(rib_position))
+                            rib_high=min(18,rib_low+1)
+                            fraction=rib_position-rib_low
+                            rib_layer=2*19
+                            def rib_centre_at(index):
+                                return ((rib.matrix_world @ rib.data.vertices[index].co)+
+                                        (rib.matrix_world @ rib.data.vertices[rib_layer+index].co))*.5
+                            point=rib_centre_at(rib_low).lerp(rib_centre_at(rib_high),fraction)
+                            x,y,z=point.x,point.y,point.z-thickness_offset
+                        else:
+                            lower_point=left_lo.lerp(right_lo,angular_idx/web_angular_steps)
+                            upper_point=left_hi.lerp(right_hi,angular_idx/web_angular_steps)
+                            point=lower_point.lerp(upper_point,t)
+                            x,y=point.x,point.y
+                            base_z=spring+(spring_end-spring)*local_t
+                            arch_profile=math.sqrt(max(0.0,1.0-(2.0*local_t-1.0)**2))
+                            z=base_z+rise*arch_profile-thickness_offset
                         verts.append((x,y,z))
             faces=[]
             def web_ix(layer,angular_idx,radial_idx):
