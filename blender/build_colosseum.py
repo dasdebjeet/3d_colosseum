@@ -2005,7 +2005,12 @@ def build_radial_vaults():
                             # not a planar sheet suspended between the ribs.
                             radial_crown=(radial_rib_rise*radial_profile+
                                           web_radial_crown_rise*radial_profile*arch_profile)
-                            z=base_z+radial_crown+web_vault_rise*arch_profile-thickness_offset
+                            # Both vault crowns must die back to the exact
+                            # springing datum at Ring 1 and Ring 2. Leaving the
+                            # cross-bay rise constant along the radial run
+                            # drives the web into the annular bearing course.
+                            cross_bay_crown=web_vault_rise*radial_profile*arch_profile
+                            z=base_z+radial_crown+cross_bay_crown-thickness_offset
                         verts.append((x,y,z))
             faces=[]
             def web_ix(layer,angular_idx,radial_idx):
