@@ -61,17 +61,18 @@ PREVIEW_RENDER_PASSES = (
 )
 
 P = {
-    "outer_rx": 94.0, "outer_ry": 78.0,
+    "outer_rx": 99.0, "outer_ry": 83.0,
     "arena_rx": 43.0, "arena_ry": 27.0,
     # Three full arcade registers and the solid attic reach the documented
     # 48.5 m historic façade height while preserving the measured oval plan.
     "facade_levels": [0.0, 12.0, 24.0, 36.0],
     "level_heights": [12.0, 12.0, 12.0, 12.5],
     "bays": 80, "facade_depth": 4.2,
-    # A gentler seating profile: 48 rows rise 0.34 m each. Across the
-    # approximately 40 m radial run (about 0.83 m per row), the nominal
-    # seating slope is about 22 degrees. Keep arcade/gallery elevations
-    # independent so this does not compress the structural ring stories.
+    # A gentler seating profile: 48 rows rise 0.34 m each. Extend the
+    # complete radial footprint by 5 m so the cavea runs 45 m from arena
+    # edge to outer seating edge (0.9375 m per row), reducing the nominal
+    # slope to about 20 degrees. All outer structural registers follow the
+    # same expanded datum; arcade/gallery elevations remain independent.
     "cavea_rows": 48, "cavea_row_rise": 0.34, "cavea_inner_scale": 1.10,
     "inner_ring_gallery_row_rise_m": 0.42,
     # Raise surviving northern seating above the fixed radial-vault extrados.
@@ -910,7 +911,7 @@ def build_southern_buttresses():
 
 def build_inner_outer_arcade():
     """Second arcaded structural ring, damaged in register with the outer shell."""
-    rx,ry=88.0,72.0
+    rx,ry=P["outer_rx"]-6.0,P["outer_ry"]-6.0
     bays=P["bays"]
     levels=((0.0,10.0),(10.0,10.0),(20.0,10.0),(30.0,10.0))
     # Match the principal façade's asymmetric stepped collapse. The second
@@ -1024,8 +1025,8 @@ def build_inner_outer_arcade():
 
     # Build the connector only across the surviving northern arc. The southern
     # ambulatory remains open where the outer shell has collapsed.
-    tie_inner_rx,tie_inner_ry=72.0,56.0
-    tie_outer_rx,tie_outer_ry=86.0,70.0
+    tie_inner_rx,tie_inner_ry=P["outer_rx"]-22.0,P["outer_ry"]-22.0
+    tie_outer_rx,tie_outer_ry=P["outer_rx"]-8.0,P["outer_ry"]-8.0
     tie_count=16
     north_bays=8
     connector_levels=(5.0,15.0,25.0)
@@ -1062,8 +1063,8 @@ def build_inner_outer_arcade():
                 span.length,connector_rise,spring_z,connector_depth,
                 CUT,20,
             )
-            arch["inner_bearing_ellipse"]="72 x 56 m"
-            arch["outer_bearing_ellipse"]="86 x 70 m"
+            arch["inner_bearing_ellipse"]="%.1f x %.1f m"%(tie_inner_rx,tie_inner_ry)
+            arch["outer_bearing_ellipse"]="%.1f x %.1f m"%(tie_outer_rx,tie_outer_ry)
             arch["connects_ambulacrum_to_second_arcade"]=True
             arch["bearing_span_m"]=span.length
             arch["vault_tier"]=tier
@@ -1130,7 +1131,7 @@ def build_southern_inner_wall():
     A second structural line of piers carries surviving arches, fractured
     springings and fully open bays. Uneven upper panels connect it to the cavea.
     """
-    rx,ry=88.0,72.0
+    rx,ry=P["outer_rx"]-6.0,P["outer_ry"]-6.0
     start,end=math.radians(198.0),math.radians(342.0)
     bays=16
     step=(end-start)/bays
@@ -3432,7 +3433,7 @@ def validate():
     assert sum("Radial stair support |" in n and "| buttress capital " in n for n in names)==0, "Detached capital blocks must not return"
     second_arcade_bands=[o for o in meshes if o.name.startswith("Inner outer arcade | level ") and "| surviving north spandrel" in o.name]
     assert len(second_arcade_bands)==4, "Second concentric arcade needs four surviving northern upper wall courses"
-    assert all(abs(float(o.get("arcade_rx_m",0))-88.0)<.01 and abs(float(o.get("arcade_ry_m",0))-72.0)<.01 for o in second_arcade_bands), "Second arcade must align with the 88 x 72 m inner structural line"
+    assert all(abs(float(o.get("arcade_rx_m",0))-(P["outer_rx"]-6.0))<.01 and abs(float(o.get("arcade_ry_m",0))-(P["outer_ry"]-6.0))<.01 for o in second_arcade_bands), "Second arcade must align with the expanded outer structural line"
     assert all(abs(float(o.get("inner_façade_clearance_m",0))-6.0)<.01 for o in second_arcade_bands), "Second arcade must retain a narrow 6.0 m nominal inward offset"
     assert all(abs(float(o.get("bearing_overlap_m",0))-.16)<.01 for o in second_arcade_bands), "Inner wall courses must overlap their arch crowns by 0.16 m"
     assert all(abs(float(o.get("wall_bearing_bottom_z_m",999))-(float(o.get("arch_crown_z_m",0))-.16))<.01 for o in second_arcade_bands), "Inner wall must be vertically seated directly above the arches"
@@ -3603,6 +3604,28 @@ def validate():
         "status":"Ring 1 one storey, Ring 2 two stacked storeys and Ring 3 three stacked storeys; upper Ring 2-to-Ring 3 radial vault course added; original vault base geometry retained"
     }
 
+    cavea_run_x=(P["outer_rx"]-8)-(P["arena_rx"]+3)
+    cavea_run_y=(P["outer_ry"]-8)-(P["arena_ry"]+3)
+    cavea_rise=P["cavea_rows"]*P["cavea_row_rise"]
+    cavea_slope_deg=math.degrees(math.atan(cavea_rise/cavea_run_x))
+    assert abs(cavea_run_x-cavea_run_y)<.001, "Expanded cavea must retain a consistent radial run on both ellipse axes"
+    assert abs(cavea_run_x-45.0)<.001, "Task 90 cavea radial run must be 45 m"
+    assert 19.8<cavea_slope_deg<20.1, "Task 90 seating slope must remain near 20 degrees"
+    task90_expanded_seating_footprint={
+        "outer_ellipse_rx_m":P["outer_rx"],
+        "outer_ellipse_ry_m":P["outer_ry"],
+        "radial_expansion_m":5.0,
+        "cavea_rows":P["cavea_rows"],
+        "cavea_total_rise_m":round(cavea_rise,3),
+        "cavea_radial_run_x_m":round(cavea_run_x,3),
+        "cavea_radial_run_y_m":round(cavea_run_y,3),
+        "tread_run_per_row_m":round(cavea_run_x/P["cavea_rows"],4),
+        "nominal_seating_slope_deg":round(cavea_slope_deg,3),
+        "second_arcade_ellipse_rx_m":P["outer_rx"]-6.0,
+        "second_arcade_ellipse_ry_m":P["outer_ry"]-6.0,
+        "status":"outer shell, cavea, second arcade, southern inner wall, connector bearings, podium and outer-ground features share the expanded radial datum"
+    }
+
     return {"task47_transformed_bearing_interface":task47_bearing_metrics,
             "task57_three_ring_arch_junction":task57_junction_metrics,
             "task58_web_to_rib_seams":task58_seam_metrics,
@@ -3610,6 +3633,7 @@ def validate():
             "task64_north_vault_seating_support":task64_metrics,
             "task66_stepped_inner_ring_story_stack":task66_metrics,
             "task88_north_gallery_crosshead_bearing":task88_north_crosshead_metrics,
+             "task90_expanded_seating_footprint":task90_expanded_seating_footprint,
             "task74_inner_ring_doorway_bearings":task74_metrics,
             "task65_inner_ring_wall_crowns":{
                 "crown_raise_m":P["inner_ring_wall_crown_raise"],
