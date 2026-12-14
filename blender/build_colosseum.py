@@ -84,7 +84,7 @@ P = {
     # Derive the complete course pitch from the lower wall crown to the
     # normalized upper pier base. This seats each upper pier directly on
     # the crown while keeping its arch springing more than 2 m above it.
-    "inner_ring_stack_pitch_m": (1.8+12*0.42+.04+1.85+2.0)-1.54,
+    "inner_ring_stack_pitch_m": (1.8+12*0.42+.04+1.85+2.0)-1.84,
     # Increase both radial gaps by moving Ring 1 inward and Ring 3 outward.
     "inner_ring_spacing_extra_m": 1.25,
     "hypogeum_depth": 5.0, "segments": 12,
@@ -1679,7 +1679,7 @@ def build_ambulacrum_arcades():
         rx+=radial_offset
         ry+=radial_offset
         gallery_z=1.8+row*P["cavea_row_rise"]+.04
-        spring_z=gallery_z-3.25
+        spring_z=gallery_z-3.00
 
         # Seat treads occupy the radial band from the cavea ellipse outwards.
         # Set the arcade bearing line inside that band so the arches are
@@ -1818,7 +1818,7 @@ def build_ambulacrum_arcades():
             # Retain only a 0.04 m arch bearing overlap and a 0.12 m overlap
             # into the annular wall above its soffit.
             arch_crown_z=spring_z+2.15+.55
-            wall_bottom=gallery_z-1.10+.75-.04
+            wall_bottom=gallery_z-1.10+.75+.21
             spandrel_bottom=arch_crown_z-.04
             spandrel_top=wall_bottom+.12
             spandrel_height=spandrel_top-spandrel_bottom
@@ -1845,7 +1845,7 @@ def build_ambulacrum_arcades():
         # tangential arcade arch crown remains 0.16 m below the wall soffit,
         # leaving its opening unobstructed rather than burying the voussoirs.
         arch_crown_z=spring_z+2.15+.55
-        wall_bottom=gallery_z-1.10+.75-.04
+        wall_bottom=gallery_z-1.10+.75+.21
         wall_top=gallery_z+1.85+P["inner_ring_wall_crown_raise"]
         annular_wall=ellipse_wall_normal_offset(
             "Ambulacrum | level %d | continuous 360-degree wall body"%level,
