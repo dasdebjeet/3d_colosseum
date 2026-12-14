@@ -2894,12 +2894,15 @@ def validate():
     for web in vault_webs:
         tier=int(web["vault_tier"])
         web_bay=int(web.name.split("bay ")[1].split(" ")[0])-1
-        for angular_idx,rib_bay in ((0,web_bay),(8,(web_bay+1)%P["bays"])):
+        # Match the generated 24 radial × 16 angular web grid.
+        # Each web edge is at angular index 0 or 16; sample every one of
+        # the 25 radial vertices along that edge.
+        for angular_idx,rib_bay in ((0,web_bay),(16,(web_bay+1)%P["bays"])):
             rib=bpy.data.objects.get("Radial vault | tier %d | bay %02d | arch"%(tier,rib_bay+1))
             if rib is None:
                 raise AssertionError("Missing neighbouring radial rib for web seam: %s"%web.name)
-            for radial_idx in range(13):
-                t=radial_idx/12
+            for radial_idx in range(25):
+                t=radial_idx/24
                 bearing_span=float(rib["radial_span_m"])
                 mesh_span=float(rib["radial_mesh_span_m"])
                 bearing_u=-bearing_span*.5+bearing_span*t
@@ -2913,7 +2916,7 @@ def validate():
                     return ((rib.matrix_world @ rib.data.vertices[index].co)+
                             (rib.matrix_world @ rib.data.vertices[rib_layer+index].co))*.5
                 rib_point=rib_centre_at(rib_low).lerp(rib_centre_at(rib_high),rib_fraction)
-                web_idx=angular_idx*13+radial_idx
+                web_idx=angular_idx*25+radial_idx
                 web_point=web.matrix_world @ web.data.vertices[web_idx].co
                 gap=(rib_point-web_point).length
                 task58_seam_gaps.append(gap)

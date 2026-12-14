@@ -193,3 +193,11 @@ Dimensions not directly established by reliable references remain explicit recon
 - Updated the sampler to inspect radial rows 0 and 24 and all 17 angular vertices, matching the generated 24×16 web mesh.
 - Kept the physical overlap acceptance range (0.02–0.10 m) unchanged; this corrects the measurement, not the geometry or the standard.
 - Status: validator correction committed; await full Blender validation, underside render inspection and development Pages deployment. Task 59 remains open.
+
+
+### Task 62 — correct the web-to-rib seam sampler
+- Run 434 passed radial-vault generation and reached geometry validation, then Task 58 failed with a reported 0.53218 m seam gap.
+- The validator still assumed a 12×4 web grid: angular edge 8, 13 radial samples and a 13-vertex row stride.
+- Updated it to match the actual 24×16 grid: angular edges 0 and 16, 25 radial samples and a 25-vertex row stride.
+- Kept the 0.015 m seam tolerance unchanged; only the sampling coordinates and indexing were corrected.
+- Status: validator correction committed; await full Blender validation, underside render inspection and Pages deployment. Task 59 remains open.

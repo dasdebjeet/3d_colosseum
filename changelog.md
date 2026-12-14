@@ -498,3 +498,12 @@
 3. **What changed:** Updated the bearing sampler from the former 12×4 grid to the generated 24×16 grid and moved the upper-end sample from row 12 (the crown) to row 24 (the bearing).
 4. **Result:** The validator now samples the actual generated endpoint rows and angular vertices; a new full Blender build and visual inspection are pending.
 5. **Decision:** **Not accepted yet.** Keep the geometric overlap limits unchanged; accept only after Blender validation, underside inspection and Pages deployment.
+
+
+## Task 62 — align web-to-rib seam validation with the 24 × 16 mesh
+
+1. **Goal:** Measure every generated web boundary against its neighbouring radial-rib intrados.
+2. **Reference preview:** Run 434 reached geometry validation, then reported a 0.53218 m seam gap because Task 58 still sampled the old 12 × 4 grid.
+3. **What changed:** Updated Task 58 to sample angular boundaries 0 and 16, all 25 radial vertices, and the correct 25-vertex row stride.
+4. **Result:** The seam validator now follows the generated 24 × 16 mesh layout; full Blender validation and visual inspection remain pending.
+5. **Decision:** **Not accepted yet.** Keep the 0.015 m seam tolerance unchanged and require successful full-build validation plus underside render inspection.
