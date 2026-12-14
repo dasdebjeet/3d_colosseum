@@ -185,3 +185,11 @@ Dimensions not directly established by reliable references remain explicit recon
 - Run 432 failed before geometry generation because the Task 59 visibility-restore loop contained a duplicated `for` clause.
 - Removed the malformed duplicate while retaining the single visibility restoration pass.
 - Status: syntax repair committed; await Blender validation, generated underside render and Pages deployment. Task 59 remains open.
+
+
+### Task 61 — correct the radial-vault bearing sampler
+- Run 433 exposed a stale Task 47 validator: it still sampled a 12×4 web grid after Task 59 changed the generated mesh to 24 radial × 16 angular steps.
+- Its supposed upper bearing sample was radial row 12, which is now the vault crown; this produced a false 5.80107 m bearing overlap.
+- Updated the sampler to inspect radial rows 0 and 24 and all 17 angular vertices, matching the generated 24×16 web mesh.
+- Kept the physical overlap acceptance range (0.02–0.10 m) unchanged; this corrects the measurement, not the geometry or the standard.
+- Status: validator correction committed; await full Blender validation, underside render inspection and development Pages deployment. Task 59 remains open.

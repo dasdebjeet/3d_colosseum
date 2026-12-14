@@ -489,3 +489,12 @@
 3. **What changed:** Removed the duplicated `for` clause from the visibility-restore loop after the first inspection render.
 4. **Result:** Python syntax is corrected; Blender geometry validation and Pages deployment are pending the new workflow run.
 5. **Decision:** **Not accepted yet.** Inspect the generated underside render and structural checks before accepting the vault.
+
+
+## Task 61 — align bearing validation with the double-curved web grid
+
+1. **Goal:** Validate the actual lower and upper springing rows of the double-curved vault web.
+2. **Reference preview:** Run 433 failed Task 47 with a false 5.80107 m overlap at tier 1, bay 01.
+3. **What changed:** Updated the bearing sampler from the former 12×4 grid to the generated 24×16 grid and moved the upper-end sample from row 12 (the crown) to row 24 (the bearing).
+4. **Result:** The validator now samples the actual generated endpoint rows and angular vertices; a new full Blender build and visual inspection are pending.
+5. **Decision:** **Not accepted yet.** Keep the geometric overlap limits unchanged; accept only after Blender validation, underside inspection and Pages deployment.

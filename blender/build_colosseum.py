@@ -2784,9 +2784,12 @@ def validate():
         tier=int(web["vault_tier"])
         lower_row=int(web["lower_gallery_row"])
         upper_row=int(web["upper_gallery_row"])
-        rows_to_check=((lower_row,0),(upper_row,12))
-        angular_steps=4
-        radial_steps=12
+        # Keep this sampler in lockstep with the generated web mesh.
+        # Task 59 increased the web grid from 12x4 to 24x16; row 24 is
+        # the upper bearing endpoint (row 12 is now the radial crown).
+        rows_to_check=((lower_row,0),(upper_row,24))
+        angular_steps=16
+        radial_steps=24
         for row,radial_idx in rows_to_check:
             datum=1.8+row*P["cavea_row_rise"]+.04
             upper_shell_indices=[a*(radial_steps+1)+radial_idx for a in range(angular_steps+1)]
