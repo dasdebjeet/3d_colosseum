@@ -431,3 +431,11 @@ The latest full build (run `49261171390`, commit `3308c157`) completed ring-base
 - Preserve the 48-row count, 0.34 m rise, 45 m radial run, approximately 19.93° slope, northern vault supports, inner-ring geometry, historic buttresses and southern collapse.
 - Run the full Blender build, inspect seating profile/top/three-quarter/support renders, and verify development Pages before visual acceptance. Keep main untouched.
 - Status: first CI run failed in the new tread selector (riser-name substring mismatch); selector corrected to use explicit tread metadata and committed on development. Full Blender validation and visual inspection pending.
+
+
+### Task 92 — Render the actual cavea masonry profile
+- Add a dedicated north-side orthographic profile that displays generated seating tread and riser meshes together with retaining webs, gallery cross-heads and gallery returns.
+- Keep the render diagnostic-only: do not alter the 48-row seating geometry, 0.34 m rise, 45 m run, inner-ring stack, radial-vault elevations, southern collapse or historic buttresses.
+- Require all 48 tread rows, actual masonry risers and retaining support meshes in the selected render set; record the selected mesh counts in the build report.
+- Include the new render in the full preview artifact manifest and inspect it alongside the top, three-quarter, cutaway and support views.
+- Status: dedicated profile and render-time checks committed on development; full Blender CI, render inspection and Pages verification pending. Keep main untouched.
