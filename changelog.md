@@ -729,3 +729,11 @@
 3. **What changed:** Validate the expected lane-specific gallery elevation on all 18 cross-heads, require all six lane-2 heads to include the 3.0 m lift, and record minimum mesh-space vertical engagement with retaining webs and annular walls.
 4. **Result:** The build report now exposes cross-head count, north-lane count, maximum datum error, and minimum web/wall overlap; existing strict footprint and contact checks remain in force.
 5. **Decision:** Run the full Blender build and inspect the generated metrics and support renders before acceptance. Keep main untouched, do not scale the overall structure, and preserve the southern collapse.
+
+
+## Task 90 — Expand the complete radial footprint for the seating slope
+1. **Goal:** Give the 48-row cavea more radial depth while preserving its 0.34 m rise per row and the existing arena datum.
+2. **Reference preview:** Task 89 retained a 40 m cavea run and approximately 22.2° nominal slope; the radial audit found the outer shell, second arcade and connector bearings included fixed radii that also needed coordinated movement.
+3. **What changed:** Extend the outer ellipse by 5 m per side (94 × 78 m to 99 × 83 m), producing a 45 m seating run, 0.9375 m tread run per row and approximately 19.93° slope; derive the second arcade, southern inner wall and northern connector bearing ellipses from the expanded outer datum.
+4. **Result:** Cavea, outer façade, podium, second arcade, connector bearings, buttresses and southern ruin features now follow the expanded radial registers; strict geometry checks remain enabled and the build report records the new dimensions.
+5. **Decision:** Run full Blender validation, inspect overall/top/seating-section and inner-ring/vault renders, then verify development Pages. Preserve the arena dimensions, stacked inner rings, historic buttresses and southern collapse; do not uniformly scale vertical dimensions.
