@@ -4861,7 +4861,7 @@ def main():
         # Use only the north-east quarter (sector 1). Selecting both
         # northern quarters makes their mirrored seat surfaces overlap in
         # the +X projection, visually filling the stair-step silhouette.
-        in_profile_sector="| sector 1 " in name
+        in_profile_sector=" sector 1 " in name
         is_tread=(name.startswith("Cavea | row ") and
                   ob.get("cavea_row_index") is not None and in_profile_sector)
         is_riser=(name.startswith("Cavea | row ") and
@@ -4872,19 +4872,13 @@ def main():
         if not (is_tread or is_riser):
             continue
         world=[ob.matrix_world @ Vector(corner) for corner in ob.bound_box]
-        min_y=min(p.y for p in world); max_y=max(p.y for p in world)
-        center_y=(min_y+max_y)*.5
-        # Keep the northern half only; southern ruin geometry is untouched
-        # and deliberately excluded from this diagnostic plate.
-        if center_y<=0.0:
-            continue
+        # Sector 1 is entirely north of the arena axis by construction.
+        # Do not centroid-filter narrow fragments at the axis boundary.
         task92_selected.append(ob)
         task92_z_values.extend(p.z for p in world)
         task92_y_values.extend(p.y for p in world)
         if is_tread: task92_treads.append(ob)
         elif is_riser: task92_risers.append(ob)
-        elif is_support: task92_supports.append(ob)
-        elif is_gallery: task92_galleries.append(ob)
     if len({int(o["cavea_row_index"]) for o in task92_treads})!=P["cavea_rows"]:
         raise RuntimeError("Task 92 north profile must include all 48 actual seating tread rows")
     if len(task92_risers)<P["cavea_rows"]:
