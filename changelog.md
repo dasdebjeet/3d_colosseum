@@ -480,3 +480,12 @@
 3. **What changed:** Increased web sampling; added radial arching blended to the rib boundaries while retaining the cross-bay arch; redirected the bearing render to an underside inspection.
 4. **Result:** Pending Blender build, geometry validation and visual inspection of the generated underside render.
 5. **Decision:** **Not accepted yet.** Keep the complete 360-degree system; apply heavier southern damage only after the intact vault is visually verified.
+
+
+## Task 60 — repair vault inspection render syntax
+
+1. **Goal:** Restore the Blender build so the double-curved vault can be validated and inspected.
+2. **Reference preview:** The Task 59 northern underside inspection across two bays and both radial-vault tiers.
+3. **What changed:** Removed the duplicated `for` clause from the visibility-restore loop after the first inspection render.
+4. **Result:** Python syntax is corrected; Blender geometry validation and Pages deployment are pending the new workflow run.
+5. **Decision:** **Not accepted yet.** Inspect the generated underside render and structural checks before accepting the vault.

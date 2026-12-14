@@ -179,3 +179,9 @@ Dimensions not directly established by reliable references remain explicit recon
 - Reuse the radial-vault bearing render as an underside acceptance view across two northern bays and both tiers.
 - Preserve full 360-degree coverage; apply heavier southern damage only after the intact vault is visually accepted.
 - Status: implementation committed; pending CI and underside-render inspection.
+
+
+### Task 60 — repair vault inspection render syntax
+- Run 432 failed before geometry generation because the Task 59 visibility-restore loop contained a duplicated `for` clause.
+- Removed the malformed duplicate while retaining the single visibility restoration pass.
+- Status: syntax repair committed; await Blender validation, generated underside render and Pages deployment. Task 59 remains open.
