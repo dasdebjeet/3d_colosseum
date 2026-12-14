@@ -302,3 +302,11 @@ The latest full build (run `49261171390`, commit `3308c157`) completed ring-base
 - Keep the focused close-up in the required full-preview render manifest; fail if the lower/upper bay geometry is missing.
 - Inspect the new close-up together with the full elevation and radial-vault bearing interface; do not accept on CI success alone.
 - Status: focused render committed on development; awaiting full Blender build and visual inspection. Keep main untouched and preserve the southern collapse.
+
+
+### Task 77 — Reduce the cavea seating slope
+- Reduce the 48-row seating rise from 0.58 m to 0.42 m per row while preserving the existing oval footprint and radial tread run; this brings the nominal seating slope down from roughly 35° to 27°.
+- Recalculate the shared 12-row gallery normalization and complete inner-ring arcade stack pitch from the revised rise so the seating, galleries, vaults and stacked ring walls remain coordinated.
+- Keep the 48 rows, arena dimensions, outer shell, radial stair lanes, northern vault supports and southern collapse; do not scale the entire historic footprint merely to solve the seating angle.
+- Validate the true generated mesh and inspect the seating profile in cross-section and in the overall three-quarter/top renders; inspect the inner-ring elevation and radial-vault bearing interface for knock-on changes.
+- Status: revised rise and derived stack pitch committed on development; full Blender validation and visual review pending. Keep main untouched.
