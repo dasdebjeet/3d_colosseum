@@ -657,3 +657,11 @@
 3. **What changed:** Set the course pitch to 8.89 m for a 0.30 m pier bearing overlap; raised arcade arch springings and wall soffits together by 0.25 m so the opening clearance remains above 2.0 m.
 4. **Result:** Geometry now targets a 10.43 m upper-pier base on the 10.73 m wall crown and approximately 2.04 m arch-spring clearance; all strict validators remain active.
 5. **Decision:** Run Blender CI and inspect the actual inner-ring elevation, close-up bearing junction, radial-vault tiers and seating profile before acceptance. Keep main untouched and preserve the southern collapse.
+
+
+## Task 82 — Soften seating pitch while preserving arcade elevations
+1. **Goal:** Make the 48-row cavea safer and less visually precipitous without enlarging the historic footprint or disturbing the inner-ring structure.
+2. **Reference preview:** The inspected radial section showed a 0.42 m rise over approximately 0.83 m per row, a nominal slope of about 27 degrees.
+3. **What changed:** Reduced seating rise to 0.34 m per row (16.32 m total; approximately 22 degrees) and separated the 0.42 m inner-gallery/vault elevation interval from the cavea seating pitch; corrected the focused Ring 2 close-up selection prefix.
+4. **Result:** Arena and outer-shell dimensions remain unchanged; the independent 8.89 m arcade-course pitch, 5.04 m source normalization, radial-vault elevations and strict bearing/doorway validators are retained.
+5. **Decision:** Pending full Blender validation and visual inspection of the seating section, top/three-quarter views, stacked arcade elevation, bearing close-up and radial-vault interfaces. Keep main untouched and preserve the southern collapse.
