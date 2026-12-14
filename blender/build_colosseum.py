@@ -2774,6 +2774,52 @@ def validate():
         "web_to_support_vertical_overlap_mean_m":sum(task47_endpoint_gaps)/len(task47_endpoint_gaps),
         "contact_status":"web shell overlaps annular bearing courses; transformed vertical interface validated",
     }
+    # Task 57: compare the actual radial-rib end vertices with the actual
+    # crown vertices of the corresponding annular arcade arch on each ring.
+    # This is intentionally a measurement first: a green web/floor check must
+    # not be mistaken for proof that the two arch systems physically meet.
+    task57_junction_gaps=[]
+    task57_junction_checks=0
+    for rib in vault_ribs:
+        tier=int(rib["vault_tier"])
+        bay=int(rib.name.split("bay ")[1].split(" ")[0])
+        lower_row=int(rib["lower_gallery_row"])
+        upper_row=int(rib["upper_gallery_row"])
+        steps=18
+        layer=2*(steps+1)
+        for row,endpoint_indices in (
+            (lower_row,(steps,layer+steps)),
+            (upper_row,(0,layer)),
+        ):
+            arcade_level=row//12
+            arcade=bpy.data.objects.get(
+                "Ambulacrum | level %d | bay %02d | arch"%(arcade_level,bay)
+            )
+            if arcade is None:
+                raise AssertionError("Missing corresponding ring-wall arch at level %d bay %d"%(arcade_level,bay))
+            radial_end=sum(
+                (rib.matrix_world @ rib.data.vertices[index].co
+                 for index in endpoint_indices),Vector()
+            )/len(endpoint_indices)
+            arcade_steps=16
+            arcade_layer=2*(arcade_steps+1)
+            arcade_crown=sum(
+                (arcade.matrix_world @ arcade.data.vertices[index].co
+                 for index in (arcade_steps//2,arcade_layer+arcade_steps//2)),
+                Vector()
+            )/2
+            gap=(radial_end-arcade_crown).length
+            task57_junction_gaps.append(gap)
+            task57_junction_checks+=1
+    assert task57_junction_checks==len(vault_ribs)*2, (
+        "Task 57 must measure both ring-wall junctions for every surviving radial rib")
+    task57_junction_metrics={
+        "actual_rib_to_ring_arch_junction_checks":task57_junction_checks,
+        "rib_to_ring_arch_gap_min_m":min(task57_junction_gaps),
+        "rib_to_ring_arch_gap_max_m":max(task57_junction_gaps),
+        "rib_to_ring_arch_gap_mean_m":sum(task57_junction_gaps)/len(task57_junction_gaps),
+        "junction_status":"measured; physical continuity not yet accepted",
+    }
     # Match the cavea radii used by build_cavea(); keep these local to
     # validation so the analytical clearance check is self-contained.
     rx0,ry0=P["arena_rx"]+3,P["arena_ry"]+3
@@ -2922,6 +2968,7 @@ def validate():
     assert sum(n.startswith("Southern crepidoma |") for n in names)==2, "Double southern crepidoma must be present"
     surviving_arches=sum("voussoir arch" in n for n in names)
     return {"task47_transformed_bearing_interface":task47_bearing_metrics,
+            "task57_three_ring_arch_junction":task57_junction_metrics,
             "task51_floor_stair_measurements":"task51-floor-stair-measurements.json",
             "task51_lane2_stair_minus_passage_datum_min_m":task51_metrics["stair_minus_passage_datum_min_m"],
             "task51_lane2_stair_minus_passage_datum_max_m":task51_metrics["stair_minus_passage_datum_max_m"],
@@ -3392,40 +3439,51 @@ def main():
     for ob,was_hidden in vault_study_visibility:
         ob.hide_render=was_hidden
 
-    # Task 47: expose one real web-to-gallery bearing interface.
-    # Keep the actual vault web, both annular floors and the receiving arcade
-    # masonry; hide unrelated bays so the 0.30 m separation is inspectable.
-    task47_visibility=[]
+    # Task 57: show the complete three-ring radial-vault junction.
+    # Include both radial tiers and the corresponding arcade arches on all
+    # three rings. This exposes the actual junction geometry, not just a web
+    # bearing floor, and makes any offset between the systems visible.
+    task57_visibility=[]
     for ob in scene.objects:
         if ob.type!="MESH":
             continue
-        task47_visibility.append((ob,ob.hide_render))
+        task57_visibility.append((ob,ob.hide_render))
         name=ob.name
-        selected_web=(
-            name.startswith("Radial vault | tier 1 | bay 16 |")
+        selected_vault=(
+            name.startswith(("Radial vault | tier 1 | bay 16 |",
+                             "Radial vault | tier 2 | bay 16 |"))
             and ("| arch" in name or "| web" in name)
         )
-        selected_support=(
+        selected_ring=(
             name in {
+                "Ambulacrum | level 1 | visible annular bearing floor",
                 "Ambulacrum | level 2 | visible annular bearing floor",
                 "Ambulacrum | level 3 | visible annular bearing floor",
                 "Radial vault | tier 1 | upper bearing ring",
+                "Radial vault | tier 2 | upper bearing ring",
             }
             or (
-                name.startswith(("Ambulacrum | level 2 |","Ambulacrum | level 3 |"))
-                and any(token in name for token in ("| pier ","| arch","| spandrel","continuous 360-degree wall body"))
+                name.startswith(("Ambulacrum | level 1 | bay 16 |",
+                                 "Ambulacrum | level 2 | bay 16 |",
+                                 "Ambulacrum | level 3 | bay 16 |"))
+                and ("| arch" in name or "| spandrel" in name)
             )
+            or name in {
+                "Ambulacrum | level 1 | continuous 360-degree wall body",
+                "Ambulacrum | level 2 | continuous 360-degree wall body",
+                "Ambulacrum | level 3 | continuous 360-degree wall body",
+            }
         )
-        ob.hide_render=not (selected_web or selected_support)
-    task47_cam=setup_camera(
-        "Presentation | radial web to gallery bearing interface",
-        (6,58,27),(23,47,12),19,
+        ob.hide_render=not (selected_vault or selected_ring)
+    task57_cam=setup_camera(
+        "Presentation | three-ring radial-vault junction",
+        (6,58,27),(23,47,12),23,
         OUT/"colosseum-radial-vault-bearing-interface.png",
     )
-    task47_cam.data.type="ORTHO"
-    task47_cam.data.ortho_scale=19
+    task57_cam.data.type="ORTHO"
+    task57_cam.data.ortho_scale=23
     render_plate()
-    for ob,was_hidden in task47_visibility:
+    for ob,was_hidden in task57_visibility:
         ob.hide_render=was_hidden
 
     # Task 49: intersect the actual generated meshes with a vertical plane
