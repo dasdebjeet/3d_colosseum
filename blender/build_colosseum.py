@@ -2874,7 +2874,13 @@ def validate():
         outer_loop=mesh_boundary_xy(floor,3*stride,4*stride)
         for pier in level_piers:
             base=float(pier.get("pier_base_z_m",999))
-            assert floor_bottom<base<floor_top-.24, "Inner arcade pier foot must physically overlap its visible bearing floor by at least 0.24 m"
+            if not (floor_bottom<base<floor_top-.24):
+                raise AssertionError(
+                    "Inner arcade pier/floor vertical bearing mismatch: level=%d pier=%s "
+                    "floor_bottom=%.4fm floor_top=%.4fm pier_base=%.4fm embedment=%.4fm "
+                    "required_embedment>=0.24m"
+                    %(level,pier.name,floor_bottom,floor_top,base,floor_top-base)
+                )
             footprint=pier_footprint_xy(pier)
             assert all(point_in_polygon_xy(p,outer_loop) and not point_in_polygon_xy(p,inner_loop) for p in footprint), "Complete inner arcade pier footprint must lie on the actual annular bearing-floor mesh"
             # The pier's world-space lower face must overlap the floor's top
