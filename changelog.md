@@ -471,3 +471,12 @@
 3. **What I'll change:** Measure actual transformed rib-end vertices against the corresponding ring-wall arch crowns; expose both tiers and all three ring levels in one diagnostic render.
 4. **Result:** Added per-junction mesh measurements and expanded the bearing-interface preview. The existing web-to-floor overlap check remains separate and cannot stand in for arch continuity.
 5. **Decision:** **Diagnostic only; not accepted.** Await Run 407 measurements and visual inspection before changing the radial-vault geometry. Preserve the southern collapse.
+
+
+## Task 59 — form a double-curved radial-vault intrados
+
+1. **Goal:** Replace roof-like web infill with a continuous vaulted underside between Ring 1, Ring 2 and Ring 3 throughout the full oval.
+2. **Reference preview:** Northern underside inspection across two adjacent bays and both radial-vault tiers, viewed from inside the ambulatory.
+3. **What changed:** Increased web sampling; added radial arching blended to the rib boundaries while retaining the cross-bay arch; redirected the bearing render to an underside inspection.
+4. **Result:** Pending Blender build, geometry validation and visual inspection of the generated underside render.
+5. **Decision:** **Not accepted yet.** Keep the complete 360-degree system; apply heavier southern damage only after the intact vault is visually verified.

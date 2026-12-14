@@ -1936,13 +1936,14 @@ def build_radial_vaults():
 
         # Fill the bays between adjacent radial ribs with closed masonry webs.
         # Each panel follows the sloping spring line and circular arch profile.
-        web_radial_steps=12
-        web_angular_steps=8
-        # A radial vault is curved ACROSS the bay between neighbouring radial
-        # ribs, not across the radial run between the ring walls. The web
-        # intrados rises to a semicircular crown at the bay centre and returns
-        # to the exact rib intrados along both side boundaries.
-        web_vault_rise=1.35
+        web_radial_steps=24
+        web_angular_steps=16
+        # Double-curved groin-like intrados: radial arching from Ring 1 to
+        # Ring 2 plus cross-bay arching between neighbouring radial ribs.
+        # The added radial crown tapers to zero at both rib boundaries.
+        web_vault_rise=1.65
+        web_radial_crown_rise=1.10
+        radial_rib_rise=.20
         # Web panels terminate at the same gallery bearing ellipses as ribs.
         web_t0,web_t1=0.0,1.0
         # The three inner ambulacrum rings survive for the full 360 degrees,
@@ -1996,8 +1997,15 @@ def build_radial_vaults():
                             x,y=point.x,point.y
                             base_z=(z_lo-1.10)+(z_hi-z_lo)*local_t
                             bay_fraction=angular_idx/web_angular_steps
+                            radial_profile=math.sin(math.pi*local_t)
                             arch_profile=math.sqrt(max(0.0,1.0-(2.0*bay_fraction-1.0)**2))
-                            z=base_z+web_vault_rise*arch_profile-thickness_offset
+                            # Match the radial rib's spring-to-crown profile at
+                            # each boundary, then deepen the web towards its
+                            # centre. This is a continuous vaulted intrados,
+                            # not a planar sheet suspended between the ribs.
+                            radial_crown=(radial_rib_rise*radial_profile+
+                                          web_radial_crown_rise*radial_profile*arch_profile)
+                            z=base_z+radial_crown+web_vault_rise*arch_profile-thickness_offset
                         verts.append((x,y,z))
             faces=[]
             def web_ix(layer,angular_idx,radial_idx):
@@ -2044,7 +2052,9 @@ def build_radial_vaults():
             web["radial_t_start"]=web_t0
             web["radial_t_end"]=web_t1
             web["vault_cross_bay_rise_m"]=web_vault_rise
-            web["vault_profile_axis"]="circumferential_between_radial_ribs"
+            web["vault_radial_crown_rise_m"]=web_radial_crown_rise
+            web["vault_radial_rib_match_rise_m"]=radial_rib_rise
+            web["vault_profile_axis"]="double_curved_radial_and_circumferential"
 
         # A continuous annular spandrel band closes the outer spring line and
         # visually ties the radial vaults back into the gallery structure.
@@ -3521,39 +3531,37 @@ def main():
     for ob,was_hidden in support_connection_visibility:
         ob.hide_render=was_hidden
 
-    # Isolate one real surviving northern bay across both vault tiers.
-    # Keep the bearing rings out of this diagnostic: their continuous half-
-    # ellipse occludes the springing faces at this scale. The arch and closed
-    # web remain in their authored positions, so both bearing ends are visible
-    # against the neutral background and can be compared with mesh validation.
+    # Dedicated underside inspection across two northern bays and both
+    # radial-vault tiers. View upward from the ambulatory to judge the actual
+    # intrados, its continuity between ribs and its bearing at the ring arches.
     vault_study_visibility=[]
-    # Show the two radial bays flanking north lane 2 together with the
-    # passage roof, its transverse rings, side walls and annular gallery
-    # surfaces. Lane 2 lies on the bay-20/21 boundary; showing only bay 21
-    # falsely suggests that it is the passage's own radial axis.
     selected_bays=("bay 20 |","bay 21 |")
     for ob in scene.objects:
         if ob.type=="MESH":
             vault_study_visibility.append((ob,ob.hide_render))
             name=ob.name
             radial_bay=(
-                name.startswith("Radial vault | tier 1 |")
+                name.startswith(("Radial vault | tier 1 |","Radial vault | tier 2 |"))
                 and any(token in name for token in selected_bays)
                 and ("| arch" in name or "| web" in name)
             )
-            lane2_passage=name.startswith("Vomitoria passage | lane 2 |")
-            gallery=name.startswith("Praecinctio | gallery ")
-            keep=radial_bay or lane2_passage or gallery
-            ob.hide_render=not keep
+            ring_arch=(
+                name.startswith(("Ambulacrum | level 1 | bay ",
+                                 "Ambulacrum | level 2 | bay ",
+                                 "Ambulacrum | level 3 | bay "))
+                and "bay 20 |" in name and "| arch" in name
+            )
+            ob.hide_render=not (radial_bay or ring_arch)
     vault_study_cam=setup_camera(
-        "Presentation | radial vault bearing study",
-        (-11,52,31),(9,49,18),28,
+        "Presentation | radial vault underside",
+        (0,54,13),(0,54,22),30,
         OUT/"colosseum-radial-vault-bearing.png",
     )
     vault_study_cam.data.type="ORTHO"
-    vault_study_cam.data.ortho_scale=28
+    vault_study_cam.data.ortho_scale=30
     render_plate()
     for ob,was_hidden in vault_study_visibility:
+        ob.hide_render=was_hidden    for ob,was_hidden in vault_study_visibility:
         ob.hide_render=was_hidden
 
     # Task 57: show the complete three-ring radial-vault junction.

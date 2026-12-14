@@ -171,3 +171,11 @@ Dimensions not directly established by reliable references remain explicit recon
 - Reworked the focused bearing-interface preview to show both radial-vault tiers and the matching bay-16 arcade arches on all three ring levels together.
 - The next geometry change must close the measured rib-to-ring-arch gaps without violating cavea clearance or altering the southern collapse. The preview and measured values must be inspected before accepting continuity.
 - Status: diagnostic instrumentation committed as `af27c2c`; awaiting full Blender build and visual inspection. Task 47 remains open.
+
+
+### Task 59 — double-curved radial-vault intrados (in progress)
+- Replace near-planar web infill with a double-curved surface: radial arching between annular rings plus cross-bay arching between neighbouring radial ribs.
+- Blend the added radial crown to zero at rib edges and increase mesh sampling for a smoother intrados.
+- Reuse the radial-vault bearing render as an underside acceptance view across two northern bays and both tiers.
+- Preserve full 360-degree coverage; apply heavier southern damage only after the intact vault is visually accepted.
+- Status: implementation committed; pending CI and underside-render inspection.
