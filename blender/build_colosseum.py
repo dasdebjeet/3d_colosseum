@@ -4855,6 +4855,7 @@ def main():
     task92_supports=[]
     task92_galleries=[]
     task92_z_values=[]
+    task92_y_values=[]
     for ob in scene.objects:
         if ob.type!="MESH":
             continue
@@ -4878,6 +4879,7 @@ def main():
             continue
         task92_selected.append(ob)
         task92_z_values.extend(p.z for p in world)
+        task92_y_values.extend(p.y for p in world)
         if is_tread: task92_treads.append(ob)
         elif is_riser: task92_risers.append(ob)
         elif is_support: task92_supports.append(ob)
@@ -4895,9 +4897,14 @@ def main():
             ob.hide_render=(ob not in task92_selected)
     min_z=min(task92_z_values); max_z=max(task92_z_values)
     center_z=(min_z+max_z)*.5
+    min_y=min(task92_y_values); max_y=max(task92_y_values)
+    center_y=(min_y+max_y)*.5
+    # The north seating profile lies in the YZ plane. Look across it from
+    # the east (+X), not along the radial Y axis, which edge-on compresses
+    # the stepped cavea into a flat strip.
     profile_cam=setup_camera(
         "Presentation | Task 92 north cavea masonry profile",
-        (0,178,center_z),(0,0,center_z),72,
+        (178,center_y,center_z),(0,center_y,center_z),72,
         OUT/"colosseum-cavea-masonry-profile.png",
     )
     profile_cam.data.type="ORTHO"
