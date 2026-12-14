@@ -1786,8 +1786,8 @@ def build_ambulacrum_arcades():
             spandrel_depth=1.90
             spandrel=cube(
                 "Ambulacrum | level %d | bay %02d | spandrel"%(level,i+1),
-                (x+nx*bearing_offset,y+ny*bearing_offset,gallery_z-.83),
-                (spacing-.55,spandrel_depth,.62),
+                (x+nx*bearing_offset,y+ny*bearing_offset,gallery_z-.67),
+                (spacing-.55,spandrel_depth,.94),
                 TUFA,
                 .045,
             )
@@ -1796,7 +1796,7 @@ def build_ambulacrum_arcades():
             spandrel["wall_bearing_overlap_each_side_m"]=(spandrel_depth-1.60)*.5
             spandrel["wall_bottom_z_m"]=gallery_z-.30
             spandrel["spandrel_bottom_z_m"]=gallery_z-1.14
-            spandrel["spandrel_top_z_m"]=gallery_z-.52
+            spandrel["spandrel_top_z_m"]=gallery_z-.20
 
         # The wall must sit directly over the arch ring, not several metres
         # inward on a separate ellipse. Centre its 1.6 m radial thickness on
