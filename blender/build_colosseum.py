@@ -3568,7 +3568,6 @@ def main():
     vault_study_cam.data.ortho_scale=30
     render_plate()
     for ob,was_hidden in vault_study_visibility:
-        ob.hide_render=was_hidden    for ob,was_hidden in vault_study_visibility:
         ob.hide_render=was_hidden
 
     # Task 57: show the complete three-ring radial-vault junction.
