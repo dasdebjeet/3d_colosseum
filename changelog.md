@@ -548,3 +548,12 @@
 3. **What changed:** Lowered Ring 2 by one story and Ring 3 by two stories; lowered both radial-vault tiers to align with the ground-up sequence before rebuilding upper stories.
 4. **Result:** Added transformed-mesh checks for the three lowest annular bearing floors and their shared base elevation.
 5. **Decision:** Pending full Blender validation, section/render inspection and development Pages deployment.
+
+
+## Task 68 — Validate ground-up arcade arch elevations in world space
+
+1. **Goal:** Keep the three inner ring arcades on a common ground-up datum without weakening the actual arch-to-wall bearing check.
+2. **Reference preview:** Failed full build run 49260655193; the ring normalization and story duplication completed, then the arch-crown validator failed.
+3. **What changed:** Corrected the arch-crown validator to measure transformed world-space vertices, matching the world-space metadata shifted with each ring.
+4. **Result:** Committed as a targeted validation correction; a fresh full Blender build must confirm the next structural checks and produce review renders.
+5. **Decision:** **Not accepted yet.** Do not mark the ground-up stack complete until CI passes and the actual section/top renders show all three bases and their stacked radial vaults.
