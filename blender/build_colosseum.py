@@ -1882,8 +1882,6 @@ def build_radial_vaults():
         # ambulacrum pier rhythm; the elliptical radial vector sets their span.
         for i in range(P["bays"]):
             a=2*math.pi*(i+.5)/P["bays"]
-            if 195.0 <= math.degrees(a) <= 345.0:
-                continue
             p0=bearing_point(rx_lo,ry_lo,a)
             p1=bearing_point(rx_hi,ry_hi,a)
             span=p1-p0
@@ -1943,12 +1941,11 @@ def build_radial_vaults():
         # Web panels must terminate at the same gallery bearing ellipses as
         # the radial ribs; the former 3% inset left unsupported corridor edges.
         web_t0,web_t1=0.0,1.0
-        surviving_bays={bay for bay in range(P["bays"])
-            if not 195.0 <= math.degrees(2*math.pi*(bay+.5)/P["bays"]) <= 345.0}
+        # The three inner ambulacrum rings survive for the full 360 degrees,
+        # including beneath the collapsed southern outer shell. Build every
+        # radial web bay around the complete oval, including the wrap seam.
         for i in range(P["bays"]):
             next_i=(i+1)%P["bays"]
-            if i not in surviving_bays or next_i not in surviving_bays:
-                continue
             a0=2*math.pi*(i+.5)/P["bays"]
             a1=2*math.pi*(i+1.5)/P["bays"]
             left_lo=bearing_point(rx_lo,ry_lo,a0)
@@ -2044,13 +2041,12 @@ def build_radial_vaults():
 
         # A continuous annular spandrel band closes the outer spring line and
         # visually ties the radial vaults back into the gallery structure.
-        # Only the northern bearing arc survives. A continuous ring
-        # would visually stitch the missing southern vaults back together.
+        # The inner annular bearing course is continuous through the south;
+        # only the outer façade/cavea shell carries the historic collapse.
         annular_floor_sector(
             "Radial vault | tier %d | upper bearing ring"%tier,
             rx_hi-1.1,ry_hi-1.1,rx_hi+1.1,ry_hi+1.1,
-            z_hi-.34,.74,TUFA,math.radians(345),
-            2*math.pi+math.radians(195),280,False
+            z_hi-.34,.74,TUFA,0.0,2*math.pi,320,False
         )
         annular_floor_sector("Section | radial vault bearing tier %d"%tier,
                              rx_hi-1.1,ry_hi-1.1,rx_hi+1.1,ry_hi+1.1,
@@ -2693,25 +2689,18 @@ def validate():
     assert sum("Ambulacrum | level" in n and "| radial wall return " in n for n in names)==48, "Each annular wall needs sixteen full-height radial masonry returns tying it to the arcade"
     assert sum("Radial vault | tier" in n and "| arch" in n for n in names)>=int(P["bays"]*2*.55), "Surviving radial vault tiers are incomplete"
     radial_vault_webs=sum("Radial vault | tier" in n and "| web" in n for n in names)
-    expected_panels_per_tier=sum(
-        1 for bay in range(P["bays"])
-        if not 195.0 <= math.degrees(2*math.pi*(bay+.5)/P["bays"]) <= 345.0
-        and not 195.0 <= math.degrees(2*math.pi*((bay+1)%P["bays"]+.5)/P["bays"]) <= 345.0
-    )
+    expected_panels_per_tier=P["bays"]
     expected_radial_vault_webs=expected_panels_per_tier*2
-    assert radial_vault_webs==expected_radial_vault_webs, "Every surviving radial-vault bay needs a closed masonry web"
+    assert radial_vault_webs==expected_radial_vault_webs, "Every radial-vault bay around the full 360-degree ring needs a closed masonry web"
     # Inspect the generated radial vault meshes at their actual springings.
     # Every intrados end must land on the lower/upper gallery bearing ellipse,
     # and each closed web must span the full radial corridor between those same
     # two gallery datums. These checks measure mesh vertices, not metadata.
     vault_ribs=[o for o in meshes if o.name.startswith("Radial vault | tier ") and o.name.endswith("| arch")]
     vault_webs=[o for o in meshes if o.name.startswith("Radial vault | tier ") and o.name.endswith("| web")]
-    surviving_vault_bays=sum(
-        1 for bay in range(P["bays"])
-        if not 195.0 <= math.degrees(2*math.pi*(bay+.5)/P["bays"]) <= 345.0
-    )
-    assert len(vault_ribs)==surviving_vault_bays*2, "Every surviving radial bay needs one rib in each of the two vault tiers"
-    assert len(vault_webs)==expected_radial_vault_webs, "Every adjacent surviving radial-rib pair needs one closed web in each vault tier"
+    surviving_vault_bays=P["bays"]
+    assert len(vault_ribs)==surviving_vault_bays*2, "Every radial bay around the complete oval needs one rib in each vault tier"
+    assert len(vault_webs)==expected_radial_vault_webs, "Every adjacent radial-rib pair around the complete oval needs one closed web in each vault tier"
     for rib in vault_ribs:
         span=float(rib["radial_span_m"])
         steps=18
