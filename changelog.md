@@ -545,7 +545,7 @@
 ## Task 67 — start the inner ring stack at the bottom
 1. **Goal:** Make all three concentric ring walls rise from one common bottom datum instead of beginning at their former mid-slope elevations.
 2. **Reference preview:** The previous stack duplicated the original Ring 2 and Ring 3 assemblies upward, leaving their lowest courses suspended above the podium.
-3. **What changed:** Lowered Ring 2 by one story and Ring 3 by two stories; lowered both radial-vault tiers to align with the ground-up sequence before rebuilding upper stories.
+3. **What changed:** Lowered Ring 2 by one story and Ring 3 by two stories; kept radial-vault geometry at its generated common first-storey bearing datum before rebuilding upper stories.
 4. **Result:** Added transformed-mesh checks for the three lowest annular bearing floors and their shared base elevation.
 5. **Decision:** Pending full Blender validation, section/render inspection and development Pages deployment.
 
@@ -565,3 +565,11 @@
 3. **What changed:** Generated Ring 1–2 and Ring 2–3 vault spans at the same first-storey datum and removed the incorrect one-storey downward translation.
 4. **Result:** Vault springings now align with the shared ground-up arcade datum instead of being displaced below Ring 1.
 5. **Decision:** Rebuild and inspect the section and cutaway before accepting the stacked vault geometry.
+
+
+## Task 70 — Match radial-vault web checks to normalized bearing floors
+1. **Goal:** Validate the actual web-to-bearing overlap after lowering Ring 2 and Ring 3 to the shared ground-up datum.
+2. **Reference preview:** Full build run 49261171390 completed normalization and story duplication, then the Task 47 endpoint check selected an unshifted fallback bearing ring because its floor lookup required an exact 0.015 m top-face match.
+3. **What changed:** Select the nearest transformed annular bearing floor within a bounded 0.15 m datum tolerance; use the tier bearing ring only when its transformed elevation also matches the expected row.
+4. **Result:** Preserves the strict 0.02–0.10 m physical overlap assertion while preventing a stale-elevation fallback from producing a false 6.86 m gap.
+5. **Decision:** Pending a fresh full Blender build and visual inspection; do not accept the stack until both pass.
