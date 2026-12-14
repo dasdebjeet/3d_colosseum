@@ -310,3 +310,11 @@ The latest full build (run `49261171390`, commit `3308c157`) completed ring-base
 - Keep the 48 rows, arena dimensions, outer shell, radial stair lanes, northern vault supports and southern collapse; do not scale the entire historic footprint merely to solve the seating angle.
 - Validate the true generated mesh and inspect the seating profile in cross-section and in the overall three-quarter/top renders; inspect the inner-ring elevation and radial-vault bearing interface for knock-on changes.
 - Status: revised rise and derived stack pitch committed on development; full Blender validation and visual review pending. Keep main untouched.
+
+
+### Task 78 — Decouple cavea slope from arcade story pitch
+- Keep the cavea row rise at 0.42 m (20.16 m total over 48 rows) to achieve the gentler seating profile.
+- Keep the source-ring normalization interval at 5.04 m for the revised 12-row geometry, but restore the complete arcade-course stack pitch to 10.81 m; these are different geometric quantities.
+- Preserve the upper arch springing clearance validator (>2.0 m above the lower annular wall crown) and shallow pier bearing checks; do not weaken them to force a green build.
+- Rebuild and inspect the seating cross-section, overall views, inner-ring elevation, focused bearing junction and radial-vault interfaces before visual acceptance.
+- Status: pitch correction committed on development; awaiting full Blender validation and visual review. Keep main untouched and preserve the southern collapse.
