@@ -1969,7 +1969,10 @@ def build_radial_vaults():
                             # web edges; independent analytic sampling left a
                             # small polygonal seam between the two meshes.
                             rib=boundary_ribs[angular_idx]
-                            phi=math.acos(max(-1.0,min(1.0,2.0*t-1.0)))
+                            bearing_span=float(rib["radial_span_m"])
+                            mesh_span=float(rib["radial_mesh_span_m"])
+                            bearing_u=-bearing_span*.5+bearing_span*t
+                            phi=math.acos(max(-1.0,min(1.0,bearing_u/(mesh_span*.5))))
                             rib_position=18*phi/math.pi
                             rib_low=int(math.floor(rib_position))
                             rib_high=min(18,rib_low+1)
@@ -1985,7 +1988,7 @@ def build_radial_vaults():
                             upper_point=left_hi.lerp(right_hi,angular_idx/web_angular_steps)
                             point=lower_point.lerp(upper_point,t)
                             x,y=point.x,point.y
-                            base_z=spring+(spring_end-spring)*local_t
+                            base_z=(z_lo-1.10)+(z_hi-z_lo)*local_t
                             arch_profile=math.sqrt(max(0.0,1.0-(2.0*local_t-1.0)**2))
                             z=base_z+rise*arch_profile-thickness_offset
                         verts.append((x,y,z))
@@ -2871,7 +2874,10 @@ def validate():
                 raise AssertionError("Missing neighbouring radial rib for web seam: %s"%web.name)
             for radial_idx in range(13):
                 t=radial_idx/12
-                phi=math.acos(max(-1.0,min(1.0,2*t-1)))
+                bearing_span=float(rib["radial_span_m"])
+                mesh_span=float(rib["radial_mesh_span_m"])
+                bearing_u=-bearing_span*.5+bearing_span*t
+                phi=math.acos(max(-1.0,min(1.0,bearing_u/(mesh_span*.5))))
                 rib_position=18*phi/math.pi
                 rib_low=int(math.floor(rib_position))
                 rib_high=min(18,rib_low+1)
