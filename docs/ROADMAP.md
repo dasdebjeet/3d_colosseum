@@ -155,6 +155,6 @@ Dimensions not directly established by reliable references remain explicit recon
 
 ### Task 56 — repair the lane-2 longitudinal section diagnostic
 - Run 399's lane-2 longitudinal section rendered only its annotation text; the geometry curves were encoded as (Y, 0, Z) while the camera viewed the X=0 YZ plane.
-- Corrected passage-vault, stair-tread and wall-base curve coordinates to (0, Y, Z), and added a validator that rejects section points outside the cut plane.
+- Corrected passage-vault, stair-tread and wall-base curve coordinates to (0, Y, Z). Run 400 showed that the camera center was then incorrectly derived from X (constant zero); it now uses the actual Y-axis bounds, with plane and extent assertions.
 - This is a diagnostic/rendering correction only; it does not alter the Colosseum mesh geometry or the Task 55 shared elevation profile.
 - Acceptance requires a successful full Blender build, a visibly populated longitudinal section with correct framing, and successful development Pages deployment.
