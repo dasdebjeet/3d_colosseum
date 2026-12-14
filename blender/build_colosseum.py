@@ -1649,7 +1649,11 @@ def build_radial_stair_support_walls():
                     "Radial stair support | lane %d | %s | integrated gallery cross-head %d"%
                     (lane,side_name,level),
                     (cx,cy,gallery_z-.45),
-                    (3.4,4.4,1.0),TUFA,.06
+                    # The gentler seat profile sits lower than the fixed
+                    # gallery datum. Deepen this masonry cross-head so it
+                    # positively overlaps the sloping retaining web while
+                    # still reaching the annular bearing line.
+                    (3.4,4.4,1.4),TUFA,.06
                 )
                 shoulder.rotation_euler[2]=a
                 shoulder["structural_role"]="cross-head overlapping radial web and annular gallery"
