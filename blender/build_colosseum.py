@@ -2911,7 +2911,7 @@ def validate():
         clear_gap=float(arch.get("arch_clear_gap_m",999))
         assert span_width>0 and abs((bay_spacing-span_width)-clear_gap)<.015, "Ambulacrum arch width metadata does not match its generated bay spacing"
         assert clear_gap<=.96, "Adjacent ambulacrum arches leave an excessive unsupported gap"
-        actual_crown=max(v.co.z for v in arch.data.vertices)
+        actual_crown=max((arch.matrix_world @ v.co).z for v in arch.data.vertices)
         assert abs(actual_crown-float(arch["arch_crown_z_m"]))<.015, "Generated arch crown does not reach the recorded wall bearing datum"
     assert sum("Ambulacrum | level" in n and "| radial wall return " in n for n in names)==48, "Each annular wall needs sixteen full-height radial masonry returns tying it to the arcade"
     assert sum("Radial vault | tier" in n and "| arch" in n for n in names)>=int(P["bays"]*2*.55), "Surviving radial vault tiers are incomplete"
