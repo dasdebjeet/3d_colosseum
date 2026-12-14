@@ -1937,9 +1937,13 @@ def build_radial_vaults():
         # Fill the bays between adjacent radial ribs with closed masonry webs.
         # Each panel follows the sloping spring line and circular arch profile.
         web_radial_steps=12
-        web_angular_steps=4
-        # Web panels must terminate at the same gallery bearing ellipses as
-        # the radial ribs; the former 3% inset left unsupported corridor edges.
+        web_angular_steps=8
+        # A radial vault is curved ACROSS the bay between neighbouring radial
+        # ribs, not across the radial run between the ring walls. The web
+        # intrados rises to a semicircular crown at the bay centre and returns
+        # to the exact rib intrados along both side boundaries.
+        web_vault_rise=1.35
+        # Web panels terminate at the same gallery bearing ellipses as ribs.
         web_t0,web_t1=0.0,1.0
         # The three inner ambulacrum rings survive for the full 360 degrees,
         # including beneath the collapsed southern outer shell. Build every
@@ -1991,8 +1995,9 @@ def build_radial_vaults():
                             point=lower_point.lerp(upper_point,t)
                             x,y=point.x,point.y
                             base_z=(z_lo-1.10)+(z_hi-z_lo)*local_t
-                            arch_profile=math.sqrt(max(0.0,1.0-(2.0*local_t-1.0)**2))
-                            z=base_z+rise*arch_profile-thickness_offset
+                            bay_fraction=angular_idx/web_angular_steps
+                            arch_profile=math.sqrt(max(0.0,1.0-(2.0*bay_fraction-1.0)**2))
+                            z=base_z+web_vault_rise*arch_profile-thickness_offset
                         verts.append((x,y,z))
             faces=[]
             def web_ix(layer,angular_idx,radial_idx):
@@ -2038,6 +2043,8 @@ def build_radial_vaults():
             web["radial_span_m"]=math.hypot(rx_hi-rx_lo,ry_hi-ry_lo)
             web["radial_t_start"]=web_t0
             web["radial_t_end"]=web_t1
+            web["vault_cross_bay_rise_m"]=web_vault_rise
+            web["vault_profile_axis"]="circumferential_between_radial_ribs"
 
         # A continuous annular spandrel band closes the outer spring line and
         # visually ties the radial vaults back into the gallery structure.
