@@ -581,3 +581,11 @@
 3. **What changed:** Restored distinct radial rows (12, 24, 36), assigned both vault tiers the same normalized gallery elevation, retained the 0.74 m bearing-ring depth after the first test measured 0.188 m with an over-deepened course; the corrected course targets the validated overlap band, and rewrote Task 47 to test those actual bearing courses instead of podium foundation floors.
 4. **Result:** The radial vaults retain their true concentric spans and now have explicit transformed-mesh bearing checks at both web ends; the required 0.02–0.10 m overlap remains enforced.
 5. **Decision:** Pending a fresh full Blender build and visual inspection of the ground-up ring stack and both radial-vault connections.
+
+
+## Task 72 — Align the three lowest ring bearing floors
+1. **Goal:** Ensure the first bearing floor of Ring 1, Ring 2 and Ring 3 begins at exactly one shared ground-up elevation.
+2. **Reference preview:** Full build run 49306679678 completed geometry generation and the radial-vault interface checks, then found a 0.04 m difference between Ring 1's 1.80 m floor and the normalized Ring 2/Ring 3 floors at 1.84 m.
+3. **What changed:** Raised only Ring 1's lowest annular bearing floor to 1.84 m and synchronized the scene datum and validator expectation; the ring walls and vault geometry remain unchanged.
+4. **Result:** The three base-floor top faces now target the same 1.84 m podium datum, with the validator still requiring less than 0.015 m spread.
+5. **Decision:** Pending a fresh full Blender build and visual inspection of the complete ground-up stack.
