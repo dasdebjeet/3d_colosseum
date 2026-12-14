@@ -374,3 +374,11 @@ The latest full build (run `49261171390`, commit `3308c157`) completed ring-base
 - Retain the full footprint-on-annular-floor and minimum 0.24 m embedment checks.
 - Re-run the complete Blender build and inspect the seating section, overall model, arcade elevation, focused bearing junction and both radial-vault tiers.
 - Status: source and documentation correction committed on development; full Blender validation and visual review pending. Keep main untouched and preserve the southern collapse.
+
+
+### Task 85 — Restore retaining-web contact at gallery cross-heads
+- Increase radial stair-support gallery cross-head depth from 1.0 m to 1.4 m so the lower face reaches into the sloping retaining web beneath the fixed gallery datum.
+- Keep seating rise at 0.34 m per row and the independent gallery/vault rise at 0.42 m; do not move the ring galleries to follow the seat slope.
+- Retain the strict cross-head/retaining-web overlap and annular bearing-line checks.
+- Re-run full Blender validation; inspect the seating section, support junctions, stacked arcade elevation, bearing close-up and both radial-vault tiers.
+- Status: source and documentation correction committed on development; CI and visual review pending. Keep main untouched and preserve the southern collapse.
