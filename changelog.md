@@ -628,3 +628,10 @@
 3. **What changed:** Reduced the per-row rise to 0.42 m, lowering the total 48-row rise from 27.84 m to 20.16 m and the nominal slope to about 27 degrees; recalculated the 12-row normalization interval and complete arcade-course bearing pitch from the revised profile.
 4. **Result:** All generated seating, stairs, gallery levels, retaining profiles and vault-to-seat checks derive from the shared rise parameter; the outer footprint and southern collapse remain unchanged. Also corrected the focused bearing render's bay-name selection.
 5. **Decision:** Run the full Blender validation and inspect seating cross-section, top, three-quarter, elevation and vault-interface renders before accepting the redesign. Keep main untouched.
+
+## Task 78 — Restore independent inner-ring arcade story pitch
+1. **Goal:** Keep the gentler cavea profile without compressing the inner-ring arcade stories or obstructing upper arch openings.
+2. **Reference preview:** Task 77 run 49339087053 built the geometry but failed validation because the revised 8.89 m pitch lowered upper arch springings into the lower wall-crown clearance zone.
+3. **What changed:** Restored the independently measured 10.81 m complete arcade-course pitch; retained the 0.42 m cavea row rise and its 5.04 m source-normalization interval.
+4. **Result:** Seating slope and ring-story bearing geometry are now independent parameters; the strict mesh-space arch-clearance validator remains enabled.
+5. **Decision:** Re-run full Blender CI, then inspect the seating profile, stacked arcade elevation, bearing close-up and radial-vault interfaces before acceptance. Keep main untouched and preserve the southern collapse.
