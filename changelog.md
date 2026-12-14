@@ -540,3 +540,11 @@
 3. **What changed:** Added complete upper arcade courses at Rings 2 and 3, a second Ring 2-to-Ring 3 radial-vault course, and raised all inner wall crowns to a 2.00 m total increase.
 4. **Result:** Added transformed-mesh checks for every duplicated component and physical overlap checks between upper piers and the wall course below.
 5. **Decision:** Pending full Blender build, render inspection and development Pages deployment.
+
+
+## Task 67 — start the inner ring stack at the bottom
+1. **Goal:** Make all three concentric ring walls rise from one common bottom datum instead of beginning at their former mid-slope elevations.
+2. **Reference preview:** The previous stack duplicated the original Ring 2 and Ring 3 assemblies upward, leaving their lowest courses suspended above the podium.
+3. **What changed:** Lowered Ring 2 by one story and Ring 3 by two stories; lowered both radial-vault tiers to align with the ground-up sequence before rebuilding upper stories.
+4. **Result:** Added transformed-mesh checks for the three lowest annular bearing floors and their shared base elevation.
+5. **Decision:** Pending full Blender validation, section/render inspection and development Pages deployment.
