@@ -434,8 +434,8 @@ The latest full build (run `49261171390`, commit `3308c157`) completed ring-base
 
 
 ### Task 92 — Render the actual cavea masonry profile
-- Add a dedicated north-side orthographic profile that displays generated seating tread and riser meshes together with retaining webs, gallery cross-heads and gallery returns.
-- Keep the render diagnostic-only: do not alter the 48-row seating geometry, 0.34 m rise, 45 m run, inner-ring stack, radial-vault elevations, southern collapse or historic buttresses.
-- Require all 48 tread rows, actual masonry risers and retaining support meshes in the selected render set; record the selected mesh counts in the build report.
-- Include the new render in the full preview artifact manifest and inspect it alongside the top, three-quarter, cutaway and support views.
-- Status: geometry and full CI passed on the first corrected run, including Pages deployment; artifact review showed the profile camera was looking along the radial axis and compressed the seating slope edge-on. Corrected the camera to look across the north-side YZ profile from +X and center on selected geometry. Fresh Blender CI, artifact inspection and Pages verification pending. Keep main untouched.
+- Add a dedicated north-side orthographic profile using only the generated cavea tread and riser meshes so the complete 48-row seating silhouette remains visible.
+- Keep the profile diagnostic-only: do not alter the 48-row seating geometry, 0.34 m rise, 45 m run, inner-ring stack, radial-vault elevations, southern collapse or historic buttresses.
+- Keep retaining webs, gallery cross-heads and gallery masses out of this profile because they occlude the seating silhouette; inspect their engagement in the separate stair-support connection render.
+- Record all 48 tread rows and generated risers in the build report; retain the profile in the full preview manifest and inspect it with top, three-quarter, cutaway and support views.
+- Status: Blender validation and Pages deployment passed after the +X camera correction, but actual artifact review showed the retaining web still obscured the tread/riser profile. The profile selection is now isolated to seating masonry and the orthographic frame tightened; fresh Blender CI, artifact inspection and Pages verification pending. Keep main untouched.
