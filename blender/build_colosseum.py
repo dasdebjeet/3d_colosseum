@@ -1909,12 +1909,16 @@ def build_radial_vaults():
             spring=spring_mid-spring_delta*.5
             spring_end=spring_mid+spring_delta*.5
             rise=.20
+            # Deepen the radial rib at the crossing so it keys visibly into
+            # the full crown zone of each tangential ring-wall arch. This is
+            # an overlapping arch-to-arch masonry junction, not a butt joint.
+            junction_depth=2.20
             rib=arch_ring(
                 "Radial vault | tier %d | bay %02d | arch"%(tier,i+1),
                 (center.x,center.y),
                 (vault_axis.x,vault_axis.y),
                 (depth_axis.x,depth_axis.y),
-                width,rise,spring,1.35,CONC,18,
+                width,rise,spring,junction_depth,CONC,18,
                 spring_end_z=spring_end
             )
             rib["vault_tier"]=tier
@@ -1923,6 +1927,7 @@ def build_radial_vaults():
             rib["radial_span_m"]=bearing_span
             rib["radial_mesh_span_m"]=width
             rib["junction_overlap_each_end_m"]=junction_overlap
+            rib["ring_arch_junction_depth_m"]=junction_depth
             rib["lower_bearing_x_m"]=p0.x
             rib["lower_bearing_y_m"]=p0.y
             rib["upper_bearing_x_m"]=p1.x
@@ -2846,12 +2851,17 @@ def validate():
                        if abs((point-bearing_point).dot(axis))<=1.05]
             z_overlap=min(max(p.z for p in local_rib),max(p.z for p in local_arc))-max(
                 min(p.z for p in local_rib),min(p.z for p in local_arc))
-            assert z_overlap>=.10, (
-                "Radial rib and ring arch have no vertical solid overlap: %s / %s %.5f m"
-                %(rib.name,arcade.name,z_overlap)
+            side_axis=Vector((-axis.y,axis.x,0))
+            rib_side=[(point-bearing_point).dot(side_axis) for point in local_rib]
+            arc_side=[(point-bearing_point).dot(side_axis) for point in local_arc]
+            side_overlap=min(max(rib_side),max(arc_side))-max(min(rib_side),min(arc_side))
+            assert z_overlap>=.10 and side_overlap>=.10, (
+                "Radial rib and ring arch must overlap in the local 3D junction volume: "
+                "%s / %s vertical %.5f m tangential %.5f m"
+                %(rib.name,arcade.name,z_overlap,side_overlap)
             )
             task57_overlap_depths.append(overlap_depth)
-            task57_direct_junction_gaps.append(z_overlap)
+            task57_direct_junction_gaps.append(min(z_overlap,side_overlap))
             task57_junction_checks+=1
     assert task57_junction_checks==len(vault_ribs)*2, "Every radial rib must volumetrically overlap both adjacent ring-wall arches"
     task57_junction_metrics={
@@ -3073,7 +3083,7 @@ def validate():
             "ambulacrum_spandrels":sum("Ambulacrum | level" in n and "| spandrel" in n for n in names),
             "surviving_radial_vault_arches":sum("Radial vault | tier" in n and "| arch" in n for n in names),
             "radial_vault_web_panels":radial_vault_webs,
-            "radial_vault_ring_junctions":0,
+            "radial_vault_ring_junctions":task57_junction_metrics["actual_rib_to_ring_arch_junction_checks"],
             "direct_radial_rib_to_ring_arch_junction_checks":task57_junction_metrics["actual_rib_to_ring_arch_junction_checks"],
             "hypogeum":"connected service corridors, chambers, 14 recessed wall niches, 8 detailed lift hoists with cross-braced timber frames and slatted cages",
             "hypogeum_service_niches":sum("Hypogeum service niche" in n and "| arch" in n for n in names),
