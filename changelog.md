@@ -605,3 +605,11 @@
 3. **What changed:** Raised each spandrel's lower face to only 0.04 m below the measured arch crown and retained 0.12 m overlap into the annular wall; added a mesh-space assertion against doorway intrusion. The three landings and 1.25 m-per-side ring spacing change remain.
 4. **Result:** The previous render is rejected as visually incorrect despite CI passing; the spandrel mesh now has a targeted correction and a stricter geometry gate. Preserve the 1/2/3-storey stack and southern collapse.
 5. **Decision:** Await a fresh full Blender build and inspect the new elevation/close-up; Task 74 remains open until the arch doorways are visibly unobstructed.
+
+
+## Task 75 — Stack complete arcade courses above the previous wall crown
+1. **Goal:** Stack each complete ring-wall course—including its annular wall, inner arches, piers, radial vault ribs and webs—on the bearing crown of the course below, without the lower wall cutting through the next story's arch openings.
+2. **Reference preview:** The inspected Task 74 elevation showed the exact defect: the 6.96 m cavea-row interval was reused as the vertical stack pitch even though each arcade course rises 10.81 m from its 1.84 m bearing floor to its 12.65 m wall crown. The next story therefore began 3.85 m inside the previous wall.
+3. **What changed:** Kept the 6.96 m offset only for normalizing the original Ring 2/Ring 3 source geometry to the common ground datum; introduced a separate 10.81 m structural stack pitch for upper arcades, the upper Ring 2–3 radial-vault course and the upper annular landing.
+4. **Result:** Added mesh-space checks requiring upper piers to overlap the lower wall crown by only 0.10–0.50 m and upper arch springings to sit more than 2.0 m above that crown; updated platform elevation checks to the true stack pitch.
+5. **Decision:** Await full Blender CI and inspect elevation, radial-vault interface and close-up renders; accept only when each upper arch doorway is visibly clear and all ring/vault courses meet at their bearing crowns. Keep main untouched and preserve the southern collapse.
