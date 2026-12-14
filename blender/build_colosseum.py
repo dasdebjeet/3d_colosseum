@@ -84,7 +84,7 @@ P = {
     # Keep the arcade bearing course at its independently measured 10.81 m
     # structural pitch. The gentler cavea row rise must not compress the
     # annular arcade stories or lower the upper arch springings into doorways.
-    "inner_ring_stack_pitch_m": (1.8+12*0.58+.04+1.85+2.0)-1.84,
+    "inner_ring_stack_pitch_m": (1.8+12*0.42+.04+1.85+2.0)-1.54,
     # Increase both radial gaps by moving Ring 1 inward and Ring 3 outward.
     "inner_ring_spacing_extra_m": 1.25,
     "hypogeum_depth": 5.0, "segments": 12,
