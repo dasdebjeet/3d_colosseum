@@ -578,6 +578,6 @@
 ## Task 71 — Separate radial position from shared vault elevation
 1. **Goal:** Connect Ring 1–2 and Ring 2–3 with real radial spans while keeping all three ring walls on the same ground-up base and common first-storey gallery elevation.
 2. **Reference preview:** Run 49305348488 failed at vault construction because setting all radial row coordinates to 12 collapsed each inner-to-outer span to zero; the earlier row-based Z formula also incorrectly coupled radius and height.
-3. **What changed:** Restored distinct radial rows (12, 24, 36), assigned both vault tiers the same normalized gallery elevation, deepened the radial bearing rings to create a measurable 0.08 m web overlap, and rewrote Task 47 to test those actual bearing courses instead of podium foundation floors.
+3. **What changed:** Restored distinct radial rows (12, 24, 36), assigned both vault tiers the same normalized gallery elevation, retained the 0.74 m bearing-ring depth after the first test measured 0.188 m with an over-deepened course; the corrected course targets the validated overlap band, and rewrote Task 47 to test those actual bearing courses instead of podium foundation floors.
 4. **Result:** The radial vaults retain their true concentric spans and now have explicit transformed-mesh bearing checks at both web ends; the required 0.02–0.10 m overlap remains enforced.
 5. **Decision:** Pending a fresh full Blender build and visual inspection of the ground-up ring stack and both radial-vault connections.
