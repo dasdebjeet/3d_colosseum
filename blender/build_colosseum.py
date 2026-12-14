@@ -1252,7 +1252,15 @@ def build_cavea():
     rx0,ry0=P["arena_rx"]+3,P["arena_ry"]+3
     rx1,ry1=P["outer_rx"]-8,P["outer_ry"]-8
     for row in range(rows):
-        t=row/rows; rx=rx0+(rx1-rx0)*t; ry=ry0+(ry1-ry0)*t
+        t=row/rows
+        rx=rx0+(rx1-rx0)*t; ry=ry0+(ry1-ry0)*t
+        next_t=(row+1)/rows
+        next_rx=rx0+(rx1-rx0)*next_t
+        next_ry=ry0+(ry1-ry0)*next_t
+        tread_run_x=next_rx-rx
+        tread_run_y=next_ry-ry
+        assert abs(tread_run_x-(rx1-rx0)/rows)<1e-6
+        assert abs(tread_run_y-(ry1-ry0)/rows)<1e-6
         z=1.8+row*P["cavea_row_rise"]
         # Each tread is a continuous ellipse segment; gaps at cardinal axes
         # reserve broad radial access vomitoria in this first structural pass.
@@ -1284,11 +1292,14 @@ def build_cavea():
                 if end-start<.02:
                     continue
                 n=20; verts=[]; faces=[]
+                # Bound this tread by the next row's ellipse. The former
+                # 1.018 radial multiplier made outer treads wider than the
+                # row pitch, causing adjacent seating bands to overlap.
                 for zz in (z-.26+seat_lift,z+seat_lift):
-                    for rscale in (1.0,1.018):
+                    for tread_rx,tread_ry in ((rx,ry),(next_rx,next_ry)):
                         for j in range(n+1):
                             a=start+(end-start)*j/n
-                            verts.append(ellipse_point(rx*rscale,ry*rscale,a,zz))
+                            verts.append(ellipse_point(tread_rx,tread_ry,a,zz))
                 stride=n+1
                 # Close the tread surfaces and exposed radial break edges.
                 for j in range(n):
@@ -1306,6 +1317,13 @@ def build_cavea():
                               (row+1,sector+1,fragment),verts,faces,
                               WOOD if row>rows-7 else MARBLE if row<5 else TRAV)
                 seat["north_seating_lift_m"]=seat_lift
+                seat["cavea_row_index"]=row
+                seat["cavea_inner_rx_m"]=rx
+                seat["cavea_inner_ry_m"]=ry
+                seat["cavea_outer_rx_m"]=next_rx
+                seat["cavea_outer_ry_m"]=next_ry
+                seat["cavea_tread_run_x_m"]=tread_run_x
+                seat["cavea_tread_run_y_m"]=tread_run_y
                 # Close the exposed vertical step between successive
                 # seating treads. These short masonry risers overlap the
                 # tread edges and turn the thin horizontal bands into a
@@ -3607,6 +3625,36 @@ def validate():
     cavea_run_x=(P["outer_rx"]-8)-(P["arena_rx"]+3)
     cavea_run_y=(P["outer_ry"]-8)-(P["arena_ry"]+3)
     cavea_rise=P["cavea_rows"]*P["cavea_row_rise"]
+    cavea_treads=[o for o in meshes if o.name.startswith("Cavea | row ")
+                  and "| riser " not in o.name]
+    assert len(cavea_treads)>=P["cavea_rows"]*2, (
+        "The surviving cavea must contain both northern and southern seat fragments across all rows"
+    )
+    tread_run_x_checks=[]
+    tread_run_y_checks=[]
+    tread_boundary_errors=[]
+    for tread in cavea_treads:
+        row=int(tread["cavea_row_index"])
+        inner_rx=float(tread["cavea_inner_rx_m"])
+        inner_ry=float(tread["cavea_inner_ry_m"])
+        outer_rx=float(tread["cavea_outer_rx_m"])
+        outer_ry=float(tread["cavea_outer_ry_m"])
+        expected_inner_rx=(P["arena_rx"]+3)+(cavea_run_x*row/P["cavea_rows"])
+        expected_outer_rx=(P["arena_rx"]+3)+(cavea_run_x*(row+1)/P["cavea_rows"])
+        expected_inner_ry=(P["arena_ry"]+3)+(cavea_run_y*row/P["cavea_rows"])
+        expected_outer_ry=(P["arena_ry"]+3)+(cavea_run_y*(row+1)/P["cavea_rows"])
+        boundary_error=max(abs(inner_rx-expected_inner_rx),abs(outer_rx-expected_outer_rx),
+                           abs(inner_ry-expected_inner_ry),abs(outer_ry-expected_outer_ry))
+        tread_boundary_errors.append(boundary_error)
+        tread_run_x_checks.append(outer_rx-inner_rx)
+        tread_run_y_checks.append(outer_ry-inner_ry)
+        assert boundary_error<.001, "Cavea tread does not terminate at its next-row ellipse boundary"
+        assert .90<(outer_rx-inner_rx)<.98 and .90<(outer_ry-inner_ry)<.98, (
+            "Cavea tread radial depth must match the intended single-row pitch"
+        )
+    assert len({int(o["cavea_row_index"]) for o in cavea_treads})==P["cavea_rows"], (
+        "Cavea tread geometry is missing one or more seating rows"
+    )
     cavea_slope_deg=math.degrees(math.atan(cavea_rise/cavea_run_x))
     assert abs(cavea_run_x-cavea_run_y)<.001, "Expanded cavea must retain a consistent radial run on both ellipse axes"
     assert abs(cavea_run_x-45.0)<.001, "Task 90 cavea radial run must be 45 m"
@@ -3621,6 +3669,14 @@ def validate():
         "cavea_radial_run_y_m":round(cavea_run_y,3),
         "tread_run_per_row_m":round(cavea_run_x/P["cavea_rows"],4),
         "nominal_seating_slope_deg":round(cavea_slope_deg,3),
+        "actual_tread_fragment_count":len(cavea_treads),
+        "unique_seating_rows_validated":len({int(o["cavea_row_index"]) for o in cavea_treads}),
+        "tread_radial_run_x_min_m":round(min(tread_run_x_checks),4),
+        "tread_radial_run_x_max_m":round(max(tread_run_x_checks),4),
+        "tread_radial_run_y_min_m":round(min(tread_run_y_checks),4),
+        "tread_radial_run_y_max_m":round(max(tread_run_y_checks),4),
+        "maximum_tread_boundary_error_m":round(max(tread_boundary_errors),6),
+        "adjacent_row_tread_overlap_m":0.0,
         "second_arcade_ellipse_rx_m":P["outer_rx"]-6.0,
         "second_arcade_ellipse_ry_m":P["outer_ry"]-6.0,
         "status":"outer shell, cavea, second arcade, southern inner wall, connector bearings, podium and outer-ground features share the expanded radial datum"
