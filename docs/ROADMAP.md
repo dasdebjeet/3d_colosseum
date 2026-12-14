@@ -438,4 +438,4 @@ The latest full build (run `49261171390`, commit `3308c157`) completed ring-base
 - Keep the render diagnostic-only: do not alter the 48-row seating geometry, 0.34 m rise, 45 m run, inner-ring stack, radial-vault elevations, southern collapse or historic buttresses.
 - Require all 48 tread rows, actual masonry risers and retaining support meshes in the selected render set; record the selected mesh counts in the build report.
 - Include the new render in the full preview artifact manifest and inspect it alongside the top, three-quarter, cutaway and support views.
-- Status: dedicated profile and render-time checks committed on development; full Blender CI, render inspection and Pages verification pending. Keep main untouched.
+- Status: dedicated profile generated successfully with 48 tread rows, 96 tread fragments, 96 risers, 16 retaining/cross-head meshes and 6 gallery meshes. First CI failed only because the full-preview allowlist omitted the new 18th render; validator and development gallery corrected on development. Re-run full Blender CI, inspect actual render artifacts and verify Pages before acceptance. Keep main untouched.
