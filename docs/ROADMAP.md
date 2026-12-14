@@ -358,3 +358,11 @@ The latest full build (run `49261171390`, commit `3308c157`) completed ring-base
 - Retain the strict visible bearing-floor overlap and full footprint-on-annular-floor checks; do not relax validation.
 - Rebuild and inspect seating section, overall views, stacked arcade elevation, focused bearing junction and both radial-vault interfaces.
 - Status: structural datum correction committed on development; full Blender validation and visual inspection pending. Keep main untouched and preserve the southern collapse.
+
+
+### Task 83 — Align access passages with gallery landings
+- Keep the cavea seating tread rise at 0.34 m, while the independent inner-gallery/vault elevation interval remains 0.42 m.
+- Derive vomitorium passage floor elevations from the gallery profile so passage floors meet the row-12 annular landing exactly; do not force the gallery down to the seating datum.
+- Retain all passage, stair, pier/floor bearing, arcade-clearance and radial-vault validators.
+- Rebuild and inspect the passage-to-gallery junction alongside seating section, overall views, stacked arcade elevation, focused bearing close-up and both vault tiers.
+- Status: passage datum correction committed on development; full Blender validation and visual review pending. Keep main untouched.
