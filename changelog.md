@@ -697,3 +697,11 @@
 3. **What changed:** Increased cross-head depth from 1.0 m to 1.4 m, extending the masonry downward into the sloping retaining web while retaining the gallery-centred bearing position.
 4. **Result:** The cross-head now targets 0.20 m more vertical engagement with the retaining web; the original overlap assertion remains strict.
 5. **Decision:** Re-run full Blender validation and inspect the seating, gallery supports, arcade bearing junctions and radial-vault interfaces. Keep main untouched and preserve the southern collapse.
+
+
+## Task 86 — Fit gallery cross-heads to the retaining-web profile
+1. **Goal:** Ensure every gallery cross-head physically engages its radial retaining web at all three gallery rows.
+2. **Reference preview:** Run 49354984209 passed pier/floor validation but failed cross-head/web overlap because a fixed 1.4 m block still missed the web at upper gallery levels.
+3. **What changed:** Calculate each cross-head underside from the retaining-web crown at its exact row, extend it 0.20 m below that crown, and keep its upper bearing face at gallery_z + 0.25 m.
+4. **Result:** Cross-head depth now follows the difference between the gentler cavea profile and the independent gallery datum; the strict mesh-space overlap and annular bearing validators remain unchanged.
+5. **Decision:** Re-run full Blender validation and inspect support junctions, stacked arcade elevation, seating section and both radial-vault tiers before acceptance. Keep main untouched and preserve the southern collapse.
