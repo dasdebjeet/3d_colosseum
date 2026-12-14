@@ -3370,6 +3370,11 @@ def validate():
         t=row/P["cavea_rows"]
         rx=P["arena_rx"]+3+(P["outer_rx"]-8-(P["arena_rx"]+3))*t
         ry=P["arena_ry"]+3+(P["outer_ry"]-8-(P["arena_ry"]+3))*t
+        radial_offset={12:-P["inner_ring_spacing_extra_m"],
+                       24:0.0,
+                       36:P["inner_ring_spacing_extra_m"]}[row]
+        rx+=radial_offset
+        ry+=radial_offset
         angle=float(ret.get("bearing_angle_rad",-1))
         assert angle>=0, "Radial return is missing its arcade bearing angle"
         nx,ny=math.cos(angle)/rx,math.sin(angle)/ry
