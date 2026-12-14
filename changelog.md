@@ -649,3 +649,11 @@
 3. **What changed:** Derived the pitch from the actual lower wall crown (10.73 m) to the normalized upper pier base (1.54 m), producing a 9.19 m story pitch for the 0.42 m seating profile.
 4. **Result:** Expected pier-base/crown joint is coincident; expected arch springing clearance is approximately 2.09 m; the strict 0.10–0.50 m overlap and greater-than-2.0 m arch-clearance checks remain enabled.
 5. **Decision:** Run full Blender validation and inspect the seating, inner-ring elevation, bearing junction and both radial-vault tiers before acceptance. Keep main untouched and preserve the southern collapse.
+
+
+## Task 81 — Seat upper arcade courses without blocking the arches
+1. **Goal:** Correct the upper pier-to-wall bearing joint while preserving clear doorways and the gentler 0.42 m seating rise.
+2. **Reference preview:** Task 80's 9.19 m pitch placed pier bases exactly at the 10.73 m wall crown, but the validator requires a shallow 0.10–0.50 m bearing overlap; the earlier 8.89 m pitch left only 1.79 m of arch-spring clearance.
+3. **What changed:** Set the course pitch to 8.89 m for a 0.30 m pier bearing overlap; raised arcade arch springings and wall soffits together by 0.25 m so the opening clearance remains above 2.0 m.
+4. **Result:** Geometry now targets a 10.43 m upper-pier base on the 10.73 m wall crown and approximately 2.04 m arch-spring clearance; all strict validators remain active.
+5. **Decision:** Run Blender CI and inspect the actual inner-ring elevation, close-up bearing junction, radial-vault tiers and seating profile before acceptance. Keep main untouched and preserve the southern collapse.
