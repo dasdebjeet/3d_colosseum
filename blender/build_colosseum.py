@@ -1802,19 +1802,32 @@ def build_ambulacrum_arcades():
             # ambulacrum reads as a continuous load-bearing arcade rather
             # than isolated arches suspended below a thin seating band.
             spandrel_depth=1.90
+            # Keep the masonry infill above the actual tangential arch crown.
+            # The former 0.94 m block descended 0.59 m into the arch opening,
+            # despite the annular wall body itself starting above the crown.
+            # Retain only a 0.04 m arch bearing overlap and a 0.12 m overlap
+            # into the annular wall above its soffit.
+            arch_crown_z=spring_z+2.15+.55
+            wall_bottom=gallery_z-1.10+.75-.04
+            spandrel_bottom=arch_crown_z-.04
+            spandrel_top=wall_bottom+.12
+            spandrel_height=spandrel_top-spandrel_bottom
             spandrel=cube(
                 "Ambulacrum | level %d | bay %02d | spandrel"%(level,i+1),
-                (x+nx*bearing_offset,y+ny*bearing_offset,gallery_z-.67),
-                (spacing-.55,spandrel_depth,.94),
+                (x+nx*bearing_offset,y+ny*bearing_offset,
+                 (spandrel_bottom+spandrel_top)*.5),
+                (spacing-.55,spandrel_depth,spandrel_height),
                 TUFA,
                 .045,
             )
             spandrel.rotation_euler[2]=bearing_rotation
             spandrel["bearing_depth_m"]=spandrel_depth
             spandrel["wall_bearing_overlap_each_side_m"]=(spandrel_depth-1.60)*.5
-            spandrel["wall_bottom_z_m"]=gallery_z-1.10+.75-.04
-            spandrel["spandrel_bottom_z_m"]=gallery_z-1.14
-            spandrel["spandrel_top_z_m"]=gallery_z-.20
+            spandrel["wall_bottom_z_m"]=wall_bottom
+            spandrel["arch_crown_z_m"]=arch_crown_z
+            spandrel["spandrel_bottom_z_m"]=spandrel_bottom
+            spandrel["spandrel_top_z_m"]=spandrel_top
+            spandrel["arch_intrusion_below_crown_m"]=arch_crown_z-spandrel_bottom
 
         # Keep the annular wall crown clear of the tangential arcade doorway.
         # The radial vault arch crown is gallery_z-0.35 m; the wall starts
@@ -2937,6 +2950,10 @@ def validate():
         vertical_min=min(world_z)
         vertical_max=max(world_z)
         wall_bottom=float(panel.get("wall_bottom_z_m",-999))
+        arch_crown=float(panel.get("arch_crown_z_m",-999))
+        spandrel_bottom=float(panel.get("spandrel_bottom_z_m",-999))
+        assert spandrel_bottom>=arch_crown-.055, "Inner arcade spandrel must not descend into the arch doorway"
+        assert abs(float(panel.get("arch_intrusion_below_crown_m",999))-.04)<.015, "Arch crown bearing overlap must remain a minimal 0.04 m"
         assert abs(radial_depth-1.90)<.015, "Inner arcade spandrel must span the full wall depth with visible bearing overlap"
         assert abs(float(panel.get("bearing_depth_m",0))-radial_depth)<.015
         assert radial_depth>=1.60+.20, "Spandrel must overlap the 1.60 m wall body by at least 0.10 m on each face"
