@@ -1895,15 +1895,20 @@ def build_radial_vaults():
             vault_axis.normalize()
             depth_axis=Vector((-vault_axis.y,vault_axis.x,0))
             center=(p0+p1)*.5
-            width=span.length
-            # Incline the spring line between the two gallery levels. The
-            # shallow arch rises above that line while retaining clearance
-            # beneath the sloping cavea soffit, including its outer voussoirs.
-            spring=z_lo-1.10
-            spring_end=z_hi-1.10
+            bearing_span=span.length
+            # Carry each radial rib 0.95 m through the full radial thickness
+            # of the adjoining annular arch. Point contact at the bearing line
+            # was not a physical junction: the radial rib's end cap stopped
+            # inside the ring arch instead of passing through its voussoirs.
+            # The extended spring line is extrapolated so it still crosses
+            # each ring-arch intrados crown at the original bearing point.
+            junction_overlap=.95
+            width=bearing_span+2*junction_overlap
+            spring_mid=(z_lo+z_hi)*.5-1.10
+            spring_delta=(z_hi-z_lo)*width/bearing_span
+            spring=spring_mid-spring_delta*.5
+            spring_end=spring_mid+spring_delta*.5
             rise=.20
-            # The rib plane follows the radial span, not the circumferential
-            # tangent. A clearance check in validate() protects this envelope.
             rib=arch_ring(
                 "Radial vault | tier %d | bay %02d | arch"%(tier,i+1),
                 (center.x,center.y),
@@ -1915,14 +1920,16 @@ def build_radial_vaults():
             rib["vault_tier"]=tier
             rib["lower_gallery_row"]=lower_row
             rib["upper_gallery_row"]=upper_row
-            rib["radial_span_m"]=span.length
+            rib["radial_span_m"]=bearing_span
+            rib["radial_mesh_span_m"]=width
+            rib["junction_overlap_each_end_m"]=junction_overlap
             rib["lower_bearing_x_m"]=p0.x
             rib["lower_bearing_y_m"]=p0.y
             rib["upper_bearing_x_m"]=p1.x
             rib["upper_bearing_y_m"]=p1.y
-            rib["lower_spring_z_m"]=spring
-            rib["upper_spring_z_m"]=spring_end
-            # Radial rib springings now meet corresponding ring-arch intrados crowns directly.
+            rib["lower_spring_z_m"]=z_lo-1.10
+            rib["upper_spring_z_m"]=z_hi-1.10
+            rib["junction_geometry"]="radial rib extends through annular arch radial thickness"
 
         # Fill the bays between adjacent radial ribs with closed masonry webs.
         # Each panel follows the sloping spring line and circular arch profile.
@@ -2800,30 +2807,60 @@ def validate():
         "web_to_support_vertical_overlap_mean_m":sum(task47_endpoint_gaps)/len(task47_endpoint_gaps),
         "contact_status":"web shell overlaps annular bearing courses; transformed vertical interface validated",
     }
-    # Task 57/59: validate direct arch-to-arch springing contact in world space.
+    # Task 57/59: validate volumetric overlap, not coincident endpoints.
+    # Each radial rib must pass through the complete radial thickness of both
+    # adjoining annular arch meshes, with at least 0.10 m beyond each far face.
     task57_direct_junction_gaps=[]
+    task57_overlap_depths=[]
     task57_junction_checks=0
     for rib in vault_ribs:
         bay=int(rib.name.split("bay ")[1].split(" ")[0])
         lower_row=int(rib["lower_gallery_row"]); upper_row=int(rib["upper_gallery_row"])
-        steps=18; layer=2*(steps+1)
-        for row,endpoint_indices in ((lower_row,(steps,layer+steps)),(upper_row,(0,layer))):
+        p0=Vector((float(rib["lower_bearing_x_m"]),float(rib["lower_bearing_y_m"]),0))
+        p1=Vector((float(rib["upper_bearing_x_m"]),float(rib["upper_bearing_y_m"]),0))
+        axis=(p1-p0).normalized()
+        rib_vertices=[rib.matrix_world @ vertex.co for vertex in rib.data.vertices]
+        rib_projections=[(point-p0).dot(axis) for point in rib_vertices]
+        for row,bearing_point in ((lower_row,p0),(upper_row,p1)):
             level=row//12
             arcade=bpy.data.objects.get("Ambulacrum | level %d | bay %02d | arch"%(level,bay))
             if arcade is None:
                 raise AssertionError("Missing ring-wall arch at level %d bay %d"%(level,bay))
-            radial_end=sum((rib.matrix_world @ rib.data.vertices[index].co for index in endpoint_indices),Vector())/2
-            arcade_steps=16; arcade_layer=2*(arcade_steps+1)
-            arcade_intrados_crown=sum((arcade.matrix_world @ arcade.data.vertices[index].co for index in (arcade_steps//2,arcade_layer+arcade_steps//2)),Vector())/2
-            gap=(radial_end-arcade_intrados_crown).length
-            assert gap<.015, "Radial rib must directly meet ring-wall arch intrados crown: %s / %s gap %.5f m"%(rib.name,arcade.name,gap)
-            task57_direct_junction_gaps.append(gap)
+            arcade_vertices=[arcade.matrix_world @ vertex.co for vertex in arcade.data.vertices]
+            arcade_projections=[(point-bearing_point).dot(axis) for point in arcade_vertices]
+            arcade_min=min(arcade_projections); arcade_max=max(arcade_projections)
+            if row==lower_row:
+                rib_far=min((point-bearing_point).dot(axis) for point in rib_vertices)
+                overlap_depth=arcade_min-rib_far
+            else:
+                rib_far=max((point-bearing_point).dot(axis) for point in rib_vertices)
+                overlap_depth=rib_far-arcade_max
+            assert overlap_depth>=.10, (
+                "Radial rib must pass through ring-arch radial thickness with >=0.10 m far-face overlap: %s / %s measured %.5f m"
+                %(rib.name,arcade.name,overlap_depth)
+            )
+            # Confirm the two generated solids also occupy a common vertical
+            # interval at the junction, rather than merely crossing in plan.
+            local_rib=[point for point in rib_vertices
+                       if abs((point-bearing_point).dot(axis))<=1.05]
+            local_arc=[point for point in arcade_vertices
+                       if abs((point-bearing_point).dot(axis))<=1.05]
+            z_overlap=min(max(p.z for p in local_rib),max(p.z for p in local_arc))-max(
+                min(p.z for p in local_rib),min(p.z for p in local_arc))
+            assert z_overlap>=.10, (
+                "Radial rib and ring arch have no vertical solid overlap: %s / %s %.5f m"
+                %(rib.name,arcade.name,z_overlap)
+            )
+            task57_overlap_depths.append(overlap_depth)
+            task57_direct_junction_gaps.append(z_overlap)
             task57_junction_checks+=1
-    assert task57_junction_checks==len(vault_ribs)*2, "Every radial rib must directly meet both adjacent ring-wall arches"
+    assert task57_junction_checks==len(vault_ribs)*2, "Every radial rib must volumetrically overlap both adjacent ring-wall arches"
     task57_junction_metrics={
         "actual_rib_to_ring_arch_junction_checks":task57_junction_checks,
-        "direct_arch_to_arch_gap_max_m":max(task57_direct_junction_gaps),
-        "junction_status":"radial rib intrados springings directly meet corresponding ring-wall arch intrados crowns in transformed mesh space",
+        "radial_rib_past_ring_arch_far_face_min_m":min(task57_overlap_depths),
+        "radial_rib_past_ring_arch_far_face_max_m":max(task57_overlap_depths),
+        "radial_rib_ring_arch_vertical_overlap_min_m":min(task57_direct_junction_gaps),
+        "junction_status":"radial ribs pass through both annular arch thicknesses with measured 3D vertical and far-face overlap",
     }
     # Task 58: every web's two radial edges must coincide with the actual
     # intrados centreline of the neighbouring ribs. The panel is indexed
@@ -2882,13 +2919,18 @@ def validate():
             # The intrados must reach both gallery bearing ellipses. A 0.94-span
             # width left a measurable gap at each springing despite the wider
             # extrados overhang.
-            width=span
+            junction_overlap=.95
+            width=span+2*junction_overlap
+            spring_mid=(spring+spring_end)*.5
+            spring_delta=(spring_end-spring)*width/span
+            extended_spring=spring_mid-spring_delta*.5
+            extended_spring_end=spring_mid+spring_delta*.5
             outer_half_width=width/2+.55
             for sample in range(101):
                 phi=math.pi*sample/100
                 u=outer_half_width*math.cos(phi)
                 t=.5+u/span
-                base_z=(spring+spring_end)*.5+(spring_end-spring)*(u/width)
+                base_z=(extended_spring+extended_spring_end)*.5+(extended_spring_end-extended_spring)*(u/width)
                 extrados_z=base_z+(rise+.55)*math.sin(phi)
                 seat_soffit=z_lo+(z_hi-z_lo)*t-.18
                 assert extrados_z<=seat_soffit-.12, (
