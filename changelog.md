@@ -597,3 +597,11 @@
 3. **What changed:** Updated the elevation render visibility to include both original `Ambulacrum |` meshes and all duplicated `Stacked arcade |` meshes; geometry is unchanged.
 4. **Result:** The next elevation preview will show Ring 1's single storey, Ring 2's two storeys and Ring 3's three storeys together from the shared base.
 5. **Decision:** Pending the next full build and visual inspection of the corrected elevation alongside the radial-vault interface render.
+
+
+## Task 74 — Clear inner arcade doorways and bridge ring landings
+1. **Goal:** Keep the inner arcade arch openings clear, provide flat bearing landings between connected ring doorways, and increase the radial spacing of both ring gaps.
+2. **Reference preview:** Colosseum structural references describe radial vaults tied into concentric annular walls and gallery corridors; the Task 73 elevation/close-up exposed the wall soffit descending too far into the arch-crown zone and no continuous landing across the ring gaps.
+3. **What changed:** Raised the annular wall soffit above the tangential arch crowns while retaining a controlled 0.04 m radial-vault crown bearing; added three flat annular landings (Ring 1–2 lower, Ring 2–3 lower, Ring 2–3 upper); moved Ring 1 inward and Ring 3 outward by 1.25 m each to widen both radial gaps.
+4. **Result:** Added mesh-derived checks for doorway head clearance, platform count/story placement, floor elevations and radial platform span; preserved the 1/2/3-storey stack and southern ruin geometry.
+5. **Decision:** Pending full Blender CI and inspection of the actual elevation, plan and radial-vault interface renders; do not accept until the arch openings remain visibly clear and all three landings visibly meet their ring floors.
