@@ -2855,6 +2855,34 @@ def validate():
         "ring_arch_to_saddle_overlap_min_m":min(task57_arch_saddle_margins),
         "junction_status":"connected through shared transformed masonry saddles; both arch systems overlap the same saddle",
     }
+    # Task 58: every web's two radial edges must coincide with the actual
+    # intrados centreline of the neighbouring ribs. The panel is indexed
+    # between rib bay i and rib bay i+1, not between ring-pier bay boundaries.
+    task58_seam_gaps=[]
+    for web in vault_webs:
+        tier=int(web["vault_tier"])
+        web_bay=int(web.name.split("bay ")[1].split(" ")[0])-1
+        for angular_idx,rib_bay in ((0,web_bay),(4,(web_bay+1)%P["bays"])):
+            rib=bpy.data.objects.get("Radial vault | tier %d | bay %02d | arch"%(tier,rib_bay+1))
+            if rib is None:
+                raise AssertionError("Missing neighbouring radial rib for web seam: %s"%web.name)
+            for radial_idx in range(13):
+                t=radial_idx/12
+                phi=math.acos(max(-1.0,min(1.0,2*t-1)))
+                rib_idx=round(18*phi/math.pi)
+                rib_layer=2*19
+                rib_point=((rib.matrix_world @ rib.data.vertices[rib_idx].co)+
+                           (rib.matrix_world @ rib.data.vertices[rib_layer+rib_idx].co))*.5
+                web_idx=angular_idx*13+radial_idx
+                web_point=web.matrix_world @ web.data.vertices[web_idx].co
+                gap=(rib_point-web_point).length
+                task58_seam_gaps.append(gap)
+                assert gap<.015, "Radial vault web edge does not meet neighbouring rib: %s gap %.5f m"%(web.name,gap)
+    task58_seam_metrics={
+        "web_to_rib_seam_vertex_checks":len(task58_seam_gaps),
+        "web_to_rib_seam_gap_max_m":max(task58_seam_gaps),
+        "web_to_rib_seam_status":"all web intrados edges meet adjacent radial ribs in transformed mesh space",
+    }
     # Match the cavea radii used by build_cavea(); keep these local to
     # validation so the analytical clearance check is self-contained.
     rx0,ry0=P["arena_rx"]+3,P["arena_ry"]+3
@@ -3004,6 +3032,7 @@ def validate():
     surviving_arches=sum("voussoir arch" in n for n in names)
     return {"task47_transformed_bearing_interface":task47_bearing_metrics,
             "task57_three_ring_arch_junction":task57_junction_metrics,
+            "task58_web_to_rib_seams":task58_seam_metrics,
             "task51_floor_stair_measurements":"task51-floor-stair-measurements.json",
             "task51_lane2_stair_minus_passage_datum_min_m":task51_metrics["stair_minus_passage_datum_min_m"],
             "task51_lane2_stair_minus_passage_datum_max_m":task51_metrics["stair_minus_passage_datum_max_m"],
@@ -3025,6 +3054,7 @@ def validate():
             "ambulacrum_spandrels":sum("Ambulacrum | level" in n and "| spandrel" in n for n in names),
             "surviving_radial_vault_arches":sum("Radial vault | tier" in n and "| arch" in n for n in names),
             "radial_vault_web_panels":radial_vault_webs,
+            "radial_vault_ring_junctions":sum(n.startswith("Radial vault | ring junction |") for n in names),
             "hypogeum":"connected service corridors, chambers, 14 recessed wall niches, 8 detailed lift hoists with cross-braced timber frames and slatted cages",
             "hypogeum_service_niches":sum("Hypogeum service niche" in n and "| arch" in n for n in names),
             "hoist_frame_braces":32,"hoist_cage_floor_slats":40,
@@ -3485,9 +3515,10 @@ def main():
         task57_visibility.append((ob,ob.hide_render))
         name=ob.name
         selected_vault=(
-            name.startswith(("Radial vault | tier 1 | bay 16 |",
-                             "Radial vault | tier 2 | bay 16 |"))
-            and ("| arch" in name or "| web" in name)
+            (name.startswith(("Radial vault | tier 1 | bay 16 |",
+                              "Radial vault | tier 2 | bay 16 |"))
+             and ("| arch" in name or "| web" in name))
+            or (name.startswith("Radial vault | ring junction |") and "| bay 16" in name)
         )
         selected_ring=(
             name in {
