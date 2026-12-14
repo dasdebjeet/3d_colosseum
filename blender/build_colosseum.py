@@ -57,7 +57,7 @@ if PREVIEW_PROFILE not in {"quick", "full"}:
     raise ValueError("COLOSSEUM_PREVIEW_PROFILE must be quick or full")
 PREVIEW_RENDER_PASSES = (
     {3, 4, 5, 7, 9, 10} if PREVIEW_PROFILE == "quick"
-    else {1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18}
+    else {1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19}
 )
 
 P = {
@@ -3693,6 +3693,7 @@ def validate():
             "task66_stepped_inner_ring_story_stack":task66_metrics,
             "task88_north_gallery_crosshead_bearing":task88_north_crosshead_metrics,
              "task90_expanded_seating_footprint":task90_expanded_seating_footprint,
+            "task92_cavea_masonry_profile":task92_cavea_profile,
             "task74_inner_ring_doorway_bearings":task74_metrics,
             "task65_inner_ring_wall_crowns":{
                 "crown_raise_m":P["inner_ring_wall_crown_raise"],
@@ -4846,6 +4847,79 @@ def main():
             if existing is not None:
                 existing.hide_render=hidden
 
+    # Task 92: dedicated north cavea profile with real masonry meshes.
+    # Unlike the older diagnostic section plates, this view renders the
+    # generated tread, riser and retaining/support meshes themselves.
+    task92_selected=[]
+    task92_treads=[]
+    task92_risers=[]
+    task92_supports=[]
+    task92_galleries=[]
+    task92_z_values=[]
+    for ob in scene.objects:
+        if ob.type!="MESH":
+            continue
+        name=ob.name
+        is_tread=(name.startswith("Cavea | row ") and
+                  ob.get("cavea_row_index") is not None)
+        is_riser=(name.startswith("Cavea | row ") and
+                  " riser " in name)
+        is_support=("Radial stair support |" in name and
+                    ("| full-height cavea retaining web" in name or
+                     "| integrated gallery cross-head " in name))
+        is_gallery=name.startswith("Praecinctio | gallery ")
+        if not (is_tread or is_riser or is_support or is_gallery):
+            continue
+        world=[ob.matrix_world @ Vector(corner) for corner in ob.bound_box]
+        min_y=min(p.y for p in world); max_y=max(p.y for p in world)
+        center_y=(min_y+max_y)*.5
+        # Keep the northern half only; southern ruin geometry is untouched
+        # and deliberately excluded from this diagnostic plate.
+        if center_y<=0.0:
+            continue
+        task92_selected.append(ob)
+        task92_z_values.extend(p.z for p in world)
+        if is_tread: task92_treads.append(ob)
+        elif is_riser: task92_risers.append(ob)
+        elif is_support: task92_supports.append(ob)
+        elif is_gallery: task92_galleries.append(ob)
+    if len({int(o["cavea_row_index"]) for o in task92_treads})!=P["cavea_rows"]:
+        raise RuntimeError("Task 92 north profile must include all 48 actual seating tread rows")
+    if len(task92_risers)<P["cavea_rows"]:
+        raise RuntimeError("Task 92 north profile is missing generated masonry risers")
+    if not any("| full-height cavea retaining web" in o.name for o in task92_supports):
+        raise RuntimeError("Task 92 north profile is missing its retaining-wall support")
+    task92_visibility=[]
+    for ob in scene.objects:
+        if ob.type in {"MESH","CURVE","FONT"}:
+            task92_visibility.append((ob.name,ob.hide_render))
+            ob.hide_render=(ob not in task92_selected)
+    min_z=min(task92_z_values); max_z=max(task92_z_values)
+    center_z=(min_z+max_z)*.5
+    profile_cam=setup_camera(
+        "Presentation | Task 92 north cavea masonry profile",
+        (0,178,center_z),(0,0,center_z),72,
+        OUT/"colosseum-cavea-masonry-profile.png",
+    )
+    profile_cam.data.type="ORTHO"
+    profile_cam.data.ortho_scale=118
+    render_plate()
+    for name,hidden in task92_visibility:
+        existing=bpy.data.objects.get(name)
+        if existing is not None:
+            existing.hide_render=hidden
+    task92_cavea_profile={
+        "north_tread_meshes":len(task92_treads),
+        "north_unique_tread_rows":len({int(o["cavea_row_index"]) for o in task92_treads}),
+        "north_riser_meshes":len(task92_risers),
+        "north_retaining_and_crosshead_meshes":len(task92_supports),
+        "north_gallery_meshes":len(task92_galleries),
+        "render":"colosseum-cavea-masonry-profile.png",
+        "uses_generated_masonry_meshes":True,
+        "southern_geometry_modified":False,
+        "status":"dedicated north profile renders actual cavea treads, risers, retaining webs, gallery cross-heads and gallery returns",
+    }
+
     scene.camera=hero_cam if RENDER_QUALITY == "preview" else exterior_cam
     progress("START saving editable Blender project")
     save_started = time.perf_counter()
@@ -4870,6 +4944,7 @@ def main():
             "colosseum-passage-bay-interface-3d.png",
             "colosseum-lane2-longitudinal-section.png",
             "colosseum-radial-vault-bearing-interface.png",
+            "colosseum-cavea-masonry-profile.png",
         }
         quick_preview_files={
             "colosseum-three-quarter.png",
