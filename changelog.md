@@ -665,3 +665,11 @@
 3. **What changed:** Reduced seating rise to 0.34 m per row (16.32 m total; approximately 22 degrees) and separated the 0.42 m inner-gallery/vault elevation interval from the cavea seating pitch; corrected the focused Ring 2 close-up selection prefix.
 4. **Result:** Arena and outer-shell dimensions remain unchanged; the independent 8.89 m arcade-course pitch, 5.04 m source normalization, radial-vault elevations and strict bearing/doorway validators are retained.
 5. **Decision:** Pending full Blender validation and visual inspection of the seating section, top/three-quarter views, stacked arcade elevation, bearing close-up and radial-vault interfaces. Keep main untouched and preserve the southern collapse.
+
+
+## Task 83 — Restore arcade pier-to-floor alignment after cavea slope reduction
+1. **Goal:** Keep the gentler 0.34 m cavea seating rise while ensuring inner arcade piers physically overlap their visible bearing floors.
+2. **Reference preview:** Run 49350401128 generated geometry but failed the strict bearing-floor overlap assertion; pier bases still followed the cavea rise while gallery floors followed the independent 0.42 m gallery interval.
+3. **What changed:** Updated arcade gallery elevations, pier base datums, stair-to-gallery checks and shared gallery reference calculations to use the independent inner-gallery rise.
+4. **Result:** Seating geometry remains at 0.34 m per row; arcade piers and visible annular floors now share the 0.42 m structural datum. No validator was relaxed.
+5. **Decision:** Re-run full Blender validation and inspect seating, arcade elevation, bearing junctions and radial-vault interfaces before acceptance. Keep main untouched and preserve the southern collapse.
