@@ -249,8 +249,16 @@ The latest full build (run `49261171390`, commit `3308c157`) completed ring-base
 
 
 ### Task 70 — Match web endpoints to normalized bearing floors
-- Select the nearest transformed annular bearing floor for each web endpoint using the expected row datum, with a bounded 0.15 m lookup tolerance.
+- Validate both web endpoints against the transformed radial-vault bearing ring at the shared gallery elevation; podium foundation floors are not vault bearing surfaces.
 - Retain the strict 0.02–0.10 m measured web-shell overlap assertion; do not relax the structural contact requirement.
-- Reject a fallback tier bearing ring if its transformed elevation does not match the expected row datum.
+- Require the bearing ring's transformed top elevation to match the common gallery datum.
 - Run the complete Blender build and inspect top, cutaway and radial-vault section renders before accepting the ground-up 1/2/3-story stack.
 - Status: validator correction committed; pending full build and visual proof. Keep `main` untouched.
+
+
+### Task 71 — Distinct radial spans at a shared vertical datum
+- Restore the original distinct ring radii for the two vault tiers: Ring 1–2 and Ring 2–3.
+- Set both tiers' springing elevation to the normalized first-storey gallery height, independently of their radial coordinates.
+- Increase the radial bearing ring depth so each web end has a measured 0.08 m overlap while remaining inside the 0.02–0.10 m acceptance range.
+- Validate web endpoints against the actual radial-vault bearing course, not the annular podium floors.
+- Status: geometry and validator correction committed; pending full build, section/top/cutaway inspection and Pages deployment. Keep `main` untouched.
