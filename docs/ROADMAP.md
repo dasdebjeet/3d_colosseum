@@ -439,3 +439,12 @@ The latest full build (run `49261171390`, commit `3308c157`) completed ring-base
 - Keep retaining webs, gallery cross-heads and gallery masses out of this profile because they occlude the seating silhouette; inspect their engagement in the separate stair-support connection render.
 - Record all 48 tread rows and generated risers in the build report; retain the profile in the full preview manifest and inspect it with top, three-quarter, cutaway and support views.
 - Status: Blender validation and Pages deployment passed after the +X camera correction, but actual artifact review showed the retaining web still obscured the tread/riser profile. The profile selection is now isolated to seating masonry and the orthographic frame tightened; fresh Blender CI, artifact inspection and Pages verification pending. Keep main untouched.
+
+
+### Task 93 — Isolate and enlarge the cavea seating profile
+- Render only the generated north-east quadrant (sector 1) so mirrored north seating surfaces cannot overlap in the +X orthographic projection.
+- Keep actual tread and riser meshes; retain the separate support-connection render for retaining-web and gallery engagement.
+- Tighten the profile orthographic scale to 52 m so the 0.34 m rise of each of the 48 rows is easier to inspect.
+- Do not change the cavea dimensions, row count, arena, outer footprint, inner-ring stacks, radial vaults, buttresses or southern collapse while diagnosing the section.
+- After full Blender validation and development Pages publishing, inspect profile, support, top, three-quarter and cutaway images; only then decide whether another coordinated radial expansion is warranted.
+- Status: source correction and documentation committed on development; CI, artifact inspection and Pages verification pending. Keep main untouched.
