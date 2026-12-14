@@ -453,12 +453,12 @@
 2. **Reference preview:** Task 51 measured gallery-to-passage offsets of +1.095 m, -0.382 m and -1.858 m at rows 12, 24 and 36.
 3. **Change:** Map passage stations onto the cavea's actual radial interval and derive the passage floor from the shared 48-row, 0.58 m rise profile; apply it to walls, transverse rings and continuous vault webs.
 4. **Result:** Added transformed wall-base and exact gallery-landing checks while preserving vault rise, passage width, stair geometry and southern collapse.
-5. **Decision:** Pending full Blender validation, inspection of the updated bay-21 section/3D view, headroom review and Pages deployment. The shared datum remains a procedural reconstruction, not a surveyed archaeological elevation.
+5. **Decision:** Accepted as a coordinated procedural circulation datum: all three gallery offsets are 0.000 m and measured stair-to-intrados clearance is 3.562–3.899 m. No walkable floor slab is implied; this is not a surveyed archaeological elevation.
 
 
 ## Task 56 — repair the lane-2 longitudinal section diagnostic
 1. **Goal:** Make the generated passage/stair longitudinal section show the actual mesh intersections instead of an empty plate.
 2. **Reference preview:** Run 399 produced the annotation text but no plotted geometry in `colosseum-lane2-longitudinal-section.png`.
 3. **Change:** Correct passage-vault, stair-tread and wall-base curves onto the X=0 YZ cut plane, and derive camera centering from the actual Y-axis bounds rather than the now-constant X coordinate; add plane and extent assertions.
-4. **Result:** Run 400 confirmed the first coordinate correction but exposed a second camera-centering error; both are now corrected in the builder, pending a fresh render.
-5. **Decision:** Pending full Blender validation, visual inspection of the corrected section, and successful development Pages deployment. No monument geometry is changed by this diagnostic repair.
+4. **Result:** Run 402 passed the full Blender build, geometry validation, preview generation and development Pages deployment. The inspected section now visibly plots the actual passage-vault intersections, stair-tread edges and generated wall-base datum with correct YZ framing.
+5. **Decision:** Accepted as a diagnostic repair only. The section verifies the generated geometry profile; it does not establish an archaeological floor slab or alter monument geometry.
