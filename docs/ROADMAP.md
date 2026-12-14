@@ -382,3 +382,11 @@ The latest full build (run `49261171390`, commit `3308c157`) completed ring-base
 - Retain the strict cross-head/retaining-web overlap and annular bearing-line checks.
 - Re-run full Blender validation; inspect the seating section, support junctions, stacked arcade elevation, bearing close-up and both radial-vault tiers.
 - Status: source and documentation correction committed on development; CI and visual review pending. Keep main untouched and preserve the southern collapse.
+
+
+### Task 86 — Fit gallery cross-heads to the retaining-web profile
+- Derive each gallery cross-head underside from the sloping retaining-web crown at its exact gallery row, then extend the masonry 0.20 m below the crown.
+- Keep the upper bearing face at gallery_z + 0.25 m so the block still reaches the annular gallery bearing line.
+- Allow the cross-head depth to vary by row and apply the northern seating lift only to the north lane; retain the full-height web geometry.
+- Keep strict mesh-space web overlap and plan-view annular bearing validators unchanged.
+- Status: geometry and documentation correction committed on development; full Blender CI and visual review pending. Keep main untouched and preserve the southern collapse.
