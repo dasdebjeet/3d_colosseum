@@ -1644,12 +1644,12 @@ def build_radial_stair_support_walls():
                 ty/=tangent_len
                 cx=x+tx*side*lane_half_width
                 cy=y+ty*side*lane_half_width
-                gallery_z=1.8+row*P["inner_ring_gallery_row_rise_m"]+.04
-                # The gallery datum rises faster than the softened cavea
-                # profile. Set the cross-head underside from the actual
-                # retaining-web crown at this row, not from a fixed block
-                # depth, while keeping its upper bearing face at gallery_z.
+                # The northern retaining web and its gallery bearing datum
+                # share the same raised seating register. Apply that lift to
+                # both elevations before deriving the cross-head depth.
                 north_lane_lift=(P["north_cavea_seat_lift"] if lane==2 else 0.0)
+                gallery_z=(1.8+row*P["inner_ring_gallery_row_rise_m"]
+                           +.04+north_lane_lift)
                 web_crown_z=(1.8+t*(P["cavea_rows"]*P["cavea_row_rise"])
                              +north_lane_lift-seating_clearance)
                 head_bottom=web_crown_z-.20
