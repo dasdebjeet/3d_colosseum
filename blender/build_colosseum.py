@@ -1672,7 +1672,7 @@ def build_ambulacrum_arcades():
         # Give every arcade level a real, visible annular bearing floor.
         # The previous section-only floor helper hid these surfaces, leaving
         # the full-height piers visually terminating in empty space.
-        floor_top_z=(1.8 if level==1 else
+        floor_top_z=(1.84 if level==1 else
                      1.8+(row-12)*P["cavea_row_rise"]+.04)
         footing_floor=annular_floor_sector(
             "Ambulacrum | level %d | visible annular bearing floor"%level,
@@ -2347,7 +2347,7 @@ def normalize_inner_ring_bases_to_common_datum():
         for obj in objects:
             obj["ground_up_base_shift_m"]=0.0
         vault_counts[tier]=len(objects)
-    bpy.context.scene["ground_up_inner_ring_base_datum_z_m"]=1.8
+    bpy.context.scene["ground_up_inner_ring_base_datum_z_m"]=1.84
     bpy.context.scene["ground_up_ring_object_counts"]=str(moved)
     bpy.context.scene["ground_up_vault_object_counts"]=str(vault_counts)
 
@@ -3404,7 +3404,7 @@ def validate():
         top=max((floor.matrix_world @ v.co).z for v in floor.data.vertices)
         base_floor_tops[ring_level]=top
     assert max(base_floor_tops.values())-min(base_floor_tops.values())<.015, "The three inner rings do not share one ground-up base datum"
-    assert abs(base_floor_tops[1]-1.8)<.03, "The common lowest bearing datum is not at the Ring 1 podium course"
+    assert abs(base_floor_tops[1]-1.84)<.03, "The common lowest bearing datum is not at the Ring 1 podium course"
     task66_metrics={
         "ring_story_counts":{"ring_1":1,"ring_2":2,"ring_3":3},
         "ground_up_base_floor_top_z_m":base_floor_tops,
