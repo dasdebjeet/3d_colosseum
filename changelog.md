@@ -713,3 +713,11 @@
 3. **What changed:** Replaced the arbitrary 0.50 m cutoff with a positive-extent check; the cross-head underside still derives from the retaining-web crown and the top remains above the gallery datum.
 4. **Result:** Structurally valid variable-depth cross-heads can proceed to the unchanged retaining-web overlap and annular bearing checks; inverted geometry still fails immediately.
 5. **Decision:** Re-run the full Blender build and inspect the actual support junctions and all required renders; do not accept until validation and visual review pass. Keep main untouched and preserve the southern collapse.
+
+
+## Task 88 — Align northern gallery and retaining-web datums
+1. **Goal:** Keep northern gallery cross-heads vertically valid while preserving their contact with the raised northern retaining web.
+2. **Reference preview:** Run 49356434974 failed at support generation because the northern web included the 3.0 m seating lift but its gallery bearing datum did not.
+3. **What changed:** Apply the same north-lane lift to gallery_z and web_crown_z before deriving each cross-head's bottom and top; leave southern/eastern/western lanes unchanged.
+4. **Result:** The north-lane cross-head height is now derived from two elevations in the same raised datum; positive-extent and downstream bearing/contact validators remain enabled.
+5. **Decision:** Run full Blender validation and inspect actual support and vault renders before acceptance. Keep main untouched and preserve the southern collapse.
