@@ -434,11 +434,11 @@
 
 
 ## Task 53 — validate and seat inner arcade bearing contact
-1. **Goal:** Prove complete pier-footprint support on the annular floors and direct contact with both adjacent arch springing faces.
-2. **Reference preview:** Run 386 showed visible bearing floors, but its proximity-based validator did not prove plan contact; Run 395 exposed a 0.0242 m radial overrun at level 2, pier 01.
-3. **Change:** Validate transformed mesh footprints and springing vertices; correct the oval-frame curvature mismatch by widening the pier radial bearing depth from 1.60 m to 1.68 m while retaining the 1.60 m arch depth.
-4. **Result:** The geometry correction is committed on `development`; the full Blender validation and render inspection are running in Actions run 396.
-5. **Decision:** Pending proof that all three levels' piers remain fully supported, the bearing checks pass, renders are visually sound and Pages deploys. Do not accept Task 53 or close the wider load-path milestone before those checks pass.
+1. **Goal:** Prove each complete pier footprint is supported by its visible annular floor and both adjacent arch springing faces bear on the shared pier.
+2. **Reference preview:** Run 395 exposed a 0.0242 m radial overrun at level 2, pier 01; the initial endpoint validator also selected the wrong arch-mesh endpoint.
+3. **Change:** Correct the endpoint mapping, then widen actual pier radial bearing depth to 1.74 m and the visible annular floor to 3.10 m; retain arch span, 1.60 m arch depth, bay spacing and spring elevations.
+4. **Result:** Run 402 passed the full Blender build, transformed mesh-footprint and springing-contact checks, preview generation and development Pages deployment. The inspected close-up shows the piers seated on the visible bearing floor and the arches landing on their shared pier heads. The exported GLB contains 21 meshes/primitives (18.59 MB); the source blend is 4.20 MB.
+5. **Decision:** Accepted for the generated geometry and current render evidence. This verifies the procedural reconstruction, not an archaeological measured survey; keep the wider circulation/load-path reconciliation (Task 47/55) separate.
 
 ## Task 54 — close the inner arcade crown-to-wall bearing gaps
 1. **Goal:** Make the inner ambulacrum arches visibly and physically read as masonry supporting the continuous annular wall, rather than isolated arches beneath it.
