@@ -459,6 +459,6 @@
 ## Task 56 — repair the lane-2 longitudinal section diagnostic
 1. **Goal:** Make the generated passage/stair longitudinal section show the actual mesh intersections instead of an empty plate.
 2. **Reference preview:** Run 399 produced the annotation text but no plotted geometry in `colosseum-lane2-longitudinal-section.png`.
-3. **Change:** Correct the section curve coordinates so passage vaults, stair treads and wall-base datum lie on the X=0 YZ cut plane viewed by the camera; add a plane-membership assertion.
-4. **Result:** The coordinate error is fixed in the Blender builder; the next full render must confirm the curves are visible and correctly framed.
+3. **Change:** Correct passage-vault, stair-tread and wall-base curves onto the X=0 YZ cut plane, and derive camera centering from the actual Y-axis bounds rather than the now-constant X coordinate; add plane and extent assertions.
+4. **Result:** Run 400 confirmed the first coordinate correction but exposed a second camera-centering error; both are now corrected in the builder, pending a fresh render.
 5. **Decision:** Pending full Blender validation, visual inspection of the corrected section, and successful development Pages deployment. No monument geometry is changed by this diagnostic repair.
