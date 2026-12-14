@@ -613,3 +613,11 @@
 3. **What changed:** Kept the 6.96 m offset only for normalizing the original Ring 2/Ring 3 source geometry to the common ground datum; introduced a separate 10.81 m structural stack pitch for upper arcades, the upper Ring 2–3 radial-vault course and the upper annular landing.
 4. **Result:** Added mesh-space checks requiring upper piers to overlap the lower wall crown by only 0.10–0.50 m and upper arch springings to sit more than 2.0 m above that crown; updated platform elevation checks to the true stack pitch.
 5. **Decision:** Await full Blender CI and inspect elevation, radial-vault interface and close-up renders; accept only when each upper arch doorway is visibly clear and all ring/vault courses meet at their bearing crowns. Keep main untouched and preserve the southern collapse.
+
+
+## Task 76 — Prove the stacked arcade bearing junction in a focused render
+1. **Goal:** Make the lower wall crown, upper pier bearing and upper arch springing readable in one close-up render.
+2. **Reference preview:** Task 75 run 49325962668 passed and deployed, but the existing close-up was framed around empty space and showed only the lower arcade course; it did not prove the upper-story junction.
+3. **What changed:** Replaced the old crop with an isolated Ring 2 bay-20 study containing the lower annular wall and matching upper-story arch, pier and spandrel meshes; camera framing is derived from the selected geometry bounds.
+4. **Result:** The full preview now requires a focused stacked-bearing close-up alongside the elevation and radial-vault interface; missing source geometry fails the build rather than producing an empty plate.
+5. **Decision:** Inspect the new render before accepting the stack visually; preserve the 1/2/3-storey layout, common base datum, radial vaults and southern collapse. Keep main untouched.
