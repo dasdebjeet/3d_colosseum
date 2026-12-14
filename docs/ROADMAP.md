@@ -447,4 +447,4 @@ The latest full build (run `49261171390`, commit `3308c157`) completed ring-base
 - Tighten the profile orthographic scale to 52 m so the 0.34 m rise of each of the 48 rows is easier to inspect.
 - Do not change the cavea dimensions, row count, arena, outer footprint, inner-ring stacks, radial vaults, buttresses or southern collapse while diagnosing the section.
 - After full Blender validation and development Pages publishing, inspect profile, support, top, three-quarter and cutaway images; only then decide whether another coordinated radial expansion is warranted.
-- Status: source correction and documentation committed on development; CI, artifact inspection and Pages verification pending. Keep main untouched.
+- Status: first Task 93 run failed because the selector searched for a nonexistent pipe-delimited sector token; corrected the exact object-name match and removed the redundant centroid filter. Full Blender CI, artifact inspection and Pages verification pending. Keep main untouched.
