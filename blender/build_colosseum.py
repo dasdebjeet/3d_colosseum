@@ -2300,6 +2300,46 @@ def build_lift_mechanisms():
              (x,0,.34),(3.2,3.2,.18),CUT,.025)
 
 
+def normalize_inner_ring_bases_to_common_datum():
+    """Lower Ring 2 and Ring 3 to the same ground-up base as Ring 1.
+
+    The original ambulacra were laid out at successive cavea elevations.
+    For the requested stepped 1/2/3-storey reconstruction, each ring's
+    lowest story must begin at the common podium datum; the upper stories
+    are then stacked above that base by build_stacked_inner_ring_stories().
+    """
+    story_height=float(P["inner_ring_story_height"])
+    shifts={1:0.0,2:-story_height,3:-2.0*story_height}
+    moved={}
+    for level,offset in shifts.items():
+        prefix="Ambulacrum | level %d |"%level
+        objects=[o for o in bpy.context.scene.objects
+                 if o.type=="MESH" and o.name.startswith(prefix)]
+        if not objects:
+            raise RuntimeError("Cannot establish common base for missing Ring %d"%level)
+        for obj in objects:
+            obj.location.z+=offset
+            obj["ground_up_base_shift_m"]=offset
+        moved[level]=len(objects)
+    # Both radial-vault tiers are lowered one story so their lower springings
+    # align with the common base course. Tier 2 then receives its upper copy
+    # in the subsequent story-stack builder.
+    vault_counts={}
+    for tier in (1,2):
+        prefix="Radial vault | tier %d |"%tier
+        objects=[o for o in bpy.context.scene.objects
+                 if o.type=="MESH" and o.name.startswith(prefix)]
+        if not objects:
+            raise RuntimeError("Cannot lower missing radial-vault tier %d"%tier)
+        for obj in objects:
+            obj.location.z-=story_height
+            obj["ground_up_base_shift_m"]=-story_height
+        vault_counts[tier]=len(objects)
+    bpy.context.scene["ground_up_inner_ring_base_datum_z_m"]=1.8
+    bpy.context.scene["ground_up_ring_object_counts"]=str(moved)
+    bpy.context.scene["ground_up_vault_object_counts"]=str(vault_counts)
+
+
 def build_stacked_inner_ring_stories():
     """Stack the inner arcade assemblies as a stepped 1/2/3-storey system."""
     story_height=float(P["inner_ring_story_height"])
@@ -3363,8 +3403,19 @@ def validate():
             overlap=min(pmax,lower_max)-max(pmin,lower_min)
             assert overlap>.10, "Upper arcade pier does not physically overlap the wall course below"
             vertical_pier_bearings.append(overlap)
+    # The first storey of all three rings must start at the same podium datum.
+    base_floor_tops={}
+    for ring_level in (1,2,3):
+        floor=bpy.data.objects.get("Ambulacrum | level %d | visible annular bearing floor"%ring_level)
+        assert floor is not None, "A ground-up ring is missing its lowest bearing floor"
+        top=max((floor.matrix_world @ v.co).z for v in floor.data.vertices)
+        base_floor_tops[ring_level]=top
+    assert max(base_floor_tops.values())-min(base_floor_tops.values())<.015, "The three inner rings do not share one ground-up base datum"
+    assert abs(base_floor_tops[1]-2.86)<.03, "The common lowest bearing datum is not at the Ring 1 podium course"
     task66_metrics={
         "ring_story_counts":{"ring_1":1,"ring_2":2,"ring_3":3},
+        "ground_up_base_floor_top_z_m":base_floor_tops,
+        "ground_up_base_datum_spread_m":max(base_floor_tops.values())-min(base_floor_tops.values()),
         "story_height_m":P["inner_ring_story_height"],
         "additional_arcade_components":len(stacked_arcades),
         "upper_radial_vault_arches":len(upper_arches),
@@ -3519,6 +3570,7 @@ def main():
         ("radial stair support walls", build_radial_stair_support_walls),
         ("ambulacrum arcades", build_ambulacrum_arcades),
         ("radial vaults", build_radial_vaults),
+        ("lower inner rings to common ground-up datum", normalize_inner_ring_bases_to_common_datum),
         ("stacked inner ring arcade and vault stories", build_stacked_inner_ring_stories),
         ("northern vault-to-seating masonry supports", build_northern_vault_seating_supports),
         ("arena and hypogeum", build_arena_and_hypogeum),
