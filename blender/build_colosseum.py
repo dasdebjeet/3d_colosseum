@@ -1761,7 +1761,7 @@ def build_ambulacrum_arcades():
                 (tx,ty),
                 (nx,ny),
                 width,
-                2.7,
+                2.15,
                 spring_z,
                 1.6,
                 CONC,
@@ -1777,7 +1777,7 @@ def build_ambulacrum_arcades():
             arch_obj["bearing_center_y_m"]=y+ny*bearing_offset
             arch_obj["bearing_normal_x"]=nx
             arch_obj["bearing_normal_y"]=ny
-            arch_obj["arch_crown_z_m"]=spring_z+2.7+.55
+            arch_obj["arch_crown_z_m"]=spring_z+2.15+.55
             # Match the arch depth to the wall's full radial bearing thickness.
             # A masonry spandrel closes the gap between each arch crown and
             # the gallery soffit. It overlaps the shared pier heads, so the
@@ -1786,7 +1786,7 @@ def build_ambulacrum_arcades():
             spandrel_depth=1.90
             spandrel=cube(
                 "Ambulacrum | level %d | bay %02d | spandrel"%(level,i+1),
-                (x+nx*bearing_offset,y+ny*bearing_offset,gallery_z-.28),
+                (x+nx*bearing_offset,y+ny*bearing_offset,gallery_z-.83),
                 (spacing-.55,spandrel_depth,.62),
                 TUFA,
                 .045,
@@ -1795,15 +1795,15 @@ def build_ambulacrum_arcades():
             spandrel["bearing_depth_m"]=spandrel_depth
             spandrel["wall_bearing_overlap_each_side_m"]=(spandrel_depth-1.60)*.5
             spandrel["wall_bottom_z_m"]=gallery_z-.30
-            spandrel["spandrel_bottom_z_m"]=gallery_z-.59
-            spandrel["spandrel_top_z_m"]=gallery_z+.03
+            spandrel["spandrel_bottom_z_m"]=gallery_z-1.14
+            spandrel["spandrel_top_z_m"]=gallery_z-.52
 
         # The wall must sit directly over the arch ring, not several metres
         # inward on a separate ellipse. Centre its 1.6 m radial thickness on
         # the exact arch bearing line and start its bottom course 0.30 m below
         # the outer voussoir crown. The arch and wall share a 1.6 m bearing
         # depth, while the vertical overlap gives a robust masonry seat.
-        arch_crown_z=spring_z+2.7+.55
+        arch_crown_z=spring_z+2.15+.55
         wall_bottom=arch_crown_z-.30
         wall_top=gallery_z+1.85
         annular_wall=ellipse_wall_normal_offset(
@@ -1865,37 +1865,12 @@ def build_radial_vaults():
     rx0,ry0=P["arena_rx"]+3,P["arena_ry"]+3
     rx1,ry1=P["outer_rx"]-8,P["outer_ry"]-8
     levels=(12,24,36)
-    junctions_built=set()
     bearing_offset=.72
     def bearing_point(rx,ry,angle):
         x,y,_=ellipse_point(rx,ry,angle)
         nx,ny=math.cos(angle)/rx,math.sin(angle)/ry
         normal_len=math.hypot(nx,ny); nx/=normal_len; ny/=normal_len
         return Vector((x+nx*bearing_offset,y+ny*bearing_offset,0))
-    def build_ring_junction(row,rx,ry,angle,bay,spring_z):
-        level=row//12
-        key=(level,bay)
-        if key in junctions_built:
-            return
-        point=bearing_point(rx,ry,angle)
-        tx,ty=-rx*math.sin(angle),ry*math.cos(angle)
-        tangent_len=math.hypot(tx,ty); tx/=tangent_len; ty/=tangent_len
-        gallery_z=1.8+row*P["cavea_row_rise"]+.04
-        arcade_crown_z=gallery_z-.55
-        connector_bottom=spring_z-.10
-        connector_top=arcade_crown_z+.10
-        connector=cube(
-            "Radial vault | ring junction | level %d | bay %02d"%(level,bay+1),
-            (point.x,point.y,(connector_bottom+connector_top)*.5),
-            (1.45,1.75,connector_top-connector_bottom),TUFA,.035)
-        connector.rotation_euler[2]=math.atan2(ty,tx)
-        connector["ring_level"]=level
-        connector["bay_index"]=bay+1
-        connector["radial_vault_bearing_offset_m"]=bearing_offset
-        connector["rib_spring_z_m"]=spring_z
-        connector["arcade_inner_crown_z_m"]=arcade_crown_z
-        connector["shared_masonry_junction"]=True
-        junctions_built.add(key)
     for tier,(lower_row,upper_row) in enumerate(zip(levels[:-1],levels[1:]),start=1):
         lo=lower_row/rows
         hi=upper_row/rows
@@ -1947,8 +1922,7 @@ def build_radial_vaults():
             rib["upper_bearing_y_m"]=p1.y
             rib["lower_spring_z_m"]=spring
             rib["upper_spring_z_m"]=spring_end
-            build_ring_junction(lower_row,rx_lo,ry_lo,a,i,spring)
-            build_ring_junction(upper_row,rx_hi,ry_hi,a,i,spring_end)
+            # Radial rib springings now meet corresponding ring-arch intrados crowns directly.
 
         # Fill the bays between adjacent radial ribs with closed masonry webs.
         # Each panel follows the sloping spring line and circular arch profile.
@@ -2826,11 +2800,8 @@ def validate():
         "web_to_support_vertical_overlap_mean_m":sum(task47_endpoint_gaps)/len(task47_endpoint_gaps),
         "contact_status":"web shell overlaps annular bearing courses; transformed vertical interface validated",
     }
-    # Task 57 correction: shared masonry saddles bridge each radial rib spring
-    # into the matching arcade-arch crown. Test both actual transformed points
-    # against the generated saddle mesh bounds at every surviving junction.
-    task57_rib_saddle_margins=[]
-    task57_arch_saddle_margins=[]
+    # Task 57/59: validate direct arch-to-arch springing contact in world space.
+    task57_direct_junction_gaps=[]
     task57_junction_checks=0
     for rib in vault_ribs:
         bay=int(rib.name.split("bay ")[1].split(" ")[0])
@@ -2839,27 +2810,20 @@ def validate():
         for row,endpoint_indices in ((lower_row,(steps,layer+steps)),(upper_row,(0,layer))):
             level=row//12
             arcade=bpy.data.objects.get("Ambulacrum | level %d | bay %02d | arch"%(level,bay))
-            saddle=bpy.data.objects.get("Radial vault | ring junction | level %d | bay %02d"%(level,bay))
-            if arcade is None or saddle is None:
-                raise AssertionError("Missing arcade arch or shared saddle at ring %d bay %d"%(level,bay))
+            if arcade is None:
+                raise AssertionError("Missing ring-wall arch at level %d bay %d"%(level,bay))
             radial_end=sum((rib.matrix_world @ rib.data.vertices[index].co for index in endpoint_indices),Vector())/2
-            local_rib=saddle.matrix_world.inverted() @ radial_end
-            rib_margin=min(.725-abs(local_rib.x),.875-abs(local_rib.y),.375-abs(local_rib.z))
             arcade_steps=16; arcade_layer=2*(arcade_steps+1)
-            arcade_crown=sum((arcade.matrix_world @ arcade.data.vertices[index].co for index in (arcade_steps//2,arcade_layer+arcade_steps//2)),Vector())/2
-            local_arch=saddle.matrix_world.inverted() @ arcade_crown
-            arch_margin=min(.725-abs(local_arch.x),.875-abs(local_arch.y),.375-abs(local_arch.z))
-            assert rib_margin>=.045, "Radial rib springing misses its shared ring saddle: %s"%rib.name
-            assert arch_margin>=.045, "Ring arcade crown misses its shared radial-vault saddle: %s"%arcade.name
-            task57_rib_saddle_margins.append(rib_margin)
-            task57_arch_saddle_margins.append(arch_margin)
+            arcade_intrados_crown=sum((arcade.matrix_world @ arcade.data.vertices[index].co for index in (arcade_steps//2,arcade_layer+arcade_steps//2)),Vector())/2
+            gap=(radial_end-arcade_intrados_crown).length
+            assert gap<.015, "Radial rib must directly meet ring-wall arch intrados crown: %s / %s gap %.5f m"%(rib.name,arcade.name,gap)
+            task57_direct_junction_gaps.append(gap)
             task57_junction_checks+=1
-    assert task57_junction_checks==len(vault_ribs)*2, "Task 57 must validate both ring junctions for every surviving radial rib"
+    assert task57_junction_checks==len(vault_ribs)*2, "Every radial rib must directly meet both adjacent ring-wall arches"
     task57_junction_metrics={
         "actual_rib_to_ring_arch_junction_checks":task57_junction_checks,
-        "rib_to_saddle_overlap_min_m":min(task57_rib_saddle_margins),
-        "ring_arch_to_saddle_overlap_min_m":min(task57_arch_saddle_margins),
-        "junction_status":"connected through shared transformed masonry saddles; both arch systems overlap the same saddle",
+        "direct_arch_to_arch_gap_max_m":max(task57_direct_junction_gaps),
+        "junction_status":"radial rib intrados springings directly meet corresponding ring-wall arch intrados crowns in transformed mesh space",
     }
     # Task 58: every web's two radial edges must coincide with the actual
     # intrados centreline of the neighbouring ribs. The panel is indexed
@@ -3065,7 +3029,8 @@ def validate():
             "ambulacrum_spandrels":sum("Ambulacrum | level" in n and "| spandrel" in n for n in names),
             "surviving_radial_vault_arches":sum("Radial vault | tier" in n and "| arch" in n for n in names),
             "radial_vault_web_panels":radial_vault_webs,
-            "radial_vault_ring_junctions":sum(n.startswith("Radial vault | ring junction |") for n in names),
+            "radial_vault_ring_junctions":0,
+            "direct_radial_rib_to_ring_arch_junction_checks":task57_junction_metrics["actual_rib_to_ring_arch_junction_checks"],
             "hypogeum":"connected service corridors, chambers, 14 recessed wall niches, 8 detailed lift hoists with cross-braced timber frames and slatted cages",
             "hypogeum_service_niches":sum("Hypogeum service niche" in n and "| arch" in n for n in names),
             "hoist_frame_braces":32,"hoist_cage_floor_slats":40,
@@ -3529,7 +3494,7 @@ def main():
             (name.startswith(("Radial vault | tier 1 | bay 16 |",
                               "Radial vault | tier 2 | bay 16 |"))
              and ("| arch" in name or "| web" in name))
-            or (name.startswith("Radial vault | ring junction |") and "| bay 16" in name)
+            
         )
         selected_ring=(
             name in {
