@@ -1679,7 +1679,7 @@ def build_ambulacrum_arcades():
                        3:P["inner_ring_spacing_extra_m"]}[level]
         rx+=radial_offset
         ry+=radial_offset
-        gallery_z=1.8+row*P["cavea_row_rise"]+.04
+        gallery_z=1.8+row*P["inner_ring_gallery_row_rise_m"]+.04
         spring_z=gallery_z-3.00
 
         # Seat treads occupy the radial band from the cavea ellipse outwards.
@@ -1731,7 +1731,7 @@ def build_ambulacrum_arcades():
             # 0.30 m into the lower gallery/foundation bearing level.
             pier_top=spring_z+.15
             pier_base=(1.8 if level==1 else
-                       1.8+(row-12)*P["cavea_row_rise"]+.04)-.30
+                       1.8+(row-12)*P["inner_ring_gallery_row_rise_m"]+.04)-.30
             pier_height=pier_top-pier_base
             if pier_height<=0:
                 raise RuntimeError("Ambulacrum pier has an invalid vertical load path")
@@ -2753,14 +2753,14 @@ def validate():
                 "stair_row":int(sample.name.rsplit(" ",1)[-1]),
                 "world_y_m":round(sample.matrix_world.translation.y,4),
                 "tread_top_z_m":round(stair_top,4),
-                "vertical_offset_to_gallery_m":round(stair_top-(1.8+row_number*P["cavea_row_rise"]+.04),4),
+                "vertical_offset_to_gallery_m":round(stair_top-(1.8+row_number*P["inner_ring_gallery_row_rise_m"]+.04),4),
             })
         sample=nearest[0]
         stair_top=max((sample.matrix_world @ v.co).z for v in sample.data.vertices)
         passage_datum=interpolate(wall_stations,gallery_y)
         assert passage_datum is not None, (
             "Task 51 gallery row %d lies outside the measured passage station range"%row_number)
-        gallery_z=1.8+row_number*P["cavea_row_rise"]+.04
+        gallery_z=1.8+row_number*P["inner_ring_gallery_row_rise_m"]+.04
         assert abs(gallery_z-passage_datum)<.015, (
             "Passage floor must meet the row %d annular gallery landing"%row_number)
         task51_metrics["gallery_rows"][str(row_number)]={
@@ -3063,7 +3063,7 @@ def validate():
     # Both radial tiers meet the rings at one common gallery elevation.
     task47_endpoint_gaps=[]
     task47_endpoint_checks=0
-    common_gallery_z=1.8+12*P["cavea_row_rise"]+.04
+    common_gallery_z=1.8+12*P["inner_ring_gallery_row_rise_m"]+.04
     for web in vault_webs:
         tier=int(web["vault_tier"])
         support_name="Radial vault | tier %d | upper bearing ring"%tier
