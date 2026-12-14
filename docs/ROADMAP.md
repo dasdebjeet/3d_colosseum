@@ -326,3 +326,11 @@ The latest full build (run `49261171390`, commit `3308c157`) completed ring-base
 - Retain all geometry validators, including upper arch clearance and shallow pier bearing; do not bypass validation.
 - Re-run the full Blender build and inspect seating cross-section, overall renders, inner-ring elevation, bearing close-up and radial-vault interfaces.
 - Status: source correction committed on development; awaiting CI and visual review. Keep main untouched and preserve the southern collapse.
+
+
+### Task 80 — Align stacked arcade piers to the wall crown
+- Derive the stack pitch from the actual lower annular wall crown and normalized upper pier base, not from the previous 0.58 m seating profile: (1.8 + 12×0.42 + 0.04 + 1.85 + 2.0) − 1.54 = 9.19 m.
+- Keep the 0.42 m cavea rise and 5.04 m source normalization. Expected upper pier base is at the 10.73 m wall crown; expected upper arch springing clearance is about 2.09 m.
+- Retain strict mesh-space checks for 0.10–0.50 m pier overlap and more than 2.0 m arch clearance; do not relax validators.
+- Rebuild and inspect the seating cross-section, full model, stacked inner-ring elevation, focused bearing close-up, and northern/southern radial-vault interfaces.
+- Status: geometry correction committed on development; awaiting full CI and visual inspection. Keep main untouched and preserve the southern collapse.
