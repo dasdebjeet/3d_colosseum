@@ -635,3 +635,10 @@
 3. **What changed:** Restored the independently measured 10.81 m complete arcade-course pitch; retained the 0.42 m cavea row rise and its 5.04 m source-normalization interval.
 4. **Result:** Seating slope and ring-story bearing geometry are now independent parameters; the strict mesh-space arch-clearance validator remains enabled.
 5. **Decision:** Re-run full Blender CI, then inspect the seating profile, stacked arcade elevation, bearing close-up and radial-vault interfaces before acceptance. Keep main untouched and preserve the southern collapse.
+
+## Task 79 — Repair the active arcade pitch configuration
+1. **Goal:** Restore the inner-ring story pitch as an active build parameter while retaining the gentler seating profile.
+2. **Reference preview:** Task 78 run 49341223131 failed during stacked-story construction with `KeyError: 'inner_ring_stack_pitch_m'`; the parameter line had accidentally been swallowed by literal escaped newline characters in a Python comment.
+3. **What changed:** Replaced the escaped newline sequences with real source lines so the 10.81 m pitch assignment is executable Python again.
+4. **Result:** The 0.42 m seating rise and 5.04 m normalization interval remain unchanged; no validator was removed or weakened.
+5. **Decision:** Re-run Blender CI and inspect all required renders and geometry reports before accepting the seating or arcade changes. Keep main untouched and preserve the southern collapse.
