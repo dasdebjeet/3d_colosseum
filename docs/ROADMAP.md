@@ -318,3 +318,11 @@ The latest full build (run `49261171390`, commit `3308c157`) completed ring-base
 - Preserve the upper arch springing clearance validator (>2.0 m above the lower annular wall crown) and shallow pier bearing checks; do not weaken them to force a green build.
 - Rebuild and inspect the seating cross-section, overall views, inner-ring elevation, focused bearing junction and radial-vault interfaces before visual acceptance.
 - Status: pitch correction committed on development; awaiting full Blender validation and visual review. Keep main untouched and preserve the southern collapse.
+
+
+### Task 79 — Repair active arcade pitch configuration
+- Correct the malformed Python comment in the parameter block: literal escaped newline sequences had commented out the inner_ring_stack_pitch_m assignment, causing a KeyError during stacked-story construction.
+- Keep the 0.42 m cavea row rise, 5.04 m normalization interval and 10.81 m independent complete arcade-course pitch.
+- Retain all geometry validators, including upper arch clearance and shallow pier bearing; do not bypass validation.
+- Re-run the full Blender build and inspect seating cross-section, overall renders, inner-ring elevation, bearing close-up and radial-vault interfaces.
+- Status: source correction committed on development; awaiting CI and visual review. Keep main untouched and preserve the southern collapse.
