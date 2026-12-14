@@ -30,6 +30,8 @@
 
 ## Active structural verification track
 
+**Radial vault correction (14 Dec 2026):** The inner ambulacrum arcades are continuous through 360 degrees, but the radial-vault builder had explicitly skipped bays 195°–345° and used a north-only upper bearing course. That contradicted the required Ring 1 → Ring 2 → Ring 3 connection on the southern side. The development correction now generates all 80 ribs and 80 web panels per tier and a full annular upper bearing course; the outer southern façade collapse remains separate. Visual acceptance is still pending the new top-plan and bearing renders.
+
 **Current task:** Task 41 — include bearing plan and elevation in full QA. Task 40 passed Blender validation and Pages deployment. Its isolated close-up confirms the middle-tier piers now reach the arch spring line, and the top/south views retain the overall oval and outer southern collapse. Full bearing acceptance remains open because the full profile omitted the dedicated isolated plan and elevation renders. Task 41 adds both passes to the full artifact; inspect them with the close-up before accepting wall/arch alignment.
 
 ### Milestone 2A — Inner arcade and load-bearing geometry
