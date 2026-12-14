@@ -3492,9 +3492,6 @@ def validate():
                                 and "| arch" in o.name]
         assert len(upper_arches_for_story)==P["bays"], "Upper arcade story is missing arch openings"
         for arch in upper_arches_for_story:
-            spring_vertices=[(arch.matrix_world @ v.co).z
-                             for v in arch.data.vertices
-                             if abs(v.co.z-min(vv.co.z for vv in arch.data.vertices))<.0001]
             # The complete upper arch spring line must begin above the lower
             # wall crown, leaving the lower story's crown out of its doorway.
             arch_min=min((arch.matrix_world @ v.co).z for v in arch.data.vertices)
