@@ -721,3 +721,11 @@
 3. **What changed:** Apply the same north-lane lift to gallery_z and web_crown_z before deriving each cross-head's bottom and top; leave southern/eastern/western lanes unchanged.
 4. **Result:** The north-lane cross-head height is now derived from two elevations in the same raised datum; positive-extent and downstream bearing/contact validators remain enabled.
 5. **Decision:** Run full Blender validation and inspect actual support and vault renders before acceptance. Keep main untouched and preserve the southern collapse.
+
+
+## Task 89 — Measure northern gallery cross-head engagement
+1. **Goal:** Turn the Task 88 northern datum correction into explicit, measurable regression checks rather than relying only on a successful build.
+2. **Reference preview:** Task 88 run 49361641730 passed Blender validation and Pages publishing, but its report did not expose cross-head-to-web or cross-head-to-wall overlap measurements.
+3. **What changed:** Validate the expected lane-specific gallery elevation on all 18 cross-heads, require all six lane-2 heads to include the 3.0 m lift, and record minimum mesh-space vertical engagement with retaining webs and annular walls.
+4. **Result:** The build report now exposes cross-head count, north-lane count, maximum datum error, and minimum web/wall overlap; existing strict footprint and contact checks remain in force.
+5. **Decision:** Run the full Blender build and inspect the generated metrics and support renders before acceptance. Keep main untouched, do not scale the overall structure, and preserve the southern collapse.
