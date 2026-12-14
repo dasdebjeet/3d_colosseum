@@ -3465,7 +3465,7 @@ def validate():
         dst_min=min((obj.matrix_world @ v.co).z for v in obj.data.vertices)
         dst_max=max((obj.matrix_world @ v.co).z for v in obj.data.vertices)
         assert abs((dst_min-src_min)-P["inner_ring_stack_pitch_m"])<.015
-        assert abs((dst_max-src_max)-P["inner_ring_story_height"])<.015
+        assert abs((dst_max-src_max)-P["inner_ring_stack_pitch_m"])<.015
     vertical_pier_bearings=[]
     for ring_level,story_index in sorted(expected_arcade_stories):
         lower_wall=(bpy.data.objects.get("Ambulacrum | level %d | continuous 360-degree wall body"%ring_level)
@@ -3483,8 +3483,22 @@ def validate():
             pmin=min((pier.matrix_world @ v.co).z for v in pier.data.vertices)
             pmax=max((pier.matrix_world @ v.co).z for v in pier.data.vertices)
             overlap=min(pmax,lower_max)-max(pmin,lower_min)
-            assert overlap>.10, "Upper arcade pier does not physically overlap the wall course below"
+            assert .10<overlap<.50, "Upper arcade pier must seat shallowly on the wall crown, not penetrate halfway through the lower story"
+            assert abs(pmin-lower_max)<.40, "Upper arcade pier base must meet the lower wall crown as a bearing joint"
             vertical_pier_bearings.append(overlap)
+        upper_arches_for_story=[o for o in stacked_arcades
+                                if int(o.get("stacked_ring_level",0))==ring_level
+                                and int(o.get("stacked_story_index",0))==story_index
+                                and "| arch" in o.name]
+        assert len(upper_arches_for_story)==P["bays"], "Upper arcade story is missing arch openings"
+        for arch in upper_arches_for_story:
+            spring_vertices=[(arch.matrix_world @ v.co).z
+                             for v in arch.data.vertices
+                             if abs(v.co.z-min(vv.co.z for vv in arch.data.vertices))<.0001]
+            # The complete upper arch spring line must begin above the lower
+            # wall crown, leaving the lower story's crown out of its doorway.
+            arch_min=min((arch.matrix_world @ v.co).z for v in arch.data.vertices)
+            assert arch_min>lower_max+2.0, "Lower ring-wall crown intrudes into the upper arcade arch opening"
     # The first storey of all three rings must start at the same podium datum.
     base_floor_tops={}
     for ring_level in (1,2,3):
