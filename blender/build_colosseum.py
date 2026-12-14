@@ -1943,7 +1943,9 @@ def build_radial_vaults():
         # The added radial crown tapers to zero at both rib boundaries.
         web_vault_rise=1.65
         web_radial_crown_rise=1.10
-        radial_rib_rise=.20
+        # arch_ring() adds 0.55 m to its outer face; the web follows the
+        # mean intrados profile of both rib faces at their shared boundary.
+        radial_rib_rise=.475
         # Web panels terminate at the same gallery bearing ellipses as ribs.
         web_t0,web_t1=0.0,1.0
         # The three inner ambulacrum rings survive for the full 360 degrees,
@@ -1997,7 +1999,7 @@ def build_radial_vaults():
                             x,y=point.x,point.y
                             base_z=(z_lo-1.10)+(z_hi-z_lo)*local_t
                             bay_fraction=angular_idx/web_angular_steps
-                            radial_profile=math.sin(math.pi*local_t)
+                            radial_profile=math.sqrt(max(0.0,1.0-(2.0*local_t-1.0)**2))
                             arch_profile=math.sqrt(max(0.0,1.0-(2.0*bay_fraction-1.0)**2))
                             # Match the radial rib's spring-to-crown profile at
                             # each boundary, then deepen the web towards its
