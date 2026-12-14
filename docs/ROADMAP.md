@@ -294,3 +294,11 @@ The latest full build (run `49261171390`, commit `3308c157`) completed ring-base
 - Use the measured 10.81 m course pitch for upper arcade copies, the second Ring 2–3 radial-vault course, and the upper Ring 2–3 annular landing.
 - Validate shallow pier-to-wall crown bearing (0.10–0.50 m) and require upper arch springings to clear the lower wall crown by more than 2.0 m; do not allow the lower wall to occupy the upper arch doorway.
 - Status: geometry and mesh-space validation changes committed on development; pending full Blender build and visual inspection of elevation, vault interface and close-up. Keep main untouched and preserve the southern collapse.
+
+
+### Task 76 — Focused stacked arcade bearing proof
+- Replace the unhelpful middle-tier crop with a focused Ring 2 bay-20 view containing the lower annular wall and the matching upper-story pier, arch and spandrel.
+- Derive the camera target and radial viewing direction from the selected mesh bounds so the bearing crown and upper arch springing fill the frame.
+- Keep the focused close-up in the required full-preview render manifest; fail if the lower/upper bay geometry is missing.
+- Inspect the new close-up together with the full elevation and radial-vault bearing interface; do not accept on CI success alone.
+- Status: focused render committed on development; awaiting full Blender build and visual inspection. Keep main untouched and preserve the southern collapse.
