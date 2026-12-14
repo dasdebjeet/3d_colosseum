@@ -689,3 +689,11 @@
 3. **What changed:** Derive every arcade pier base from its own visible bearing-floor top minus 0.30 m; level 1 now follows the same floor-relative rule as levels 2 and 3.
 4. **Result:** The first-storey pier base now targets 1.54 m within the 0.78–1.84 m podium bearing slab; seating remains at 0.34 m per row and no validator is weakened.
 5. **Decision:** Re-run full Blender validation, then inspect the seating, arcade elevation, bearing junctions and radial-vault interfaces. Keep main untouched and preserve the southern collapse.
+
+
+## Task 85 — Restore retaining-web contact at gallery cross-heads
+1. **Goal:** Restore a real masonry overlap between the radial cavea retaining webs and the three gallery cross-heads after reducing the seating slope.
+2. **Reference preview:** Run 49353990285 passed the ambulacrum pier/floor checks, then failed because the 1.0 m-high cross-head began above the lower retaining-web crown at the fixed gallery datum.
+3. **What changed:** Increased cross-head depth from 1.0 m to 1.4 m, extending the masonry downward into the sloping retaining web while retaining the gallery-centred bearing position.
+4. **Result:** The cross-head now targets 0.20 m more vertical engagement with the retaining web; the original overlap assertion remains strict.
+5. **Decision:** Re-run full Blender validation and inspect the seating, gallery supports, arcade bearing junctions and radial-vault interfaces. Keep main untouched and preserve the southern collapse.
