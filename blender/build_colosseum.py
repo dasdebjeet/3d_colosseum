@@ -1879,7 +1879,10 @@ def build_radial_vaults():
     rows=P["cavea_rows"]
     rx0,ry0=P["arena_rx"]+3,P["arena_ry"]+3
     rx1,ry1=P["outer_rx"]-8,P["outer_ry"]-8
-    levels=(12,24,36)
+    # All three inner rings now share the same first-storey datum. The two
+    # radial-vault tiers connect Ring 1–2 and Ring 2–3 at that common level;
+    # their curvature is radial, while upper courses are stacked explicitly.
+    levels=(12,12,12)
     bearing_offset=.72
     def bearing_point(rx,ry,angle):
         x,y,_=ellipse_point(rx,ry,angle)
@@ -2329,25 +2332,18 @@ def normalize_inner_ring_bases_to_common_datum():
                         pass
             obj["ground_up_base_shift_m"]=offset
         moved[level]=len(objects)
-    # Both radial-vault tiers are lowered one story so their lower springings
-    # align with the common base course. Tier 2 then receives its upper copy
-    # in the subsequent story-stack builder.
+    # Vault tiers are generated directly at the shared first-storey
+    # bearing datum (row 12 for both radial spans). Do not translate them:
+    # doing so disconnects their springings from Ring 1's unchanged arcade.
     vault_counts={}
     for tier in (1,2):
         prefix="Radial vault | tier %d |"%tier
         objects=[o for o in bpy.context.scene.objects
                  if o.type=="MESH" and o.name.startswith(prefix)]
         if not objects:
-            raise RuntimeError("Cannot lower missing radial-vault tier %d"%tier)
+            raise RuntimeError("Cannot find radial-vault tier %d"%tier)
         for obj in objects:
-            obj.location.z-=story_height
-            for key in list(obj.keys()):
-                if key.endswith("_z_m"):
-                    try:
-                        obj[key]=float(obj[key])-story_height
-                    except (TypeError,ValueError):
-                        pass
-            obj["ground_up_base_shift_m"]=-story_height
+            obj["ground_up_base_shift_m"]=0.0
         vault_counts[tier]=len(objects)
     bpy.context.scene["ground_up_inner_ring_base_datum_z_m"]=1.8
     bpy.context.scene["ground_up_ring_object_counts"]=str(moved)
