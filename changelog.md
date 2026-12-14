@@ -681,3 +681,11 @@
 3. **What changed:** Updated the passage-floor elevation profile to use the independent inner-gallery rise; seating treads continue to use the reduced cavea rise.
 4. **Result:** The passage at the row-12 landing now targets the same elevation as the ambulacrum gallery; all geometry checks remain enabled.
 5. **Decision:** Re-run the full Blender build and inspect seating, passage/gallery junctions, stacked arcades, bearing close-up and radial-vault interfaces before acceptance. Keep main untouched and preserve the southern collapse.
+
+
+## Task 84 — Embed first-storey arcade piers into the podium bearing floor
+1. **Goal:** Fix the first-storey ambulacrum pier/floor mismatch without changing the reduced seating slope or the independent gallery elevations.
+2. **Reference preview:** Run 49350401128 failed validation because level-1 pier bases were at 1.80 m while the visible bearing floor top was at 1.84 m, giving only 0.04 m embedment against the required 0.24 m minimum.
+3. **What changed:** Derive every arcade pier base from its own visible bearing-floor top minus 0.30 m; level 1 now follows the same floor-relative rule as levels 2 and 3.
+4. **Result:** The first-storey pier base now targets 1.54 m within the 0.78–1.84 m podium bearing slab; seating remains at 0.34 m per row and no validator is weakened.
+5. **Decision:** Re-run full Blender validation, then inspect the seating, arcade elevation, bearing junctions and radial-vault interfaces. Keep main untouched and preserve the southern collapse.
