@@ -642,3 +642,10 @@
 3. **What changed:** Replaced the escaped newline sequences with real source lines so the 10.81 m pitch assignment is executable Python again.
 4. **Result:** The 0.42 m seating rise and 5.04 m normalization interval remain unchanged; no validator was removed or weakened.
 5. **Decision:** Re-run Blender CI and inspect all required renders and geometry reports before accepting the seating or arcade changes. Keep main untouched and preserve the southern collapse.
+
+## Task 80 — Align stacked arcade piers to the actual wall crown
+1. **Goal:** Make upper arcade piers bear directly on the lower annular wall crown while keeping the arch openings clear.
+2. **Reference preview:** Task 79 run 49343072021 reached geometry validation but measured an invalid upper-pier overlap; 10.81 m made the piers float above the crown, while 8.89 m lowered the upper arch springing below the required clearance.
+3. **What changed:** Derived the pitch from the actual lower wall crown (10.73 m) to the normalized upper pier base (1.54 m), producing a 9.19 m story pitch for the 0.42 m seating profile.
+4. **Result:** Expected pier-base/crown joint is coincident; expected arch springing clearance is approximately 2.09 m; the strict 0.10–0.50 m overlap and greater-than-2.0 m arch-clearance checks remain enabled.
+5. **Decision:** Run full Blender validation and inspect the seating, inner-ring elevation, bearing junction and both radial-vault tiers before acceptance. Keep main untouched and preserve the southern collapse.
