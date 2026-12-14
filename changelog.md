@@ -753,3 +753,11 @@
 3. **What changed:** Keep the profile render limited to generated cavea tread and riser meshes, hide the retaining web and gallery masses from this diagnostic view, and tighten the orthographic framing. The separate stair-support connection render remains the proof of support engagement.
 4. **Result:** The +X camera correction fixed the edge-on orientation but did not solve occlusion; artifact review caught that before acceptance. The clean-profile selection is now committed for a fresh build.
 5. **Decision:** Re-run full Blender CI and inspect the isolated seating profile alongside the separate support-connection, top, three-quarter and cutaway views. Preserve all seating dimensions, inner rings, radial vaults, historic buttresses and southern collapse; keep main untouched.
+
+
+## Task 93 — Isolate and enlarge the cavea seating profile
+1. **Goal:** Render one clean north-east seating quadrant at readable scale so the actual 48-row tread/riser slope can be judged before any further structural expansion.
+2. **Reference preview:** Run #484 failed after all geometry validation and 18 earlier renders; the Task 93 profile selector used the impossible name token `| sector 1 `, while generated objects are named `row NN sector 1 fragment N`.
+3. **What changed:** Corrected the selector to match ` sector 1 ` and removed the redundant centroid filter that could discard narrow boundary fragments; retained the 52 m orthographic frame and separate support-connection render.
+4. **Result:** Root cause isolated to diagnostic object selection, not seating geometry; the 48-row, 45 m run, 0.34 m rise, inner rings, vaults and southern collapse remain unchanged.
+5. **Decision:** Re-run full Blender CI and Pages, then inspect profile, support, top, three-quarter and cutaway artifacts before deciding whether coordinated radial expansion is necessary. Keep main untouched.
