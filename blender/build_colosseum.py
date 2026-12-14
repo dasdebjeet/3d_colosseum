@@ -4852,8 +4852,6 @@ def main():
     task92_selected=[]
     task92_treads=[]
     task92_risers=[]
-    task92_supports=[]
-    task92_galleries=[]
     task92_z_values=[]
     task92_y_values=[]
     for ob in scene.objects:
@@ -4864,11 +4862,11 @@ def main():
                   ob.get("cavea_row_index") is not None)
         is_riser=(name.startswith("Cavea | row ") and
                   " riser " in name)
-        is_support=("Radial stair support |" in name and
-                    ("| full-height cavea retaining web" in name or
-                     "| integrated gallery cross-head " in name))
-        is_gallery=name.startswith("Praecinctio | gallery ")
-        if not (is_tread or is_riser or is_support or is_gallery):
+        # Keep this plate strictly to the seating masonry. The full-height
+        # retaining web obscures the tread/riser silhouette in an orthographic
+        # side view; its load-bearing junction is inspected in the separate
+        # stair-support connection plate instead.
+        if not (is_tread or is_riser):
             continue
         world=[ob.matrix_world @ Vector(corner) for corner in ob.bound_box]
         min_y=min(p.y for p in world); max_y=max(p.y for p in world)
@@ -4888,8 +4886,6 @@ def main():
         raise RuntimeError("Task 92 north profile must include all 48 actual seating tread rows")
     if len(task92_risers)<P["cavea_rows"]:
         raise RuntimeError("Task 92 north profile is missing generated masonry risers")
-    if not any("| full-height cavea retaining web" in o.name for o in task92_supports):
-        raise RuntimeError("Task 92 north profile is missing its retaining-wall support")
     task92_visibility=[]
     for ob in scene.objects:
         if ob.type in {"MESH","CURVE","FONT"}:
@@ -4908,7 +4904,7 @@ def main():
         OUT/"colosseum-cavea-masonry-profile.png",
     )
     profile_cam.data.type="ORTHO"
-    profile_cam.data.ortho_scale=118
+    profile_cam.data.ortho_scale=100
     render_plate()
     for name,hidden in task92_visibility:
         existing=bpy.data.objects.get(name)
@@ -4918,12 +4914,12 @@ def main():
         "north_tread_meshes":len(task92_treads),
         "north_unique_tread_rows":len({int(o["cavea_row_index"]) for o in task92_treads}),
         "north_riser_meshes":len(task92_risers),
-        "north_retaining_and_crosshead_meshes":len(task92_supports),
-        "north_gallery_meshes":len(task92_galleries),
+        "profile_support_meshes_intentionally_hidden":True,
+        "support_junction_render":"colosseum-stair-support-connection.png",
         "render":"colosseum-cavea-masonry-profile.png",
         "uses_generated_masonry_meshes":True,
         "southern_geometry_modified":False,
-        "status":"dedicated north profile renders actual cavea treads, risers, retaining webs, gallery cross-heads and gallery returns",
+        "status":"dedicated north profile isolates all generated cavea treads and risers; retaining support is reviewed in the separate connection render",
     }
 
     report["task92_cavea_masonry_profile"]=task92_cavea_profile
