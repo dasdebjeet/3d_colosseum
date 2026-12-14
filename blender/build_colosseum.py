@@ -2336,7 +2336,7 @@ def build_stacked_inner_ring_stories():
         duplicate.data=source.data.copy()
         scene.collection.objects.link(duplicate)
         duplicate.location.z+=story_height
-        suffix=source.name.split(" | ",3)[-1]
+        suffix=source.name.split(" | ",2)[-1]
         duplicate.name="Stacked radial vault | ring 2-3 | story 2 | %s"%suffix
         duplicate["stacked_source_object"]=source.name
         duplicate["stacked_ring_pair"]="2-3"
@@ -3327,8 +3327,13 @@ def validate():
             dst_min=min((obj.matrix_world @ v.co).z for v in obj.data.vertices)
             dst_max=max((obj.matrix_world @ v.co).z for v in obj.data.vertices)
             assert abs((dst_min-src_min)-offset)<.015 and abs((dst_max-src_max)-offset)<.015, "Stacked arcade geometry does not match its vertical story offset"
-    assert len([o for o in stacked_vaults if o.name.endswith("| arch")])==P["bays"], "The upper Ring 2-to-Ring 3 storey needs a radial arch in every bay"
-    assert len([o for o in stacked_vaults if o.name.endswith("| web")])==P["bays"], "The upper Ring 2-to-Ring 3 storey needs a closed radial web in every bay"
+    stacked_vault_sources=[bpy.data.objects.get(str(o.get("stacked_source_object",""))) for o in stacked_vaults]
+    upper_arches=[o for o,source in zip(stacked_vaults,stacked_vault_sources)
+                  if source is not None and source.name.endswith("| arch")]
+    upper_webs=[o for o,source in zip(stacked_vaults,stacked_vault_sources)
+                if source is not None and source.name.endswith("| web")]
+    assert len(upper_arches)==P["bays"], "The upper Ring 2-to-Ring 3 storey needs a radial arch in every bay"
+    assert len(upper_webs)==P["bays"], "The upper Ring 2-to-Ring 3 storey needs a closed radial web in every bay"
     for obj in stacked_vaults:
         source=bpy.data.objects.get(str(obj.get("stacked_source_object","")))
         assert source is not None, "A stacked radial-vault component has no source mesh"
@@ -3362,8 +3367,8 @@ def validate():
         "ring_story_counts":{"ring_1":1,"ring_2":2,"ring_3":3},
         "story_height_m":P["inner_ring_story_height"],
         "additional_arcade_components":len(stacked_arcades),
-        "upper_radial_vault_arches":sum(o.name.endswith("| arch") for o in stacked_vaults),
-        "upper_radial_vault_webs":sum(o.name.endswith("| web") for o in stacked_vaults),
+        "upper_radial_vault_arches":len(upper_arches),
+        "upper_radial_vault_webs":len(upper_webs),
         "upper_pier_to_lower_wall_checks":len(vertical_pier_bearings),
         "minimum_pier_to_wall_overlap_m":min(vertical_pier_bearings),
         "inner_wall_crown_raise_m":P["inner_ring_wall_crown_raise"],
