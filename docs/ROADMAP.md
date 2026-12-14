@@ -390,3 +390,11 @@ The latest full build (run `49261171390`, commit `3308c157`) completed ring-base
 - Allow the cross-head depth to vary by row and apply the northern seating lift only to the north lane; retain the full-height web geometry.
 - Keep strict mesh-space web overlap and plan-view annular bearing validators unchanged.
 - Status: geometry and documentation correction committed on development; full Blender CI and visual review pending. Keep main untouched and preserve the southern collapse.
+
+
+### Task 87 — Remove the arbitrary cross-head depth cutoff
+- Keep the cross-head underside tied to the actual retaining-web crown at each gallery row and the upper face at gallery_z + 0.25 m.
+- Reject only inverted or zero-height cross-head geometry; do not impose an arbitrary minimum block depth.
+- Retain the strict generated-mesh retaining-web overlap and annular bearing-line validators without changes.
+- Re-run the complete Blender build and visually inspect support junctions, stacked arcade elevation, seating section and both radial-vault tiers.
+- Status: correction committed on development; full Blender CI and visual review pending. Keep main untouched and preserve the southern collapse.
