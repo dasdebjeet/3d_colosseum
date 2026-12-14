@@ -161,3 +161,11 @@ Dimensions not directly established by reliable references remain explicit recon
 - This is a diagnostic/rendering correction only; it does not alter the Colosseum mesh geometry or the Task 55 shared elevation profile.
 - Run 402 passed the full Blender build, geometry validation, preview generation and development Pages deployment. The inspected longitudinal section visibly plots the actual passage-vault mesh intersections, stair-tread edges and generated wall-base datum on the correctly framed YZ plane.
 - Accepted as a diagnostic repair only. It changes no monument geometry and does not imply a surveyed floor slab.
+
+
+### Task 57 — expose and measure the three-ring radial-vault junction (in progress)
+- The existing bearing QA measured radial web-to-floor overlap, but did not compare each radial rib end with the corresponding arcade arch on Ring 1, Ring 2 and Ring 3.
+- Added mesh-vertex measurements between both ends of every surviving radial rib and the actual crown vertices of its corresponding ring-wall arch. This reports the junction gap independently of the existing web/floor check.
+- Reworked the focused bearing-interface preview to show both radial-vault tiers and the matching bay-16 arcade arches on all three ring levels together.
+- The next geometry change must close the measured rib-to-ring-arch gaps without violating cavea clearance or altering the southern collapse. The preview and measured values must be inspected before accepting continuity.
+- Status: diagnostic instrumentation committed as `af27c2c`; awaiting full Blender build and visual inspection. Task 47 remains open.
