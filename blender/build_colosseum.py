@@ -1324,8 +1324,8 @@ def build_cavea():
                 seat["cavea_outer_ry_m"]=next_ry
                 seat["cavea_tread_run_x_m"]=tread_run_x
                 seat["cavea_tread_run_y_m"]=tread_run_y
-                seat["cavea_tread_bottom_z_m"]=z-.26
-                seat["cavea_tread_top_z_m"]=z
+                seat["cavea_tread_bottom_z_m"]=z-.26+seat_lift
+                seat["cavea_tread_top_z_m"]=z+seat_lift
                 # Close the exposed vertical step between successive
                 # seating treads. These short masonry risers overlap the
                 # tread edges and turn the thin horizontal bands into a
@@ -5033,8 +5033,8 @@ def main():
     base_z=P["cavea_base_floor_top_z_m"]
     if not cavea_treads or not cavea_risers:
         raise RuntimeError("Task 95 requires first-row tread and riser masonry")
-    tread_bottom_errors=[abs(float(o["cavea_tread_bottom_z_m"])-base_z) for o in cavea_treads]
-    riser_bottom_errors=[abs(float(o["cavea_riser_bottom_z_m"])-base_z) for o in cavea_risers]
+    tread_bottom_errors=[abs(float(o["cavea_tread_bottom_z_m"])-(base_z+float(o.get("north_seating_lift_m",0.0)))) for o in cavea_treads]
+    riser_bottom_errors=[abs(float(o["cavea_riser_bottom_z_m"])-(base_z+float(o.get("north_seating_lift_m",0.0)))) for o in cavea_risers]
     if max(tread_bottom_errors+riser_bottom_errors)>.001:
         raise RuntimeError("Task 95 first cavea course must bear on the 1.84 m podium floor datum")
     run_m=(P["outer_rx"]-8-(P["arena_rx"]+3))/P["cavea_rows"]
