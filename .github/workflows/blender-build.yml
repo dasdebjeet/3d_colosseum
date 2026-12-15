@@ -172,6 +172,7 @@ jobs:
               "colosseum-lane2-longitudinal-section.png",
               "colosseum-radial-vault-bearing-interface.png",
               "colosseum-cavea-masonry-profile.png",
+              "colosseum-cavea-load-path-section.png",
           }
           quick_required = {
               "colosseum-three-quarter.png",
@@ -376,6 +377,7 @@ jobs:
             <figure><button class="preview-trigger" type="button" data-preview="10" aria-label="Open large preview: North passage and adjacent radial bays in 3D"><img loading="lazy" src="colosseum-passage-bay-interface-3d.png" alt="3D view of the north lane-2 continuous passage vault, transverse arch rings, radial vault bays 20 to 22 and adjacent annular galleries"></button><figcaption>North passage / radial bay interface — 3D structural review</figcaption></figure>
             <figure><button class="preview-trigger" type="button" data-preview="11" aria-label="Open large preview: North lane-2 longitudinal section"><img loading="lazy" src="colosseum-lane2-longitudinal-section.png" alt="Longitudinal true-mesh section through the north passage vault, actual stair treads and generated wall-base datum"></button><figcaption>North lane 2 — longitudinal mesh section and stair relationship</figcaption></figure>
             <figure><button class="preview-trigger" type="button" data-preview="12" aria-label="Open large preview: North cavea masonry profile"><img loading="lazy" src="colosseum-cavea-masonry-profile.png" alt="North-side orthographic profile of generated cavea treads, risers, retaining webs, gallery cross-heads and gallery returns"></button><figcaption>North cavea — generated masonry profile and gallery supports</figcaption></figure>
+            <figure><button class="preview-trigger" type="button" data-preview="13" aria-label="Open large preview: Cavea structural load path"><img loading="lazy" src="colosseum-cavea-load-path-section.png" alt="Combined generated-mesh section showing cavea seating, paired retaining webs, gallery cross-heads, radial vaults and inner-ring arches"></button><figcaption>Cavea load path — seating, retaining webs, vaults and gallery bearings</figcaption></figure>
             </section>
             <nav class="downloads">
               <a href="colosseum.blend" download>Download Blender project (.blend)</a>
