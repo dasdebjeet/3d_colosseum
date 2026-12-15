@@ -474,3 +474,11 @@ The latest full build (run `49261171390`, commit `3308c157`) completed ring-base
 - Task 95 podium bearing checks remain at 0.000 m error; 48 rows, 0.34 m rise, 0.9375 m tread run, 45 m radial run, 19.934° nominal slope, 1.84 m podium datum and 3 m north lift are unchanged.
 - Actual artifact review: profile is still a noisy, nearly flat silhouette; combined load-path view still hides the structural junctions; separate support image does not prove seating-to-support bearing.
 - **Status:** Task 96 visual acceptance failed. Next pass must redesign diagnostic cutaway/visibility and camera framing around the actual interface. Do not change structural geometry or footprint without evidence of a real defect. Preserve historic buttresses and southern collapse; keep main untouched.
+
+### Task 97 — Expose the cavea bearing junction in a structural cutaway
+- Keep the architectural geometry and all seating/ring/vault datums fixed; this is a render-visibility task, not another footprint expansion.
+- Limit the seating meshes in the diagnostic load-path plate to the first 16 actual north-east courses so the bearing interface is not buried beneath the remaining seating mass.
+- Retain both full-height lane-2 retaining webs, all six gallery cross-heads, both radial-vault tiers at bays 20–21, matching ring arches and gallery returns. Validate the exact first-sixteen row set and all support groups.
+- Use a true side-on orthographic camera with tighter framing; hide upper seating only for this diagnostic render. Do not move, cut, resize or delete source geometry.
+- Preserve 48 total cavea rows, 0.34 m rise, 0.9375 m tread run, 45 m radial run, 99 × 83 m footprint, 1.84 m podium datum, 3 m north lift, historic buttresses and southern collapse.
+- Source commit: `2b4750eaf5dfcf8967b8e36af9c7ca85e15d54f5`. Blender validation, actual artifact review and Pages deployment pending. **Status: visual acceptance held until the real cutaway proves the bearing and vault junctions.** Keep main untouched.
