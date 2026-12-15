@@ -4897,7 +4897,8 @@ def main():
         # the +X projection, visually filling the stair-step silhouette.
         in_profile_sector=" sector 1 " in name
         is_tread=(name.startswith("Cavea | row ") and
-                  ob.get("cavea_row_index") is not None and in_profile_sector)
+                  ob.get("cavea_row_index") is not None and
+                  " riser " not in name and in_profile_sector)
         is_riser=(name.startswith("Cavea | row ") and
                   " riser " in name and in_profile_sector)
         # Keep this plate strictly to one real seating quadrant. The
