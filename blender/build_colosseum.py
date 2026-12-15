@@ -3676,8 +3676,7 @@ def validate():
     assert {int(o["cavea_row_index"]) for o in cavea_treads}==set(range(P["cavea_seat_start_row"],P["cavea_seat_end_row"])), "Cavea tread geometry must cover exactly rows 12–23"
     cavea_slope_deg=math.degrees(math.atan(cavea_rise/cavea_run_x))
     # The seating tops at each ring-wall row must stop a controlled distance
-    # below that wall's crown. The row numbers are the same gallery registers
-    # used by build_ambulacrum_arcades(): 12, 24 and 36.
+    # below that wall's head. The active register spans gallery rows 12 to 24.
     ring_head_clearance_checks={}
     for ring_index,row in enumerate((12,24),start=1):
         seat_top=(P["cavea_base_floor_top_z_m"]+.26
@@ -5110,18 +5109,21 @@ def main():
     first_active_name="Cavea | row %02d "%(first_active_row+1)
     cavea_treads=[o for o in scene.objects if o.type=="MESH" and o.name.startswith(first_active_name) and " riser " not in o.name]
     cavea_risers=[o for o in scene.objects if o.type=="MESH" and o.name.startswith(first_active_name) and " riser " in o.name]
-    base_z=P["cavea_base_floor_top_z_m"]+first_active_row*P["cavea_row_rise"]
+    tread_bearing_z=P["cavea_base_floor_top_z_m"]+first_active_row*P["cavea_row_rise"]
+    riser_bearing_z=max(P["cavea_base_floor_top_z_m"],
+                        P["cavea_base_floor_top_z_m"]+.26+(first_active_row-1)*P["cavea_row_rise"])
     if not cavea_treads or not cavea_risers:
         raise RuntimeError("Task 95 requires tread and riser masonry for the first active seating row")
-    tread_bottom_errors=[abs(float(o["cavea_tread_bottom_z_m"])-(base_z+float(o.get("north_seating_lift_m",0.0)))) for o in cavea_treads]
-    riser_bottom_errors=[abs(float(o["cavea_riser_bottom_z_m"])-(base_z+float(o.get("north_seating_lift_m",0.0)))) for o in cavea_risers]
+    tread_bottom_errors=[abs(float(o["cavea_tread_bottom_z_m"])-(tread_bearing_z+float(o.get("north_seating_lift_m",0.0)))) for o in cavea_treads]
+    riser_bottom_errors=[abs(float(o["cavea_riser_bottom_z_m"])-(riser_bearing_z+float(o.get("north_seating_lift_m",0.0)))) for o in cavea_risers]
     if max(tread_bottom_errors+riser_bottom_errors)>.001:
-        raise RuntimeError("Task 95 first active cavea course must match its row-12 bearing datum")
+        raise RuntimeError("Task 95 first active tread and riser must match their row-12 bearing datums")
     run_m=(P["outer_rx"]-8-(P["arena_rx"]+3))/P["cavea_rows"]
     report["task95_cavea_base_bearing"]={
         "first_active_row_index":first_active_row,
         "first_active_row_number":first_active_row+1,
-        "first_active_row_bearing_datum_z_m":base_z,
+        "first_active_tread_bearing_datum_z_m":tread_bearing_z,
+        "first_active_riser_bearing_datum_z_m":riser_bearing_z,
         "first_row_tread_meshes":len(cavea_treads),
         "first_row_riser_meshes":len(cavea_risers),
         "max_tread_bearing_datum_error_m":max(tread_bottom_errors),
