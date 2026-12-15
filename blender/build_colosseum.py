@@ -68,11 +68,11 @@ P = {
     "facade_levels": [0.0, 12.0, 24.0, 36.0],
     "level_heights": [12.0, 12.0, 12.0, 12.5],
     "bays": 80, "facade_depth": 4.2,
-    # Seat rows follow the steeper 0.48 m gallery rise. At rows 12, 24 and 36,
-    # the northern seat tops finish 0.35 m below the corresponding ring-wall
-    # crowns. This makes each seating register climb from one ring head to
-    # the next without changing the ring-wall positions or the 45 m footprint.
-    "cavea_rows": 48, "cavea_row_rise": 0.48, "cavea_base_floor_top_z_m": 1.84, "cavea_inner_scale": 1.10,
+    # The active Ring Wall 1–2 seating register uses rows 12–23. Its projected
+    # top datums at rows 12 and 24 remain 0.35 m below the respective wall heads;
+    # the 48-row grid is retained for stairs, galleries and structural supports.
+    "cavea_rows": 48, "cavea_seat_start_row": 12, "cavea_seat_end_row": 24,
+    "cavea_row_rise": 0.48, "cavea_base_floor_top_z_m": 1.84, "cavea_inner_scale": 1.10,
     "inner_ring_gallery_row_rise_m": 0.48,
     "cavea_ring_head_clearance_m": 0.35,
     # Derived from the ring-wall crown datum: seat top = wall head - clearance.
@@ -1262,86 +1262,88 @@ def build_cavea():
         assert abs(tread_run_x-(rx1-rx0)/rows)<1e-6
         assert abs(tread_run_y-(ry1-ry0)/rows)<1e-6
         z=P["cavea_base_floor_top_z_m"]+.26+row*P["cavea_row_rise"]
-        # Each tread is a continuous ellipse segment; gaps at cardinal axes
-        # reserve broad radial access vomitoria in this first structural pass.
-        for sector in range(4):
-            base_start=sector*math.pi/2+.12
-            base_end=(sector+1)*math.pi/2-.12
-            seat_lift=(P["north_cavea_seat_lift"]
-                       if math.sin((base_start+base_end)*.5)>0 else 0.0)
-            # The upper southern cavea has also suffered progressive collapse.
-            # Preserve full seating inward, then expose increasingly broad,
-            # stepped losses across the outer southern tiers.
-            # The southern cavea is damaged through its full height, not just
-            # the uppermost tiers. The loss widens with elevation: lower inner
-            # rows retain broken side fragments, while the upper southern
-            # seating is removed across a broad continuous sector.
-            damage_t=row/max(1,rows-1)
-            # The collapse boundary is not a clean radial slice.  Small,
-            # deterministic bay-scale changes leave broken seating ends at
-            # different depths while keeping the broad southern loss intact.
-            edge_wear=2.6*math.sin(row*1.71)+1.4*math.sin(row*.63+1.2)
-            collapse_start=math.radians(200.0-22.0*damage_t+edge_wear)
-            collapse_end=math.radians(340.0+22.0*damage_t+edge_wear*.72)
-            visible_ranges=[]
-            if base_start<collapse_start:
-                visible_ranges.append((base_start,min(base_end,collapse_start)))
-            if base_end>collapse_end:
-                visible_ranges.append((max(base_start,collapse_end),base_end))
-            for fragment,(start,end) in enumerate(visible_ranges,start=1):
-                if end-start<.02:
-                    continue
-                n=20; verts=[]; faces=[]
-                # Bound this tread by the next row's ellipse. The former
-                # 1.018 radial multiplier made outer treads wider than the
-                # row pitch, causing adjacent seating bands to overlap.
-                for zz in (z-.26+seat_lift,z+seat_lift):
-                    for tread_rx,tread_ry in ((rx,ry),(next_rx,next_ry)):
-                        for j in range(n+1):
-                            a=start+(end-start)*j/n
-                            verts.append(ellipse_point(tread_rx,tread_ry,a,zz))
-                stride=n+1
-                # Close the tread surfaces and exposed radial break edges.
-                for j in range(n):
+        # Seat geometry is limited to the register between Ring Walls 1 and 2.
+        if P["cavea_seat_start_row"] <= row < P["cavea_seat_end_row"]:
+            # Each tread is a continuous ellipse segment; gaps at cardinal axes
+            # reserve broad radial access vomitoria in this first structural pass.
+            for sector in range(4):
+                base_start=sector*math.pi/2+.12
+                base_end=(sector+1)*math.pi/2-.12
+                seat_lift=(P["north_cavea_seat_lift"]
+                           if math.sin((base_start+base_end)*.5)>0 else 0.0)
+                # The upper southern cavea has also suffered progressive collapse.
+                # Preserve full seating inward, then expose increasingly broad,
+                # stepped losses across the outer southern tiers.
+                # The southern cavea is damaged through its full height, not just
+                # the uppermost tiers. The loss widens with elevation: lower inner
+                # rows retain broken side fragments, while the upper southern
+                # seating is removed across a broad continuous sector.
+                damage_t=row/max(1,rows-1)
+                # The collapse boundary is not a clean radial slice.  Small,
+                # deterministic bay-scale changes leave broken seating ends at
+                # different depths while keeping the broad southern loss intact.
+                edge_wear=2.6*math.sin(row*1.71)+1.4*math.sin(row*.63+1.2)
+                collapse_start=math.radians(200.0-22.0*damage_t+edge_wear)
+                collapse_end=math.radians(340.0+22.0*damage_t+edge_wear*.72)
+                visible_ranges=[]
+                if base_start<collapse_start:
+                    visible_ranges.append((base_start,min(base_end,collapse_start)))
+                if base_end>collapse_end:
+                    visible_ranges.append((max(base_start,collapse_end),base_end))
+                for fragment,(start,end) in enumerate(visible_ranges,start=1):
+                    if end-start<.02:
+                        continue
+                    n=20; verts=[]; faces=[]
+                    # Bound this tread by the next row's ellipse. The former
+                    # 1.018 radial multiplier made outer treads wider than the
+                    # row pitch, causing adjacent seating bands to overlap.
+                    for zz in (z-.26+seat_lift,z+seat_lift):
+                        for tread_rx,tread_ry in ((rx,ry),(next_rx,next_ry)):
+                            for j in range(n+1):
+                                a=start+(end-start)*j/n
+                                verts.append(ellipse_point(tread_rx,tread_ry,a,zz))
+                    stride=n+1
+                    # Close the tread surfaces and exposed radial break edges.
+                    for j in range(n):
+                        faces += [
+                            (2*stride+j,2*stride+j+1,3*stride+j+1,3*stride+j),
+                            (j+1,j,stride+j,stride+j+1),
+                            (j,j+1,2*stride+j+1,2*stride+j),
+                            (stride+j+1,stride+j,3*stride+j,3*stride+j+1),
+                        ]
                     faces += [
-                        (2*stride+j,2*stride+j+1,3*stride+j+1,3*stride+j),
-                        (j+1,j,stride+j,stride+j+1),
-                        (j,j+1,2*stride+j+1,2*stride+j),
-                        (stride+j+1,stride+j,3*stride+j,3*stride+j+1),
+                        (0,stride,3*stride,2*stride),
+                        (n,2*stride+n,3*stride+n,stride+n),
                     ]
-                faces += [
-                    (0,stride,3*stride,2*stride),
-                    (n,2*stride+n,3*stride+n,stride+n),
-                ]
-                seat=mesh_obj("Cavea | row %02d sector %d fragment %d"%
-                              (row+1,sector+1,fragment),verts,faces,
-                              WOOD if row>rows-7 else MARBLE if row<5 else TRAV)
-                seat["north_seating_lift_m"]=seat_lift
-                seat["cavea_row_index"]=row
-                seat["cavea_inner_rx_m"]=rx
-                seat["cavea_inner_ry_m"]=ry
-                seat["cavea_outer_rx_m"]=next_rx
-                seat["cavea_outer_ry_m"]=next_ry
-                seat["cavea_tread_run_x_m"]=tread_run_x
-                seat["cavea_tread_run_y_m"]=tread_run_y
-                seat["cavea_tread_bottom_z_m"]=z-.26+seat_lift
-                seat["cavea_tread_top_z_m"]=z+seat_lift
-                # Close the exposed vertical step between successive
-                # seating treads. These short masonry risers overlap the
-                # tread edges and turn the thin horizontal bands into a
-                # continuous stepped cavea profile.
-                riser=ellipse_wall_sector(
-                    "Cavea | row %02d sector %d riser %d"%
-                    (row+1,sector+1,fragment),
-                    rx+.22,ry+.22,.30,
-                    max(P["cavea_base_floor_top_z_m"],z-P["cavea_row_rise"])+seat_lift,z-.04+seat_lift,
-                    TUFA if row%6==0 else TRAV,start,end,20
-                )
-                riser["cavea_riser_bottom_z_m"]=max(P["cavea_base_floor_top_z_m"],z-P["cavea_row_rise"])+seat_lift
-                riser["north_seating_lift_m"]=seat_lift
-                riser["cavea_row_index"]=row
-                riser["cavea_riser_top_z_m"]=z-.04+seat_lift
-                riser.hide_render=False
+                    seat=mesh_obj("Cavea | row %02d sector %d fragment %d"%
+                                  (row+1,sector+1,fragment),verts,faces,
+                                  WOOD if row>rows-7 else MARBLE if row<5 else TRAV)
+                    seat["north_seating_lift_m"]=seat_lift
+                    seat["cavea_row_index"]=row
+                    seat["cavea_inner_rx_m"]=rx
+                    seat["cavea_inner_ry_m"]=ry
+                    seat["cavea_outer_rx_m"]=next_rx
+                    seat["cavea_outer_ry_m"]=next_ry
+                    seat["cavea_tread_run_x_m"]=tread_run_x
+                    seat["cavea_tread_run_y_m"]=tread_run_y
+                    seat["cavea_tread_bottom_z_m"]=z-.26+seat_lift
+                    seat["cavea_tread_top_z_m"]=z+seat_lift
+                    # Close the exposed vertical step between successive
+                    # seating treads. These short masonry risers overlap the
+                    # tread edges and turn the thin horizontal bands into a
+                    # continuous stepped cavea profile.
+                    riser=ellipse_wall_sector(
+                        "Cavea | row %02d sector %d riser %d"%
+                        (row+1,sector+1,fragment),
+                        rx+.22,ry+.22,.30,
+                        max(P["cavea_base_floor_top_z_m"],z-P["cavea_row_rise"])+seat_lift,z-.04+seat_lift,
+                        TUFA if row%6==0 else TRAV,start,end,20
+                    )
+                    riser["cavea_riser_bottom_z_m"]=max(P["cavea_base_floor_top_z_m"],z-P["cavea_row_rise"])+seat_lift
+                    riser["north_seating_lift_m"]=seat_lift
+                    riser["cavea_row_index"]=row
+                    riser["cavea_riser_top_z_m"]=z-.04+seat_lift
+                    riser.hide_render=False
         # Four radial stair/vomitoria lanes occupy the reserved sector gaps.
         # Treads rise with the seating register and remain individually editable.
         stair_radius=rx0+(rx1-rx0)*(t+.5/rows)
@@ -1413,7 +1415,7 @@ def build_cavea_collapse_edge():
     # Displaced seat blocks sit across the broken tread/riser profile, with
     # occasional exposed bearing stumps below the missing outer seating.
     for edge,base_angle,direction in (("west",200.0,-1.0),("east",340.0,1.0)):
-        for row in range(7,rows-1,3):
+        for row in range(P["cavea_seat_start_row"]+1,P["cavea_seat_end_row"],3):
             t=row/max(1,rows-1)
             rx=rx0+(rx1-rx0)*t
             ry=ry0+(ry1-ry0)*t
@@ -1446,7 +1448,7 @@ def build_cavea_collapse_edge():
                 block.rotation_euler[1]=(.04 if part==0 else -.035 if part==2 else .015)
             # Broken radial bearing piers remain visible beneath selected
             # gaps in the seating, linking the cavea failure to its structure.
-            if row in (16,25,34,43):
+            if row==16:
                 support_x,support_y,_=ellipse_point(rx+2.4,ry+2.4,angle)
                 stump_height=1.8+(row%3)*.42
                 stump=cube(
@@ -2830,10 +2832,14 @@ def validate():
     assert sum("projecting entablature fascia" in n for n in names)==4, "Each surviving façade register needs a projecting entablature fascia"
     assert sum("Attic | masonry window bay" in n for n in names)>=30, "The surviving attic needs continuous masonry infill between its pilasters"
     assert sum("Attic | recessed rectangular window" in n for n in names)>=30, "The surviving attic needs deep rectangular window openings"
-    # Two northern quadrants remain complete; the southern quadrants retain\n    # broken fragments only. The stepped collapse profile yields about 3.1\n    # surviving fragments per row, so require 75% of the former full-ring count.\n    assert sum("Cavea | row" in n for n in names)>=int(P["cavea_rows"]*4*.75), "Surviving cavea seating sectors are incomplete"
-    cavea_treads=sum("Cavea | row" in n and " riser " not in n for n in names)
-    cavea_risers=sum("Cavea | row" in n and " riser " in n for n in names)
-    assert cavea_risers>=int(cavea_treads*.95), "At least 95% of surviving cavea tread fragments need matching vertical masonry risers"
+    # Seating is present only in global rows 12–23, between Ring Walls 1 and 2.
+    active_seat_rows=set(range(P["cavea_seat_start_row"],P["cavea_seat_end_row"]))
+    seat_objects=[o for o in meshes if o.name.startswith("Cavea | row ") and o.get("cavea_row_index") is not None]
+    actual_seat_rows={int(o["cavea_row_index"]) for o in seat_objects}
+    assert actual_seat_rows==active_seat_rows, "Cavea seating must exist only between Ring Walls 1 and 2"
+    cavea_treads=sum(" riser " not in o.name for o in seat_objects)
+    cavea_risers=sum(" riser " in o.name for o in seat_objects)
+    assert cavea_treads>0 and cavea_risers>=int(cavea_treads*.95), "Active cavea treads need matching vertical masonry risers"
     assert any("Hypogeum longitudinal" in n for n in names)
     assert sum("Hypogeum lift" in n and "hemp hoist rope" in n for n in names)==16, "Eight lifts must each have paired hoist ropes"
     assert sum("Hypogeum lift" in n and "| diagonal frame brace" in n for n in names)==32, "Eight lift frames must each have four diagonal timber braces"
@@ -3628,9 +3634,12 @@ def validate():
         "status":"Ring 1 one storey, Ring 2 two stacked storeys and Ring 3 three stacked storeys; upper Ring 2-to-Ring 3 radial vault course added; original vault base geometry retained"
     }
 
-    cavea_run_x=(P["outer_rx"]-8)-(P["arena_rx"]+3)
-    cavea_run_y=(P["outer_ry"]-8)-(P["arena_ry"]+3)
-    cavea_rise=P["cavea_rows"]*P["cavea_row_rise"]
+    cavea_full_run_x=(P["outer_rx"]-8)-(P["arena_rx"]+3)
+    cavea_full_run_y=(P["outer_ry"]-8)-(P["arena_ry"]+3)
+    active_seat_rows=P["cavea_seat_end_row"]-P["cavea_seat_start_row"]
+    cavea_run_x=cavea_full_run_x*active_seat_rows/P["cavea_rows"]
+    cavea_run_y=cavea_full_run_y*active_seat_rows/P["cavea_rows"]
+    cavea_rise=active_seat_rows*P["cavea_row_rise"]
     # Select actual tread fragments by their explicit metadata rather
     # than parsing names: riser names use the phrase " riser " (not
     # "| riser "), and both object families share the same row prefix.
@@ -3640,12 +3649,8 @@ def validate():
     cavea_risers=[o for o in meshes if o.name.startswith("Cavea | row ")
                   and o.get("cavea_row_index") is not None
                   and " riser " in o.name]
-    assert len(cavea_risers)>=P["cavea_rows"]*2, (
-        "The surviving cavea must contain matching masonry risers across the seating rows"
-    )
-    assert len(cavea_treads)>=P["cavea_rows"]*2, (
-        "The surviving cavea must contain both northern and southern seat fragments across all rows"
-    )
+    assert len(cavea_risers)>=active_seat_rows*2, "Active seating rows need matching masonry risers"
+    assert len(cavea_treads)>=active_seat_rows*2, "Active seating rows need tread fragments across all twelve rows"
     tread_run_x_checks=[]
     tread_run_y_checks=[]
     tread_boundary_errors=[]
@@ -3655,10 +3660,10 @@ def validate():
         inner_ry=float(tread["cavea_inner_ry_m"])
         outer_rx=float(tread["cavea_outer_rx_m"])
         outer_ry=float(tread["cavea_outer_ry_m"])
-        expected_inner_rx=(P["arena_rx"]+3)+(cavea_run_x*row/P["cavea_rows"])
-        expected_outer_rx=(P["arena_rx"]+3)+(cavea_run_x*(row+1)/P["cavea_rows"])
-        expected_inner_ry=(P["arena_ry"]+3)+(cavea_run_y*row/P["cavea_rows"])
-        expected_outer_ry=(P["arena_ry"]+3)+(cavea_run_y*(row+1)/P["cavea_rows"])
+        expected_inner_rx=(P["arena_rx"]+3)+(cavea_full_run_x*row/P["cavea_rows"])
+        expected_outer_rx=(P["arena_rx"]+3)+(cavea_full_run_x*(row+1)/P["cavea_rows"])
+        expected_inner_ry=(P["arena_ry"]+3)+(cavea_full_run_y*row/P["cavea_rows"])
+        expected_outer_ry=(P["arena_ry"]+3)+(cavea_full_run_y*(row+1)/P["cavea_rows"])
         boundary_error=max(abs(inner_rx-expected_inner_rx),abs(outer_rx-expected_outer_rx),
                            abs(inner_ry-expected_inner_ry),abs(outer_ry-expected_outer_ry))
         tread_boundary_errors.append(boundary_error)
@@ -3668,15 +3673,13 @@ def validate():
         assert .90<(outer_rx-inner_rx)<.98 and .90<(outer_ry-inner_ry)<.98, (
             "Cavea tread radial depth must match the intended single-row pitch"
         )
-    assert len({int(o["cavea_row_index"]) for o in cavea_treads})==P["cavea_rows"], (
-        "Cavea tread geometry is missing one or more seating rows"
-    )
+    assert {int(o["cavea_row_index"]) for o in cavea_treads}==set(range(P["cavea_seat_start_row"],P["cavea_seat_end_row"])), "Cavea tread geometry must cover exactly rows 12–23"
     cavea_slope_deg=math.degrees(math.atan(cavea_rise/cavea_run_x))
     # The seating tops at each ring-wall row must stop a controlled distance
     # below that wall's crown. The row numbers are the same gallery registers
     # used by build_ambulacrum_arcades(): 12, 24 and 36.
     ring_head_clearance_checks={}
-    for ring_index,row in enumerate((12,24,36),start=1):
+    for ring_index,row in enumerate((12,24),start=1):
         seat_top=(P["cavea_base_floor_top_z_m"]+.26
                   +row*P["cavea_row_rise"]+P["north_cavea_seat_lift"])
         wall_head=(1.8+row*P["inner_ring_gallery_row_rise_m"]+.04
@@ -3687,17 +3690,22 @@ def validate():
             "Cavea seating must finish %.2f m below Ring Wall %d head; got %.3f m"%
             (P["cavea_ring_head_clearance_m"],ring_index,clearance))
     assert abs(cavea_run_x-cavea_run_y)<.001, "Expanded cavea must retain a consistent radial run on both ellipse axes"
-    assert abs(cavea_run_x-45.0)<.001, "Task 90 cavea radial run must be 45 m"
+    assert abs(cavea_run_x-11.25)<.001, "Task 90 active seating radial run must be 11.25 m"
     assert 27.0<cavea_slope_deg<27.2, "Task 90 seating slope must follow the 0.48 m ring-gallery pitch"
     task90_expanded_seating_footprint={
         "outer_ellipse_rx_m":P["outer_rx"],
         "outer_ellipse_ry_m":P["outer_ry"],
         "radial_expansion_m":5.0,
-        "cavea_rows":P["cavea_rows"],
+        "global_radial_profile_rows":P["cavea_rows"],
+        "active_seating_start_row_index":P["cavea_seat_start_row"],
+        "active_seating_end_row_index_exclusive":P["cavea_seat_end_row"],
+        "active_seating_rows":active_seat_rows,
         "cavea_total_rise_m":round(cavea_rise,3),
-        "cavea_radial_run_x_m":round(cavea_run_x,3),
-        "cavea_radial_run_y_m":round(cavea_run_y,3),
-        "tread_run_per_row_m":round(cavea_run_x/P["cavea_rows"],4),
+        "full_cavea_radial_run_x_m":round(cavea_full_run_x,3),
+        "full_cavea_radial_run_y_m":round(cavea_full_run_y,3),
+        "active_seating_radial_run_x_m":round(cavea_run_x,3),
+        "active_seating_radial_run_y_m":round(cavea_run_y,3),
+        "tread_run_per_row_m":round(cavea_run_x/active_seat_rows,4),
         "nominal_seating_slope_deg":round(cavea_slope_deg,3),
         "ring_wall_head_clearance_m":ring_head_clearance_checks,
         "north_seat_lift_m":P["north_cavea_seat_lift"],
@@ -3711,7 +3719,7 @@ def validate():
         "adjacent_row_tread_overlap_m":0.0,
         "second_arcade_ellipse_rx_m":P["outer_rx"]-6.0,
         "second_arcade_ellipse_ry_m":P["outer_ry"]-6.0,
-        "status":"outer shell, cavea, second arcade, southern inner wall, connector bearings, podium and outer-ground features share the expanded radial datum"
+        "status":"seating is restricted to the Ring Wall 1–2 register; the 48-row radial datum remains for stairs, galleries and structural supports"
     }
 
     return {"task47_transformed_bearing_interface":task47_bearing_metrics,
@@ -3744,7 +3752,7 @@ def validate():
             "southern_buttress_end_face_bricks":sum("buttress | west end brick course" in n or "buttress | east end brick course" in n for n in names),
             "southern_collapse_fallen_masonry":sum("Southern collapse | fallen masonry" in n for n in names),
             "ruin_profile":"stepped multi-storey southern collapse with nested surviving pier fragments; 2026 paving, lost-pier imprints, numbered arches and restored crepidoma",
-            "cavea_rows":P["cavea_rows"],"cavea_masonry_risers":sum("Cavea | row" in n and " riser " in n for n in names),"vomitoria_steps":sum("Vomitorium | lane" in n and "| step" in n for n in names),
+            "cavea_rows":P["cavea_rows"],"cavea_seating_rows":P["cavea_seat_end_row"]-P["cavea_seat_start_row"],"cavea_masonry_risers":sum("Cavea | row" in n and " riser " in n for n in names),"vomitoria_steps":sum("Vomitorium | lane" in n and "| step" in n for n in names),
             "praecinctiones":3,
             "surviving_ambulacrum_arches":sum("Ambulacrum | level" in n and "| arch" in n for n in names),
             "ambulacrum_spandrels":sum("Ambulacrum | level" in n and "| spandrel" in n for n in names),
@@ -4930,9 +4938,10 @@ def main():
         task92_y_values.extend(p.y for p in world)
         if is_tread: task92_treads.append(ob)
         elif is_riser: task92_risers.append(ob)
-    if len({int(o["cavea_row_index"]) for o in task92_treads})!=P["cavea_rows"]:
-        raise RuntimeError("Task 92 north profile must include all 48 actual seating tread rows")
-    if len(task92_risers)<P["cavea_rows"]:
+    expected_active_rows=set(range(P["cavea_seat_start_row"],P["cavea_seat_end_row"]))
+    if {int(o["cavea_row_index"]) for o in task92_treads}!=expected_active_rows:
+        raise RuntimeError("Task 92 north profile must include exactly the twelve active seating rows")
+    if len(task92_risers)<len(expected_active_rows):
         raise RuntimeError("Task 92 north profile is missing generated masonry risers")
     task92_visibility=[]
     for ob in scene.objects:
@@ -4994,13 +5003,10 @@ def main():
             continue
         name=ob.name
         row_index=ob.get("cavea_row_index")
-        # Restrict the seating portion to the first sixteen courses. The
-        # lower cavea-to-web bearing and gallery interface remain visible;
-        # upper courses are hidden only for this diagnostic render.
-        is_tread=(name.startswith("Cavea | row ") and " sector 1 " in name
-                  and row_index is not None and int(row_index)<16)
-        is_riser=(name.startswith("Cavea | row ") and " sector 1 riser " in name
-                  and row_index is not None and int(row_index)<16)
+        # Show only the active Ring Wall 1–2 seating register in this cutaway.
+        is_active_row=(row_index is not None and P["cavea_seat_start_row"]<=int(row_index)<P["cavea_seat_end_row"])
+        is_tread=(name.startswith("Cavea | row ") and " sector 1 " in name and is_active_row)
+        is_riser=(name.startswith("Cavea | row ") and " sector 1 riser " in name and is_active_row)
         is_web=(name.startswith("Radial stair support | lane 2 |")
                 and "| full-height cavea retaining web" in name)
         is_head=(name.startswith("Radial stair support | lane 2 |")
@@ -5028,11 +5034,12 @@ def main():
             if is_ring_arch: task94_groups["ring_arches"].append(ob)
             if is_gallery: task94_groups["gallery_returns"].append(ob)
     expected_rows={int(ob["cavea_row_index"]) for ob in task94_groups["cavea_treads"]}
-    if expected_rows!=set(range(16)):
-        raise RuntimeError("Task 97 exposed cutaway must include the first sixteen actual cavea courses (zero-based row indices 0–15)")
+    active_row_set=set(range(P["cavea_seat_start_row"],P["cavea_seat_end_row"]))
+    if expected_rows!=active_row_set:
+        raise RuntimeError("Task 97 exposed cutaway must include all twelve active seating courses")
     riser_rows={int(ob["cavea_row_index"]) for ob in task94_groups["cavea_risers"]}
-    if riser_rows!=set(range(16)):
-        raise RuntimeError("Task 97 exposed cutaway must include the matching first sixteen generated riser courses")
+    if riser_rows!=active_row_set:
+        raise RuntimeError("Task 97 exposed cutaway must include matching risers for all active seating courses")
     if len(task94_groups["retaining_webs"])!=2:
         raise RuntimeError("Task 94 north lane must include both paired retaining webs")
     if len(task94_groups["gallery_crossheads"])!=6:
@@ -5095,22 +5102,26 @@ def main():
         "gallery_returns":len(task94_groups["gallery_returns"]),
         "uses_generated_masonry_meshes":True,
         "geometry_modified_for_render":False,
-        "status":"Task 97 exposed north-east cutaway shows the first sixteen actual cavea courses with paired retaining webs, all six gallery cross-heads, both radial-vault tiers and matching ring arches/returns; upper seating is hidden only in this diagnostic view and geometry is unchanged",
+        "status":"Task 97 exposed north-east cutaway shows the twelve active Ring Wall 1–2 cavea courses with paired retaining webs, all six gallery cross-heads, both radial-vault tiers and matching ring arches/returns; geometry is unchanged",
     }
 
-    # Task 95: validate the cavea's first course against the common podium datum.
-    cavea_treads=[o for o in scene.objects if o.type=="MESH" and o.name.startswith("Cavea | row 01 ") and " riser " not in o.name]
-    cavea_risers=[o for o in scene.objects if o.type=="MESH" and o.name.startswith("Cavea | row 01 ") and " riser " in o.name]
-    base_z=P["cavea_base_floor_top_z_m"]
+    # Task 95: validate the first active seating course (global row index 12).
+    first_active_row=P["cavea_seat_start_row"]
+    first_active_name="Cavea | row %02d "%(first_active_row+1)
+    cavea_treads=[o for o in scene.objects if o.type=="MESH" and o.name.startswith(first_active_name) and " riser " not in o.name]
+    cavea_risers=[o for o in scene.objects if o.type=="MESH" and o.name.startswith(first_active_name) and " riser " in o.name]
+    base_z=P["cavea_base_floor_top_z_m"]+first_active_row*P["cavea_row_rise"]
     if not cavea_treads or not cavea_risers:
-        raise RuntimeError("Task 95 requires first-row tread and riser masonry")
+        raise RuntimeError("Task 95 requires tread and riser masonry for the first active seating row")
     tread_bottom_errors=[abs(float(o["cavea_tread_bottom_z_m"])-(base_z+float(o.get("north_seating_lift_m",0.0)))) for o in cavea_treads]
     riser_bottom_errors=[abs(float(o["cavea_riser_bottom_z_m"])-(base_z+float(o.get("north_seating_lift_m",0.0)))) for o in cavea_risers]
     if max(tread_bottom_errors+riser_bottom_errors)>.001:
-        raise RuntimeError("Task 95 first cavea course must bear on the 1.84 m podium floor datum")
+        raise RuntimeError("Task 95 first active cavea course must match its row-12 bearing datum")
     run_m=(P["outer_rx"]-8-(P["arena_rx"]+3))/P["cavea_rows"]
     report["task95_cavea_base_bearing"]={
-        "podium_floor_top_z_m":base_z,
+        "first_active_row_index":first_active_row,
+        "first_active_row_number":first_active_row+1,
+        "first_active_row_bearing_datum_z_m":base_z,
         "first_row_tread_meshes":len(cavea_treads),
         "first_row_riser_meshes":len(cavea_risers),
         "max_tread_bearing_datum_error_m":max(tread_bottom_errors),
@@ -5121,7 +5132,7 @@ def main():
         "nominal_slope_deg":math.degrees(math.atan(P["cavea_row_rise"]/run_m)),
         "north_seat_lift_m":P["north_cavea_seat_lift"],
         "southern_collapse_preserved":True,
-        "status":"first tread soffits and riser feet bear exactly on the shared podium floor datum",
+        "status":"first active tread soffits and riser feet match the row-12 bearing datum",
     }
     (OUT/"build-report.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
     scene.camera=hero_cam if RENDER_QUALITY == "preview" else exterior_cam
