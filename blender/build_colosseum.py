@@ -3635,7 +3635,14 @@ def validate():
     # than parsing names: riser names use the phrase " riser " (not
     # "| riser "), and both object families share the same row prefix.
     cavea_treads=[o for o in meshes if o.name.startswith("Cavea | row ")
-                  and o.get("cavea_row_index") is not None]
+                  and o.get("cavea_row_index") is not None
+                  and " riser " not in o.name]
+    cavea_risers=[o for o in meshes if o.name.startswith("Cavea | row ")
+                  and o.get("cavea_row_index") is not None
+                  and " riser " in o.name]
+    assert len(cavea_risers)>=P["cavea_rows"]*2, (
+        "The surviving cavea must contain matching masonry risers across the seating rows"
+    )
     assert len(cavea_treads)>=P["cavea_rows"]*2, (
         "The surviving cavea must contain both northern and southern seat fragments across all rows"
     )
