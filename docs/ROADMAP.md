@@ -447,3 +447,11 @@ The latest full build (run `49261171390`, commit `3308c157`) completed ring-base
 - Tighten the profile orthographic scale to 52 m so the 0.34 m rise of each of the 48 rows is easier to inspect.
 - Do not change the cavea dimensions, row count, arena, outer footprint, inner-ring stacks, radial vaults, buttresses or southern collapse while diagnosing the section.
 - **Status: visually accepted after run #485 (49405388605).** Blender validation and development Pages both passed; the actual artifact shows the complete rising 48-row profile and the review set preserves the concentric massing and southern collapse. Keep the current 99 × 83 m outer footprint and 45 m cavea radial run; do not expand further without a specific geometric defect. Next task should inspect the complete seating-to-retaining-web, radial-vault and gallery load path using a clear section/cutaway. Keep main untouched.
+
+
+### Task 94 — Verify the complete cavea structural load path
+- Add one combined north-east diagnostic render using the actual cavea tread/riser meshes, both lane-2 retaining webs, all six integrated gallery cross-heads, both radial-vault tiers at bays 20–21, matching inner-ring arches and gallery returns.
+- Derive the orthographic framing from the selected generated-mesh bounds; keep this render-only and do not cut, move, or resize model geometry.
+- Fail validation if any of the 48 tread rows, paired retaining webs, six cross-heads, radial-vault meshes, ring arches or gallery returns are missing; record exact selected counts in the build report.
+- Add the image to the full preview render manifest and development gallery; preserve the existing profile, support, vault, top, three-quarter and cutaway renders.
+- Status: diagnostic source and CI/gallery updates committed on development; full Blender build, Pages deployment and visual inspection pending. Accept only after the actual combined render proves the cavea-to-web-to-gallery/vault-to-ring load path. Keep main untouched and preserve the southern collapse.
