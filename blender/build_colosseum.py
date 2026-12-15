@@ -68,17 +68,17 @@ P = {
     "facade_levels": [0.0, 12.0, 24.0, 36.0],
     "level_heights": [12.0, 12.0, 12.0, 12.5],
     "bays": 80, "facade_depth": 4.2,
-    # Seat rows follow the 0.42 m gallery rise. At rows 12, 24 and 36,
-    # the northern seat tops finish 0.35 m below the corresponding ring-wall
-    # crowns. This makes each seating register climb from one ring head to
-    # the next without changing the ring-wall positions or the 45 m footprint.
+    # Seat rows follow the 0.42 m gallery rise. Raise the northern bowl so
+    # its first tread clears each corresponding arcade crown by 0.50 m;
+    # rows 12, 24 and 36 still finish 0.35 m below the ring-wall heads.
+    # Ring-wall positions and the 45 m radial seating footprint stay fixed.
     "cavea_rows": 48, "cavea_row_rise": 0.42, "cavea_base_floor_top_z_m": 1.84, "cavea_inner_scale": 1.10,
     "inner_ring_gallery_row_rise_m": 0.42,
     "cavea_ring_head_clearance_m": 0.35,
-    # Derived from the ring-wall crown datum: seat top = wall head - clearance.
-    "north_cavea_seat_lift": 3.24,
-    # Raise all three inner annular wall crowns equally around north and south.
-    "inner_ring_wall_crown_raise": 2.0,
+    # The +2.00 m lift puts each tier's first tread 0.50 m above its arcade crown.
+    "north_cavea_seat_lift": 5.24,
+    # Raise all three inner annular wall crowns equally to preserve seat/head alignment.
+    "inner_ring_wall_crown_raise": 4.0,
     "inner_ring_story_height": 12*0.42,  # independent source-geometry normalization interval
     # A complete arcade course must stack above the previous annular wall crown,
     # not merely advance by the cavea-row interval. Recompute the course
@@ -3689,6 +3689,41 @@ def validate():
     assert abs(cavea_run_x-cavea_run_y)<.001, "Expanded cavea must retain a consistent radial run on both ellipse axes"
     assert abs(cavea_run_x-45.0)<.001, "Task 90 cavea radial run must be 45 m"
     assert 24.0<cavea_slope_deg<24.3, "Task 90 seating slope must follow the 0.42 m ring-gallery pitch"
+    # Task 98: measure the actual generated north seating soffits against
+    # the actual annular arcade arch crowns. The first tread of each seating
+    # register must clear its corresponding arch instead of emerging through
+    # the opening. Use transformed mesh vertices, not parameter-only values.
+    task98_arch_clearance_checks={}
+    for level,row in enumerate((0,12,24),start=1):
+        arches=[o for o in meshes
+                if o.type=="MESH"
+                and o.name.startswith("Ambulacrum | level %d | bay "%level)
+                and o.name.endswith("| arch")]
+        north_treads=[o for o in cavea_treads
+                      if int(o["cavea_row_index"])==row
+                      and any(" sector %d "%sector in o.name for sector in (1,2))]
+        if not arches or not north_treads:
+            raise RuntimeError("Task 98 requires actual level-%d arcade arches and north seating row %d"%(level,row+1))
+        arch_crown=max((o.matrix_world @ v.co).z for o in arches for v in o.data.vertices)
+        seat_soffit=min((o.matrix_world @ v.co).z for o in north_treads for v in o.data.vertices)
+        clearance=seat_soffit-arch_crown
+        task98_arch_clearance_checks["level_%d"%level]={
+            "seating_row":row+1,
+            "actual_arch_crown_z_m":round(arch_crown,4),
+            "actual_seating_soffit_z_m":round(seat_soffit,4),
+            "clearance_m":round(clearance,4),
+        }
+        assert clearance>=.45, (
+            "North seating row %d must clear its actual ring-wall arcade crown by at least 0.45 m; got %.4f m"
+            %(row+1,clearance)
+        )
+    task98_seating_over_arch={
+        "actual_mesh_pairs_checked":len(task98_arch_clearance_checks),
+        "minimum_arch_clearance_m":min(v["clearance_m"] for v in task98_arch_clearance_checks.values()),
+        "clearances_by_level":task98_arch_clearance_checks,
+        "status":"first tread of each northern seating register clears the corresponding generated annular arcade crown by at least 0.45 m",
+    }
+
     task90_expanded_seating_footprint={
         "outer_ellipse_rx_m":P["outer_rx"],
         "outer_ellipse_ry_m":P["outer_ry"],
@@ -3714,7 +3749,8 @@ def validate():
         "status":"outer shell, cavea, second arcade, southern inner wall, connector bearings, podium and outer-ground features share the expanded radial datum"
     }
 
-    return {"task47_transformed_bearing_interface":task47_bearing_metrics,
+    return {"task98_seating_over_arch":task98_seating_over_arch,
+            "task47_transformed_bearing_interface":task47_bearing_metrics,
             "task57_three_ring_arch_junction":task57_junction_metrics,
             "task58_web_to_rib_seams":task58_seam_metrics,
             "task63_north_seating_clearance":task63_metrics,
