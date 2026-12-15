@@ -68,15 +68,15 @@ P = {
     "facade_levels": [0.0, 12.0, 24.0, 36.0],
     "level_heights": [12.0, 12.0, 12.0, 12.5],
     "bays": 80, "facade_depth": 4.2,
-    # A gentler seating profile: 48 rows rise 0.34 m each. Extend the
-    # complete radial footprint by 5 m so the cavea runs 45 m from arena
-    # edge to outer seating edge (0.9375 m per row), reducing the nominal
-    # slope to about 20 degrees. All outer structural registers follow the
-    # same expanded datum; arcade/gallery elevations remain independent.
-    "cavea_rows": 48, "cavea_row_rise": 0.34, "cavea_base_floor_top_z_m": 1.84, "cavea_inner_scale": 1.10,
+    # Seat rows follow the 0.42 m gallery rise. At rows 12, 24 and 36,
+    # the northern seat tops finish 0.35 m below the corresponding ring-wall
+    # crowns. This makes each seating register climb from one ring head to
+    # the next without changing the ring-wall positions or the 45 m footprint.
+    "cavea_rows": 48, "cavea_row_rise": 0.42, "cavea_base_floor_top_z_m": 1.84, "cavea_inner_scale": 1.10,
     "inner_ring_gallery_row_rise_m": 0.42,
-    # Raise surviving northern seating above the fixed radial-vault extrados.
-    "north_cavea_seat_lift": 3.0,
+    "cavea_ring_head_clearance_m": 0.35,
+    # Derived from the ring-wall crown datum: seat top = wall head - clearance.
+    "north_cavea_seat_lift": 3.24,
     # Raise all three inner annular wall crowns equally around north and south.
     "inner_ring_wall_crown_raise": 2.0,
     "inner_ring_story_height": 12*0.42,  # independent source-geometry normalization interval
@@ -1469,7 +1469,7 @@ def passage_floor_datum(profile_t):
     The passage spans a shorter radial interval than the cavea. Convert its
     station parameter into the cavea's actual radial parameter before deriving
     elevation, so passage floors meet the three praecinctio landings and follow
-    the same 0.34 m-per-row rise as the north stair flight.
+    the same 0.42 m-per-row rise as the north stair flight.
     """
     passage_rx0, passage_ry0 = P["arena_rx"]+6, P["arena_ry"]+6
     passage_rx1, passage_ry1 = P["outer_rx"]-12, P["outer_ry"]-12
@@ -2864,7 +2864,7 @@ def validate():
     assert sum("Vomitorium | lane" in n and "| cheek wall" in n for n in names)==expected_vomitoria_cheeks, "Surviving vomitoria stair flights must have paired cheek walls"
     facade_top=P["facade_levels"][-1]+P["level_heights"][-1]
     assert abs(facade_top-48.5)<.01, "The exterior massing must reach the 48.5 m reference height"
-    assert abs(P["cavea_rows"]*P["cavea_row_rise"]-16.32)<.01, "The cavea must retain the revised 16.32 m seating rise"
+    assert abs(P["cavea_rows"]*P["cavea_row_rise"]-20.16)<.01, "The cavea must retain the ring-aligned 20.16 m seating rise"
     praecinctio_returns=[o for o in meshes if o.name.startswith("Praecinctio | gallery ")]
     assert len(praecinctio_returns)==6, "Three praecinctio walks need two returns each around the north radial-vomitorium openings"
     for level in (1,2,3):
@@ -3672,9 +3672,23 @@ def validate():
         "Cavea tread geometry is missing one or more seating rows"
     )
     cavea_slope_deg=math.degrees(math.atan(cavea_rise/cavea_run_x))
+    # The seating tops at each ring-wall row must stop a controlled distance
+    # below that wall's crown. The row numbers are the same gallery registers
+    # used by build_ambulacrum_arcades(): 12, 24 and 36.
+    ring_head_clearance_checks={}
+    for ring_index,row in enumerate((12,24,36),start=1):
+        seat_top=(P["cavea_base_floor_top_z_m"]+.26
+                  +row*P["cavea_row_rise"]+P["north_cavea_seat_lift"])
+        wall_head=(1.8+row*P["inner_ring_gallery_row_rise_m"]+.04
+                   +1.85+P["inner_ring_wall_crown_raise"])
+        clearance=wall_head-seat_top
+        ring_head_clearance_checks["ring_%d"%ring_index]=round(clearance,3)
+        assert abs(clearance-P["cavea_ring_head_clearance_m"])<.001, (
+            "Cavea seating must finish %.2f m below Ring Wall %d head; got %.3f m"%
+            (P["cavea_ring_head_clearance_m"],ring_index,clearance))
     assert abs(cavea_run_x-cavea_run_y)<.001, "Expanded cavea must retain a consistent radial run on both ellipse axes"
     assert abs(cavea_run_x-45.0)<.001, "Task 90 cavea radial run must be 45 m"
-    assert 19.8<cavea_slope_deg<20.1, "Task 90 seating slope must remain near 20 degrees"
+    assert 24.0<cavea_slope_deg<24.3, "Task 90 seating slope must follow the 0.42 m ring-gallery pitch"
     task90_expanded_seating_footprint={
         "outer_ellipse_rx_m":P["outer_rx"],
         "outer_ellipse_ry_m":P["outer_ry"],
@@ -3685,6 +3699,8 @@ def validate():
         "cavea_radial_run_y_m":round(cavea_run_y,3),
         "tread_run_per_row_m":round(cavea_run_x/P["cavea_rows"],4),
         "nominal_seating_slope_deg":round(cavea_slope_deg,3),
+        "ring_wall_head_clearance_m":ring_head_clearance_checks,
+        "north_seat_lift_m":P["north_cavea_seat_lift"],
         "actual_tread_fragment_count":len(cavea_treads),
         "unique_seating_rows_validated":len({int(o["cavea_row_index"]) for o in cavea_treads}),
         "tread_radial_run_x_min_m":round(min(tread_run_x_checks),4),
