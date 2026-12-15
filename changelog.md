@@ -757,7 +757,7 @@
 
 ## Task 93 — Isolate and enlarge the cavea seating profile
 1. **Goal:** Render one clean north-east seating quadrant at readable scale so the actual 48-row tread/riser slope can be judged before any further structural expansion.
-2. **Reference preview:** Run #484 failed after all geometry validation and 18 earlier renders; the Task 93 profile selector used the impossible name token `| sector 1 `, while generated objects are named `row NN sector 1 fragment N`.
-3. **What changed:** Corrected the selector to match ` sector 1 ` and removed the redundant centroid filter that could discard narrow boundary fragments; retained the 52 m orthographic frame and separate support-connection render.
-4. **Result:** Root cause isolated to diagnostic object selection, not seating geometry; the 48-row, 45 m run, 0.34 m rise, inner rings, vaults and southern collapse remain unchanged.
-5. **Decision:** Re-run full Blender CI and Pages, then inspect profile, support, top, three-quarter and cutaway artifacts before deciding whether coordinated radial expansion is necessary. Keep main untouched.
+2. **Reference preview:** Run #484 exposed a bad sector-name selector; run #485 (49405388605) supplied the corrected profile and full review set.
+3. **What changed:** Matched the generated ` sector 1 ` object names, removed the redundant centroid filter, and retained the 52 m orthographic frame with support engagement in a separate render.
+4. **Result:** Run #485 passed Blender validation and development Pages. Visual review confirms the full rising 48-row seating profile, annular top plan, support junction, three-quarter massing and cutaway; no seating geometry changed.
+5. **Decision:** **Task 93 visually accepted. Do not expand the footprint again yet.** The 45 m radial run, 16.32 m rise and 19.934° nominal slope are adequate for the current profile. Next inspect and improve the complete cavea-to-vault/gallery load path, not the overall scale. Keep main untouched.
