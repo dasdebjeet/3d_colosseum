@@ -1339,6 +1339,7 @@ def build_cavea():
                 )
                 riser["cavea_riser_bottom_z_m"]=max(P["cavea_base_floor_top_z_m"],z-P["cavea_row_rise"])+seat_lift
                 riser["north_seating_lift_m"]=seat_lift
+                riser["cavea_row_index"]=row
                 riser["cavea_riser_top_z_m"]=z-.04+seat_lift
                 riser.hide_render=False
         # Four radial stair/vomitoria lanes occupy the reserved sector gaps.
@@ -5005,6 +5006,9 @@ def main():
     expected_rows={int(ob["cavea_row_index"]) for ob in task94_groups["cavea_treads"]}
     if expected_rows!=set(range(16)):
         raise RuntimeError("Task 97 exposed cutaway must include the first sixteen actual cavea courses (zero-based row indices 0–15)")
+    riser_rows={int(ob["cavea_row_index"]) for ob in task94_groups["cavea_risers"]}
+    if riser_rows!=set(range(16)):
+        raise RuntimeError("Task 97 exposed cutaway must include the matching first sixteen generated riser courses")
     if len(task94_groups["retaining_webs"])!=2:
         raise RuntimeError("Task 94 north lane must include both paired retaining webs")
     if len(task94_groups["gallery_crossheads"])!=6:
@@ -5059,6 +5063,7 @@ def main():
         "cavea_rows_in_exposed_cutaway":[row+1 for row in sorted(expected_rows)],
         "upper_cavea_hidden_for_diagnostic_only":True,
         "cavea_riser_meshes":len(task94_groups["cavea_risers"]),
+        "cavea_unique_riser_rows":len(riser_rows),
         "north_lane_retaining_webs":len(task94_groups["retaining_webs"]),
         "north_lane_gallery_crossheads":len(task94_groups["gallery_crossheads"]),
         "radial_vault_meshes":len(task94_groups["radial_vault_meshes"]),
