@@ -68,15 +68,16 @@ P = {
     "facade_levels": [0.0, 12.0, 24.0, 36.0],
     "level_heights": [12.0, 12.0, 12.0, 12.5],
     "bays": 80, "facade_depth": 4.2,
-    # The active Ring Wall 1–2 seating register uses rows 12–23. Its projected
-    # top datums at rows 12 and 24 remain 0.35 m below the respective wall heads;
-    # the 48-row grid is retained for stairs, galleries and structural supports.
+    # The active Ring Wall 1–2 seating register uses rows 12–23. Its
+    # underside bears directly on the two arch crowns at rows 12 and 24;
+    # the 48-row grid remains for stairs, galleries and structural supports.
     "cavea_rows": 48, "cavea_seat_start_row": 12, "cavea_seat_end_row": 24,
     "cavea_row_rise": 0.48, "cavea_base_floor_top_z_m": 1.84, "cavea_inner_scale": 1.10,
     "inner_ring_gallery_row_rise_m": 0.48,
-    "cavea_ring_head_clearance_m": 0.35,
-    # Derived from the ring-wall crown datum: seat top = wall head - clearance.
-    "north_cavea_seat_lift": 3.24,
+    "cavea_arch_crown_bearing_offset_m": 0.0,
+    # The north tread soffit meets the arch crown: 1.84 m base + lift = 1.54 m,
+    # matching the gallery datum's arch-crown offset at every active row.
+    "north_cavea_seat_lift": -0.30,
     # Raise all three inner annular wall crowns equally around north and south.
     "inner_ring_wall_crown_raise": 2.0,
     "inner_ring_story_height": 12*0.48,  # independent source-geometry normalization interval
@@ -3675,19 +3676,19 @@ def validate():
         )
     assert {int(o["cavea_row_index"]) for o in cavea_treads}==set(range(P["cavea_seat_start_row"],P["cavea_seat_end_row"])), "Cavea tread geometry must cover exactly rows 12–23"
     cavea_slope_deg=math.degrees(math.atan(cavea_rise/cavea_run_x))
-    # The seating tops at each ring-wall row must stop a controlled distance
-    # below that wall's head. The active register spans gallery rows 12 to 24.
-    ring_head_clearance_checks={}
+    # The underside of the first and last active treads must bear directly
+    # on the Ring Wall 1 and Ring Wall 2 arch crowns. This preserves the full,
+    # continuous 0.48 m-per-row rise between the two crown datums.
+    ring_arch_bearing_errors={}
     for ring_index,row in enumerate((12,24),start=1):
-        seat_top=(P["cavea_base_floor_top_z_m"]+.26
-                  +row*P["cavea_row_rise"]+P["north_cavea_seat_lift"])
-        wall_head=(1.8+row*P["inner_ring_gallery_row_rise_m"]+.04
-                   +1.85+P["inner_ring_wall_crown_raise"])
-        clearance=wall_head-seat_top
-        ring_head_clearance_checks["ring_%d"%ring_index]=round(clearance,3)
-        assert abs(clearance-P["cavea_ring_head_clearance_m"])<.001, (
-            "Cavea seating must finish %.2f m below Ring Wall %d head; got %.3f m"%
-            (P["cavea_ring_head_clearance_m"],ring_index,clearance))
+        seat_soffit=(P["cavea_base_floor_top_z_m"]
+                     +row*P["cavea_row_rise"]+P["north_cavea_seat_lift"])
+        arch_crown=(1.8+row*P["inner_ring_gallery_row_rise_m"]+.04-.30)
+        bearing_error=seat_soffit-arch_crown
+        ring_arch_bearing_errors["ring_%d"%ring_index]=round(bearing_error,3)
+        assert abs(bearing_error-P["cavea_arch_crown_bearing_offset_m"])<.001, (
+            "Cavea underside must bear on Ring Wall %d arch crown; offset %.3f m"%
+            (ring_index,bearing_error))
     assert abs(cavea_run_x-cavea_run_y)<.001, "Expanded cavea must retain a consistent radial run on both ellipse axes"
     assert abs(cavea_run_x-11.25)<.001, "Task 90 active seating radial run must be 11.25 m"
     assert 27.0<cavea_slope_deg<27.2, "Task 90 seating slope must follow the 0.48 m ring-gallery pitch"
@@ -3706,7 +3707,7 @@ def validate():
         "active_seating_radial_run_y_m":round(cavea_run_y,3),
         "tread_run_per_row_m":round(cavea_run_x/active_seat_rows,4),
         "nominal_seating_slope_deg":round(cavea_slope_deg,3),
-        "ring_wall_head_clearance_m":ring_head_clearance_checks,
+        "ring_arch_crown_bearing_error_m":ring_arch_bearing_errors,
         "north_seat_lift_m":P["north_cavea_seat_lift"],
         "actual_tread_fragment_count":len(cavea_treads),
         "unique_seating_rows_validated":len({int(o["cavea_row_index"]) for o in cavea_treads}),
