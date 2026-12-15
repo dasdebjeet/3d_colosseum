@@ -776,3 +776,11 @@
 3. **What changed:** Raised the tread register by 0.30 m, clamped the first riser foot, aligned stairs/galleries/support calculations, and recorded the same north lift on tread and riser metadata.
 4. **Result:** Run #493 passed Blender validation and Pages. Artifact metrics confirm 4 first-row treads and 4 risers, with 0.000 m maximum bearing error for both; 48 rows, 0.26 m tread thickness, 0.34 m rise, 0.9375 m run and 19.934° slope remain. Visual inspection found the profile and combined load-path renders too dark/flattened to prove the support junction; all expected support, cross-head, vault and arch meshes are present.
 5. **Decision:** **Numerical bearing correction passed; Task 95 is not visually accepted.** Improve diagnostic lighting/framing and clearly expose the seating-to-retaining-web/gallery/vault connection before acceptance. Preserve geometry unless that review reveals a real defect; keep main untouched.
+
+## Task 96 — Improve cavea diagnostic lighting and junction framing
+1. **Goal:** Make the 48-row seating profile and the cavea-to-retaining-web/gallery/radial-vault load path readable in the actual preview renders.
+2. **Reference preview:** Task 95 passed the 1.84 m podium bearing checks, but the profile and combined load-path plates were too dark and visually compressed to verify the support junction.
+3. **What changed:** Added temporary local area fills and a modest exposure/world-strength lift only around the two seating diagnostics; shifted the combined load-path camera slightly off-axis to expose junction depth. Restored the original world/exposure and removed temporary lights immediately afterward.
+4. **Result:** Diagnostic-only source change committed on development; seating and structural geometry, materials, global presentation lighting, 48 rows, 0.34 m rise, 0.9375 m tread run, 45 m radial run, inner-ring/vault datums, historic buttresses and southern collapse remain unchanged. Blender CI, artifact inspection and Pages verification pending.
+5. **Decision:** Hold Task 95 visual acceptance until the new actual renders are reviewed. If the supports remain occluded, revise only the diagnostic visibility/camera; do not expand or rescale the monument without a demonstrated geometric defect. Main remains untouched.
+
