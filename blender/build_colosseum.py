@@ -4922,6 +4922,108 @@ def main():
 
     report["task92_cavea_masonry_profile"]=task92_cavea_profile
 
+    # Task 94: one combined, mesh-derived structural load-path view.
+    # Keep the actual seating quadrant, the north lane retaining webs and
+    # cross-heads, both radial-vault tiers, and their matching ring arches.
+    # This is a diagnostic render only; no source geometry is cut or moved.
+    task94_selected=[]
+    task94_groups={
+        "cavea_treads":[],
+        "cavea_risers":[],
+        "retaining_webs":[],
+        "gallery_crossheads":[],
+        "radial_vault_meshes":[],
+        "ring_arches":[],
+        "gallery_returns":[],
+    }
+    for ob in scene.objects:
+        if ob.type!="MESH":
+            continue
+        name=ob.name
+        is_tread=(name.startswith("Cavea | row ") and " sector 1 " in name
+                  and ob.get("cavea_row_index") is not None)
+        is_riser=(name.startswith("Cavea | row ") and " sector 1 riser " in name)
+        is_web=(name.startswith("Radial stair support | lane 2 |")
+                and "| full-height cavea retaining web" in name)
+        is_head=(name.startswith("Radial stair support | lane 2 |")
+                 and "| integrated gallery cross-head " in name)
+        is_vault=(name.startswith(("Radial vault | tier 1 | bay 20 |",
+                                   "Radial vault | tier 1 | bay 21 |",
+                                   "Radial vault | tier 2 | bay 20 |",
+                                   "Radial vault | tier 2 | bay 21 |"))
+                  and ("| arch" in name or "| web" in name))
+        is_ring_arch=(name.startswith(("Ambulacrum | level 1 | bay ",
+                                       "Ambulacrum | level 2 | bay ",
+                                       "Ambulacrum | level 3 | bay "))
+                      and ("bay 20 |" in name or "bay 21 |" in name)
+                      and "| arch" in name)
+        is_gallery=name.startswith("Praecinctio | gallery ")
+        keep=(is_tread or is_riser or is_web or is_head or is_vault
+              or is_ring_arch or is_gallery)
+        if keep:
+            task94_selected.append(ob)
+            if is_tread: task94_groups["cavea_treads"].append(ob)
+            if is_riser: task94_groups["cavea_risers"].append(ob)
+            if is_web: task94_groups["retaining_webs"].append(ob)
+            if is_head: task94_groups["gallery_crossheads"].append(ob)
+            if is_vault: task94_groups["radial_vault_meshes"].append(ob)
+            if is_ring_arch: task94_groups["ring_arches"].append(ob)
+            if is_gallery: task94_groups["gallery_returns"].append(ob)
+    expected_rows={int(ob["cavea_row_index"]) for ob in task94_groups["cavea_treads"]}
+    if len(expected_rows)!=P["cavea_rows"]:
+        raise RuntimeError("Task 94 load-path view must include all 48 generated cavea tread rows")
+    if len(task94_groups["retaining_webs"])!=2:
+        raise RuntimeError("Task 94 north lane must include both paired retaining webs")
+    if len(task94_groups["gallery_crossheads"])!=6:
+        raise RuntimeError("Task 94 north lane must include all six gallery cross-heads")
+    if not task94_groups["radial_vault_meshes"] or not task94_groups["ring_arches"]:
+        raise RuntimeError("Task 94 load-path view is missing radial-vault or ring-arch geometry")
+    if not task94_groups["gallery_returns"]:
+        raise RuntimeError("Task 94 load-path view is missing gallery return geometry")
+    task94_visibility=[]
+    for ob in scene.objects:
+        if ob.type in {"MESH","CURVE","FONT"}:
+            task94_visibility.append((ob.name,ob.hide_render))
+            ob.hide_render=(ob not in task94_selected)
+    task94_points=[ob.matrix_world @ Vector(corner)
+                   for ob in task94_selected for corner in ob.bound_box]
+    task94_min=Vector((min(p.x for p in task94_points),
+                       min(p.y for p in task94_points),
+                       min(p.z for p in task94_points)))
+    task94_max=Vector((max(p.x for p in task94_points),
+                       max(p.y for p in task94_points),
+                       max(p.z for p in task94_points)))
+    task94_center=(task94_min+task94_max)*.5
+    task94_span=max(task94_max.y-task94_min.y,
+                    task94_max.z-task94_min.z)
+    task94_cam=setup_camera(
+        "Presentation | Task 94 cavea structural load path",
+        task94_center+Vector((178,0,0)),task94_center,72,
+        OUT/"colosseum-cavea-load-path-section.png",
+    )
+    task94_cam.data.type="ORTHO"
+    task94_cam.data.ortho_scale=max(52,task94_span*1.12)
+    render_plate()
+    for name,hidden in task94_visibility:
+        existing=bpy.data.objects.get(name)
+        if existing is not None:
+            existing.hide_render=hidden
+    report["task94_cavea_load_path"]={
+        "render":"colosseum-cavea-load-path-section.png",
+        "selected_mesh_count":len(task94_selected),
+        "cavea_tread_meshes":len(task94_groups["cavea_treads"]),
+        "cavea_unique_tread_rows":len(expected_rows),
+        "cavea_riser_meshes":len(task94_groups["cavea_risers"]),
+        "north_lane_retaining_webs":len(task94_groups["retaining_webs"]),
+        "north_lane_gallery_crossheads":len(task94_groups["gallery_crossheads"]),
+        "radial_vault_meshes":len(task94_groups["radial_vault_meshes"]),
+        "matching_ring_arches":len(task94_groups["ring_arches"]),
+        "gallery_returns":len(task94_groups["gallery_returns"]),
+        "uses_generated_masonry_meshes":True,
+        "geometry_modified_for_render":False,
+        "status":"combined north-east cavea, retaining-web, gallery cross-head, radial-vault and ring-arch mesh selection",
+    }
+
     scene.camera=hero_cam if RENDER_QUALITY == "preview" else exterior_cam
     progress("START saving editable Blender project")
     save_started = time.perf_counter()
