@@ -469,9 +469,8 @@ The latest full build (run `49261171390`, commit `3308c157`) completed ring-base
 - Actual profile and combined load-path renders remain too dark/flattened to prove the seating-to-support junction clearly. **Status: numerical bearing correction passed; Task 95 remains visually unaccepted.** Next improve diagnostic lighting/framing and inspect the junction before changing structural geometry. Preserve the southern collapse and buttresses; keep main untouched.
 
 ### Task 96 — Improve cavea diagnostic lighting and junction framing
-- Keep the Task 95 bearing correction and all cavea/ring geometry unchanged; this is a render-only diagnostic pass.
-- Add temporary local area lighting and a modest exposure/world-strength lift only while rendering the cavea profile and combined load-path section; restore the global presentation settings and remove the temporary lights before saving/export.
-- Move the combined load-path camera slightly off-axis to reveal depth at the cavea retaining-web, gallery cross-head, radial-vault and ring-arch junctions while retaining the actual generated meshes.
-- Preserve the 48 rows, 0.34 m rise, 0.9375 m tread run, 45 m radial run, 19.934° nominal slope, 1.84 m podium bearing datum, 3 m northern lift, inner-ring/vault datums, historic buttresses and southern collapse.
-- **Status:** diagnostic lighting/framing source change committed on development; Blender CI, actual artifact inspection and Pages verification pending. Do not accept until the new renders visibly prove the seating profile and structural junction. Keep main untouched.
-
+- Render-only lighting and camera adjustments were applied; model geometry and global presentation settings were preserved.
+- Run #494 passed Blender validation and Pages deployment. The build report confirms 48 cavea tread rows/risers, 2 retaining webs, 6 gallery cross-heads, 8 radial-vault meshes, 6 ring arches and 6 gallery returns.
+- Task 95 podium bearing checks remain at 0.000 m error; 48 rows, 0.34 m rise, 0.9375 m tread run, 45 m radial run, 19.934° nominal slope, 1.84 m podium datum and 3 m north lift are unchanged.
+- Actual artifact review: profile is still a noisy, nearly flat silhouette; combined load-path view still hides the structural junctions; separate support image does not prove seating-to-support bearing.
+- **Status:** Task 96 visual acceptance failed. Next pass must redesign diagnostic cutaway/visibility and camera framing around the actual interface. Do not change structural geometry or footprint without evidence of a real defect. Preserve historic buttresses and southern collapse; keep main untouched.
