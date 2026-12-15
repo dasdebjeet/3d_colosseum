@@ -4948,10 +4948,12 @@ def main():
 
     report["task92_cavea_masonry_profile"]=task92_cavea_profile
 
-    # Task 94: one combined, mesh-derived structural load-path view.
-    # Keep the actual seating quadrant, the north lane retaining webs and
-    # cross-heads, both radial-vault tiers, and their matching ring arches.
-    # This is a diagnostic render only; no source geometry is cut or moved.
+    # Task 97: deliberately exposed structural cutaway.
+    # Keep only the first sixteen real seating courses at the north-east lane,
+    # while retaining the paired full-height webs, all six gallery cross-heads,
+    # both radial-vault tiers and their matching ring arches/returns. This
+    # removes upper seating occlusion from the bearing junction without moving,
+    # cutting or editing any architectural geometry.
     task94_selected=[]
     task94_groups={
         "cavea_treads":[],
@@ -4966,9 +4968,14 @@ def main():
         if ob.type!="MESH":
             continue
         name=ob.name
+        row_index=ob.get("cavea_row_index")
+        # Restrict the seating portion to the first sixteen courses. The
+        # lower cavea-to-web bearing and gallery interface remain visible;
+        # upper courses are hidden only for this diagnostic render.
         is_tread=(name.startswith("Cavea | row ") and " sector 1 " in name
-                  and ob.get("cavea_row_index") is not None)
-        is_riser=(name.startswith("Cavea | row ") and " sector 1 riser " in name)
+                  and row_index is not None and int(row_index)<=16)
+        is_riser=(name.startswith("Cavea | row ") and " sector 1 riser " in name
+                  and row_index is not None and int(row_index)<=16)
         is_web=(name.startswith("Radial stair support | lane 2 |")
                 and "| full-height cavea retaining web" in name)
         is_head=(name.startswith("Radial stair support | lane 2 |")
@@ -4996,8 +5003,8 @@ def main():
             if is_ring_arch: task94_groups["ring_arches"].append(ob)
             if is_gallery: task94_groups["gallery_returns"].append(ob)
     expected_rows={int(ob["cavea_row_index"]) for ob in task94_groups["cavea_treads"]}
-    if len(expected_rows)!=P["cavea_rows"]:
-        raise RuntimeError("Task 94 load-path view must include all 48 generated cavea tread rows")
+    if expected_rows!=set(range(1,17)):
+        raise RuntimeError("Task 97 exposed cutaway must include the first sixteen actual cavea courses")
     if len(task94_groups["retaining_webs"])!=2:
         raise RuntimeError("Task 94 north lane must include both paired retaining webs")
     if len(task94_groups["gallery_crossheads"])!=6:
@@ -5022,13 +5029,16 @@ def main():
     task94_center=(task94_min+task94_max)*.5
     task94_span=max(task94_max.y-task94_min.y,
                     task94_max.z-task94_min.z)
+    # A true side-on orthographic section avoids the prior oblique view's
+    # depth overlap. The reduced course set gives the web/cross-head/vault
+    # junction enough pixels to read at the same output resolution.
     task94_cam=setup_camera(
-        "Presentation | Task 96 cavea structural load path",
-        task94_center+Vector((178,-34,12)),task94_center,72,
+        "Presentation | Task 97 exposed cavea structural cutaway",
+        task94_center+Vector((178,0,0)),task94_center,72,
         OUT/"colosseum-cavea-load-path-section.png",
     )
     task94_cam.data.type="ORTHO"
-    task94_cam.data.ortho_scale=max(52,task94_span*1.12)
+    task94_cam.data.ortho_scale=max(30,task94_span*1.30)
     render_plate()
     for name,hidden in task94_visibility:
         existing=bpy.data.objects.get(name)
@@ -5046,6 +5056,8 @@ def main():
         "selected_mesh_count":len(task94_selected),
         "cavea_tread_meshes":len(task94_groups["cavea_treads"]),
         "cavea_unique_tread_rows":len(expected_rows),
+        "cavea_rows_in_exposed_cutaway":sorted(expected_rows),
+        "upper_cavea_hidden_for_diagnostic_only":True,
         "cavea_riser_meshes":len(task94_groups["cavea_risers"]),
         "north_lane_retaining_webs":len(task94_groups["retaining_webs"]),
         "north_lane_gallery_crossheads":len(task94_groups["gallery_crossheads"]),
@@ -5054,7 +5066,7 @@ def main():
         "gallery_returns":len(task94_groups["gallery_returns"]),
         "uses_generated_masonry_meshes":True,
         "geometry_modified_for_render":False,
-        "status":"combined north-east cavea, retaining-web, gallery cross-head, radial-vault and ring-arch mesh selection; Task 96 uses temporary local fill and a slightly oblique camera for junction legibility",
+        "status":"Task 97 exposed north-east cutaway shows the first sixteen actual cavea courses with paired retaining webs, all six gallery cross-heads, both radial-vault tiers and matching ring arches/returns; upper seating is hidden only in this diagnostic view and geometry is unchanged",
     }
 
     # Task 95: validate the cavea's first course against the common podium datum.
