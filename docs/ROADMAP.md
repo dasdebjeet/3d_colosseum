@@ -476,9 +476,10 @@ The latest full build (run `49261171390`, commit `3308c157`) completed ring-base
 - **Status:** Task 96 visual acceptance failed. Next pass must redesign diagnostic cutaway/visibility and camera framing around the actual interface. Do not change structural geometry or footprint without evidence of a real defect. Preserve historic buttresses and southern collapse; keep main untouched.
 
 ### Task 97 — Expose the cavea bearing junction in a structural cutaway
-- Keep the architectural geometry and all seating/ring/vault datums fixed; this is a render-visibility task, not another footprint expansion.
-- Limit the seating meshes in the diagnostic load-path plate to the first 16 actual north-east courses so the bearing interface is not buried beneath the remaining seating mass.
-- Retain both full-height lane-2 retaining webs, all six gallery cross-heads, both radial-vault tiers at bays 20–21, matching ring arches and gallery returns. Validate the exact first-sixteen row set and all support groups.
-- Use a true side-on orthographic camera with tighter framing; hide upper seating only for this diagnostic render. Do not move, cut, resize or delete source geometry.
+- Keep architectural geometry and all seating/ring/vault datums fixed; this is a render-visibility task, not another footprint expansion.
+- Limit the diagnostic seating meshes to the first 16 actual north-east courses; retain both full-height lane-2 retaining webs, all six gallery cross-heads, both radial-vault tiers at bays 20–21, matching ring arches and gallery returns.
+- Run #495 failed on a one-based/zero-based row-index assumption. Run #496 passed Blender and Pages, but its actual cutaway remained unreadable and its report showed 16 tread rows with 0 riser meshes selected.
+- Root cause: riser meshes did not carry the same `cavea_row_index` metadata as their matching treads. Added the metadata to generated risers and a strict validator requiring rows 0–15 for both treads and risers. Source commit: `d573a4295a4db65caebff09dab6abe2d0d75807f`; fresh build pending.
+- Use the actual artifact—not mesh counts alone—to judge legibility. If the combined plate remains cluttered, split out a tighter bearing-interface close-up. Do not move, cut, resize or delete architectural geometry.
 - Preserve 48 total cavea rows, 0.34 m rise, 0.9375 m tread run, 45 m radial run, 99 × 83 m footprint, 1.84 m podium datum, 3 m north lift, historic buttresses and southern collapse.
-- Initial source commit: `2b4750eaf5dfcf8967b8e36af9c7ca85e15d54f5`. Run #495 failed at the row-set assertion before the new cutaway rendered because generated row metadata is zero-based. Corrected source commit: `ee0c95377c7ac7eb0bb59044e036eee7d5a8755f`. Rerun, actual artifact review and Pages deployment pending. **Status: visual acceptance held until the real cutaway proves the bearing and vault junctions.** Keep main untouched.
+- **Status:** Task 97 remains visually unaccepted pending the new render with matching tread/riser courses. Keep main untouched.
