@@ -89,6 +89,7 @@ jobs:
             "$BLENDER_BASE_URL/$BLENDER_ARCHIVE" --output "$archive"
 
       - name: Verify Blender archive checksum
+        if: steps.blender-cache.outputs.cache-hit != 'true'
         shell: bash
         run: |
           set -euo pipefail
