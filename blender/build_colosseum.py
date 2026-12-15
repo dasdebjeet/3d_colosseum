@@ -68,25 +68,25 @@ P = {
     "facade_levels": [0.0, 12.0, 24.0, 36.0],
     "level_heights": [12.0, 12.0, 12.0, 12.5],
     "bays": 80, "facade_depth": 4.2,
-    # Seat rows follow the 0.42 m gallery rise. At rows 12, 24 and 36,
+    # Seat rows follow the steeper 0.48 m gallery rise. At rows 12, 24 and 36,
     # the northern seat tops finish 0.35 m below the corresponding ring-wall
     # crowns. This makes each seating register climb from one ring head to
     # the next without changing the ring-wall positions or the 45 m footprint.
-    "cavea_rows": 48, "cavea_row_rise": 0.42, "cavea_base_floor_top_z_m": 1.84, "cavea_inner_scale": 1.10,
-    "inner_ring_gallery_row_rise_m": 0.42,
+    "cavea_rows": 48, "cavea_row_rise": 0.48, "cavea_base_floor_top_z_m": 1.84, "cavea_inner_scale": 1.10,
+    "inner_ring_gallery_row_rise_m": 0.48,
     "cavea_ring_head_clearance_m": 0.35,
     # Derived from the ring-wall crown datum: seat top = wall head - clearance.
     "north_cavea_seat_lift": 3.24,
     # Raise all three inner annular wall crowns equally around north and south.
     "inner_ring_wall_crown_raise": 2.0,
-    "inner_ring_story_height": 12*0.42,  # independent source-geometry normalization interval
+    "inner_ring_story_height": 12*0.48,  # independent source-geometry normalization interval
     # A complete arcade course must stack above the previous annular wall crown,
     # not merely advance by the cavea-row interval. Recompute the course
     # bearing pitch from the revised 12-row gallery interval and wall crown.
     # Derive the complete course pitch from the lower wall crown to the
     # normalized upper pier base. This seats each upper pier directly on
     # the crown while keeping its arch springing more than 2 m above it.
-    "inner_ring_stack_pitch_m": (1.8+12*0.42+.04+1.85+2.0)-1.84,
+    "inner_ring_stack_pitch_m": (1.8+12*0.48+.04+1.85+2.0)-1.84,
     # Increase both radial gaps by moving Ring 1 inward and Ring 3 outward.
     "inner_ring_spacing_extra_m": 1.25,
     "hypogeum_depth": 5.0, "segments": 12,
@@ -1469,7 +1469,7 @@ def passage_floor_datum(profile_t):
     The passage spans a shorter radial interval than the cavea. Convert its
     station parameter into the cavea's actual radial parameter before deriving
     elevation, so passage floors meet the three praecinctio landings and follow
-    the same 0.42 m-per-row rise as the north stair flight.
+    the same 0.48 m-per-row rise as the north stair flight.
     """
     passage_rx0, passage_ry0 = P["arena_rx"]+6, P["arena_ry"]+6
     passage_rx1, passage_ry1 = P["outer_rx"]-12, P["outer_ry"]-12
@@ -3688,7 +3688,7 @@ def validate():
             (P["cavea_ring_head_clearance_m"],ring_index,clearance))
     assert abs(cavea_run_x-cavea_run_y)<.001, "Expanded cavea must retain a consistent radial run on both ellipse axes"
     assert abs(cavea_run_x-45.0)<.001, "Task 90 cavea radial run must be 45 m"
-    assert 24.0<cavea_slope_deg<24.3, "Task 90 seating slope must follow the 0.42 m ring-gallery pitch"
+    assert 27.0<cavea_slope_deg<27.2, "Task 90 seating slope must follow the 0.48 m ring-gallery pitch"
     task90_expanded_seating_footprint={
         "outer_ellipse_rx_m":P["outer_rx"],
         "outer_ellipse_ry_m":P["outer_ry"],
