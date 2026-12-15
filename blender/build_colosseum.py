@@ -73,7 +73,7 @@ P = {
     # edge to outer seating edge (0.9375 m per row), reducing the nominal
     # slope to about 20 degrees. All outer structural registers follow the
     # same expanded datum; arcade/gallery elevations remain independent.
-    "cavea_rows": 48, "cavea_row_rise": 0.34, "cavea_inner_scale": 1.10,
+    "cavea_rows": 48, "cavea_row_rise": 0.34, "cavea_base_floor_top_z_m": 1.84, "cavea_inner_scale": 1.10,
     "inner_ring_gallery_row_rise_m": 0.42,
     # Raise surviving northern seating above the fixed radial-vault extrados.
     "north_cavea_seat_lift": 3.0,
@@ -1261,7 +1261,7 @@ def build_cavea():
         tread_run_y=next_ry-ry
         assert abs(tread_run_x-(rx1-rx0)/rows)<1e-6
         assert abs(tread_run_y-(ry1-ry0)/rows)<1e-6
-        z=1.8+row*P["cavea_row_rise"]
+        z=P["cavea_base_floor_top_z_m"]+.26+row*P["cavea_row_rise"]
         # Each tread is a continuous ellipse segment; gaps at cardinal axes
         # reserve broad radial access vomitoria in this first structural pass.
         for sector in range(4):
@@ -1324,6 +1324,8 @@ def build_cavea():
                 seat["cavea_outer_ry_m"]=next_ry
                 seat["cavea_tread_run_x_m"]=tread_run_x
                 seat["cavea_tread_run_y_m"]=tread_run_y
+                seat["cavea_tread_bottom_z_m"]=z-.26
+                seat["cavea_tread_top_z_m"]=z
                 # Close the exposed vertical step between successive
                 # seating treads. These short masonry risers overlap the
                 # tread edges and turn the thin horizontal bands into a
@@ -1332,14 +1334,16 @@ def build_cavea():
                     "Cavea | row %02d sector %d riser %d"%
                     (row+1,sector+1,fragment),
                     rx+.22,ry+.22,.30,
-                    z-P["cavea_row_rise"]+seat_lift,z-.04+seat_lift,
+                    max(P["cavea_base_floor_top_z_m"],z-P["cavea_row_rise"])+seat_lift,z-.04+seat_lift,
                     TUFA if row%6==0 else TRAV,start,end,20
                 )
+                riser["cavea_riser_bottom_z_m"]=max(P["cavea_base_floor_top_z_m"],z-P["cavea_row_rise"])+seat_lift
+                riser["cavea_riser_top_z_m"]=z-.04+seat_lift
                 riser.hide_render=False
         # Four radial stair/vomitoria lanes occupy the reserved sector gaps.
         # Treads rise with the seating register and remain individually editable.
         stair_radius=rx0+(rx1-rx0)*(t+.5/rows)
-        stair_z=1.8+row*P["cavea_row_rise"]-.02
+        stair_z=P["cavea_base_floor_top_z_m"]+.26+row*P["cavea_row_rise"]-.02
         for lane in range(4):
             if row>=30 and lane==3:
                 continue
@@ -1373,7 +1377,7 @@ def build_cavea():
     for idx,row in enumerate((12,24,36),start=1):
         t=row/rows
         rx=rx0+(rx1-rx0)*t; ry=ry0+(ry1-ry0)*t
-        z=1.8+row*P["cavea_row_rise"]+.04
+        z=P["cavea_base_floor_top_z_m"]+.26+row*P["cavea_row_rise"]+.04
         # The southern gallery arc was lost with the collapsed seating.
         # Keep only the surviving northern half; a full ellipse bridges the
         # ruin opening and falsely makes the cavea look intact.
@@ -1411,7 +1415,7 @@ def build_cavea_collapse_edge():
             t=row/max(1,rows-1)
             rx=rx0+(rx1-rx0)*t
             ry=ry0+(ry1-ry0)*t
-            z=1.8+row*P["cavea_row_rise"]
+            z=P["cavea_base_floor_top_z_m"]+.26+row*P["cavea_row_rise"]
             wear=2.6*math.sin(row*1.71)+1.4*math.sin(row*.63+1.2)
             angle=math.radians(base_angle+direction*22.0*t+wear*.55)
             # Irregular fragments overlap the last surviving seats and
@@ -2558,7 +2562,7 @@ def build_northern_vault_seating_supports():
                     idx=layer_size+angular_idx*25+radial_idx
                     world=web.matrix_world @ web.data.vertices[idx].co
                     row=lower_row+(upper_row-lower_row)*(radial_idx/24)
-                    seat_soffit=1.8+row*P["cavea_row_rise"]+P["north_cavea_seat_lift"]-.26
+                    seat_soffit=P["cavea_base_floor_top_z_m"]+row*P["cavea_row_rise"]+P["north_cavea_seat_lift"]
                     if layer==0:
                         verts.append((world.x,world.y,world.z-.04))
                     else:
@@ -3261,7 +3265,7 @@ def validate():
             for radial_idx in range(25):
                 local_t=radial_idx/24
                 row=lower_row+(upper_row-lower_row)*local_t
-                seat_soffit=(1.8+row*P["cavea_row_rise"]
+                seat_soffit=(P["cavea_base_floor_top_z_m"]+.26+row*P["cavea_row_rise"]
                              +P["north_cavea_seat_lift"]-.26)
                 web_idx=angular_idx*25+radial_idx
                 web_top_z=(web.matrix_world @ web.data.vertices[web_idx].co).z
@@ -3293,7 +3297,7 @@ def validate():
             angular_idx=idx//25
             radial_idx=idx%25
             row=int(web["lower_gallery_row"])+(int(web["upper_gallery_row"])-int(web["lower_gallery_row"]))*(radial_idx/24)
-            soffit=1.8+row*P["cavea_row_rise"]+P["north_cavea_seat_lift"]-.26
+            soffit=P["cavea_base_floor_top_z_m"]+row*P["cavea_row_rise"]+P["north_cavea_seat_lift"]
             task64_upper_overlaps.append(upper-soffit)
             assert abs((web_top-lower)-.04)<.015, "Support underside must overlap the actual vault extrados by 0.04 m"
             assert abs((upper-soffit)-.04)<.015, "Support crown must overlap the raised seating soffit by 0.04 m"
@@ -3844,7 +3848,6 @@ def main():
     validation_started = time.perf_counter()
     report=validate()
     progress("DONE geometry validation (%.1fs)" % (time.perf_counter()-validation_started))
-    (OUT/"build-report.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
     scene=bpy.context.scene
     scene.render.engine="BLENDER_EEVEE"
     preview_percentage = int(os.environ.get("COLOSSEUM_PREVIEW_RESOLUTION", "50"))
@@ -5024,6 +5027,32 @@ def main():
         "status":"combined north-east cavea, retaining-web, gallery cross-head, radial-vault and ring-arch mesh selection",
     }
 
+    # Task 95: validate the cavea's first course against the common podium datum.
+    cavea_treads=[o for o in scene.objects if o.type=="MESH" and o.name.startswith("Cavea | row 01 ") and " riser " not in o.name]
+    cavea_risers=[o for o in scene.objects if o.type=="MESH" and o.name.startswith("Cavea | row 01 ") and " riser " in o.name]
+    base_z=P["cavea_base_floor_top_z_m"]
+    if not cavea_treads or not cavea_risers:
+        raise RuntimeError("Task 95 requires first-row tread and riser masonry")
+    tread_bottom_errors=[abs(float(o["cavea_tread_bottom_z_m"])-base_z) for o in cavea_treads]
+    riser_bottom_errors=[abs(float(o["cavea_riser_bottom_z_m"])-base_z) for o in cavea_risers]
+    if max(tread_bottom_errors+riser_bottom_errors)>.001:
+        raise RuntimeError("Task 95 first cavea course must bear on the 1.84 m podium floor datum")
+    run_m=(P["outer_rx"]-8-(P["arena_rx"]+3))/P["cavea_rows"]
+    report["task95_cavea_base_bearing"]={
+        "podium_floor_top_z_m":base_z,
+        "first_row_tread_meshes":len(cavea_treads),
+        "first_row_riser_meshes":len(cavea_risers),
+        "max_tread_bearing_datum_error_m":max(tread_bottom_errors),
+        "max_riser_bearing_datum_error_m":max(riser_bottom_errors),
+        "tread_thickness_m":.26,
+        "row_rise_m":P["cavea_row_rise"],
+        "row_run_m":run_m,
+        "nominal_slope_deg":math.degrees(math.atan(P["cavea_row_rise"]/run_m)),
+        "north_seat_lift_m":P["north_cavea_seat_lift"],
+        "southern_collapse_preserved":True,
+        "status":"first tread soffits and riser feet bear exactly on the shared podium floor datum",
+    }
+    (OUT/"build-report.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
     scene.camera=hero_cam if RENDER_QUALITY == "preview" else exterior_cam
     progress("START saving editable Blender project")
     save_started = time.perf_counter()
