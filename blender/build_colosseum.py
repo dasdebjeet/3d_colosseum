@@ -4973,7 +4973,7 @@ def main():
         # lower cavea-to-web bearing and gallery interface remain visible;
         # upper courses are hidden only for this diagnostic render.
         is_tread=(name.startswith("Cavea | row ") and " sector 1 " in name
-                  and row_index is not None and int(row_index)<=16)
+                  and row_index is not None and int(row_index)<16)
         is_riser=(name.startswith("Cavea | row ") and " sector 1 riser " in name
                   and row_index is not None and int(row_index)<=16)
         is_web=(name.startswith("Radial stair support | lane 2 |")
@@ -5003,8 +5003,8 @@ def main():
             if is_ring_arch: task94_groups["ring_arches"].append(ob)
             if is_gallery: task94_groups["gallery_returns"].append(ob)
     expected_rows={int(ob["cavea_row_index"]) for ob in task94_groups["cavea_treads"]}
-    if expected_rows!=set(range(1,17)):
-        raise RuntimeError("Task 97 exposed cutaway must include the first sixteen actual cavea courses")
+    if expected_rows!=set(range(16)):
+        raise RuntimeError("Task 97 exposed cutaway must include the first sixteen actual cavea courses (zero-based row indices 0–15)")
     if len(task94_groups["retaining_webs"])!=2:
         raise RuntimeError("Task 94 north lane must include both paired retaining webs")
     if len(task94_groups["gallery_crossheads"])!=6:
@@ -5056,7 +5056,7 @@ def main():
         "selected_mesh_count":len(task94_selected),
         "cavea_tread_meshes":len(task94_groups["cavea_treads"]),
         "cavea_unique_tread_rows":len(expected_rows),
-        "cavea_rows_in_exposed_cutaway":sorted(expected_rows),
+        "cavea_rows_in_exposed_cutaway":[row+1 for row in sorted(expected_rows)],
         "upper_cavea_hidden_for_diagnostic_only":True,
         "cavea_riser_meshes":len(task94_groups["cavea_risers"]),
         "north_lane_retaining_webs":len(task94_groups["retaining_webs"]),
