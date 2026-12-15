@@ -768,3 +768,11 @@
 3. **What changed:** Added a diagnostic render using actual generated meshes from the north-east cavea quadrant, north lane-2 retaining webs and six cross-heads, both radial-vault tiers at bays 20–21, matching ring arches and gallery returns; added strict selection-count checks and report metrics, plus the preview gallery entry. Registered this diagnostic as render pass 20 in the full-preview pass filter and expected-render set after CI exposed the omission.
 4. **Result:** Initial CI showed Blender skipped pass 20 because the full-preview filter and Blender-side expected file set stopped at pass 19. Both registrations are now corrected on development; no structural geometry or dimensions changed. Fresh Blender build, Pages deployment and actual image inspection are pending.
 5. **Decision:** Keep geometry unchanged; remove the unreachable checksum-mirror fallback and bound download/checksum retries so infrastructure failures fail fast. Re-run the full build and inspect the combined render before acceptance. Keep main untouched.
+
+
+## Task 95 — Seat the cavea's first course on the podium datum
+1. **Goal:** Correct the seating base so the first tread and riser course bears on the shared podium floor instead of starting below it.
+2. **Reference preview:** The 48-row profile uses a 0.34 m rise over a 0.9375 m run; the first tread soffit was 0.30 m below the 1.84 m podium datum.
+3. **What changed:** Raised the tread register by 0.30 m, clamped the first riser foot to the podium datum, and carried the corrected seating datum into stairs, galleries, northern haunch supports and clearance checks.
+4. **Result:** Added strict first-course tread/riser bearing checks and a Task 95 geometry report; the 48-row count, 19.934° nominal slope, northern 3 m lift, vault elevations and southern collapse remain unchanged.
+5. **Decision:** Validate the corrected seating base in Blender and inspect the generated profile and support junctions before accepting; keep main untouched.
