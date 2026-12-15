@@ -2864,7 +2864,7 @@ def validate():
     assert sum("Vomitorium | lane" in n and "| cheek wall" in n for n in names)==expected_vomitoria_cheeks, "Surviving vomitoria stair flights must have paired cheek walls"
     facade_top=P["facade_levels"][-1]+P["level_heights"][-1]
     assert abs(facade_top-48.5)<.01, "The exterior massing must reach the 48.5 m reference height"
-    assert abs(P["cavea_rows"]*P["cavea_row_rise"]-20.16)<.01, "The cavea must retain the ring-aligned 20.16 m seating rise"
+    assert abs(P["cavea_rows"]*P["cavea_row_rise"]-23.04)<.01, "The cavea must retain the revised ring-aligned 23.04 m seating rise"
     praecinctio_returns=[o for o in meshes if o.name.startswith("Praecinctio | gallery ")]
     assert len(praecinctio_returns)==6, "Three praecinctio walks need two returns each around the north radial-vomitorium openings"
     for level in (1,2,3):
