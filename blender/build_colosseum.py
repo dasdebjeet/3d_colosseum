@@ -4975,7 +4975,7 @@ def main():
         is_tread=(name.startswith("Cavea | row ") and " sector 1 " in name
                   and row_index is not None and int(row_index)<16)
         is_riser=(name.startswith("Cavea | row ") and " sector 1 riser " in name
-                  and row_index is not None and int(row_index)<=16)
+                  and row_index is not None and int(row_index)<16)
         is_web=(name.startswith("Radial stair support | lane 2 |")
                 and "| full-height cavea retaining web" in name)
         is_head=(name.startswith("Radial stair support | lane 2 |")
