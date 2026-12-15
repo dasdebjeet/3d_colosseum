@@ -1338,6 +1338,7 @@ def build_cavea():
                     TUFA if row%6==0 else TRAV,start,end,20
                 )
                 riser["cavea_riser_bottom_z_m"]=max(P["cavea_base_floor_top_z_m"],z-P["cavea_row_rise"])+seat_lift
+                riser["north_seating_lift_m"]=seat_lift
                 riser["cavea_riser_top_z_m"]=z-.04+seat_lift
                 riser.hide_render=False
         # Four radial stair/vomitoria lanes occupy the reserved sector gaps.
