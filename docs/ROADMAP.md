@@ -455,3 +455,11 @@ The latest full build (run `49261171390`, commit `3308c157`) completed ring-base
 - Fail validation if any of the 48 tread rows, paired retaining webs, six cross-heads, radial-vault meshes, ring arches or gallery returns are missing; record exact selected counts in the build report.
 - Add the image to the full preview render manifest and development gallery; preserve the existing profile, support, vault, top, three-quarter and cutaway renders.
 - Status: diagnostic source and CI/gallery updates committed on development. A setup-stage retry failure was traced to the checksum fallback redirecting to an unreachable mirror; the workflow now removes that fallback and applies bounded connect/total timeouts with retry-all-errors to the official download/checksum endpoints. Fresh full Blender build, Pages deployment and visual inspection pending. Accept only after the actual combined render proves the cavea-to-web-to-gallery/vault-to-ring load path. Keep main untouched and preserve the southern collapse.
+
+
+### Task 95 — Correct the cavea base bearing datum
+- Set the first seating tread soffit to the shared 1.84 m podium floor top; retain the 0.26 m tread thickness and 0.34 m row rise.
+- Start the first riser at the podium datum, while subsequent risers begin at the previous tread top with the existing overlap.
+- Carry the corrected seating register into vomitorium steps, praecinctio landings, northern seating haunches, and vault-to-seat clearance validation.
+- Preserve the 48 rows, 45 m radial run, 0.9375 m tread run, 19.934° nominal slope, 3 m north seating lift, radial-vault elevations, inner-ring stack, southern collapse and historic buttresses.
+- Record first-course bearing errors in the build report; write the report after all diagnostic metrics are populated. **Status: implementation committed to development; Blender validation and actual artifact inspection pending.** Keep main untouched.
