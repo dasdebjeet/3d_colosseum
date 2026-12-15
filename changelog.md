@@ -761,3 +761,10 @@
 3. **What changed:** Matched the generated ` sector 1 ` object names, removed the redundant centroid filter, and retained the 52 m orthographic frame with support engagement in a separate render.
 4. **Result:** Run #485 passed Blender validation and development Pages. Visual review confirms the full rising 48-row seating profile, annular top plan, support junction, three-quarter massing and cutaway; no seating geometry changed.
 5. **Decision:** **Task 93 visually accepted. Do not expand the footprint again yet.** The 45 m radial run, 16.32 m rise and 19.934° nominal slope are adequate for the current profile. Next inspect and improve the complete cavea-to-vault/gallery load path, not the overall scale. Keep main untouched.
+
+## Task 94 — Verify the complete cavea structural load path
+1. **Goal:** Show the seating masonry, paired retaining webs, gallery cross-heads, radial-vault tiers and inner-ring arches together in one readable structural section.
+2. **Reference preview:** Task 93 run #485 passed and established a legible 48-row seating profile, but its isolated profile and separate support/vault images did not show the complete load path in one view.
+3. **What changed:** Added a diagnostic render using actual generated meshes from the north-east cavea quadrant, north lane-2 retaining webs and six cross-heads, both radial-vault tiers at bays 20–21, matching ring arches and gallery returns; added strict selection-count checks and report metrics, plus the preview gallery entry.
+4. **Result:** Source and CI render-manifest changes are committed on development; no structural geometry or dimensions are changed. Full Blender build, Pages deployment and actual image inspection are pending.
+5. **Decision:** Accept only if the combined section visibly demonstrates continuous seating-to-web-to-gallery/vault-to-ring relationships without masking a gap or obstruction. If the view exposes a real discontinuity, fix that junction locally; do not globally scale the Colosseum. Keep main untouched.
