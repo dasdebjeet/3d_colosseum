@@ -467,3 +467,11 @@ The latest full build (run `49261171390`, commit `3308c157`) completed ring-base
 - Added the same sector-derived `north_seating_lift_m` metadata to every riser as its matching tread. Keep the strict 1 mm bearing tolerance; do not weaken the check.
 - Run #493 passed Blender validation and development Pages. Artifact report: 4 first-row tread meshes, 4 first-row riser meshes, 0.000 m maximum bearing error for each, 0.26 m tread thickness, 0.34 m rise, 0.9375 m run, 19.934° nominal slope, and 3 m north lift. All 48 tread rows, 2 retaining webs, 6 cross-heads, 8 vault meshes, 6 ring arches and 6 gallery returns were found.
 - Actual profile and combined load-path renders remain too dark/flattened to prove the seating-to-support junction clearly. **Status: numerical bearing correction passed; Task 95 remains visually unaccepted.** Next improve diagnostic lighting/framing and inspect the junction before changing structural geometry. Preserve the southern collapse and buttresses; keep main untouched.
+
+### Task 96 — Improve cavea diagnostic lighting and junction framing
+- Keep the Task 95 bearing correction and all cavea/ring geometry unchanged; this is a render-only diagnostic pass.
+- Add temporary local area lighting and a modest exposure/world-strength lift only while rendering the cavea profile and combined load-path section; restore the global presentation settings and remove the temporary lights before saving/export.
+- Move the combined load-path camera slightly off-axis to reveal depth at the cavea retaining-web, gallery cross-head, radial-vault and ring-arch junctions while retaining the actual generated meshes.
+- Preserve the 48 rows, 0.34 m rise, 0.9375 m tread run, 45 m radial run, 19.934° nominal slope, 1.84 m podium bearing datum, 3 m northern lift, inner-ring/vault datums, historic buttresses and southern collapse.
+- **Status:** diagnostic lighting/framing source change committed on development; Blender CI, actual artifact inspection and Pages verification pending. Do not accept until the new renders visibly prove the seating profile and structural junction. Keep main untouched.
+
