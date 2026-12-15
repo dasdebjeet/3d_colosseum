@@ -775,4 +775,4 @@
 2. **Reference preview:** The 48-row profile uses a 0.34 m rise over a 0.9375 m run; the first tread soffit was 0.30 m below the 1.84 m podium datum.
 3. **What changed:** Raised the tread register by 0.30 m, clamped the first riser foot to the podium datum, and carried the corrected seating datum into stairs, galleries, northern haunch supports and clearance checks.
 4. **Result:** Added strict first-course tread/riser bearing checks and a Task 95 geometry report; the 48-row count, 19.934° nominal slope, northern 3 m lift, vault elevations and southern collapse remain unchanged.
-5. **Decision:** Validate the corrected seating base in Blender and inspect the generated profile and support junctions before accepting; keep main untouched.
+5. **Decision:** Validate the corrected seating base in Blender and inspect the generated profile and support junctions before accepting. The workflow now verifies downloaded archives but trusts the already checksum-verified cache, avoiding needless remote checksum fetches on cache hits; keep main untouched.
