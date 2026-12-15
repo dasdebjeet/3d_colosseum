@@ -4850,6 +4850,28 @@ def main():
             if existing is not None:
                 existing.hide_render=hidden
 
+    # Task 96: temporary local lighting for the two seating diagnostics.
+    # The normal presentation lights are aimed at the monument as a whole;
+    # this local rig lifts the north seating/support section without changing
+    # any masonry materials or the lighting of the other presentation plates.
+    task96_world_strength=world_bg.inputs["Strength"].default_value
+    task96_exposure=scene.view_settings.exposure
+    world_bg.inputs["Strength"].default_value=.55
+    scene.view_settings.exposure=1.65
+    task96_lights=[]
+    for light_type,location,energy,size,target in (
+        ("AREA",(118,78,82),52000,48,(0,30,12)),
+        ("AREA",(72,12,38),28000,34,(0,28,9)),
+    ):
+        bpy.ops.object.light_add(type=light_type,location=location)
+        light=bpy.context.object
+        light.name="Task 96 diagnostic fill | "+str(len(task96_lights)+1)
+        light.data.energy=energy
+        light.data.shape="DISK"
+        light.data.size=size
+        aim(light,target)
+        task96_lights.append(light)
+
     # Task 92: dedicated north cavea profile with real masonry meshes.
     # Unlike the older diagnostic section plates, this view renders the
     # generated tread, riser and retaining/support meshes themselves.
@@ -5001,8 +5023,8 @@ def main():
     task94_span=max(task94_max.y-task94_min.y,
                     task94_max.z-task94_min.z)
     task94_cam=setup_camera(
-        "Presentation | Task 94 cavea structural load path",
-        task94_center+Vector((178,0,0)),task94_center,72,
+        "Presentation | Task 96 cavea structural load path",
+        task94_center+Vector((178,-34,12)),task94_center,72,
         OUT/"colosseum-cavea-load-path-section.png",
     )
     task94_cam.data.type="ORTHO"
@@ -5012,6 +5034,13 @@ def main():
         existing=bpy.data.objects.get(name)
         if existing is not None:
             existing.hide_render=hidden
+    # Restore the global presentation environment exactly after the two
+    # diagnostics; temporary lights are removed before the editable model
+    # is saved or exported.
+    for light in task96_lights:
+        bpy.data.objects.remove(light,do_unlink=True)
+    world_bg.inputs["Strength"].default_value=task96_world_strength
+    scene.view_settings.exposure=task96_exposure
     report["task94_cavea_load_path"]={
         "render":"colosseum-cavea-load-path-section.png",
         "selected_mesh_count":len(task94_selected),
@@ -5025,7 +5054,7 @@ def main():
         "gallery_returns":len(task94_groups["gallery_returns"]),
         "uses_generated_masonry_meshes":True,
         "geometry_modified_for_render":False,
-        "status":"combined north-east cavea, retaining-web, gallery cross-head, radial-vault and ring-arch mesh selection",
+        "status":"combined north-east cavea, retaining-web, gallery cross-head, radial-vault and ring-arch mesh selection; Task 96 uses temporary local fill and a slightly oblique camera for junction legibility",
     }
 
     # Task 95: validate the cavea's first course against the common podium datum.
