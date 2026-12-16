@@ -131,7 +131,7 @@ function buildVaultTier(group,tier,mats){
     const center=p0.clone().add(p1).multiplyScalar(.5);
     const meshWidth=span+2*junctionOverlap;
     archRing(group,`Radial vault T${tier} | bay ${i+1} | keyed voussoir rib`,
-      center,axis,depthAxis,meshWidth,ribRise,spring,2.2,mats.concrete,24);
+      center,axis,depthAxis,meshWidth,meanRibRise,spring,2.2,mats.concrete,24);
   }
   // Double-curved intrados panels close each bay between neighbouring ribs.
   // Their edge profile is sampled from the same mean rib curve so the webs
