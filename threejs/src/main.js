@@ -177,6 +177,10 @@ function cavea() {
         const [a0,a1]=visible[fragment];if(a1-a0<.02)continue;
         const seat=addSectorSolid(seating,'Cavea | row '+(row+1)+' | sector '+(sector+1)+' | fragment '+(fragment+1),
           innerRx,innerRy,outerRx,outerRy,bottom,top,a0,a1,row>rows-7?mats.dark:mats.travertine,24);
+        // The dense cavea surface is a field of adjacent stone treads. Do not
+        // let each tread self-shadow its own triangulated top: that produced a
+        // distracting cross-hatched surface instead of readable stone seating.
+        seat.receiveShadow=false;
         seat.userData={rowIndex:row,innerRx,innerRy,outerRx,outerRy,treadBottom:bottom,treadTop:top};
         const previousTop=row===P.seatStart?bottom:topStart+(P.seatEndTop-topStart)*(seatIndex-1)/(P.seatRows-1);
         // Close the vertical gap between successive tread levels with a full
@@ -185,12 +189,14 @@ function cavea() {
         if (row>P.seatStart) {
           const riser=addSectorSolid(seating,'Cavea | row '+(row+1)+' | sector '+(sector+1)+' | full-depth masonry riser '+(fragment+1),
             innerRx,innerRy,outerRx,outerRy,previousTop,bottom,a0,a1,mats.tufa,24);
+          riser.receiveShadow=false;
           riser.userData={rowIndex:row,riserBottom:previousTop,riserTop:bottom,detail:"full tread-depth masonry riser bearing on radial web ledges"};
         }
         // Restrained dressed-stone nosing protects the lip without making a
         // broad second stripe across every seating register.
         const nosing=addSectorSolid(seating,'Cavea | row '+(row+1)+' | sector '+(sector+1)+' | dressed nosing '+(fragment+1),
           innerRx-.10,innerRy-.10,innerRx+.045,innerRy+.045,top-.075,top+.015,a0,a1,mats.pale,24);
+        nosing.receiveShadow=false;
         nosing.userData={rowIndex:row,detail:"narrow front-edge nosing"};
 
       }
