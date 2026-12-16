@@ -6,6 +6,7 @@ import { buildRadialSupports } from "./radial-supports.js";
 import { buildHypogeum } from "./hypogeum.js";
 import { buildCirculation } from "./circulation.js";
 
+const visualCapture = new URLSearchParams(window.location.search).has("visual-capture");
 const viewport = document.querySelector("#viewport");
 const status = document.querySelector("#model-status");
 const loading = document.querySelector("#loading");
@@ -15,9 +16,9 @@ scene.fog = new THREE.Fog("#24231f", 260, 620);
 
 const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 1400);
 camera.position.set(0, 180, 440);
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+const renderer = new THREE.WebGLRenderer({ antialias: !visualCapture, powerPreference: "high-performance" });
 renderer.localClippingEnabled = true;
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.8));
+renderer.setPixelRatio(visualCapture ? 1 : Math.min(devicePixelRatio, 1.8));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -26,7 +27,7 @@ renderer.toneMappingExposure = 1.12;
 viewport.appendChild(renderer.domElement);
 
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true;
+controls.enableDamping = !visualCapture;
 controls.dampingFactor = 0.055;
 controls.target.set(0, 18, 0);
 controls.minDistance = 100;
@@ -307,9 +308,16 @@ function resize(){
   camera.aspect=w/h;
   camera.fov=w<700?52:42;
   camera.updateProjectionMatrix();renderer.setSize(w,h,false);
+  if(visualCapture)renderer.render(scene,camera);
 }
 new ResizeObserver(resize).observe(viewport);resize();
 loading.remove();
 status.textContent="Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress";
-function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);}
-animate();
+if(visualCapture){
+  // Static screenshots do not need a permanent software-rendered animation loop.
+  controls.addEventListener("change",()=>renderer.render(scene,camera));
+  renderer.render(scene,camera);
+}else{
+  function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);}
+  animate();
+}
