@@ -63,12 +63,22 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p site
+          set +e
           wget --mirror --level=3 --no-parent --no-host-directories --cut-dirs=1 \
             --directory-prefix=site --adjust-extension --convert-links \
             --domains=dasdebjeet.github.io \
             --reject-regex '/threejs(/|$)' \
             https://dasdebjeet.github.io/3d_colosseum/
+          wget_status=$?
+          set -e
+          if [[ "$wget_status" -ne 0 && "$wget_status" -ne 8 ]]; then
+            echo "Failed to mirror the existing Pages site (wget exit $wget_status)."
+            exit "$wget_status"
+          fi
           test -s site/index.html
+          test -s site/development/index.html
+          test -s site/final/index.html
+          test -s site/previews/index.html
           mkdir -p site/threejs
           cp -a threejs/dist/. site/threejs/
           cat > site/threejs/build-info.json <<JSON
