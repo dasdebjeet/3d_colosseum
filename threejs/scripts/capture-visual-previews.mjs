@@ -62,6 +62,9 @@ try {
     await capture(desktop, "03-section-oblique", "Full-HD viewport section after horizontal orbit to inspect depth and cut geometry");
   }
 
+  // Return to the straight section camera before isolating either system.
+  await desktop.locator("#reset-view").click();
+  await desktop.waitForTimeout(200);
   // Focused structural previews are evidence for manual review only. The
   // script captures them; it does not score or approve their appearance.
   await desktop.locator("#toggle-structure").click();
