@@ -26,30 +26,38 @@ function addRod(group, name, start, end, radius, material, segments=10) {
 }
 
 function addArch(group, name, center, tangent, normal, width, rise, springY, depth, material, steps=16) {
+  // Closed, thick semicircular voussoir ring. This mirrors the Blender
+  // arch_ring() construction: intrados, extrados, both soffit faces and end caps.
   const vertices = [];
   const indices = [];
   const half = width / 2;
   for (const d of [-depth / 2, depth / 2]) {
-    for (const r of [0, 1]) {
-      const hw = half + r * .48;
-      const h = rise + r * .48;
+    for (const ring of [0, 1]) {
+      const halfWidth = half + ring * .55;
+      const archRise = rise + ring * .55;
       for (let i = 0; i <= steps; i++) {
         const a = Math.PI * i / steps;
-        const u = hw * Math.cos(a);
-        const y = springY + h * Math.sin(a);
+        const u = halfWidth * Math.cos(a);
+        const y = springY + archRise * Math.sin(a);
         vertices.push(center.x + tangent.x * u + normal.x * d, y,
           center.z + tangent.z * u + normal.z * d);
       }
     }
   }
-  const n = steps + 1, layer = n * 2;
-  for (let side = 0; side < 2; side++) {
-    const base = side * layer;
-    for (let i = 0; i < steps; i++) {
-      const a = base + i, b = a + 1, c = base + n + i + 1, d = base + n + i;
-      indices.push(a, b, c, a, c, d);
-    }
+  const stride = steps + 1, layer = 2 * stride;
+  const ix = (depthIndex, ring, i) => depthIndex * layer + ring * stride + i;
+  for (let i = 0; i < steps; i++) {
+    indices.push(
+      ix(0,0,i), ix(0,0,i+1), ix(0,1,i+1), ix(0,1,i),
+      ix(1,0,i+1), ix(1,0,i), ix(1,1,i), ix(1,1,i+1),
+      ix(0,0,i), ix(1,0,i), ix(1,0,i+1), ix(0,0,i+1),
+      ix(0,1,i+1), ix(1,1,i+1), ix(1,1,i), ix(0,1,i)
+    );
   }
+  indices.push(
+    ix(0,0,0), ix(0,1,0), ix(1,1,0), ix(1,0,0),
+    ix(0,0,steps), ix(1,0,steps), ix(1,1,steps), ix(0,1,steps)
+  );
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
   geometry.setIndex(indices);
