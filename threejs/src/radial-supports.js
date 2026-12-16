@@ -89,7 +89,7 @@ function radialArchBridge(group,name,angle,side,left,right,material){
  shape.quadraticCurveTo(0,inner*2,-inner,0);
  shape.closePath();
  const geometry=new THREE.ExtrudeGeometry(shape,{depth:1.35,bevelEnabled:false,curveSegments:20});
- geometry.translate(0,spring,-.675);
+ geometry.translate(0,0,-.675);
  const arch=new THREE.Mesh(geometry,material);
  arch.name=name;
  arch.position.set((left.x+right.x)/2,spring,(left.z+right.z)/2);
