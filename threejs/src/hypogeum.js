@@ -172,28 +172,44 @@ export function buildHypogeum(parent, mats) {
     }
   }
 
+  // Eight lift shafts follow the Blender 2.6 m envelope and 5.5 m rise.
+  // Four open masonry sides retain the shaft opening in this section view.
+  for (let i = 0; i < 8; i++) {
+    const x = -28 + i * 8, shaftY = -0.4, shaftH = 5.5, outer = 2.6, wall = .18;
+    for (const side of [-1, 1]) {
+      addBox(group, "Hypogeum lift " + (i + 1) + " | shaft side wall",
+        x + side * (outer / 2 - wall / 2), shaftY, 0, wall, shaftH, outer, mats.concrete);
+      addBox(group, "Hypogeum lift " + (i + 1) + " | shaft end wall",
+        x, shaftY, side * (outer / 2 - wall / 2), outer - 2 * wall, shaftH, wall, mats.concrete);
+    }
+    for (const guideY of [-4.4, -3.5, -2.6, -1.7]) {
+      addBox(group, "Hypogeum lift " + (i + 1) + " | cage guide",
+        x, guideY, 0, .12, .9, .12, mats.pale);
+    }
+  }
+
   // Eight representative timber hoists, with framed cages, axles, paired ropes and handwheels.
   for (let i = 0; i < 8; i++) {
     const x = -28 + i * 8;
     for (const dx of [-1.45, 1.45]) {
       for (const dz of [-1.45, 1.45]) {
         addBox(group, "Hypogeum lift " + (i + 1) + " | timber upright",
-          x + dx, -1.35, dz, .24, 7, .24, mats.brick);
+          x + dx, -1.35, dz, .24, 7, .24, (mats.wood || mats.brick));
       }
     }
     for (const y of [-4.75, 1.85]) {
       addBox(group, "Hypogeum lift " + (i + 1) + " | cross frame",
-        x, y, 0, 3.25, .24, 3.25, mats.brick);
+        x, y, 0, 3.25, .24, 3.25, (mats.wood || mats.brick));
     }
     for (const side of [-1, 1]) {
       for (const sign of [-1, 1]) {
         addRod(group, "Hypogeum lift " + (i + 1) + " | diagonal brace",
           [x + side * 1.34, -3.95, sign * 1.34],
-          [x + side * 1.34, 1.42, -sign * 1.34], .095, mats.brick, 10);
+          [x + side * 1.34, 1.42, -sign * 1.34], .095, (mats.wood || mats.brick), 10);
       }
     }
     addBox(group, "Hypogeum lift " + (i + 1) + " | cage platform",
-      x, -1.85, 0, 2.35, .22, 2.35, mats.brick);
+      x, -1.85, 0, 2.35, .22, 2.35, (mats.wood || mats.brick));
     for (let slat = 0; slat < 5; slat++) {
       addBox(group, "Hypogeum lift " + (i + 1) + " | cage floor slat",
         x, -1.70, -.92 + slat * .46, 2.22, .08, .12, mats.pale);
@@ -201,20 +217,20 @@ export function buildHypogeum(parent, mats) {
     for (const dx of [-1.05, 1.05]) {
       for (const dz of [-1.05, 1.05]) {
         addBox(group, "Hypogeum lift " + (i + 1) + " | cage corner",
-          x + dx, -.65, dz, .14, 2.8, .14, mats.brick);
+          x + dx, -.65, dz, .14, 2.8, .14, (mats.wood || mats.brick));
       }
     }
     for (const y of [-1.65, .25]) {
       addBox(group, "Hypogeum lift " + (i + 1) + " | cage rail",
         x, y, 0, 2.2, .13, .13, mats.pale);
     }
-    const axle = new THREE.Mesh(new THREE.CylinderGeometry(.16, .16, 3.1, 16), mats.brick);
+    const axle = new THREE.Mesh(new THREE.CylinderGeometry(.16, .16, 3.1, 16), (mats.wood || mats.brick));
     axle.name = "Hypogeum lift " + (i + 1) + " | winding axle";
     axle.position.set(x, 1.65, 0);
     axle.rotation.z = Math.PI / 2;
     axle.castShadow = true; group.add(axle);
     for (const dx of [-1.05, 1.05]) {
-      const drum = new THREE.Mesh(new THREE.CylinderGeometry(.48, .48, .24, 20), mats.brick);
+      const drum = new THREE.Mesh(new THREE.CylinderGeometry(.48, .48, .24, 20), (mats.wood || mats.brick));
       drum.name = "Hypogeum lift " + (i + 1) + " | pulley drum";
       drum.position.set(x + dx, 1.65, 0);
       drum.rotation.z = Math.PI / 2;
@@ -222,13 +238,13 @@ export function buildHypogeum(parent, mats) {
       addRod(group, "Hypogeum lift " + (i + 1) + " | hemp hoist rope",
         [x + dx, 1.48, 0], [x + dx, -1.72, 0], .05, mats.dark, 12);
     }
-    const wheel = new THREE.Mesh(new THREE.TorusGeometry(.68, .065, 8, 32), mats.brick);
+    const wheel = new THREE.Mesh(new THREE.TorusGeometry(.68, .065, 8, 32), (mats.wood || mats.brick));
     wheel.name = "Hypogeum lift " + (i + 1) + " | handwheel rim";
     wheel.position.set(x + 1.85, 1.65, 0);
     wheel.rotation.y = Math.PI / 2;
     wheel.castShadow = true; group.add(wheel);
     addRod(group, "Hypogeum lift " + (i + 1) + " | handwheel hub",
-      [x + 1.70, 1.65, 0], [x + 2.0, 1.65, 0], .15, mats.brick, 16);
+      [x + 1.70, 1.65, 0], [x + 2.0, 1.65, 0], .15, (mats.wood || mats.brick), 16);
     for (let spoke = 0; spoke < 8; spoke++) {
       const a = spoke * Math.PI / 4;
       addRod(group, "Hypogeum lift " + (i + 1) + " | handwheel spoke",
@@ -236,6 +252,8 @@ export function buildHypogeum(parent, mats) {
         [x + 1.85, 1.65 + Math.cos(a) * .64, Math.sin(a) * .64],
         .065, mats.pale, 8);
     }
+    addBox(group, "Hypogeum lift " + (i + 1) + " | crank grip",
+      x + 2.05, 1.65, -.82, .16, .16, .48, (mats.wood || mats.brick));
     addBox(group, "Hypogeum lift " + (i + 1) + " | trapdoor sill",
       x, .34, 0, 3.2, .18, 3.2, mats.concrete);
   }
