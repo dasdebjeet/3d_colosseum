@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { buildPrimaryFacade } from "./primary-facade.js";
 
 const viewport = document.querySelector("#viewport");
 const status = document.querySelector("#model-status");
@@ -123,38 +124,6 @@ function makeArch(group, name, center, tangent, normal, width, rise, springY, de
   geometry.setIndex(indices); geometry.computeVertexNormals();
   return addMesh(group,geometry,material,name);
 }
-function facade() {
-  // Eighty structural bays around the elliptical perimeter; the lower three
-  // registers are arcaded and the attic is a continuous masonry register.
-  const rx=P.outerRx, ry=P.outerRy, count=P.bays;
-  const bayWidth=2*Math.PI*Math.sqrt((rx*rx+ry*ry)/2)/count;
-  for(let level=0;level<3;level++){
-    const base=P.facadeLevels[level], height=P.levelHeights[level];
-    for(let i=0;i<count;i++){
-      const a=(i+.5)*Math.PI*2/count;
-      const p=ellipsePoint(rx,ry,a);
-      const tangent=new THREE.Vector3(-rx*Math.sin(a),0,ry*Math.cos(a)).normalize();
-      const normal=new THREE.Vector3(Math.cos(a),0,Math.sin(a)).normalize();
-      const pierW=Math.max(1.45,bayWidth*.19);
-      const pierD=P.facadeDepth;
-      for(const side of [-1,1]){
-        const offset=side*(bayWidth*.31);
-        const q=p.clone().addScaledVector(tangent,offset);
-        box(architecture, `Facade L${level+1} bay ${i+1} pier`,q.x,base+height*.5,q.z,pierW,height,pierD,mats.travertine);
-      }
-      const archCenter=p.clone();
-      makeArch(architecture,`Facade L${level+1} bay ${i+1} arch`,archCenter,tangent,normal,bayWidth*.64,height*.48,base+height*.42,pierD,mats.pale,18);
-      box(architecture,`Facade L${level+1} continuous entablature`,p.x,base+height*.94,p.z,bayWidth,height*.12,pierD,mats.pale);
-    }
-  }
-  // Attic massing and cornice bands.
-  const atticY=36, atticH=12.5;
-  annularWall(architecture,"Upper attic continuous wall",rx,ry,P.facadeDepth,atticY,atticY+atticH,mats.travertine,640);
-  for(const y of [atticY,atticY+atticH]){
-    const torus= new THREE.Mesh(new THREE.TorusGeometry(1,.35,8,320),mats.pale);
-    torus.scale.set(rx,1,ry); torus.position.y=y; architecture.add(torus);
-  }
-}
 function innerRings() {
   const ring1=[61,49], ring2=[72,60], ring3=[83,71];
   annularWall(structural,"Ring Wall 1",ring1[0],ring1[1],2.4,1.8,7.3,mats.tufa);
@@ -201,7 +170,7 @@ function radialSupports() {
 function site() {
   const ground=new THREE.Mesh(new THREE.CircleGeometry(180,160),mats.ground);
   ground.rotation.x=-Math.PI/2; ground.position.y=-.2; ground.receiveShadow=true; architecture.add(ground);
-  facade(); innerRings(); cavea(); radialSupports();
+  buildPrimaryFacade(architecture, mats); innerRings(); cavea(); radialSupports();
   const arena=new THREE.Mesh(new THREE.CircleGeometry(27,96),mats.dark);
   arena.rotation.x=-Math.PI/2; arena.position.y=1.8; architecture.add(arena);
   const podium=new THREE.Mesh(new THREE.TorusGeometry(1,1.3,12,240),mats.pale);
@@ -242,6 +211,6 @@ function resize(){
 }
 new ResizeObserver(resize).observe(viewport);resize();
 loading.remove();
-status.textContent="Initial Three.js geometry loaded · parity work in progress";
+status.textContent="Primary facade ported from Blender source · remaining systems in progress";
 function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);}
 animate();
