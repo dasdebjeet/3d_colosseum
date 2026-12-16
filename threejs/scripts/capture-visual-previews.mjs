@@ -26,7 +26,7 @@ async function capture(page, name, description) {
     path: `${out}/${name}.png`,
     fullPage: false,
     animations: "disabled",
-    timeout: 15000
+    timeout: 45000
   });
   const status = await page.locator("#model-status").textContent().catch(() => "status unavailable");
   results.push({ file: `${name}.png`, description, status: status?.trim() });
