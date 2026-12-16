@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#171916">
+  <title>Colosseum — Three.js reconstruction</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="wordmark" href="../">3D COLOSSEUM <span>/ THREE.JS</span></a>
+    <div class="top-actions">
+      <button id="reset-view" type="button">Reset view</button>
+      <button id="fullscreen" type="button">Full screen</button>
+    </div>
+  </header>
+  <main>
+    <section class="intro">
+      <p class="eyebrow">NATIVE WEBGL / PROCEDURAL GEOMETRY</p>
+      <h1>The Flavian Amphitheatre.</h1>
+      <p>This is the independent Three.js reconstruction. Geometry is generated in the browser; no Blender runtime or exported Blender model is used.</p>
+    </section>
+    <section class="viewport-wrap" aria-label="Interactive Colosseum model">
+      <div id="viewport">
+        <div id="loading">Building the Colosseum geometry…</div>
+      </div>
+      <div class="model-toolbar">
+        <span id="model-status">Initialising renderer</span>
+        <div class="view-actions">
+          <button id="toggle-wireframe" type="button" aria-pressed="false">Wireframe</button>
+          <button id="toggle-seating" type="button" aria-pressed="true">Seating</button>
+          <button id="toggle-structure" type="button" aria-pressed="true">Structure</button>
+        </div>
+      </div>
+    </section>
+    <section class="notes">
+      <h2>Reconstruction status</h2>
+      <p>The Three.js port is being developed against the existing Blender model and its dimensional parameters as the reference baseline. The Blender branch remains untouched. This preview will be promoted only after geometry parity and visual inspection.</p>
+      <p class="meta">FEATURE BRANCH: feature/threejs-colosseum</p>
+    </section>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
