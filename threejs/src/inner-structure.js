@@ -77,9 +77,13 @@ function archRing(group,name,center,tangent,normal,width,rise,spring,depth,mater
   f(ix(0,0,steps),ix(1,0,steps),ix(1,1,steps),ix(0,1,steps));
   return mesh(group,name,v,idx,material);
 }
-function buildArcadeStory(group,level,offsetZ,mats){
-  const row=level*12, [rx,ry]=ringRadii(row), galleryZ=1.8+12*RISE+.04+offsetZ;
-  const spring=galleryZ-3, floorTop=1.84+offsetZ;
+function buildArcadeStory(group,level,offsetY,mats){
+  const row=level*12, [rx,ry]=ringRadii(row);
+  // Each arcade storey is tied to its own 12-row structural datum.
+  // Keep the independent stacked-story offset separate and apply it once.
+  const storeyBase=(level-1)*12*RISE+offsetY;
+  const galleryZ=1.8+row*RISE+.04+offsetY;
+  const spring=galleryZ-3, floorTop=1.84+storeyBase;
   annularFloor(group,`Ambulacrum L${level} | full annular bearing floor`,
     rx+BEARING-1.55,ry+BEARING-1.55,rx+BEARING+1.55,ry+BEARING+1.55,
     floorTop,1.06,mats.tufa,Math.max(640,BAYS*8));
@@ -94,7 +98,7 @@ function buildArcadeStory(group,level,offsetZ,mats){
     const aa=2*Math.PI*(i+.5)/BAYS,tt=tangentAt(rx,ry,aa),nn=normalAt(rx,ry,aa),c=ellipse(rx,ry,aa).addScaledVector(nn,BEARING);
     const spacing=2*Math.PI/BAYS*Math.hypot(rx*Math.sin(aa),ry*Math.cos(aa));
     const gap=Math.min(.95,Math.max(.35,spacing-1.35)),width=spacing-gap;
-    archRing(group,`Ambulacrum L${level} | bay ${i+1} | arch`,c,tt,nn,width,2.15,spring+offsetZ,1.6,mats.concrete,16);
+    archRing(group,`Ambulacrum L${level} | bay ${i+1} | arch`,c,tt,nn,width,2.15,spring,1.6,mats.concrete,16);
     const crown=spring+2.70,wallB=galleryZ-1.10+.75+.21;
     const sb=crown-.04,st=wallB+.12;
     const blockCenter=c.clone();blockCenter.y=(sb+st)/2;
@@ -112,7 +116,7 @@ function buildVaultTier(group,tier,mats){
   const bearing=(rx,ry,a)=>ellipse(rx,ry,a).addScaledVector(normalAt(rx,ry,a),BEARING);
   // The three ambulacra share a normalized first-storey bearing datum.
   // Radial ribs span horizontally between their concentric bearing rings.
-  const galleryDatum=1.8+12*RISE+.04;
+  const galleryDatum=1.8+lower*RISE+.04;
   const spring=galleryDatum-1.10;
   const ribRise=.20,meanRibRise=.475,junctionOverlap=.95;
   const ribWidthByBay=[];
