@@ -2594,6 +2594,11 @@ def build_northern_vault_seating_supports():
     for web in [o for o in bpy.context.scene.objects
                 if o.type=="MESH" and o.name.startswith("Radial vault | tier ")
                 and o.name.endswith("| web")]:
+        # The raised seating support belongs only to the Ring Wall 1-2
+        # vault course. Tier 2 is a separate upper story and must not be
+        # counted as missing support beneath this seating run.
+        if int(web["vault_tier"]) != 1:
+            continue
         bay=int(web.name.split("bay ")[1].split(" ")[0])-1
         a0=2*math.pi*(bay+.5)/P["bays"]
         a1=2*math.pi*(bay+1.5)/P["bays"]
