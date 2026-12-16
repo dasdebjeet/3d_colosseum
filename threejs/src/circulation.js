@@ -30,7 +30,7 @@ function makeTransverseRib(group,name,station,angle,material){
     for(let i=0;i<=steps;i++){
       const a=Math.PI*i/steps;
       const u=half*Math.cos(a),y=station.floorY+1.9+rise*Math.sin(a);
-      const p=station.center.clone().addScaledVector(tangent,u).addScaledVector(radial,side*.26);
+      const p=station.center.clone().addScaledVector(tangent,u).addScaledVector(radial,side*.42);
       vertices.push(p.x,y,p.z);
     }
   }
@@ -61,7 +61,7 @@ function makeContinuousBarrelWeb(group,lane,angle,material){
         const theta=Math.PI*transverse/transverseSteps;
         const offset=-1.9*Math.cos(theta);
         const p=station.center.clone().addScaledVector(station.tangent,offset);
-        vertices.push(p.x,station.floorY+1.9+1.85*Math.sin(theta)+layer*.35,p.z);
+        vertices.push(p.x,station.floorY+1.9+1.85*Math.sin(theta)+layer*.72,p.z);
       }
     }
   }
@@ -101,7 +101,7 @@ export function buildCirculation(group,mats){
       const length=previous.center.distanceTo(next.center)*1.08;
       for(const side of [-1,1]){
         const p=station.center.clone().addScaledVector(station.tangent,side*2.05);
-        const wall=new THREE.Mesh(new THREE.BoxGeometry(length,3.5,.42),mats.tufa);
+        const wall=new THREE.Mesh(new THREE.BoxGeometry(length,3.5,.85),mats.tufa);
         wall.name=`Vomitoria | lane ${lane} | side wall ${segment+1} | ${side<0?"left":"right"}`;
         wall.position.set(p.x,station.floorY+1.75,p.z);
         wall.rotation.y=-angle;wall.castShadow=true;wall.receiveShadow=true;group.add(wall);
@@ -113,7 +113,7 @@ export function buildCirculation(group,mats){
       const station=passageStation(t,angle);
       for(const side of [-1,1]){
         const p=station.center.clone().addScaledVector(station.tangent,side*2.05);
-        const block=new THREE.Mesh(new THREE.BoxGeometry(.72,.48,.62),mats.pale);
+        const block=new THREE.Mesh(new THREE.BoxGeometry(.95,.70,.90),mats.pale);
         block.name=`Vomitoria | lane ${lane} | springing impost ${t} | ${side}`;
         block.position.set(p.x,station.floorY+3.45,p.z);
         block.rotation.y=-angle;block.castShadow=true;block.receiveShadow=true;group.add(block);
