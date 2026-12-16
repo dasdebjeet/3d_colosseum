@@ -217,7 +217,7 @@ function site() {
   groundMesh=new THREE.Mesh(new THREE.CircleGeometry(132,160),mats.ground);
   groundMesh.name="Site | ground plane";
   groundMesh.rotation.x=-Math.PI/2; groundMesh.position.y=-.2; groundMesh.receiveShadow=true; architecture.add(groundMesh);
-  buildPrimaryFacade(architecture, mats); buildInnerStructure(structural, mats); buildRadialSupports(structural, mats.tufa); cavea();
+  buildPrimaryFacade(architecture, mats); buildInnerStructure(structural, mats); buildRadialSupports(structural, mats); cavea();
   buildHypogeum(architecture, mats);
   buildCirculation(structural, mats);
   // Elliptical timber arena deck with eight removable lift-trapdoor openings.
