@@ -3746,7 +3746,7 @@ def validate():
         (north_cavea_seat_top_z(P["cavea_seat_end_row"]-1)-
          north_cavea_seat_top_z(P["cavea_seat_start_row"]))/
         (cavea_run_x*(P["cavea_seat_end_row"]-P["cavea_seat_start_row"]-1)/
-         (P["cavea_rows"]))))
+         (P["cavea_seat_end_row"]-P["cavea_seat_start_row"]))))
     assert 39.0<north_seat_slope_deg<45.0, "Northern seating must rise steeply from Ring Wall 1 arch crown to just below Ring Wall 2 wall head"
     task90_expanded_seating_footprint={
         "outer_ellipse_rx_m":P["outer_rx"],
