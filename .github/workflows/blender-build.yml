@@ -423,7 +423,11 @@ jobs:
               *{box-sizing:border-box}body{max-width:1200px;margin:0 auto;padding:clamp(18px,4vw,48px)}
               h1{font-size:clamp(36px,6vw,64px);font-weight:500;letter-spacing:-.045em;margin:.4rem 0}
               p{color:#b9b5aa;line-height:1.65}.eyebrow,.meta{font:11px ui-monospace,monospace;color:#c5a978;letter-spacing:.12em}
-              .viewer{width:100%;height:min(72svh,720px);min-height:360px;border:1px solid #ffffff2b;border-radius:14px;background:#24231f}
+              .viewer{display:block;width:100%;height:min(72svh,720px);min-height:360px;border:1px solid #ffffff2b;border-radius:14px;background:#24231f;--poster-color:transparent}
+              .viewer-tools{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin:10px 0}
+              .viewer-tools button{min-height:44px;padding:10px 15px;border:1px solid #ffffff35;border-radius:9px;background:#292820;color:#eee9df;font:inherit;cursor:pointer}
+              .viewer-tools button:hover{background:#39352c}
+              .viewer:fullscreen{width:100vw;height:100vh;max-height:none;min-height:0;border:0;border-radius:0}
               .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin:24px 0}
               figure{margin:0;border:1px solid #ffffff20;border-radius:10px;overflow:hidden;background:#ffffff08}
               figure img{display:block;width:100%;height:auto}figcaption{padding:10px 13px;color:#c9c2b4;font-size:13px}
@@ -436,7 +440,11 @@ jobs:
             <h1>Geometry iteration preview</h1>
             <p>Fast development build. The architectural geometry is generated at the same quality as a Full Build; this profile renders only the essential inspection views.</p>
             <h2>Interactive 3D model</h2>
-            <model-viewer class="viewer" src="colosseum.glb" alt="Interactive 3D Colosseum model" camera-controls touch-action="pan-y" shadow-intensity="0.65" exposure="0.95" environment-image="neutral" camera-orbit="35deg 68deg auto" loading="lazy" reveal="auto" max-pixel-ratio="1.25"></model-viewer>
+            <model-viewer class="viewer" src="colosseum.glb" alt="Interactive 3D Colosseum model" camera-controls touch-action="pan-y" interpolation-decay="180" shadow-intensity="0.65" exposure="0.95" environment-image="neutral" camera-orbit="35deg 68deg auto" min-camera-orbit="auto 10deg auto" max-camera-orbit="auto 100deg auto" loading="lazy" reveal="auto" max-pixel-ratio="1.25">
+              <div slot="poster" style="color:#eee9df;padding:2rem">Loading interactive Colosseum model…</div>
+            </model-viewer>
+            <div class="viewer-tools" aria-label="3D model controls"><button type="button" id="resetModelView">Reset 3D view</button><button type="button" id="fullscreenModel">Full screen</button></div>
+            <p>Drag to orbit, scroll or pinch to zoom. Reset restores the default camera; full screen expands the model for closer inspection.</p>
             <h2>Essential review renders</h2>
             <section class="gallery">
               <figure><img src="colosseum-three-quarter.png" alt="Three-quarter view"><figcaption>Three-quarter view</figcaption></figure>
@@ -450,6 +458,29 @@ jobs:
             <p class="meta">PROFILE: QUICK · COMMIT: BUILD_COMMIT_PLACEHOLDER · ACTIONS RUN: BUILD_RUN_PLACEHOLDER</p>
             <p><a href="../previews/">Build archive</a> · <a href="../">Project home</a></p>
             <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
+            <script>
+              (() => {
+                const model = document.querySelector(".viewer");
+                const resetButton = document.getElementById("resetModelView");
+                const fullscreenButton = document.getElementById("fullscreenModel");
+                resetButton.addEventListener("click", () => {
+                  model.cameraOrbit = "35deg 68deg auto";
+                  model.cameraTarget = "auto auto auto";
+                  model.fieldOfView = "auto";
+                });
+                fullscreenButton.addEventListener("click", async () => {
+                  try {
+                    if (document.fullscreenElement) await document.exitFullscreen();
+                    else if (model.requestFullscreen) await model.requestFullscreen();
+                  } catch (error) {
+                    console.error("Unable to change preview full-screen mode:", error);
+                  }
+                });
+                document.addEventListener("fullscreenchange", () => {
+                  fullscreenButton.textContent = document.fullscreenElement === model ? "Exit full screen" : "Full screen";
+                });
+              })();
+            </script>
           </body>
           </html>
           QUICK_HTML
