@@ -1305,8 +1305,8 @@ def build_cavea():
                 base_start=sector*math.pi/2+.12
                 base_end=(sector+1)*math.pi/2-.12
                 is_north_seating=math.sin((base_start+base_end)*.5)>0
-                # Apply the same experimental 2x vertical profile to both
-                # surviving north and damaged south seating fragments.
+                # Apply the same reference-led 37-degree elevation profile to
+                # both surviving north and damaged south seating fragments.
                 seat_lift=north_cavea_seat_lift_at_row(row)
                 # Double the tread count inside the original radial band: the
                 # structural cavea grid remains unchanged outside this seating zone.
@@ -3729,7 +3729,8 @@ def validate():
             "Cavea tread radial depth must match the doubled-step pitch"
         )
     assert {int(o["cavea_row_index"]) for o in cavea_treads}==set(range(P["cavea_seat_start_row"],P["cavea_seat_end_row"])), "Cavea tread geometry must cover every active seating row"
-    cavea_slope_deg=math.degrees(math.atan(cavea_rise/cavea_run_x))
+    effective_seat_run=cavea_run_x*(active_seat_rows-1)/active_seat_rows
+    cavea_slope_deg=math.degrees(math.atan(cavea_rise/effective_seat_run))
     # Keep Ring Wall 1 and the stacked Ring Wall 2 crown at their structural
     # bearing elevations. The reference-led 37-degree cavea profile ends
     # lower, leaving a larger clearance beneath the Ring Wall 2 crown.
