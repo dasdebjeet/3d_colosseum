@@ -40,6 +40,32 @@ jobs:
         working-directory: threejs
         run: npm run build
 
+      - name: Install headless browser for visual checks
+        working-directory: threejs
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+
+      - name: Capture multi-angle visual previews
+        working-directory: threejs
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/threejs-preview.log 2>&1 &
+          for attempt in {1..45}; do
+            if curl --silent --fail http://127.0.0.1:4173/ > /dev/null; then break; fi
+            sleep 2
+          done
+          curl --silent --fail http://127.0.0.1:4173/ > /dev/null
+          PREVIEW_URL=http://127.0.0.1:4173/ node scripts/capture-visual-previews.mjs
+
+      - name: Upload visual preview screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: colosseum-visual-previews-${{ github.sha }}
+          path: threejs/visual-previews/
+          if-no-files-found: warn
+          retention-days: 14
+
       - name: Verify built preview
         working-directory: threejs
         run: |
