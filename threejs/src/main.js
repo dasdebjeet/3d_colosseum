@@ -183,7 +183,7 @@ function cavea() {
         // protects the exposed seat lip; the continuous tread remains the
         // load-bearing slab beneath it.
         const nosing=addSectorSolid(seating,'Cavea | row '+(row+1)+' | sector '+(sector+1)+' | dressed nosing '+(fragment+1),
-          innerRx-.10,innerRy-.10,innerRx+.20,innerRy+.20,top-.11,top,a0,a1,mats.pale,24);
+          innerRx-.10,innerRy-.10,innerRx+.20,innerRy+.20,top-.11,top+.015,a0,a1,mats.pale,24);
         nosing.userData={rowIndex:row,detail:"front nosing over continuous tread"};
 
       }
