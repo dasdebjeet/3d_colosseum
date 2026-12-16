@@ -13,7 +13,7 @@ scene.background = new THREE.Color("#24231f");
 scene.fog = new THREE.Fog("#24231f", 260, 620);
 
 const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 1400);
-camera.position.set(0, 112, 245);
+camera.position.set(0, 180, 440);
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
 renderer.localClippingEnabled = true;
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.8));
@@ -28,8 +28,8 @@ const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.055;
 controls.target.set(0, 18, 0);
-controls.minDistance = 65;
-controls.maxDistance = 520;
+controls.minDistance = 100;
+controls.maxDistance = 800;
 controls.maxPolarAngle = Math.PI * 0.49;
 
 scene.add(new THREE.HemisphereLight(0xf4e7cf, 0x4c4030, 2.0));
@@ -250,7 +250,17 @@ document.querySelector("#toggle-structure").addEventListener("click",e=>{
   const active=e.currentTarget.getAttribute("aria-pressed")!=="true";
   e.currentTarget.setAttribute("aria-pressed",String(active)); structural.visible=active;
 });
-const initial={position:camera.position.clone(),target:controls.target.clone()};
+const narrowViewport = () => viewport.clientWidth < 700;
+const exteriorView = () => narrowViewport()
+  ? { position: new THREE.Vector3(0, 180, 440), target: new THREE.Vector3(0, 18, 0) }
+  : { position: new THREE.Vector3(0, 112, 245), target: new THREE.Vector3(0, 18, 0) };
+const sectionView = () => narrowViewport()
+  ? { position: new THREE.Vector3(0, 210, -445), target: new THREE.Vector3(0, 14, 0) }
+  : { position: new THREE.Vector3(0, 150, -230), target: new THREE.Vector3(0, 14, 0) };
+const initial=exteriorView();
+camera.position.copy(initial.position);
+controls.target.copy(initial.target);
+controls.update();
 document.querySelector("#toggle-section").addEventListener("click",e=>{
   const active=e.currentTarget.getAttribute("aria-pressed")!=="true";
   e.currentTarget.setAttribute("aria-pressed",String(active));
@@ -258,8 +268,9 @@ document.querySelector("#toggle-section").addEventListener("click",e=>{
     savedSectionView={position:camera.position.clone(),target:controls.target.clone()};
     allMaterials.forEach(m=>{m.clippingPlanes=[sectionPlane];m.clipShadows=true;});
     if(groundMesh)groundMesh.visible=false;
-    camera.position.set(0,68,-235);controls.target.set(0,14,0);
-    controls.minDistance=80;controls.maxDistance=420;
+    const view=sectionView();
+    camera.position.copy(view.position);controls.target.copy(view.target);
+    controls.minDistance=narrowViewport()?150:100;controls.maxDistance=850;
     status.textContent="Architectural section · façade / cavea / hypogeum";
   }else{
     allMaterials.forEach(m=>{m.clippingPlanes=[];m.clipShadows=false;});
@@ -271,8 +282,8 @@ document.querySelector("#toggle-section").addEventListener("click",e=>{
 });
 document.querySelector("#reset-view").addEventListener("click",()=>{
   const sectionActive=document.querySelector("#toggle-section").getAttribute("aria-pressed")==="true";
-  if(sectionActive){camera.position.set(0,68,-235);controls.target.set(0,14,0);}
-  else{camera.position.copy(initial.position);controls.target.copy(initial.target);}
+  if(sectionActive){const view=sectionView();camera.position.copy(view.position);controls.target.copy(view.target);}
+  else{const view=exteriorView();camera.position.copy(view.position);controls.target.copy(view.target);}
   controls.update();
 });
 const full=document.querySelector("#fullscreen");
@@ -284,7 +295,9 @@ document.addEventListener("fullscreenchange",()=>{full.textContent=document.full
 function resize(){
   const w=viewport.clientWidth,h=viewport.clientHeight;
   if(!w||!h)return;
-  camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);
+  camera.aspect=w/h;
+  camera.fov=w<700?52:42;
+  camera.updateProjectionMatrix();renderer.setSize(w,h,false);
 }
 new ResizeObserver(resize).observe(viewport);resize();
 loading.remove();
