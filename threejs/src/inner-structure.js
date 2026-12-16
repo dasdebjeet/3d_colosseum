@@ -144,7 +144,7 @@ function buildVaultTier(group,tier,mats){
     const hi0=bearing(rx1,ry1,a0),hi1=bearing(rx1,ry1,a1);
     const vertices=[],indices=[];
     for(let layer=0;layer<2;layer++){
-      const thicknessOffset=.32*layer;
+      const thicknessOffset=.72*layer;
       for(let ai=0;ai<=angularSteps;ai++){
         const u=ai/angularSteps;
         for(let ri=0;ri<=radialSteps;ri++){
