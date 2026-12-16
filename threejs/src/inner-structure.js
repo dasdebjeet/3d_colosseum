@@ -106,15 +106,34 @@ function buildArcadeStory(group,level,offsetZ,mats){
     addBlock(group,`Ambulacrum L${level} | radial wall return ${i+1}`,c,t,n,1.2,1.8,wallTop-wallBottom,mats.tufa);
   }
 }
-function radialVaultRib(group,name,p0,p1,rise,material,steps=28){
-  const points=[];
-  for(let i=0;i<=steps;i++){
-    const t=i/steps,p=p0.clone().lerp(p1,t);
-    p.y+=rise*Math.sin(Math.PI*t);
-    points.push(p);
+function radialVaultRib(group,name,p0,p1,rise,depth,material,steps=28){
+  const vertices=[],indices=[];
+  const axis=new THREE.Vector3(p1.x-p0.x,0,p1.z-p0.z).normalize();
+  const normal=new THREE.Vector3(-axis.z,0,axis.x);
+  for(const side of [-1,1]){
+    for(const layer of [0,1]){
+      for(let i=0;i<=steps;i++){
+        const t=i/steps,p=p0.clone().lerp(p1,t);
+        p.y+=(rise+layer*.32)*Math.sin(Math.PI*t);
+        p.addScaledVector(normal,side*depth/2);
+        vertices.push(p.x,p.y,p.z);
+      }
+    }
   }
-  const curve=new THREE.CatmullRomCurve3(points);
-  const geometry=new THREE.TubeGeometry(curve,steps,.62,12,false);
+  const stride=steps+1,layerSize=stride*2;
+  const ix=(side,layer,i)=>side*layerSize+layer*stride+i;
+  const face=(a,b,c,d)=>indices.push(a,b,c,a,c,d);
+  for(let i=0;i<steps;i++){
+    face(ix(0,0,i),ix(0,0,i+1),ix(0,1,i+1),ix(0,1,i));
+    face(ix(1,0,i+1),ix(1,0,i),ix(1,1,i),ix(1,1,i+1));
+    face(ix(0,0,i),ix(1,0,i),ix(1,0,i+1),ix(0,0,i+1));
+    face(ix(0,1,i+1),ix(1,1,i+1),ix(1,1,i),ix(0,1,i));
+  }
+  face(ix(0,0,0),ix(0,1,0),ix(1,1,0),ix(1,0,0));
+  face(ix(0,0,steps),ix(1,0,steps),ix(1,1,steps),ix(0,1,steps));
+  const geometry=new THREE.BufferGeometry();
+  geometry.setAttribute("position",new THREE.Float32BufferAttribute(vertices,3));
+  geometry.setIndex(indices);geometry.computeVertexNormals();geometry.computeBoundingSphere();
   const rib=new THREE.Mesh(geometry,material);
   rib.name=name;rib.castShadow=true;rib.receiveShadow=true;group.add(rib);
   return rib;
@@ -127,7 +146,7 @@ function buildVaultTier(group,tier,mats){
   for(let i=0;i<BAYS;i++){
     const a0=2*Math.PI*(i+.5)/BAYS,a1=2*Math.PI*(i+1.5)/BAYS,amid=(a0+a1)/2;
     const p0=bearing(rx0,ry0,amid).setY(lowerZ),p1=bearing(rx1,ry1,amid).setY(upperZ);
-    radialVaultRib(group,"Radial vault T"+tier+" | bay "+(i+1)+" | inclined voussoir rib",p0,p1,.20,mats.concrete,28);
+    radialVaultRib(group,"Radial vault T"+tier+" | bay "+(i+1)+" | inclined voussoir rib",p0,p1,.80,2.2,mats.concrete,28);
   }
   const angularSteps=16,radialSteps=24,layerSize=(angularSteps+1)*(radialSteps+1);
   for(let i=0;i<BAYS;i++){
@@ -140,7 +159,7 @@ function buildVaultTier(group,tier,mats){
       const radial=Math.sqrt(Math.max(0,1-(2*t-1)**2)),arch=Math.sqrt(Math.max(0,1-(2*u-1)**2));
       // The passage rises with the gallery system; the web adds radial and transverse vault curvature.
       const crown=.20*radial+.60*arch;
-      vertices.push(p.x,lowerZ+(upperZ-lowerZ)*t+crown-.32*layer,p.z);
+      vertices.push(p.x,lowerZ+(upperZ-lowerZ)*t+crown+(layer===0?.32:0),p.z);
     }
     const ix=(l,a,r)=>l*layerSize+a*(radialSteps+1)+r;
     for(let a=0;a<angularSteps;a++)for(let r=0;r<radialSteps;r++){
