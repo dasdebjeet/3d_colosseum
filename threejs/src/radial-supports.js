@@ -33,45 +33,40 @@ function structuralBand(group,name,a,side,halfWidth,yBottom,yTop,material){
  return addClosedMesh(group,name,verts,faces,material);
 }
 function buildCaveaRadialMasonry(group,material){
- // Closely spaced radial masonry webs carry the stepped cavea independently
- // of the circulation-side stair cheeks. Each web is a real closed solid, with
- // a sloping crown following the underside of the seating rather than a broad
- // uninterrupted diaphragm across the section.
+ // Radial buttress webs are full-depth masonry walls with generous arched
+ // circulation openings, exposing the annular galleries between supports.
  const rx0=ARENA[0]+3,ry0=ARENA[1]+3,rx1=OUTER[0]-8,ry1=OUTER[1]-8;
  const t0=.25,t1=.50,baseY=7.30,innerTop=7.75,outerTop=15.87;
- const halfWidth=.52,wallAngles=80;
+ const wallAngles=40,depth=1.35;
  for(let i=0;i<wallAngles;i++){
   const angle=(i+.5)*Math.PI*2/wallAngles;
-  // The southern cavea is collapsed; do not reconstruct supports in that void.
   if(angle>Math.PI*1.11&&angle<Math.PI*1.89)continue;
-  const station=(t)=>{
-   const rx=rx0+(rx1-rx0)*t,ry=ry0+(ry1-ry0)*t;
-   const p=point(rx,ry,angle);
-   const tx=-rx*Math.sin(angle),tz=ry*Math.cos(angle),length=Math.hypot(tx,tz);
-   return {x:p[0],z:p[1],tx:tx/length,tz:tz/length};
-  };
-  const a=station(t0),b=station(t1);
-  const vertices=[
-   a.x-a.tx*halfWidth,baseY,a.z-a.tz*halfWidth,
-   a.x+a.tx*halfWidth,baseY,a.z+a.tz*halfWidth,
-   b.x+b.tx*halfWidth,baseY,b.z+b.tz*halfWidth,
-   b.x-b.tx*halfWidth,baseY,b.z-b.tz*halfWidth,
-   a.x-a.tx*halfWidth,innerTop,a.z-a.tz*halfWidth,
-   a.x+a.tx*halfWidth,innerTop,a.z+a.tz*halfWidth,
-   b.x+b.tx*halfWidth,outerTop,b.z+b.tz*halfWidth,
-   b.x-b.tx*halfWidth,outerTop,b.z-b.tz*halfWidth
-  ];
-  addClosedMesh(group,'Cavea | radial masonry retaining wall '+(i+1)+' | sloping seat-soffit bearing',
-   vertices,[[0,1,2,3],[4,7,6,5],[0,4,5,1],[1,5,6,2],[2,6,7,3],[3,7,4,0]],material);
+  const rxA=rx0+(rx1-rx0)*t0,ryA=ry0+(ry1-ry0)*t0;
+  const rxB=rx0+(rx1-rx0)*t1,ryB=ry0+(ry1-ry0)*t1;
+  const pA=point(rxA,ryA,angle),pB=point(rxB,ryB,angle);
+  const dx=pB[0]-pA[0],dz=pB[1]-pA[1],span=Math.hypot(dx,dz);
+  const shape=new THREE.Shape();
+  shape.moveTo(-span/2,baseY);shape.lineTo(-span/2,innerTop);
+  shape.lineTo(span/2,outerTop);shape.lineTo(span/2,baseY);shape.closePath();
+  const opening=new THREE.Path(),half=2.45,spring=baseY+2.45,rise=2.55;
+  opening.moveTo(-half,baseY-.05);opening.lineTo(-half,spring);
+  opening.quadraticCurveTo(0,spring+rise,half,spring);
+  opening.lineTo(half,baseY-.05);opening.closePath();shape.holes.push(opening);
+  const geometry=new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:false,curveSegments:24});
+  geometry.translate(0,0,-depth/2);
+  const mesh=new THREE.Mesh(geometry,material);
+  mesh.name='Cavea | radial buttress web '+(i+1)+' | arched ambulatory opening';
+  mesh.position.set((pA[0]+pB[0])/2,0,(pA[1]+pB[1])/2);
+  mesh.rotation.y=-angle;mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
  }
 }
-function radialPier(group,name,angle,t,rx0,ry0,rx1,ry1,side,material){
+function radialPier(group,name,angle,t,rx0,ry0,rx1,ry1,side,lift,material){
  const rx=rx0+(rx1-rx0)*t,ry=ry0+(ry1-ry0)*t;
  const x=rx*Math.cos(angle),z=ry*Math.sin(angle);
  const tx=-rx*Math.sin(angle),tz=ry*Math.cos(angle),len=Math.hypot(tx,tz);
  const ux=tx/len,uz=tz/len;
  const cx=x+ux*side*8.2,cz=z+uz*side*8.2;
- const bottom=1.8,top=1.8+t*(ROWS*RISE)-.02;
+ const bottom=1.8+lift,top=1.8+t*(ROWS*RISE)+lift-.02;
  const geometry=new THREE.BoxGeometry(1.8,top-bottom,1.35);
  const pier=new THREE.Mesh(geometry,material);
  pier.name=name;pier.position.set(cx,(bottom+top)/2,cz);pier.rotation.y=-angle;
@@ -103,13 +98,13 @@ export function buildRadialSupports(group,mats){
  for(let lane=0;lane<lanes.length;lane++){
   const a=lanes[lane],lift=lane===1?-.30:0,tangent=[-Math.sin(a),Math.cos(a)];
   for(const side of [-1,1]){
-   const supportCount=10,firstT=.07,lastT=.93;
+   const supportCount=6,firstT=.10,lastT=.90;
    const piers=[];
    for(let i=0;i<supportCount;i++){
     const t=firstT+(lastT-firstT)*(i+.5)/supportCount;
     piers.push(radialPier(group,
      `Radial stair support | lane ${lane+1} | ${side<0?"left":"right"} | masonry pier ${i+1}`,
-     a,t,rx0,ry0,rx1,ry1,side,mats.tufa));
+     a,t,rx0,ry0,rx1,ry1,side,lift,mats.tufa));
    }
    for(let i=0;i<piers.length-1;i++){
     radialArchBridge(group,
@@ -117,9 +112,14 @@ export function buildRadialSupports(group,mats){
      a,side,piers[i],piers[i+1],mats.concrete);
    }
    structuralBand(group,`Radial stair support | lane ${lane+1} | ${side<0?"left":"right"} | continuous foundation shoe`,a,side,1.12,1.80,2.30,mats.concrete);
-   structuralBand(group,`Radial stair support | lane ${lane+1} | ${side<0?"left":"right"} | sloping stone coping`,a,side,.82,
-     t=>1.8+t*(ROWS*RISE)+lift-.20,
-     t=>1.8+t*(ROWS*RISE)+lift+.06,mats.pale);
+   // Discrete capstones bear directly over the piers instead of a
+   // continuous sloping strip that reads as a detached slab.
+   for(let i=0;i<piers.length;i++){
+    const p=piers[i],cap=new THREE.Mesh(new THREE.BoxGeometry(2.05,.34,1.58),mats.pale);
+    cap.name=`Radial stair support | lane ${lane+1} | pier ${i+1} | bearing capstone`;
+    cap.position.set(p.x,p.top+.15,p.z);cap.rotation.y=-a;
+    cap.castShadow=true;cap.receiveShadow=true;group.add(cap);
+   }
    for(const row of [12,24,36]){
     const t=row/ROWS,rx=rx0+(rx1-rx0)*t,ry=ry0+(ry1-ry0)*t,[x,z]=point(rx,ry,a);
     const cx=x+tangent[0]*side*halfWidth,cz=z+tangent[1]*side*halfWidth;
