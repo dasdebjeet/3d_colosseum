@@ -250,15 +250,15 @@ let savedSectionView = null;
 document.querySelector("#toggle-wireframe").addEventListener("click",e=>{
   const active=e.currentTarget.getAttribute("aria-pressed")!=="true";
   e.currentTarget.setAttribute("aria-pressed",String(active));
-  allMaterials.forEach(m=>m.wireframe=active);
+  allMaterials.forEach(m=>m.wireframe=active); if(visualCapture)renderer.render(scene,camera);
 });
 document.querySelector("#toggle-seating").addEventListener("click",e=>{
   const active=e.currentTarget.getAttribute("aria-pressed")!=="true";
-  e.currentTarget.setAttribute("aria-pressed",String(active)); seating.visible=active;
+  e.currentTarget.setAttribute("aria-pressed",String(active)); seating.visible=active; if(visualCapture)renderer.render(scene,camera);
 });
 document.querySelector("#toggle-structure").addEventListener("click",e=>{
   const active=e.currentTarget.getAttribute("aria-pressed")!=="true";
-  e.currentTarget.setAttribute("aria-pressed",String(active)); structural.visible=active;
+  e.currentTarget.setAttribute("aria-pressed",String(active)); structural.visible=active; if(visualCapture)renderer.render(scene,camera);
 });
 const narrowViewport = () => viewport.clientWidth < 700;
 const exteriorView = () => narrowViewport()
@@ -289,6 +289,7 @@ document.querySelector("#toggle-section").addEventListener("click",e=>{
     status.textContent="Blender-derived architecture · section view off";
   }
   controls.update();
+  if(visualCapture)renderer.render(scene,camera);
 });
 document.querySelector("#reset-view").addEventListener("click",()=>{
   const sectionActive=document.querySelector("#toggle-section").getAttribute("aria-pressed")==="true";
