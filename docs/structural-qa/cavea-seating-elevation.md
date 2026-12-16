@@ -12,7 +12,23 @@
 
 ## Visual reference plates
 
-The historical cross-section and plan/elevation images are embedded once in the [Colosseum visual reference gallery](../../references/colosseum/README.md#historical-cavea-section-and-plan-plates). Consult those plates alongside the measurements and structural decisions below; they are not duplicated in this QA note.
+### Historic interior photograph — late 19th century
+
+![Library of Congress photochrom of the Colosseum interior, showing the surviving cavea structure, radial masonry supports and arena substructure](https://upload.wikimedia.org/wikipedia/commons/0/09/Interior_of_Coliseum%2C_Rome%2C_Italy_LOC_4755211742.jpg)
+
+**What to study:** the surviving radial masonry supports, the relationship between the cavea and the inner galleries, and the exposed substructure. This is a late-19th-century view of the monument's then-current condition, not a reconstruction of the complete ancient seating.
+
+Source: Library of Congress, Prints and Photographs Division, *Interior of Coliseum, Rome, Italy*, photochrom print, ca. 1890–1900, Detroit Publishing Company catalogue no. 8575. [Wikimedia Commons file page](https://commons.wikimedia.org/wiki/File:Interior_of_Coliseum,_Rome,_Italy_LOC_4755211742.jpg). The Commons record states “No known restrictions on reproduction”; see the file page for provenance and rights notes.
+
+### Historical seating cross-section — Rosengarten, 1888
+
+![Historical Colosseum cross-section showing the rising seating tiers and masonry substructure](https://upload.wikimedia.org/wikipedia/commons/8/88/Fig_225_Cross_section_of_Colosseum%2C_Rome.jpg)
+
+**What to study:** the stepped cavea profile and the masonry substructure supporting it. This is a historical architectural illustration, not a modern measured survey and not the source of the exact 37° value.
+
+Source: A. Rosengarten, *A Handbook of Architectural Styles*, Fig. 225 (1888). [Wikimedia Commons file page](https://commons.wikimedia.org/wiki/File:Fig_225_Cross_section_of_Colosseum,_Rome.jpg). Public Domain Mark 1.0.
+
+A broader collection of exterior, interior, structural and historical plates is maintained in the [Colosseum visual reference gallery](../../references/colosseum/README.md).
 
 ## Adopted seating profile
 
