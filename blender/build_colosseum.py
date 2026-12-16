@@ -2046,7 +2046,10 @@ def build_radial_vaults():
         # Double-curved groin-like intrados: radial arching from Ring 1 to
         # Ring 2 plus cross-bay arching between neighbouring radial ribs.
         # The added radial crown tapers to zero at both rib boundaries.
-        web_vault_rise=1.65
+        # Keep the web crown just below the arch-crown-aligned seating soffit
+        # at the north shoulder; the small reduction preserves the double-
+        # curved vault while preventing a local web/seat interference.
+        web_vault_rise=1.61
         web_radial_crown_rise=1.10
         # arch_ring() adds 0.55 m to its outer face; the web follows the
         # mean intrados profile of both rib faces at their shared boundary.
