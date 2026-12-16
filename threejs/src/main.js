@@ -4,6 +4,7 @@ import { buildPrimaryFacade } from "./primary-facade.js";
 import { buildInnerStructure } from "./inner-structure.js";
 import { buildRadialSupports } from "./radial-supports.js";
 import { buildHypogeum } from "./hypogeum.js";
+import { buildCirculation } from "./circulation.js";
 
 const viewport = document.querySelector("#viewport");
 const status = document.querySelector("#model-status");
@@ -178,6 +179,13 @@ function cavea() {
         const riser=addSectorSolid(seating,'Cavea | row '+(row+1)+' | sector '+(sector+1)+' | riser '+(fragment+1),
           innerRx+.22,innerRy+.22,innerRx+.52,innerRy+.52,previousTop,top-.04,a0,a1,mats.tufa,20);
         riser.userData={rowIndex:row,riserBottom:previousTop,riserTop:top-.04};
+        // A dressed-stone nosing gives each tread a readable front edge and
+        // protects the exposed seat lip; the continuous tread remains the
+        // load-bearing slab beneath it.
+        const nosing=addSectorSolid(seating,'Cavea | row '+(row+1)+' | sector '+(sector+1)+' | dressed nosing '+(fragment+1),
+          innerRx-.10,innerRy-.10,innerRx+.20,innerRy+.20,top-.11,top,a0,a1,mats.pale,24);
+        nosing.userData={rowIndex:row,detail:"front nosing over continuous tread"};
+
       }
     }
   }
@@ -210,6 +218,7 @@ function site() {
   groundMesh.rotation.x=-Math.PI/2; groundMesh.position.y=-.2; groundMesh.receiveShadow=true; architecture.add(groundMesh);
   buildPrimaryFacade(architecture, mats); buildInnerStructure(structural, mats); buildRadialSupports(structural, mats.tufa); cavea();
   buildHypogeum(architecture, mats);
+  buildCirculation(structural, mats);
   // Elliptical timber arena deck with eight removable lift-trapdoor openings.
   const arenaShape=new THREE.Shape();
   for(let i=0;i<=192;i++){
