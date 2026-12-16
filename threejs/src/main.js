@@ -54,6 +54,7 @@ const mats = {
   tufa: new THREE.MeshStandardMaterial({ color: 0x766653, roughness: 0.96 }),
   concrete: new THREE.MeshStandardMaterial({ color: 0x655744, roughness: 0.94 }),
   brick: new THREE.MeshStandardMaterial({ color: 0x98583c, roughness: 0.94 }),
+  wood: new THREE.MeshStandardMaterial({ color: 0x65452b, roughness: 0.9 }),
   dark: new THREE.MeshStandardMaterial({ color: 0x30271d, roughness: 1 }),
   ground: new THREE.MeshStandardMaterial({ color: 0x625039, roughness: 1 })
 };
@@ -250,7 +251,10 @@ document.querySelector("#toggle-section").addEventListener("click",e=>{
   controls.update();
 });
 document.querySelector("#reset-view").addEventListener("click",()=>{
-  camera.position.copy(initial.position); controls.target.copy(initial.target); controls.update();
+  const sectionActive=document.querySelector("#toggle-section").getAttribute("aria-pressed")==="true";
+  if(sectionActive){camera.position.set(0,92,-340);controls.target.set(0,16,0);}
+  else{camera.position.copy(initial.position);controls.target.copy(initial.target);}
+  controls.update();
 });
 const full=document.querySelector("#fullscreen");
 full.addEventListener("click",async()=>{
