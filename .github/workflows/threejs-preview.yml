@@ -14,7 +14,7 @@ permissions:
 
 concurrency:
   group: colosseum-threejs-preview
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -31,10 +31,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: threejs/package-lock.json
 
       - name: Install dependencies
         working-directory: threejs
-        run: npm install
+        run: npm ci
 
       - name: Build production app
         working-directory: threejs
@@ -44,15 +46,18 @@ jobs:
         working-directory: threejs
         run: |
           npm install --no-save --package-lock=false playwright
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
 
       - name: Capture multi-angle visual previews
         working-directory: threejs
+        timeout-minutes: 3
         run: |
           npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/threejs-preview.log 2>&1 &
-          for attempt in {1..45}; do
+          PREVIEW_PID=$!
+          trap 'kill "$PREVIEW_PID" 2>/dev/null || true' EXIT
+          for attempt in {1..20}; do
             if curl --silent --fail http://127.0.0.1:4173/ > /dev/null; then break; fi
-            sleep 2
+            sleep 1
           done
           curl --silent --fail http://127.0.0.1:4173/ > /dev/null
           PREVIEW_URL=http://127.0.0.1:4173/ node scripts/capture-visual-previews.mjs
