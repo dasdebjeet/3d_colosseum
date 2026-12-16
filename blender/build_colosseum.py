@@ -5096,7 +5096,7 @@ def main():
     expected_rows={int(ob["cavea_row_index"]) for ob in task94_groups["cavea_treads"]}
     active_row_set=set(range(P["cavea_seat_start_row"],P["cavea_seat_end_row"]))
     if expected_rows!=active_row_set:
-        raise RuntimeError("Task 97 exposed cutaway must include all twelve active seating courses")
+        raise RuntimeError("Task 97 exposed cutaway must include all 24 active seating courses")
     riser_rows={int(ob["cavea_row_index"]) for ob in task94_groups["cavea_risers"]}
     if riser_rows!=active_row_set:
         raise RuntimeError("Task 97 exposed cutaway must include matching risers for all active seating courses")
@@ -5162,7 +5162,7 @@ def main():
         "gallery_returns":len(task94_groups["gallery_returns"]),
         "uses_generated_masonry_meshes":True,
         "geometry_modified_for_render":False,
-        "status":"Task 97 exposed north-east cutaway shows the twelve active Ring Wall 1–2 cavea courses with paired retaining webs, all six gallery cross-heads, both radial-vault tiers and matching ring arches/returns; geometry is unchanged",
+        "status":"Task 97 exposed north-east cutaway shows the 24 active Ring Wall 1–2 cavea courses with paired retaining webs, all six gallery cross-heads, both radial-vault tiers and matching ring arches/returns; geometry is unchanged",
     }
 
     # Task 95: validate the first active seating course (global row index 12).
