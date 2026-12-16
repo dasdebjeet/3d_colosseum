@@ -1,0 +1,108 @@
+name: Colosseum — Three.js feature preview
+
+on:
+  push:
+    branches: [feature/threejs-colosseum]
+    paths:
+      - "threejs/**"
+      - "docs/THREEJS_PORT.md"
+      - ".github/workflows/threejs-preview.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: colosseum-threejs-preview
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build native Three.js preview
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out feature branch
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: threejs/package-lock.json
+
+      - name: Install dependencies
+        working-directory: threejs
+        run: npm ci
+
+      - name: Build production app
+        working-directory: threejs
+        run: npm run build
+
+      - name: Verify built preview
+        working-directory: threejs
+        run: |
+          test -s dist/index.html
+          test -s dist/assets/*.js
+          test -s dist/assets/*.css
+          grep -q "three" dist/index.html
+          echo "Three.js static build validated."
+
+      - name: Upload Three.js app artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: colosseum-threejs-${{ github.sha }}
+          path: threejs/dist/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Preserve current Pages site and overlay Three.js preview
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p site
+          wget --mirror --level=3 --no-parent --no-host-directories --cut-dirs=1 \
+            --directory-prefix=site --adjust-extension --convert-links \
+            --domains=dasdebjeet.github.io \
+            --reject-regex '/threejs(/|$)' \
+            https://dasdebjeet.github.io/3d_colosseum/
+          test -s site/index.html
+          mkdir -p site/threejs
+          cp -a threejs/dist/. site/threejs/
+          cat > site/threejs/build-info.json <<JSON
+          {"branch":"${GITHUB_REF_NAME}","commit":"${GITHUB_SHA}","engine":"Three.js","blender_runtime_required":false}
+          JSON
+
+      - name: Upload complete Pages site
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./site
+
+  deploy:
+    name: Publish isolated Three.js preview
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: colosseum-pages-development
+      cancel-in-progress: false
+    environment:
+      name: github-pages-development
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Deploy site with Three.js preview
+        id: deployment
+        uses: actions/deploy-pages@v4
