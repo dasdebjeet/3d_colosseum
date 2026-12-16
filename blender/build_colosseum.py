@@ -98,7 +98,7 @@ P = {
 }
 
 def north_cavea_seat_top_z(row):
-    """Top of each level north seating tread at a row index (12–23).
+    """Top of each level north seating tread across the active seating band.
 
     The first tread soffit starts at the midpoint of Ring Wall 2's height.
     Successive rows rise as discrete flat treads with vertical risers; the
@@ -1348,8 +1348,8 @@ def build_cavea():
                     # Bound this tread by the next row's ellipse. The former
                     # 1.018 radial multiplier made outer treads wider than the
                     # row pitch, causing adjacent seating bands to overlap.
-                    for zz in (z-.26+seat_lift,z+seat_lift):
-                        for tread_rx,tread_ry in ((rx,ry),(next_rx,next_ry)):
+                    for zz in (seat_bottom_z,seat_top_z):
+                        for tread_rx,tread_ry in ((seat_rx,seat_ry),(seat_next_rx,seat_next_ry)):
                             for j in range(n+1):
                                 a=start+(end-start)*j/n
                                 verts.append(ellipse_point(tread_rx,tread_ry,a,zz))
@@ -1371,13 +1371,13 @@ def build_cavea():
                                   WOOD if row>rows-7 else MARBLE if row<5 else TRAV)
                     seat["north_seating_lift_m"]=seat_lift
                     seat["cavea_row_index"]=row
-                    seat["cavea_inner_rx_m"]=rx
-                    seat["cavea_inner_ry_m"]=ry
-                    seat["cavea_outer_rx_m"]=next_rx
-                    seat["cavea_outer_ry_m"]=next_ry
-                    seat["cavea_tread_run_x_m"]=tread_run_x
-                    seat["cavea_tread_run_y_m"]=tread_run_y
-                    seat["cavea_tread_bottom_z_m"]=z-.26+seat_lift
+                    seat["cavea_inner_rx_m"]=seat_rx
+                    seat["cavea_inner_ry_m"]=seat_ry
+                    seat["cavea_outer_rx_m"]=seat_next_rx
+                    seat["cavea_outer_ry_m"]=seat_next_ry
+                    seat["cavea_tread_run_x_m"]=seat_tread_run_x
+                    seat["cavea_tread_run_y_m"]=seat_tread_run_y
+                    seat["cavea_tread_bottom_z_m"]=seat_bottom_z
                     seat["cavea_tread_top_z_m"]=seat_top_z
                     # Close the exposed vertical step between successive
                     # seating treads. These short masonry risers overlap the
@@ -1386,21 +1386,17 @@ def build_cavea():
                     riser=ellipse_wall_sector(
                         "Cavea | row %02d sector %d riser %d"%
                         (row+1,sector+1,fragment),
-                        rx+.22,ry+.22,.30,
-                        (north_cavea_seat_top_z(row)-.26 if row==P["cavea_seat_start_row"]
-                         and math.sin((start+end)*.5)>0 else
-                         north_cavea_seat_top_z(row-1) if math.sin((start+end)*.5)>0
-                         else max(P["cavea_base_floor_top_z_m"],z-P["cavea_row_rise"])),
-                        (north_cavea_seat_top_z(row)-.04 if math.sin((start+end)*.5)>0
-                         else z-.04+seat_lift),
+                        seat_rx+.22,seat_ry+.22,.30,
+                        (seat_bottom_z if row==P["cavea_seat_start_row"] else
+                         (north_cavea_seat_top_z(row-1) if is_north_seating else
+                          seat_base_z-P["cavea_seat_radial_span_rows"]*P["cavea_row_rise"]/(P["cavea_seat_end_row"]-P["cavea_seat_start_row"]))),
+                        seat_top_z-.04,
                         TUFA if row%6==0 else TRAV,start,end,20
                     )
                     riser["cavea_riser_bottom_z_m"]=(
-                        north_cavea_seat_top_z(row)-.26
-                        if row==P["cavea_seat_start_row"] and math.sin((start+end)*.5)>0
-                        else north_cavea_seat_top_z(row-1)
-                        if math.sin((start+end)*.5)>0
-                        else max(P["cavea_base_floor_top_z_m"],z-P["cavea_row_rise"]))
+                        seat_bottom_z if row==P["cavea_seat_start_row"] else
+                        (north_cavea_seat_top_z(row-1) if is_north_seating else
+                         seat_base_z-P["cavea_seat_radial_span_rows"]*P["cavea_row_rise"]/(P["cavea_seat_end_row"]-P["cavea_seat_start_row"])))
                     riser["north_seating_lift_m"]=seat_lift
                     riser["cavea_row_index"]=row
                     riser["cavea_riser_top_z_m"]=(
@@ -3726,8 +3722,10 @@ def validate():
         tread_run_x_checks.append(outer_rx-inner_rx)
         tread_run_y_checks.append(outer_ry-inner_ry)
         assert boundary_error<.001, "Cavea tread does not terminate at its next-row ellipse boundary"
-        assert .90<(outer_rx-inner_rx)<.98 and .90<(outer_ry-inner_ry)<.98, (
-            "Cavea tread radial depth must match the intended single-row pitch"
+        expected_tread_run_x=cavea_run_x/active_seat_rows
+        expected_tread_run_y=cavea_run_y/active_seat_rows
+        assert abs((outer_rx-inner_rx)-expected_tread_run_x)<.001 and abs((outer_ry-inner_ry)-expected_tread_run_y)<.001, (
+            "Cavea tread radial depth must match the doubled-step pitch"
         )
     assert {int(o["cavea_row_index"]) for o in cavea_treads}==set(range(P["cavea_seat_start_row"],P["cavea_seat_end_row"])), "Cavea tread geometry must cover every active seating row"
     cavea_slope_deg=math.degrees(math.atan(cavea_rise/cavea_run_x))
