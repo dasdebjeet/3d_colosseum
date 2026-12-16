@@ -62,6 +62,17 @@ try {
     await capture(desktop, "03-section-oblique", "Full-HD viewport section after horizontal orbit to inspect depth and cut geometry");
   }
 
+  // Focused structural previews are evidence for manual review only. The
+  // script captures them; it does not score or approve their appearance.
+  await desktop.locator("#toggle-structure").click();
+  await desktop.waitForTimeout(250);
+  await capture(desktop, "07-cavea-tiers", "Section view with structural substructure hidden to inspect seating tiers and vomitoria");
+  await desktop.locator("#toggle-seating").click();
+  await desktop.locator("#toggle-structure").click();
+  await desktop.waitForTimeout(250);
+  await capture(desktop, "08-radial-vaults-circulation", "Section view with seating hidden to inspect radial vaults, supports and covered circulation");
+  await desktop.locator("#toggle-seating").click();
+
   await desktop.locator("#toggle-section").click();
   await desktop.locator("#reset-view").click();
   const exteriorBounds = await canvas.boundingBox();
@@ -92,11 +103,11 @@ try {
     capturedAt: new Date().toISOString(),
     screenshots: results,
     errors,
-    passed: results.length === 6 && !errors.some(e => e.type.endsWith("pageerror"))
+    capture_complete: results.length === 8 && !errors.some(e => e.type.endsWith("pageerror")),\n    visual_acceptance: "manual screenshot inspection required"
   };
   await writeFile(`${out}/visual-report.json`, JSON.stringify(report, null, 2));
   console.log(JSON.stringify(report, null, 2));
-  if (!report.passed) process.exitCode = 1;
+  if (!report.capture_complete) process.exitCode = 1;
 } finally {
   await browser.close();
 }
