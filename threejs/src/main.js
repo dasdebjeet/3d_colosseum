@@ -189,14 +189,14 @@ function cavea() {
         // radial-depth masonry riser. The seat slab bears on the same stepped
         // ledge as the radial buttress web; this is not a thin decorative strip.
         if (row>P.seatStart) {
-          // A seating riser is a vertical front face, not a second annular
-          // slab filling the whole tread depth. Keep it at the inner edge of
-          // the current tread and carry it to the walking surface above.
-          const riser=addSectorSolid(seating,'Cavea | row '+(row+1)+' | sector '+(sector+1)+' | full-depth stone riser '+(fragment+1),
-            innerRx-.045,innerRy-.045,innerRx+.205,innerRy+.205,previousTop,top,a0,a1,mats.pale,32);
+          // A narrow, darkened vertical nosing closes the exposed front face
+          // of the tread. Keeping this to 70 mm avoids a second broad annular
+          // strip while making the true 0.36 m riser legible in section.
+          const riser=addSectorSolid(seating,'Cavea | row '+(row+1)+' | sector '+(sector+1)+' | vertical stone riser '+(fragment+1),
+            innerRx-.018,innerRy-.018,innerRx+.052,innerRy+.052,previousTop,top,a0,a1,mats.tufa,32);
           riser.castShadow=false;
           riser.receiveShadow=false;
-          riser.userData={rowIndex:row,riserBottom:previousTop,riserTop:top,detail:"full-depth exposed stone riser at the inner tread edge"};
+          riser.userData={rowIndex:row,riserBottom:previousTop,riserTop:top,detail:"70 mm vertical stone nosing closing the tread front"};
         }
 
       }
