@@ -159,7 +159,7 @@ function cavea() {
     const seatIndex=row-P.seatStart;
     // The 24-row seating band occupies the adopted 11.25 m radial footprint.
     // Keep its outer edge on the same radial datum as the stepped bearing webs.
-    const seatSpanT=P.seatRadialSpan/48;
+    const seatSpanT=P.seatRadialSpan/(rx1-rx0);
     const t0=P.seatStart/rows+seatSpanT*seatIndex/(P.seatEnd-P.seatStart);
     const t1=P.seatStart/rows+seatSpanT*(seatIndex+1)/(P.seatEnd-P.seatStart);
     const innerRx=rx0+(rx1-rx0)*t0,innerRy=ry0+(ry1-ry0)*t0;
