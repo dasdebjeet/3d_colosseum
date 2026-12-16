@@ -265,7 +265,7 @@ const exteriorView = () => narrowViewport()
   ? { position: new THREE.Vector3(0, 180, 440), target: new THREE.Vector3(0, 18, 0) }
   : { position: new THREE.Vector3(0, 112, 245), target: new THREE.Vector3(0, 18, 0) };
 const sectionView = () => narrowViewport()
-  ? { position: new THREE.Vector3(0, 78, -410), target: new THREE.Vector3(0, 14, 0) }
+  ? { position: new THREE.Vector3(0, 70, -360), target: new THREE.Vector3(0, 14, 0) }
   : { position: new THREE.Vector3(0, 50, -185), target: new THREE.Vector3(0, 14, 0) };
 const initial=exteriorView();
 camera.position.copy(initial.position);
