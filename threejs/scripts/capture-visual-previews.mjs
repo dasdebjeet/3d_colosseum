@@ -4,6 +4,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 const baseURL = process.env.PREVIEW_URL || "http://127.0.0.1:4173/";
 const out = "visual-previews";
 await mkdir(out, { recursive: true });
+
 const browser = await chromium.launch({
   headless: true,
   args: ["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader",
@@ -11,62 +12,65 @@ const browser = await chromium.launch({
 });
 const errors = [];
 const results = [];
-const page = await browser.newPage({
-  viewport: { width: 1600, height: 1000 },
-  deviceScaleFactor: 1
-});
-page.on("pageerror", error => errors.push({ type: "pageerror", message: error.message }));
-page.on("console", message => {
-  if (message.type() === "error") errors.push({ type: "console", message: message.text() });
-});
-page.on("requestfailed", request => {
-  errors.push({ type: "requestfailed", url: request.url(), error: request.failure()?.errorText });
-});
 
-async function capture(name, description) {
-  await page.waitForTimeout(1200);
+async function openPreview(page) {
+  await page.goto(baseURL, { waitUntil: "domcontentloaded", timeout: 30000 });
+  await page.locator("#viewport canvas").waitFor({ state: "visible", timeout: 20000 });
+  // Give WebGL a short, bounded window to render; do not wait for network-idle
+  // because animation frames and external font/CDN requests can keep it busy.
+  await page.waitForTimeout(1800);
+}
+
+async function capture(page, name, description) {
+  await page.screenshot({
+    path: `${out}/${name}.png`,
+    fullPage: false,
+    animations: "disabled",
+    timeout: 15000
+  });
   const status = await page.locator("#model-status").textContent().catch(() => "status unavailable");
-  await page.screenshot({ path: `${out}/${name}.png`, fullPage: true, animations: "disabled" });
   results.push({ file: `${name}.png`, description, status: status?.trim() });
 }
 
+const desktop = await browser.newPage({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 1 });
+desktop.on("pageerror", error => errors.push({ type: "desktop-pageerror", message: error.message }));
+desktop.on("console", message => {
+  if (message.type() === "error") errors.push({ type: "desktop-console", message: message.text() });
+});
+desktop.on("requestfailed", request => {
+  errors.push({ type: "requestfailed", url: request.url(), error: request.failure()?.errorText });
+});
+
 try {
-  await page.goto(baseURL, { waitUntil: "networkidle", timeout: 90000 });
-  await page.locator("#viewport canvas").waitFor({ state: "visible", timeout: 90000 });
-  await page.waitForFunction(() => {
-    const s = document.querySelector("#model-status")?.textContent || "";
-    return !/initialis|building|loading/i.test(s);
-  }, { timeout: 90000 }).catch(() => {});
-  await page.waitForTimeout(3500);
-  await capture("01-exterior-front", "Default exterior camera, desktop");
+  await openPreview(desktop);
+  await capture(desktop, "01-exterior-front", "Default exterior camera, desktop");
 
-  const reset = page.locator("#reset-view");
-  await reset.click();
-  await page.locator("#toggle-section").click();
-  await page.waitForTimeout(1800);
-  await capture("02-section-cut", "Central architectural section exposing facade, cavea and hypogeum");
+  await desktop.locator("#reset-view").click();
+  await desktop.locator("#toggle-section").click();
+  await desktop.waitForTimeout(350);
+  await capture(desktop, "02-section-cut", "Central architectural section exposing facade, cavea and hypogeum");
 
-  const canvas = page.locator("#viewport canvas");
+  const canvas = desktop.locator("#viewport canvas");
   const bounds = await canvas.boundingBox();
   if (bounds) {
-    await page.mouse.move(bounds.x + bounds.width * .58, bounds.y + bounds.height * .55);
-    await page.mouse.down();
-    await page.mouse.move(bounds.x + bounds.width * .78, bounds.y + bounds.height * .55, { steps: 18 });
-    await page.mouse.up();
-    await page.waitForTimeout(1000);
-    await capture("03-section-oblique", "Section after horizontal orbit to inspect depth and cut geometry");
+    await desktop.mouse.move(bounds.x + bounds.width * .58, bounds.y + bounds.height * .55);
+    await desktop.mouse.down();
+    await desktop.mouse.move(bounds.x + bounds.width * .78, bounds.y + bounds.height * .55, { steps: 8 });
+    await desktop.mouse.up();
+    await desktop.waitForTimeout(350);
+    await capture(desktop, "03-section-oblique", "Section after horizontal orbit to inspect depth and cut geometry");
   }
 
-  await page.locator("#toggle-section").click();
-  await reset.click();
-  const b2 = await canvas.boundingBox();
-  if (b2) {
-    await page.mouse.move(b2.x + b2.width * .5, b2.y + b2.height * .5);
-    await page.mouse.down();
-    await page.mouse.move(b2.x + b2.width * .72, b2.y + b2.height * .58, { steps: 18 });
-    await page.mouse.up();
+  await desktop.locator("#toggle-section").click();
+  await desktop.locator("#reset-view").click();
+  const exteriorBounds = await canvas.boundingBox();
+  if (exteriorBounds) {
+    await desktop.mouse.move(exteriorBounds.x + exteriorBounds.width * .5, exteriorBounds.y + exteriorBounds.height * .5);
+    await desktop.mouse.down();
+    await desktop.mouse.move(exteriorBounds.x + exteriorBounds.width * .72, exteriorBounds.y + exteriorBounds.height * .58, { steps: 8 });
+    await desktop.mouse.up();
   }
-  await capture("04-exterior-oblique", "Exterior orbit angle, desktop");
+  await capture(desktop, "04-exterior-oblique", "Exterior orbit angle, desktop");
 
   const mobile = await browser.newPage({
     viewport: { width: 390, height: 844 },
@@ -75,15 +79,11 @@ try {
     hasTouch: true
   });
   mobile.on("pageerror", error => errors.push({ type: "mobile-pageerror", message: error.message }));
-  await mobile.goto(baseURL, { waitUntil: "networkidle", timeout: 90000 });
-  await mobile.locator("#viewport canvas").waitFor({ state: "visible", timeout: 90000 });
-  await mobile.waitForTimeout(3500);
-  await mobile.screenshot({ path: `${out}/05-mobile-exterior.png`, fullPage: true, animations: "disabled" });
-  results.push({ file: "05-mobile-exterior.png", description: "Mobile viewport and touch layout" });
+  await openPreview(mobile);
+  await capture(mobile, "05-mobile-exterior", "Mobile viewport and touch layout");
   await mobile.locator("#toggle-section").click();
-  await mobile.waitForTimeout(1200);
-  await mobile.screenshot({ path: `${out}/06-mobile-section.png`, fullPage: true, animations: "disabled" });
-  results.push({ file: "06-mobile-section.png", description: "Mobile architectural section layout" });
+  await mobile.waitForTimeout(350);
+  await capture(mobile, "06-mobile-section", "Mobile architectural section layout");
   await mobile.close();
 
   const report = {
@@ -91,7 +91,7 @@ try {
     capturedAt: new Date().toISOString(),
     screenshots: results,
     errors,
-    passed: results.length >= 5 && !errors.some(e => e.type === "pageerror")
+    passed: results.length === 6 && !errors.some(e => e.type.endsWith("pageerror"))
   };
   await writeFile(`${out}/visual-report.json`, JSON.stringify(report, null, 2));
   console.log(JSON.stringify(report, null, 2));
