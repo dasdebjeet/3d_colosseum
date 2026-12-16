@@ -48,7 +48,7 @@ jobs:
 
       - name: Capture multi-angle visual previews
         working-directory: threejs
-        timeout-minutes: 3
+        timeout-minutes: 6
         run: |
           npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/threejs-preview.log 2>&1 &
           PREVIEW_PID=$!
