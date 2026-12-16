@@ -65,6 +65,37 @@ function buildCaveaRadialMasonry(group,material){
    vertices,[[0,1,2,3],[4,7,6,5],[0,4,5,1],[1,5,6,2],[2,6,7,3],[3,7,4,0]],material);
  }
 }
+function radialPier(group,name,angle,t,rx0,ry0,rx1,ry1,side,material){
+ const rx=rx0+(rx1-rx0)*t,ry=ry0+(ry1-ry0)*t;
+ const x=rx*Math.cos(angle),z=ry*Math.sin(angle);
+ const tx=-rx*Math.sin(angle),tz=ry*Math.cos(angle),len=Math.hypot(tx,tz);
+ const ux=tx/len,uz=tz/len;
+ const cx=x+ux*side*8.2,cz=z+uz*side*8.2;
+ const bottom=1.8,top=1.8+t*(ROWS*RISE)-.02;
+ const geometry=new THREE.BoxGeometry(1.8,top-bottom,1.35);
+ const pier=new THREE.Mesh(geometry,material);
+ pier.name=name;pier.position.set(cx,(bottom+top)/2,cz);pier.rotation.y=-angle;
+ pier.castShadow=true;pier.receiveShadow=true;group.add(pier);
+ return {x:cx,z:cz,top,t};
+}
+function radialArchBridge(group,name,angle,side,left,right,material){
+ const half=Math.max(1.15,Math.hypot(right.x-left.x,right.z-left.z)/2+.12);
+ const inner=half-.38,outer=half+.08;
+ const spring=Math.min(left.top,right.top)-1.52;
+ const shape=new THREE.Shape();
+ shape.moveTo(-outer,0);
+ shape.quadraticCurveTo(0,outer*2,outer,0);
+ shape.lineTo(inner,0);
+ shape.quadraticCurveTo(0,inner*2,-inner,0);
+ shape.closePath();
+ const geometry=new THREE.ExtrudeGeometry(shape,{depth:1.35,bevelEnabled:false,curveSegments:20});
+ geometry.translate(0,spring,-.675);
+ const arch=new THREE.Mesh(geometry,material);
+ arch.name=name;
+ arch.position.set((left.x+right.x)/2,spring,(left.z+right.z)/2);
+ arch.rotation.y=-angle;
+ arch.castShadow=true;arch.receiveShadow=true;group.add(arch);
+}
 export function buildRadialSupports(group,mats){
  const rx0=ARENA[0]+3,ry0=ARENA[1]+3,rx1=OUTER[0]-8,ry1=OUTER[1]-8;
  buildCaveaRadialMasonry(group,mats.tufa);
@@ -72,22 +103,19 @@ export function buildRadialSupports(group,mats){
  for(let lane=0;lane<lanes.length;lane++){
   const a=lanes[lane],lift=lane===1?-.30:0;
   for(const side of [-1,1]){
-   const verts=[],faces=[],tangent=[-Math.sin(a),Math.cos(a)];
-   for(let i=0;i<=segments;i++){
-    const t=.055+.945*i/segments,rx=rx0+(rx1-rx0)*t,ry=ry0+(ry1-ry0)*t,[x,z]=point(rx,ry,a);
-    const cx=x+tangent[0]*side*halfWidth,cz=z+tangent[1]*side*halfWidth;
-    const top=1.8+t*(ROWS*RISE)+lift-.02;
-    for(const off of [-thickness/2,thickness/2]){
-     const px=cx+tangent[0]*off,pz=cz+tangent[1]*off;
-     verts.push(px,1.8,pz,px,top,pz);
-    }
+   const supportCount=10,firstT=.07,lastT=.93;
+   const piers=[];
+   for(let i=0;i<supportCount;i++){
+    const t=firstT+(lastT-firstT)*(i+.5)/supportCount;
+    piers.push(radialPier(group,
+     `Radial stair support | lane ${lane+1} | ${side<0?"left":"right"} | masonry pier ${i+1}`,
+     a,t,rx0,ry0,rx1,ry1,side,mats.tufa));
    }
-   for(let i=0;i<segments;i++){
-    const q=i*4,n=q+4;
-    faces.push([q,n,n+2,q+2],[q+1,q+3,n+3,n+1],[q,q+1,n+1,n],[q+2,n+2,n+3,q+3]);
+   for(let i=0;i<piers.length-1;i++){
+    radialArchBridge(group,
+     `Radial stair support | lane ${lane+1} | ${side<0?"left":"right"} | relieving arch ${i+1}`,
+     a,side,piers[i],piers[i+1],mats.concrete);
    }
-   faces.push([0,2,3,1],[segments*4,segments*4+1,segments*4+3,segments*4+2]);
-   addClosedMesh(group,`Radial stair support | lane ${lane+1} | ${side<0?"left":"right"} | full-height retaining web`,verts,faces,mats.tufa);
    structuralBand(group,`Radial stair support | lane ${lane+1} | ${side<0?"left":"right"} | continuous foundation shoe`,a,side,1.12,1.80,2.30,mats.concrete);
    structuralBand(group,`Radial stair support | lane ${lane+1} | ${side<0?"left":"right"} | sloping stone coping`,a,side,.82,
      t=>1.8+t*(ROWS*RISE)+lift-.20,
