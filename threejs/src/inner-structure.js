@@ -106,62 +106,58 @@ function buildArcadeStory(group,level,offsetZ,mats){
     addBlock(group,`Ambulacrum L${level} | radial wall return ${i+1}`,c,t,n,1.2,1.8,wallTop-wallBottom,mats.tufa);
   }
 }
-function radialVaultRib(group,name,p0,p1,rise,depth,material,steps=28){
-  const vertices=[],indices=[];
-  const axis=new THREE.Vector3(p1.x-p0.x,0,p1.z-p0.z).normalize();
-  const normal=new THREE.Vector3(-axis.z,0,axis.x);
-  for(const side of [-1,1]){
-    for(const layer of [0,1]){
-      for(let i=0;i<=steps;i++){
-        const t=i/steps,p=p0.clone().lerp(p1,t);
-        p.y+=(rise+layer*.32)*Math.sin(Math.PI*t);
-        p.addScaledVector(normal,side*depth/2);
-        vertices.push(p.x,p.y,p.z);
-      }
-    }
-  }
-  const stride=steps+1,layerSize=stride*2;
-  const ix=(side,layer,i)=>side*layerSize+layer*stride+i;
-  const face=(a,b,c,d)=>indices.push(a,b,c,a,c,d);
-  for(let i=0;i<steps;i++){
-    face(ix(0,0,i),ix(0,0,i+1),ix(0,1,i+1),ix(0,1,i));
-    face(ix(1,0,i+1),ix(1,0,i),ix(1,1,i),ix(1,1,i+1));
-    face(ix(0,0,i),ix(1,0,i),ix(1,0,i+1),ix(0,0,i+1));
-    face(ix(0,1,i+1),ix(1,1,i+1),ix(1,1,i),ix(0,1,i));
-  }
-  face(ix(0,0,0),ix(0,1,0),ix(1,1,0),ix(1,0,0));
-  face(ix(0,0,steps),ix(1,0,steps),ix(1,1,steps),ix(0,1,steps));
-  const geometry=new THREE.BufferGeometry();
-  geometry.setAttribute("position",new THREE.Float32BufferAttribute(vertices,3));
-  geometry.setIndex(indices);geometry.computeVertexNormals();geometry.computeBoundingSphere();
-  const rib=new THREE.Mesh(geometry,material);
-  rib.name=name;rib.castShadow=true;rib.receiveShadow=true;group.add(rib);
-  return rib;
-}
 function buildVaultTier(group,tier,mats){
-  const lower=tier*12,upper=(tier+1)*12,[rx0,ry0]=ringRadii(lower),[rx1,ry1]=ringRadii(upper);
-  const galleryY=row=>1.8+row*RISE+.04;
-  const lowerZ=galleryY(lower)-1.10,upperZ=galleryY(upper)-1.10;
+  const lower=tier*12,upper=(tier+1)*12;
+  const [rx0,ry0]=ringRadii(lower),[rx1,ry1]=ringRadii(upper);
   const bearing=(rx,ry,a)=>ellipse(rx,ry,a).addScaledVector(normalAt(rx,ry,a),BEARING);
-  for(let i=0;i<BAYS;i++){
-    const a0=2*Math.PI*(i+.5)/BAYS,a1=2*Math.PI*(i+1.5)/BAYS,amid=(a0+a1)/2;
-    const p0=bearing(rx0,ry0,amid).setY(lowerZ),p1=bearing(rx1,ry1,amid).setY(upperZ);
-    radialVaultRib(group,"Radial vault T"+tier+" | bay "+(i+1)+" | inclined voussoir rib",p0,p1,.80,2.2,mats.concrete,28);
-  }
-  const angularSteps=16,radialSteps=24,layerSize=(angularSteps+1)*(radialSteps+1);
+  // The three ambulacra share a normalized first-storey bearing datum.
+  // Radial ribs span horizontally between their concentric bearing rings.
+  const galleryDatum=1.8+12*RISE+.04;
+  const spring=galleryDatum-1.10;
+  const ribRise=.20,meanRibRise=.475,junctionOverlap=.95;
+  const ribWidthByBay=[];
   for(let i=0;i<BAYS;i++){
     const a0=2*Math.PI*(i+.5)/BAYS,a1=2*Math.PI*(i+1.5)/BAYS;
-    const lo0=bearing(rx0,ry0,a0),lo1=bearing(rx0,ry0,a1),hi0=bearing(rx1,ry1,a0),hi1=bearing(rx1,ry1,a1);
+    const amid=(a0+a1)*.5;
+    const p0=bearing(rx0,ry0,amid),p1=bearing(rx1,ry1,amid);
+    const chord=new THREE.Vector3(p1.x-p0.x,0,p1.z-p0.z);
+    const span=chord.length(),axis=chord.normalize();
+    const depthAxis=new THREE.Vector3(-axis.z,0,axis.x);
+    const center=p0.clone().add(p1).multiplyScalar(.5);
+    const meshWidth=span+2*junctionOverlap;
+    ribWidthByBay.push(meshWidth);
+    archRing(group,`Radial vault T${tier} | bay ${i+1} | keyed voussoir rib`,
+      center,axis,depthAxis,meshWidth,ribRise,spring,2.2,mats.concrete,24);
+  }
+  // Double-curved intrados panels close each bay between neighbouring ribs.
+  // Their edge profile is sampled from the same mean rib curve so the webs
+  // merge into the voussoir ribs instead of ending as independent sheets.
+  const angularSteps=16,radialSteps=24;
+  const layerSize=(angularSteps+1)*(radialSteps+1);
+  for(let i=0;i<BAYS;i++){
+    const a0=2*Math.PI*(i+.5)/BAYS,a1=2*Math.PI*(i+1.5)/BAYS;
+    const lo0=bearing(rx0,ry0,a0),lo1=bearing(rx0,ry0,a1);
+    const hi0=bearing(rx1,ry1,a0),hi1=bearing(rx1,ry1,a1);
     const vertices=[],indices=[];
-    for(let layer=0;layer<2;layer++)for(let ai=0;ai<=angularSteps;ai++)for(let ri=0;ri<=radialSteps;ri++){
-      const u=ai/angularSteps,t=ri/radialSteps;
-      const low=lo0.clone().lerp(lo1,u),high=hi0.clone().lerp(hi1,u),p=low.clone().lerp(high,t);
-      const radial=Math.sqrt(Math.max(0,1-(2*t-1)**2)),arch=Math.sqrt(Math.max(0,1-(2*u-1)**2));
-      // The passage rises with the gallery system; the web adds radial and transverse vault curvature.
-      const crown=.20*radial+.60*arch;
-      vertices.push(p.x,lowerZ+(upperZ-lowerZ)*t+crown+(layer===0?.32:0),p.z);
+    for(let layer=0;layer<2;layer++){
+      const thicknessOffset=.32*layer;
+      for(let ai=0;ai<=angularSteps;ai++){
+        const u=ai/angularSteps;
+        for(let ri=0;ri<=radialSteps;ri++){
+          const t=ri/radialSteps;
+          const low=lo0.clone().lerp(lo1,u);
+          const high=hi0.clone().lerp(hi1,u);
+          const p=low.lerp(high,t);
+          const radialProfile=Math.sqrt(Math.max(0,1-(2*t-1)**2));
+          const bayProfile=Math.sqrt(Math.max(0,1-(2*u-1)**2));
+          const radialRib=meanRibRise*radialProfile;
+          const radialCrown=.60*radialProfile*bayProfile;
+          const crossBayCrown=.80*radialProfile*bayProfile;
+          vertices.push(p.x,spring+radialRib+radialCrown+crossBayCrown-thicknessOffset,p.z);
+        }
+      }
     }
-    const ix=(l,a,r)=>l*layerSize+a*(radialSteps+1)+r;
+    const ix=(layer,a,r)=>layer*layerSize+a*(radialSteps+1)+r;
     for(let a=0;a<angularSteps;a++)for(let r=0;r<radialSteps;r++){
       indices.push(ix(0,a,r),ix(0,a,r+1),ix(0,a+1,r+1),ix(0,a,r+1),ix(0,a+1,r+1),ix(0,a+1,r));
       indices.push(ix(1,a,r),ix(1,a+1,r),ix(1,a+1,r+1),ix(1,a,r),ix(1,a+1,r+1),ix(1,a,r+1));
@@ -174,10 +170,16 @@ function buildVaultTier(group,tier,mats){
       indices.push(ix(0,a+1,0),ix(1,a+1,0),ix(1,a,0),ix(0,a+1,0),ix(1,a,0),ix(0,a,0));
       indices.push(ix(0,a,radialSteps),ix(1,a,radialSteps),ix(1,a+1,radialSteps),ix(0,a,radialSteps),ix(1,a+1,radialSteps),ix(0,a+1,radialSteps));
     }
-    mesh(group,`Radial vault T${tier} | bay ${i+1} | double-curved masonry web`,vertices,indices,mats.concrete);
+    const geometry=new THREE.BufferGeometry();
+    geometry.setAttribute("position",new THREE.Float32BufferAttribute(vertices,3));
+    geometry.setIndex(indices);geometry.computeVertexNormals();geometry.computeBoundingSphere();
+    const web=new THREE.Mesh(geometry,mats.concrete);
+    web.name=`Radial vault T${tier} | bay ${i+1} | double-curved masonry web`;
+    web.castShadow=true;web.receiveShadow=true;group.add(web);
   }
+  // Continuous annular bearing course receives the outer springing of every web.
   annularFloor(group,`Radial vault T${tier} | continuous upper bearing course`,
-    rx1-1.1,ry1-1.1,rx1+1.1,ry1+1.1,upperZ-.34,.74,mats.tufa,640);
+    rx1-1.1,ry1-1.1,rx1+1.1,ry1+1.1,galleryDatum-.34,.74,mats.tufa,640);
 }
 export function buildInnerStructure(group,mats){
   buildArcadeStory(group,1,0,mats);
