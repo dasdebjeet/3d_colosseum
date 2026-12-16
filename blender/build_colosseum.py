@@ -80,7 +80,7 @@ P = {
     "north_cavea_arch_crown_z_m": 7.30,
     "north_cavea_seat_start_soffit_z_m": 8.345,
     "north_cavea_seat_end_top_z_m": 17.56,  # baseline endpoint before experimental height scaling
-    "cavea_seat_height_multiplier": 10.0,
+    "cavea_seat_height_multiplier": 2.0,
     "ring_wall_2_head_z_m": 17.21,
     "north_cavea_wall_head_gap_m": 0.35,
     # Raise all three inner annular wall crowns equally around north and south.
@@ -1305,7 +1305,7 @@ def build_cavea():
                 base_start=sector*math.pi/2+.12
                 base_end=(sector+1)*math.pi/2-.12
                 is_north_seating=math.sin((base_start+base_end)*.5)>0
-                # Apply the same experimental 10x vertical profile to both
+                # Apply the same experimental 2x vertical profile to both
                 # surviving north and damaged south seating fragments.
                 seat_lift=north_cavea_seat_lift_at_row(row)
                 # Double the tread count inside the original radial band: the
@@ -3731,7 +3731,7 @@ def validate():
     assert {int(o["cavea_row_index"]) for o in cavea_treads}==set(range(P["cavea_seat_start_row"],P["cavea_seat_end_row"])), "Cavea tread geometry must cover every active seating row"
     cavea_slope_deg=math.degrees(math.atan(cavea_rise/cavea_run_x))
     # The lower seating soffit stays anchored at Ring Wall 2's vertical
-    # midpoint. The experimental 10x profile intentionally extends far above
+    # midpoint. The experimental 2x profile intentionally extends far above
     # the wall head so its proportions can be reviewed before refinement.
     first_soffit=north_cavea_seat_top_z(P["cavea_seat_start_row"])-.26
     last_top=north_cavea_seat_top_z(P["cavea_seat_end_row"]-1)
@@ -3749,7 +3749,7 @@ def validate():
           (P["north_cavea_seat_start_soffit_z_m"]+.26))
         *P["cavea_seat_height_multiplier"]
     )
-    assert abs(last_top-expected_last_top)<.001, "10x seating profile endpoint must match its configured vertical scale"
+    assert abs(last_top-expected_last_top)<.001, "2x seating profile endpoint must match its configured vertical scale"
     assert abs(cavea_run_x-cavea_run_y)<.001, "Expanded cavea must retain a consistent radial run on both ellipse axes"
     assert abs(cavea_run_x-11.25)<.001, "Task 90 active seating radial run must be 11.25 m"
     north_seat_slope_deg=math.degrees(math.atan(
@@ -3758,7 +3758,7 @@ def validate():
         (cavea_run_x*(P["cavea_seat_end_row"]-P["cavea_seat_start_row"]-1)/
          (P["cavea_seat_end_row"]-P["cavea_seat_start_row"]))))
     # Each course remains a level tread with a discrete vertical riser.
-    assert 82.0<north_seat_slope_deg<84.0, "Experimental 10x seating profile must retain its expected steep grade"
+    assert 58.0<north_seat_slope_deg<60.0, "Experimental 2x seating profile must retain its expected steep grade"
     task90_expanded_seating_footprint={
         "outer_ellipse_rx_m":P["outer_rx"],
         "outer_ellipse_ry_m":P["outer_ry"],
@@ -3779,7 +3779,7 @@ def validate():
         "ring_arch_crown_bearing_error_m":ring_arch_bearing_errors,
         "seat_height_multiplier":P["cavea_seat_height_multiplier"],
         "north_and_south_seating_share_profile":True,
-        "north_seat_lift_m":"row-dependent; baseline vertical rise multiplied by the experimental 10x factor",
+        "north_seat_lift_m":"row-dependent; baseline vertical rise multiplied by the experimental 2x factor",
         "actual_tread_fragment_count":len(cavea_treads),
         "unique_seating_rows_validated":len({int(o["cavea_row_index"]) for o in cavea_treads}),
         "tread_radial_run_x_min_m":round(min(tread_run_x_checks),4),
@@ -3790,7 +3790,7 @@ def validate():
         "adjacent_row_tread_overlap_m":0.0,
         "second_arcade_ellipse_rx_m":P["outer_rx"]-6.0,
         "second_arcade_ellipse_ry_m":P["outer_ry"]-6.0,
-        "status":"experimental 10x seating height applied to north and south seating fragments; lower bearing datum and radial footprint are unchanged; Ring Wall geometry is unchanged"
+        "status":"experimental 2x seating height applied to north and south seating fragments; lower bearing datum and radial footprint are unchanged; Ring Wall geometry is unchanged"
     }
 
     return {"task47_transformed_bearing_interface":task47_bearing_metrics,
