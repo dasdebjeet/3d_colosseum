@@ -36,7 +36,7 @@ function buildCaveaRadialMasonry(group,material){
  // The radial buttress webs are full-depth masonry supports with arched
  // ambulatory openings. Their upper bearing edge follows the 24 seat soffits.
  const rx0=ARENA[0]+3,ry0=ARENA[1]+3,rx1=OUTER[0]-8,ry1=OUTER[1]-8;
- const t0=.25,t1=.25+11.25/48,baseY=7.30,innerTop=7.75,outerTop=15.87;
+ const t0=.25,t1=.25+11.25/(rx1-rx0),baseY=7.30,innerTop=7.75,outerTop=15.87;
  const wallAngles=40,depth=1.55,seatRows=24;
  for(let i=0;i<wallAngles;i++){
   const angle=(i+.5)*Math.PI*2/wallAngles;
