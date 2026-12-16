@@ -17,3 +17,29 @@ p{color:#b9b5aa;line-height:1.7}.viewport-wrap{border:1px solid #ffffff2a;border
 #model-status,.meta{font:11px ui-monospace,monospace;color:#b2a58d}.notes{max-width:850px;padding:28px 4px 60px}.notes h2{font-size:20px;font-weight:500}.notes p{font-size:14px}
 #viewport:fullscreen{width:100vw;height:100vh;max-height:none;border:0;border-radius:0}
 @media(max-width:700px){.topbar{height:auto;min-height:60px;padding:10px 14px;gap:10px}.top-actions button{font-size:12px;padding:8px 10px}main{padding:22px 12px 40px}#viewport{height:66svh;min-height:360px}.model-toolbar{align-items:flex-start;flex-direction:column}.view-actions{width:100%}.view-actions button{flex:1;font-size:12px}}
+
+
+/* Optional high-contrast white workspace for clearer mobile model inspection. */
+.toolbar-leading{display:flex;align-items:center;gap:12px;min-width:0}
+#toggle-theme{white-space:nowrap;border-color:#c5a978;color:#e4c995;background:#343128}
+body[data-theme="light"]{color-scheme:light;background:radial-gradient(ellipse at 50% 20%,#fff 0,#eef0f2 68%);color:#24272b}
+body[data-theme="light"] .topbar{background:#f8f9faeF;border-bottom-color:#00000018}
+body[data-theme="light"] .wordmark{color:#25292e}
+body[data-theme="light"] .wordmark span{color:#8b6b3e}
+body[data-theme="light"] button{color:#34383d;background:#fff;border-color:#00000024}
+body[data-theme="light"] button:hover{background:#e9edf1}
+body[data-theme="light"] button[aria-pressed=true]{border-color:#9a7542;color:#765629}
+body[data-theme="light"] h1,body[data-theme="light"] .notes h2{color:#24272b}
+body[data-theme="light"] p{color:#59616a}
+body[data-theme="light"] .eyebrow,body[data-theme="light"] #model-status,body[data-theme="light"] .meta{color:#80633b}
+body[data-theme="light"] .viewport-wrap{background:#e8ebee;border-color:#c9ced3;box-shadow:0 20px 60px #26344220}
+body[data-theme="light"] #viewport{background:radial-gradient(ellipse at 50% 42%,#fff 0,#e2e7ec 72%,#d7dde3)}
+body[data-theme="light"] .model-toolbar{border-top-color:#c9ced3}
+body[data-theme="light"] #loading{color:#59616a}
+body[data-theme="light"] #toggle-theme{background:#fff;color:#765629;border-color:#b89a6b}
+@media(max-width:700px){
+  .model-toolbar{flex-direction:column;align-items:stretch}
+  .toolbar-leading{width:100%;justify-content:space-between}
+  #toggle-theme{min-height:38px;padding:8px 11px;font-size:12px}
+  .view-actions button{min-width:0;padding:9px 7px}
+}
