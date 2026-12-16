@@ -61,7 +61,10 @@ function makeContinuousBarrelWeb(group,lane,angle,material){
         const theta=Math.PI*transverse/transverseSteps;
         const offset=-1.9*Math.cos(theta);
         const p=station.center.clone().addScaledVector(station.tangent,offset);
-        vertices.push(p.x,station.floorY+1.9+1.85*Math.sin(theta)+layer*.72,p.z);
+        const normal=station.tangent.clone().multiplyScalar(-Math.cos(theta))
+          .add(new THREE.Vector3(0,Math.sin(theta),0)).normalize();
+        p.addScaledVector(normal,layer===0?-.36:.36);
+        vertices.push(p.x,station.floorY+1.9+1.85*Math.sin(theta)+normal.y*(layer===0?-.36:.36),p.z);
       }
     }
   }
@@ -86,7 +89,7 @@ function makeContinuousBarrelWeb(group,lane,angle,material){
   geometry.setAttribute("position",new THREE.Float32BufferAttribute(vertices,3));
   geometry.setIndex(indices);geometry.computeVertexNormals();geometry.computeBoundingSphere();
   const web=addMesh(group,`Vomitoria | lane ${lane} | continuous barrel-vault web`,geometry,material);
-  web.userData={floorDatum:"procedural wall-base profile; not a surveyed floor",intradosRise:1.85,shellThickness:.35};
+  web.userData={floorDatum:"procedural wall-base profile; not a surveyed floor",intradosRise:1.85,shellThickness:.72};
 }
 export function buildCirculation(group,mats){
   // Three surviving radial access routes. The southernmost passage is omitted
