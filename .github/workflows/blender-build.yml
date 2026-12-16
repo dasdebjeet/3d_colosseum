@@ -36,7 +36,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:
-      COLOSSEUM_PREVIEW_PROFILE: ${{ github.event_name == 'workflow_dispatch' && inputs.profile || (github.event_name == 'push' && 'full' || 'quick') }}
+      COLOSSEUM_PREVIEW_PROFILE: ${{ github.event_name == 'workflow_dispatch' && inputs.profile || 'quick' }}
       BLENDER_VERSION: "5.3.1"
       BLENDER_ARCHIVE: blender-5.3.1-linux-x64.tar.xz
       BLENDER_BASE_URL: https://download.blender.org/release/Blender5.3
@@ -411,6 +411,49 @@ jobs:
           </body>
           </html>
           HTML
+          if [[ "$COLOSSEUM_PREVIEW_PROFILE" == "quick" ]]; then
+            cat > site/development/index.html <<'QUICK_HTML'
+          <!doctype html>
+          <html lang="en">
+          <head>
+            <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+            <meta name="theme-color" content="#171916"><title>Colosseum — Quick development build</title>
+            <style>
+              :root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#171916;color:#eee9df}
+              *{box-sizing:border-box}body{max-width:1200px;margin:0 auto;padding:clamp(18px,4vw,48px)}
+              h1{font-size:clamp(36px,6vw,64px);font-weight:500;letter-spacing:-.045em;margin:.4rem 0}
+              p{color:#b9b5aa;line-height:1.65}.eyebrow,.meta{font:11px ui-monospace,monospace;color:#c5a978;letter-spacing:.12em}
+              .viewer{width:100%;height:min(72svh,720px);min-height:360px;border:1px solid #ffffff2b;border-radius:14px;background:#24231f}
+              .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin:24px 0}
+              figure{margin:0;border:1px solid #ffffff20;border-radius:10px;overflow:hidden;background:#ffffff08}
+              figure img{display:block;width:100%;height:auto}figcaption{padding:10px 13px;color:#c9c2b4;font-size:13px}
+              a{color:#d8c39a}.downloads{display:flex;gap:14px;flex-wrap:wrap;margin:22px 0}
+              .downloads a{padding:11px 14px;border:1px solid #ffffff2b;border-radius:8px;text-decoration:none}
+            </style>
+          </head>
+          <body>
+            <p class="eyebrow">3D COLOSSEUM / QUICK DEVELOPMENT BUILD</p>
+            <h1>Geometry iteration preview</h1>
+            <p>Fast development build. The architectural geometry is generated at the same quality as a Full Build; this profile renders only the essential inspection views.</p>
+            <h2>Interactive 3D model</h2>
+            <model-viewer class="viewer" src="colosseum.glb" alt="Interactive 3D Colosseum model" camera-controls touch-action="pan-y" shadow-intensity="0.65" exposure="0.95" environment-image="neutral" camera-orbit="35deg 68deg auto" loading="lazy" reveal="auto" max-pixel-ratio="1.25"></model-viewer>
+            <h2>Essential review renders</h2>
+            <section class="gallery">
+              <figure><img src="colosseum-three-quarter.png" alt="Three-quarter view"><figcaption>Three-quarter view</figcaption></figure>
+              <figure><img src="colosseum-interior-wall.png" alt="Interior wall"><figcaption>Interior wall</figcaption></figure>
+              <figure><img src="colosseum-top.png" alt="Top view"><figcaption>Top view</figcaption></figure>
+              <figure><img src="colosseum-cutaway.png" alt="Structural cutaway"><figcaption>Structural cutaway</figcaption></figure>
+              <figure><img src="colosseum-inner-bearing-plan.png" alt="Inner bearing plan"><figcaption>Inner bearing plan</figcaption></figure>
+              <figure><img src="colosseum-inner-bearing-elevation.png" alt="Inner bearing elevation"><figcaption>Inner bearing elevation</figcaption></figure>
+            </section>
+            <nav class="downloads"><a href="colosseum.blend" download>Download Blender project (.blend)</a><a href="build-report.json">Geometry report</a><a href="preview-renders.json">Render QA report</a></nav>
+            <p class="meta">PROFILE: QUICK · COMMIT: BUILD_COMMIT_PLACEHOLDER · ACTIONS RUN: BUILD_RUN_PLACEHOLDER</p>
+            <p><a href="../previews/">Build archive</a> · <a href="../">Project home</a></p>
+            <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
+          </body>
+          </html>
+          QUICK_HTML
+          fi
           sed -i "s/BUILD_COMMIT_PLACEHOLDER/$BUILD_COMMIT/g; s/BUILD_RUN_PLACEHOLDER/$RUN_NUMBER/g" site/development/index.html
           cp site/development/index.html "site/previews/$BUILD_COMMIT/index.html"
 
