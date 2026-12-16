@@ -68,19 +68,19 @@ P = {
     "facade_levels": [0.0, 12.0, 24.0, 36.0],
     "level_heights": [12.0, 12.0, 12.0, 12.5],
     "bays": 80, "facade_depth": 4.2,
-    # The Ring Wall 1–2 cavea rises from Ring Wall 1's arch crown to just
-    # below Ring Wall 2's wall head. The global 48-row structural grid remains
-    # unchanged for stairs, galleries and vaults.
+    # The Ring Wall 1–2 cavea begins at the midpoint of Ring Wall 2 and rises
+    # in discrete horizontal treads to a clear 0.35 m above its wall head.
+    # The global 48-row structural grid remains unchanged for stairs, galleries and vaults.
     "cavea_rows": 48, "cavea_seat_start_row": 12, "cavea_seat_end_row": 24,
     "cavea_row_rise": 0.48, "cavea_base_floor_top_z_m": 1.84, "cavea_inner_scale": 1.10,
     "inner_ring_gallery_row_rise_m": 0.48,
     "cavea_arch_crown_bearing_offset_m": 3.60,
     "north_cavea_seat_lift": -0.30,
     "north_cavea_arch_crown_z_m": 7.30,
-    "north_cavea_seat_start_soffit_z_m": 10.90,
-    "north_cavea_seat_end_top_z_m": 17.16625,
+    "north_cavea_seat_start_soffit_z_m": 8.345,
+    "north_cavea_seat_end_top_z_m": 17.56,
     "ring_wall_2_head_z_m": 17.21,
-    "north_cavea_wall_head_gap_m": 0.04375,
+    "north_cavea_wall_head_gap_m": 0.35,
     # Raise all three inner annular wall crowns equally around north and south.
     "inner_ring_wall_crown_raise": 2.0,
     "inner_ring_story_height": 12*0.48,  # independent source-geometry normalization interval
@@ -97,16 +97,16 @@ P = {
 }
 
 def north_cavea_seat_top_z(row):
-    """Top of the north seating tread at a row index (12–23).
+    """Top of each level north seating tread at a row index (12–23).
 
-    Row 12's underside starts 3.60 m above Ring Wall 1's arch crown,
-    giving the seating a substantial raised haunch at the arcade connection.
-    Row 23 finishes 0.04375 m below Ring Wall 2's wall head.
+    The first tread soffit starts at the midpoint of Ring Wall 2's height.
+    Successive rows rise as discrete flat treads with vertical risers; the
+    final tread top clears Ring Wall 2's head by the configured 0.35 m gap.
     """
     first=P["cavea_seat_start_row"]
     last=P["cavea_seat_end_row"]-1
     start_top=P["north_cavea_seat_start_soffit_z_m"]+.26
-    end_top=P["ring_wall_2_head_z_m"]-P["north_cavea_wall_head_gap_m"]
+    end_top=P["north_cavea_seat_end_top_z_m"]
     t=max(0.0,min(1.0,(float(row)-first)/(last-first)))
     return start_top+(end_top-start_top)*t
 
@@ -3708,20 +3708,20 @@ def validate():
         )
     assert {int(o["cavea_row_index"]) for o in cavea_treads}==set(range(P["cavea_seat_start_row"],P["cavea_seat_end_row"])), "Cavea tread geometry must cover exactly rows 12–23"
     cavea_slope_deg=math.degrees(math.atan(cavea_rise/cavea_run_x))
-    # Keep a deliberate 3.60 m rise above Ring Wall 1's arch crown at the
-    # inner seating connection. The outer tread top remains 0.04375 m below
-    # Ring Wall 2's wall head.
+    # The lower seating soffit starts at Ring Wall 2's vertical midpoint;
+    # the final tread top clears its head by the configured positive gap.
     first_soffit=north_cavea_seat_top_z(P["cavea_seat_start_row"])-.26
     last_top=north_cavea_seat_top_z(P["cavea_seat_end_row"]-1)
     ring_arch_bearing_errors={
         "ring_1_arch_crown_offset_m":round(first_soffit-P["north_cavea_seat_start_soffit_z_m"],3),
-        "ring_2_wall_head_gap_m":round(P["ring_wall_2_head_z_m"]-last_top,3),
+        "ring_2_wall_head_gap_m":round(last_top-P["ring_wall_2_head_z_m"],3),
     }
     assert abs(first_soffit-P["north_cavea_seat_start_soffit_z_m"])<.001
     ring_1_arch_clearance=first_soffit-P["north_cavea_arch_crown_z_m"]
-    assert abs(ring_1_arch_clearance-P["cavea_arch_crown_bearing_offset_m"])<.001
-    assert ring_1_arch_clearance>=3.60-0.001, "Northern seating must rise at least 3.60 m above Ring Wall 1 arch crowns"
-    assert abs((P["ring_wall_2_head_z_m"]-last_top)-P["north_cavea_wall_head_gap_m"])<.001
+    ring_2_midpoint=P["ring_wall_2_head_z_m"]*.5
+    assert abs(first_soffit+.26-ring_2_midpoint)<.001, "Northern seating must begin at Ring Wall 2's lower-half midpoint"
+    assert last_top>P["ring_wall_2_head_z_m"], "Northern seating upper end must clear Ring Wall 2's head"
+    assert abs((last_top-P["ring_wall_2_head_z_m"])-P["north_cavea_wall_head_gap_m"])<.001
     assert abs(cavea_run_x-cavea_run_y)<.001, "Expanded cavea must retain a consistent radial run on both ellipse axes"
     assert abs(cavea_run_x-11.25)<.001, "Task 90 active seating radial run must be 11.25 m"
     north_seat_slope_deg=math.degrees(math.atan(
@@ -3729,10 +3729,9 @@ def validate():
          north_cavea_seat_top_z(P["cavea_seat_start_row"]))/
         (cavea_run_x*(P["cavea_seat_end_row"]-P["cavea_seat_start_row"]-1)/
          (P["cavea_seat_end_row"]-P["cavea_seat_start_row"]))))
-    # The requested fourfold end-height adjustment takes priority over the
-    # earlier steep-slope target. Keep the measured slope bounded around the
-    # resulting 30.22-degree profile so accidental geometry drift still fails.
-    assert 29.0<north_seat_slope_deg<31.0, "Northern seating must preserve the requested fourfold raised profile (approximately 30.22 degrees)"
+    # The midpoint-to-above-head stepped profile has a steeper overall grade.
+    # Each course remains a level tread with a discrete vertical riser.
+    assert 40.0<north_seat_slope_deg<42.0, "Northern seating must preserve the lower-half-to-above-head stepped profile"
     task90_expanded_seating_footprint={
         "outer_ellipse_rx_m":P["outer_rx"],
         "outer_ellipse_ry_m":P["outer_ry"],
@@ -3749,7 +3748,7 @@ def validate():
         "tread_run_per_row_m":round(cavea_run_x/active_seat_rows,4),
         "nominal_seating_slope_deg":round(cavea_slope_deg,3),
         "ring_arch_crown_bearing_error_m":ring_arch_bearing_errors,
-        "north_seat_lift_m":"row-dependent; Ring Wall 1 arch crown to Ring Wall 2 wall head",
+        "north_seat_lift_m":"row-dependent; lower half of Ring Wall 2 to 0.35 m above its wall head",
         "actual_tread_fragment_count":len(cavea_treads),
         "unique_seating_rows_validated":len({int(o["cavea_row_index"]) for o in cavea_treads}),
         "tread_radial_run_x_min_m":round(min(tread_run_x_checks),4),
@@ -3760,7 +3759,7 @@ def validate():
         "adjacent_row_tread_overlap_m":0.0,
         "second_arcade_ellipse_rx_m":P["outer_rx"]-6.0,
         "second_arcade_ellipse_ry_m":P["outer_ry"]-6.0,
-        "status":"seating is restricted to the Ring Wall 1–2 register; the 48-row radial datum remains for stairs, galleries and structural supports"
+        "status":"seating begins at Ring Wall 2's lower-half midpoint and rises through discrete level treads and vertical risers to 0.35 m above its head; Ring Wall geometry is unchanged"
     }
 
     return {"task47_transformed_bearing_interface":task47_bearing_metrics,
