@@ -227,7 +227,7 @@ function site() {
   const arena=new THREE.Mesh(arenaGeometry,mats.wood);
   arena.name="Arena | elliptical timber deck with lift trapdoors";
   arena.position.y=1.56;arena.castShadow=true;arena.receiveShadow=true;architecture.add(arena);
-  const podium=new THREE.Mesh(new THREE.TorusGeometry(1,1.3,12,240),mats.pale);
+  const podium=new THREE.Mesh(new THREE.TorusGeometry(1,.035,8,240),mats.pale);
   podium.scale.set(43,1,27); podium.rotation.x=Math.PI/2; podium.position.y=2; architecture.add(podium);
 }
 site();
