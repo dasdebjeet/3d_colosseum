@@ -74,13 +74,13 @@ P = {
     "cavea_rows": 48, "cavea_seat_start_row": 12, "cavea_seat_end_row": 24,
     "cavea_row_rise": 0.48, "cavea_base_floor_top_z_m": 1.84, "cavea_inner_scale": 1.10,
     "inner_ring_gallery_row_rise_m": 0.48,
-    "cavea_arch_crown_bearing_offset_m": 0.90,
+    "cavea_arch_crown_bearing_offset_m": 3.60,
     "north_cavea_seat_lift": -0.30,
     "north_cavea_arch_crown_z_m": 7.30,
-    "north_cavea_seat_start_soffit_z_m": 8.20,
-    "north_cavea_seat_end_top_z_m": 17.035,
+    "north_cavea_seat_start_soffit_z_m": 10.90,
+    "north_cavea_seat_end_top_z_m": 17.16625,
     "ring_wall_2_head_z_m": 17.21,
-    "north_cavea_wall_head_gap_m": 0.175,
+    "north_cavea_wall_head_gap_m": 0.04375,
     # Raise all three inner annular wall crowns equally around north and south.
     "inner_ring_wall_crown_raise": 2.0,
     "inner_ring_story_height": 12*0.48,  # independent source-geometry normalization interval
@@ -99,9 +99,9 @@ P = {
 def north_cavea_seat_top_z(row):
     """Top of the north seating tread at a row index (12–23).
 
-    Row 12's underside starts 0.90 m above Ring Wall 1's arch crown,
-    giving the seating a visible raised haunch at the arcade connection.
-    Row 23 finishes 0.175 m below Ring Wall 2's wall head.
+    Row 12's underside starts 3.60 m above Ring Wall 1's arch crown,
+    giving the seating a substantial raised haunch at the arcade connection.
+    Row 23 finishes 0.04375 m below Ring Wall 2's wall head.
     """
     first=P["cavea_seat_start_row"]
     last=P["cavea_seat_end_row"]-1
@@ -3708,8 +3708,8 @@ def validate():
         )
     assert {int(o["cavea_row_index"]) for o in cavea_treads}==set(range(P["cavea_seat_start_row"],P["cavea_seat_end_row"])), "Cavea tread geometry must cover exactly rows 12–23"
     cavea_slope_deg=math.degrees(math.atan(cavea_rise/cavea_run_x))
-    # Keep a deliberate 0.90 m rise above Ring Wall 1's arch crown at the
-    # inner seating connection. The outer tread top remains 0.175 m below
+    # Keep a deliberate 3.60 m rise above Ring Wall 1's arch crown at the
+    # inner seating connection. The outer tread top remains 0.04375 m below
     # Ring Wall 2's wall head.
     first_soffit=north_cavea_seat_top_z(P["cavea_seat_start_row"])-.26
     last_top=north_cavea_seat_top_z(P["cavea_seat_end_row"]-1)
@@ -3720,7 +3720,7 @@ def validate():
     assert abs(first_soffit-P["north_cavea_seat_start_soffit_z_m"])<.001
     ring_1_arch_clearance=first_soffit-P["north_cavea_arch_crown_z_m"]
     assert abs(ring_1_arch_clearance-P["cavea_arch_crown_bearing_offset_m"])<.001
-    assert ring_1_arch_clearance>=.90-0.001, "Northern seating must rise at least 0.90 m above Ring Wall 1 arch crowns"
+    assert ring_1_arch_clearance>=3.60-0.001, "Northern seating must rise at least 3.60 m above Ring Wall 1 arch crowns"
     assert abs((P["ring_wall_2_head_z_m"]-last_top)-P["north_cavea_wall_head_gap_m"])<.001
     assert abs(cavea_run_x-cavea_run_y)<.001, "Expanded cavea must retain a consistent radial run on both ellipse axes"
     assert abs(cavea_run_x-11.25)<.001, "Task 90 active seating radial run must be 11.25 m"
