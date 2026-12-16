@@ -202,11 +202,15 @@ function cavea() {
     for(let lane=0;lane<4;lane++){
       if(row>=30&&lane===3)continue;
       const a=lane*Math.PI/2,p=ellipse(rx,ry,a,y);
-      const step=box(seating,'Vomitorium | lane '+(lane+1)+' | step '+(row+1),p.x,p.y,p.z,2.15,.24,4.6,mats.pale);
+      // One tread occupies one structural-row pitch (about 0.94 m), rather
+      // than overlapping several rows as the previous 4.6 m block did.
+      const step=box(seating,'Vomitorium | lane '+(lane+1)+' | step '+(row+1),p.x,p.y,p.z,2.15,.24,.88,mats.pale);
       step.rotation.y=-(a+Math.PI/2);
       for(const side of [-1,1]){
-        const wp=ellipse(rx,ry,a+side*.115,y+.34);
-        const cheek=box(seating,'Vomitorium | lane '+(lane+1)+' | cheek wall | row '+(row+1),wp.x,wp.y,wp.z,.32,.72,1.65,mats.tufa);
+        // Cheeks sit immediately beside the 2.15 m stair clear width.
+        const tangentX=-Math.sin(a),tangentZ=Math.cos(a);
+        const cheek=box(seating,'Vomitorium | lane '+(lane+1)+' | cheek wall | row '+(row+1),
+          p.x+side*1.22*tangentX,y+.34,p.z+side*1.22*tangentZ,.28,.72,.88,mats.tufa);
         cheek.rotation.y=-(a+Math.PI/2);
       }
     }
@@ -279,8 +283,8 @@ const exteriorView = () => narrowViewport()
   ? { position: new THREE.Vector3(0, 180, 440), target: new THREE.Vector3(0, 18, 0) }
   : { position: new THREE.Vector3(0, 112, 245), target: new THREE.Vector3(0, 18, 0) };
 const sectionView = () => narrowViewport()
-  ? { position: new THREE.Vector3(0, 70, -300), target: new THREE.Vector3(0, 14, 0) }
-  : { position: new THREE.Vector3(72, 58, -145), target: new THREE.Vector3(0, 14, 0) };
+  ? { position: new THREE.Vector3(0, 54, -205), target: new THREE.Vector3(0, 13, 0) }
+  : { position: new THREE.Vector3(44, 42, -105), target: new THREE.Vector3(0, 13, 0) };
 const initial=exteriorView();
 camera.position.copy(initial.position);
 controls.target.copy(initial.target);

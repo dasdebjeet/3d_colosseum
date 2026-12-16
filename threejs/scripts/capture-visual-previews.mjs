@@ -22,12 +22,21 @@ async function openPreview(page) {
 }
 
 async function capture(page, name, description) {
-  await page.screenshot({
-    path: `${out}/${name}.png`,
-    fullPage: false,
-    animations: "disabled",
-    timeout: 45000
-  });
+  const viewportOnly = /^(02-section-cut|03-section-oblique|07-cavea-tiers|08-radial-vaults-circulation|09-seating-substructure-detail|10-plan-reference20|11-elevation-reference20)$/.test(name);
+  if (viewportOnly) {
+    await page.locator("#viewport").screenshot({
+      path: `${out}/${name}.png`,
+      animations: "disabled",
+      timeout: 45000
+    });
+  } else {
+    await page.screenshot({
+      path: `${out}/${name}.png`,
+      fullPage: false,
+      animations: "disabled",
+      timeout: 45000
+    });
+  }
   const status = await page.locator("#model-status").textContent().catch(() => "status unavailable");
   results.push({ file: `${name}.png`, description, status: status?.trim() });
 }
@@ -52,7 +61,8 @@ try {
     const v=window.__colosseumVisualCapture;
     v.controls.enabled=false;
     v.camera.up.set(0,0,-1);
-    v.camera.position.set(0,285,0.01);
+    v.camera.position.set(0,245,0.01);
+    v.camera.fov=34;
     v.controls.target.set(0,0,0);
     v.groundMesh.visible=false;
     v.architecture.visible=true;v.seating.visible=true;v.structural.visible=true;
@@ -66,7 +76,8 @@ try {
   await desktop.evaluate(() => {
     const v=window.__colosseumVisualCapture;
     v.camera.up.set(0,1,0);
-    v.camera.position.set(0,22,285);
+    v.camera.position.set(0,22,245);
+    v.camera.fov=30;
     v.controls.target.set(0,18,0);
     v.groundMesh.visible=false;
     v.controls.update();
@@ -77,6 +88,7 @@ try {
   await desktop.evaluate(() => {
     const v=window.__colosseumVisualCapture;
     v.controls.enabled=true;
+    v.camera.fov=42;
     v.groundMesh.visible=true;
     v.camera.up.set(0,1,0);
     v.camera.position.set(0,112,245);
@@ -128,12 +140,22 @@ try {
 
   // Close section inspection of the historic seating/substructure relationship.
   await desktop.locator("#reset-view").click();
-  await desktop.mouse.move(structuralBounds.x + structuralBounds.width * .52, structuralBounds.y + structuralBounds.height * .55);
-  await desktop.mouse.wheel(0, -260);
+  await desktop.evaluate(() => {
+    const v=window.__colosseumVisualCapture;
+    // A deterministic close section aimed at the cavea bearing interface.
+    // The cut plane retains z >= 0, so the camera looks in from the cut face.
+    v.camera.fov=32;
+    v.camera.position.set(28,30,-76);
+    v.controls.target.set(0,12,0);
+    v.controls.update();
+    v.camera.lookAt(0,12,0);
+    v.camera.updateProjectionMatrix();
+  });
   await desktop.waitForTimeout(350);
   await capture(desktop, "09-seating-substructure-detail", "Close section showing stepped cavea bearing directly on radial masonry webs");
 
   await desktop.locator("#toggle-section").click();
+  await desktop.evaluate(() => { const v=window.__colosseumVisualCapture; v.camera.fov=42; v.camera.updateProjectionMatrix(); });
   await desktop.locator("#reset-view").click();
   const exteriorBounds = await canvas.boundingBox();
   if (exteriorBounds) {
