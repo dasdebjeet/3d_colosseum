@@ -127,27 +127,76 @@ function makeArch(group, name, center, tangent, normal, width, rise, springY, de
   return addMesh(group,geometry,material,name);
 }
 function cavea() {
-  const rx=56, ry=44, rows=P.seatRows;
-  const startTop=P.seatStartSoffit+.26;
-  for(let i=0;i<rows;i++){
-    const t=i/(rows-1);
-    const top=startTop+(P.seatEndTop-startTop)*t;
-    const innerRx=rx+i*.47, innerRy=ry+i*.36;
-    const outerRx=innerRx+P.seatRadialSpan/rows, outerRy=innerRy+P.seatRadialSpan/rows*.78;
-    const geometry=new THREE.RingGeometry(0.01,1,4);
-    geometry.dispose();
-    // Four quadrant tread strips are generated as curved trapezoid bands.
-    for(let q=0;q<4;q++){
-      const a0=q*Math.PI/2+.035, a1=(q+1)*Math.PI/2-.035;
-      const shape=new THREE.Shape();
-      shape.moveTo(innerRx*Math.cos(a0),innerRy*Math.sin(a0));
-      shape.lineTo(outerRx*Math.cos(a0),outerRy*Math.sin(a0));
-      shape.lineTo(outerRx*Math.cos(a1),outerRy*Math.sin(a1));
-      shape.lineTo(innerRx*Math.cos(a1),innerRy*Math.sin(a1));
-      shape.closePath();
-      const mesh=addMesh(seating,new THREE.ExtrudeGeometry(shape,{depth:.26,bevelEnabled:false}),i%5===0?mats.pale:mats.travertine,`Cavea row ${i+1} quadrant ${q+1}`);
-      mesh.rotation.x=-Math.PI/2; mesh.position.y=top-.26;
+  // Direct port of build_cavea(): 48 structural rows, with 24 individually
+  // modelled seating treads between Ring Walls 1 and 2.
+  const rows=P.caveaRows, rx0=P.arenaRx+3, ry0=P.arenaRy+3;
+  const rx1=P.outerRx-8, ry1=P.outerRy-8;
+  const ellipse=(rx,rz,a,y)=>new THREE.Vector3(rx*Math.cos(a),y,rz*Math.sin(a));
+  const addSectorSolid=(group,name,rx0,rz0,rx1,rz1,y0,y1,a0,a1,material,steps=20)=>{
+    const verts=[],idx=[],stride=steps+1;
+    for(const y of [y0,y1]) for(const [rx,rz] of [[rx0,rz0],[rx1,rz1]])
+      for(let j=0;j<=steps;j++){const a=a0+(a1-a0)*j/steps;verts.push(rx*Math.cos(a),y,rz*Math.sin(a));}
+    const face=(a,b,c,d)=>idx.push(a,b,c,a,c,d);
+    for(let j=0;j<steps;j++){const k=j+1;
+      face(2*stride+j,2*stride+k,3*stride+k,3*stride+j);
+      face(k,j,stride+j,stride+k);
+      face(j,k,2*stride+k,2*stride+j);
+      face(stride+k,stride+j,3*stride+j,3*stride+k);
     }
+    face(0,stride,3*stride,2*stride);const e=steps;
+    face(e,2*stride+e,3*stride+e,stride+e);
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
+    g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();
+    return addMesh(group,g,material,name);
+  };
+  for(let row=P.seatStart;row<P.seatEnd;row++){
+    const seatIndex=row-P.seatStart;
+    const t0=P.seatStart/rows+(P.seatRadialSpan/rows)*seatIndex/(P.seatEnd-P.seatStart);
+    const t1=P.seatStart/rows+(P.seatRadialSpan/rows)*(seatIndex+1)/(P.seatEnd-P.seatStart);
+    const innerRx=rx0+(rx1-rx0)*t0,innerRy=ry0+(ry1-ry0)*t0;
+    const outerRx=rx0+(rx1-rx0)*t1,outerRy=ry0+(ry1-ry0)*t1;
+    const topStart=P.seatStartSoffit+.26;
+    const top=topStart+(P.seatEndTop-topStart)*seatIndex/(P.seatRows-1),bottom=top-.26;
+    const damageT=row/Math.max(1,rows-1),wear=2.6*Math.sin(row*1.71)+1.4*Math.sin(row*.63+1.2);
+    const collapseStart=THREE.MathUtils.degToRad(200-22*damageT+wear);
+    const collapseEnd=THREE.MathUtils.degToRad(340+22*damageT+wear*.72);
+    for(let sector=0;sector<4;sector++){
+      const baseStart=sector*Math.PI/2+.12,baseEnd=(sector+1)*Math.PI/2-.12,visible=[];
+      if(baseStart<collapseStart)visible.push([baseStart,Math.min(baseEnd,collapseStart)]);
+      if(baseEnd>collapseEnd)visible.push([Math.max(baseStart,collapseEnd),baseEnd]);
+      for(let fragment=0;fragment<visible.length;fragment++){
+        const [a0,a1]=visible[fragment];if(a1-a0<.02)continue;
+        const seat=addSectorSolid(seating,'Cavea | row '+(row+1)+' | sector '+(sector+1)+' | fragment '+(fragment+1),
+          innerRx,innerRy,outerRx,outerRy,bottom,top,a0,a1,row>rows-7?mats.dark:mats.travertine,24);
+        seat.userData={rowIndex:row,innerRx,innerRy,outerRx,outerRy,treadBottom:bottom,treadTop:top};
+        const previousTop=row===P.seatStart?bottom:topStart+(P.seatEndTop-topStart)*(seatIndex-1)/(P.seatRows-1);
+        const riser=addSectorSolid(seating,'Cavea | row '+(row+1)+' | sector '+(sector+1)+' | riser '+(fragment+1),
+          innerRx+.22,innerRy+.22,innerRx+.52,innerRy+.52,previousTop,top-.04,a0,a1,mats.tufa,20);
+        riser.userData={rowIndex:row,riserBottom:previousTop,riserTop:top-.04};
+      }
+    }
+  }
+  // Four radial vomitoria; the fourth narrows out in the uppermost seating rows.
+  for(let row=0;row<rows;row++){
+    const t=(row+.5)/rows,rx=rx0+(rx1-rx0)*t,ry=ry0+(ry1-ry0)*t,y=1.84+.26+row*.48-.02;
+    for(let lane=0;lane<4;lane++){
+      if(row>=30&&lane===3)continue;
+      const a=lane*Math.PI/2,p=ellipse(rx,ry,a,y);
+      const step=box(seating,'Vomitorium | lane '+(lane+1)+' | step '+(row+1),p.x,p.y,p.z,2.15,.24,4.6,mats.pale);
+      step.rotation.y=-(a+Math.PI/2);
+      for(const side of [-1,1]){
+        const wp=ellipse(rx,ry,a+side*.115,y+.34);
+        const cheek=box(seating,'Vomitorium | lane '+(lane+1)+' | cheek wall | row '+(row+1),wp.x,wp.y,wp.z,.32,.72,1.65,mats.tufa);
+        cheek.rotation.y=-(a+Math.PI/2);
+      }
+    }
+  }
+  // Three praecinctiones at rows 12, 24 and 36, interrupted at the north vomitorium.
+  for(const [index,row] of [12,24,36].entries()){
+    const t=row/rows,rx=rx0+(rx1-rx0)*t,ry=ry0+(ry1-ry0)*t,y=1.84+.26+row*.48+.04;
+    const half=Math.asin(2.45/rx),a=Math.PI/2;
+    addSectorSolid(seating,'Praecinctio | gallery '+(index+1)+' | west return',rx-1.2,ry-1.2,rx+1.8,ry+1.8,y-.28,y,.035,a-half,mats.concrete,100);
+    addSectorSolid(seating,'Praecinctio | gallery '+(index+1)+' | east return',rx-1.2,ry-1.2,rx+1.8,ry+1.8,y-.28,y,a+half,Math.PI-.035,mats.concrete,100);
   }
 }
 function site() {
@@ -194,6 +243,6 @@ function resize(){
 }
 new ResizeObserver(resize).observe(viewport);resize();
 loading.remove();
-status.textContent="Blender-derived facade, concentric arcades, radial vaults and retaining webs · remaining systems in progress";
+status.textContent="Blender-derived facade, arcades, radial vaults and 48-row cavea seating · remaining systems in progress";
 function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);}
 animate();
