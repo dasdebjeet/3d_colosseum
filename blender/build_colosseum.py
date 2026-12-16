@@ -1374,10 +1374,17 @@ def build_cavea():
                          else z-.04+seat_lift),
                         TUFA if row%6==0 else TRAV,start,end,20
                     )
-                    riser["cavea_riser_bottom_z_m"]=max(P["cavea_base_floor_top_z_m"],z-P["cavea_row_rise"])+seat_lift
+                    riser["cavea_riser_bottom_z_m"]=(
+                        north_cavea_seat_top_z(row)-.26
+                        if row==P["cavea_seat_start_row"] and math.sin((start+end)*.5)>0
+                        else north_cavea_seat_top_z(row-1)
+                        if math.sin((start+end)*.5)>0
+                        else max(P["cavea_base_floor_top_z_m"],z-P["cavea_row_rise"]))
                     riser["north_seating_lift_m"]=seat_lift
                     riser["cavea_row_index"]=row
-                    riser["cavea_riser_top_z_m"]=z-.04+seat_lift
+                    riser["cavea_riser_top_z_m"]=(
+                        north_cavea_seat_top_z(row)-.04
+                        if math.sin((start+end)*.5)>0 else z-.04+seat_lift)
                     riser.hide_render=False
         # Four radial stair/vomitoria lanes occupy the reserved sector gaps.
         # Treads rise with the seating register and remain individually editable.
@@ -2598,6 +2605,8 @@ def build_northern_vault_seating_supports():
             continue
         lower_row=int(web["lower_gallery_row"])
         upper_row=int(web["upper_gallery_row"])
+        if lower_row>=P["cavea_seat_end_row"]:
+            continue
         verts=[]
         for layer in (0,1):
             for angular_idx in range(17):
@@ -3348,7 +3357,7 @@ def validate():
             angular_idx=idx//25
             radial_idx=idx%25
             row=int(web["lower_gallery_row"])+(int(web["upper_gallery_row"])-int(web["lower_gallery_row"]))*(radial_idx/24)
-            soffit=P["cavea_base_floor_top_z_m"]+row*P["cavea_row_rise"]+P["north_cavea_seat_lift"]
+            soffit=north_cavea_seat_soffit_at_row(row)
             task64_upper_overlaps.append(upper-soffit)
             assert abs((web_top-lower)-.04)<.015, "Support underside must overlap the actual vault extrados by 0.04 m"
             assert abs((upper-soffit)-.04)<.015, "Support crown must overlap the raised seating soffit by 0.04 m"
@@ -3366,7 +3375,7 @@ def validate():
         "status":"north seating supported by mesh-conforming masonry haunches bearing on fixed radial-vault extrados",
     }
     task63_metrics={
-        "north_seating_lift_m":P["north_cavea_seat_lift"],
+        "north_seating_profile":"7.30 m arch-crown soffit to 16.86 m outer tread top",
         "vault_web_to_seating_clearance_min_m":min(task63_web_seat_clearances),
         "vault_web_to_seating_vertex_checks":len(task63_web_seat_clearances),
         "vault_elevation_changed":False,
@@ -3718,19 +3727,16 @@ def validate():
         )
     assert {int(o["cavea_row_index"]) for o in cavea_treads}==set(range(P["cavea_seat_start_row"],P["cavea_seat_end_row"])), "Cavea tread geometry must cover exactly rows 12–23"
     cavea_slope_deg=math.degrees(math.atan(cavea_rise/cavea_run_x))
-    # The underside of the first and last active treads must bear directly
-    # on the Ring Wall 1 and Ring Wall 2 arch crowns. This preserves the full,
-    # continuous 0.48 m-per-row rise between the two crown datums.
-    ring_arch_bearing_errors={}
-    for ring_index,row in enumerate((12,24),start=1):
-        seat_soffit=(P["cavea_base_floor_top_z_m"]
-                     +row*P["cavea_row_rise"]+P["north_cavea_seat_lift"])
-        arch_crown=(1.8+row*P["inner_ring_gallery_row_rise_m"]+.04-.30)
-        bearing_error=seat_soffit-arch_crown
-        ring_arch_bearing_errors["ring_%d"%ring_index]=round(bearing_error,3)
-        assert abs(bearing_error-P["cavea_arch_crown_bearing_offset_m"])<.001, (
-            "Cavea underside must bear on Ring Wall %d arch crown; offset %.3f m"%
-            (ring_index,bearing_error))
+    # The first tread soffit bears on Ring Wall 1's arch crown. The outer
+    # tread top stops 0.35 m below Ring Wall 2's wall head.
+    first_soffit=north_cavea_seat_top_z(P["cavea_seat_start_row"])-.26
+    last_top=north_cavea_seat_top_z(P["cavea_seat_end_row"]-1)
+    ring_arch_bearing_errors={
+        "ring_1_arch_crown_offset_m":round(first_soffit-P["north_cavea_seat_start_soffit_z_m"],3),
+        "ring_2_wall_head_gap_m":round(P["ring_wall_2_head_z_m"]-last_top,3),
+    }
+    assert abs(first_soffit-P["north_cavea_seat_start_soffit_z_m"])<.001
+    assert abs((P["ring_wall_2_head_z_m"]-last_top)-P["north_cavea_wall_head_gap_m"])<.001
     assert abs(cavea_run_x-cavea_run_y)<.001, "Expanded cavea must retain a consistent radial run on both ellipse axes"
     assert abs(cavea_run_x-11.25)<.001, "Task 90 active seating radial run must be 11.25 m"
     north_seat_slope_deg=math.degrees(math.atan(
