@@ -32,8 +32,40 @@ function structuralBand(group,name,a,side,halfWidth,yBottom,yTop,material){
  faces.push([0,2,3,1],[segments*4,segments*4+1,segments*4+3,segments*4+2]);
  return addClosedMesh(group,name,verts,faces,material);
 }
+function buildCaveaRadialMasonry(group,material){
+ // Radial retaining walls carry the stepped cavea independently of the
+ // circulation-side stair cheeks. Their sloping crowns follow the seat soffit.
+ const rx0=ARENA[0]+3,ry0=ARENA[1]+3,rx1=OUTER[0]-8,ry1=OUTER[1]-8;
+ const t0=.25,t1=.50,baseY=7.30,innerTop=7.75,outerTop=15.87;
+ const halfWidth=.62,wallAngles=24;
+ for(let i=0;i<wallAngles;i++){
+  const angle=(i+.5)*Math.PI*2/wallAngles;
+  // The southern cavea is collapsed; do not reconstruct supports in that void.
+  if(angle>Math.PI*1.11&&angle<Math.PI*1.89)continue;
+  const station=(t)=>{
+   const rx=rx0+(rx1-rx0)*t,ry=ry0+(ry1-ry0)*t;
+   const p=point(rx,ry,angle);
+   const tx=-rx*Math.sin(angle),tz=ry*Math.cos(angle),length=Math.hypot(tx,tz);
+   return {x:p[0],z:p[1],tx:tx/length,tz:tz/length};
+  };
+  const a=station(t0),b=station(t1);
+  const vertices=[
+   a.x-a.tx*halfWidth,baseY,a.z-a.tz*halfWidth,
+   a.x+a.tx*halfWidth,baseY,a.z+a.tz*halfWidth,
+   b.x+b.tx*halfWidth,baseY,b.z+b.tz*halfWidth,
+   b.x-b.tx*halfWidth,baseY,b.z-b.tz*halfWidth,
+   a.x-a.tx*halfWidth,innerTop,a.z-a.tz*halfWidth,
+   a.x+a.tx*halfWidth,innerTop,a.z+a.tz*halfWidth,
+   b.x+b.tx*halfWidth,outerTop,b.z+b.tz*halfWidth,
+   b.x-b.tx*halfWidth,outerTop,b.z-b.tz*halfWidth
+  ];
+  addClosedMesh(group,'Cavea | radial masonry retaining wall '+(i+1)+' | sloping seat-soffit bearing',
+   vertices,[[0,1,2,3],[4,7,6,5],[0,4,5,1],[1,5,6,2],[2,6,7,3],[3,7,4,0]],material);
+ }
+}
 export function buildRadialSupports(group,mats){
  const rx0=ARENA[0]+3,ry0=ARENA[1]+3,rx1=OUTER[0]-8,ry1=OUTER[1]-8;
+ buildCaveaRadialMasonry(group,mats.tufa);
  const lanes=[0,Math.PI/2,Math.PI],segments=72,thickness=1.35,halfWidth=8.2;
  for(let lane=0;lane<lanes.length;lane++){
   const a=lanes[lane],lift=lane===1?-.30:0;
