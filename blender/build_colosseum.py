@@ -3309,6 +3309,8 @@ def validate():
     for web in vault_webs:
         lower_row=int(web["lower_gallery_row"])
         upper_row=int(web["upper_gallery_row"])
+        if lower_row>=P["cavea_seat_end_row"]:
+            continue
         web_bay=int(web.name.split("bay ")[1].split(" ")[0])-1
         a0=2*math.pi*(web_bay+.5)/P["bays"]
         a1=2*math.pi*(web_bay+1.5)/P["bays"]
@@ -3361,7 +3363,7 @@ def validate():
             task64_upper_overlaps.append(upper-soffit)
             assert abs((web_top-lower)-.04)<.015, "Support underside must overlap the actual vault extrados by 0.04 m"
             assert abs((upper-soffit)-.04)<.015, "Support crown must overlap the raised seating soffit by 0.04 m"
-    assert len(task64_supports)>=50, "Northern seating needs continuous support panels across both vault tiers"
+    assert len(task64_supports)>=50, "Northern Ring Wall 1–2 seating needs continuous vault-to-seat support panels"
     task64_metrics={
         "support_panels":len(task64_supports),
         "transformed_vault_extrados_vertex_checks":len(task64_lower_overlaps),
@@ -3388,7 +3390,7 @@ def validate():
     # Check the actual extrados profile for every bay. The outer ring is
     # wider than the intrados by 0.55 m at each end, so evaluate its true
     # elliptical arc parameter and map it onto the sloping seating envelope.
-    for lower_row,upper_row in zip((12,24),(24,36)):
+    for lower_row,upper_row in ((12,24),):
         z_lo=1.8+lower_row*P["inner_ring_gallery_row_rise_m"]+.04
         z_hi=1.8+upper_row*P["inner_ring_gallery_row_rise_m"]+.04
         spring=z_lo-1.10
@@ -3418,7 +3420,8 @@ def validate():
                 t=.5+u/span
                 base_z=(extended_spring+extended_spring_end)*.5+(extended_spring_end-extended_spring)*(u/width)
                 extrados_z=base_z+(rise+.55)*math.sin(phi)
-                seat_soffit=z_lo+(z_hi-z_lo)*t-.18
+                seat_soffit=north_cavea_seat_soffit_at_row(
+                    lower_row+(upper_row-lower_row)*t)
                 assert extrados_z<=seat_soffit-.12, (
                     "Radial vault tier %d bay %d intersects cavea seating at %.2f%% arc"
                     %(lower_row//12,bay+1,sample)
@@ -5186,7 +5189,8 @@ def main():
         "row_rise_m":P["cavea_row_rise"],
         "row_run_m":run_m,
         "nominal_slope_deg":math.degrees(math.atan(P["cavea_row_rise"]/run_m)),
-        "north_seat_lift_m":P["north_cavea_seat_lift"],
+        "north_seat_profile_start_soffit_z_m":P["north_cavea_seat_start_soffit_z_m"],
+        "north_seat_profile_end_top_z_m":P["north_cavea_seat_end_top_z_m"],
         "southern_collapse_preserved":True,
         "status":"first active tread soffits and riser feet match the row-12 bearing datum",
     }
