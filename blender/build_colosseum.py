@@ -2049,7 +2049,7 @@ def build_radial_vaults():
         # Keep the web crown just below the arch-crown-aligned seating soffit
         # at the north shoulder; the small reduction preserves the double-
         # curved vault while preventing a local web/seat interference.
-        web_vault_rise=1.61
+        web_vault_rise=1.50
         web_radial_crown_rise=1.10
         # arch_ring() adds 0.55 m to its outer face; the web follows the
         # mean intrados profile of both rib faces at their shared boundary.
