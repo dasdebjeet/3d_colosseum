@@ -1400,8 +1400,7 @@ def build_cavea():
                     riser["north_seating_lift_m"]=seat_lift
                     riser["cavea_row_index"]=row
                     riser["cavea_riser_top_z_m"]=(
-                        north_cavea_seat_top_z(row)-.04
-                        if math.sin((start+end)*.5)>0 else z-.04+seat_lift)
+                        seat_top_z-.04)
                     riser.hide_render=False
         # Four radial stair/vomitoria lanes occupy the reserved sector gaps.
         # Treads rise with the seating register and remain individually editable.
@@ -3685,9 +3684,9 @@ def validate():
     cavea_full_run_x=(P["outer_rx"]-8)-(P["arena_rx"]+3)
     cavea_full_run_y=(P["outer_ry"]-8)-(P["arena_ry"]+3)
     active_seat_rows=P["cavea_seat_end_row"]-P["cavea_seat_start_row"]
-    cavea_run_x=cavea_full_run_x*active_seat_rows/P["cavea_rows"]
-    cavea_run_y=cavea_full_run_y*active_seat_rows/P["cavea_rows"]
-    cavea_rise=active_seat_rows*P["cavea_row_rise"]
+    cavea_run_x=cavea_full_run_x*P["cavea_seat_radial_span_rows"]/P["cavea_rows"]
+    cavea_run_y=cavea_full_run_y*P["cavea_seat_radial_span_rows"]/P["cavea_rows"]
+    cavea_rise=north_cavea_seat_top_z(P["cavea_seat_end_row"]-1)-north_cavea_seat_top_z(P["cavea_seat_start_row"])
     # Select actual tread fragments by their explicit metadata rather
     # than parsing names: riser names use the phrase " riser " (not
     # "| riser "), and both object families share the same row prefix.
