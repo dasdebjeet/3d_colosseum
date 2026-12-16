@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { buildPrimaryFacade } from "./primary-facade.js";
+import { buildInnerStructure } from "./inner-structure.js";
 
 const viewport = document.querySelector("#viewport");
 const status = document.querySelector("#model-status");
@@ -124,12 +125,6 @@ function makeArch(group, name, center, tangent, normal, width, rise, springY, de
   geometry.setIndex(indices); geometry.computeVertexNormals();
   return addMesh(group,geometry,material,name);
 }
-function innerRings() {
-  const ring1=[61,49], ring2=[72,60], ring3=[83,71];
-  annularWall(structural,"Ring Wall 1",ring1[0],ring1[1],2.4,1.8,7.3,mats.tufa);
-  annularWall(structural,"Ring Wall 2",ring2[0],ring2[1],2.6,1.8,17.21,mats.concrete);
-  annularWall(structural,"Ring Wall 3",ring3[0],ring3[1],2.8,1.8,25.4,mats.tufa);
-}
 function cavea() {
   const rx=56, ry=44, rows=P.seatRows;
   const startTop=P.seatStartSoffit+.26;
@@ -154,23 +149,10 @@ function cavea() {
     }
   }
 }
-function radialSupports() {
-  // Six paired radial support walls are explicit and inspectable.
-  for(let i=0;i<6;i++){
-    const a=i*Math.PI/3;
-    const x=Math.cos(a), z=Math.sin(a);
-    for(const side of [-1,1]){
-      const r0=48, r1=70, width=1.8;
-      const cx=x*(r0+r1)/2-side*z*2.2, cz=z*(r0+r1)/2+side*x*2.2;
-      const wall=box(structural,`Paired radial stair support ${i+1} / ${side}`,cx,10,cz,width,12,r1-r0,mats.tufa);
-      wall.rotation.y=-a;
-    }
-  }
-}
 function site() {
   const ground=new THREE.Mesh(new THREE.CircleGeometry(180,160),mats.ground);
   ground.rotation.x=-Math.PI/2; ground.position.y=-.2; ground.receiveShadow=true; architecture.add(ground);
-  buildPrimaryFacade(architecture, mats); innerRings(); cavea(); radialSupports();
+  buildPrimaryFacade(architecture, mats); buildInnerStructure(structural, mats); cavea();
   const arena=new THREE.Mesh(new THREE.CircleGeometry(27,96),mats.dark);
   arena.rotation.x=-Math.PI/2; arena.position.y=1.8; architecture.add(arena);
   const podium=new THREE.Mesh(new THREE.TorusGeometry(1,1.3,12,240),mats.pale);
@@ -211,6 +193,6 @@ function resize(){
 }
 new ResizeObserver(resize).observe(viewport);resize();
 loading.remove();
-status.textContent="Primary facade ported from Blender source · remaining systems in progress";
+status.textContent="Blender-derived facade, concentric arcades and radial vault tiers · remaining systems in progress";
 function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);}
 animate();
