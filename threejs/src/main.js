@@ -46,6 +46,7 @@ fill.position.set(140, 90, -160); scene.add(fill);
 const architecture = new THREE.Group(); architecture.name = "Colosseum architecture";
 const seating = new THREE.Group(); seating.name = "Cavea seating";
 const structural = new THREE.Group(); structural.name = "Structural system";
+let groundMesh;
 scene.add(architecture, seating, structural);
 
 const mats = {
@@ -204,12 +205,28 @@ function cavea() {
   }
 }
 function site() {
-  const ground=new THREE.Mesh(new THREE.CircleGeometry(180,160),mats.ground);
-  ground.rotation.x=-Math.PI/2; ground.position.y=-.2; ground.receiveShadow=true; architecture.add(ground);
+  groundMesh=new THREE.Mesh(new THREE.CircleGeometry(180,160),mats.ground);
+  groundMesh.name="Site | ground plane";
+  groundMesh.rotation.x=-Math.PI/2; groundMesh.position.y=-.2; groundMesh.receiveShadow=true; architecture.add(groundMesh);
   buildPrimaryFacade(architecture, mats); buildInnerStructure(structural, mats); buildRadialSupports(structural, mats.tufa); cavea();
   buildHypogeum(architecture, mats);
-  const arena=new THREE.Mesh(new THREE.CircleGeometry(27,96),mats.dark);
-  arena.rotation.x=-Math.PI/2; arena.position.y=1.8; architecture.add(arena);
+  // Elliptical timber arena deck with eight removable lift-trapdoor openings.
+  const arenaShape=new THREE.Shape();
+  for(let i=0;i<=192;i++){
+    const a=i/192*Math.PI*2,x=43*Math.cos(a),z=27*Math.sin(a);
+    if(i===0)arenaShape.moveTo(x,z);else arenaShape.lineTo(x,z);
+  }
+  arenaShape.closePath();
+  for(let i=0;i<8;i++){
+    const x=-28+i*8,h=1.72,hole=new THREE.Path();
+    hole.moveTo(x-h,-h);hole.lineTo(x-h,h);hole.lineTo(x+h,h);hole.lineTo(x+h,-h);hole.closePath();
+    arenaShape.holes.push(hole);
+  }
+  const arenaGeometry=new THREE.ExtrudeGeometry(arenaShape,{depth:.24,bevelEnabled:false,curveSegments:192});
+  arenaGeometry.rotateX(-Math.PI/2);
+  const arena=new THREE.Mesh(arenaGeometry,mats.wood);
+  arena.name="Arena | elliptical timber deck with lift trapdoors";
+  arena.position.y=1.56;arena.castShadow=true;arena.receiveShadow=true;architecture.add(arena);
   const podium=new THREE.Mesh(new THREE.TorusGeometry(1,1.3,12,240),mats.pale);
   podium.scale.set(43,1,27); podium.rotation.x=Math.PI/2; podium.position.y=2; architecture.add(podium);
 }
@@ -240,11 +257,13 @@ document.querySelector("#toggle-section").addEventListener("click",e=>{
   if(active){
     savedSectionView={position:camera.position.clone(),target:controls.target.clone()};
     allMaterials.forEach(m=>{m.clippingPlanes=[sectionPlane];m.clipShadows=true;});
-    camera.position.set(0,92,-340);controls.target.set(0,16,0);
-    controls.minDistance=90;controls.maxDistance=520;
+    if(groundMesh)groundMesh.visible=false;
+    camera.position.set(0,68,-235);controls.target.set(0,14,0);
+    controls.minDistance=80;controls.maxDistance=420;
     status.textContent="Architectural section · façade / cavea / hypogeum";
   }else{
     allMaterials.forEach(m=>{m.clippingPlanes=[];m.clipShadows=false;});
+    if(groundMesh)groundMesh.visible=true;
     if(savedSectionView){camera.position.copy(savedSectionView.position);controls.target.copy(savedSectionView.target);}
     status.textContent="Blender-derived architecture · section view off";
   }
@@ -252,7 +271,7 @@ document.querySelector("#toggle-section").addEventListener("click",e=>{
 });
 document.querySelector("#reset-view").addEventListener("click",()=>{
   const sectionActive=document.querySelector("#toggle-section").getAttribute("aria-pressed")==="true";
-  if(sectionActive){camera.position.set(0,92,-340);controls.target.set(0,16,0);}
+  if(sectionActive){camera.position.set(0,68,-235);controls.target.set(0,14,0);}
   else{camera.position.copy(initial.position);controls.target.copy(initial.target);}
   controls.update();
 });
