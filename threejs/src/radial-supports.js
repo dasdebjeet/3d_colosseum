@@ -64,7 +64,7 @@ export function buildRadialSupports(group,mats){
     const gallery=1.8+row*.48+.04+lift,webTop=1.8+t*(ROWS*RISE)+lift-.02;
     const bottom=webTop-.20,top=gallery+.25;
     box(group,`Radial stair support | lane ${lane+1} | ${side<0?"left":"right"} | integrated gallery cross-head row ${row}`,
-      cx,cz,(bottom+top)/2,3.4,4.4,top-bottom,a,material);
+      cx,cz,(bottom+top)/2,3.4,4.4,top-bottom,a,mats.tufa);
    }
   }
  }
