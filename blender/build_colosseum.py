@@ -3334,7 +3334,12 @@ def validate():
                 local_t=radial_idx/24
                 row=lower_row+(upper_row-lower_row)*local_t
                 seat_soffit=north_cavea_seat_soffit_at_row(row)
-                web_idx=angular_idx*25+radial_idx
+                # The vault web stores its intrados first and its
+                # extrados in the second 17x25 vertex layer. Seating clearance
+                # must be measured to the extrados because the haunches bear
+                # on that actual outer face.
+                web_layer_size=17*25
+                web_idx=web_layer_size+angular_idx*25+radial_idx
                 web_top_z=(web.matrix_world @ web.data.vertices[web_idx].co).z
                 clearance=seat_soffit-web_top_z
                 task63_web_seat_clearances.append(clearance)
@@ -5143,7 +5148,18 @@ def main():
     if not cavea_treads or not cavea_risers:
         raise RuntimeError("Task 95 requires tread and riser masonry for the first active seating row")
     tread_bottom_errors=[abs(float(o["cavea_tread_bottom_z_m"])-(tread_bearing_z+float(o.get("north_seating_lift_m",0.0)))) for o in cavea_treads]
-    riser_bottom_errors=[abs(float(o["cavea_riser_bottom_z_m"])-(riser_bearing_z+float(o.get("north_seating_lift_m",0.0)))) for o in cavea_risers]
+    # The first northern riser starts directly beneath the first active
+    # tread at the Ring Wall 1 arch-crown soffit (7.30 m). Southern risers
+    # retain the original row-12 floor bearing datum. The north profile is
+    # independent of the global 0.48 m row-rise grid, so its riser bearing
+    # must not be reconstructed by adding the tread's global lift.
+    riser_bottom_errors=[
+        abs(float(o["cavea_riser_bottom_z_m"])-
+            (north_cavea_seat_soffit_at_row(first_active_row)
+             if abs(float(o.get("north_seating_lift_m",0.0)))>1e-9
+             else riser_bearing_z))
+        for o in cavea_risers
+    ]
     if max(tread_bottom_errors+riser_bottom_errors)>.001:
         raise RuntimeError("Task 95 first active tread and riser must match their row-12 bearing datums")
     run_m=(P["outer_rx"]-8-(P["arena_rx"]+3))/P["cavea_rows"]
