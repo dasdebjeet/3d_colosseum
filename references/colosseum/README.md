@@ -114,7 +114,7 @@ Source: A. Rosengarten, *A Handbook of Architectural Styles*, Fig. 225 (1888). [
 
 ### 20 — Colosseum plan and elevation, 1805
 
-![British Library 1805 Colosseum plan and elevation](https://live.staticflickr.com/7350/11000010636_2536040b88_o.jpg)
+![British Library 1805 Colosseum plan and elevation](https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Colosseum_%28Rome%29_-_Plan_and_elevation_%2811000010636%29.jpg/960px-Colosseum_%28Rome%29_-_Plan_and_elevation_%2811000010636%29.jpg)
 
 **What to study:** the overall plan/elevation relationship and the geometry of the amphitheatre as recorded in an early nineteenth-century published plate. Use it for broad arrangement and silhouette, not as a direct source for the 37° seating rake.
 
