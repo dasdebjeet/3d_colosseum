@@ -12,9 +12,11 @@ on:
 permissions:
   contents: read
 
+# Queue preview runs instead of cancelling an in-progress build when another
+# commit lands. Every requested capture/deploy gets its own complete run.
 concurrency:
   group: colosseum-threejs-preview
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
