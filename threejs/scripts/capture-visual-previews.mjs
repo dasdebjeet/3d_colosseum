@@ -21,6 +21,19 @@ async function openPreview(page) {
   await page.waitForTimeout(1800);
 }
 
+async function enterFullscreen(page) {
+  await page.locator("#fullscreen").click();
+  await page.waitForFunction(() => Boolean(document.fullscreenElement), null, { timeout: 5000 });
+  await page.waitForTimeout(500);
+}
+
+async function exitFullscreen(page) {
+  if (await page.evaluate(() => Boolean(document.fullscreenElement))) {
+    await page.locator("#fullscreen").click();
+    await page.waitForTimeout(250);
+  }
+}
+
 async function capture(page, name, description) {
   await page.screenshot({
     path: `${out}/${name}.png`,
@@ -44,12 +57,15 @@ desktop.on("requestfailed", request => {
 
 try {
   await openPreview(desktop);
-  await capture(desktop, "01-exterior-front", "Default exterior camera, desktop");
+  await enterFullscreen(desktop);
+  await capture(desktop, "01-exterior-front", "Full-screen exterior camera, desktop");
+  await exitFullscreen(desktop);
 
   await desktop.locator("#reset-view").click();
   await desktop.locator("#toggle-section").click();
   await desktop.waitForTimeout(350);
-  await capture(desktop, "02-section-cut", "Central architectural section exposing facade, cavea and hypogeum");
+  await enterFullscreen(desktop);
+  await capture(desktop, "02-section-cut", "Full-screen architectural section exposing facade, cavea and hypogeum");
 
   const canvas = desktop.locator("#viewport canvas");
   const bounds = await canvas.boundingBox();
@@ -59,8 +75,9 @@ try {
     await desktop.mouse.move(bounds.x + bounds.width * .78, bounds.y + bounds.height * .55, { steps: 8 });
     await desktop.mouse.up();
     await desktop.waitForTimeout(350);
-    await capture(desktop, "03-section-oblique", "Section after horizontal orbit to inspect depth and cut geometry");
+    await capture(desktop, "03-section-oblique", "Full-screen section after horizontal orbit to inspect depth and cut geometry");
   }
+  await exitFullscreen(desktop);
 
   await desktop.locator("#toggle-section").click();
   await desktop.locator("#reset-view").click();
@@ -71,7 +88,9 @@ try {
     await desktop.mouse.move(exteriorBounds.x + exteriorBounds.width * .72, exteriorBounds.y + exteriorBounds.height * .58, { steps: 8 });
     await desktop.mouse.up();
   }
-  await capture(desktop, "04-exterior-oblique", "Exterior orbit angle, desktop");
+  await enterFullscreen(desktop);
+  await capture(desktop, "04-exterior-oblique", "Full-screen exterior orbit angle, desktop");
+  await exitFullscreen(desktop);
 
   const mobile = await browser.newPage({
     viewport: { width: 390, height: 844 },
