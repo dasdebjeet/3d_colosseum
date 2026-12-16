@@ -37,7 +37,7 @@ function buildCaveaRadialMasonry(group,material){
  // ambulatory openings. Their upper bearing edge follows the 24 seat soffits.
  const rx0=ARENA[0]+3,ry0=ARENA[1]+3,rx1=OUTER[0]-8,ry1=OUTER[1]-8;
  const t0=.25,t1=.25+11.25/(rx1-rx0),baseY=7.30,innerTop=7.75,outerTop=15.87;
- const wallAngles=40,depth=1.55,seatRows=24;
+ const wallAngles=40,depth=1.55;
  for(let i=0;i<wallAngles;i++){
   const angle=(i+.5)*Math.PI*2/wallAngles;
   if(angle>Math.PI*1.11&&angle<Math.PI*1.89)continue;
@@ -47,17 +47,13 @@ function buildCaveaRadialMasonry(group,material){
   const dx=pB[0]-pA[0],dz=pB[1]-pA[1],span=Math.hypot(dx,dz);
   const shape=new THREE.Shape();
   shape.moveTo(-span/2,baseY);shape.lineTo(-span/2,innerTop);
-  // Horizontal bearing ledges and short vertical risers reproduce the
-  // stepped underside of the cavea, not a single diagonal support edge.
-  for(let row=0;row<seatRows;row++){
-   const x0=-span/2+span*row/seatRows;
-   const x1=-span/2+span*(row+1)/seatRows;
-   const y=innerTop+(outerTop-innerTop)*row/(seatRows-1);
-   const nextY=innerTop+(outerTop-innerTop)*Math.min(row+1,seatRows-1)/(seatRows-1);
-   shape.lineTo(x0,y);shape.lineTo(x1,y);
-   if(row<seatRows-1)shape.lineTo(x1,nextY);
-  }
-  shape.lineTo(span/2,baseY);shape.closePath();
+  // A continuous raked masonry/concrete backing supports the underside
+  // of the individual stone seating slabs. The seat blocks above provide
+  // the visible tread-and-riser rhythm; repeating that rhythm here created
+  // a second set of exposed stripes and obscured the actual cavea.
+  shape.lineTo(span/2,outerTop);
+  shape.lineTo(span/2,baseY);
+  shape.closePath();
   const opening=new THREE.Path(),half=2.45,spring=baseY+2.45,rise=2.55;
   opening.moveTo(-half,baseY-.05);opening.lineTo(-half,spring);
   opening.quadraticCurveTo(0,spring+rise,half,spring);
