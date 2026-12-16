@@ -71,7 +71,8 @@ P = {
     # The Ring Wall 1–2 cavea begins at the midpoint of Ring Wall 2 and rises
     # in discrete horizontal treads to a clear 0.35 m above its wall head.
     # The global 48-row structural grid remains unchanged for stairs, galleries and vaults.
-    "cavea_rows": 48, "cavea_seat_start_row": 12, "cavea_seat_end_row": 24,
+    "cavea_rows": 48, "cavea_seat_start_row": 12, "cavea_seat_end_row": 36,
+    "cavea_seat_radial_span_rows": 12,  # preserve the original 11.25 m seating footprint
     "cavea_row_rise": 0.48, "cavea_base_floor_top_z_m": 1.84, "cavea_inner_scale": 1.10,
     "inner_ring_gallery_row_rise_m": 0.48,
     "cavea_arch_crown_bearing_offset_m": 3.60,
@@ -1301,8 +1302,26 @@ def build_cavea():
             for sector in range(4):
                 base_start=sector*math.pi/2+.12
                 base_end=(sector+1)*math.pi/2-.12
-                seat_lift=(north_cavea_seat_lift_at_row(row)
-                           if math.sin((base_start+base_end)*.5)>0 else 0.0)
+                is_north_seating=math.sin((base_start+base_end)*.5)>0
+                seat_lift=(north_cavea_seat_lift_at_row(row) if is_north_seating else 0.0)
+                # Double the tread count inside the original radial band: the
+                # structural cavea grid remains unchanged outside this seating zone.
+                seat_index=row-P["cavea_seat_start_row"]
+                seat_span=P["cavea_seat_radial_span_rows"]/rows
+                seat_t0=P["cavea_seat_start_row"]/rows+seat_span*seat_index/(P["cavea_seat_end_row"]-P["cavea_seat_start_row"])
+                seat_t1=P["cavea_seat_start_row"]/rows+seat_span*(seat_index+1)/(P["cavea_seat_end_row"]-P["cavea_seat_start_row"])
+                seat_rx=rx0+(rx1-rx0)*seat_t0
+                seat_ry=ry0+(ry1-ry0)*seat_t0
+                seat_next_rx=rx0+(rx1-rx0)*seat_t1
+                seat_next_ry=ry0+(ry1-ry0)*seat_t1
+                seat_base_z=(P["cavea_base_floor_top_z_m"]+.26+
+                             P["cavea_seat_start_row"]*P["cavea_row_rise"]+
+                             seat_index*P["cavea_seat_radial_span_rows"]*P["cavea_row_rise"]/
+                             (P["cavea_seat_end_row"]-P["cavea_seat_start_row"]))
+                seat_top_z=(north_cavea_seat_top_z(row) if is_north_seating else seat_base_z)
+                seat_bottom_z=seat_top_z-.26
+                seat_tread_run_x=seat_next_rx-seat_rx
+                seat_tread_run_y=seat_next_ry-seat_ry
                 # The upper southern cavea has also suffered progressive collapse.
                 # Preserve full seating inward, then expose increasingly broad,
                 # stepped losses across the outer southern tiers.
@@ -1359,7 +1378,7 @@ def build_cavea():
                     seat["cavea_tread_run_x_m"]=tread_run_x
                     seat["cavea_tread_run_y_m"]=tread_run_y
                     seat["cavea_tread_bottom_z_m"]=z-.26+seat_lift
-                    seat["cavea_tread_top_z_m"]=z+seat_lift
+                    seat["cavea_tread_top_z_m"]=seat_top_z
                     # Close the exposed vertical step between successive
                     # seating treads. These short masonry risers overlap the
                     # tread edges and turn the thin horizontal bands into a
@@ -3683,7 +3702,7 @@ def validate():
                   and o.get("cavea_row_index") is not None
                   and " riser " in o.name]
     assert len(cavea_risers)>=active_seat_rows*2, "Active seating rows need matching masonry risers"
-    assert len(cavea_treads)>=active_seat_rows*2, "Active seating rows need tread fragments across all twelve rows"
+    assert len(cavea_treads)>=active_seat_rows*2, "Active seating rows need tread fragments across the full seating band"
     tread_run_x_checks=[]
     tread_run_y_checks=[]
     tread_boundary_errors=[]
@@ -3693,10 +3712,14 @@ def validate():
         inner_ry=float(tread["cavea_inner_ry_m"])
         outer_rx=float(tread["cavea_outer_rx_m"])
         outer_ry=float(tread["cavea_outer_ry_m"])
-        expected_inner_rx=(P["arena_rx"]+3)+(cavea_full_run_x*row/P["cavea_rows"])
-        expected_outer_rx=(P["arena_rx"]+3)+(cavea_full_run_x*(row+1)/P["cavea_rows"])
-        expected_inner_ry=(P["arena_ry"]+3)+(cavea_full_run_y*row/P["cavea_rows"])
-        expected_outer_ry=(P["arena_ry"]+3)+(cavea_full_run_y*(row+1)/P["cavea_rows"])
+        seat_index=row-P["cavea_seat_start_row"]
+        seat_span=P["cavea_seat_radial_span_rows"]/P["cavea_rows"]
+        seat_t0=P["cavea_seat_start_row"]/P["cavea_rows"]+seat_span*seat_index/active_seat_rows
+        seat_t1=P["cavea_seat_start_row"]/P["cavea_rows"]+seat_span*(seat_index+1)/active_seat_rows
+        expected_inner_rx=(P["arena_rx"]+3)+(cavea_full_run_x*seat_t0)
+        expected_outer_rx=(P["arena_rx"]+3)+(cavea_full_run_x*seat_t1)
+        expected_inner_ry=(P["arena_ry"]+3)+(cavea_full_run_y*seat_t0)
+        expected_outer_ry=(P["arena_ry"]+3)+(cavea_full_run_y*seat_t1)
         boundary_error=max(abs(inner_rx-expected_inner_rx),abs(outer_rx-expected_outer_rx),
                            abs(inner_ry-expected_inner_ry),abs(outer_ry-expected_outer_ry))
         tread_boundary_errors.append(boundary_error)
@@ -3706,7 +3729,7 @@ def validate():
         assert .90<(outer_rx-inner_rx)<.98 and .90<(outer_ry-inner_ry)<.98, (
             "Cavea tread radial depth must match the intended single-row pitch"
         )
-    assert {int(o["cavea_row_index"]) for o in cavea_treads}==set(range(P["cavea_seat_start_row"],P["cavea_seat_end_row"])), "Cavea tread geometry must cover exactly rows 12–23"
+    assert {int(o["cavea_row_index"]) for o in cavea_treads}==set(range(P["cavea_seat_start_row"],P["cavea_seat_end_row"])), "Cavea tread geometry must cover every active seating row"
     cavea_slope_deg=math.degrees(math.atan(cavea_rise/cavea_run_x))
     # The lower seating soffit starts at Ring Wall 2's vertical midpoint;
     # the final tread top clears its head by the configured positive gap.
@@ -3739,7 +3762,7 @@ def validate():
         "global_radial_profile_rows":P["cavea_rows"],
         "active_seating_start_row_index":P["cavea_seat_start_row"],
         "active_seating_end_row_index_exclusive":P["cavea_seat_end_row"],
-        "active_seating_rows":active_seat_rows,
+        "active_seating_rows":active_seat_rows,\n        "seat_steps_doubled":active_seat_rows==2*P["cavea_seat_radial_span_rows"],\n        "seat_radial_tread_depth_x_m":round(cavea_run_x/active_seat_rows,3),
         "cavea_total_rise_m":round(cavea_rise,3),
         "full_cavea_radial_run_x_m":round(cavea_full_run_x,3),
         "full_cavea_radial_run_y_m":round(cavea_full_run_y,3),
