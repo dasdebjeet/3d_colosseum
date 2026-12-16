@@ -10,6 +10,10 @@
 3. [Parco archeologico del Colosseo — The Cavea of the Colosseum and the Belvedere Terrace](https://colosseo.it/en/marvels/the-cavea-of-the-colosseum-and-the-belvedere-terrace/) documents the hierarchy of seating sectors and the upper wooden seating in the colonnaded portico.
 4. [Parco archeologico del Colosseo — Architecture](https://colosseo-roma.it/en/explore/coliseum/architecture/) provides the official overview of podium and upper cavea divisions. The source is already recorded in [the reference gallery](../../references/colosseum/README.md); it is intentionally not duplicated in the gallery.
 
+## Visual reference plates
+
+The historical cross-section and plan/elevation images are embedded once in the [Colosseum visual reference gallery](../../references/colosseum/README.md#historical-cavea-section-and-plan-plates). Consult those plates alongside the measurements and structural decisions below; they are not duplicated in this QA note.
+
 ## Adopted seating profile
 
 | Parameter | Adopted value |
