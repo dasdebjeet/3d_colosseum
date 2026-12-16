@@ -181,6 +181,7 @@ function cavea() {
         // The dense cavea surface is a field of adjacent stone treads. Do not
         // let each tread self-shadow its own triangulated top: that produced a
         // distracting cross-hatched surface instead of readable stone seating.
+        seat.castShadow=false;
         seat.receiveShadow=false;
         seat.userData={rowIndex:row,innerRx,innerRy,outerRx,outerRy,treadBottom:bottom,treadTop:top};
         const previousTop=row===P.seatStart?bottom:topStart+(P.seatEndTop-topStart)*(seatIndex-1)/(P.seatRows-1);
@@ -193,6 +194,7 @@ function cavea() {
           // the current tread and carry it to the walking surface above.
           const riser=addSectorSolid(seating,'Cavea | row '+(row+1)+' | sector '+(sector+1)+' | front-edge masonry riser '+(fragment+1),
             innerRx-.035,innerRy-.035,innerRx+.13,innerRy+.13,previousTop,top,a0,a1,mats.tufa,24);
+          riser.castShadow=false;
           riser.receiveShadow=false;
           riser.userData={rowIndex:row,riserBottom:previousTop,riserTop:top,detail:"narrow full-height front riser; tread remains open behind it"};
         }
