@@ -78,8 +78,8 @@ function archRing(group,name,center,tangent,normal,width,rise,spring,depth,mater
   return mesh(group,name,v,idx,material);
 }
 function buildArcadeStory(group,level,offsetZ,mats){
-  const row=level*12, [rx,ry]=ringRadii(row), galleryZ=1.8+row*RISE+.04+offsetZ;
-  const spring=galleryZ-3+offsetZ, floorTop=(level===1?1.84:1.8+(row-12)*RISE+.04)+offsetZ;
+  const row=level*12, [rx,ry]=ringRadii(row), galleryZ=1.8+12*RISE+.04+offsetZ;
+  const spring=galleryZ-3, floorTop=1.84+offsetZ;
   annularFloor(group,`Ambulacrum L${level} | full annular bearing floor`,
     rx+BEARING-1.55,ry+BEARING-1.55,rx+BEARING+1.55,ry+BEARING+1.55,
     floorTop,1.06,mats.tufa,Math.max(640,BAYS*8));
@@ -89,13 +89,13 @@ function buildArcadeStory(group,level,offsetZ,mats){
   for(let i=0;i<BAYS;i++){
     const a=2*Math.PI*i/BAYS,t=tangentAt(rx,ry,a),n=normalAt(rx,ry,a),p=ellipse(rx,ry,a).addScaledVector(n,BEARING);
     const pierTop=spring+.15,pierBase=floorTop-.30;
-    const pierCenter=new THREE.Vector3(p.x,(pierTop+pierBase)/2+offsetZ,p.z);
+    const pierCenter=new THREE.Vector3(p.x,(pierTop+pierBase)/2,p.z);
     addBlock(group,`Ambulacrum L${level} | shared pier ${i+1}`,pierCenter,t,n,1.35,1.74,pierTop-pierBase,mats.tufa);
     const aa=2*Math.PI*(i+.5)/BAYS,tt=tangentAt(rx,ry,aa),nn=normalAt(rx,ry,aa),c=ellipse(rx,ry,aa).addScaledVector(nn,BEARING);
     const spacing=2*Math.PI/BAYS*Math.hypot(rx*Math.sin(aa),ry*Math.cos(aa));
     const gap=Math.min(.95,Math.max(.35,spacing-1.35)),width=spacing-gap;
     archRing(group,`Ambulacrum L${level} | bay ${i+1} | arch`,c,tt,nn,width,2.15,spring+offsetZ,1.6,mats.concrete,16);
-    const crown=spring+offsetZ+2.70,wallB=galleryZ-1.10+.75+.21;
+    const crown=spring+2.70,wallB=galleryZ-1.10+.75+.21;
     const sb=crown-.04,st=wallB+.12;
     const blockCenter=c.clone();blockCenter.y=(sb+st)/2;
     addBlock(group,`Ambulacrum L${level} | bay ${i+1} | spandrel`,blockCenter,tt,nn,spacing-.55,1.9,st-sb,mats.tufa);
@@ -114,7 +114,7 @@ function buildVaultTier(group,tier,mats){
     const a0=2*Math.PI*(i+.5)/BAYS,a1=2*Math.PI*(i+1.5)/BAYS,amid=(a0+a1)/2;
     const p0=bearing(rx0,ry0,amid),p1=bearing(rx1,ry1,amid),span=new THREE.Vector3(p1.x-p0.x,0,p1.z-p0.z);
     const axis=span.clone().normalize(),depth=new THREE.Vector3(-axis.z,0,axis.x),center=p0.clone().add(p1).multiplyScalar(.5);
-    const bearingSpan=span.length,width=bearingSpan+1.9,spring=lowerZ-.0;
+    const bearingSpan=span.length,width=bearingSpan+1.9,spring=lowerZ;
     archRing(group,`Radial vault T${tier} | bay ${i+1} | rib`,center,axis,depth,width,.20,spring,2.2,mats.concrete,18);
   }
   const angularSteps=16,radialSteps=24,layerSize=(angularSteps+1)*(radialSteps+1);
