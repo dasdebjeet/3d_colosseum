@@ -3,6 +3,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { buildPrimaryFacade } from "./primary-facade.js";
 import { buildInnerStructure } from "./inner-structure.js";
 import { buildRadialSupports } from "./radial-supports.js";
+import { buildHypogeum } from "./hypogeum.js";
 
 const viewport = document.querySelector("#viewport");
 const status = document.querySelector("#model-status");
@@ -14,6 +15,7 @@ scene.fog = new THREE.Fog("#24231f", 260, 620);
 const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 1400);
 camera.position.set(205, 155, 205);
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+renderer.localClippingEnabled = true;
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.8));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -204,6 +206,7 @@ function site() {
   const ground=new THREE.Mesh(new THREE.CircleGeometry(180,160),mats.ground);
   ground.rotation.x=-Math.PI/2; ground.position.y=-.2; ground.receiveShadow=true; architecture.add(ground);
   buildPrimaryFacade(architecture, mats); buildInnerStructure(structural, mats); buildRadialSupports(structural, mats.tufa); cavea();
+  buildHypogeum(architecture, mats);
   const arena=new THREE.Mesh(new THREE.CircleGeometry(27,96),mats.dark);
   arena.rotation.x=-Math.PI/2; arena.position.y=1.8; architecture.add(arena);
   const podium=new THREE.Mesh(new THREE.TorusGeometry(1,1.3,12,240),mats.pale);
@@ -214,6 +217,8 @@ site();
 const allMaterials=[];
 scene.traverse(o=>{if(o.isMesh){const ms=Array.isArray(o.material)?o.material:[o.material];allMaterials.push(...ms);}});
 const defaults=allMaterials.map(m=>m.wireframe);
+const sectionPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+let savedSectionView = null;
 document.querySelector("#toggle-wireframe").addEventListener("click",e=>{
   const active=e.currentTarget.getAttribute("aria-pressed")!=="true";
   e.currentTarget.setAttribute("aria-pressed",String(active));
@@ -228,6 +233,22 @@ document.querySelector("#toggle-structure").addEventListener("click",e=>{
   e.currentTarget.setAttribute("aria-pressed",String(active)); structural.visible=active;
 });
 const initial={position:camera.position.clone(),target:controls.target.clone()};
+document.querySelector("#toggle-section").addEventListener("click",e=>{
+  const active=e.currentTarget.getAttribute("aria-pressed")!=="true";
+  e.currentTarget.setAttribute("aria-pressed",String(active));
+  if(active){
+    savedSectionView={position:camera.position.clone(),target:controls.target.clone()};
+    allMaterials.forEach(m=>{m.clippingPlanes=[sectionPlane];m.clipShadows=true;});
+    camera.position.set(0,92,-340);controls.target.set(0,16,0);
+    controls.minDistance=90;controls.maxDistance=520;
+    status.textContent="Architectural section · façade / cavea / hypogeum";
+  }else{
+    allMaterials.forEach(m=>{m.clippingPlanes=[];m.clipShadows=false;});
+    if(savedSectionView){camera.position.copy(savedSectionView.position);controls.target.copy(savedSectionView.target);}
+    status.textContent="Blender-derived architecture · section view off";
+  }
+  controls.update();
+});
 document.querySelector("#reset-view").addEventListener("click",()=>{
   camera.position.copy(initial.position); controls.target.copy(initial.target); controls.update();
 });
@@ -244,6 +265,6 @@ function resize(){
 }
 new ResizeObserver(resize).observe(viewport);resize();
 loading.remove();
-status.textContent="Blender-derived facade, arcades, radial vaults and 48-row cavea seating · remaining systems in progress";
+status.textContent="Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress";
 function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);}
 animate();
