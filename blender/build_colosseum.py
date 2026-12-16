@@ -79,7 +79,8 @@ P = {
     "north_cavea_seat_lift": -0.30,
     "north_cavea_arch_crown_z_m": 7.30,
     "north_cavea_seat_start_soffit_z_m": 8.345,
-    "north_cavea_seat_end_top_z_m": 17.56,
+    "north_cavea_seat_end_top_z_m": 17.56,  # baseline endpoint before experimental height scaling
+    "cavea_seat_height_multiplier": 10.0,
     "ring_wall_2_head_z_m": 17.21,
     "north_cavea_wall_head_gap_m": 0.35,
     # Raise all three inner annular wall crowns equally around north and south.
@@ -100,14 +101,15 @@ P = {
 def north_cavea_seat_top_z(row):
     """Top of each level north seating tread across the active seating band.
 
-    The first tread soffit starts at the midpoint of Ring Wall 2's height.
-    Successive rows rise as discrete flat treads with vertical risers; the
-    final tread top clears Ring Wall 2's head by the configured 0.35 m gap.
+    The first tread soffit remains anchored at the midpoint of Ring Wall 2.
+    The baseline vertical rise is multiplied by the experimental height
+    factor; all four seating quadrants share this profile.
     """
     first=P["cavea_seat_start_row"]
     last=P["cavea_seat_end_row"]-1
     start_top=P["north_cavea_seat_start_soffit_z_m"]+.26
-    end_top=P["north_cavea_seat_end_top_z_m"]
+    baseline_end_top=P["north_cavea_seat_end_top_z_m"]
+    end_top=start_top+(baseline_end_top-start_top)*P["cavea_seat_height_multiplier"]
     t=max(0.0,min(1.0,(float(row)-first)/(last-first)))
     return start_top+(end_top-start_top)*t
 
@@ -1303,7 +1305,9 @@ def build_cavea():
                 base_start=sector*math.pi/2+.12
                 base_end=(sector+1)*math.pi/2-.12
                 is_north_seating=math.sin((base_start+base_end)*.5)>0
-                seat_lift=(north_cavea_seat_lift_at_row(row) if is_north_seating else 0.0)
+                # Apply the same experimental 10x vertical profile to both
+                # surviving north and damaged south seating fragments.
+                seat_lift=north_cavea_seat_lift_at_row(row)
                 # Double the tread count inside the original radial band: the
                 # structural cavea grid remains unchanged outside this seating zone.
                 seat_index=row-P["cavea_seat_start_row"]
@@ -1318,7 +1322,7 @@ def build_cavea():
                              P["cavea_seat_start_row"]*P["cavea_row_rise"]+
                              seat_index*P["cavea_seat_radial_span_rows"]*P["cavea_row_rise"]/
                              (P["cavea_seat_end_row"]-P["cavea_seat_start_row"]))
-                seat_top_z=(north_cavea_seat_top_z(row) if is_north_seating else seat_base_z)
+                seat_top_z=north_cavea_seat_top_z(row)
                 seat_bottom_z=seat_top_z-.26
                 seat_tread_run_x=seat_next_rx-seat_rx
                 seat_tread_run_y=seat_next_ry-seat_ry
@@ -1388,15 +1392,13 @@ def build_cavea():
                         (row+1,sector+1,fragment),
                         seat_rx+.22,seat_ry+.22,.30,
                         (seat_bottom_z if row==P["cavea_seat_start_row"] else
-                         (north_cavea_seat_top_z(row-1) if is_north_seating else
-                          seat_base_z-P["cavea_seat_radial_span_rows"]*P["cavea_row_rise"]/(P["cavea_seat_end_row"]-P["cavea_seat_start_row"]))),
+                         north_cavea_seat_top_z(row-1)),
                         seat_top_z-.04,
                         TUFA if row%6==0 else TRAV,start,end,20
                     )
                     riser["cavea_riser_bottom_z_m"]=(
                         seat_bottom_z if row==P["cavea_seat_start_row"] else
-                        (north_cavea_seat_top_z(row-1) if is_north_seating else
-                         seat_base_z-P["cavea_seat_radial_span_rows"]*P["cavea_row_rise"]/(P["cavea_seat_end_row"]-P["cavea_seat_start_row"])))
+                        north_cavea_seat_top_z(row-1))
                     riser["north_seating_lift_m"]=seat_lift
                     riser["cavea_row_index"]=row
                     riser["cavea_riser_top_z_m"]=(
@@ -3728,8 +3730,9 @@ def validate():
         )
     assert {int(o["cavea_row_index"]) for o in cavea_treads}==set(range(P["cavea_seat_start_row"],P["cavea_seat_end_row"])), "Cavea tread geometry must cover every active seating row"
     cavea_slope_deg=math.degrees(math.atan(cavea_rise/cavea_run_x))
-    # The lower seating soffit starts at Ring Wall 2's vertical midpoint;
-    # the final tread top clears its head by the configured positive gap.
+    # The lower seating soffit stays anchored at Ring Wall 2's vertical
+    # midpoint. The experimental 10x profile intentionally extends far above
+    # the wall head so its proportions can be reviewed before refinement.
     first_soffit=north_cavea_seat_top_z(P["cavea_seat_start_row"])-.26
     last_top=north_cavea_seat_top_z(P["cavea_seat_end_row"]-1)
     ring_arch_bearing_errors={
@@ -3740,8 +3743,13 @@ def validate():
     ring_1_arch_clearance=first_soffit-P["north_cavea_arch_crown_z_m"]
     ring_2_midpoint=P["ring_wall_2_head_z_m"]*.5
     assert abs(first_soffit+.26-ring_2_midpoint)<.001, "Northern seating must begin at Ring Wall 2's lower-half midpoint"
-    assert last_top>P["ring_wall_2_head_z_m"], "Northern seating upper end must clear Ring Wall 2's head"
-    assert abs((last_top-P["ring_wall_2_head_z_m"])-P["north_cavea_wall_head_gap_m"])<.001
+    expected_last_top=(
+        P["north_cavea_seat_start_soffit_z_m"]+.26
+        +(P["north_cavea_seat_end_top_z_m"]-
+          (P["north_cavea_seat_start_soffit_z_m"]+.26))
+        *P["cavea_seat_height_multiplier"]
+    )
+    assert abs(last_top-expected_last_top)<.001, "10x seating profile endpoint must match its configured vertical scale"
     assert abs(cavea_run_x-cavea_run_y)<.001, "Expanded cavea must retain a consistent radial run on both ellipse axes"
     assert abs(cavea_run_x-11.25)<.001, "Task 90 active seating radial run must be 11.25 m"
     north_seat_slope_deg=math.degrees(math.atan(
@@ -3749,9 +3757,8 @@ def validate():
          north_cavea_seat_top_z(P["cavea_seat_start_row"]))/
         (cavea_run_x*(P["cavea_seat_end_row"]-P["cavea_seat_start_row"]-1)/
          (P["cavea_seat_end_row"]-P["cavea_seat_start_row"]))))
-    # The midpoint-to-above-head stepped profile has a steeper overall grade.
     # Each course remains a level tread with a discrete vertical riser.
-    assert 39.0<north_seat_slope_deg<41.0, "Northern seating must preserve the lower-half-to-above-head stepped profile"
+    assert 82.0<north_seat_slope_deg<84.0, "Experimental 10x seating profile must retain its expected steep grade"
     task90_expanded_seating_footprint={
         "outer_ellipse_rx_m":P["outer_rx"],
         "outer_ellipse_ry_m":P["outer_ry"],
@@ -3770,7 +3777,9 @@ def validate():
         "tread_run_per_row_m":round(cavea_run_x/active_seat_rows,4),
         "nominal_seating_slope_deg":round(cavea_slope_deg,3),
         "ring_arch_crown_bearing_error_m":ring_arch_bearing_errors,
-        "north_seat_lift_m":"row-dependent; lower half of Ring Wall 2 to 0.35 m above its wall head",
+        "seat_height_multiplier":P["cavea_seat_height_multiplier"],
+        "north_and_south_seating_share_profile":True,
+        "north_seat_lift_m":"row-dependent; baseline vertical rise multiplied by the experimental 10x factor",
         "actual_tread_fragment_count":len(cavea_treads),
         "unique_seating_rows_validated":len({int(o["cavea_row_index"]) for o in cavea_treads}),
         "tread_radial_run_x_min_m":round(min(tread_run_x_checks),4),
@@ -3781,7 +3790,7 @@ def validate():
         "adjacent_row_tread_overlap_m":0.0,
         "second_arcade_ellipse_rx_m":P["outer_rx"]-6.0,
         "second_arcade_ellipse_ry_m":P["outer_ry"]-6.0,
-        "status":"seating begins at Ring Wall 2's lower-half midpoint and rises through discrete level treads and vertical risers to 0.35 m above its head; Ring Wall geometry is unchanged"
+        "status":"experimental 10x seating height applied to north and south seating fragments; lower bearing datum and radial footprint are unchanged; Ring Wall geometry is unchanged"
     }
 
     return {"task47_transformed_bearing_interface":task47_bearing_metrics,
