@@ -118,8 +118,19 @@ try {
   // Focused structural previews are evidence for manual review only. The
   // script captures them; it does not score or approve their appearance.
   await desktop.locator("#toggle-structure").click();
+  await desktop.evaluate(() => {
+    const v=window.__colosseumVisualCapture;
+    // Low, close section angle: prioritize the vertical seat fronts and
+    // individual tread depth rather than compressing all 24 rows into stripes.
+    v.camera.fov=34;
+    v.camera.position.set(0,20,-132);
+    v.controls.target.set(0,11.5,0);
+    v.controls.update();
+    v.camera.lookAt(0,11.5,0);
+    v.camera.updateProjectionMatrix();
+  });
   await desktop.waitForTimeout(250);
-  await capture(desktop, "07-cavea-tiers", "Section view with structural substructure hidden to inspect seating tiers and vomitoria");
+  await capture(desktop, "07-cavea-tiers", "Low close section focused on individual tread and riser profiles");
   await desktop.locator("#toggle-seating").click();
   await desktop.locator("#toggle-structure").click();
   // A modest oblique orbit reveals radial span and rib depth that disappear
