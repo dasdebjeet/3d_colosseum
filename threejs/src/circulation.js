@@ -1,0 +1,123 @@
+import * as THREE from "three";
+
+const ROWS=48, RISE=.48;
+const CAVEA_INNER=[46,30], CAVEA_OUTER=[91,75];
+const PASSAGE_INNER=[49,33], PASSAGE_OUTER=[87,71];
+
+function addMesh(group,name,geometry,material){
+  const mesh=new THREE.Mesh(geometry,material);
+  mesh.name=name;mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
+  return mesh;
+}
+function passageStation(t,angle){
+  const rx=PASSAGE_INNER[0]+(PASSAGE_OUTER[0]-PASSAGE_INNER[0])*t;
+  const rz=PASSAGE_INNER[1]+(PASSAGE_OUTER[1]-PASSAGE_INNER[1])*t;
+  const x=rx*Math.cos(angle),z=rz*Math.sin(angle);
+  const tx=-rx*Math.sin(angle),tz=rz*Math.cos(angle);
+  const tangentLength=Math.hypot(tx,tz);
+  const tangent=new THREE.Vector3(tx/tangentLength,0,tz/tangentLength);
+  const caveaT=(PASSAGE_INNER[0]-CAVEA_INNER[0]+t*(PASSAGE_OUTER[0]-PASSAGE_INNER[0]))/
+    (CAVEA_OUTER[0]-CAVEA_INNER[0]);
+  const floorY=1.8+caveaT*(ROWS*RISE)+.04;
+  return {center:new THREE.Vector3(x,0,z),tangent,floorY};
+}
+function makeTransverseRib(group,name,station,angle,material){
+  const radial=new THREE.Vector3(Math.cos(angle),0,Math.sin(angle));
+  const tangent=station.tangent;
+  const vertices=[],indices=[],steps=24;
+  for(const side of [-1,1])for(const ring of [0,1]){
+    const half=1.9+ring*.35,rise=1.85+ring*.35;
+    for(let i=0;i<=steps;i++){
+      const a=Math.PI*i/steps;
+      const u=half*Math.cos(a),y=station.floorY+1.9+rise*Math.sin(a);
+      const p=station.center.clone().addScaledVector(tangent,u).addScaledVector(radial,side*.26);
+      vertices.push(p.x,y,p.z);
+    }
+  }
+  const n=steps+1,layer=2*n,ix=(side,ring,i)=>side*layer+ring*n+i;
+  const face=(a,b,c,d)=>indices.push(a,b,c,a,c,d);
+  for(let i=0;i<steps;i++){
+    face(ix(0,0,i),ix(0,0,i+1),ix(0,1,i+1),ix(0,1,i));
+    face(ix(1,0,i+1),ix(1,0,i),ix(1,1,i),ix(1,1,i+1));
+    face(ix(0,0,i),ix(1,0,i),ix(1,0,i+1),ix(0,0,i+1));
+    face(ix(0,1,i+1),ix(1,1,i+1),ix(1,1,i),ix(0,1,i));
+  }
+  face(ix(0,0,0),ix(0,1,0),ix(1,1,0),ix(1,0,0));
+  face(ix(0,0,steps),ix(1,0,steps),ix(1,1,steps),ix(0,1,steps));
+  const geometry=new THREE.BufferGeometry();
+  geometry.setAttribute("position",new THREE.Float32BufferAttribute(vertices,3));
+  geometry.setIndex(indices);geometry.computeVertexNormals();geometry.computeBoundingSphere();
+  return addMesh(group,name,geometry,material);
+}
+function makeContinuousBarrelWeb(group,lane,angle,material){
+  const longitudinalSteps=64,transverseSteps=24;
+  const layerSize=(longitudinalSteps+1)*(transverseSteps+1);
+  const vertices=[],indices=[];
+  for(let layer=0;layer<2;layer++){
+    for(let longitudinal=0;longitudinal<=longitudinalSteps;longitudinal++){
+      const t=longitudinal/longitudinalSteps;
+      const station=passageStation(t,angle);
+      for(let transverse=0;transverse<=transverseSteps;transverse++){
+        const theta=Math.PI*transverse/transverseSteps;
+        const offset=-1.9*Math.cos(theta);
+        const p=station.center.clone().addScaledVector(station.tangent,offset);
+        vertices.push(p.x,station.floorY+1.9+1.85*Math.sin(theta)+layer*.35,p.z);
+      }
+    }
+  }
+  const ix=(layer,longitudinal,transverse)=>layer*layerSize+
+    longitudinal*(transverseSteps+1)+transverse;
+  const quad=(a,b,c,d)=>indices.push(a,b,c,a,c,d);
+  for(let l=0;l<longitudinalSteps;l++){
+    for(let t=0;t<transverseSteps;t++){
+      quad(ix(0,l,t),ix(0,l+1,t),ix(0,l+1,t+1),ix(0,l,t+1));
+      quad(ix(1,l,t+1),ix(1,l+1,t+1),ix(1,l+1,t),ix(1,l,t));
+    }
+    for(const t of [0,transverseSteps]){
+      quad(ix(0,l,t),ix(1,l,t),ix(1,l+1,t),ix(0,l+1,t));
+    }
+  }
+  for(const l of [0,longitudinalSteps]){
+    for(let t=0;t<transverseSteps;t++){
+      quad(ix(0,l,t),ix(0,l,t+1),ix(1,l,t+1),ix(1,l,t));
+    }
+  }
+  const geometry=new THREE.BufferGeometry();
+  geometry.setAttribute("position",new THREE.Float32BufferAttribute(vertices,3));
+  geometry.setIndex(indices);geometry.computeVertexNormals();geometry.computeBoundingSphere();
+  const web=addMesh(group,`Vomitoria | lane ${lane} | continuous barrel-vault web`,geometry,material);
+  web.userData={floorDatum:"procedural wall-base profile; not a surveyed floor",intradosRise:1.85,shellThickness:.35};
+}
+export function buildCirculation(group,mats){
+  // Three surviving radial access routes. The southernmost passage is omitted
+  // with the collapsed seating sector; no unsupported floor datum is invented.
+  const lanes=[0,Math.PI/2,Math.PI];
+  for(let index=0;index<lanes.length;index++){
+    const angle=lanes[index],lane=index+1;
+    for(let segment=0;segment<8;segment++){
+      const t=(segment+.5)/8,station=passageStation(t,angle);
+      const next=passageStation(Math.min(1,t+.5/8),angle);
+      const previous=passageStation(Math.max(0,t-.5/8),angle);
+      const length=previous.center.distanceTo(next.center)*1.08;
+      for(const side of [-1,1]){
+        const p=station.center.clone().addScaledVector(station.tangent,side*2.05);
+        const wall=new THREE.Mesh(new THREE.BoxGeometry(length,3.5,.42),mats.tufa);
+        wall.name=`Vomitoria | lane ${lane} | side wall ${segment+1} | ${side<0?"left":"right"}`;
+        wall.position.set(p.x,station.floorY+1.75,p.z);
+        wall.rotation.y=-angle;wall.castShadow=true;wall.receiveShadow=true;group.add(wall);
+      }
+      makeTransverseRib(group,`Vomitoria | lane ${lane} | transverse arch rib ${segment+1}`,station,angle,mats.concrete);
+    }
+    makeContinuousBarrelWeb(group,lane,angle,mats.concrete);
+    for(const t of [0,.25,.5,.75,1]){
+      const station=passageStation(t,angle);
+      for(const side of [-1,1]){
+        const p=station.center.clone().addScaledVector(station.tangent,side*2.05);
+        const block=new THREE.Mesh(new THREE.BoxGeometry(.72,.48,.62),mats.pale);
+        block.name=`Vomitoria | lane ${lane} | springing impost ${t} | ${side}`;
+        block.position.set(p.x,station.floorY+3.45,p.z);
+        block.rotation.y=-angle;block.castShadow=true;block.receiveShadow=true;group.add(block);
+      }
+    }
+  }
+}
