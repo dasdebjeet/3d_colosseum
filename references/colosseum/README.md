@@ -117,6 +117,17 @@ These are additional research sources, not counted in the 18 visual prototypes a
 - [G.R.H. Wright — Ancient Building Technology, Volume 3: Construction](https://www.degruyterbrill.com/document/isbn/9789047430896/html) — Brill, 2009; chapter 2 discusses the radial passageways/vomitoria, annular corridors and ramped vaulting.
 - [Orlando et al. — Investigating the foundation of the Amphitheatrum Flavium through the Passage of Commodus](https://pdfs.semanticscholar.org/46ae/2ca182ad214f867b4b8ff77aa4d1e568cb2b.pdf) — Annals of Geophysics 60 (2017); a GPR study of the distinct private foundation passage, not a direct floor-level reference for ordinary spectator passages.
 
+## Cavea seating geometry and elevation references
+
+The following sources govern the seating rake and the way the cavea meets the internal ring structure. The approximately 37° value is a published reconstruction reference, not a claim that every surviving seating register had one identical measured rake.
+
+- [The Monuments of Rome — The Colosseum, p. 26 (PDF)](https://www.portofrome.it/wp-content/uploads/2012/11/02-The_Monuments_of_Rome-2.pdf#page=26) — states that the Colosseum seating rows were plotted on radial walls inclined at about 37°. This is the direct source for the target rake used in the current reconstruction; it is a guidebook-level published description, not a modern measured survey.
+- [Platner & Ashby — Amphitheatrum Flavium, *A Topographical Dictionary of Ancient Rome* (1929)](https://penelope.uchicago.edu/Thayer/E/Gazetteer/Places/Europe/Italy/Lazio/Roma/Rome/_Texts/PLATOP%2A/Amphitheatrum_Flavium.html) — describes the cavea sloping from the podium to the innermost of the three walls, supported by radial walls; it also describes the seating divisions, curved passages and low dividing walls. The source's row counts describe historical seating divisions, not a direct one-to-one prescription for this simplified 24-row model.
+- [Parco archeologico del Colosseo — The Cavea of the Colosseum and the Belvedere Terrace](https://colosseo.it/en/marvels/the-cavea-of-the-colosseum-and-the-belvedere-terrace/) — official archaeological-park description of the hierarchical seating sectors, including the upper wooden seating in the colonnaded portico.
+- [Parco archeologico del Colosseo — Architecture](https://colosseo-roma.it/en/explore/coliseum/architecture/) — official architectural overview of the podium, maenianum primum, maenianum secundum and upper wooden seating. This is already listed above under historical and measured-reference sources; it is not duplicated here.
+
+**Current modelling interpretation:** the active 24-row seating band uses an approximately 37° overall rake across the existing 11.25 m radial footprint. The first tread soffit remains 0.45 m above the Ring Wall 1 arch crown. Ring Wall 2's crown is retained at its existing structural elevation because it is also the bearing datum for the stacked upper arcade and the Ring 2-to-Ring 3 vault course. The resulting upper clearance is approximately 1.08 m; the ring wall is not lowered merely to force the former 0.35 m gap. See [the seating elevation structural QA note](../../docs/structural-qa/cavea-seating-elevation.md) for the geometry and structural rationale.
+
 ## 2026 southern ambulatory restoration — present-day reference
 
 The southern forecourt and the two lost perimeter ambulatory rings were reinterpreted and repaved in a project completed in March 2026. This is the reference for the present-day ruin treatment in the Blender model:
