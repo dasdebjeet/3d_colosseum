@@ -2091,7 +2091,7 @@ def build_radial_vaults():
         # soffit throughout the Ring Wall 1-2 bearing span. The previous
         # crown heights caused a real intersection at the north shoulder.
         # Preserve the double-curved form with a lower, continuous web crown.
-        web_vault_rise=1.00
+        web_vault_rise=.80
         web_radial_crown_rise=.60
         # arch_ring() adds 0.55 m to its outer face; the web follows the
         # mean intrados profile of both rib faces at their shared boundary.
