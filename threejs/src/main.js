@@ -13,7 +13,7 @@ scene.background = new THREE.Color("#24231f");
 scene.fog = new THREE.Fog("#24231f", 260, 620);
 
 const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 1400);
-camera.position.set(205, 155, 205);
+camera.position.set(0, 112, 245);
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
 renderer.localClippingEnabled = true;
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.8));
@@ -28,7 +28,7 @@ const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.055;
 controls.target.set(0, 18, 0);
-controls.minDistance = 80;
+controls.minDistance = 65;
 controls.maxDistance = 520;
 controls.maxPolarAngle = Math.PI * 0.49;
 
@@ -205,7 +205,7 @@ function cavea() {
   }
 }
 function site() {
-  groundMesh=new THREE.Mesh(new THREE.CircleGeometry(180,160),mats.ground);
+  groundMesh=new THREE.Mesh(new THREE.CircleGeometry(132,160),mats.ground);
   groundMesh.name="Site | ground plane";
   groundMesh.rotation.x=-Math.PI/2; groundMesh.position.y=-.2; groundMesh.receiveShadow=true; architecture.add(groundMesh);
   buildPrimaryFacade(architecture, mats); buildInnerStructure(structural, mats); buildRadialSupports(structural, mats.tufa); cavea();
