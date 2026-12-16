@@ -68,16 +68,18 @@ P = {
     "facade_levels": [0.0, 12.0, 24.0, 36.0],
     "level_heights": [12.0, 12.0, 12.0, 12.5],
     "bays": 80, "facade_depth": 4.2,
-    # The active Ring Wall 1–2 seating register uses rows 12–23. Its
-    # underside bears directly on the two arch crowns at rows 12 and 24;
-    # the 48-row grid remains for stairs, galleries and structural supports.
+    # The Ring Wall 1–2 cavea rises from Ring Wall 1's arch crown to just
+    # below Ring Wall 2's wall head. The global 48-row structural grid remains
+    # unchanged for stairs, galleries and vaults.
     "cavea_rows": 48, "cavea_seat_start_row": 12, "cavea_seat_end_row": 24,
     "cavea_row_rise": 0.48, "cavea_base_floor_top_z_m": 1.84, "cavea_inner_scale": 1.10,
     "inner_ring_gallery_row_rise_m": 0.48,
     "cavea_arch_crown_bearing_offset_m": 0.0,
-    # The north tread soffit meets the arch crown: 1.84 m base + lift = 1.54 m,
-    # matching the gallery datum's arch-crown offset at every active row.
     "north_cavea_seat_lift": -0.30,
+    "north_cavea_seat_start_soffit_z_m": 7.30,
+    "north_cavea_seat_end_top_z_m": 16.86,
+    "ring_wall_2_head_z_m": 17.21,
+    "north_cavea_wall_head_gap_m": 0.35,
     # Raise all three inner annular wall crowns equally around north and south.
     "inner_ring_wall_crown_raise": 2.0,
     "inner_ring_story_height": 12*0.48,  # independent source-geometry normalization interval
@@ -92,6 +94,33 @@ P = {
     "inner_ring_spacing_extra_m": 1.25,
     "hypogeum_depth": 5.0, "segments": 12,
 }
+
+def north_cavea_seat_top_z(row):
+    """Top of the north seating tread at a row index (12–23).
+
+    Row 12's underside starts exactly at Ring Wall 1's arch crown.
+    Row 23 finishes 0.35 m below Ring Wall 2's wall head.
+    """
+    first=P["cavea_seat_start_row"]
+    last=P["cavea_seat_end_row"]-1
+    start_top=P["north_cavea_seat_start_soffit_z_m"]+.26
+    end_top=P["ring_wall_2_head_z_m"]-P["north_cavea_wall_head_gap_m"]
+    t=max(0.0,min(1.0,(float(row)-first)/(last-first)))
+    return start_top+(end_top-start_top)*t
+
+
+def north_cavea_seat_lift_at_row(row):
+    base=P["cavea_base_floor_top_z_m"]+.26+float(row)*P["cavea_row_rise"]
+    return north_cavea_seat_top_z(row)-base
+
+
+def north_cavea_seat_soffit_at_row(row):
+    # Supports follow the stepped tread underside, not the old shallow
+    # 0.48 m-per-row synthetic bowl envelope.
+    seat_row=min(P["cavea_seat_end_row"]-1,
+                 max(P["cavea_seat_start_row"],int(math.floor(float(row)+1e-8))))
+    return north_cavea_seat_top_z(seat_row)-.26
+
 
 def mat(name, color, rough=.88, metallic=0):
     m=bpy.data.materials.new(name); m.diffuse_color=(*color,1)
@@ -1270,7 +1299,7 @@ def build_cavea():
             for sector in range(4):
                 base_start=sector*math.pi/2+.12
                 base_end=(sector+1)*math.pi/2-.12
-                seat_lift=(P["north_cavea_seat_lift"]
+                seat_lift=(north_cavea_seat_lift_at_row(row)
                            if math.sin((base_start+base_end)*.5)>0 else 0.0)
                 # The upper southern cavea has also suffered progressive collapse.
                 # Preserve full seating inward, then expose increasingly broad,
@@ -1337,7 +1366,12 @@ def build_cavea():
                         "Cavea | row %02d sector %d riser %d"%
                         (row+1,sector+1,fragment),
                         rx+.22,ry+.22,.30,
-                        max(P["cavea_base_floor_top_z_m"],z-P["cavea_row_rise"])+seat_lift,z-.04+seat_lift,
+                        (north_cavea_seat_top_z(row)-.26 if row==P["cavea_seat_start_row"]
+                         and math.sin((start+end)*.5)>0 else
+                         north_cavea_seat_top_z(row-1) if math.sin((start+end)*.5)>0
+                         else max(P["cavea_base_floor_top_z_m"],z-P["cavea_row_rise"])),
+                        (north_cavea_seat_top_z(row)-.04 if math.sin((start+end)*.5)>0
+                         else z-.04+seat_lift),
                         TUFA if row%6==0 else TRAV,start,end,20
                     )
                     riser["cavea_riser_bottom_z_m"]=max(P["cavea_base_floor_top_z_m"],z-P["cavea_row_rise"])+seat_lift
@@ -2571,7 +2605,7 @@ def build_northern_vault_seating_supports():
                     idx=layer_size+angular_idx*25+radial_idx
                     world=web.matrix_world @ web.data.vertices[idx].co
                     row=lower_row+(upper_row-lower_row)*(radial_idx/24)
-                    seat_soffit=P["cavea_base_floor_top_z_m"]+row*P["cavea_row_rise"]+P["north_cavea_seat_lift"]
+                    seat_soffit=north_cavea_seat_soffit_at_row(row)
                     if layer==0:
                         verts.append((world.x,world.y,world.z-.04))
                     else:
@@ -2607,7 +2641,7 @@ def build_northern_vault_seating_supports():
         support["bay_number"]=bay+1
         support["lower_bearing_overlap_m"]=.04
         support["upper_seating_overlap_m"]=.04
-        support["north_seating_lift_m"]=P["north_cavea_seat_lift"]
+        support["north_seating_lift_m"]="row-dependent: arch crown to Ring Wall 2 wall head"
         support_count+=1
     if support_count<50:
         raise RuntimeError("Northern vault-to-seat support coverage is incomplete: %d panels"%support_count)
@@ -3278,8 +3312,7 @@ def validate():
             for radial_idx in range(25):
                 local_t=radial_idx/24
                 row=lower_row+(upper_row-lower_row)*local_t
-                seat_soffit=(P["cavea_base_floor_top_z_m"]+.26+row*P["cavea_row_rise"]
-                             +P["north_cavea_seat_lift"]-.26)
+                seat_soffit=north_cavea_seat_soffit_at_row(row)
                 web_idx=angular_idx*25+radial_idx
                 web_top_z=(web.matrix_world @ web.data.vertices[web_idx].co).z
                 clearance=seat_soffit-web_top_z
@@ -3700,7 +3733,12 @@ def validate():
             (ring_index,bearing_error))
     assert abs(cavea_run_x-cavea_run_y)<.001, "Expanded cavea must retain a consistent radial run on both ellipse axes"
     assert abs(cavea_run_x-11.25)<.001, "Task 90 active seating radial run must be 11.25 m"
-    assert 27.0<cavea_slope_deg<27.2, "Task 90 seating slope must follow the 0.48 m ring-gallery pitch"
+    north_seat_slope_deg=math.degrees(math.atan(
+        (north_cavea_seat_top_z(P["cavea_seat_end_row"]-1)-
+         north_cavea_seat_top_z(P["cavea_seat_start_row"]))/
+        (cavea_run_x*(P["cavea_seat_end_row"]-P["cavea_seat_start_row"]-1)/
+         (P["cavea_rows"]))))
+    assert 39.0<north_seat_slope_deg<45.0, "Northern seating must rise steeply from Ring Wall 1 arch crown to just below Ring Wall 2 wall head"
     task90_expanded_seating_footprint={
         "outer_ellipse_rx_m":P["outer_rx"],
         "outer_ellipse_ry_m":P["outer_ry"],
@@ -3717,7 +3755,7 @@ def validate():
         "tread_run_per_row_m":round(cavea_run_x/active_seat_rows,4),
         "nominal_seating_slope_deg":round(cavea_slope_deg,3),
         "ring_arch_crown_bearing_error_m":ring_arch_bearing_errors,
-        "north_seat_lift_m":P["north_cavea_seat_lift"],
+        "north_seat_lift_m":"row-dependent; Ring Wall 1 arch crown to Ring Wall 2 wall head",
         "actual_tread_fragment_count":len(cavea_treads),
         "unique_seating_rows_validated":len({int(o["cavea_row_index"]) for o in cavea_treads}),
         "tread_radial_run_x_min_m":round(min(tread_run_x_checks),4),
