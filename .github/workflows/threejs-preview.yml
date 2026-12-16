@@ -31,12 +31,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: threejs/package-lock.json
 
       - name: Install dependencies
         working-directory: threejs
-        run: npm ci
+        run: npm install
 
       - name: Build production app
         working-directory: threejs
@@ -46,8 +44,8 @@ jobs:
         working-directory: threejs
         run: |
           test -s dist/index.html
-          test -s dist/assets/*.js
-          test -s dist/assets/*.css
+          find dist/assets -maxdepth 1 -type f -name '*.js' -size +0c | grep -q .
+          find dist/assets -maxdepth 1 -type f -name '*.css' -size +0c | grep -q .
           grep -q "three" dist/index.html
           echo "Three.js static build validated."
 
