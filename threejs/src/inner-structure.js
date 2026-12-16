@@ -118,11 +118,13 @@ function buildVaultTier(group,tier,mats){
   // Radial ribs span horizontally between their concentric bearing rings.
   const galleryDatum=1.8+lower*RISE+.04;
   const spring=galleryDatum-1.10;
-  const ribRise=.20,meanRibRise=.20,junctionOverlap=.95;
+  const meanRibRise=.20,junctionOverlap=.95;
   for(let i=0;i<BAYS;i++){
     const a0=2*Math.PI*(i+.5)/BAYS,a1=2*Math.PI*(i+1.5)/BAYS;
-    const amid=(a0+a1)*.5;
-    const p0=bearing(rx0,ry0,amid),p1=bearing(rx1,ry1,amid);
+    // Ribs sit on the shared bay boundaries, not through the middle of a web.
+    // This makes both adjacent web edges land on the same voussoir rib.
+    const ribAngle=a0;
+    const p0=bearing(rx0,ry0,ribAngle),p1=bearing(rx1,ry1,ribAngle);
     const chord=new THREE.Vector3(p1.x-p0.x,0,p1.z-p0.z);
     const span=chord.length(),axis=chord.normalize();
     const depthAxis=new THREE.Vector3(-axis.z,0,axis.x);
