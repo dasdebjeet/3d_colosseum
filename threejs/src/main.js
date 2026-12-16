@@ -192,11 +192,11 @@ function cavea() {
           // A seating riser is a vertical front face, not a second annular
           // slab filling the whole tread depth. Keep it at the inner edge of
           // the current tread and carry it to the walking surface above.
-          const riser=addSectorSolid(seating,'Cavea | row '+(row+1)+' | sector '+(sector+1)+' | front-edge masonry riser '+(fragment+1),
-            innerRx-.035,innerRy-.035,innerRx+.13,innerRy+.13,previousTop,top,a0,a1,mats.tufa,24);
+          const riser=addSectorSolid(seating,'Cavea | row '+(row+1)+' | sector '+(sector+1)+' | full-depth stone riser '+(fragment+1),
+            innerRx-.045,innerRy-.045,innerRx+.205,innerRy+.205,previousTop,top,a0,a1,mats.pale,32);
           riser.castShadow=false;
           riser.receiveShadow=false;
-          riser.userData={rowIndex:row,riserBottom:previousTop,riserTop:top,detail:"narrow full-height front riser; tread remains open behind it"};
+          riser.userData={rowIndex:row,riserBottom:previousTop,riserTop:top,detail:"full-depth exposed stone riser at the inner tread edge"};
         }
 
       }
