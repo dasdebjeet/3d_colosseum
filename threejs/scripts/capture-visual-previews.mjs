@@ -72,8 +72,20 @@ try {
   await capture(desktop, "07-cavea-tiers", "Section view with structural substructure hidden to inspect seating tiers and vomitoria");
   await desktop.locator("#toggle-seating").click();
   await desktop.locator("#toggle-structure").click();
-  await desktop.waitForTimeout(250);
-  await capture(desktop, "08-radial-vaults-circulation", "Section view with seating hidden to inspect radial vaults, supports and covered circulation");
+  // A modest oblique orbit reveals radial span and rib depth that disappear
+  // in a perfectly frontal section. Zoom slightly for a closer manual check.
+  const structuralBounds = await canvas.boundingBox();
+  if (structuralBounds) {
+    const cx = structuralBounds.x + structuralBounds.width * .5;
+    const cy = structuralBounds.y + structuralBounds.height * .5;
+    await desktop.mouse.move(cx, cy);
+    await desktop.mouse.down();
+    await desktop.mouse.move(cx + structuralBounds.height * .10, cy, { steps: 6 });
+    await desktop.mouse.up();
+    await desktop.mouse.wheel(0, -120);
+  }
+  await desktop.waitForTimeout(350);
+  await capture(desktop, "08-radial-vaults-circulation", "Oblique section with seating hidden to inspect radial vault ribs, webs and covered circulation");
   await desktop.locator("#toggle-seating").click();
 
   await desktop.locator("#toggle-section").click();
