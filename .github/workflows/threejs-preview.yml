@@ -58,7 +58,7 @@ jobs:
             sleep 1
           done
           curl --silent --fail http://127.0.0.1:4173/ > /dev/null
-          PREVIEW_URL=http://127.0.0.1:4173/ node scripts/capture-visual-previews.mjs
+          PREVIEW_URL=http://127.0.0.1:4173/?visual-capture=1 node scripts/capture-visual-previews.mjs
 
       - name: Upload visual preview screenshots
         if: always()
