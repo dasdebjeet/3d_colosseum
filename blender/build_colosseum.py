@@ -5173,8 +5173,9 @@ def main():
     cavea_treads=[o for o in scene.objects if o.type=="MESH" and o.name.startswith(first_active_name) and " riser " not in o.name]
     cavea_risers=[o for o in scene.objects if o.type=="MESH" and o.name.startswith(first_active_name) and " riser " in o.name]
     tread_bearing_z=P["cavea_base_floor_top_z_m"]+first_active_row*P["cavea_row_rise"]
-    riser_bearing_z=max(P["cavea_base_floor_top_z_m"],
-                        P["cavea_base_floor_top_z_m"]+.26+(first_active_row-1)*P["cavea_row_rise"])
+    # The first active riser now bears at the underside of the first
+    # doubled-step tread; it no longer uses the preceding global grid row.
+    riser_bearing_z=tread_bearing_z
     if not cavea_treads or not cavea_risers:
         raise RuntimeError("Task 95 requires tread and riser masonry for the first active seating row")
     tread_bottom_errors=[abs(float(o["cavea_tread_bottom_z_m"])-(tread_bearing_z+float(o.get("north_seating_lift_m",0.0)))) for o in cavea_treads]
@@ -5209,7 +5210,7 @@ def main():
         "north_seat_profile_start_soffit_z_m":P["north_cavea_seat_start_soffit_z_m"],
         "north_seat_profile_end_top_z_m":P["north_cavea_seat_end_top_z_m"],
         "southern_collapse_preserved":True,
-        "status":"first active tread soffits and riser feet match the row-12 bearing datum",
+        "status":"first active tread soffits and riser feet match the first doubled-step seating course datum",
     }
     (OUT/"build-report.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
     scene.camera=hero_cam if RENDER_QUALITY == "preview" else exterior_cam
