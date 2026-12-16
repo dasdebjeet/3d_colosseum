@@ -151,8 +151,9 @@ function cavea() {
   };
   for(let row=P.seatStart;row<P.seatEnd;row++){
     const seatIndex=row-P.seatStart;
-    const t0=P.seatStart/rows+(P.seatRadialSpan/rows)*seatIndex/(P.seatEnd-P.seatStart);
-    const t1=P.seatStart/rows+(P.seatRadialSpan/rows)*(seatIndex+1)/(P.seatEnd-P.seatStart);
+    const seatSpanT=12/rows; // Blender cavea_seat_radial_span_rows / cavea_rows
+    const t0=P.seatStart/rows+seatSpanT*seatIndex/(P.seatEnd-P.seatStart);
+    const t1=P.seatStart/rows+seatSpanT*(seatIndex+1)/(P.seatEnd-P.seatStart);
     const innerRx=rx0+(rx1-rx0)*t0,innerRy=ry0+(ry1-ry0)*t0;
     const outerRx=rx0+(rx1-rx0)*t1,outerRy=ry0+(ry1-ry0)*t1;
     const topStart=P.seatStartSoffit+.26;
