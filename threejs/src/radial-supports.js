@@ -33,11 +33,13 @@ function structuralBand(group,name,a,side,halfWidth,yBottom,yTop,material){
  return addClosedMesh(group,name,verts,faces,material);
 }
 function buildCaveaRadialMasonry(group,material){
- // Radial retaining walls carry the stepped cavea independently of the
- // circulation-side stair cheeks. Their sloping crowns follow the seat soffit.
+ // Closely spaced radial masonry webs carry the stepped cavea independently
+ // of the circulation-side stair cheeks. Each web is a real closed solid, with
+ // a sloping crown following the underside of the seating rather than a broad
+ // uninterrupted diaphragm across the section.
  const rx0=ARENA[0]+3,ry0=ARENA[1]+3,rx1=OUTER[0]-8,ry1=OUTER[1]-8;
  const t0=.25,t1=.50,baseY=7.30,innerTop=7.75,outerTop=15.87;
- const halfWidth=.62,wallAngles=24;
+ const halfWidth=.52,wallAngles=80;
  for(let i=0;i<wallAngles;i++){
   const angle=(i+.5)*Math.PI*2/wallAngles;
   // The southern cavea is collapsed; do not reconstruct supports in that void.
