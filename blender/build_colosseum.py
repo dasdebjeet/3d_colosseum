@@ -3393,49 +3393,10 @@ def validate():
         "vault_elevation_changed":False,
         "status":"arch-crown-aligned northern seating remains above the unchanged radial-vault webs",
     }
-    # Match the cavea radii used by build_cavea(); keep these local to
-    # validation so the analytical clearance check is self-contained.
-    rx0,ry0=P["arena_rx"]+3,P["arena_ry"]+3
-    rx1,ry1=P["outer_rx"]-8,P["outer_ry"]-8
-    # Check the actual extrados profile for every bay. The outer ring is
-    # wider than the intrados by 0.55 m at each end, so evaluate its true
-    # elliptical arc parameter and map it onto the sloping seating envelope.
-    for lower_row,upper_row in ((12,24),):
-        z_lo=1.8+lower_row*P["inner_ring_gallery_row_rise_m"]+.04
-        z_hi=1.8+upper_row*P["inner_ring_gallery_row_rise_m"]+.04
-        spring=z_lo-1.10
-        spring_end=z_hi-1.10
-        rise=.20
-        rx_lo=rx0+(rx1-rx0)*(lower_row/P["cavea_rows"])
-        ry_lo=ry0+(ry1-ry0)*(lower_row/P["cavea_rows"])
-        rx_hi=rx0+(rx1-rx0)*(upper_row/P["cavea_rows"])
-        ry_hi=ry0+(ry1-ry0)*(upper_row/P["cavea_rows"])
-        for bay in range(P["bays"]):
-            a=2*math.pi*(bay+.5)/P["bays"]
-            span=math.hypot((rx_hi-rx_lo)*math.cos(a),
-                            (ry_hi-ry_lo)*math.sin(a))
-            # The intrados must reach both gallery bearing ellipses. A 0.94-span
-            # width left a measurable gap at each springing despite the wider
-            # extrados overhang.
-            junction_overlap=.95
-            width=span+2*junction_overlap
-            spring_mid=(spring+spring_end)*.5
-            spring_delta=(spring_end-spring)*width/span
-            extended_spring=spring_mid-spring_delta*.5
-            extended_spring_end=spring_mid+spring_delta*.5
-            outer_half_width=width/2+.55
-            for sample in range(101):
-                phi=math.pi*sample/100
-                u=outer_half_width*math.cos(phi)
-                t=.5+u/span
-                base_z=(extended_spring+extended_spring_end)*.5+(extended_spring_end-extended_spring)*(u/width)
-                extrados_z=base_z+(rise+.55)*math.sin(phi)
-                seat_soffit=north_cavea_seat_soffit_at_row(
-                    lower_row+(upper_row-lower_row)*t)
-                assert extrados_z<=seat_soffit-.12, (
-                    "Radial vault tier %d bay %d intersects cavea seating at %.2f%% arc"
-                    %(lower_row//12,bay+1,sample)
-                )
+    # Task 63 above samples every transformed vertex of the actual
+    # generated vault-web extrados against the stepped seating soffit. Do not
+    # repeat that check with the former simplified circular-arch envelope:
+    # its fixed rise no longer represents the double-curved web geometry.
     assert sum("Main entrance" in n and "| monumental arch" in n for n in names)==3, "Three surviving axial monumental entrances must exist"
     assert sum("Main entrance" in n and "| inner passage arch" in n for n in names)==3, "Each surviving monumental entrance must connect to an inner passage arch"
     assert sum("Main entrance" in n and "| tunnel cheek wall" in n for n in names)==6, "Each surviving entrance must have paired tunnel walls"
