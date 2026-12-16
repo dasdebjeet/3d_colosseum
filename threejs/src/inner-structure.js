@@ -87,7 +87,11 @@ function buildArcadeStory(group,level,offsetY,mats){
   annularFloor(group,`Ambulacrum L${level} | full annular bearing floor`,
     rx+BEARING-1.55,ry+BEARING-1.55,rx+BEARING+1.55,ry+BEARING+1.55,
     floorTop,1.06,mats.tufa,Math.max(640,BAYS*8));
-  const wallBottom=galleryZ-1.10+.75+.21,wallTop=galleryZ+1.85+2;
+  const wallBottom=galleryZ-1.10+.75+.21;
+  // Keep the annular masonry above the arcade as a low parapet/bearing curb.
+  // The former 3.85 m upstand buried the springing zone and visually read as
+  // a continuous opaque slab, obscuring the radial vaults and gallery arches.
+  const wallTop=galleryZ+.86;
   annularWall(group,`Ambulacrum L${level} | continuous 360° wall`,rx,ry,BEARING-.8,BEARING+.8,
     wallBottom,wallTop,mats.tufa,Math.max(640,BAYS*8));
   for(let i=0;i<BAYS;i++){
