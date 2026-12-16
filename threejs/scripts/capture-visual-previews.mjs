@@ -29,7 +29,9 @@ async function enterFullscreen(page) {
 
 async function exitFullscreen(page) {
   if (await page.evaluate(() => Boolean(document.fullscreenElement))) {
-    await page.locator("#fullscreen").click();
+    // Escape exits the browser fullscreen state without clicking through the WebGL canvas.
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => !document.fullscreenElement, null, { timeout: 5000 });
     await page.waitForTimeout(250);
   }
 }
