@@ -187,17 +187,14 @@ function cavea() {
         // radial-depth masonry riser. The seat slab bears on the same stepped
         // ledge as the radial buttress web; this is not a thin decorative strip.
         if (row>P.seatStart) {
-          const riser=addSectorSolid(seating,'Cavea | row '+(row+1)+' | sector '+(sector+1)+' | full-depth masonry riser '+(fragment+1),
-            innerRx,innerRy,outerRx,outerRy,previousTop,bottom,a0,a1,mats.tufa,24);
+          // A seating riser is a vertical front face, not a second annular
+          // slab filling the whole tread depth. Keep it at the inner edge of
+          // the current tread and carry it to the walking surface above.
+          const riser=addSectorSolid(seating,'Cavea | row '+(row+1)+' | sector '+(sector+1)+' | front-edge masonry riser '+(fragment+1),
+            innerRx-.035,innerRy-.035,innerRx+.13,innerRy+.13,previousTop,top,a0,a1,mats.tufa,24);
           riser.receiveShadow=false;
-          riser.userData={rowIndex:row,riserBottom:previousTop,riserTop:bottom,detail:"full tread-depth masonry riser bearing on radial web ledges"};
+          riser.userData={rowIndex:row,riserBottom:previousTop,riserTop:top,detail:"narrow full-height front riser; tread remains open behind it"};
         }
-        // Restrained dressed-stone nosing protects the lip without making a
-        // broad second stripe across every seating register.
-        const nosing=addSectorSolid(seating,'Cavea | row '+(row+1)+' | sector '+(sector+1)+' | dressed nosing '+(fragment+1),
-          innerRx-.10,innerRy-.10,innerRx+.045,innerRy+.045,top-.075,top+.015,a0,a1,mats.pale,24);
-        nosing.receiveShadow=false;
-        nosing.userData={rowIndex:row,detail:"narrow front-edge nosing"};
 
       }
     }
