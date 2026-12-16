@@ -143,21 +143,32 @@ function buildVaultTier(group,tier,mats){
     const lo0=bearing(rx0,ry0,a0),lo1=bearing(rx0,ry0,a1);
     const hi0=bearing(rx1,ry1,a0),hi1=bearing(rx1,ry1,a1);
     const vertices=[],indices=[];
+    const surfacePoint=(u,t)=>{
+      const low=lo0.clone().lerp(lo1,u);
+      const high=hi0.clone().lerp(hi1,u);
+      const p=low.lerp(high,t);
+      const radialProfile=Math.sqrt(Math.max(0,1-(2*t-1)**2));
+      const bayProfile=Math.sqrt(Math.max(0,1-(2*u-1)**2));
+      const radialRib=meanRibRise*radialProfile;
+      const radialCrown=.60*radialProfile*bayProfile;
+      const crossBayCrown=.80*radialProfile*bayProfile;
+      return new THREE.Vector3(p.x,spring+radialRib+radialCrown+crossBayCrown,p.z);
+    };
+    // Offset the extrados along the actual curved-shell normal, not vertically.
+    // This keeps the concrete web a consistent 720 mm thick through its crown
+    // and springing transitions instead of producing a leaning sheet edge.
     for(let layer=0;layer<2;layer++){
-      const thicknessOffset=.72*layer;
       for(let ai=0;ai<=angularSteps;ai++){
         const u=ai/angularSteps;
         for(let ri=0;ri<=radialSteps;ri++){
           const t=ri/radialSteps;
-          const low=lo0.clone().lerp(lo1,u);
-          const high=hi0.clone().lerp(hi1,u);
-          const p=low.lerp(high,t);
-          const radialProfile=Math.sqrt(Math.max(0,1-(2*t-1)**2));
-          const bayProfile=Math.sqrt(Math.max(0,1-(2*u-1)**2));
-          const radialRib=meanRibRise*radialProfile;
-          const radialCrown=.60*radialProfile*bayProfile;
-          const crossBayCrown=.80*radialProfile*bayProfile;
-          vertices.push(p.x,spring+radialRib+radialCrown+crossBayCrown-thicknessOffset,p.z);
+          const p=surfacePoint(u,t);
+          const du=surfacePoint(Math.min(1,u+.001),t).sub(surfacePoint(Math.max(0,u-.001),t));
+          const dt=surfacePoint(u,Math.min(1,t+.001)).sub(surfacePoint(u,Math.max(0,t-.001)));
+          const normal=du.cross(dt).normalize();
+          if(normal.y<0)normal.negate();
+          p.addScaledVector(normal,layer===0?.36:-.36);
+          vertices.push(p.x,p.y,p.z);
         }
       }
     }
