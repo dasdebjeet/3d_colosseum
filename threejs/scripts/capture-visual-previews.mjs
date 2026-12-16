@@ -32,7 +32,8 @@ async function capture(page, name, description) {
   results.push({ file: `${name}.png`, description, status: status?.trim() });
 }
 
-const desktop = await browser.newPage({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 1 });
+// Capture the entire desktop browser viewport at Full HD so the model is easy to inspect.
+const desktop = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
 desktop.on("pageerror", error => errors.push({ type: "desktop-pageerror", message: error.message }));
 desktop.on("console", message => {
   if (message.type() === "error") errors.push({ type: "desktop-console", message: message.text() });
