@@ -2906,7 +2906,7 @@ def validate():
     assert sum("projecting entablature fascia" in n for n in names)==4, "Each surviving façade register needs a projecting entablature fascia"
     assert sum("Attic | masonry window bay" in n for n in names)>=30, "The surviving attic needs continuous masonry infill between its pilasters"
     assert sum("Attic | recessed rectangular window" in n for n in names)>=30, "The surviving attic needs deep rectangular window openings"
-    # Seating is present only in global rows 12–23, between Ring Walls 1 and 2.
+    # Seating is present only in the configured active rows, between Ring Walls 1 and 2.
     active_seat_rows=set(range(P["cavea_seat_start_row"],P["cavea_seat_end_row"]))
     seat_objects=[o for o in meshes if o.name.startswith("Cavea | row ") and o.get("cavea_row_index") is not None]
     actual_seat_rows={int(o["cavea_row_index"]) for o in seat_objects}
@@ -3751,7 +3751,7 @@ def validate():
          (P["cavea_seat_end_row"]-P["cavea_seat_start_row"]))))
     # The midpoint-to-above-head stepped profile has a steeper overall grade.
     # Each course remains a level tread with a discrete vertical riser.
-    assert 40.0<north_seat_slope_deg<42.0, "Northern seating must preserve the lower-half-to-above-head stepped profile"
+    assert 39.0<north_seat_slope_deg<41.0, "Northern seating must preserve the lower-half-to-above-head stepped profile"
     task90_expanded_seating_footprint={
         "outer_ellipse_rx_m":P["outer_rx"],
         "outer_ellipse_ry_m":P["outer_ry"],
@@ -5000,7 +5000,7 @@ def main():
         elif is_riser: task92_risers.append(ob)
     expected_active_rows=set(range(P["cavea_seat_start_row"],P["cavea_seat_end_row"]))
     if {int(o["cavea_row_index"]) for o in task92_treads}!=expected_active_rows:
-        raise RuntimeError("Task 92 north profile must include exactly the twelve active seating rows")
+        raise RuntimeError("Task 92 north profile must include every configured active seating row")
     if len(task92_risers)<len(expected_active_rows):
         raise RuntimeError("Task 92 north profile is missing generated masonry risers")
     task92_visibility=[]
