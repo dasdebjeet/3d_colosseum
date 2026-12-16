@@ -13,6 +13,7 @@ const loading = document.querySelector("#loading");
 const scene = new THREE.Scene();
 scene.background = new THREE.Color("#24231f");
 scene.fog = new THREE.Fog("#24231f", 260, 620);
+let activeTheme = "dark";
 
 const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 1400);
 camera.position.set(0, 180, 440);
@@ -254,6 +255,30 @@ function site() {
   podium.scale.set(43,1,27); podium.rotation.x=Math.PI/2; podium.position.y=2; architecture.add(podium);
 }
 site();
+
+// Theme changes affect both the surrounding workspace and the rendered model.
+// Dark remains the default; white mode uses a cool neutral studio background and
+// lighter stone values so the architecture stays legible on phone screens.
+const themePalettes = {
+  dark: { background:"#24231f", ground:0x625039, travertine:0xb89a6b, pale:0xd0b68a, tufa:0x766653, concrete:0x655744, brick:0x98583c, wood:0x65452b, dark:0x30271d },
+  light:{ background:"#e8edf1", ground:0xc9c4b9, travertine:0xc9b38e, pale:0xe2d2b5, tufa:0x93816a, concrete:0x8d806e, brick:0xb9785a, wood:0x896746, dark:0x62584d }
+};
+function applyTheme(theme) {
+  activeTheme = theme === "light" ? "light" : "dark";
+  const palette = themePalettes[activeTheme];
+  scene.background.set(palette.background);
+  scene.fog.color.set(palette.background);
+  for (const key of ["ground","travertine","pale","tufa","concrete","brick","wood","dark"]) mats[key].color.setHex(palette[key]);
+  document.body.dataset.theme = activeTheme;
+  const toggle = document.querySelector("#toggle-theme");
+  toggle.textContent = activeTheme === "dark" ? "☼ White theme" : "☾ Dark theme";
+  toggle.setAttribute("aria-pressed", String(activeTheme === "light"));
+  toggle.setAttribute("aria-label", activeTheme === "dark" ? "Switch to white theme" : "Switch to dark theme");
+  if (visualCapture) renderer.render(scene,camera);
+}
+const themeToggle = document.querySelector("#toggle-theme");
+themeToggle.addEventListener("click", () => applyTheme(activeTheme === "dark" ? "light" : "dark"));
+applyTheme("dark");
 
 const allMaterials=[];
 scene.traverse(o=>{if(o.isMesh){const ms=Array.isArray(o.material)?o.material:[o.material];allMaterials.push(...ms);}});
