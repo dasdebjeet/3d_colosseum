@@ -1,0 +1,162 @@
+import * as THREE from "three";
+
+const BAYS=80, ROWS=48, OUTER=[99,83], ARENA=[43,27];
+const SPACING=1.25, BEARING=.72, RISE=.48;
+const BASE_Z=1.84, STORY_PITCH=9.61;
+const mat=(m)=>m;
+
+function mesh(group,name,vertices,indices,material){
+  const g=new THREE.BufferGeometry();
+  g.setAttribute("position",new THREE.Float32BufferAttribute(vertices,3));
+  g.setIndex(indices);g.computeVertexNormals();g.computeBoundingSphere();
+  const o=new THREE.Mesh(g,material);o.name=name;o.castShadow=true;o.receiveShadow=true;group.add(o);return o;
+}
+function ellipse(rx,ry,a,y=0){return new THREE.Vector3(rx*Math.cos(a),y,ry*Math.sin(a));}
+function ringRadii(row){
+  const t=row/ROWS,rx0=ARENA[0]+3,ry0=ARENA[1]+3,rx1=OUTER[0]-8,ry1=OUTER[1]-8;
+  const offset=row===12?-SPACING:row===24?0:SPACING;
+  return [rx0+(rx1-rx0)*t+offset,ry0+(ry1-ry0)*t+offset];
+}
+function normalAt(rx,ry,a){
+  const n=new THREE.Vector3(Math.cos(a)/rx,0,Math.sin(a)/ry);return n.normalize();
+}
+function tangentAt(rx,ry,a){
+  return new THREE.Vector3(-rx*Math.sin(a),0,ry*Math.cos(a)).normalize();
+}
+function addBlock(group,name,center,tangent,normal,w,d,h,material){
+  const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.name=name;
+  o.position.copy(center);o.rotation.y=Math.atan2(-tangent.z,tangent.x);
+  o.castShadow=true;o.receiveShadow=true;group.add(o);return o;
+}
+function annularFloor(group,name,rx0,ry0,rx1,ry1,y,thickness,material,segments=640){
+  const v=[],idx=[],stride=segments+1;
+  for(const yy of [y-thickness,y]){
+    for(const [rx,ry] of [[rx0,ry0],[rx1,ry1]]){
+      for(let i=0;i<=segments;i++){const a=i/segments*Math.PI*2;v.push(rx*Math.cos(a),yy,ry*Math.sin(a));}
+    }
+  }
+  const f=(a,b,c,d)=>idx.push(a,b,c,a,c,d);
+  for(let i=0;i<segments;i++){const j=i+1;
+    f(i,j,stride+j,stride+i);f(2*stride+i,2*stride+j,3*stride+j,3*stride+i);
+    f(i,2*stride+i,2*stride+j,j);f(stride+j,3*stride+j,3*stride+i,stride+i);
+  }
+  f(0,stride,3*stride,2*stride);const e=segments;f(e,2*stride+e,3*stride+e,stride+e);
+  return mesh(group,name,v,idx,material);
+}
+function annularWall(group,name,rx,ry,innerOffset,outerOffset,z0,z1,material,segments=640){
+  const v=[],idx=[],loops=[[innerOffset,z0],[outerOffset,z0],[innerOffset,z1],[outerOffset,z1]];
+  for(const [offset,z] of loops)for(let i=0;i<=segments;i++){
+    const a=i/segments*Math.PI*2,n=normalAt(rx,ry,a),p=ellipse(rx,ry,a).addScaledVector(n,offset);
+    v.push(p.x,z,p.z);
+  }
+  const s=segments+1,f=(a,b,c,d)=>idx.push(a,b,c,a,c,d);
+  for(let i=0;i<segments;i++){const j=i+1;
+    f(i,j,s+j,s+i);f(2*s+i,3*s+i,3*s+j,2*s+j);
+    f(i,2*s+i,2*s+j,j);f(s+j,3*s+j,3*s+i,s+i);
+  }
+  f(0,s,3*s,2*s);const e=segments;f(e,2*s+e,3*s+e,s+e);
+  return mesh(group,name,v,idx,material);
+}
+function archRing(group,name,center,tangent,normal,width,rise,spring,depth,material,steps=16){
+  const v=[],idx=[],half=width/2;
+  for(const side of [-1,1])for(const r of [0,1]){
+    const hw=half+r*.55,h=rise+r*.55;
+    for(let i=0;i<=steps;i++){
+      const a=Math.PI*i/steps,u=hw*Math.cos(a),z=spring+h*Math.sin(a);
+      v.push(center.x+tangent.x*u+normal.x*side*depth/2,z,center.z+tangent.z*u+normal.z*side*depth/2);
+    }
+  }
+  const n=steps+1,L=2*n,ix=(side,r,i)=>side*L+r*n+i,f=(a,b,c,d)=>idx.push(a,b,c,a,c,d);
+  for(let i=0;i<steps;i++){
+    f(ix(0,0,i),ix(0,0,i+1),ix(0,1,i+1),ix(0,1,i));
+    f(ix(1,0,i+1),ix(1,0,i),ix(1,1,i),ix(1,1,i+1));
+    f(ix(0,0,i),ix(1,0,i),ix(1,0,i+1),ix(0,0,i+1));
+    f(ix(0,1,i+1),ix(1,1,i+1),ix(1,1,i),ix(0,1,i));
+  }
+  f(ix(0,0,0),ix(0,1,0),ix(1,1,0),ix(1,0,0));
+  f(ix(0,0,steps),ix(1,0,steps),ix(1,1,steps),ix(0,1,steps));
+  return mesh(group,name,v,idx,material);
+}
+function buildArcadeStory(group,level,offsetZ,mats){
+  const row=level*12, [rx,ry]=ringRadii(row), galleryZ=1.8+row*RISE+.04+offsetZ;
+  const spring=galleryZ-3+offsetZ, floorTop=(level===1?1.84:1.8+(row-12)*RISE+.04)+offsetZ;
+  annularFloor(group,`Ambulacrum L${level} | full annular bearing floor`,
+    rx+BEARING-1.55,ry+BEARING-1.55,rx+BEARING+1.55,ry+BEARING+1.55,
+    floorTop,1.06,mats.tufa,Math.max(640,BAYS*8));
+  const wallBottom=galleryZ-1.10+.75+.21,wallTop=galleryZ+1.85+2;
+  annularWall(group,`Ambulacrum L${level} | continuous 360° wall`,rx,ry,BEARING-.8,BEARING+.8,
+    wallBottom,wallTop,mats.tufa,Math.max(640,BAYS*8));
+  for(let i=0;i<BAYS;i++){
+    const a=2*Math.PI*i/BAYS,t=tangentAt(rx,ry,a),n=normalAt(rx,ry,a),p=ellipse(rx,ry,a).addScaledVector(n,BEARING);
+    const pierTop=spring+.15,pierBase=floorTop-.30;
+    const pierCenter=new THREE.Vector3(p.x,(pierTop+pierBase)/2+offsetZ,p.z);
+    addBlock(group,`Ambulacrum L${level} | shared pier ${i+1}`,pierCenter,t,n,1.35,1.74,pierTop-pierBase,mats.tufa);
+    const aa=2*Math.PI*(i+.5)/BAYS,tt=tangentAt(rx,ry,aa),nn=normalAt(rx,ry,aa),c=ellipse(rx,ry,aa).addScaledVector(nn,BEARING);
+    const spacing=2*Math.PI/BAYS*Math.hypot(rx*Math.sin(aa),ry*Math.cos(aa));
+    const gap=Math.min(.95,Math.max(.35,spacing-1.35)),width=spacing-gap;
+    archRing(group,`Ambulacrum L${level} | bay ${i+1} | arch`,c,tt,nn,width,2.15,spring+offsetZ,1.6,mats.concrete,16);
+    const crown=spring+offsetZ+2.70,wallB=galleryZ-1.10+.75+.21;
+    const sb=crown-.04,st=wallB+.12;
+    const blockCenter=c.clone();blockCenter.y=(sb+st)/2;
+    addBlock(group,`Ambulacrum L${level} | bay ${i+1} | spandrel`,blockCenter,tt,nn,spacing-.55,1.9,st-sb,mats.tufa);
+  }
+  for(let i=0;i<16;i++){
+    const a=2*Math.PI*i/16,n=normalAt(rx,ry,a),p=ellipse(rx,ry,a).addScaledVector(n,BEARING);
+    const t=tangentAt(rx,ry,a),c=new THREE.Vector3(p.x,(wallBottom+wallTop)/2,p.z);
+    addBlock(group,`Ambulacrum L${level} | radial wall return ${i+1}`,c,t,n,1.2,1.8,wallTop-wallBottom,mats.tufa);
+  }
+}
+function buildVaultTier(group,tier,mats){
+  const lower=tier*12,upper=(tier+1)*12,[rx0,ry0]=ringRadii(lower),[rx1,ry1]=ringRadii(upper);
+  const z=1.8+12*RISE+.04,lowerZ=z-1.10,upperZ=z-1.10;
+  const bearing=(rx,ry,a)=>ellipse(rx,ry,a).addScaledVector(normalAt(rx,ry,a),BEARING);
+  for(let i=0;i<BAYS;i++){
+    const a0=2*Math.PI*(i+.5)/BAYS,a1=2*Math.PI*(i+1.5)/BAYS,amid=(a0+a1)/2;
+    const p0=bearing(rx0,ry0,amid),p1=bearing(rx1,ry1,amid),span=new THREE.Vector3(p1.x-p0.x,0,p1.z-p0.z);
+    const axis=span.clone().normalize(),depth=new THREE.Vector3(-axis.z,0,axis.x),center=p0.clone().add(p1).multiplyScalar(.5);
+    const bearingSpan=span.length,width=bearingSpan+1.9,spring=lowerZ-.0;
+    archRing(group,`Radial vault T${tier} | bay ${i+1} | rib`,center,axis,depth,width,.20,spring,2.2,mats.concrete,18);
+  }
+  const angularSteps=16,radialSteps=24,layerSize=(angularSteps+1)*(radialSteps+1);
+  for(let i=0;i<BAYS;i++){
+    const a0=2*Math.PI*(i+.5)/BAYS,a1=2*Math.PI*(i+1.5)/BAYS;
+    const lo0=bearing(rx0,ry0,a0),lo1=bearing(rx0,ry0,a1),hi0=bearing(rx1,ry1,a0),hi1=bearing(rx1,ry1,a1);
+    const vertices=[],indices=[];
+    for(let layer=0;layer<2;layer++)for(let ai=0;ai<=angularSteps;ai++)for(let ri=0;ri<=radialSteps;ri++){
+      const u=ai/angularSteps,t=ri/radialSteps;
+      const low=lo0.clone().lerp(lo1,u),high=hi0.clone().lerp(hi1,u),p=low.clone().lerp(high,t);
+      const radial=Math.sqrt(Math.max(0,1-(2*t-1)**2)),arch=Math.sqrt(Math.max(0,1-(2*u-1)**2));
+      const crown=.475*radial+.60*radial*arch+.80*radial*arch;
+      vertices.push(p.x,lowerZ+(upperZ-lowerZ)*t+crown-.32*layer,p.z);
+    }
+    const ix=(l,a,r)=>l*layerSize+a*(radialSteps+1)+r;
+    for(let a=0;a<angularSteps;a++)for(let r=0;r<radialSteps;r++){
+      indices.push(ix(0,a,r),ix(0,a,r+1),ix(0,a+1,r+1),ix(0,a,r+1),ix(0,a+1,r+1),ix(0,a+1,r));
+      indices.push(ix(1,a,r),ix(1,a+1,r),ix(1,a+1,r+1),ix(1,a,r),ix(1,a+1,r+1),ix(1,a,r+1));
+    }
+    for(let r=0;r<radialSteps;r++){
+      indices.push(ix(0,0,r),ix(1,0,r),ix(1,0,r+1),ix(0,0,r),ix(1,0,r+1),ix(0,0,r+1));
+      indices.push(ix(0,angularSteps,r+1),ix(1,angularSteps,r+1),ix(1,angularSteps,r),ix(0,angularSteps,r+1),ix(1,angularSteps,r),ix(0,angularSteps,r));
+    }
+    for(let a=0;a<angularSteps;a++){
+      indices.push(ix(0,a+1,0),ix(1,a+1,0),ix(1,a,0),ix(0,a+1,0),ix(1,a,0),ix(0,a,0));
+      indices.push(ix(0,a,radialSteps),ix(1,a,radialSteps),ix(1,a+1,radialSteps),ix(0,a,radialSteps),ix(1,a+1,radialSteps),ix(0,a+1,radialSteps));
+    }
+    mesh(group,`Radial vault T${tier} | bay ${i+1} | double-curved masonry web`,vertices,indices,mats.concrete);
+  }
+  annularFloor(group,`Radial vault T${tier} | continuous upper bearing course`,
+    rx1-1.1,ry1-1.1,rx1+1.1,ry1+1.1,upperZ-.34,.74,mats.tufa,640);
+}
+export function buildInnerStructure(group,mats){
+  buildArcadeStory(group,1,0,mats);
+  buildArcadeStory(group,2,0,mats);
+  buildArcadeStory(group,3,0,mats);
+  buildArcadeStory(group,2,STORY_PITCH,mats);
+  buildArcadeStory(group,3,STORY_PITCH,mats);
+  buildArcadeStory(group,3,STORY_PITCH*2,mats);
+  buildVaultTier(group,1,mats);
+  buildVaultTier(group,2,mats);
+  // The upper Ring 2–3 radial vault course is stacked with the third arcade story.
+  const upper=new THREE.Group();upper.name="Stacked radial vault | Ring 2-3 | story 2";upper.position.y=STORY_PITCH;group.add(upper);
+  buildVaultTier(upper,2,mats);
+}
