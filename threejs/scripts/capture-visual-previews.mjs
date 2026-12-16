@@ -1,7 +1,7 @@
 import { chromium } from "playwright";
 import { mkdir, writeFile } from "node:fs/promises";
 
-const baseURL = process.env.PREVIEW_URL || "http://127.0.0.1:4173/threejs/";
+const baseURL = process.env.PREVIEW_URL || "http://127.0.0.1:4173/";
 const out = "visual-previews";
 await mkdir(out, { recursive: true });
 const browser = await chromium.launch({
