@@ -157,13 +157,15 @@ function cavea() {
   };
   for(let row=P.seatStart;row<P.seatEnd;row++){
     const seatIndex=row-P.seatStart;
-    const seatSpanT=12/rows; // Blender cavea_seat_radial_span_rows / cavea_rows
+    // The 24-row seating band occupies the adopted 11.25 m radial footprint.
+    // Keep its outer edge on the same radial datum as the stepped bearing webs.
+    const seatSpanT=P.seatRadialSpan/48;
     const t0=P.seatStart/rows+seatSpanT*seatIndex/(P.seatEnd-P.seatStart);
     const t1=P.seatStart/rows+seatSpanT*(seatIndex+1)/(P.seatEnd-P.seatStart);
     const innerRx=rx0+(rx1-rx0)*t0,innerRy=ry0+(ry1-ry0)*t0;
     const outerRx=rx0+(rx1-rx0)*t1,outerRy=ry0+(ry1-ry0)*t1;
     const topStart=P.seatStartSoffit+.26;
-    const top=topStart+(P.seatEndTop-topStart)*seatIndex/(P.seatRows-1),bottom=top-.34;
+    const top=topStart+(P.seatEndTop-topStart)*seatIndex/(P.seatRows-1),bottom=top-.26;
     const damageT=row/Math.max(1,rows-1),wear=2.6*Math.sin(row*1.71)+1.4*Math.sin(row*.63+1.2);
     const collapseStart=THREE.MathUtils.degToRad(200-22*damageT+wear);
     const collapseEnd=THREE.MathUtils.degToRad(340+22*damageT+wear*.72);
@@ -177,15 +179,16 @@ function cavea() {
           innerRx,innerRy,outerRx,outerRy,bottom,top,a0,a1,row>rows-7?mats.dark:mats.travertine,24);
         seat.userData={rowIndex:row,innerRx,innerRy,outerRx,outerRy,treadBottom:bottom,treadTop:top};
         const previousTop=row===P.seatStart?bottom:topStart+(P.seatEndTop-topStart)*(seatIndex-1)/(P.seatRows-1);
-        const riser=addSectorSolid(seating,'Cavea | row '+(row+1)+' | sector '+(sector+1)+' | riser '+(fragment+1),
-          innerRx+.22,innerRy+.22,innerRx+.52,innerRy+.52,previousTop,top-.04,a0,a1,mats.tufa,20);
-        riser.userData={rowIndex:row,riserBottom:previousTop,riserTop:top-.04};
-        // A dressed-stone nosing gives each tread a readable front edge and
-        // protects the exposed seat lip; the continuous tread remains the
-        // load-bearing slab beneath it.
+        // Put the riser on the arena-facing edge, rather than burying it inside
+        // the tread. This exposes the stepped profile in architectural section.
+        const riser=addSectorSolid(seating,'Cavea | row '+(row+1)+' | sector '+(sector+1)+' | front riser '+(fragment+1),
+          innerRx-.10,innerRy-.10,innerRx+.08,innerRy+.08,previousTop,top-.025,a0,a1,mats.tufa,20);
+        riser.userData={rowIndex:row,riserBottom:previousTop,riserTop:top-.025,detail:"arena-facing vertical riser"};
+        // Restrained dressed-stone nosing protects the lip without making a
+        // broad second stripe across every seating register.
         const nosing=addSectorSolid(seating,'Cavea | row '+(row+1)+' | sector '+(sector+1)+' | dressed nosing '+(fragment+1),
-          innerRx-.10,innerRy-.10,innerRx+.20,innerRy+.20,top-.16,top+.02,a0,a1,mats.pale,24);
-        nosing.userData={rowIndex:row,detail:"front nosing over continuous tread"};
+          innerRx-.10,innerRy-.10,innerRx+.045,innerRy+.045,top-.075,top+.015,a0,a1,mats.pale,24);
+        nosing.userData={rowIndex:row,detail:"narrow front-edge nosing"};
 
       }
     }

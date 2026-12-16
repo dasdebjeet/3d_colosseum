@@ -88,6 +88,13 @@ try {
   await capture(desktop, "08-radial-vaults-circulation", "Oblique section with seating hidden to inspect radial vault ribs, webs and covered circulation");
   await desktop.locator("#toggle-seating").click();
 
+  // Close section inspection of the historic seating/substructure relationship.
+  await desktop.locator("#reset-view").click();
+  await desktop.mouse.move(structuralBounds.x + structuralBounds.width * .52, structuralBounds.y + structuralBounds.height * .55);
+  await desktop.mouse.wheel(0, -260);
+  await desktop.waitForTimeout(350);
+  await capture(desktop, "09-seating-substructure-detail", "Close section showing stepped cavea bearing directly on radial masonry webs");
+
   await desktop.locator("#toggle-section").click();
   await desktop.locator("#reset-view").click();
   const exteriorBounds = await canvas.boundingBox();
@@ -118,7 +125,7 @@ try {
     capturedAt: new Date().toISOString(),
     screenshots: results,
     errors,
-    capture_complete: results.length === 8 && !errors.some(e => e.type.endsWith("pageerror")),
+    capture_complete: results.length === 9 && !errors.some(e => e.type.endsWith("pageerror")),
     visual_acceptance: "manual screenshot inspection required"
   };
   await writeFile(`${out}/visual-report.json`, JSON.stringify(report, null, 2));

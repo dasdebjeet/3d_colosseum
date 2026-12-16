@@ -33,11 +33,11 @@ function structuralBand(group,name,a,side,halfWidth,yBottom,yTop,material){
  return addClosedMesh(group,name,verts,faces,material);
 }
 function buildCaveaRadialMasonry(group,material){
- // Radial buttress webs are full-depth masonry walls with generous arched
- // circulation openings, exposing the annular galleries between supports.
+ // The radial buttress webs are full-depth masonry supports with arched
+ // ambulatory openings. Their upper bearing edge follows the 24 seat soffits.
  const rx0=ARENA[0]+3,ry0=ARENA[1]+3,rx1=OUTER[0]-8,ry1=OUTER[1]-8;
- const t0=.25,t1=.50,baseY=7.30,innerTop=7.75,outerTop=15.87;
- const wallAngles=40,depth=1.35;
+ const t0=.25,t1=.25+11.25/48,baseY=7.30,innerTop=7.75,outerTop=15.87;
+ const wallAngles=40,depth=1.55,seatRows=24;
  for(let i=0;i<wallAngles;i++){
   const angle=(i+.5)*Math.PI*2/wallAngles;
   if(angle>Math.PI*1.11&&angle<Math.PI*1.89)continue;
@@ -47,7 +47,17 @@ function buildCaveaRadialMasonry(group,material){
   const dx=pB[0]-pA[0],dz=pB[1]-pA[1],span=Math.hypot(dx,dz);
   const shape=new THREE.Shape();
   shape.moveTo(-span/2,baseY);shape.lineTo(-span/2,innerTop);
-  shape.lineTo(span/2,outerTop);shape.lineTo(span/2,baseY);shape.closePath();
+  // Horizontal bearing ledges and short vertical risers reproduce the
+  // stepped underside of the cavea, not a single diagonal support edge.
+  for(let row=0;row<seatRows;row++){
+   const x0=-span/2+span*row/seatRows;
+   const x1=-span/2+span*(row+1)/seatRows;
+   const y=innerTop+(outerTop-innerTop)*row/(seatRows-1);
+   const nextY=innerTop+(outerTop-innerTop)*Math.min(row+1,seatRows-1)/(seatRows-1);
+   shape.lineTo(x0,y);shape.lineTo(x1,y);
+   if(row<seatRows-1)shape.lineTo(x1,nextY);
+  }
+  shape.lineTo(span/2,baseY);shape.closePath();
   const opening=new THREE.Path(),half=2.45,spring=baseY+2.45,rise=2.55;
   opening.moveTo(-half,baseY-.05);opening.lineTo(-half,spring);
   opening.quadraticCurveTo(0,spring+rise,half,spring);
@@ -55,11 +65,12 @@ function buildCaveaRadialMasonry(group,material){
   const geometry=new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:false,curveSegments:24});
   geometry.translate(0,0,-depth/2);
   const mesh=new THREE.Mesh(geometry,material);
-  mesh.name='Cavea | radial buttress web '+(i+1)+' | arched ambulatory opening';
+  mesh.name='Cavea | radial buttress web '+(i+1)+' | 24 stepped bearing ledges | arched ambulatory opening';
   mesh.position.set((pA[0]+pB[0])/2,0,(pA[1]+pB[1])/2);
   mesh.rotation.y=-angle;mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
  }
 }
+
 function radialPier(group,name,angle,t,rx0,ry0,rx1,ry1,side,lift,material){
  const rx=rx0+(rx1-rx0)*t,ry=ry0+(ry1-ry0)*t;
  const x=rx*Math.cos(angle),z=ry*Math.sin(angle);
