@@ -67,7 +67,7 @@ function radialPier(group,name,angle,t,rx0,ry0,rx1,ry1,side,lift,material){
  const ux=tx/len,uz=tz/len;
  const cx=x+ux*side*8.2,cz=z+uz*side*8.2;
  const bottom=1.8+lift,top=1.8+t*(ROWS*RISE)+lift-.02;
- const geometry=new THREE.BoxGeometry(1.8,top-bottom,1.35);
+ const geometry=new THREE.BoxGeometry(2.2,top-bottom,1.65);
  const pier=new THREE.Mesh(geometry,material);
  pier.name=name;pier.position.set(cx,(bottom+top)/2,cz);pier.rotation.y=-angle;
  pier.castShadow=true;pier.receiveShadow=true;group.add(pier);
@@ -76,12 +76,12 @@ function radialPier(group,name,angle,t,rx0,ry0,rx1,ry1,side,lift,material){
 function radialArchBridge(group,name,angle,side,left,right,material){
  const half=Math.max(1.15,Math.hypot(right.x-left.x,right.z-left.z)/2+.12);
  const inner=half-.38,outer=half+.08;
- const spring=Math.min(left.top,right.top)-1.52;
+ const spring=Math.min(left.top,right.top)-.72;
  const shape=new THREE.Shape();
  shape.moveTo(-outer,0);
- shape.quadraticCurveTo(0,outer*2,outer,0);
+ shape.quadraticCurveTo(0,outer*.95,outer,0);
  shape.lineTo(inner,0);
- shape.quadraticCurveTo(0,inner*2,-inner,0);
+ shape.quadraticCurveTo(0,inner*.95,-inner,0);
  shape.closePath();
  const geometry=new THREE.ExtrudeGeometry(shape,{depth:1.35,bevelEnabled:false,curveSegments:20});
  geometry.translate(0,0,-.675);
@@ -98,7 +98,7 @@ export function buildRadialSupports(group,mats){
  for(let lane=0;lane<lanes.length;lane++){
   const a=lanes[lane],lift=lane===1?-.30:0,tangent=[-Math.sin(a),Math.cos(a)];
   for(const side of [-1,1]){
-   const supportCount=6,firstT=.10,lastT=.90;
+   const supportCount=4,firstT=.10,lastT=.90;
    const piers=[];
    for(let i=0;i<supportCount;i++){
     const t=firstT+(lastT-firstT)*(i+.5)/supportCount;
@@ -115,7 +115,7 @@ export function buildRadialSupports(group,mats){
    // Discrete capstones bear directly over the piers instead of a
    // continuous sloping strip that reads as a detached slab.
    for(let i=0;i<piers.length;i++){
-    const p=piers[i],cap=new THREE.Mesh(new THREE.BoxGeometry(2.05,.34,1.58),mats.pale);
+    const p=piers[i],cap=new THREE.Mesh(new THREE.BoxGeometry(2.5,.38,1.9),mats.pale);
     cap.name=`Radial stair support | lane ${lane+1} | pier ${i+1} | bearing capstone`;
     cap.position.set(p.x,p.top+.15,p.z);cap.rotation.y=-a;
     cap.castShadow=true;cap.receiveShadow=true;group.add(cap);

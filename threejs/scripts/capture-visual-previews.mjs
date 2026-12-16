@@ -56,7 +56,7 @@ try {
   if (bounds) {
     await desktop.mouse.move(bounds.x + bounds.width * .58, bounds.y + bounds.height * .55);
     await desktop.mouse.down();
-    await desktop.mouse.move(bounds.x + bounds.width * .78, bounds.y + bounds.height * .55, { steps: 8 });
+    await desktop.mouse.move(bounds.x + bounds.width * .58 + bounds.height * .055, bounds.y + bounds.height * .55, { steps: 8 });
     await desktop.mouse.up();
     await desktop.waitForTimeout(350);
     await capture(desktop, "03-section-oblique", "Full-HD viewport section after horizontal orbit to inspect depth and cut geometry");
@@ -80,7 +80,7 @@ try {
     const cy = structuralBounds.y + structuralBounds.height * .5;
     await desktop.mouse.move(cx, cy);
     await desktop.mouse.down();
-    await desktop.mouse.move(cx + structuralBounds.height * .10, cy, { steps: 6 });
+    await desktop.mouse.move(cx + structuralBounds.height * .045, cy, { steps: 6 });
     await desktop.mouse.up();
     await desktop.mouse.wheel(0, -120);
   }
