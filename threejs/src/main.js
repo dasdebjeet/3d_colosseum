@@ -163,7 +163,7 @@ function cavea() {
     const innerRx=rx0+(rx1-rx0)*t0,innerRy=ry0+(ry1-ry0)*t0;
     const outerRx=rx0+(rx1-rx0)*t1,outerRy=ry0+(ry1-ry0)*t1;
     const topStart=P.seatStartSoffit+.26;
-    const top=topStart+(P.seatEndTop-topStart)*seatIndex/(P.seatRows-1),bottom=top-.26;
+    const top=topStart+(P.seatEndTop-topStart)*seatIndex/(P.seatRows-1),bottom=top-.34;
     const damageT=row/Math.max(1,rows-1),wear=2.6*Math.sin(row*1.71)+1.4*Math.sin(row*.63+1.2);
     const collapseStart=THREE.MathUtils.degToRad(200-22*damageT+wear);
     const collapseEnd=THREE.MathUtils.degToRad(340+22*damageT+wear*.72);
@@ -184,7 +184,7 @@ function cavea() {
         // protects the exposed seat lip; the continuous tread remains the
         // load-bearing slab beneath it.
         const nosing=addSectorSolid(seating,'Cavea | row '+(row+1)+' | sector '+(sector+1)+' | dressed nosing '+(fragment+1),
-          innerRx-.10,innerRy-.10,innerRx+.20,innerRy+.20,top-.11,top+.015,a0,a1,mats.pale,24);
+          innerRx-.10,innerRy-.10,innerRx+.20,innerRy+.20,top-.16,top+.02,a0,a1,mats.pale,24);
         nosing.userData={rowIndex:row,detail:"front nosing over continuous tread"};
 
       }
