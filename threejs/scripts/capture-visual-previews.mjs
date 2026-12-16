@@ -103,7 +103,8 @@ try {
     capturedAt: new Date().toISOString(),
     screenshots: results,
     errors,
-    capture_complete: results.length === 8 && !errors.some(e => e.type.endsWith("pageerror")),\n    visual_acceptance: "manual screenshot inspection required"
+    capture_complete: results.length === 8 && !errors.some(e => e.type.endsWith("pageerror")),
+    visual_acceptance: "manual screenshot inspection required"
   };
   await writeFile(`${out}/visual-report.json`, JSON.stringify(report, null, 2));
   console.log(JSON.stringify(report, null, 2));
