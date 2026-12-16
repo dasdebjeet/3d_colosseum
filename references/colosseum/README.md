@@ -100,13 +100,32 @@ Source: [Moneytimes — Ancient elevator mechanisms](https://www.moneytimes.ru/n
 
 Source: [National Geographic Historia — Secrets of the Colosseum](https://historia.nationalgeographic.com.es/edicion-impresa/articulos/secretos-coliseo_23856). Copyrighted publisher image; reference viewing only unless licensed.
 
+## Historical cavea section and plan plates
+
+These two historical plates are embedded as visual references because they directly help interpret the seating profile and its supporting masonry. They complement the modern photographs and explanatory diagrams above; they are not substitutes for a current measured survey.
+
+### 19 — Seating tiers and supporting substructure, 1888
+
+![Historical Colosseum cross-section showing the rising seating tiers and masonry substructure](https://upload.wikimedia.org/wikipedia/commons/8/88/Fig_225_Cross_section_of_Colosseum%2C_Rome.jpg)
+
+**What to study:** the stepped seating profile, the successive masonry supports beneath it, and the way the cavea rises over the internal galleries. This is a historical architectural illustration, not a modern dimensioned survey.
+
+Source: A. Rosengarten, *A Handbook of Architectural Styles*, Fig. 225 (1888). [Wikimedia Commons file page](https://commons.wikimedia.org/wiki/File:Fig_225_Cross_section_of_Colosseum,_Rome.jpg). Public Domain Mark 1.0; the Commons file page records the work as public domain.
+
+### 20 — Colosseum plan and elevation, 1805
+
+![British Library 1805 Colosseum plan and elevation](https://live.staticflickr.com/7350/11000010636_2536040b88_o.jpg)
+
+**What to study:** the overall plan/elevation relationship and the geometry of the amphitheatre as recorded in an early nineteenth-century published plate. Use it for broad arrangement and silhouette, not as a direct source for the 37° seating rake.
+
+Source: Giuseppe Antonio Gualtani, *Roma descritta ed illustrata*, second edition (Rome, 1805), page 223; digitised by the British Library. [Wikimedia Commons file page](https://commons.wikimedia.org/wiki/File:Colosseum_(Rome)_-_Plan_and_elevation_(11000010636).jpg). The Commons record states “No known copyright restrictions.”
+
 ## Historical and measured-reference sources
 
 These are additional research sources, not counted in the 18 visual prototypes above:
 
 - [Wikimedia Commons — The Roman Colosseum interior](https://commons.wikimedia.org/wiki/File:The_Roman_Colosseum_interior.jpg) — CC0 1.0 dedication recorded on Commons.
 - [Wikimedia Commons — 1888 cross-section of the Colosseum](https://commons.wikimedia.org/wiki/File:Fig_225_Cross_section_of_Colosseum,_Rome.jpg) — public-domain historical illustration.
-- [Wikimedia Commons — Colosseum plan and elevation](https://commons.wikimedia.org/wiki/File:Colosseum_(Rome)_-_Plan_and_elevation_(11000010636).jpg) — historical plan/elevation; Commons records no known copyright restrictions.
 - [Colosseum.how — 3D model and reconstruction notes](https://www.colosseum.how/3d-model) — describes the plan, concentric rings, façade orders and downloadable AD 80/present-day GLB models; its stated reuse condition requires attribution with an active link.
 - [Parco archeologico del Colosseo — Architecture](https://colosseo-roma.it/en/explore/coliseum/architecture/) — architectural context for the cavea, structural piers, vaults and circulation.
 - [Parco archeologico del Colosseo — The lost ambulatories](https://colosseo.it/en/southern-ambulatories/) — surviving perimeter and structural context.
