@@ -269,7 +269,6 @@ function applyTheme(theme) {
   scene.background.set(palette.background);
   scene.fog.color.set(palette.background);
   for (const key of ["ground","travertine","pale","tufa","concrete","brick","wood","dark"]) mats[key].color.setHex(palette[key]);
-  document.body.dataset.theme = activeTheme;
   const toggle = document.querySelector("#toggle-theme");
   toggle.textContent = activeTheme === "dark" ? "☼ White theme" : "☾ Dark theme";
   toggle.setAttribute("aria-pressed", String(activeTheme === "light"));
