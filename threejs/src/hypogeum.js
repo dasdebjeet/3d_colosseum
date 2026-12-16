@@ -101,6 +101,8 @@ export function buildHypogeum(parent, mats) {
   // Transverse walls with matching door openings, making a connected service grid.
   const xLimits = [-36, 36], xCrossings = [-28, -20, -12, -4, 4, 12, 20, 28];
   for (let z = -16; z <= 16; z += 8) {
+    // Keep the central long-axis service spine open; the lift bays discharge into it.
+    if (z === 0) continue;
     let cursor = xLimits[0];
     for (const crossing of xCrossings) {
       const edge = crossing - doorWidth / 2;
@@ -146,8 +148,9 @@ export function buildHypogeum(parent, mats) {
       1.55, .18, 37.5, mats.pale);
   }
   for (let z = -16; z <= 16; z += 8) {
-    addBox(group, "Hypogeum | transverse corridor paving", 0, -5.12, z,
-      71.5, .18, 1.55, mats.pale);
+    const corridorWidth = z === 0 ? 3.4 : 1.9;
+    addBox(group, z === 0 ? "Hypogeum | primary axial service spine paving" : "Hypogeum | transverse corridor paving",
+      0, -5.12, z, 71.5, .18, corridorWidth, mats.pale);
   }
   for (let x = -28; x <= 28; x += 8) {
     for (const z of zCrossings) {
