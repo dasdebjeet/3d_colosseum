@@ -11,7 +11,28 @@ function box(group,name,x,y,z,sx,sy,sz,angle,material){
  m.position.set(x,z,y);m.rotation.y=-angle;m.castShadow=true;m.receiveShadow=true;group.add(m);return m;
 }
 function point(rx,ry,a){return [rx*Math.cos(a),ry*Math.sin(a)];}
-export function buildRadialSupports(group,material){
+function structuralBand(group,name,a,side,halfWidth,yBottom,yTop,material){
+ const rx0=ARENA[0]+3,ry0=ARENA[1]+3,rx1=OUTER[0]-8,ry1=OUTER[1]-8;
+ const segments=72,verts=[],faces=[],tangent=[-Math.sin(a),Math.cos(a)];
+ for(let i=0;i<=segments;i++){
+  const t=.055+.945*i/segments,rx=rx0+(rx1-rx0)*t,ry=ry0+(ry1-ry0)*t,[x,z]=point(rx,ry,a);
+  const tx=-rx*Math.sin(a),tz=ry*Math.cos(a),len=Math.hypot(tx,tz),ux=tx/len,uz=tz/len;
+  const cx=x+ux*side*8.2,cz=z+uz*side*8.2;
+  const bottom=typeof yBottom==="function"?yBottom(t):yBottom;
+  const top=typeof yTop==="function"?yTop(t):yTop;
+  for(const off of [-halfWidth,halfWidth]){
+   const px=cx+ux*off,pz=cz+uz*off;
+   verts.push(px,bottom,pz,px,top,pz);
+  }
+ }
+ for(let i=0;i<segments;i++){
+  const q=i*4,n=q+4;
+  faces.push([q,n,n+2,q+2],[q+1,q+3,n+3,n+1],[q,q+1,n+1,n],[q+2,n+2,n+3,q+3]);
+ }
+ faces.push([0,2,3,1],[segments*4,segments*4+1,segments*4+3,segments*4+2]);
+ return addClosedMesh(group,name,verts,faces,material);
+}
+export function buildRadialSupports(group,mats){
  const rx0=ARENA[0]+3,ry0=ARENA[1]+3,rx1=OUTER[0]-8,ry1=OUTER[1]-8;
  const lanes=[0,Math.PI/2,Math.PI],segments=72,thickness=1.35,halfWidth=8.2;
  for(let lane=0;lane<lanes.length;lane++){
@@ -32,7 +53,11 @@ export function buildRadialSupports(group,material){
     faces.push([q,n,n+2,q+2],[q+1,q+3,n+3,n+1],[q,q+1,n+1,n],[q+2,n+2,n+3,q+3]);
    }
    faces.push([0,2,3,1],[segments*4,segments*4+1,segments*4+3,segments*4+2]);
-   addClosedMesh(group,`Radial stair support | lane ${lane+1} | ${side<0?"left":"right"} | full-height retaining web`,verts,faces,material);
+   addClosedMesh(group,`Radial stair support | lane ${lane+1} | ${side<0?"left":"right"} | full-height retaining web`,verts,faces,mats.tufa);
+   structuralBand(group,`Radial stair support | lane ${lane+1} | ${side<0?"left":"right"} | continuous foundation shoe`,a,side,1.12,1.80,2.30,mats.concrete);
+   structuralBand(group,`Radial stair support | lane ${lane+1} | ${side<0?"left":"right"} | sloping stone coping`,a,side,.82,
+     t=>1.8+t*(ROWS*RISE)+lift-.20,
+     t=>1.8+t*(ROWS*RISE)+lift+.06,mats.pale);
    for(const row of [12,24,36]){
     const t=row/ROWS,rx=rx0+(rx1-rx0)*t,ry=ry0+(ry1-ry0)*t,[x,z]=point(rx,ry,a);
     const cx=x+tangent[0]*side*halfWidth,cz=z+tangent[1]*side*halfWidth;
