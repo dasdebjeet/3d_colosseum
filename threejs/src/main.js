@@ -179,11 +179,14 @@ function cavea() {
           innerRx,innerRy,outerRx,outerRy,bottom,top,a0,a1,row>rows-7?mats.dark:mats.travertine,24);
         seat.userData={rowIndex:row,innerRx,innerRy,outerRx,outerRy,treadBottom:bottom,treadTop:top};
         const previousTop=row===P.seatStart?bottom:topStart+(P.seatEndTop-topStart)*(seatIndex-1)/(P.seatRows-1);
-        // Put the riser on the arena-facing edge, rather than burying it inside
-        // the tread. This exposes the stepped profile in architectural section.
-        const riser=addSectorSolid(seating,'Cavea | row '+(row+1)+' | sector '+(sector+1)+' | front riser '+(fragment+1),
-          innerRx-.10,innerRy-.10,innerRx+.08,innerRy+.08,previousTop,top-.025,a0,a1,mats.tufa,20);
-        riser.userData={rowIndex:row,riserBottom:previousTop,riserTop:top-.025,detail:"arena-facing vertical riser"};
+        // Close the vertical gap between successive tread levels with a full
+        // radial-depth masonry riser. The seat slab bears on the same stepped
+        // ledge as the radial buttress web; this is not a thin decorative strip.
+        if (row>P.seatStart) {
+          const riser=addSectorSolid(seating,'Cavea | row '+(row+1)+' | sector '+(sector+1)+' | full-depth masonry riser '+(fragment+1),
+            innerRx,innerRy,outerRx,outerRy,previousTop,bottom,a0,a1,mats.tufa,24);
+          riser.userData={rowIndex:row,riserBottom:previousTop,riserTop:bottom,detail:"full tread-depth masonry riser bearing on radial web ledges"};
+        }
         // Restrained dressed-stone nosing protects the lip without making a
         // broad second stripe across every seating register.
         const nosing=addSectorSolid(seating,'Cavea | row '+(row+1)+' | sector '+(sector+1)+' | dressed nosing '+(fragment+1),
@@ -250,6 +253,14 @@ scene.traverse(o=>{if(o.isMesh){const ms=Array.isArray(o.material)?o.material:[o
 const defaults=allMaterials.map(m=>m.wireframe);
 const sectionPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
 let savedSectionView = null;
+// Expose deterministic camera and visibility controls only to the screenshot
+// harness. This enables true plan/elevation captures instead of simulated orbiting.
+if (visualCapture) {
+  window.__colosseumVisualCapture = {
+    camera, controls, sectionPlane, allMaterials, architecture, seating, structural,
+    get groundMesh() { return groundMesh; }
+  };
+}
 document.querySelector("#toggle-wireframe").addEventListener("click",e=>{
   const active=e.currentTarget.getAttribute("aria-pressed")!=="true";
   e.currentTarget.setAttribute("aria-pressed",String(active));

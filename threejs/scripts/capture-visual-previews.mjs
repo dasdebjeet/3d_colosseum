@@ -46,6 +46,44 @@ try {
   await openPreview(desktop);
   await capture(desktop, "01-exterior-front", "Full-HD viewport exterior camera, desktop");
 
+  // Reference 20 (Gualtani, 1805): inspect the complete elliptical plan and
+  // the principal façade elevation from stable, repeatable orthogonal-like views.
+  await desktop.evaluate(() => {
+    const v=window.__colosseumVisualCapture;
+    v.controls.enabled=false;
+    v.camera.up.set(0,0,-1);
+    v.camera.position.set(0,285,0.01);
+    v.controls.target.set(0,0,0);
+    v.groundMesh.visible=false;
+    v.architecture.visible=true;v.seating.visible=true;v.structural.visible=true;
+    v.controls.update();
+    v.camera.up.set(0,0,-1);
+    v.camera.lookAt(0,0,0);
+    v.camera.updateProjectionMatrix();
+  });
+  await desktop.waitForTimeout(300);
+  await capture(desktop, "10-plan-reference20", "Top-down elliptical plan, radial stair axes, concentric structure and southern collapse, checked against Gualtani 1805");
+  await desktop.evaluate(() => {
+    const v=window.__colosseumVisualCapture;
+    v.camera.up.set(0,1,0);
+    v.camera.position.set(0,22,285);
+    v.controls.target.set(0,18,0);
+    v.groundMesh.visible=false;
+    v.controls.update();
+    v.camera.lookAt(0,18,0);
+  });
+  await desktop.waitForTimeout(300);
+  await capture(desktop, "11-elevation-reference20", "Straight-on principal façade elevation, arcade levels, attic and bay rhythm, checked against Gualtani 1805");
+  await desktop.evaluate(() => {
+    const v=window.__colosseumVisualCapture;
+    v.controls.enabled=true;
+    v.groundMesh.visible=true;
+    v.camera.up.set(0,1,0);
+    v.camera.position.set(0,112,245);
+    v.controls.target.set(0,18,0);
+    v.controls.update();
+  });
+
   await desktop.locator("#reset-view").click();
   await desktop.locator("#toggle-section").click();
   await desktop.waitForTimeout(350);
@@ -125,7 +163,7 @@ try {
     capturedAt: new Date().toISOString(),
     screenshots: results,
     errors,
-    capture_complete: results.length === 9 && !errors.some(e => e.type.endsWith("pageerror")),
+    capture_complete: results.length === 11 && !errors.some(e => e.type.endsWith("pageerror")),
     visual_acceptance: "manual screenshot inspection required"
   };
   await writeFile(`${out}/visual-report.json`, JSON.stringify(report, null, 2));
