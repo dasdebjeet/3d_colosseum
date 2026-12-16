@@ -118,8 +118,7 @@ function buildVaultTier(group,tier,mats){
   // Radial ribs span horizontally between their concentric bearing rings.
   const galleryDatum=1.8+lower*RISE+.04;
   const spring=galleryDatum-1.10;
-  const ribRise=.20,meanRibRise=.475,junctionOverlap=.95;
-  const ribWidthByBay=[];
+  const ribRise=.20,meanRibRise=.20,junctionOverlap=.95;
   for(let i=0;i<BAYS;i++){
     const a0=2*Math.PI*(i+.5)/BAYS,a1=2*Math.PI*(i+1.5)/BAYS;
     const amid=(a0+a1)*.5;
@@ -129,7 +128,6 @@ function buildVaultTier(group,tier,mats){
     const depthAxis=new THREE.Vector3(-axis.z,0,axis.x);
     const center=p0.clone().add(p1).multiplyScalar(.5);
     const meshWidth=span+2*junctionOverlap;
-    ribWidthByBay.push(meshWidth);
     archRing(group,`Radial vault T${tier} | bay ${i+1} | keyed voussoir rib`,
       center,axis,depthAxis,meshWidth,ribRise,spring,2.2,mats.concrete,24);
   }
