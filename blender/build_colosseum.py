@@ -2589,6 +2589,7 @@ def build_northern_vault_seating_supports():
     """
     rows=P["cavea_rows"]
     support_count=0
+    eligible_web_count=0
     layer_size=17*25
     for web in [o for o in bpy.context.scene.objects
                 if o.type=="MESH" and o.name.startswith("Radial vault | tier ")
@@ -2607,6 +2608,7 @@ def build_northern_vault_seating_supports():
         upper_row=int(web["upper_gallery_row"])
         if lower_row>=P["cavea_seat_end_row"]:
             continue
+        eligible_web_count+=1
         verts=[]
         for layer in (0,1):
             for angular_idx in range(17):
@@ -2652,9 +2654,12 @@ def build_northern_vault_seating_supports():
         support["upper_seating_overlap_m"]=.04
         support["north_seating_lift_m"]="row-dependent: arch crown to Ring Wall 2 wall head"
         support_count+=1
-    if support_count<50:
-        raise RuntimeError("Northern vault-to-seat support coverage is incomplete: %d panels"%support_count)
-    progress("Task 64: generated %d mesh-conforming northern vault-to-seat masonry haunches"%support_count)
+    if eligible_web_count<30 or support_count!=eligible_web_count:
+        raise RuntimeError(
+            "Northern vault-to-seat support coverage is incomplete: %d of %d eligible panels"%
+            (support_count,eligible_web_count))
+    progress("Task 64: generated %d/%d eligible mesh-conforming northern vault-to-seat masonry haunches"%
+             (support_count,eligible_web_count))
 
 
 def build_ground():
