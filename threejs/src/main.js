@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { buildPrimaryFacade } from "./primary-facade.js";
 import { buildInnerStructure } from "./inner-structure.js";
+import { buildRadialSupports } from "./radial-supports.js";
 
 const viewport = document.querySelector("#viewport");
 const status = document.querySelector("#model-status");
@@ -152,7 +153,7 @@ function cavea() {
 function site() {
   const ground=new THREE.Mesh(new THREE.CircleGeometry(180,160),mats.ground);
   ground.rotation.x=-Math.PI/2; ground.position.y=-.2; ground.receiveShadow=true; architecture.add(ground);
-  buildPrimaryFacade(architecture, mats); buildInnerStructure(structural, mats); cavea();
+  buildPrimaryFacade(architecture, mats); buildInnerStructure(structural, mats); buildRadialSupports(structural, mats.tufa); cavea();
   const arena=new THREE.Mesh(new THREE.CircleGeometry(27,96),mats.dark);
   arena.rotation.x=-Math.PI/2; arena.position.y=1.8; architecture.add(arena);
   const podium=new THREE.Mesh(new THREE.TorusGeometry(1,1.3,12,240),mats.pale);
@@ -193,6 +194,6 @@ function resize(){
 }
 new ResizeObserver(resize).observe(viewport);resize();
 loading.remove();
-status.textContent="Blender-derived facade, concentric arcades and radial vault tiers · remaining systems in progress";
+status.textContent="Blender-derived facade, concentric arcades, radial vaults and retaining webs · remaining systems in progress";
 function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);}
 animate();
