@@ -101,7 +101,7 @@ export function buildRadialSupports(group,mats){
  buildCaveaRadialMasonry(group,mats.tufa);
  const lanes=[0,Math.PI/2,Math.PI],segments=72,thickness=1.35,halfWidth=8.2;
  for(let lane=0;lane<lanes.length;lane++){
-  const a=lanes[lane],lift=lane===1?-.30:0;
+  const a=lanes[lane],lift=lane===1?-.30:0,tangent=[-Math.sin(a),Math.cos(a)];
   for(const side of [-1,1]){
    const supportCount=10,firstT=.07,lastT=.93;
    const piers=[];
