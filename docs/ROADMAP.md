@@ -28,6 +28,15 @@
 - [ ] Validate silhouette from ground-level and elevated views.
 - [ ] Match the reference set's architectural richness and proportions, while distinguishing documented ancient reconstruction from present-day remains.
 
+## Cavea seating elevation — reference-led revision
+
+- **Target:** approximately 37° overall rake, based on *The Monuments of Rome* guide (p. 26), cross-checked against the Colosseum-specific seating and support descriptions in Platner & Ashby and the official Parco archeologico del Colosseo.
+- **Geometry retained:** 24 active rows, 11.25 m radial footprint, common north/south seating profile, and the 0.45 m clearance above the Ring Wall 1 arch crown.
+- **Ring-wall decision:** Ring Wall 1 remains unchanged. Ring Wall 2's crown also remains unchanged because the wall supports the stacked upper arcade and the upper Ring 2-to-Ring 3 radial-vault course. Lowering that crown to preserve the old 0.35 m seating gap would break the current pier-to-wall bearing relationship unless the complete upper arcade stack and its vault course were redesigned together.
+- **Resulting interface:** the 37° seating profile ends at approximately 16.13 m; the unchanged Ring Wall 2 crown remains at 17.21 m, leaving approximately 1.08 m clearance. This is an intentional clearance increase, not an unmodelled wall-height error.
+- **Acceptance:** check the north/south seating elevation, radial-vault-to-seat haunches, Ring Wall 2 crown, and upper arcade pier bearing in the next Quick Build. Geometry assertions and a green CI run do not replace visual inspection.
+- **Detailed record:** [Cavea seating elevation and ring-wall interface](structural-qa/cavea-seating-elevation.md).
+
 ## Active structural verification track
 
 **Radial vault correction (14 Dec 2026):** The inner ambulacrum arcades are continuous through 360 degrees, but the radial-vault builder had explicitly skipped bays 195°–345° and used a north-only upper bearing course. That contradicted the required Ring 1 → Ring 2 → Ring 3 connection on the southern side. The development correction now generates all 80 ribs and 80 web panels per tier and a full annular upper bearing course; the outer southern façade collapse remains separate. Visual acceptance is still pending the new top-plan and bearing renders.
