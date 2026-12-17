@@ -160,6 +160,38 @@ function makeArch(group, name, center, tangent, normal, width, rise, springY, de
   geometry.setIndex(indices); geometry.computeVertexNormals();
   return addMesh(group,geometry,material,name);
 }
+function makeVomitoriumPortal(group,name,center,tangent,radial,material){
+  // A true masonry portal surround: one solid wall panel with a real arched
+  // aperture, rather than a floating arch trim and detached jamb blocks.
+  const clearWidth=2.20,jambHeight=1.90,archRise=.85;
+  const wallWidth=4.10,wallHeight=3.20,wallDepth=.72,half=clearWidth/2;
+  const shape=new THREE.Shape();
+  shape.moveTo(-wallWidth/2,0);shape.lineTo(wallWidth/2,0);
+  shape.lineTo(wallWidth/2,wallHeight);shape.lineTo(-wallWidth/2,wallHeight);
+  shape.closePath();
+  const opening=new THREE.Path();
+  opening.moveTo(-half,0);opening.lineTo(-half,jambHeight);
+  for(let i=0;i<=48;i++){
+    const a=Math.PI-i*Math.PI/48;
+    opening.lineTo(half*Math.cos(a),jambHeight+archRise*Math.sin(a));
+  }
+  opening.lineTo(half,0);opening.closePath();
+  shape.holes.push(opening);
+  const geometry=new THREE.ExtrudeGeometry(shape,{
+    depth:wallDepth,bevelEnabled:false,curveSegments:48,steps:1
+  });
+  geometry.translate(0,0,-wallDepth/2);
+  const up=new THREE.Vector3(0,1,0);
+  const inward=radial.clone().negate();
+  const basis=new THREE.Matrix4().makeBasis(tangent,up,inward);
+  geometry.applyMatrix4(basis);
+  geometry.translate(center.x,center.y,center.z);
+  geometry.computeVertexNormals();geometry.computeBoundingSphere();
+  const panel=addMesh(group,geometry,material,name);
+  panel.userData={clearWidth,clearHeight:jambHeight+archRise,wallWidth,wallHeight,
+    wallDepth,opening:"arched through-aperture",integratedMasonry:true};
+  return panel;
+}
 function cavea() {
   // Complete 48-row cavea: lower, middle and upper seating tiers extend
   // across the full radial seating envelope, with praecinctiones at rows
@@ -333,27 +365,19 @@ function cavea() {
         'Praecinctio | gallery '+(index+1)+' | continuous northern aisle',
         rxi,ryi,rxo,ryo,y-.28,y,a0,a1,mats.concrete,Math.max(24,Math.ceil((a1-a0)*64)));
     }
-    // Small vomitorium doorways emerge from the seating edge at each
-    // praecinctio. These are pedestrian portals, not full-height passage arches.
-    // The clear opening is 2.20 m wide and 2.75 m high; the surrounding
-    // masonry is kept outside the walking throat.
+    // Build a masonry portal surround with a genuine 2.20 m × 2.75 m
+    // arched aperture through the full 4.10 m passage width. The opening is
+    // centred on the landing and aligned to the radial vomitorium throat.
     for(const laneAngle of [0,Math.PI/2,Math.PI]){
       const a=laneAngle,rx=(rxi+rxo)*.5,ry=(ryi+ryo)*.5;
-      const center=ellipse(rx,ry,a,y);
+      const center=ellipse(rx,ry,a,0);
       const tangent=new THREE.Vector3(-rx*Math.sin(a),0,ry*Math.cos(a)).normalize();
-      const normal=new THREE.Vector3(Math.cos(a),0,Math.sin(a)).normalize();
-      const clearWidth=2.20, jambHeight=1.90, archRise=.85, depth=1.15;
-      makeArch(seating,'Vomitorium | tier landing '+(index+1)+' | small seating-exit doorway',
-        center,tangent,normal,clearWidth,archRise,y,depth,mats.pale,32);
-      for(const side of [-1,1]){
-        const jamb=box(seating,'Vomitorium | tier landing '+(index+1)+' | doorway jamb',
-          center.x+side*(clearWidth/2+.18)*tangent.x,
-          y+jambHeight/2,
-          center.z+side*(clearWidth/2+.18)*tangent.z,
-          .36,jambHeight,depth,mats.tufa);
-        jamb.rotation.y=-(a+Math.PI/2);
-      }
-    }  }
+      const radial=new THREE.Vector3(Math.cos(a),0,Math.sin(a)).normalize();
+      makeVomitoriumPortal(seating,
+        'Vomitorium | tier landing '+(index+1)+' | integrated arched masonry doorway',
+        center,tangent,radial,mats.tufa);
+    }
+  }
 }
 function site() {
   groundMesh=new THREE.Mesh(new THREE.CircleGeometry(132,160),mats.ground);
