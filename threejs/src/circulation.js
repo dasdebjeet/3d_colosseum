@@ -97,9 +97,14 @@ function makeCorridorWallFootings(group,lane,angle,material){
     for(const a of [0,acrossSteps])for(const side of [-1,1]){
       quad(ix(0,l,a,side),ix(1,l,a,side),ix(1,l+1,a,side),ix(0,l+1,a,side));
     }
-    for(const lEnd of [l,l+1]){
-      quad(ix(0,lEnd,0,-1),ix(0,lEnd,0,1),ix(1,lEnd,0,1),ix(1,lEnd,0,-1));
-      quad(ix(0,lEnd,acrossSteps,1),ix(0,lEnd,acrossSteps,-1),ix(1,lEnd,acrossSteps,-1),ix(1,lEnd,acrossSteps,1));
+  }
+  // Close only the two exposed longitudinal ends; intermediate cross-sections
+  // remain internal to the continuous footing and are not duplicated.
+  for(const lEnd of [0,longitudinalSteps]){
+    for(const side of [-1,1]){
+      for(let a=0;a<acrossSteps;a++){
+        quad(ix(0,lEnd,a,side),ix(0,lEnd,a+1,side),ix(1,lEnd,a+1,side),ix(1,lEnd,a,side));
+      }
     }
   }
   const geometry=new THREE.BufferGeometry();
