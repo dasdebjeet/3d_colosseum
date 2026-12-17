@@ -107,11 +107,18 @@ function makeCorridorWallFootings(group,lane,angle,material){
   shoe.userData={width:1.35,depth:.65,wallCenterOffset:2.05,topDatum:"side-wall base",bottomDatum:"corridor slab underside"};
 }
 function makeContinuousSideWall(group,lane,angle,side,material){
-  // A single swept masonry wall follows the stepped passage datum. Its lower
-  // edge bears beside the stair slabs; its head remains continuous beneath
-  // the barrel vault instead of appearing as eight disconnected blocks.
-  const longitudinalSteps=96, vertices=[], indices=[];
+  // The cheek wall is interrupted at each praecinctio so the vomitorium
+  // opens laterally into the annular gallery. The arched masonry portal
+  // panels below occupy these exact gaps; no doorway is placed across the
+  // walking axis where it would block the radial passage.
+  const longitudinalSteps=192, vertices=[], indices=[];
   const halfThickness=.425, height=4.30, offset=2.05;
+  const landings=[1,2,3].map(register=>{
+    const radialCenter=register*12-1.5;
+    const t=(radialCenter-3)/38;
+    const halfGap=1.55/38;
+    return [t-halfGap,t+halfGap];
+  });
   for(let i=0;i<=longitudinalSteps;i++){
     const t=i/longitudinalSteps, station=passageStation(t,angle);
     const center=station.center.clone().addScaledVector(station.tangent,side*offset);
@@ -124,21 +131,50 @@ function makeContinuousSideWall(group,lane,angle,side,material){
   const stride=4;
   const quad=(a,b,c,d)=>indices.push(a,b,c,a,c,d);
   for(let i=0;i<longitudinalSteps;i++){
+    const mid=(i+.5)/longitudinalSteps;
+    if(landings.some(([a,b])=>mid>=a&&mid<=b))continue;
     const a=i*stride,b=(i+1)*stride;
-    // inner and outer faces, top and bottom closures
     quad(a,a+1,b+1,b);
     quad(a+2,b+2,b+3,a+3);
     quad(a+1,a+3,b+3,b+1);
     quad(a+2,a,b,b+2);
   }
-  quad(0,2,3,1);
-  const end=longitudinalSteps*stride;
-  quad(end,end+1,end+3,end+2);
   const geometry=new THREE.BufferGeometry();
   geometry.setAttribute("position",new THREE.Float32BufferAttribute(vertices,3));
   geometry.setIndex(indices);geometry.computeVertexNormals();geometry.computeBoundingSphere();
-  const wall=addMesh(group,`Vomitoria | lane ${lane} | continuous ${side<0?"left":"right"} cheek wall`,geometry,material);
-  wall.userData={continuous:true,wallHeight:height,wallThickness:halfThickness*2,stations:longitudinalSteps+1};
+  const wall=addMesh(group,`Vomitoria | lane ${lane} | continuous ${side<0?"left":"right"} cheek wall with gallery openings`,geometry,material);
+  wall.userData={continuous:true,wallHeight:height,wallThickness:halfThickness*2,
+    galleryDoorwayGaps:landings.length,stations:longitudinalSteps+1};
+}
+function makeSideGalleryPortal(group,lane,angle,side,register,material){
+  // A true arched opening through the passage sidewall. Its width follows
+  // the radial axis, its normal faces the annular gallery, and its sill is
+  // flush with the level praecinctio floor.
+  const radialCenter=register*12-1.5;
+  const t=(radialCenter-3)/38, station=passageStation(t,angle);
+  const radial=new THREE.Vector3(Math.cos(angle),0,Math.sin(angle));
+  const normal=station.tangent.clone().multiplyScalar(side);
+  const center=station.center.clone().addScaledVector(station.tangent,side*2.05);
+  center.y=station.floorY;
+  const width=3.10,height=4.30,depth=.85,clearWidth=2.20,jamb=1.90,rise=.85;
+  const shape=new THREE.Shape();
+  shape.moveTo(-width/2,0);shape.lineTo(width/2,0);
+  shape.lineTo(width/2,height);shape.lineTo(-width/2,height);shape.closePath();
+  const opening=new THREE.Path();
+  opening.moveTo(-clearWidth/2,0);opening.lineTo(-clearWidth/2,jamb);
+  for(let i=0;i<=48;i++){
+    const a=Math.PI-i*Math.PI/48;
+    opening.lineTo(clearWidth/2*Math.cos(a),jamb+rise*Math.sin(a));
+  }
+  opening.lineTo(clearWidth/2,0);opening.closePath();shape.holes.push(opening);
+  const geometry=new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:false,curveSegments:48});
+  geometry.translate(0,0,-depth/2);
+  geometry.applyMatrix4(new THREE.Matrix4().makeBasis(radial,new THREE.Vector3(0,1,0),normal));
+  geometry.translate(center.x,center.y,center.z);
+  geometry.computeVertexNormals();geometry.computeBoundingSphere();
+  const portal=addMesh(group,`Vomitoria | lane ${lane} | gallery doorway | register ${register} | side ${side}`,geometry,material);
+  portal.userData={opening:"arched lateral passage through cheek wall",clearWidth,clearHeight:jamb+rise,
+    register,connectsTo:"annular praecinctio",notAcrossPassage:true};
 }
 function makeTransverseRib(group,name,station,angle,material){
   // One solid portal arch, extruded through the same radial thickness as the
@@ -258,6 +294,9 @@ export function buildCirculation(group,mats){
     makeCorridorWallFootings(group,lane,angle,mats.concrete);
     for(const side of [-1,1]){
       makeContinuousSideWall(group,lane,angle,side,mats.tufa);
+      for(const register of [1,2,3]){
+        makeSideGalleryPortal(group,lane,angle,side,register,mats.tufa);
+      }
     }
     // End portals frame the actual openings where the passage enters and
     // exits the cavea; intermediate ribs remain inside the covered flight.
