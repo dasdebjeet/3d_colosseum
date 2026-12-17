@@ -81,19 +81,40 @@ function archRing(group,name,center,tangent,normal,width,rise,spring,depth,mater
   return mesh(group,name,v,idx,material);
 }
 function buildAnnularGalleryEdge(group,name,rx,ry,offset,y,mats){
-  // Low, full-depth masonry parapets define the annular walking galleries.
-  // Four deliberate openings align with the radial vomitoria.
-  const height=1.12,thickness=.62;
-  const openings=new Set([19,39,59,79]);
+  // Low masonry parapets define the annular walking galleries. Their gaps
+  // are cut around the exact radial-passage centre-lines, not approximated
+  // by omitting whichever 80-bay block happens to be nearest a cardinal axis.
+  // Keep a clear 5.7 m throat so the passage floor, cheek walls and vault
+  // can meet the ambulatory without a parapet, pier or return blocking it.
+  const height=1.12,thickness=.62,bayAngle=2*Math.PI/BAYS;
+  const passageAngles=[0,Math.PI/2,Math.PI,3*Math.PI/2];
+  const meanRadius=Math.sqrt(rx*ry);
+  const openingHalfAngle=Math.asin(2.85/meanRadius);
   for(let i=0;i<BAYS;i++){
-    if(openings.has(i))continue;
-    const a=2*Math.PI*(i+.5)/BAYS;
-    const tangent=tangentAt(rx,ry,a),normal=normalAt(rx,ry,a);
-    const p=ellipse(rx,ry,a).addScaledVector(normal,offset);
-    const spacing=2*Math.PI/BAYS*Math.hypot(rx*Math.sin(a),ry*Math.cos(a));
-    const center=new THREE.Vector3(p.x,y+height/2,p.z);
-    addBlock(group,name+` | masonry parapet bay ${i+1}`,center,tangent,normal,
-      spacing-.28,thickness,height,mats.tufa);
+    const bayStart=i*bayAngle+.0018,bayEnd=(i+1)*bayAngle-.0018;
+    let pieces=[[bayStart,bayEnd]];
+    for(const angle of passageAngles){
+      const cutStart=angle-openingHalfAngle,cutEnd=angle+openingHalfAngle;
+      pieces=pieces.flatMap(([lo,hi])=>{
+        if(cutEnd<=lo||cutStart>=hi)return [[lo,hi]];
+        const remaining=[];
+        if(cutStart>lo)remaining.push([lo,cutStart]);
+        if(cutEnd<hi)remaining.push([cutEnd,hi]);
+        return remaining;
+      });
+    }
+    for(let piece=0;piece<pieces.length;piece++){
+      const [a0,a1]=pieces[piece];
+      if(a1-a0<.001)continue;
+      const a=(a0+a1)/2;
+      const tangent=tangentAt(rx,ry,a),normal=normalAt(rx,ry,a);
+      const p=ellipse(rx,ry,a).addScaledVector(normal,offset);
+      const arcLength=(a1-a0)*Math.hypot(rx*Math.sin(a),ry*Math.cos(a));
+      if(arcLength<.35)continue;
+      const center=new THREE.Vector3(p.x,y+height/2,p.z);
+      addBlock(group,name+` | masonry parapet bay ${i+1} segment ${piece+1}`,center,tangent,normal,
+        arcLength-.12,thickness,height,mats.tufa);
+    }
   }
 }
 function buildArcadeStory(group,level,offsetY,mats){
