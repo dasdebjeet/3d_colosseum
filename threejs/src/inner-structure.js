@@ -426,6 +426,40 @@ function buildVaultTier(group,tier,mats){
   annularFloor(group,`Radial vault T${tier} | outer annular springing course`,
     rx1-1.1,ry1-1.1,rx1+1.1,ry1+1.1,galleryDatum-.34,.74,mats.tufa,640,true);
 }
+function buildUpperTimberCavea(group,mats){
+  // The historical summa cavea was the upper wooden seating register,
+  // beneath the colonnaded portico. Place it on the upper radial-vault deck,
+  // between the existing Level 4 inner and outer bearing rings; do not add
+  // another stone seating bowl or seating to the Level 5 outer wall.
+  const [rx0,ry0]=ringRadii(24),[rx1,ry1]=ringRadii(36);
+  const rows=12,baseY=1.84+2*12*RISE+STACK_OFFSETS.ring2;
+  const topY=1.84+2*12*RISE+STACK_OFFSETS.ring3;
+  const bayAngle=2*Math.PI/BAYS;
+  const passages=[0,Math.PI/2,Math.PI,3*Math.PI/2,...SMALL_VOMITORIA_ANGLES];
+  for(let row=0;row<rows;row++){
+    const t0=row/rows,t1=(row+1)/rows;
+    const innerRx=rx0+(rx1-rx0)*t0,innerRy=ry0+(ry1-ry0)*t0;
+    const outerRx=rx0+(rx1-rx0)*t1,outerRy=ry0+(ry1-ry0)*t1;
+    const seatTop=baseY+.28+(topY-baseY-.56)*(row/(rows-1));
+    for(let bay=0;bay<BAYS;bay++){
+      const angle=(bay+.5)*bayAngle;
+      const blocked=passages.some(passage=>{
+        const delta=Math.atan2(Math.sin(angle-passage),Math.cos(angle-passage));
+        const tangentRadius=Math.hypot(innerRx*Math.sin(passage),innerRy*Math.cos(passage));
+        return Math.abs(delta)<Math.asin(Math.min(.99,3.35/tangentRadius))+.012;
+      });
+      if(blocked)continue;
+      const midRx=(innerRx+outerRx)/2,midRy=(innerRy+outerRy)/2;
+      const tangent=tangentAt(midRx,midRy,angle),normal=normalAt(midRx,midRy,angle);
+      const center=ellipse(midRx,midRy,angle);
+      center.y=seatTop-.14;
+      const arcLength=bayAngle*Math.hypot(midRx*Math.sin(angle),midRy*Math.cos(angle));
+      addBlock(group,`Summa cavea | timber seating tier ${row+1} | bay ${bay+1}`,
+        center,tangent,normal,arcLength-.14,Math.hypot(outerRx-innerRx,outerRy-innerRy)-.12,
+        .28,mats.wood);
+    }
+  }
+}
 function buildUpperLevelSeatingTies(group,mats){
   // Reuse the six existing outer seating piers on the three main radial
   // stair lanes. Short horizontal stone ties meet the matching Level 4
@@ -493,7 +527,7 @@ export function buildInnerStructure(group,mats){
   upper.name="Level 4 | radial vault | Ring 2 to Ring 3";
   upper.position.y=STACK_OFFSETS.ring2;
   group.add(upper);
-  buildVaultTier(upper,2,mats);
+  buildVaultTier(upper,2,mats);\n  // Upper wooden summa-cavea seating rests on the completed Level 4 radial-vault deck.\n  buildUpperTimberCavea(group,mats);
 
   // Direct horizontal ties land on existing seating capstones and existing
   // Level 4 annular piers. No freestanding diagonal supports are added.
