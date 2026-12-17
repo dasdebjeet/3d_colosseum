@@ -229,7 +229,7 @@ function cavea() {
     // passage, wall thickness and foundation shoes must not be buried by seats.
     const meanRadius=Math.sqrt(((innerRx+outerRx)*.5)*((innerRy+outerRy)*.5));
     const openingHalfAngle=Math.asin(2.85/meanRadius);
-    const openingCenters=[-Math.PI*2,0,Math.PI/2,Math.PI,Math.PI*2];
+    const openingCenters=[-Math.PI*2,0,Math.PI/4,Math.PI/2,3*Math.PI/4,Math.PI,Math.PI*2];
     for(let bay=0;bay<P.bays;bay++){
       const a0=bay*bayAngle+jointGap,a1=(bay+1)*bayAngle-jointGap;
       const mid=(a0+a1)*.5;
@@ -281,9 +281,10 @@ function cavea() {
     const seatT=(seatRowDepth*(row+.5)+aisleDepth*register)/P.seatRadialSpan;
     const rx=rx0+(rx1-rx0)*seatT,ry=ry0+(ry1-ry0)*seatT;
     const treadTop=2.10+row*.48,stepY=treadTop-.24;
-    for(let lane=0;lane<4;lane++){
-      if(row>=30&&lane===3)continue;
-      const a=lane*Math.PI/2,p=ellipse(rx,ry,a,0);
+    const stairAngles=[0,Math.PI/4,Math.PI/2,3*Math.PI/4,Math.PI,3*Math.PI/2];
+    for(let lane=0;lane<stairAngles.length;lane++){
+      if(row>=30&&lane===5)continue;
+      const a=stairAngles[lane],p=ellipse(rx,ry,a,0);
       // One tread occupies one structural-row pitch (about 0.94 m), rather
       // than overlapping several rows as the previous 4.6 m block did.
       const step=box(seating,'Vomitorium | lane '+(lane+1)+' | full-rise stair tread '+(row+1),p.x,stepY,p.z,2.15,.48,.98,mats.pale);
@@ -326,7 +327,7 @@ function cavea() {
     }
     // Arched vomitorium mouths rise directly from each tier landing.
     // The clear opening aligns with the 4.1 m passage and its cheek walls.
-    for(const laneAngle of [0,Math.PI/2,Math.PI]){
+    for(const laneAngle of [0,Math.PI/4,Math.PI/2,3*Math.PI/4,Math.PI]){
       const a=laneAngle,rx=(rxi+rxo)*.5,ry=(ryi+ryo)*.5;
       const center=ellipse(rx,ry,a,y);
       const tangent=new THREE.Vector3(-rx*Math.sin(a),0,ry*Math.cos(a)).normalize();
