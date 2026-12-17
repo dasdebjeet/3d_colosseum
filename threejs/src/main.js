@@ -745,6 +745,45 @@ function cavea() {
       }
     }
   }
+  // Restore a continuous walking deck across each of the three radial
+  // praecinctio crossings. The seating courses and retaining-wall flights
+  // intentionally stop at these 3 m circulation bands; without these local
+  // bridges the four primary stair routes have a visible break at every tier.
+  // Each landing is registered to the same compressed radial datum and top
+  // elevation as the adjoining stair treads and annular praecinctio floor.
+  for (const [registerIndex, row] of [12, 24, 36].entries()) {
+    const t = (seatRowDepth * row + aisleDepth * registerIndex) / P.seatRadialSpan
+      + (aisleDepth / P.seatRadialSpan) * 0.5;
+    const landingRx = rx0 + (rx1 - rx0) * t;
+    const landingRy = ry0 + (ry1 - ry0) * t;
+    const landingTop = 1.84 + .26 + row * .48;
+    for (let lane = 0; lane < 4; lane++) {
+      // The southern cavea is collapsed beyond the third register; do not
+      // invent a fourth landing where the historic seating and stair head are lost.
+      if (lane === 3 && row === 36) continue;
+      const angle = lane * Math.PI / 2;
+      const landing = new THREE.Mesh(
+        new THREE.BoxGeometry(4.32, .52, aisleDepth + .18), mats.concrete
+      );
+      landing.name = 'Primary radial stair | lane ' + (lane + 1)
+        + ' | praecinctio ' + registerIndex + ' continuous landing deck';
+      landing.position.set(
+        landingRx * Math.cos(angle),
+        landingTop - .26,
+        landingRy * Math.sin(angle)
+      );
+      landing.rotation.y = -angle;
+      landing.castShadow = true;
+      landing.receiveShadow = true;
+      landing.userData = {
+        primaryStair: true, radialLanding: true,
+        register: registerIndex + 1, walkingSurfaceY: landingTop,
+        clearWidth: 4.32, bridgesPraecinctio: true
+      };
+      caveaAisles.add(landing);
+    }
+  }
+
   // Three full-depth praecinctiones separate the four 12-row seating
   // registers. They follow the surviving northern arc, retain the collapsed
   // southern void, and leave clear mouths at all three radial vomitoria.
