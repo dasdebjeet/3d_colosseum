@@ -226,13 +226,18 @@ function makeVomitoriumLandingStairs(group,lane,angle,material){
     const passageT=(caveaT*45-3)/38;
     const station=passageStation(passageT,angle);
     const topY=2.14+row*RISE;
-    const riseTotal=topY-station.floorY;
+    // The flight begins 5.52 m inward from the portal. Use the actual
+    // lower-end corridor datum, not the portal-centre datum: using the latter
+    // made the first treads float above the sloping passage floor.
+    const startT=Math.max(0,passageT-flightRun/(PASSAGE_OUTER[0]-PASSAGE_INNER[0]));
+    const startStation=passageStation(startT,angle);
+    const riseTotal=topY-startStation.floorY;
     const stepRise=riseTotal/steps;
     for(let i=0;i<steps;i++){
       const center=station.center.clone().addScaledVector(radial,(i+.5)*stepRun-flightRun);
       const step=new THREE.Mesh(new THREE.BoxGeometry(3.15,stepRise,stepRun+.035),material);
       step.name=`Vomitorium | lane ${lane} | enclosed landing stair | tier ${index+1} | step ${i+1}`;
-      step.position.set(center.x,station.floorY+(i+.5)*stepRise,center.z);
+      step.position.set(center.x,startStation.floorY+(i+.5)*stepRise,center.z);
       step.rotation.y=-(angle+Math.PI/2);
       step.castShadow=true;step.receiveShadow=true;group.add(step);
     }
