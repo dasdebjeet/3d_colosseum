@@ -369,6 +369,21 @@ function cavea() {
     // openings through the passage cheek walls. Do not place a transverse
     // panel across the radial walking route at this landing.
   }
+  // Small, genuine arched vomitorium doorways at the outer edge of each
+  // seating register. Each panel joins the two passage cheeks; its clear
+  // 2.20 m aperture remains centred on the original stair route.
+  for(const angle of [0,Math.PI/2,Math.PI]){
+    const tangentFor=(rx,ry,a)=>new THREE.Vector3(-rx*Math.sin(a),0,ry*Math.cos(a)).normalize();
+    for(const register of [1,2,3]){
+      const radialOffset=register*12;
+      const rx=rx0+radialOffset, ry=ry0+radialOffset;
+      const center=new THREE.Vector3(rx*Math.cos(angle),2.10+radialOffset*.48,ry*Math.sin(angle));
+      const radial=new THREE.Vector3(Math.cos(angle),0,Math.sin(angle));
+      makeVomitoriumPortal(seating,
+        `Vomitoria | seating register ${register} | arched doorway | lane ${angle}`,
+        center,tangentFor(rx,ry,angle),radial,mats.tufa);
+    }
+  }
 }
 function site() {
   groundMesh=new THREE.Mesh(new THREE.CircleGeometry(132,160),mats.ground);
