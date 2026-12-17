@@ -31,19 +31,6 @@ function addBlock(group,name,center,tangent,normal,w,d,h,material){
   o.position.copy(center);o.rotation.y=Math.atan2(-tangent.z,tangent.x);
   o.castShadow=true;o.receiveShadow=true;group.add(o);return o;
 }
-function addInclinedButtress(group,name,start,end,tangent,width,depth,material){
-  const axis=end.clone().sub(start),length=axis.length();
-  if(length<.01)return null;
-  axis.normalize();
-  const side=tangent.clone().addScaledVector(axis,-tangent.dot(axis)).normalize();
-  const normal=side.clone().cross(axis).normalize();
-  const basis=new THREE.Matrix4().makeBasis(side,axis,normal);
-  const beam=new THREE.Mesh(new THREE.BoxGeometry(width,length,depth),material);
-  beam.name=name;beam.position.copy(start).add(end).multiplyScalar(.5);
-  beam.quaternion.setFromRotationMatrix(basis);
-  beam.castShadow=true;beam.receiveShadow=true;group.add(beam);
-  return beam;
-}
 function annularFloor(group,name,rx0,ry0,rx1,ry1,y,thickness,material,segments=640,radialThroat=false){
   const v=[],idx=[],stride=segments+1;
   for(const yy of [y-thickness,y]){
@@ -307,28 +294,26 @@ function buildArcadeStory(group,level,offsetY,mats){
     addBlock(group,`Ambulacrum L${level} | floor-to-ring radial buttress ${i+1}`,
       c,t,n,2.35,2.85,wallTop-floorTop,mats.tufa);
   }
-  // Replace the uppermost hanging arch ring with direct supports rising
-  // from the outer seating structure into the underside of the annular wall.
-  // Supports stay outside the ambulatory and clear every radial vomitorium.
+  // Connect the existing piers projecting from the seating edge to the
+  // existing annular bearing piers with straight radial masonry beams.
+  // No additional pillars are introduced; beam positions share the existing
+  // 16-pier support rhythm and keep all vomitorium throats clear.
   if(level===3&&offsetY>=STACK_OFFSETS.upperRing3-.01){
-    const supportCount=16;
-    const supportStartOffset=BEARING+5.0;
-    const supportEndOffset=BEARING+1.38;
-    for(let i=0;i<supportCount;i++){
-      const a=2*Math.PI*(i+.5)/supportCount;
+    for(let i=0;i<16;i++){
+      const a=2*Math.PI*i/16;
       const blocked=passageAngles.some(angle=>{
         const delta=Math.atan2(Math.sin(a-angle),Math.cos(a-angle));
-        return Math.abs(delta)<throatHalfAngleAt(angle)+.08;
+        return Math.abs(delta)<throatHalfAngleAt(angle)+.05;
       });
       if(blocked)continue;
       const tangent=tangentAt(rx,ry,a),normal=normalAt(rx,ry,a);
-      const seat=ellipse(rx,ry,a).addScaledVector(normal,supportStartOffset);
-      const wall=ellipse(rx,ry,a).addScaledVector(normal,supportEndOffset);
-      const start=new THREE.Vector3(seat.x,24.66,seat.z);
-      const end=new THREE.Vector3(wall.x,wallBottom+.04,wall.z);
-      addInclinedButtress(group,
-        `Upper annular ring | seating-to-wall support ${i+1}`,
-        start,end,tangent,2.35,2.0,mats.tufa);
+      const seat=ellipse(rx,ry,a).addScaledVector(normal,BEARING+5.0);
+      const pier=ellipse(rx,ry,a).addScaledVector(normal,BEARING);
+      const center=seat.clone().add(pier).multiplyScalar(.5);
+      center.y=wallBottom+.43;
+      const span=seat.distanceTo(pier);
+      addBlock(group,`Upper annular ring | seating-to-existing-pier tie beam ${i+1}`,
+        center,tangent,normal,2.35,span+.24,.86,mats.tufa);
     }
   }
   // Bound the annular walking surfaces with substantial parapet masonry.
