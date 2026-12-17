@@ -106,6 +106,19 @@ function ellipsePoint(rx, ry, a, y=0) {
 // Measure vomitorium clear width in the local tangent plane of the elliptical
 // seating course. This keeps every course opening exactly registered to the
 // 2.30 m passage, including the oblique east/west branches.
+// Secondary vomitoria are deliberately splayed outward in plan: the
+// right-hand branch turns toward +X, while the left-hand branch turns toward
+// -X. Apply the same yaw to the tunnel axis and the seating-course cut axis.
+const SMALL_VOMITORIA_SPLAY = THREE.MathUtils.degToRad(8);
+function smallVomitoriumBasis(rx, ry, angle) {
+  const yaw = Math.cos(angle) >= 0 ? SMALL_VOMITORIA_SPLAY : -SMALL_VOMITORIA_SPLAY;
+  const tangent = new THREE.Vector3(-rx * Math.sin(angle), 0, ry * Math.cos(angle)).normalize();
+  const radial = new THREE.Vector3(Math.cos(angle) / rx, 0, Math.sin(angle) / ry).normalize();
+  tangent.applyAxisAngle(new THREE.Vector3(0,1,0), yaw).normalize();
+  radial.applyAxisAngle(new THREE.Vector3(0,1,0), yaw).normalize();
+  return { tangent, radial };
+}
+
 function ellipseAngleBoundsForTangentWidth(rx, ry, angle, halfWidth, referenceTangent=null) {
   const center = ellipsePoint(rx, ry, angle);
   // Every row cut must use the same parallel side planes as its passage.
@@ -450,7 +463,7 @@ function cavea() {
         const doorMidRow=door.rowStart+2.5,doorRegister=Math.floor(door.rowStart/12);
         const doorMidT=(seatRowDepth*doorMidRow+aisleDepth*doorRegister)/P.seatRadialSpan;
         const doorMidRx=rx0+(rx1-rx0)*doorMidT,doorMidRy=ry0+(ry1-ry0)*doorMidT;
-        const doorTangent=new THREE.Vector3(-doorMidRx*Math.sin(door.angle),0,doorMidRy*Math.cos(door.angle)).normalize();
+        const {tangent:doorTangent}=smallVomitoriumBasis(doorMidRx,doorMidRy,door.angle);
         const [halfDoorNegative,halfDoorPositive]=ellipseAngleBoundsForTangentWidth(rowCenterRx,rowCenterRy,door.angle,1.15,doorTangent);
         const cut0=door.angle-halfDoorNegative,cut1=door.angle+halfDoorPositive;
         pieces=pieces.flatMap(([lo,hi])=>{
@@ -521,11 +534,9 @@ function cavea() {
     // The vomitorium must meet the elliptical annular galleries at their
     // true surface normal. A circular radial/tangent basis is not orthogonal
     // to an ellipse and skews the passage, portal and connector at oblique bays.
-    const tangent=new THREE.Vector3(-rx*Math.sin(door.angle),0,ry*Math.cos(door.angle)).normalize();
-    // Use the true normal of the ellipse, not a 90-degree rotation of its
-    // tangent. Those directions differ on an ellipse and the old basis
-    // skewed the tunnel away from the centre of its seating-course cut.
-    const radial=new THREE.Vector3(Math.cos(door.angle)/rx,0,Math.sin(door.angle)/ry).normalize();
+    // Splay the left/right branches away from the central axis while
+    // keeping the passage, portal, connector and seating cut registered.
+    const {tangent,radial}=smallVomitoriumBasis(rx,ry,door.angle);
     // Match the annular praecinctio top exactly; the tunnel floor slab
     // rises 180 mm from this local datum to meet the walkway surface.
     const aisleTop=2.10+door.rowStart*.48;
