@@ -599,7 +599,11 @@ function cavea() {
     const collapseStart=THREE.MathUtils.degToRad(200-22*(row/rows));
     const collapseEnd=THREE.MathUtils.degToRad(340+22*(row/rows));
     let arcs=[[0.035,collapseStart],[collapseEnd,Math.PI*2-0.035]];
-    for(const center of [0,Math.PI/2,Math.PI]){
+    // Keep the secondary vomitorium stair exits open through each
+    // praecinctio slab as well as the cardinal radial stair mouths. Without
+    // these two additional cuts the seating-side flights reach the landing
+    // but are capped by a solid annular floor.
+    for(const center of [0,Math.PI/2,Math.PI,.62,2.50]){
       arcs=arcs.flatMap(([lo,hi])=>{
         const a0=center-halfOpen,a1=center+halfOpen;
         if(a1<=lo||a0>=hi)return [[lo,hi]];
