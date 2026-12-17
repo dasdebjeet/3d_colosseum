@@ -115,7 +115,7 @@ function makeContinuousSideWall(group,lane,angle,side,material){
   const longitudinalSteps=192, vertices=[], indices=[];
   const halfThickness=.425, height=2.75, offset=2.05;
   const landings=[1,2,3].map(register=>{
-    const radialCenter=register*12-1.5;
+    const radialCenter=register*12;
     const t=(radialCenter-3)/38;
     const halfGap=1.55/38;
     return [t-halfGap,t+halfGap];
@@ -151,13 +151,13 @@ function makeSideGalleryPortal(group,lane,angle,side,register,material){
   // A true arched opening through the passage sidewall. Its width follows
   // the radial axis, its normal faces the annular gallery, and its sill is
   // flush with the level praecinctio floor.
-  const radialCenter=register*12-1.5;
+  const radialCenter=register*12;
   const t=(radialCenter-3)/38, station=passageStation(t,angle);
   const radial=new THREE.Vector3(Math.cos(angle),0,Math.sin(angle));
   const normal=station.tangent.clone().multiplyScalar(side);
   const center=station.center.clone().addScaledVector(station.tangent,side*2.05);
   center.y=station.floorY;
-  const width=3.10,height=2.75,depth=.85,clearWidth=2.20,jamb=1.90,rise=.85;
+  const width=3.10,height=2.75,depth=.85,clearWidth=2.20,jamb=1.85,rise=.65;
   const shape=new THREE.Shape();
   shape.moveTo(-width/2,0);shape.lineTo(width/2,0);
   shape.lineTo(width/2,height);shape.lineTo(-width/2,height);shape.closePath();
@@ -173,7 +173,7 @@ function makeSideGalleryPortal(group,lane,angle,side,register,material){
   geometry.applyMatrix4(new THREE.Matrix4().makeBasis(radial,new THREE.Vector3(0,1,0),normal));
   geometry.translate(center.x,center.y,center.z);
   geometry.computeVertexNormals();geometry.computeBoundingSphere();
-  const portal=addMesh(group,`Vomitoria | lane ${lane} | gallery doorway | register ${register} | side ${side}`,geometry,material);
+  const portal=addMesh(group,`Vomitoria | lane ${lane} | small seating doorway | register ${register} | side ${side}`,geometry,material);
   portal.userData={opening:"arched lateral passage through cheek wall",clearWidth,clearHeight:jamb+rise,
     register,connectsTo:"annular praecinctio",notAcrossPassage:true};
 }
