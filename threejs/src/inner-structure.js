@@ -94,7 +94,7 @@ function buildArcadeStory(group,level,offsetY,mats){
   // surface from the same radial/elevation profile so the corridor junction
   // meets the radial passage at its actual height rather than the lower
   // foundation datum of the arcade piers.
-  const corridorY=BASE_Z+((rx+BEARING-(ARENA[0]+3))/(OUTER[0]-8-(ARENA[0]+3)))*(ROWS*RISE);
+  const corridorY=BASE_Z+((rx+BEARING-(ARENA[0]+3))/(OUTER[0]-8-(ARENA[0]+3)))*(ROWS*RISE)+offsetY;
   // Distinct inner and outer ambulatory routes: continuous 3.0 m wide,
   // 520 mm deep masonry walking slabs, with a small overlap into the
   // central bearing floor and no infill across the arcade openings.
