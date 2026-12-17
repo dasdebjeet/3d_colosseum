@@ -280,7 +280,7 @@ function cavea() {
     const register=Math.floor(row/12);
     const seatT=(seatRowDepth*(row+.5)+aisleDepth*register)/P.seatRadialSpan;
     const rx=rx0+(rx1-rx0)*seatT,ry=ry0+(ry1-ry0)*seatT;
-    const treadTop=2.10+row*.48,stepY=treadTop-.24;
+    const treadTop=-1.06+row*.48,stepY=treadTop-.24; // stair flight is inside the recessed vomitorium tunnel, not on top of the seats
     const stairAngles=[0,Math.PI/4,Math.PI/2,3*Math.PI/4,Math.PI,3*Math.PI/2];
     for(let lane=0;lane<stairAngles.length;lane++){
       if(row>=30&&lane===5)continue;
