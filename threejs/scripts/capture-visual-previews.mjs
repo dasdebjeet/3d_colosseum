@@ -48,7 +48,7 @@ async function capture(page, name, description) {
 
 // Capture the entire desktop browser viewport at Full HD so the model is easy to inspect.
 const desktop = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
-desktop.on("pageerror", error => errors.push({ type: "desktop-pageerror", message: error.message }));
+desktop.on("pageerror", error => errors.push({ type: "desktop-pageerror", message: error.message, stack: error.stack }));
 desktop.on("console", message => {
   if (message.type() === "error") errors.push({ type: "desktop-console", message: message.text() });
 });
@@ -243,7 +243,7 @@ try {
     isMobile: true,
     hasTouch: true
   });
-  mobile.on("pageerror", error => errors.push({ type: "mobile-pageerror", message: error.message }));
+  mobile.on("pageerror", error => errors.push({ type: "mobile-pageerror", message: error.message, stack: error.stack }));
   await openPreview(mobile);
   await capture(mobile, "05-mobile-exterior", "Mobile viewport and touch layout");
   await mobile.locator("#toggle-section").click();
