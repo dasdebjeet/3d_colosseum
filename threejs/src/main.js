@@ -371,6 +371,16 @@ function site() {
 }
 site();
 
+// Procedural meshes from the imported structural builders must have finite
+// bounds before the first render. Three.js frustum culling copies the geometry
+// bounding sphere; an absent sphere otherwise aborts the entire renderer.
+scene.traverse(object => {
+  if (!object.isMesh || !object.geometry) return;
+  const geometry = object.geometry;
+  if (!geometry.boundingBox) geometry.computeBoundingBox();
+  if (!geometry.boundingSphere) geometry.computeBoundingSphere();
+});
+
 // Theme changes affect both the surrounding workspace and the rendered model.
 // Dark remains the default; white mode uses a cool neutral studio background and
 // lighter stone values so the architecture stays legible on phone screens.
