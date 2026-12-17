@@ -437,7 +437,7 @@ function cavea() {
       // This removes the seating courses along the complete stair flight;
       // otherwise the five-course tunnel would discharge into solid seats.
       for(const door of smallDoorways){
-        if(row<door.rowStart+5||row>=door.rowStart+12)continue;
+        if(row<door.rowStart+4||row>=door.rowStart+12)continue;
         const halfAisle=Math.asin(1.15/meanRadius);
         const cut0=door.angle-halfAisle,cut1=door.angle+halfAisle;
         pieces=pieces.flatMap(([lo,hi])=>{
@@ -532,7 +532,7 @@ function cavea() {
   // row at a time and discharges onto the existing praecinctio at the next
   // register; the upper register continues to the top edge of the cavea.
   for(const door of doorwaySpecs){
-    for(let row=door.rowStart+5;row<Math.min(door.rowStart+12,rows);row++){
+    for(let row=door.rowStart+4;row<Math.min(door.rowStart+12,rows);row++){
       const aisleDepth=3.0,seatRowDepth=(P.seatRadialSpan-3*aisleDepth)/rows;
       const register=Math.floor(row/12);
       const seatT=(seatRowDepth*(row+.5)+aisleDepth*register)/P.seatRadialSpan;
