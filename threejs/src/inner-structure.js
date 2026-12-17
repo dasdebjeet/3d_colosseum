@@ -3,6 +3,8 @@ import * as THREE from "three";
 const BAYS=80, ROWS=48, OUTER=[99,83], ARENA=[43,27];
 const SPACING=1.25, BEARING=.72, RISE=.48;
 const BASE_Z=1.84;
+// Secondary seating vomitoria share the annular circulation system with the four main radial routes.
+const SMALL_VOMITORIA_ANGLES=[.62,2.50];
 const STACK_OFFSETS={ring2:12.38,ring3:13.24,upperRing3:19.86};
 const mat=(m)=>m;
 
@@ -47,7 +49,7 @@ function annularFloor(group,name,rx0,ry0,rx1,ry1,y,thickness,material,segments=6
 function annularWall(group,name,rx,ry,innerOffset,outerOffset,z0,z1,material,segments=640){
   // Build the annular bearing wall as separate arc segments, leaving full
   // radial throats at the exact vomitorium centre-lines.
-  const passageAngles=[0,Math.PI/2,Math.PI,3*Math.PI/2];
+  const passageAngles=[0,Math.PI/2,Math.PI,3*Math.PI/2,...SMALL_VOMITORIA_ANGLES];
   const halfAngle=Math.asin(2.85/Math.sqrt(rx*ry));
   const cuts=passageAngles.map(a=>[a-halfAngle,a+halfAngle]);
   const pieces=[];
@@ -113,7 +115,7 @@ function buildAnnularGalleryEdge(group,name,rx,ry,offset,y,mats){
   // Keep a clear 5.7 m throat so the passage floor, cheek walls and vault
   // can meet the ambulatory without a parapet, pier or return blocking it.
   const height=1.12,thickness=.62,bayAngle=2*Math.PI/BAYS;
-  const passageAngles=[0,Math.PI/2,Math.PI,3*Math.PI/2];
+  const passageAngles=[0,Math.PI/2,Math.PI,3*Math.PI/2,...SMALL_VOMITORIA_ANGLES];
   const meanRadius=Math.sqrt(rx*ry);
   const openingHalfAngle=Math.asin(2.85/meanRadius);
   for(let i=0;i<BAYS;i++){
@@ -176,7 +178,7 @@ function buildArcadeStory(group,level,offsetY,mats){
   // arcade crown so the arch openings stay visibly open through the gallery.
   annularWall(group,`Ambulacrum L${level} | 2.8 m thick annular bearing wall`,rx,ry,BEARING-1.4,BEARING+1.4,
     wallBottom,wallTop,mats.tufa,Math.max(640,BAYS*8));
-  const passageAngles=[0,Math.PI/2,Math.PI,3*Math.PI/2];
+  const passageAngles=[0,Math.PI/2,Math.PI,3*Math.PI/2,...SMALL_VOMITORIA_ANGLES];
   const throatHalfAngle=Math.asin(2.85/Math.sqrt(rx*ry));
   for(let i=0;i<BAYS;i++){
     const a=2*Math.PI*i/BAYS;
