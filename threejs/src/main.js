@@ -58,7 +58,12 @@ const fill = new THREE.DirectionalLight(0xb5c6e0, 0.75);
 fill.position.set(140, 90, -160); scene.add(fill);
 
 const architecture = new THREE.Group(); architecture.name = "Colosseum architecture";
-const seating = new THREE.Group(); seating.name = "Cavea seating";
+const seating = new THREE.Group(); seating.name = "Cavea circulation and landings";
+const caveaCourses = new THREE.Group(); caveaCourses.name = "Cavea seating courses | temporarily removed for circulation rebuild";
+seating.add(caveaCourses);
+// Keep the original stair aisles, praecinctiones and portal masonry visible
+// while the seating courses are rebuilt around verified vomitoria.
+caveaCourses.visible = false;
 const structural = new THREE.Group(); structural.name = "Structural system";
 const outerFacade = new THREE.Group(); outerFacade.name = "Outer main façade";
 architecture.add(outerFacade);
@@ -68,7 +73,7 @@ scene.add(architecture, seating, structural);
 // The groups are populated in-place by site(), so references remain valid.
 if (visualCapture) {
   window.__colosseumVisualCapture = {
-    camera, controls, architecture, seating, structural, outerFacade,
+    camera, controls, architecture, seating, caveaCourses, structural, outerFacade,
     get groundMesh() { return groundMesh; }
   };
 }
@@ -205,7 +210,7 @@ function cavea() {
     const geometry=new THREE.BufferGeometry();
     geometry.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
     geometry.setIndex(idx);geometry.computeVertexNormals();geometry.computeBoundingSphere();
-    return addMesh(seating,geometry,material,name);
+    return addMesh(caveaCourses,geometry,material,name);
   };
   for(let row=P.seatStart;row<P.seatEnd;row++){
     const seatIndex=row-P.seatStart;
@@ -321,7 +326,7 @@ function cavea() {
       });
     }
     for(const [a0,a1] of arcs){
-      if(a1-a0>.01)addSectorSolid(seating,
+      if(a1-a0>.01)addSectorSolid(caveaCourses,
         'Praecinctio | gallery '+(index+1)+' | continuous northern aisle',
         rxi,ryi,rxo,ryo,y-.28,y,a0,a1,mats.concrete,Math.max(24,Math.ceil((a1-a0)*64)));
     }
