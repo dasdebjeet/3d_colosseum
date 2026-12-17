@@ -432,8 +432,8 @@ function buildUpperTimberCavea(group,mats){
   // between the existing Level 4 inner and outer bearing rings; do not add
   // another stone seating bowl or seating to the Level 5 outer wall.
   const [rx0,ry0]=ringRadii(24),[rx1,ry1]=ringRadii(36);
-  const rows=12,baseY=1.84+2*12*RISE+STACK_OFFSETS.ring2;
-  const topY=1.84+2*12*RISE+STACK_OFFSETS.ring3;
+  const rows=12,baseY=1.84+2*12*RISE+STACK_OFFSETS.ring3;
+  const topY=1.84+2*12*RISE+STACK_OFFSETS.upperRing3;
   const bayAngle=2*Math.PI/BAYS;
   const passages=[0,Math.PI/2,Math.PI,3*Math.PI/2,...SMALL_VOMITORIA_ANGLES];
   for(let row=0;row<rows;row++){
