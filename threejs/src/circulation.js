@@ -2,7 +2,9 @@ import * as THREE from "three";
 
 const ROWS=48, RISE=.48;
 const CAVEA_INNER=[46,30], CAVEA_OUTER=[91,75];
-const PASSAGE_INNER=[49,33], PASSAGE_OUTER=[87,71];
+// Extend the three main radial routes to the inner ambulatory and upper cavea
+// edge so the annular galleries and small seating branches form one network.
+const PASSAGE_INNER=[46,30], PASSAGE_OUTER=[91,75];
 
 function addMesh(group,name,geometry,material){
   const mesh=new THREE.Mesh(geometry,material);
@@ -20,7 +22,7 @@ function passageStation(t,angle){
     (CAVEA_OUTER[0]-CAVEA_INNER[0]);
   // Shared cavea datum: each 12-row seating register rises 5.76 m over
   // 9 m of radial depth, followed by a 3 m level praecinctio.
-  const caveaRadial=3+38*t;
+  const caveaRadial=45*t;
   const register=Math.min(3,Math.floor(caveaRadial/12));
   const within=caveaRadial-register*12;
   // Match the existing cardinal stairways: one 480 mm rise per 750 mm
@@ -38,9 +40,9 @@ function makeSteppedCorridorFloor(group,lane,angle,material){
   for(let row=0;row<ROWS;row++){
     const register=Math.floor(row/12);
     const radialStart=row*.75+register*3;
-    if(radialStart<3||radialStart+.75>41)continue;
+    if(radialStart<3||radialStart+.75>42)continue;
     const radialCenter=radialStart+.375;
-    const t=(radialCenter-3)/38;
+    const t=radialCenter/45;
     const station=passageStation(t,angle);
     const topY=2.10+row*RISE;
     const tread=new THREE.Mesh(new THREE.BoxGeometry(width,slab,treadDepth),material);
@@ -49,10 +51,20 @@ function makeSteppedCorridorFloor(group,lane,angle,material){
     tread.rotation.y=-(angle+Math.PI/2);
     tread.castShadow=true;tread.receiveShadow=true;group.add(tread);
   }
+  // Inner and outer level aprons connect the radial flight to the
+  // annular circulation system at both ends of the cavea.
+  for(const [label,radialCenter,topY] of [["inner ambulatory",1.5,2.10],["upper gallery",43.5,2.10+48*RISE]]){
+    const station=passageStation(radialCenter/45,angle);
+    const landing=new THREE.Mesh(new THREE.BoxGeometry(width,.42,3.02),material);
+    landing.name=`Vomitoria | lane ${lane} | ${label} connection landing`;
+    landing.position.set(station.center.x,topY-.21,station.center.z);
+    landing.rotation.y=-(angle+Math.PI/2);
+    landing.castShadow=true;landing.receiveShadow=true;group.add(landing);
+  }
   // Three broad, genuinely level landings at the register breaks.
   for(let register=1;register<=3;register++){
     const radialStart=register*12-3, radialCenter=radialStart+1.5;
-    const t=(radialCenter-3)/38, station=passageStation(t,angle);
+    const t=radialCenter/45, station=passageStation(t,angle);
     const topY=2.10+register*12*RISE;
     const landing=new THREE.Mesh(new THREE.BoxGeometry(width,slab,3.02),material);
     landing.name=`Vomitoria | lane ${lane} | level praecinctio landing ${register}`;
@@ -116,8 +128,8 @@ function makeContinuousSideWall(group,lane,angle,side,material){
   const halfThickness=.425, height=2.75, offset=2.05;
   const landings=[1,2,3].map(register=>{
     const radialCenter=register*12;
-    const t=(radialCenter-3)/38;
-    const halfGap=1.55/38;
+    const t=radialCenter/45;
+    const halfGap=1.55/45;
     return [t-halfGap,t+halfGap];
   });
   for(let i=0;i<=longitudinalSteps;i++){
@@ -283,9 +295,34 @@ function makePassageStairTreads(group,lane,angle,material){
   }
 }
 
+function makeInnerAnnularAmbulatory(group,material){
+  // The lower ends of the first-register vomitoria open onto this continuous
+  // ring. It joins the inner mouths of all three radial routes without a dead end.
+  const shape=new THREE.Shape();
+  for(let i=0;i<=192;i++){
+    const a=i/192*Math.PI*2,x=46*Math.cos(a),z=30*Math.sin(a);
+    if(i===0)shape.moveTo(x,z);else shape.lineTo(x,z);
+  }
+  shape.closePath();
+  const inner=new THREE.Path();
+  for(let i=192;i>=0;i--){
+    const a=i/192*Math.PI*2,x=43*Math.cos(a),z=27*Math.sin(a);
+    if(i===192)inner.moveTo(x,z);else inner.lineTo(x,z);
+  }
+  inner.closePath();shape.holes.push(inner);
+  const geometry=new THREE.ExtrudeGeometry(shape,{depth:.42,bevelEnabled:false,curveSegments:192});
+  geometry.rotateX(-Math.PI/2);
+  const floor=addMesh(group,"Inner annular ambulatory | continuous lower vomitoria connection",geometry,material);
+  floor.position.y=1.68;
+  floor.userData={outerEllipse:[46,30],innerEllipse:[43,27],walkingSurfaceY:2.10,
+    connectsTo:"three radial access routes and first-register small vomitoria"};
+}
+
 export function buildCirculation(group,mats){
-  // Three surviving radial access routes. The southernmost passage is omitted
-  // with the collapsed seating sector; no unsupported floor datum is invented.
+  // Three continuous radial access routes run from the inner ambulatory to
+  // the upper gallery. Their side portals open onto the annular praecinctiones,
+  // which in turn feed the small stepped branches into the seating.
+  makeInnerAnnularAmbulatory(group,mats.concrete);
   const lanes=[0,Math.PI/2,Math.PI];
   for(let index=0;index<lanes.length;index++){
     const angle=lanes[index],lane=index+1;
