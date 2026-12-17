@@ -103,7 +103,7 @@ function radialArchBridge(group,name,angle,side,left,right,material){
 export function buildRadialSupports(group,mats){
  const rx0=ARENA[0]+3,ry0=ARENA[1]+3,rx1=OUTER[0]-8,ry1=OUTER[1]-8;
  buildCaveaRadialMasonry(group,mats.tufa);
- const lanes=[0,Math.PI/4,Math.PI/2,3*Math.PI/4,Math.PI],segments=72,thickness=1.35,halfWidth=8.2;
+ const lanes=[0,Math.PI/2,Math.PI],segments=72,thickness=1.35,halfWidth=8.2;
  for(let lane=0;lane<lanes.length;lane++){
   const a=lanes[lane],lift=lane===1?-.30:0,tangent=[-Math.sin(a),Math.cos(a)];
   for(const side of [-1,1]){
