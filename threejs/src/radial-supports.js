@@ -157,22 +157,34 @@ export function buildRadialSupports(group,mats){
     cap.position.set(p.x,p.top+.15,p.z);cap.rotation.y=-a;
     cap.castShadow=true;cap.receiveShadow=true;group.add(cap);
    }
-   // Reuse the actual outermost seating pier already created above.
-   // Tie it to the existing Level 4 and Level 5 annular bearing-pier heads.
-   // The connectors are beams, not added columns or freestanding supports.
+   // Connect existing Level 3 seating-pier heads to the actual existing
+   // heavy radial buttresses of the stacked Level 4 and Level 5 ring walls.
+   // Endpoints are derived from the same ring geometry used to create those
+   // buttresses; only tie beams are added, never columns or new supports.
    const seat=piers[piers.length-1];
+   const ringRow=36,ringT=ringRow/ROWS;
+   const ringRx=rx0+(rx1-rx0)*ringT+1.25,ringRy=ry0+(ry1-ry0)*ringT+1.25;
+   const passageAngles=[0,Math.PI/2,Math.PI,3*Math.PI/2,.62,2.50];
+   const ringSupportAngles=Array.from({length:16},(_,i)=>i*Math.PI/8).filter(angle=>{
+    const localRadius=Math.hypot(ringRx*Math.sin(angle),ringRy*Math.cos(angle));
+    const throat=Math.asin(Math.min(.99,3.10/localRadius));
+    return !passageAngles.some(p=>Math.abs(Math.atan2(Math.sin(angle-p),Math.cos(angle-p)))<throat+.05);
+   });
+   const seatAngle=Math.atan2(seat.z/ringRy,seat.x/ringRx);
+   const ringAngle=ringSupportAngles.reduce((best,value)=>
+    Math.abs(Math.atan2(Math.sin(value-seatAngle),Math.cos(value-seatAngle)))<
+    Math.abs(Math.atan2(Math.sin(best-seatAngle),Math.cos(best-seatAngle)))?value:best,ringSupportAngles[0]);
+   const nx=Math.cos(ringAngle)/ringRx,nz=Math.sin(ringAngle)/ringRy,nLen=Math.hypot(nx,nz);
+   const ringX=ringRx*Math.cos(ringAngle)+(nx/nLen)*.72;
+   const ringZ=ringRy*Math.sin(ringAngle)+(nz/nLen)*.72;
    const upperLevels=[{label:"Level 4",offset:13.24},{label:"Level 5",offset:19.86}];
-   const wallRx=rx0+(rx1-rx0)*.75,wallRy=ry0+(ry1-ry0)*.75;
-   const wallAngle=Math.round(a/(Math.PI*2/16))*(Math.PI*2/16);
-   const nx=Math.cos(wallAngle)/wallRx,nz=Math.sin(wallAngle)/wallRy,nLen=Math.hypot(nx,nz);
-   const wallX=wallRx*Math.cos(wallAngle)+(nx/nLen)*(.72+1.18);
-   const wallZ=wallRy*Math.sin(wallAngle)+(nz/nLen)*(.72+1.18);
    for(const upper of upperLevels){
-    const wallY=1.8+36*.48+.04+upper.offset+.86;
+    const galleryY=1.8+ringRow*.48+.04+upper.offset;
+    const ringPierTop=galleryY-3+.15;
     const start=new THREE.Vector3(seat.x,seat.top+.34,seat.z);
-    const end=new THREE.Vector3(wallX,wallY,wallZ);
+    const end=new THREE.Vector3(ringX,ringPierTop,ringZ);
     connectExistingSupports(group,
-     `Existing Level 3 seating pier to existing ${upper.label} ring pier | lane ${lane+1} | ${side<0?"left":"right"}`,
+     `Tie beam | existing Level 3 seating pier to existing ${upper.label} ring-wall buttress | lane ${lane+1} | ${side<0?"left":"right"}`,
      start,end,new THREE.Vector3(tangent[0],0,tangent[1]),2.25,1.35,mats.tufa);
    }
    for(const row of [12,24,36]){
