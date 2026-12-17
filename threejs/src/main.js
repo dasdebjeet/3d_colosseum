@@ -106,9 +106,12 @@ function ellipsePoint(rx, ry, a, y=0) {
 // Measure vomitorium clear width in the local tangent plane of the elliptical
 // seating course. This keeps every course opening exactly registered to the
 // 2.30 m passage, including the oblique east/west branches.
-function ellipseAngleBoundsForTangentWidth(rx, ry, angle, halfWidth) {
+function ellipseAngleBoundsForTangentWidth(rx, ry, angle, halfWidth, referenceTangent=null) {
   const center = ellipsePoint(rx, ry, angle);
-  const tangent = new THREE.Vector3(-rx * Math.sin(angle), 0, ry * Math.cos(angle)).normalize();
+  // Every row cut must use the same parallel side planes as its passage.
+  // Recomputing the tangent from each row's ellipse creates a small angular
+  // drift because the row radii differ from the tunnel's centreline radii.
+  const tangent = (referenceTangent || new THREE.Vector3(-rx * Math.sin(angle), 0, ry * Math.cos(angle))).clone().normalize();
   const solve = direction => {
     let lo = 0, hi = Math.min(Math.PI / 3, halfWidth / Math.min(rx, ry) * 2);
     for (let i = 0; i < 36; i++) {
@@ -444,7 +447,11 @@ function cavea() {
       for(const door of smallDoorways){
         if(row<door.rowStart||row>=door.rowStart+5)continue;
         const rowCenterRx=(innerRx+outerRx)*.5,rowCenterRy=(innerRy+outerRy)*.5;
-        const [halfDoorNegative,halfDoorPositive]=ellipseAngleBoundsForTangentWidth(rowCenterRx,rowCenterRy,door.angle,1.15);
+        const doorMidRow=door.rowStart+2.5,doorRegister=Math.floor(door.rowStart/12);
+        const doorMidT=(seatRowDepth*doorMidRow+aisleDepth*doorRegister)/P.seatRadialSpan;
+        const doorMidRx=rx0+(rx1-rx0)*doorMidT,doorMidRy=ry0+(ry1-ry0)*doorMidT;
+        const doorTangent=new THREE.Vector3(-doorMidRx*Math.sin(door.angle),0,doorMidRy*Math.cos(door.angle)).normalize();
+        const [halfDoorNegative,halfDoorPositive]=ellipseAngleBoundsForTangentWidth(rowCenterRx,rowCenterRy,door.angle,1.15,doorTangent);
         const cut0=door.angle-halfDoorNegative,cut1=door.angle+halfDoorPositive;
         pieces=pieces.flatMap(([lo,hi])=>{
           if(cut1<=lo||cut0>=hi)return [[lo,hi]];
@@ -462,7 +469,11 @@ function cavea() {
       for(const door of smallDoorways){
         if(row<door.rowStart+4||row>=door.rowStart+12)continue;
         const rowCenterRx=(innerRx+outerRx)*.5,rowCenterRy=(innerRy+outerRy)*.5;
-        const [halfAisleNegative,halfAislePositive]=ellipseAngleBoundsForTangentWidth(rowCenterRx,rowCenterRy,door.angle,1.15);
+        const doorMidRow=door.rowStart+2.5,doorRegister=Math.floor(door.rowStart/12);
+        const doorMidT=(seatRowDepth*doorMidRow+aisleDepth*doorRegister)/P.seatRadialSpan;
+        const doorMidRx=rx0+(rx1-rx0)*doorMidT,doorMidRy=ry0+(ry1-ry0)*doorMidT;
+        const doorTangent=new THREE.Vector3(-doorMidRx*Math.sin(door.angle),0,doorMidRy*Math.cos(door.angle)).normalize();
+        const [halfAisleNegative,halfAislePositive]=ellipseAngleBoundsForTangentWidth(rowCenterRx,rowCenterRy,door.angle,1.15,doorTangent);
         const cut0=door.angle-halfAisleNegative,cut1=door.angle+halfAislePositive;
         pieces=pieces.flatMap(([lo,hi])=>{
           if(cut1<=lo||cut0>=hi)return [[lo,hi]];
