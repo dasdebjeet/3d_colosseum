@@ -175,10 +175,11 @@ export function buildHypogeum(parent, mats) {
     }
   }
 
-  // Eight lift shafts follow the Blender 2.6 m envelope and 5.5 m rise.
-  // Four open masonry sides retain the shaft opening in this section view.
+  // Eight lift shafts follow the Blender 2.6 m envelope. Their masonry
+  // sides run continuously from the hypogeum floor datum (-5.25 m)
+  // through the arena interface, rather than beginning 2.1 m above the floor.
   for (let i = 0; i < 8; i++) {
-    const x = -28 + i * 8, shaftY = -0.4, shaftH = 5.5, outer = 2.6, wall = .18;
+    const x = -28 + i * 8, shaftY = -1.45, shaftH = 7.6, outer = 2.6, wall = .18;
     for (const side of [-1, 1]) {
       addBox(group, "Hypogeum lift " + (i + 1) + " | shaft side wall",
         x + side * (outer / 2 - wall / 2), shaftY, 0, wall, shaftH, outer, mats.concrete);
@@ -197,7 +198,7 @@ export function buildHypogeum(parent, mats) {
     for (const dx of [-1.45, 1.45]) {
       for (const dz of [-1.45, 1.45]) {
         addBox(group, "Hypogeum lift " + (i + 1) + " | timber upright",
-          x + dx, -1.35, dz, .24, 7, .24, (mats.wood || mats.brick));
+          x + dx, -1.55, dz, .24, 7.4, .24, (mats.wood || mats.brick));
       }
     }
     for (const y of [-4.75, 1.85]) {
