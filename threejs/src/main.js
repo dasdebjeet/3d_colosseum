@@ -314,11 +314,13 @@ function cavea() {
       // Eight compact seating-block vomitoria: two openings in each of the
       // four cavea registers. Their cut-outs repeat through five adjacent
       // courses to form genuine short portals rather than surface decoration.
+      // All eight openings share one seating-course datum, creating a
+      // deliberate, continuous line across the upper northern seating arc.
       const smallDoorways=[
-        {angle:.38,rowStart:2},{angle:.78,rowStart:2},
-        {angle:1.18,rowStart:14},{angle:1.58,rowStart:14},
-        {angle:1.98,rowStart:26},{angle:2.38,rowStart:26},
-        {angle:2.78,rowStart:38},{angle:3.18,rowStart:38}
+        {angle:.28,rowStart:20},{angle:.62,rowStart:20},
+        {angle:.96,rowStart:20},{angle:1.30,rowStart:20},
+        {angle:1.64,rowStart:20},{angle:1.98,rowStart:20},
+        {angle:2.32,rowStart:20},{angle:2.66,rowStart:20}
       ];
       for(const door of smallDoorways){
         if(row<door.rowStart||row>=door.rowStart+5)continue;
@@ -358,11 +360,13 @@ function cavea() {
   }
   // Place the eight masonry door surrounds in the same five-course
   // openings cut above. Each register receives two evenly spaced entrances.
+  // Eight identical doorways on one shared course line, evenly spaced
+  // along the visible northern seating arc (rather than scattered by tier).
   const doorwaySpecs=[
-    {angle:.38,rowStart:2},{angle:.78,rowStart:2},
-    {angle:1.18,rowStart:14},{angle:1.58,rowStart:14},
-    {angle:1.98,rowStart:26},{angle:2.38,rowStart:26},
-    {angle:2.78,rowStart:38},{angle:3.18,rowStart:38}
+    {angle:.28,rowStart:20},{angle:.62,rowStart:20},
+    {angle:.96,rowStart:20},{angle:1.30,rowStart:20},
+    {angle:1.64,rowStart:20},{angle:1.98,rowStart:20},
+    {angle:2.32,rowStart:20},{angle:2.66,rowStart:20}
   ];
   const doorwayAisleDepth=3.0;
   const doorwayRowDepth=(P.seatRadialSpan-3*doorwayAisleDepth)/rows;
