@@ -275,7 +275,7 @@ function buildVaultTier(group,tier,mats){
     const secondaryBay=SMALL_VOMITORIA_ANGLES.some(a=>
       Math.abs(Math.atan2(Math.sin(bayCenter-a),Math.cos(bayCenter-a)))<Math.PI/BAYS*.55);
     if(secondaryBay)continue;
-    const lo0=bearing(rx0,ry0,a0),lo1=bearing(rx1,ry1,a0);
+    const lo0=bearing(rx0,ry0,a0),lo1=bearing(rx0,ry0,a1);
     const hi0=bearing(rx1,ry1,a0),hi1=bearing(rx1,ry1,a1);
     const vertices=[],indices=[];
     const surfacePoint=(u,t)=>{
