@@ -41,6 +41,12 @@ function buildCaveaRadialMasonry(group,material){
  for(let i=0;i<wallAngles;i++){
   const angle=(i+.5)*Math.PI*2/wallAngles;
   if(angle>Math.PI*1.11&&angle<Math.PI*1.89)continue;
+  // These two radial bearing webs coincide with the secondary vomitorium
+  // axes. The vaulted passage cheeks replace the interrupted web locally;
+  // leaving the full web in place would bury the circulation route.
+  const secondaryRoute=[.62,2.50].some(a=>
+    Math.abs(Math.atan2(Math.sin(angle-a),Math.cos(angle-a)))<Math.PI/wallAngles*.55);
+  if(secondaryRoute)continue;
   const rxA=rx0+(rx1-rx0)*t0,ryA=ry0+(ry1-ry0)*t0;
   const rxB=rx0+(rx1-rx0)*t1,ryB=ry0+(ry1-ry0)*t1;
   const pA=point(rxA,ryA,angle),pB=point(rxB,ryB,angle);
