@@ -124,14 +124,14 @@ try {
     v.structural.visible=false;
     v.architecture.visible=false;
     v.camera.fov=34;
-    v.camera.position.set(0,20,-132);
-    v.controls.target.set(0,11.5,0);
+    v.camera.position.set(0,30,-164);
+    v.controls.target.set(0,13,0);
     v.controls.update();
     v.camera.lookAt(0,11.5,0);
     v.camera.updateProjectionMatrix();
   });
   await desktop.waitForTimeout(250);
-  await capture(desktop, "07-cavea-tiers", "Cavea-only close section showing the actual stone tread and riser profile");
+  await capture(desktop, "07-cavea-tiers", "Complete cavea-only section showing lower, middle and upper stone seating tiers, praecinctiones and northern seating coverage");
 
   // Show the complete load-bearing and circulation system without the seat
   // surface masking the vaults, piers, annular galleries and passage shells.
@@ -201,6 +201,24 @@ try {
   });
   await desktop.waitForTimeout(350);
   await capture(desktop, "13-reference14-seating-load", "Isolated cavea seating load transfer into radial masonry webs, arches and piers");
+
+  // Reference 12: show the complete north-facing seating section together
+  // with the north vomitorium stair, cheek walls, radial passage vault and
+  // the annular landing. Keep the southern collapse sector out of frame.
+  await desktop.evaluate(() => {
+    const v=window.__colosseumVisualCapture;
+    v.seating.visible=true;
+    v.structural.visible=true;
+    v.architecture.visible=false;
+    v.camera.fov=34;
+    v.camera.position.set(0,44,-138);
+    v.controls.target.set(0,13,0);
+    v.controls.update();
+    v.camera.lookAt(0,13,0);
+    v.camera.updateProjectionMatrix();
+  });
+  await desktop.waitForTimeout(350);
+  await capture(desktop, "14-reference12-northern-vomitorium-seating", "Reference 12 north cavea section with full seating tiers, vomitorium stair flight, side cheeks and vaulted circulation");
 
   await desktop.locator("#toggle-section").click();
   await desktop.evaluate(() => { const v=window.__colosseumVisualCapture; v.camera.fov=42; v.camera.updateProjectionMatrix(); });
