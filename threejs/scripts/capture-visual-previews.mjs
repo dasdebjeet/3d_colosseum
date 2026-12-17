@@ -22,7 +22,7 @@ async function openPreview(page) {
 }
 
 async function capture(page, name, description) {
-  const viewportOnly = /^(02-section-cut|03-section-oblique|07-cavea-tiers|08-radial-vaults-circulation|09-seating-substructure-detail|10-plan-reference20|11-elevation-reference20)$/.test(name);
+  const viewportOnly = /^(02-section-cut|03-section-oblique|07-cavea-tiers|08-radial-vaults-circulation|09-seating-substructure-detail|12-reference14-annular-circulation|13-reference14-seating-load|10-plan-reference20|11-elevation-reference20)$/.test(name);
   if (viewportOnly) {
     await page.locator("#viewport").screenshot({
       path: `${out}/${name}.png`,
@@ -167,6 +167,41 @@ try {
   await desktop.waitForTimeout(350);
   await capture(desktop, "09-seating-substructure-detail", "Close section showing stepped cavea bearing directly on radial masonry webs");
 
+  // Reference 14 detail: isolate the radial and annular circulation fabric so
+  // the walkable gallery bands, radial passage vaults, stair supports and
+  // bearing piers can be inspected without the cavea seat surface masking them.
+  await desktop.evaluate(() => {
+    const v=window.__colosseumVisualCapture;
+    v.seating.visible=false;
+    v.structural.visible=true;
+    v.architecture.visible=false;
+    v.camera.fov=30;
+    v.camera.position.set(0,17,-105);
+    v.controls.target.set(0,8,0);
+    v.controls.update();
+    v.camera.lookAt(0,8,0);
+    v.camera.updateProjectionMatrix();
+  });
+  await desktop.waitForTimeout(350);
+  await capture(desktop, "12-reference14-annular-circulation", "Isolated annular corridor floors, radial vaulted corridors, stair supports and bearing piers");
+
+  // Show the seating load path with the outer façade and hypogeum removed:
+  // seat treads -> raked radial masonry -> relieving arches/piers -> galleries.
+  await desktop.evaluate(() => {
+    const v=window.__colosseumVisualCapture;
+    v.seating.visible=true;
+    v.structural.visible=true;
+    v.architecture.visible=false;
+    v.camera.fov=28;
+    v.camera.position.set(22,18,-112);
+    v.controls.target.set(0,8,0);
+    v.controls.update();
+    v.camera.lookAt(0,8,0);
+    v.camera.updateProjectionMatrix();
+  });
+  await desktop.waitForTimeout(350);
+  await capture(desktop, "13-reference14-seating-load", "Isolated cavea seating load transfer into radial masonry webs, arches and piers");
+
   await desktop.locator("#toggle-section").click();
   await desktop.evaluate(() => { const v=window.__colosseumVisualCapture; v.camera.fov=42; v.camera.updateProjectionMatrix(); });
   await desktop.locator("#reset-view").click();
@@ -198,7 +233,7 @@ try {
     capturedAt: new Date().toISOString(),
     screenshots: results,
     errors,
-    capture_complete: results.length === 11 && !errors.some(e => e.type.endsWith("pageerror")),
+    capture_complete: results.length === 13 && !errors.some(e => e.type.endsWith("pageerror")),
     visual_acceptance: "manual screenshot inspection required"
   };
   await writeFile(`${out}/visual-report.json`, JSON.stringify(report, null, 2));
