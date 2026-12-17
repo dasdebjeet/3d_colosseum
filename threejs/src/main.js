@@ -224,23 +224,19 @@ function cavea() {
     const collapseStart=THREE.MathUtils.degToRad(200-22*damageT+wear);
     const collapseEnd=THREE.MathUtils.degToRad(340+22*damageT+wear*.72);
     const bayAngle=Math.PI*2/P.bays,jointGap=.0018,intervals=[];
-    // The radial vomitorium passages are buried beneath the cavea, not
-    // exposed as open slots through every seating course. Tier access is
-    // expressed at the three praecinctiones below.
+    // Keep the three surviving radial vomitoria open through every seating
+    // course. Clear 5.7 m around the full corridor envelope: the 4.1 m
+    // passage, wall thickness and foundation shoes must not be buried by seats.
+    const meanRadius=Math.sqrt(((innerRx+outerRx)*.5)*((innerRy+outerRy)*.5));
+    const openingHalfAngle=Math.asin(2.85/meanRadius);
+    const openingCenters=[-Math.PI*2,0,Math.PI/4,Math.PI/2,3*Math.PI/4,Math.PI,Math.PI*2];
     for(let bay=0;bay<P.bays;bay++){
       const a0=bay*bayAngle+jointGap,a1=(bay+1)*bayAngle-jointGap;
       const mid=(a0+a1)*.5;
       if(mid>collapseStart&&mid<collapseEnd)continue;
       let pieces=[[a0,a1]];
-      // Preserve the four original radial stair aisles as real openings in
-      // the seating courses. Only these narrow cardinal routes are cut;
-      // the vomitorium tunnels remain buried between the stair landings.
-      const meanRadius=Math.sqrt(((innerRx+outerRx)*.5)*((innerRy+outerRy)*.5));
-      const stairHalfAngle=Math.asin(1.28/meanRadius);
-      const stairAngles=[0,Math.PI/2,Math.PI,3*Math.PI/2];
-      for(let lane=0;lane<stairAngles.length;lane++){
-        if(row>=30&&lane===3)continue;
-        const center=stairAngles[lane],cut0=center-stairHalfAngle,cut1=center+stairHalfAngle;
+      for(const center of openingCenters){
+        const cut0=center-openingHalfAngle,cut1=center+openingHalfAngle;
         pieces=pieces.flatMap(([lo,hi])=>{
           if(cut1<=lo||cut0>=hi)return [[lo,hi]];
           const remaining=[];
@@ -273,30 +269,31 @@ function cavea() {
       riser.userData={rowIndex:row,bayModules:intervals.length,riserBottom:previousTop,riserTop:top,detail:"130 mm exposed stone riser faces with open bay joints"};
     }
   }
-  // Restore the four original cardinal cavea stairways. These are the
-  // actual stepped access aisles through the seating, not extra stairs laid
-  // over the vomitoria. Their geometry follows the same compressed radial
-  // row mapping as the stone courses above.
+  // Four radial vomitoria align with the 48 structural seating pitches.
+  // The southern route is progressively lost in the collapsed seating sector;
+  // the north, east and west flights remain continuous to the upper cavea.
   const aisleDepth=3.0,seatRowDepth=(P.seatRadialSpan-3*aisleDepth)/rows;
-  const stairAngles=[0,Math.PI/2,Math.PI,3*Math.PI/2];
   for(let row=0;row<rows;row++){
+    // Stair treads follow the exact same compressed row-and-aisle mapping
+    // as the seating courses. Uniform radial spacing made the stairs drift
+    // out of their openings and appear to pierce the seating blocks.
     const register=Math.floor(row/12);
     const seatT=(seatRowDepth*(row+.5)+aisleDepth*register)/P.seatRadialSpan;
     const rx=rx0+(rx1-rx0)*seatT,ry=ry0+(ry1-ry0)*seatT;
-    const treadTop=2.10+row*.48;
-    // Restore the original stair proportions: a thin dressed tread at each
-    // 480 mm rise, with one row-depth landing. The previous 480 mm-thick,
-    // 980 mm-deep blocks overlapped adjacent courses and read as extra steps.
+    const treadTop=2.10+row*.48,stepY=treadTop-.24;
+    const stairAngles=[0,Math.PI/4,Math.PI/2,3*Math.PI/4,Math.PI,3*Math.PI/2];
     for(let lane=0;lane<stairAngles.length;lane++){
-      if(row>=30&&lane===3)continue;
+      if(row>=30&&lane===5)continue;
       const a=stairAngles[lane],p=ellipse(rx,ry,a,0);
-      const tread=box(seating,'Cavea | original stair '+(lane+1)+' | stone tread '+(row+1),
-        p.x,treadTop-.12,p.z,2.15,.24,seatRowDepth,mats.pale);
-      tread.rotation.y=-(a+Math.PI/2);
+      // One tread occupies one structural-row pitch (about 0.94 m), rather
+      // than overlapping several rows as the previous 4.6 m block did.
+      const step=box(seating,'Vomitorium | lane '+(lane+1)+' | full-rise stair tread '+(row+1),p.x,stepY,p.z,2.15,.48,.98,mats.pale);
+      step.rotation.y=-(a+Math.PI/2);
       for(const side of [-1,1]){
-        const cheek=box(seating,'Cavea | original stair '+(lane+1)+' | cheek wall '+(row+1),
-          p.x+side*1.22*(-Math.sin(a)),treadTop+.12,
-          p.z+side*1.22*Math.cos(a),.28,.72,seatRowDepth,mats.tufa);
+        // Cheeks sit immediately beside the 2.15 m stair clear width.
+        const tangentX=-Math.sin(a),tangentZ=Math.cos(a);
+        const cheek=box(seating,'Vomitorium | lane '+(lane+1)+' | cheek wall | row '+(row+1),
+          p.x+side*1.22*tangentX,treadTop+.12,p.z+side*1.22*tangentZ,.28,.72,.98,mats.tufa);
         cheek.rotation.y=-(a+Math.PI/2);
       }
     }
