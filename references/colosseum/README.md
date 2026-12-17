@@ -63,39 +63,46 @@ Source: [Microsmeta — Digital Worlds](https://www.microsmeta.com/dblog/stampa.
 
 Source: [Sohu — Colosseum-inspired architectural reconstruction](https://www.sohu.com/a/370783841_288591). Source-hosted image; verify ownership and reuse permission.
 
+### 12 — Crowd circulation and vomitoria connections
+![Colosseum crowd circulation diagram showing spectator routes, stairways, annular corridors and vomitoria](https://www.architecturecourses.org/sites/default/files/2026-07/colosseum-crowd-circulation-diagram.png)
+
+**What to study:** the small vomitoria as branches from the main stair and annular-corridor network, passing through the supporting masonry and opening directly into the seating tiers. Use this as the primary circulation reference for the repeated small seating vomitoria; keep these distinct from the larger radial stairways and galleries.
+
+Source: [ArchitectureCourses.org — Colosseum Architecture](https://www.architecturecourses.org/architecture/colosseum-architecture). Explanatory circulation diagram, not a measured survey; consult publisher for reuse.
+
 ## Sections, radial structure and circulation
 
-### 12 — Architectural section through façade, cavea and hypogeum
+### 13 — Architectural section through façade, cavea and hypogeum
 ![Colosseum architectural section diagram](https://www.architecturecourses.org/sites/default/files/2026-07/colosseum-section-diagram.png)
 
 Source: [ArchitectureCourses.org — Colosseum Architecture](https://www.architecturecourses.org/architecture/colosseum-architecture). Explanatory diagram, not a measured survey; consult publisher for reuse.
 
-### 13 — Hypogeum service network
+### 14 — Hypogeum service network
 ![Colosseum hypogeum service network](https://www.architecturecourses.org/sites/default/files/2026-07/colosseum-hypogeum-service-machine.png)
 
 Source: [ArchitectureCourses.org — Colosseum Architecture](https://www.architecturecourses.org/architecture/colosseum-architecture). Useful for backstage movement, lift shafts and service corridors; explanatory diagram, not a measured survey.
 
-### 14 — Radial vaults and circulation
+### 15 — Radial vaults and circulation
 ![Colosseum radial vault and circulation diagram](https://www.architecturecourses.org/sites/default/files/2026-07/colosseum-vaults-structure-diagram.png)
 
 Source: [ArchitectureCourses.org — Colosseum Architecture](https://www.architecturecourses.org/architecture/colosseum-architecture). Study the repeated radial vault modules, piers and annular corridors; explanatory diagram, not a measured survey.
 
-### 15 — Hypogeum passages and chambers
+### 16 — Hypogeum passages and chambers
 ![Colosseum hypogeum passages and chambers](https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Rome_-_Colosseum_hypogeum.jpg/960px-Rome_-_Colosseum_hypogeum.jpg)
 
 Source: [Wikimedia Commons — Rome, Colosseum hypogeum](https://commons.wikimedia.org/wiki/File:Rome_-_Colosseum_hypogeum.jpg), by SRP1998, CC BY 4.0. This verified photograph documents the surviving underground passages and chambers; it is not a reconstruction of ancient lift machinery.
 
-### 16 — Arena floor and hypogeum wide view
+### 17 — Arena floor and hypogeum wide view
 ![Colosseum arena floor and hypogeum wide view](https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Arena_floor_and_hypogeum_of_the_Colosseum%2C_wide_view.jpg/960px-Arena_floor_and_hypogeum_of_the_Colosseum%2C_wide_view.jpg)
 
 Source: [Wikimedia Commons — Arena floor and hypogeum of the Colosseum, wide view](https://commons.wikimedia.org/wiki/File:Arena_floor_and_hypogeum_of_the_Colosseum,_wide_view.jpg), by Wilfredo Rodríguez, CC0 1.0. This is a verified wide-angle photograph of the arena and exposed hypogeum.
 
-### 17 — Underground lift and platform mechanisms
+### 18 — Underground lift and platform mechanisms
 ![Colosseum underground lift mechanisms](https://img.moneytimes.ru/preview/article/7/9/4/104794_w.jpeg)
 
 Source: [Moneytimes — Ancient elevator mechanisms](https://www.moneytimes.ru/news/ancient-elevators/104794/). Editorial image; verify source and reuse rights.
 
-### 18 — Hypogeum with arena and seating tiers
+### 19 — Hypogeum with arena and seating tiers
 ![Colosseum hypogeum reconstruction](https://content-historia.nationalgeographic.com.es/medio/2025/06/11/entranas-del-anfiteatro_d4d4b397_250611124052_800x570.webp)
 
 Source: [National Geographic Historia — Secrets of the Colosseum](https://historia.nationalgeographic.com.es/edicion-impresa/articulos/secretos-coliseo_23856). Copyrighted publisher image; reference viewing only unless licensed.
@@ -104,7 +111,7 @@ Source: [National Geographic Historia — Secrets of the Colosseum](https://hist
 
 These two historical plates are embedded as visual references because they directly help interpret the seating profile and its supporting masonry. They complement the modern photographs and explanatory diagrams above; they are not substitutes for a current measured survey.
 
-### 19 — Seating tiers and supporting substructure, 1888
+### 20 — Seating tiers and supporting substructure, 1888
 
 ![Historical Colosseum cross-section showing the rising seating tiers and masonry substructure](https://upload.wikimedia.org/wikipedia/commons/8/88/Fig_225_Cross_section_of_Colosseum%2C_Rome.jpg)
 
@@ -112,7 +119,7 @@ These two historical plates are embedded as visual references because they direc
 
 Source: A. Rosengarten, *A Handbook of Architectural Styles*, Fig. 225 (1888). [Wikimedia Commons file page](https://commons.wikimedia.org/wiki/File:Fig_225_Cross_section_of_Colosseum,_Rome.jpg). Public Domain Mark 1.0; the Commons file page records the work as public domain.
 
-### 20 — Colosseum plan and elevation, 1805
+### 21 — Colosseum plan and elevation, 1805
 
 ![British Library 1805 Colosseum plan and elevation](https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Colosseum_%28Rome%29_-_Plan_and_elevation_%2811000010636%29.jpg/960px-Colosseum_%28Rome%29_-_Plan_and_elevation_%2811000010636%29.jpg)
 
@@ -156,21 +163,21 @@ The southern forecourt and the two lost perimeter ambulatory rings were reinterp
 
 **Model interpretation:** the Blender scene uses a simplified parametric fan of trapezoidal travertine slabs, 44 stylised lost-pier imprints, eight flush markers, Roman arch numerals XVIII–LX, and two stepped crepidoma bands. These are visual reconstruction elements, not a survey-grade reproduction of the 2026 paving drawings.
 
-## 19–21 — Present-day southern ruin and surviving flank (current-condition references)
+## 20–22 — Present-day southern ruin and surviving flank (current-condition references)
 
 These photographs document the **existing damaged Colosseum**, not the hypothetical AD 80 appearance. They are the primary visual checks for the broken southern perimeter, exposed inner wall, surviving brick-and-travertine fabric, and the transition into the standing northern outer shell.
 
-### 19 — Southern broken façade and surviving buttress (2026)
+### 20 — Southern broken façade and surviving buttress (2026)
 ![Present-day Colosseum southern ruin and surviving buttress, 2026](https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/202612_Exterior_of_the_Colosseum_26.jpg/960px-202612_Exterior_of_the_Colosseum_26.jpg)
 
 Source: [Wikimedia Commons — 202612 Exterior of the Colosseum 26](https://commons.wikimedia.org/wiki/File:202612_Exterior_of_the_Colosseum_26.jpg), photograph by Jonashtand, dated 6 September 2026, CC BY-SA 4.0. Use the file page for attribution and license terms.
 
-### 20 — Oblique view along the broken southern perimeter (2026)
+### 21 — Oblique view along the broken southern perimeter (2026)
 ![Oblique view along the Colosseum's broken southern perimeter](https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/202612_Exterior_of_the_Colosseum_25.jpg/960px-202612_Exterior_of_the_Colosseum_25.jpg)
 
 Source: [Wikimedia Commons — 202612 Exterior of the Colosseum 25](https://commons.wikimedia.org/wiki/File:202612_Exterior_of_the_Colosseum_25.jpg), photograph by Jonashtand, dated 6 September 2026, CC BY-SA 4.0. Use the file page for attribution and license terms.
 
-### 21 — Wider southern approach and surviving inner wall (2024)
+### 22 — Wider southern approach and surviving inner wall (2024)
 ![Colosseum from the southern approach, showing the surviving inner wall](https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Colosseum_from_the_south.jpg/960px-Colosseum_from_the_south.jpg)
 
 Source: [Wikimedia Commons — Colosseum from the south](https://commons.wikimedia.org/wiki/File:Colosseum_from_the_south.jpg), photograph by Ypsilon from Finland, 10 September 2024, CC0 1.0.
