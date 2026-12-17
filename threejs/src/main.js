@@ -377,19 +377,13 @@ site();
 scene.traverse(object => {
   if (!object.isMesh) return;
   const geometry = object.geometry;
-  if (!geometry || typeof geometry.computeBoundingSphere !== "function") {
-    // A renderable mesh without BufferGeometry bounds cannot participate in
-    // Three.js frustum tests. Keep it renderable and bypass only that test.
-    object.frustumCulled = false;
-    console.warn("[Colosseum QA] Mesh has no computable geometry bounds:", object.name || object.type, object.type);
-    return;
-  }
+  // The procedural scene contains custom and dynamically assembled geometry.
+  // Disable frustum culling for these meshes: renderer-side bounds inspection
+  // was still dereferencing a missing sphere before the first frame.
+  object.frustumCulled = false;
+  if (!geometry || typeof geometry.computeBoundingSphere !== "function") return;
   if (!geometry.boundingBox && typeof geometry.computeBoundingBox === "function") geometry.computeBoundingBox();
   if (!geometry.boundingSphere) geometry.computeBoundingSphere();
-  if (!geometry.boundingSphere?.center) {
-    object.frustumCulled = false;
-    console.warn("[Colosseum QA] Mesh bounds unavailable; frustum culling disabled:", object.name || object.type, geometry.type);
-  }
 });
 
 // Theme changes affect both the surrounding workspace and the rendered model.
