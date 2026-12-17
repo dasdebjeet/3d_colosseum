@@ -111,7 +111,7 @@ function makeContinuousSideWall(group,lane,angle,side,material){
   // edge bears beside the stair slabs; its head remains continuous beneath
   // the barrel vault instead of appearing as eight disconnected blocks.
   const longitudinalSteps=96, vertices=[], indices=[];
-  const halfThickness=.425, height=2.12, offset=2.05;
+  const halfThickness=.425, height=1.55, offset=2.05;
   for(let i=0;i<=longitudinalSteps;i++){
     const t=i/longitudinalSteps, station=passageStation(t,angle);
     const center=station.center.clone().addScaledVector(station.tangent,side*offset);
@@ -272,6 +272,12 @@ export function buildCirculation(group,mats){
     makeCorridorWallFootings(group,lane,angle,mats.concrete);
     for(const side of [-1,1]){
       makeContinuousSideWall(group,lane,angle,side,mats.tufa);
+    }
+    // End portals frame the actual openings where the passage enters and
+    // exits the cavea; intermediate ribs remain inside the covered flight.
+    for(const [label,t] of [["inner portal",0],["outer portal",1]]){
+      const station=passageStation(t,angle);
+      makeTransverseRib(group,`Vomitoria | lane ${lane} | ${label} arch`,station,angle,mats.concrete);
     }
     for(let segment=0;segment<8;segment++){
       const t=(segment+.5)/8,station=passageStation(t,angle);
