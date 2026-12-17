@@ -94,20 +94,6 @@ function radialPier(group,name,angle,t,rx0,ry0,rx1,ry1,side,lift,material){
  pier.castShadow=true;pier.receiveShadow=true;group.add(pier);
  return {x:cx,z:cz,top,t};
 }
-function connectExistingSupports(group,name,start,end,tangent,width,depth,material){
- const axis=end.clone().sub(start),length=axis.length();
- if(length<.01)return null;
- axis.normalize();
- const side=tangent.clone().addScaledVector(axis,-tangent.dot(axis)).normalize();
- const normal=side.clone().cross(axis).normalize();
- const basis=new THREE.Matrix4().makeBasis(side,axis,normal);
- const beam=new THREE.Mesh(new THREE.BoxGeometry(width,length,depth),material);
- beam.name=name;
- beam.position.copy(start).add(end).multiplyScalar(.5);
- beam.quaternion.setFromRotationMatrix(basis);
- beam.castShadow=true;beam.receiveShadow=true;group.add(beam);
- return beam;
-}
 function radialArchBridge(group,name,angle,side,left,right,material){
  const half=Math.max(1.15,Math.hypot(right.x-left.x,right.z-left.z)/2+.12);
  const inner=half-.38,outer=half+.08;
@@ -156,36 +142,6 @@ export function buildRadialSupports(group,mats){
     cap.name=`Radial stair support | lane ${lane+1} | pier ${i+1} | bearing capstone`;
     cap.position.set(p.x,p.top+.15,p.z);cap.rotation.y=-a;
     cap.castShadow=true;cap.receiveShadow=true;group.add(cap);
-   }
-   // Connect existing Level 3 seating-pier heads to the actual existing
-   // heavy radial buttresses of the stacked Level 4 and Level 5 ring walls.
-   // Endpoints are derived from the same ring geometry used to create those
-   // buttresses; only tie beams are added, never columns or new supports.
-   const seat=piers[piers.length-1];
-   const ringRow=36,ringT=ringRow/ROWS;
-   const ringRx=rx0+(rx1-rx0)*ringT+1.25,ringRy=ry0+(ry1-ry0)*ringT+1.25;
-   const passageAngles=[0,Math.PI/2,Math.PI,3*Math.PI/2,.62,2.50];
-   const ringSupportAngles=Array.from({length:16},(_,i)=>i*Math.PI/8).filter(angle=>{
-    const localRadius=Math.hypot(ringRx*Math.sin(angle),ringRy*Math.cos(angle));
-    const throat=Math.asin(Math.min(.99,3.10/localRadius));
-    return !passageAngles.some(p=>Math.abs(Math.atan2(Math.sin(angle-p),Math.cos(angle-p)))<throat+.05);
-   });
-   const seatAngle=Math.atan2(seat.z/ringRy,seat.x/ringRx);
-   const ringAngle=ringSupportAngles.reduce((best,value)=>
-    Math.abs(Math.atan2(Math.sin(value-seatAngle),Math.cos(value-seatAngle)))<
-    Math.abs(Math.atan2(Math.sin(best-seatAngle),Math.cos(best-seatAngle)))?value:best,ringSupportAngles[0]);
-   const nx=Math.cos(ringAngle)/ringRx,nz=Math.sin(ringAngle)/ringRy,nLen=Math.hypot(nx,nz);
-   const ringX=ringRx*Math.cos(ringAngle)+(nx/nLen)*.72;
-   const ringZ=ringRy*Math.sin(ringAngle)+(nz/nLen)*.72;
-   const upperLevels=[{label:"Level 4",offset:13.24},{label:"Level 5",offset:19.86}];
-   for(const upper of upperLevels){
-    const galleryY=1.8+ringRow*.48+.04+upper.offset;
-    const ringPierTop=galleryY-3+.15;
-    const start=new THREE.Vector3(seat.x,seat.top+.34,seat.z);
-    const end=new THREE.Vector3(ringX,ringPierTop,ringZ);
-    connectExistingSupports(group,
-     `Tie beam | existing Level 3 seating pier to existing ${upper.label} ring-wall buttress | lane ${lane+1} | ${side<0?"left":"right"}`,
-     start,end,new THREE.Vector3(tangent[0],0,tangent[1]),2.25,1.35,mats.tufa);
    }
    for(const row of [12,24,36]){
     const t=row/ROWS,rx=rx0+(rx1-rx0)*t,ry=ry0+(ry1-ry0)*t,[x,z]=point(rx,ry,a);
