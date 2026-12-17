@@ -360,10 +360,10 @@ function cavea() {
       // All eight openings share one seating-course datum, creating a
       // deliberate, continuous line across the upper northern seating arc.
       const smallDoorways=[
-        {angle:.62,rowStart:2},{angle:2.50,rowStart:2},
-        {angle:.62,rowStart:14},{angle:2.50,rowStart:14},
-        {angle:.62,rowStart:26},{angle:2.50,rowStart:26},
-        {angle:.62,rowStart:38},{angle:2.50,rowStart:38}
+        {angle:.62,rowStart:0},{angle:2.50,rowStart:0},
+        {angle:.62,rowStart:12},{angle:2.50,rowStart:12},
+        {angle:.62,rowStart:24},{angle:2.50,rowStart:24},
+        {angle:.62,rowStart:36},{angle:2.50,rowStart:36}
       ];
       for(const door of smallDoorways){
         if(row<door.rowStart||row>=door.rowStart+5)continue;
@@ -420,7 +420,7 @@ function cavea() {
     const rx=rx0+(rx1-rx0)*seatT,ry=ry0+(ry1-ry0)*seatT;
     const radial=new THREE.Vector3(Math.cos(door.angle),0,Math.sin(door.angle));
     const tangent=new THREE.Vector3(-Math.sin(door.angle),0,Math.cos(door.angle));
-    const center=new THREE.Vector3(rx*Math.cos(door.angle),1.84+door.rowStart*.48,ry*Math.sin(door.angle));
+    const center=new THREE.Vector3(rx*Math.cos(door.angle),1.96+door.rowStart*.48,ry*Math.sin(door.angle));
     makeSmallSeatingDoorway(caveaCourses,
       'Cavea | small vomitoria doorway '+(i+1)+' | register '+(register+1),
       center,tangent,radial,mats.pale);
