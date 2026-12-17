@@ -83,7 +83,9 @@ function radialPier(group,name,angle,t,rx0,ry0,rx1,ry1,side,lift,material){
 function radialArchBridge(group,name,angle,side,left,right,material){
  const half=Math.max(1.15,Math.hypot(right.x-left.x,right.z-left.z)/2+.12);
  const inner=half-.38,outer=half+.08;
- const spring=Math.min(left.top,right.top)-.72;
+ // The relieving arch must start inside the pier heads. A 0.72 m
+ // downward offset left a clear daylight gap between each arch and pier.
+ const spring=Math.min(left.top,right.top)-.18;
  const shape=new THREE.Shape();
  shape.moveTo(-outer,0);
  shape.quadraticCurveTo(0,outer*.95,outer,0);
