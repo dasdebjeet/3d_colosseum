@@ -39,14 +39,20 @@ function annularFloor(group,name,rx0,ry0,rx1,ry1,y,thickness,material,segments=6
     }
   }
   const f=(a,b,c,d)=>idx.push(a,b,c,a,c,d);
-  // The +X passage is aligned to the ellipse's local tangent radius (ry),
-  // not its geometric-mean radius. A 4.0 m clear throat clears the full
-  // 3.1 m retaining-wall envelope with construction tolerance.
-  const throatHalf=radialThroat?Math.asin(2.0/Math.min(ry0,ry1)):0;
+  // Keep a 4.0 m clear radial throat at each cardinal stair axis. The
+  // angular half-width uses the local transverse radius of the ellipse:
+  // ry for the east/west routes and rx for the north/south routes.
+  const cardinalAxes=[0,Math.PI/2,Math.PI,3*Math.PI/2];
+  const throatHalfEW=Math.asin(2.0/Math.min(ry0,ry1));
+  const throatHalfNS=Math.asin(2.0/Math.min(rx0,rx1));
   for(let i=0;i<segments;i++){
     const a=(i+.5)/segments*Math.PI*2;
-    const delta=Math.atan2(Math.sin(a),Math.cos(a));
-    if(radialThroat&&Math.abs(delta)<throatHalf)continue;
+    const blocked=radialThroat&&cardinalAxes.some(axis=>{
+      const delta=Math.atan2(Math.sin(a-axis),Math.cos(a-axis));
+      const half=(axis===0||axis===Math.PI)?throatHalfEW:throatHalfNS;
+      return Math.abs(delta)<half;
+    });
+    if(blocked)continue;
     const j=i+1;
     f(i,j,stride+j,stride+i);f(2*stride+i,2*stride+j,3*stride+j,3*stride+i);
     f(i,2*stride+i,2*stride+j,j);f(stride+j,3*stride+j,3*stride+i,stride+i);
@@ -295,9 +301,10 @@ function buildVaultTier(group,tier,mats){
     // The secondary vomitoria pass radially through these vault bays.
     // Leave the complete bay clear: a continuous vault web or a voussoir rib
     // across this axis would cap the passage even where the bearing wall is cut.
-    const secondaryBay=SMALL_VOMITORIA_ANGLES.some(a=>
+    const passageAxes=[0,Math.PI/2,Math.PI,3*Math.PI/2,...SMALL_VOMITORIA_ANGLES];
+    const passageBay=passageAxes.some(a=>
       Math.abs(Math.atan2(Math.sin(bayCenter-a),Math.cos(bayCenter-a)))<Math.PI/BAYS*.55);
-    if(secondaryBay)continue;
+    if(passageBay)continue;
     // Ribs sit on the shared bay boundaries, not through the middle of a web.
     // This makes both adjacent web edges land on the same voussoir rib.
     const ribAngle=a0;
@@ -321,9 +328,10 @@ function buildVaultTier(group,tier,mats){
     // Apply the same full-bay exclusion to the web panels as to their ribs.
     // Skipping only the rib leaves a solid double-curved shell across the
     // passage axis, which closes the vomitorium overhead.
-    const secondaryBay=SMALL_VOMITORIA_ANGLES.some(a=>
+    const passageAxes=[0,Math.PI/2,Math.PI,3*Math.PI/2,...SMALL_VOMITORIA_ANGLES];
+    const passageBay=passageAxes.some(a=>
       Math.abs(Math.atan2(Math.sin(bayCenter-a),Math.cos(bayCenter-a)))<Math.PI/BAYS*.55);
-    if(secondaryBay)continue;
+    if(passageBay)continue;
     const lo0=bearing(rx0,ry0,a0),lo1=bearing(rx0,ry0,a1);
     const hi0=bearing(rx1,ry1,a0),hi1=bearing(rx1,ry1,a1);
     const vertices=[],indices=[];
@@ -381,9 +389,9 @@ function buildVaultTier(group,tier,mats){
   // springing without a receiving ring. The course overlaps the web shell by
   // design so the load path closes into both annular walls.
   annularFloor(group,`Radial vault T${tier} | inner annular springing course`,
-    rx0-1.1,ry0-1.1,rx0+1.1,ry0+1.1,galleryDatum-.34,.74,mats.tufa,640);
+    rx0-1.1,ry0-1.1,rx0+1.1,ry0+1.1,galleryDatum-.34,.74,mats.tufa,640,true);
   annularFloor(group,`Radial vault T${tier} | outer annular springing course`,
-    rx1-1.1,ry1-1.1,rx1+1.1,ry1+1.1,galleryDatum-.34,.74,mats.tufa,640);
+    rx1-1.1,ry1-1.1,rx1+1.1,ry1+1.1,galleryDatum-.34,.74,mats.tufa,640,true);
 }
 export function buildInnerStructure(group,mats){
   buildArcadeStory(group,1,0,mats);
