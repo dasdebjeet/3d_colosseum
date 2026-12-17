@@ -237,9 +237,11 @@ try {
     const v=window.__colosseumVisualCapture;
     v.seating.visible=true;v.structural.visible=true;v.architecture.visible=false;
     v.camera.up.set(0,1,0);v.camera.fov=34;
-    v.camera.position.set(82,34,58);
-    v.controls.target.set(47.7,10,33.7);
-    v.controls.update();v.camera.lookAt(47.7,10,33.7);v.camera.updateProjectionMatrix();
+    // Close approach from the seating side, aligned with the .62 rad
+    // vomitorium axis. Keep the full branch and its gallery mouth in frame.
+    v.camera.position.set(56.6,14,40.0);
+    v.controls.target.set(43.8,9,31.3);
+    v.controls.update();v.camera.lookAt(43.8,9,31.3);v.camera.updateProjectionMatrix();
   });
   await desktop.waitForTimeout(450);
   await capture(desktop,"15-secondary-vomitoria-seating-exit",
@@ -249,9 +251,11 @@ try {
   // landing and the physical connector into the annular gallery.
   await desktop.evaluate(() => {
     const v=window.__colosseumVisualCapture;
-    v.camera.position.set(30,24,20);
-    v.controls.target.set(48,9,34);
-    v.controls.update();v.camera.lookAt(48,9,34);v.camera.updateProjectionMatrix();
+    // Reverse close approach from the inner annular corridor, looking
+    // outward through the opened bearing-wall throat into the branch.
+    v.camera.position.set(39.9,10,28.0);
+    v.controls.target.set(50.5,9,35.9);
+    v.controls.update();v.camera.lookAt(50.5,9,35.9);v.camera.updateProjectionMatrix();
   });
   await desktop.waitForTimeout(450);
   await capture(desktop,"16-secondary-vomitoria-gallery-junction",
