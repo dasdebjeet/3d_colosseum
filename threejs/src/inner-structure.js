@@ -428,36 +428,105 @@ function buildVaultTier(group,tier,mats){
 }
 function buildUpperTimberCavea(group,mats){
   // The historical summa cavea was the upper wooden seating register,
-  // beneath the colonnaded portico. Place it on the upper radial-vault deck,
-  // between the existing Level 4 inner and outer bearing rings; do not add
-  // another stone seating bowl or seating to the Level 5 outer wall.
+  // beneath the colonnaded portico. Keep it on the Level 4 radial-vault deck.
   const [rx0,ry0]=ringRadii(24),[rx1,ry1]=ringRadii(36);
   const rows=12,baseY=1.84+2*12*RISE+STACK_OFFSETS.ring3;
   const topY=1.84+2*12*RISE+STACK_OFFSETS.upperRing3;
   const bayAngle=2*Math.PI/BAYS;
   const passages=[0,Math.PI/2,Math.PI,3*Math.PI/2,...SMALL_VOMITORIA_ANGLES];
+  // Four secondary radial aisles divide the upper wooden seating into
+  // manageable blocks. Their gaps remain continuous from the lower to the
+  // upper edge and do not replace or narrow the six existing vomitoria.
+  const aisleStart=Math.PI/8+bayAngle/2;
+  const aisleAngles=[aisleStart,aisleStart+Math.PI/2,aisleStart+Math.PI,aisleStart+Math.PI*1.5];
+  const seatTopAt=row=>baseY+.28+(topY-baseY-.56)*(row/(rows-1));
   for(let row=0;row<rows;row++){
     const t0=row/rows,t1=(row+1)/rows;
     const innerRx=rx0+(rx1-rx0)*t0,innerRy=ry0+(ry1-ry0)*t0;
     const outerRx=rx0+(rx1-rx0)*t1,outerRy=ry0+(ry1-ry0)*t1;
-    const seatTop=baseY+.28+(topY-baseY-.56)*(row/(rows-1));
+    const seatTop=seatTopAt(row);
     for(let bay=0;bay<BAYS;bay++){
       const angle=(bay+.5)*bayAngle;
       const blocked=passages.some(passage=>{
         const delta=Math.atan2(Math.sin(angle-passage),Math.cos(angle-passage));
         const tangentRadius=Math.hypot(innerRx*Math.sin(passage),innerRy*Math.cos(passage));
         return Math.abs(delta)<Math.asin(Math.min(.99,3.35/tangentRadius))+.012;
+      })||aisleAngles.some(aisle=>{
+        const delta=Math.atan2(Math.sin(angle-aisle),Math.cos(angle-aisle));
+        const tangentRadius=Math.hypot(innerRx*Math.sin(aisle),innerRy*Math.cos(aisle));
+        return Math.abs(delta)<Math.asin(Math.min(.99,1.65/tangentRadius))+.012;
       });
       if(blocked)continue;
       const midRx=(innerRx+outerRx)/2,midRy=(innerRy+outerRy)/2;
       const tangent=tangentAt(midRx,midRy,angle),normal=normalAt(midRx,midRy,angle);
-      const center=ellipse(midRx,midRy,angle);
-      center.y=seatTop-.14;
+      const center=ellipse(midRx,midRy,angle);center.y=seatTop-.14;
       const arcLength=bayAngle*Math.hypot(midRx*Math.sin(angle),midRy*Math.cos(angle));
       addBlock(group,`Summa cavea | timber seating tier ${row+1} | bay ${bay+1}`,
-        center,tangent,normal,arcLength-.14,Math.hypot(outerRx-innerRx,outerRy-innerRy)-.12,
-        .28,mats.wood);
+        center,tangent,normal,arcLength-.14,
+        Math.hypot(outerRx-innerRx,outerRy-innerRy)-.12,.28,mats.wood);
+      // Two timber sleepers under each tread make the support legible in section.
+      for(const supportT of [.28,.72]){
+        const support=ellipse(innerRx+(outerRx-innerRx)*supportT,
+          innerRy+(outerRy-innerRy)*supportT,angle);
+        support.y=seatTop-.28-.09;
+        addBlock(group,`Summa cavea | timber bearer tier ${row+1} | bay ${bay+1} | sleeper ${supportT}`,
+          support,tangent,normal,arcLength-.48,.20,.18,mats.wood);
+      }
     }
+    // Stone treads continue the four radial cross-aisles across the rising seat profile.
+    for(let aisle=0;aisle<aisleAngles.length;aisle++){
+      const angle=aisleAngles[aisle],midRx=(innerRx+outerRx)/2,midRy=(innerRy+outerRy)/2;
+      const tangent=tangentAt(midRx,midRy,angle),normal=normalAt(midRx,midRy,angle);
+      const center=ellipse(midRx,midRy,angle);center.y=seatTop-.12;
+      const radialDepth=Math.hypot(outerRx-innerRx,outerRy-innerRy)-.10;
+      addBlock(group,`Summa cavea | stone cross-aisle ${aisle+1} | step ${row+1}`,
+        center,tangent,normal,3.0,radialDepth,.24,mats.pale);
+    }
+  }
+}
+function buildLevel5Portico(group,mats){
+  // The upper colonnaded portico stands directly on the existing Level 5
+  // annular bearing wall. Each column is centred over one of its sixteen
+  // existing radial buttresses; no new freestanding support line is created.
+  const [rx,ry]=ringRadii(36),baseY=1.8+36*RISE+.04+STACK_OFFSETS.upperRing3+.86;
+  const passages=[0,Math.PI/2,Math.PI,3*Math.PI/2,...SMALL_VOMITORIA_ANGLES];
+  const columns=[];
+  for(let i=0;i<16;i++){
+    const angle=2*Math.PI*i/16;
+    const tangentRadius=Math.hypot(rx*Math.sin(angle),ry*Math.cos(angle));
+    const blocked=passages.some(passage=>{
+      const delta=Math.atan2(Math.sin(angle-passage),Math.cos(angle-passage));
+      const passageRadius=Math.hypot(rx*Math.sin(passage),ry*Math.cos(passage));
+      return Math.abs(delta)<Math.asin(Math.min(.99,3.10/passageRadius))+.035;
+    });
+    if(blocked)continue;
+    const normal=normalAt(rx,ry,angle);
+    const p=ellipse(rx,ry,angle).addScaledVector(normal,BEARING);
+    const plinth=new THREE.Mesh(new THREE.BoxGeometry(1.72,.38,1.72),mats.pale);
+    plinth.name=`Level 5 portico | aligned column plinth ${i+1} | existing radial buttress`;
+    plinth.position.set(p.x,baseY+.19,p.z);plinth.rotation.y=-angle;
+    plinth.castShadow=true;plinth.receiveShadow=true;group.add(plinth);
+    const shaftHeight=2.85;
+    const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.56,.68,shaftHeight,16,1,false),mats.tufa);
+    shaft.name=`Level 5 portico | upper colonnade shaft ${i+1} | over existing buttress`;
+    shaft.position.set(p.x,baseY+.38+shaftHeight/2,p.z);
+    shaft.castShadow=true;shaft.receiveShadow=true;group.add(shaft);
+    const capital=new THREE.Mesh(new THREE.BoxGeometry(1.62,.42,1.62),mats.pale);
+    capital.name=`Level 5 portico | column capital ${i+1}`;
+    capital.position.set(p.x,baseY+.38+shaftHeight+.21,p.z);capital.rotation.y=-angle;
+    capital.castShadow=true;capital.receiveShadow=true;group.add(capital);
+    columns.push({angle,x:p.x,z:p.z});
+  }
+  // Architrave blocks connect only adjacent columns; stair openings stay open.
+  const step=Math.PI*2/16;
+  for(let i=0;i<columns.length;i++){
+    const a=columns[i],b=columns[(i+1)%columns.length];
+    let delta=b.angle-a.angle;if(delta<=0)delta+=Math.PI*2;
+    if(delta>step*1.55)continue;
+    const dx=b.x-a.x,dz=b.z-a.z,span=Math.hypot(dx,dz),midAngle=a.angle+delta/2;
+    const tangent=tangentAt(rx,ry,midAngle),normal=normalAt(rx,ry,midAngle);
+    const center=new THREE.Vector3((a.x+b.x)/2,baseY+.38+2.85+.42+.28,(a.z+b.z)/2);
+    addBlock(group,`Level 5 portico | architrave span ${i+1}`,center,tangent,normal,span+.65,1.42,.56,mats.tufa);
   }
 }
 function buildUpperLevelSeatingTies(group,mats){
@@ -530,6 +599,8 @@ export function buildInnerStructure(group,mats){
   buildVaultTier(upper,2,mats);
   // Upper wooden summa-cavea seating rests on the completed Level 4 radial-vault deck.
   buildUpperTimberCavea(group,mats);
+  // Level 5 colonnade rises from the existing bearing wall and aligned buttresses.
+  buildLevel5Portico(group,mats);
 
   // Direct horizontal ties land on existing seating capstones and existing
   // Level 4 annular piers. No freestanding diagonal supports are added.
