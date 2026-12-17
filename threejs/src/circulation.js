@@ -23,30 +23,31 @@ function passageStation(t,angle){
   const caveaRadial=3+38*t;
   const register=Math.min(3,Math.floor(caveaRadial/12));
   const within=caveaRadial-register*12;
-  const rowProgress=within<9 ? register*12+within/.75 : (register+1)*12;
-  const floorY=2.10+rowProgress*RISE;
+  // Match the existing cardinal stairways: one 480 mm rise per 750 mm
+  // seating-row pitch, with each 3 m praecinctio held level.
+  const rowWithin=Math.min(11,Math.floor(within/.75));
+  const floorY=within<9
+    ? 2.10+(register*12+rowWithin)*RISE
+    : 2.10+(register+1)*12*RISE;
   return {center:new THREE.Vector3(x,0,z),tangent,floorY};
 }
 function makeSteppedCorridorFloor(group,lane,angle,material){
-  // Build the walking surface as real horizontal treads and level praecinctiones,
-  // not as a continuous ramp hidden beneath decorative stair blocks.
-  const treadDepth=.25, treadRise=.16, width=4.10, slab=.42;
+  // One broad tread per structural row, matching the original four cardinal
+  // stairways exactly. The 3 m praecinctiones remain level landing slabs.
+  const treadDepth=.98, width=4.10, slab=.42;
   for(let row=0;row<ROWS;row++){
     const register=Math.floor(row/12);
-    const rowStart=row*.75+register*3;
-    for(let sub=0;sub<3;sub++){
-      const radialStart=rowStart+sub*treadDepth;
-      if(radialStart<3||radialStart+treadDepth>41)continue;
-      const radialCenter=radialStart+treadDepth/2;
-      const t=(radialCenter-3)/38;
-      const station=passageStation(t,angle);
-      const topY=2.10+row*RISE+(sub+1)*treadRise;
-      const tread=new THREE.Mesh(new THREE.BoxGeometry(width,slab,treadDepth+.015),material);
-      tread.name=`Vomitoria | lane ${lane} | structural stair tread | row ${row+1} | riser ${sub+1}`;
-      tread.position.set(station.center.x,topY-slab/2,station.center.z);
-      tread.rotation.y=-(angle+Math.PI/2);
-      tread.castShadow=true;tread.receiveShadow=true;group.add(tread);
-    }
+    const radialStart=row*.75+register*3;
+    if(radialStart<3||radialStart+.75>41)continue;
+    const radialCenter=radialStart+.375;
+    const t=(radialCenter-3)/38;
+    const station=passageStation(t,angle);
+    const topY=2.10+row*RISE;
+    const tread=new THREE.Mesh(new THREE.BoxGeometry(width,slab,treadDepth),material);
+    tread.name=`Vomitoria | lane ${lane} | aligned stair tread | row ${row+1}`;
+    tread.position.set(station.center.x,topY-slab/2,station.center.z);
+    tread.rotation.y=-(angle+Math.PI/2);
+    tread.castShadow=true;tread.receiveShadow=true;group.add(tread);
   }
   // Three broad, genuinely level landings at the register breaks.
   for(let register=1;register<=3;register++){
@@ -54,7 +55,7 @@ function makeSteppedCorridorFloor(group,lane,angle,material){
     const t=(radialCenter-3)/38, station=passageStation(t,angle);
     const topY=2.10+register*12*RISE;
     const landing=new THREE.Mesh(new THREE.BoxGeometry(width,slab,3.02),material);
-    landing.name=`Vomitorium | lane ${lane} | level praecinctio landing ${register}`;
+    landing.name=`Vomitoria | lane ${lane} | level praecinctio landing ${register}`;
     landing.position.set(station.center.x,topY-slab/2,station.center.z);
     landing.rotation.y=-(angle+Math.PI/2);
     landing.castShadow=true;landing.receiveShadow=true;group.add(landing);
