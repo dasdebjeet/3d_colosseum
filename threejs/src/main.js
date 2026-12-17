@@ -289,8 +289,10 @@ function makeSmallSeatingDoorway(group,name,center,tangent,radial,material){
   const portal=new THREE.Mesh(portalGeometry,material);
   portal.name=name+" | open arched portal to annular aisle";
   portal.castShadow=true;portal.receiveShadow=true;
-  // The inner portal meets the level annular landing. A matching outer
-  // portal is raised to the final stair tread and opens directly into seats.
+  // The inner portal opens onto a continuous annular gallery: the three
+  // upper registers use their praecinctiones, while register one meets the
+  // inner ambulatory that is joined to the extended radial access routes.
+  // The outer portal rises to the final tread and opens directly into seats.
   portal.position.set(0,0,length/2);
   tunnel.add(portal);
   const seatingPortal=portal.clone();
