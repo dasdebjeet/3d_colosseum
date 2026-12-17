@@ -280,12 +280,12 @@ try {
   await capture(desktop,"16-secondary-vomitoria-gallery-junction",
     "Interior approach showing the vomitorium lower portal, connector floor and annular gallery junction");
 
-  // Dedicated proof view for the inward descending stairs behind the small
-  // vomitoria. The first doorway is used for the close-up inspection. Camera is placed beyond the lower landing and looks
-  // back up the actual local inward axis toward the back portal.
+  // Inspect the stair with the same layer combination users can enable:
+  // all systems off except Seating and Structure. This is the acceptance view,
+  // not an isolated seating-only beauty shot.
   await desktop.evaluate(() => {
     const v=window.__colosseumVisualCapture;
-    v.seating.visible=true;v.structural.visible=false;v.architecture.visible=false;
+    v.seating.visible=true;v.structural.visible=true;v.architecture.visible=false;
     const a=.62,rx=47.875,ry=31.875;
     const nx=Math.cos(a)/rx,nz=Math.sin(a)/ry,nl=Math.hypot(nx,nz);
     const inward={x:-nx/nl,z:-nz/nl};
@@ -300,7 +300,7 @@ try {
   });
   await desktop.waitForTimeout(500);
   await capture(desktop,"17-secondary-vomitorium-inward-stair",
-    "Dedicated inward-facing view from the lower landing back up the straight descending stair to the small vomitorium's arena-facing portal");
+    "Acceptance view with Seating and Structure enabled, Architecture hidden, checking whether the stair remains exposed and visible");
 
   const exteriorBounds = await canvas.boundingBox();
   if (exteriorBounds) {
