@@ -106,6 +106,40 @@ function makeCorridorWallFootings(group,lane,angle,material){
   const shoe=addMesh(group,"Vomitoria | lane "+lane+" | continuous wall foundation shoes",geometry,material);
   shoe.userData={width:1.35,depth:.65,wallCenterOffset:2.05,topDatum:"side-wall base",bottomDatum:"corridor slab underside"};
 }
+function makeContinuousSideWall(group,lane,angle,side,material){
+  // A single swept masonry wall follows the stepped passage datum. Its lower
+  // edge bears beside the stair slabs; its head remains continuous beneath
+  // the barrel vault instead of appearing as eight disconnected blocks.
+  const longitudinalSteps=96, vertices=[], indices=[];
+  const halfThickness=.425, height=2.12, offset=2.05;
+  for(let i=0;i<=longitudinalSteps;i++){
+    const t=i/longitudinalSteps, station=passageStation(t,angle);
+    const center=station.center.clone().addScaledVector(station.tangent,side*offset);
+    const y0=station.floorY-.02, y1=station.floorY+height;
+    for(const lateral of [-halfThickness,halfThickness]){
+      const p=center.clone().addScaledVector(station.tangent,lateral);
+      vertices.push(p.x,y0,p.z,p.x,y1,p.z);
+    }
+  }
+  const stride=4;
+  const quad=(a,b,c,d)=>indices.push(a,b,c,a,c,d);
+  for(let i=0;i<longitudinalSteps;i++){
+    const a=i*stride,b=(i+1)*stride;
+    // inner and outer faces, top and bottom closures
+    quad(a,a+1,b+1,b);
+    quad(a+2,b+2,b+3,a+3);
+    quad(a+1,a+3,b+3,b+1);
+    quad(a+2,a,b,b+2);
+  }
+  quad(0,2,3,1);
+  const end=longitudinalSteps*stride;
+  quad(end,end+1,end+3,end+2);
+  const geometry=new THREE.BufferGeometry();
+  geometry.setAttribute("position",new THREE.Float32BufferAttribute(vertices,3));
+  geometry.setIndex(indices);geometry.computeVertexNormals();geometry.computeBoundingSphere();
+  const wall=addMesh(group,`Vomitoria | lane ${lane} | continuous ${side<0?"left":"right"} cheek wall`,geometry,material);
+  wall.userData={continuous:true,wallHeight:height,wallThickness:halfThickness*2,stations:longitudinalSteps+1};
+}
 function makeTransverseRib(group,name,station,angle,material){
   const radial=new THREE.Vector3(Math.cos(angle),0,Math.sin(angle));
   const tangent=station.tangent;
@@ -236,18 +270,11 @@ export function buildCirculation(group,mats){
     // Cavea geometry owns the stair flights and cheek walls; keep this
     // module focused on the connected corridor floor, walls and vault shell.
     makeCorridorWallFootings(group,lane,angle,mats.concrete);
+    for(const side of [-1,1]){
+      makeContinuousSideWall(group,lane,angle,side,mats.tufa);
+    }
     for(let segment=0;segment<8;segment++){
       const t=(segment+.5)/8,station=passageStation(t,angle);
-      const next=passageStation(Math.min(1,t+.5/8),angle);
-      const previous=passageStation(Math.max(0,t-.5/8),angle);
-      const length=previous.center.distanceTo(next.center)*1.08;
-      for(const side of [-1,1]){
-        const p=station.center.clone().addScaledVector(station.tangent,side*2.05);
-        const wall=new THREE.Mesh(new THREE.BoxGeometry(length,1.55,.85),mats.tufa);
-        wall.name=`Vomitoria | lane ${lane} | side wall ${segment+1} | ${side<0?"left":"right"}`;
-        wall.position.set(p.x,station.floorY+.775,p.z);
-        wall.rotation.y=-angle;wall.castShadow=true;wall.receiveShadow=true;group.add(wall);
-      }
       makeTransverseRib(group,`Vomitoria | lane ${lane} | transverse arch rib ${segment+1}`,station,angle,mats.concrete);
     }
     makeContinuousBarrelWeb(group,lane,angle,mats.concrete);
