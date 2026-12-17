@@ -143,7 +143,7 @@ function makeContinuousSideWall(group,lane,angle,side,material){
 function makeTransverseRib(group,name,station,angle,material){
   const radial=new THREE.Vector3(Math.cos(angle),0,Math.sin(angle));
   const tangent=station.tangent;
-  const vertices=[],indices=[],steps=24;
+  const vertices=[],indices=[],steps=64;
   for(const side of [-1,1])for(const ring of [0,1]){
     const half=1.9+ring*.35,rise=1.80+ring*.35;
     for(let i=0;i<=steps;i++){
@@ -172,7 +172,7 @@ function makeTransverseRib(group,name,station,angle,material){
   return addMesh(group,name,geometry,material);
 }
 function makeContinuousBarrelWeb(group,lane,angle,material){
-  const longitudinalSteps=64,transverseSteps=24;
+  const longitudinalSteps=128,transverseSteps=64;
   // The barrel vault is interrupted exactly beneath the three 3 m
   // praecinctiones in cavea(). Convert the seating's radial coordinates
   // into this corridor's local 0..1 station range; the previous hard-coded
@@ -279,10 +279,9 @@ export function buildCirculation(group,mats){
       const station=passageStation(t,angle);
       makeTransverseRib(group,`Vomitoria | lane ${lane} | ${label} arch`,station,angle,mats.concrete);
     }
-    for(let segment=0;segment<8;segment++){
-      const t=(segment+.5)/8,station=passageStation(t,angle);
-      makeTransverseRib(group,`Vomitoria | lane ${lane} | transverse arch rib ${segment+1}`,station,angle,mats.concrete);
-    }
+    // No repeated transverse arch frames inside the passage: the continuous
+    // barrel web is the single uninterrupted vault surface. Only the two
+    // entrance/exit portal arches remain to frame the openings.
     makeContinuousBarrelWeb(group,lane,angle,mats.concrete);
     for(const t of [0,.25,.5,.75,1]){
       const station=passageStation(t,angle);
