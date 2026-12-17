@@ -471,8 +471,12 @@ function cavea() {
     const register=Math.floor(door.rowStart/12);
     const seatT=(doorwayRowDepth*midRow+doorwayAisleDepth*register)/P.seatRadialSpan;
     const rx=rx0+(rx1-rx0)*seatT,ry=ry0+(ry1-ry0)*seatT;
-    const radial=new THREE.Vector3(Math.cos(door.angle),0,Math.sin(door.angle));
-    const tangent=new THREE.Vector3(-Math.sin(door.angle),0,Math.cos(door.angle));
+    // The vomitorium must meet the elliptical annular galleries at their
+    // true surface normal. A circular radial/tangent basis is not orthogonal
+    // to an ellipse and skews the passage, portal and connector at oblique bays.
+    const tangent=new THREE.Vector3(-rx*Math.sin(door.angle),0,ry*Math.cos(door.angle)).normalize();
+    const inward=new THREE.Vector3(-tangent.z,0,tangent.x);
+    const radial=inward.clone().negate();
     // Match the annular praecinctio top exactly; the tunnel floor slab
     // rises 180 mm from this local datum to meet the walkway surface.
     const aisleTop=2.10+door.rowStart*.48;
