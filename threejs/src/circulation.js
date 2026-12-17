@@ -29,7 +29,10 @@ function makeTransverseRib(group,name,station,angle,material){
     const half=1.9+ring*.35,rise=1.85+ring*.35;
     for(let i=0;i<=steps;i++){
       const a=Math.PI*i/steps;
-      const u=half*Math.cos(a),y=station.floorY+1.9+rise*Math.sin(a);
+      // Arch springings bear on the side-wall impost course. The former
+      // +1.9 m spring line sat well below the wall heads and left a visible
+      // unsupported gap at both ends of every transverse rib.
+      const u=half*Math.cos(a),y=station.floorY+3.5+rise*Math.sin(a);
       const p=station.center.clone().addScaledVector(tangent,u).addScaledVector(radial,side*.42);
       vertices.push(p.x,y,p.z);
     }
@@ -64,7 +67,9 @@ function makeContinuousBarrelWeb(group,lane,angle,material){
         const normal=station.tangent.clone().multiplyScalar(-Math.cos(theta))
           .add(new THREE.Vector3(0,Math.sin(theta),0)).normalize();
         p.addScaledVector(normal,layer===0?-.36:.36);
-        vertices.push(p.x,station.floorY+1.9+1.85*Math.sin(theta)+normal.y*(layer===0?-.36:.36),p.z);
+        // Keep the barrel-web springing on the same +3.5 m bearing line
+        // as the side walls and transverse ribs.
+        vertices.push(p.x,station.floorY+3.5+1.85*Math.sin(theta)+normal.y*(layer===0?-.36:.36),p.z);
       }
     }
   }
@@ -89,7 +94,7 @@ function makeContinuousBarrelWeb(group,lane,angle,material){
   geometry.setAttribute("position",new THREE.Float32BufferAttribute(vertices,3));
   geometry.setIndex(indices);geometry.computeVertexNormals();geometry.computeBoundingSphere();
   const web=addMesh(group,`Vomitoria | lane ${lane} | continuous barrel-vault web`,geometry,material);
-  web.userData={floorDatum:"procedural wall-base profile; not a surveyed floor",intradosRise:1.85,shellThickness:.72};
+  web.userData={floorDatum:"procedural wall-base profile; not a surveyed floor",springingDatum:"side-wall head +3.5 m",intradosRise:1.85,shellThickness:.72};
 }
 export function buildCirculation(group,mats){
   // Three surviving radial access routes. The southernmost passage is omitted
