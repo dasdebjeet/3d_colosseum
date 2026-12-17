@@ -45,7 +45,7 @@ function buildCaveaRadialMasonry(group,material){
   // axes. The vaulted passage cheeks replace the interrupted web locally;
   // leaving the full web in place would bury the circulation route.
   const secondaryRoute=[.62,2.50].some(a=>
-    Math.abs(Math.atan2(Math.sin(angle-a),Math.cos(angle-a)))<Math.PI/wallAngles*.55);
+    Math.abs(Math.atan2(Math.sin(angle-a),Math.cos(angle-a)))<Math.PI/wallAngles*1.35);
   if(secondaryRoute)continue;
   const rxA=rx0+(rx1-rx0)*t0,ryA=ry0+(ry1-ry0)*t0;
   const rxB=rx0+(rx1-rx0)*t1,ryB=ry0+(ry1-ry0)*t1;
