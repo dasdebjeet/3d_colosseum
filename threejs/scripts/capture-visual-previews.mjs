@@ -401,9 +401,9 @@ try {
       // Clip on the radial centreline. Keeping the positive tangent half
       // exposes one complete cheek and the landing edges without hiding the
       // tread run behind the opposite half of the seating bowl.
-      const localCut = new THREE.Plane(
-        new THREE.Vector3(tangent.x, 0, tangent.z), 0
-      );
+      const localCut = v.sectionPlane.clone();
+      localCut.normal.set(tangent.x, 0, tangent.z);
+      localCut.constant = 0;
       v.allMaterials.forEach(material => {
         material.clippingPlanes = [localCut];
         material.clipShadows = true;
