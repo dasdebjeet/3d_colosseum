@@ -231,7 +231,24 @@ function cavea() {
       const a0=bay*bayAngle+jointGap,a1=(bay+1)*bayAngle-jointGap;
       const mid=(a0+a1)*.5;
       if(mid>collapseStart&&mid<collapseEnd)continue;
-      const pieces=[[a0,a1]];
+      let pieces=[[a0,a1]];
+      // Preserve the four original radial stair aisles as real openings in
+      // the seating courses. Only these narrow cardinal routes are cut;
+      // the vomitorium tunnels remain buried between the stair landings.
+      const meanRadius=Math.sqrt(((innerRx+outerRx)*.5)*((innerRy+outerRy)*.5));
+      const stairHalfAngle=Math.asin(1.28/meanRadius);
+      const stairAngles=[0,Math.PI/2,Math.PI,3*Math.PI/2];
+      for(let lane=0;lane<stairAngles.length;lane++){
+        if(row>=30&&lane===3)continue;
+        const center=stairAngles[lane],cut0=center-stairHalfAngle,cut1=center+stairHalfAngle;
+        pieces=pieces.flatMap(([lo,hi])=>{
+          if(cut1<=lo||cut0>=hi)return [[lo,hi]];
+          const remaining=[];
+          if(cut0>lo)remaining.push([lo,cut0]);
+          if(cut1<hi)remaining.push([cut1,hi]);
+          return remaining;
+        });
+      }
       for(const piece of pieces){
         if(piece[1]-piece[0]>.002)intervals.push(piece);
       }
@@ -256,9 +273,31 @@ function cavea() {
       riser.userData={rowIndex:row,bayModules:intervals.length,riserBottom:previousTop,riserTop:top,detail:"130 mm exposed stone riser faces with open bay joints"};
     }
   }
-  // No full-length exposed stair flights are laid over the seating.
-  // The radial vaulted passages remain enclosed beneath the cavea; access
-  // is articulated at the annular tier landings, not as repeated surface stairs.
+  // Restore the four original cardinal cavea stairways. These are the
+  // actual stepped access aisles through the seating, not extra stairs laid
+  // over the vomitoria. Their geometry follows the same compressed radial
+  // row mapping as the stone courses above.
+  const aisleDepth=3.0,seatRowDepth=(P.seatRadialSpan-3*aisleDepth)/rows;
+  const stairAngles=[0,Math.PI/2,Math.PI,3*Math.PI/2];
+  for(let row=0;row<rows;row++){
+    const register=Math.floor(row/12);
+    const seatT=(seatRowDepth*(row+.5)+aisleDepth*register)/P.seatRadialSpan;
+    const rx=rx0+(rx1-rx0)*seatT,ry=ry0+(ry1-ry0)*seatT;
+    const treadTop=2.10+row*.48,stepY=treadTop-.24;
+    for(let lane=0;lane<stairAngles.length;lane++){
+      if(row>=30&&lane===3)continue;
+      const a=stairAngles[lane],p=ellipse(rx,ry,a,0);
+      const step=box(seating,'Cavea | original stair '+(lane+1)+' | stone tread '+(row+1),
+        p.x,stepY,p.z,2.15,.48,.98,mats.pale);
+      step.rotation.y=-(a+Math.PI/2);
+      for(const side of [-1,1]){
+        const cheek=box(seating,'Cavea | original stair '+(lane+1)+' | cheek wall '+(row+1),
+          p.x+side*1.22*(-Math.sin(a)),treadTop+.12,
+          p.z+side*1.22*Math.cos(a),.28,.72,.98,mats.tufa);
+        cheek.rotation.y=-(a+Math.PI/2);
+      }
+    }
+  }
   // Three full-depth praecinctiones separate the four 12-row seating
   // registers. They follow the surviving northern arc, retain the collapsed
   // southern void, and leave clear mouths at all three radial vomitoria.
