@@ -118,13 +118,13 @@ function makeTransverseRib(group,name,station,angle,material){
   const tangent=station.tangent;
   const vertices=[],indices=[],steps=24;
   for(const side of [-1,1])for(const ring of [0,1]){
-    const half=1.9+ring*.35,rise=1.85+ring*.35;
+    const half=1.9+ring*.35,rise=1.25+ring*.35;
     for(let i=0;i<=steps;i++){
       const a=Math.PI*i/steps;
       // Arch springings bear on the side-wall impost course. The former
       // +1.9 m spring line sat well below the wall heads and left a visible
       // unsupported gap at both ends of every transverse rib.
-      const u=half*Math.cos(a),y=station.floorY+3.5+rise*Math.sin(a);
+      const u=half*Math.cos(a),y=station.floorY+2.25+rise*Math.sin(a);
       const p=station.center.clone().addScaledVector(tangent,u).addScaledVector(radial,side*.42);
       vertices.push(p.x,y,p.z);
     }
@@ -159,9 +159,9 @@ function makeContinuousBarrelWeb(group,lane,angle,material){
         const normal=station.tangent.clone().multiplyScalar(-Math.cos(theta))
           .add(new THREE.Vector3(0,Math.sin(theta),0)).normalize();
         p.addScaledVector(normal,layer===0?-.36:.36);
-        // Keep the barrel-web springing on the same +3.5 m bearing line
+        // Keep the barrel-web springing on the same +2.25 m bearing line
         // as the side walls and transverse ribs.
-        vertices.push(p.x,station.floorY+3.5+1.85*Math.sin(theta)+normal.y*(layer===0?-.36:.36),p.z);
+        vertices.push(p.x,station.floorY+2.25+1.25*Math.sin(theta)+normal.y*(layer===0?-.36:.36),p.z);
       }
     }
   }
@@ -186,7 +186,7 @@ function makeContinuousBarrelWeb(group,lane,angle,material){
   geometry.setAttribute("position",new THREE.Float32BufferAttribute(vertices,3));
   geometry.setIndex(indices);geometry.computeVertexNormals();geometry.computeBoundingSphere();
   const web=addMesh(group,`Vomitoria | lane ${lane} | continuous barrel-vault web`,geometry,material);
-  web.userData={floorDatum:"procedural wall-base profile; not a surveyed floor",springingDatum:"side-wall head +3.5 m",intradosRise:1.85,shellThickness:.72};
+  web.userData={floorDatum:"procedural wall-base profile; not a surveyed floor",springingDatum:"side-wall head +2.25 m",intradosRise:1.25,shellThickness:.72};
 }
 export function buildCirculation(group,mats){
   // Three surviving radial access routes. The southernmost passage is omitted
@@ -205,9 +205,9 @@ export function buildCirculation(group,mats){
       const length=previous.center.distanceTo(next.center)*1.08;
       for(const side of [-1,1]){
         const p=station.center.clone().addScaledVector(station.tangent,side*2.05);
-        const wall=new THREE.Mesh(new THREE.BoxGeometry(length,3.5,.85),mats.tufa);
+        const wall=new THREE.Mesh(new THREE.BoxGeometry(length,2.25,.85),mats.tufa);
         wall.name=`Vomitoria | lane ${lane} | side wall ${segment+1} | ${side<0?"left":"right"}`;
-        wall.position.set(p.x,station.floorY+1.75,p.z);
+        wall.position.set(p.x,station.floorY+1.125,p.z);
         wall.rotation.y=-angle;wall.castShadow=true;wall.receiveShadow=true;group.add(wall);
       }
       makeTransverseRib(group,`Vomitoria | lane ${lane} | transverse arch rib ${segment+1}`,station,angle,mats.concrete);
@@ -219,7 +219,7 @@ export function buildCirculation(group,mats){
         const p=station.center.clone().addScaledVector(station.tangent,side*2.05);
         const block=new THREE.Mesh(new THREE.BoxGeometry(.95,.70,.90),mats.pale);
         block.name=`Vomitoria | lane ${lane} | springing impost ${t} | ${side}`;
-        block.position.set(p.x,station.floorY+3.45,p.z);
+        block.position.set(p.x,station.floorY+2.20,p.z);
         block.rotation.y=-angle;block.castShadow=true;block.receiveShadow=true;group.add(block);
       }
     }
