@@ -146,11 +146,21 @@ function makeTransverseRib(group,name,station,angle,material){
 }
 function makeContinuousBarrelWeb(group,lane,angle,material){
   const longitudinalSteps=64,transverseSteps=24;
-  // The barrel vault is interrupted at each praecinctio. These three
-  // transverse openings are the actual vomitorium mouths into the seating
-  // aisles; a single uninterrupted shell made the passage look like a tube
-  // laid over the cavea instead of a sequence of covered flights and exits.
-  const aisleRanges=[[.158,.237],[.474,.553],[.789,.868]];
+  // The barrel vault is interrupted exactly beneath the three 3 m
+  // praecinctiones in cavea(). Convert the seating's radial coordinates
+  // into this corridor's local 0..1 station range; the previous hard-coded
+  // values were offset from the actual aisles and left the vault crossing
+  // the seating exits, making the vomitoria read as projecting tubes.
+  const radialSpan=45, aisleDepth=3, rows=ROWS;
+  const rowDepth=(radialSpan-3*aisleDepth)/rows;
+  const passageStart=(PASSAGE_INNER[0]-CAVEA_INNER[0])/radialSpan;
+  const passageSpan=(PASSAGE_OUTER[0]-PASSAGE_INNER[0])/radialSpan;
+  const aisleRanges=[12,24,36].map((row,index)=>{
+    const caveaStart=(rowDepth*row+aisleDepth*index)/radialSpan;
+    const caveaEnd=caveaStart+aisleDepth/radialSpan;
+    return [(caveaStart-passageStart)/passageSpan,
+      (caveaEnd-passageStart)/passageSpan];
+  });
   const segments=[];
   let cursor=0;
   for(const [a,b] of aisleRanges){segments.push([cursor,a]);cursor=b;}
