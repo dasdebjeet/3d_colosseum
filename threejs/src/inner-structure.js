@@ -39,7 +39,10 @@ function annularFloor(group,name,rx0,ry0,rx1,ry1,y,thickness,material,segments=6
     }
   }
   const f=(a,b,c,d)=>idx.push(a,b,c,a,c,d);
-  const throatHalf=radialThroat?Math.asin(1.65/Math.sqrt(((rx0+rx1)/2)*((ry0+ry1)/2))):0;
+  // The +X passage is aligned to the ellipse's local tangent radius (ry),
+  // not its geometric-mean radius. A 4.0 m clear throat clears the full
+  // 3.1 m retaining-wall envelope with construction tolerance.
+  const throatHalf=radialThroat?Math.asin(2.0/Math.min(ry0,ry1)):0;
   for(let i=0;i<segments;i++){
     const a=(i+.5)/segments*Math.PI*2;
     const delta=Math.atan2(Math.sin(a),Math.cos(a));
