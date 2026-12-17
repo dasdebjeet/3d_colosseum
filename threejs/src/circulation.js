@@ -215,7 +215,7 @@ function makeContinuousBarrelWeb(group,lane,angle,material){
 export function buildCirculation(group,mats){
   // Three surviving radial access routes. The southernmost passage is omitted
   // with the collapsed seating sector; no unsupported floor datum is invented.
-  const lanes=[0,Math.PI/2,Math.PI];
+  const lanes=[0,Math.PI/4,Math.PI/2,3*Math.PI/4,Math.PI];
   for(let index=0;index<lanes.length;index++){
     const angle=lanes[index],lane=index+1;
     makeContinuousCorridorFloor(group,lane,angle,mats.tufa);
