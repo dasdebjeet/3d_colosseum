@@ -375,8 +375,9 @@ site();
 // bounds before the first render. Three.js frustum culling copies the geometry
 // bounding sphere; an absent sphere otherwise aborts the entire renderer.
 scene.traverse(object => {
-  if (!object.isMesh || !object.geometry) return;
+  if (!object.isMesh) return;
   const geometry = object.geometry;
+  if (!geometry?.isBufferGeometry) return;
   if (!geometry.boundingBox) geometry.computeBoundingBox();
   if (!geometry.boundingSphere) geometry.computeBoundingSphere();
 });
