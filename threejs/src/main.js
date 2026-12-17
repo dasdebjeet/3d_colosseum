@@ -527,7 +527,10 @@ function cavea() {
     connector.userData={networkEdge:true,from:'outer annular gallery',to:'secondary vomitorium branch',
       clearWidth:2.30,continuousWalkingSurface:true,register:register+1};
   }
-  // The small vomitoria open directly into the seating tiers. No separate\n  // stair flight is placed outside their seating-side portals.\n\n  // Four radial vomitoria align with the 48 structural seating pitches.
+  // The small vomitoria open directly into the seating tiers. No separate
+  // stair flight is placed outside their seating-side portals.
+
+  // Four radial vomitoria align with the 48 structural seating pitches.
   // The southern route is progressively lost in the collapsed seating sector;
   // the north, east and west flights remain continuous to the upper cavea.
   const aisleDepth=3.0,seatRowDepth=(P.seatRadialSpan-3*aisleDepth)/rows;
