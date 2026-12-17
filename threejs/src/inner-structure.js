@@ -84,7 +84,7 @@ function buildAnnularGalleryEdge(group,name,rx,ry,offset,y,mats){
   // Low, full-depth masonry parapets define the annular walking galleries.
   // Four deliberate openings align with the radial vomitoria.
   const height=1.12,thickness=.62;
-  const openings=new Set([19,39,59,79]);
+  const openings=new Set([9,19,29,39,59,79]);
   for(let i=0;i<BAYS;i++){
     if(openings.has(i))continue;
     const a=2*Math.PI*(i+.5)/BAYS;
