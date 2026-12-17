@@ -197,7 +197,7 @@ function makeSmallSeatingDoorway(group,name,center,tangent,radial,material){
   // entire volume; the floor, cheeks and barrel roof define the passage.
   const inward=radial.clone().negate();
   const basis=new THREE.Matrix4().makeBasis(tangent,new THREE.Vector3(0,1,0),inward);
-  const length=4.35, halfWidth=1.15, wallThickness=.18, spring=1.55, roofRise=.78;
+  const length=3.65, halfWidth=1.15, wallThickness=.18, spring=1.25, roofRise=.93;
   const tunnel=new THREE.Group();
   tunnel.name=name+" | recessed radial branch passage";
   tunnel.position.copy(center);
@@ -224,7 +224,7 @@ function makeSmallSeatingDoorway(group,name,center,tangent,radial,material){
       for(let i=0;i<=steps;i++){
         const theta=Math.PI*i/steps;
         const x=radius*Math.cos(theta);
-        const y=spring+radius*Math.sin(theta);
+        const verticalRadius=layer===0?roofRise:roofRise-wallThickness;\n        const y=spring+verticalRadius*Math.sin(theta);
         vertices.push(x,y,longitudinal);
       }
     }
@@ -419,7 +419,7 @@ function cavea() {
     const rx=rx0+(rx1-rx0)*seatT,ry=ry0+(ry1-ry0)*seatT;
     const radial=new THREE.Vector3(Math.cos(door.angle),0,Math.sin(door.angle));
     const tangent=new THREE.Vector3(-Math.sin(door.angle),0,Math.cos(door.angle));
-    const center=new THREE.Vector3(rx*Math.cos(door.angle),1.84+.26+door.rowStart*.48,ry*Math.sin(door.angle));
+    const center=new THREE.Vector3(rx*Math.cos(door.angle),1.84+door.rowStart*.48,ry*Math.sin(door.angle));
     makeSmallSeatingDoorway(caveaCourses,
       'Cavea | small vomitoria doorway '+(i+1)+' | register '+(register+1),
       center,tangent,radial,mats.pale);
