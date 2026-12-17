@@ -527,36 +527,7 @@ function cavea() {
     connector.userData={networkEdge:true,from:'outer annular gallery',to:'secondary vomitorium branch',
       clearWidth:2.30,continuousWalkingSurface:true,register:register+1};
   }
-  // Seating-side continuation of the eight small vomitoria. Each branch
-  // opens into a 2.30 m clear radial stair aisle. The flight rises one cavea
-  // row at a time and discharges onto the existing praecinctio at the next
-  // register; the upper register continues to the top edge of the cavea.
-  for(const door of doorwaySpecs){
-    for(let row=door.rowStart+4;row<Math.min(door.rowStart+12,rows);row++){
-      const aisleDepth=3.0,seatRowDepth=(P.seatRadialSpan-3*aisleDepth)/rows;
-      const register=Math.floor(row/12);
-      const seatT=(seatRowDepth*(row+.5)+aisleDepth*register)/P.seatRadialSpan;
-      const rx=rx0+(rx1-rx0)*seatT,ry=ry0+(ry1-ry0)*seatT;
-      const treadTop=2.10+row*.48;
-      const p=ellipse(rx,ry,door.angle,0);
-      const tread=box(caveaAisles,
-        'Secondary vomitorium | seating aisle '+door.angle.toFixed(2)+' | row '+(row+1)+' stair tread',
-        p.x,treadTop-.24,p.z,2.30,.48,.98,mats.pale);
-      tread.rotation.y=-(door.angle+Math.PI/2);
-      tread.userData={networkEdge:true,route:'vomitorium to praecinctio',
-        clearWidth:2.30,riser:.48,row:row+1,angle:door.angle};
-      for(const side of [-1,1]){
-        const tangentX=-Math.sin(door.angle),tangentZ=Math.cos(door.angle);
-        const cheek=box(caveaAisles,
-          'Secondary vomitorium | seating aisle '+door.angle.toFixed(2)+' | row '+(row+1)+' cheek '+side,
-          p.x+side*1.27*tangentX,treadTop+.08,p.z+side*1.27*tangentZ,
-          .18,.42,.98,mats.tufa);
-        cheek.rotation.y=-(door.angle+Math.PI/2);
-      }
-    }
-  }
-
-  // Four radial vomitoria align with the 48 structural seating pitches.
+  // The small vomitoria open directly into the seating tiers. No separate\n  // stair flight is placed outside their seating-side portals.\n\n  // Four radial vomitoria align with the 48 structural seating pitches.
   // The southern route is progressively lost in the collapsed seating sector;
   // the north, east and west flights remain continuous to the upper cavea.
   const aisleDepth=3.0,seatRowDepth=(P.seatRadialSpan-3*aisleDepth)/rows;
@@ -599,11 +570,9 @@ function cavea() {
     const collapseStart=THREE.MathUtils.degToRad(200-22*(row/rows));
     const collapseEnd=THREE.MathUtils.degToRad(340+22*(row/rows));
     let arcs=[[0.035,collapseStart],[collapseEnd,Math.PI*2-0.035]];
-    // Keep the secondary vomitorium stair exits open through each
-    // praecinctio slab as well as the cardinal radial stair mouths. Without
-    // these two additional cuts the seating-side flights reach the landing
-    // but are capped by a solid annular floor.
-    for(const center of [0,Math.PI/2,Math.PI,.62,2.50]){
+    // Keep the cardinal radial stair mouths open through each praecinctio.
+    // The small vomitoria terminate at their seating-side portals.
+    for(const center of [0,Math.PI/2,Math.PI]){
       arcs=arcs.flatMap(([lo,hi])=>{
         const a0=center-halfOpen,a1=center+halfOpen;
         if(a1<=lo||a0>=hi)return [[lo,hi]];
