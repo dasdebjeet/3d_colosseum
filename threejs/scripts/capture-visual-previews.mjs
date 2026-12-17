@@ -302,6 +302,25 @@ try {
   await capture(desktop,"17-secondary-vomitorium-inward-stair",
     "Acceptance view with Seating and Structure enabled, Architecture hidden, checking whether the stair remains exposed and visible");
 
+  // Wider junction proof: keep the same two layers visible but pull the
+  // camera back to include the portal, level threshold and annular floor.
+  await desktop.evaluate(() => {
+    const v=window.__colosseumVisualCapture;
+    const a=.62,rx=47.875,ry=31.875;
+    const nx=Math.cos(a)/rx,nz=Math.sin(a)/ry,nl=Math.hypot(nx,nz);
+    const inward={x:-nx/nl,z:-nz/nl};
+    const center={x:rx*Math.cos(a),z:ry*Math.sin(a)};
+    const cameraPoint={x:center.x+inward.x*18,z:center.z+inward.z*18};
+    const target={x:center.x-inward.x*1.0,z:center.z-inward.z*1.0};
+    v.camera.position.set(cameraPoint.x,8.2,cameraPoint.z);
+    v.controls.target.set(target.x,2.0,target.z);
+    v.controls.update();v.camera.lookAt(target.x,2.0,target.z);
+    v.camera.updateProjectionMatrix();
+  });
+  await desktop.waitForTimeout(500);
+  await capture(desktop,"18-secondary-vomitorium-gallery-connection",
+    "Wider Seating plus Structure view showing the small vomitorium portal, connected level threshold and annular gallery floor");
+
   const exteriorBounds = await canvas.boundingBox();
   if (exteriorBounds) {
     await desktop.mouse.move(exteriorBounds.x + exteriorBounds.width * .5, exteriorBounds.y + exteriorBounds.height * .5);
