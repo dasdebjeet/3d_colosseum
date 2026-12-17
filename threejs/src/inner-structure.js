@@ -210,8 +210,13 @@ function buildVaultTier(group,tier,mats){
     web.name=`Radial vault T${tier} | bay ${i+1} | double-curved masonry web`;
     web.castShadow=true;web.receiveShadow=true;group.add(web);
   }
-  // Continuous annular bearing course receives the outer springing of every web.
-  annularFloor(group,`Radial vault T${tier} | continuous upper bearing course`,
+  // Both springing edges need a continuous annular bearing course.
+  // Previously only the outer edge had one, leaving the inner radial-vault
+  // springing without a receiving ring. The course overlaps the web shell by
+  // design so the load path closes into both annular walls.
+  annularFloor(group,`Radial vault T${tier} | inner annular springing course`,
+    rx0-1.1,ry0-1.1,rx0+1.1,ry0+1.1,galleryDatum-.34,.74,mats.tufa,640);
+  annularFloor(group,`Radial vault T${tier} | outer annular springing course`,
     rx1-1.1,ry1-1.1,rx1+1.1,ry1+1.1,galleryDatum-.34,.74,mats.tufa,640);
 }
 export function buildInnerStructure(group,mats){
