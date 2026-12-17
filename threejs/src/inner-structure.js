@@ -64,8 +64,14 @@ function annularWall(group,name,rx,ry,innerOffset,outerOffset,z0,z1,material,seg
   // Build the annular bearing wall as separate arc segments, leaving full
   // radial throats at the exact vomitorium centre-lines.
   const passageAngles=[0,Math.PI/2,Math.PI,3*Math.PI/2,...SMALL_VOMITORIA_ANGLES];
-  const halfAngle=Math.asin(2.85/Math.sqrt(rx*ry));
-  const cuts=passageAngles.map(a=>[a-halfAngle,a+halfAngle]).sort((a,b)=>a[0]-b[0]);
+  // Use the true local tangent radius at each opening. A geometric-mean
+  // radius makes east/west openings too narrow on this elongated ellipse.
+  // 3.10 m half-clearance leaves the stair cheek-wall envelope unobstructed.
+  const cuts=passageAngles.map(a=>{
+    const tangentRadius=Math.hypot(rx*Math.sin(a),ry*Math.cos(a));
+    const halfAngle=Math.asin(Math.min(.99,3.10/tangentRadius));
+    return [a-halfAngle,a+halfAngle];
+  }).sort((a,b)=>a[0]-b[0]);
   const pieces=[];
   let cursor=0;
   for(const [a0,a1] of cuts){
@@ -130,13 +136,16 @@ function buildAnnularGalleryEdge(group,name,rx,ry,offset,y,mats){
   // can meet the ambulatory without a parapet, pier or return blocking it.
   const height=1.12,thickness=.62,bayAngle=2*Math.PI/BAYS;
   const passageAngles=[0,Math.PI/2,Math.PI,3*Math.PI/2,...SMALL_VOMITORIA_ANGLES];
-  const meanRadius=Math.sqrt(rx*ry);
-  const openingHalfAngle=Math.asin(2.85/meanRadius);
+  const openingHalfAngle=(angle)=>{
+    const tangentRadius=Math.hypot(rx*Math.sin(angle),ry*Math.cos(angle));
+    return Math.asin(Math.min(.99,3.10/tangentRadius));
+  };
   for(let i=0;i<BAYS;i++){
     const bayStart=i*bayAngle+.0018,bayEnd=(i+1)*bayAngle-.0018;
     let pieces=[[bayStart,bayEnd]];
     for(const angle of passageAngles){
-      const cutStart=angle-openingHalfAngle,cutEnd=angle+openingHalfAngle;
+      const half=openingHalfAngle(angle);
+      const cutStart=angle-half,cutEnd=angle+half;
       pieces=pieces.flatMap(([lo,hi])=>{
         if(cutEnd<=lo||cutStart>=hi)return [[lo,hi]];
         const remaining=[];
@@ -168,7 +177,7 @@ function buildArcadeStory(group,level,offsetY,mats){
   const spring=galleryZ-3, floorTop=1.84+storeyBase;
   annularFloor(group,`Ambulacrum L${level} | central annular bearing floor`,
     rx+BEARING-1.55,ry+BEARING-1.55,rx+BEARING+1.55,ry+BEARING+1.55,
-    floorTop,1.06,mats.tufa,Math.max(640,BAYS*8),true);
+    floorTop,1.06,mats.tufa,Math.max(640,BAYS*8));
   // The radial vomitoria rise with the cavea. Set each annular walking
   // surface from the same radial/elevation profile so the corridor junction
   // meets the radial passage at its actual height rather than the lower
@@ -179,7 +188,7 @@ function buildArcadeStory(group,level,offsetY,mats){
   // central bearing floor and no infill across the arcade openings.
   annularFloor(group,`Ambulacrum L${level} | inner annular corridor walking floor`,
     rx+BEARING-4.4,ry+BEARING-4.4,rx+BEARING-1.4,ry+BEARING-1.4,
-    corridorY,.52,mats.pale,Math.max(640,BAYS*8),true);
+    corridorY,.52,mats.pale,Math.max(640,BAYS*8));
   if(level===3){
     // The outermost ring's ambulatory is the final annular passage between
     // the third concentric bearing wall and the inner face of the primary
@@ -194,7 +203,7 @@ function buildArcadeStory(group,level,offsetY,mats){
     const ambulatoryInnerRy=ry+BEARING+1.4;
     annularFloor(group,`Ambulacrum L${level} | outer ambulatory floor to façade inner face`,
       ambulatoryInnerRx,ambulatoryInnerRy,facadeInnerRx,facadeInnerRy,
-      corridorY,.52,mats.pale,Math.max(960,BAYS*12),true);
+      corridorY,.52,mats.pale,Math.max(960,BAYS*12));
 
     // Radial relieving arches carry the extended deck from the outer face
     // of the annular bearing wall to the inner face of the façade. Keep the
@@ -220,7 +229,7 @@ function buildArcadeStory(group,level,offsetY,mats){
   }else{
     annularFloor(group,`Ambulacrum L${level} | outer annular corridor walking floor`,
       rx+BEARING+1.4,ry+BEARING+1.4,rx+BEARING+4.4,ry+BEARING+4.4,
-      corridorY,.52,mats.pale,Math.max(640,BAYS*8),true);
+      corridorY,.52,mats.pale,Math.max(640,BAYS*8));
   }
   // The annular bearing ring starts just above the arch extrados, not midway
   // through the arch crown. This gives the crown a positive masonry overlap
@@ -232,12 +241,15 @@ function buildArcadeStory(group,level,offsetY,mats){
   annularWall(group,`Ambulacrum L${level} | 2.8 m thick annular bearing wall`,rx,ry,BEARING-1.4,BEARING+1.4,
     wallBottom,wallTop,mats.tufa,Math.max(640,BAYS*8));
   const passageAngles=[0,Math.PI/2,Math.PI,3*Math.PI/2,...SMALL_VOMITORIA_ANGLES];
-  const throatHalfAngle=Math.asin(2.85/Math.sqrt(rx*ry));
+  const throatHalfAngleAt=(angle)=>{
+    const tangentRadius=Math.hypot(rx*Math.sin(angle),ry*Math.cos(angle));
+    return Math.asin(Math.min(.99,3.10/tangentRadius));
+  };
   for(let i=0;i<BAYS;i++){
     const a=2*Math.PI*i/BAYS;
     const pierBlocked=passageAngles.some(angle=>{
       const delta=Math.atan2(Math.sin(a-angle),Math.cos(a-angle));
-      return Math.abs(delta)<throatHalfAngle+.035;
+      return Math.abs(delta)<throatHalfAngleAt(angle)+.035;
     });
     if(!pierBlocked){
       const t=tangentAt(rx,ry,a),n=normalAt(rx,ry,a),p=ellipse(rx,ry,a).addScaledVector(n,BEARING);
@@ -248,7 +260,7 @@ function buildArcadeStory(group,level,offsetY,mats){
     const aa=2*Math.PI*(i+.5)/BAYS;
     const archBlocked=passageAngles.some(angle=>{
       const delta=Math.atan2(Math.sin(aa-angle),Math.cos(aa-angle));
-      return Math.abs(delta)<throatHalfAngle+.055;
+      return Math.abs(delta)<throatHalfAngleAt(angle)+.055;
     });
     if(archBlocked)continue;
     const tt=tangentAt(rx,ry,aa),nn=normalAt(rx,ry,aa),c=ellipse(rx,ry,aa).addScaledVector(nn,BEARING);
@@ -267,7 +279,7 @@ function buildArcadeStory(group,level,offsetY,mats){
     const bay=i*(BAYS/16),a=2*Math.PI*bay/BAYS;
     const blocked=passageAngles.some(angle=>{
       const delta=Math.atan2(Math.sin(a-angle),Math.cos(a-angle));
-      return Math.abs(delta)<throatHalfAngle+.05;
+      return Math.abs(delta)<throatHalfAngleAt(angle)+.05;
     });
     if(blocked)continue;
     const n=normalAt(rx,ry,a),p=ellipse(rx,ry,a).addScaledVector(n,BEARING);
@@ -389,9 +401,9 @@ function buildVaultTier(group,tier,mats){
   // springing without a receiving ring. The course overlaps the web shell by
   // design so the load path closes into both annular walls.
   annularFloor(group,`Radial vault T${tier} | inner annular springing course`,
-    rx0-1.1,ry0-1.1,rx0+1.1,ry0+1.1,galleryDatum-.34,.74,mats.tufa,640,true);
+    rx0-1.1,ry0-1.1,rx0+1.1,ry0+1.1,galleryDatum-.34,.74,mats.tufa,640);
   annularFloor(group,`Radial vault T${tier} | outer annular springing course`,
-    rx1-1.1,ry1-1.1,rx1+1.1,ry1+1.1,galleryDatum-.34,.74,mats.tufa,640,true);
+    rx1-1.1,ry1-1.1,rx1+1.1,ry1+1.1,galleryDatum-.34,.74,mats.tufa,640);
 }
 export function buildInnerStructure(group,mats){
   buildArcadeStory(group,1,0,mats);
