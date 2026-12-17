@@ -283,17 +283,20 @@ function cavea() {
     const register=Math.floor(row/12);
     const seatT=(seatRowDepth*(row+.5)+aisleDepth*register)/P.seatRadialSpan;
     const rx=rx0+(rx1-rx0)*seatT,ry=ry0+(ry1-ry0)*seatT;
-    const treadTop=2.10+row*.48,stepY=treadTop-.24;
+    const treadTop=2.10+row*.48;
+    // Restore the original stair proportions: a thin dressed tread at each
+    // 480 mm rise, with one row-depth landing. The previous 480 mm-thick,
+    // 980 mm-deep blocks overlapped adjacent courses and read as extra steps.
     for(let lane=0;lane<stairAngles.length;lane++){
       if(row>=30&&lane===3)continue;
       const a=stairAngles[lane],p=ellipse(rx,ry,a,0);
-      const step=box(seating,'Cavea | original stair '+(lane+1)+' | stone tread '+(row+1),
-        p.x,stepY,p.z,2.15,.48,.98,mats.pale);
-      step.rotation.y=-(a+Math.PI/2);
+      const tread=box(seating,'Cavea | original stair '+(lane+1)+' | stone tread '+(row+1),
+        p.x,treadTop-.12,p.z,2.15,.24,seatRowDepth,mats.pale);
+      tread.rotation.y=-(a+Math.PI/2);
       for(const side of [-1,1]){
         const cheek=box(seating,'Cavea | original stair '+(lane+1)+' | cheek wall '+(row+1),
           p.x+side*1.22*(-Math.sin(a)),treadTop+.12,
-          p.z+side*1.22*Math.cos(a),.28,.72,.98,mats.tufa);
+          p.z+side*1.22*Math.cos(a),.28,.72,seatRowDepth,mats.tufa);
         cheek.rotation.y=-(a+Math.PI/2);
       }
     }
