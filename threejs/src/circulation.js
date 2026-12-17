@@ -25,12 +25,16 @@ function makeContinuousCorridorFloor(group,lane,angle,material){
   // A continuous sloping ambulatory floor follows the same ellipse and
   // elevation profile as the passage walls. Its top overlaps the wall bases
   // by 100 mm so the walking surface and retaining masonry are bonded.
-  const longitudinalSteps=96,transverseSteps=12;
+  const longitudinalSteps=112,transverseSteps=12;
+  // Extend the floor beyond the vaulted corridor to the cavea's inner and
+  // outer stair limits: passage t=-3/38 maps to radius 46 m, and t=42/38
+  // maps to radius 91 m. This closes the 3 m / 4 m floor breaks at both ends.
+  const startT=-3/38,endT=42/38;
   const layerSize=(longitudinalSteps+1)*(transverseSteps+1);
   const vertices=[],indices=[];
   for(let layer=0;layer<2;layer++){
     for(let longitudinal=0;longitudinal<=longitudinalSteps;longitudinal++){
-      const t=longitudinal/longitudinalSteps;
+      const t=startT+(endT-startT)*longitudinal/longitudinalSteps;
       const station=passageStation(t,angle);
       for(let transverse=0;transverse<=transverseSteps;transverse++){
         const u=transverse/transverseSteps;
@@ -61,7 +65,7 @@ function makeContinuousCorridorFloor(group,lane,angle,material){
   geometry.setAttribute("position",new THREE.Float32BufferAttribute(vertices,3));
   geometry.setIndex(indices);geometry.computeVertexNormals();geometry.computeBoundingSphere();
   const floor=addMesh(group,"Vomitoria | lane "+lane+" | continuous sloped corridor floor",geometry,material);
-  floor.userData={walkingSurface:"continuous sloped annular-to-radial passage",width:4.1,slabThickness:.75,wallBaseOverlap:.10};
+  floor.userData={walkingSurface:"continuous sloped annular-to-radial passage",width:4.1,slabThickness:.75,wallBaseOverlap:.10,innerLandingRadius:46,outerLandingRadius:91,landingConnection:"continuous to both cavea stair limits"};
 }
 function makeTransverseRib(group,name,station,angle,material){
   const radial=new THREE.Vector3(Math.cos(angle),0,Math.sin(angle));
