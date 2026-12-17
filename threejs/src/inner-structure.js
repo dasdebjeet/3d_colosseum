@@ -447,6 +447,9 @@ function buildUpperTimberCavea(group,mats){
     const seatTop=seatTopAt(row);
     for(let bay=0;bay<BAYS;bay++){
       const angle=(bay+.5)*bayAngle;
+      // Preserve the southern collapse sector as an open, visibly broken area.
+      const south=THREE.MathUtils.radToDeg(angle)>=195&&THREE.MathUtils.radToDeg(angle)<=345;
+      if(south)continue;
       const blocked=passages.some(passage=>{
         const delta=Math.atan2(Math.sin(angle-passage),Math.cos(angle-passage));
         const tangentRadius=Math.hypot(innerRx*Math.sin(passage),innerRy*Math.cos(passage));
@@ -475,7 +478,10 @@ function buildUpperTimberCavea(group,mats){
     }
     // Stone treads continue the four radial cross-aisles across the rising seat profile.
     for(let aisle=0;aisle<aisleAngles.length;aisle++){
-      const angle=aisleAngles[aisle],midRx=(innerRx+outerRx)/2,midRy=(innerRy+outerRy)/2;
+      const angle=aisleAngles[aisle];
+      const south=THREE.MathUtils.radToDeg(angle)>=195&&THREE.MathUtils.radToDeg(angle)<=345;
+      if(south)continue;
+      const midRx=(innerRx+outerRx)/2,midRy=(innerRy+outerRy)/2;
       const tangent=tangentAt(midRx,midRy,angle),normal=normalAt(midRx,midRy,angle);
       const center=ellipse(midRx,midRy,angle);center.y=seatTop-.12;
       const radialDepth=Math.hypot(outerRx-innerRx,outerRy-innerRy)-.10;
@@ -493,7 +499,9 @@ function buildLevel5Portico(group,mats){
   const columns=[];
   for(let i=0;i<16;i++){
     const angle=2*Math.PI*i/16;
-    const tangentRadius=Math.hypot(rx*Math.sin(angle),ry*Math.cos(angle));
+    // The southern perimeter is intentionally incomplete in this reconstruction.
+    const degrees=THREE.MathUtils.radToDeg(angle);
+    if(degrees>=195&&degrees<=345)continue;
     const blocked=passages.some(passage=>{
       const delta=Math.atan2(Math.sin(angle-passage),Math.cos(angle-passage));
       const passageRadius=Math.hypot(rx*Math.sin(passage),ry*Math.cos(passage));
@@ -517,16 +525,26 @@ function buildLevel5Portico(group,mats){
     capital.castShadow=true;capital.receiveShadow=true;group.add(capital);
     columns.push({angle,x:p.x,z:p.z});
   }
-  // Architrave blocks connect only adjacent columns; stair openings stay open.
-  const step=Math.PI*2/16;
+  // Build the Level 5 architrave as short tangent-aligned masonry voussoirs.
+  // Each segment follows the elliptical perimeter instead of cutting a straight chord.
+  // Missing southern bays and stair openings remain genuinely open.
+  const step=Math.PI*2/16,beamY=baseY+.38+2.85+.42+.28;
   for(let i=0;i<columns.length;i++){
     const a=columns[i],b=columns[(i+1)%columns.length];
     let delta=b.angle-a.angle;if(delta<=0)delta+=Math.PI*2;
     if(delta>step*1.55)continue;
-    const dx=b.x-a.x,dz=b.z-a.z,span=Math.hypot(dx,dz),midAngle=a.angle+delta/2;
-    const tangent=tangentAt(rx,ry,midAngle),normal=normalAt(rx,ry,midAngle);
-    const center=new THREE.Vector3((a.x+b.x)/2,baseY+.38+2.85+.42+.28,(a.z+b.z)/2);
-    addBlock(group,`Level 5 portico | architrave span ${i+1}`,center,tangent,normal,span+.65,1.42,.56,mats.tufa);
+    const subdivisions=Math.max(3,Math.ceil(delta/(step/4)));
+    for(let segment=0;segment<subdivisions;segment++){
+      const a0=a.angle+delta*segment/subdivisions;
+      const a1=a.angle+delta*(segment+1)/subdivisions;
+      const mid=(a0+a1)/2;
+      const tangent=tangentAt(rx,ry,mid),normal=normalAt(rx,ry,mid);
+      const center=ellipse(rx,ry,mid).addScaledVector(normal,BEARING);
+      center.y=beamY;
+      const arcLength=(a1-a0)*Math.hypot(rx*Math.sin(mid),ry*Math.cos(mid));
+      addBlock(group,`Level 5 portico | curved architrave span ${i+1} | voussoir ${segment+1}`,
+        center,tangent,normal,arcLength+.12,1.42,.56,mats.tufa);
+    }
   }
 }
 function buildUpperLevelSeatingTies(group,mats){
