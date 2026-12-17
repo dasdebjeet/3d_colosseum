@@ -159,7 +159,7 @@ function buildArcadeStory(group,level,offsetY,mats){
   const spring=galleryZ-3, floorTop=1.84+storeyBase;
   annularFloor(group,`Ambulacrum L${level} | central annular bearing floor`,
     rx+BEARING-1.55,ry+BEARING-1.55,rx+BEARING+1.55,ry+BEARING+1.55,
-    floorTop,1.06,mats.tufa,Math.max(640,BAYS*8,true));
+    floorTop,1.06,mats.tufa,Math.max(640,BAYS*8),true);
   // The radial vomitoria rise with the cavea. Set each annular walking
   // surface from the same radial/elevation profile so the corridor junction
   // meets the radial passage at its actual height rather than the lower
@@ -185,7 +185,7 @@ function buildArcadeStory(group,level,offsetY,mats){
     const ambulatoryInnerRy=ry+BEARING+1.4;
     annularFloor(group,`Ambulacrum L${level} | outer ambulatory floor to façade inner face`,
       ambulatoryInnerRx,ambulatoryInnerRy,facadeInnerRx,facadeInnerRy,
-      corridorY,.52,mats.pale,Math.max(960,BAYS*12,true));
+      corridorY,.52,mats.pale,Math.max(960,BAYS*12),true);
 
     // Radial relieving arches carry the extended deck from the outer face
     // of the annular bearing wall to the inner face of the façade. Keep the
