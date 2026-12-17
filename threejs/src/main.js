@@ -588,8 +588,60 @@ function cavea() {
     connector.userData={networkEdge:true,from:'outer annular gallery',to:'secondary vomitorium branch',
       clearWidth:2.30,continuousWalkingSurface:true,register:register+1};
   }
-  // The former front-side secondary vomitorium stair has been removed.
-  // A replacement flight will be routed from the opposite (back) mouth.
+  // Back-side stair test case: descend inward from the arena-facing mouth
+  // of the first small vomitorium. The flight follows the passage's local
+  // radial axis (local +Z), not a world-axis approximation.
+  {
+    const door=doorwaySpecs[0];
+    const register=Math.floor(door.rowStart/12);
+    const midRow=door.rowStart+2.5;
+    const seatRowDepth=(P.seatRadialSpan-3*3.0)/rows;
+    const midT=(seatRowDepth*midRow+3.0*register)/P.seatRadialSpan;
+    const midRx=rx0+(rx1-rx0)*midT,midRy=ry0+(ry1-ry0)*midT;
+    const {tangent,radial}=smallVomitoriumBasis(midRx,midRy,door.angle);
+    const inward=radial.clone().negate();
+    const basis=new THREE.Matrix4().makeBasis(tangent,new THREE.Vector3(0,1,0),inward);
+    const centerY=2.10+door.rowStart*.48-.18;
+    const center=new THREE.Vector3(midRx*Math.cos(door.angle),centerY,midRy*Math.sin(door.angle));
+    const stairGroup=new THREE.Group();
+    stairGroup.name="Small vomitorium 1 | inward back-side descending stair";
+    stairGroup.position.copy(center);
+    stairGroup.quaternion.setFromRotationMatrix(basis);
+    caveaAisles.add(stairGroup);
+
+    // The back portal is local Z=+1.875. Carry the flight inward to the
+    // lower arena-side circulation apron, keeping the run straight and clear
+    // of the seating-side mouth and the outer annular gallery connector.
+    const portalZ=1.875;
+    const lowerZ=7.35;
+    const startY=2.10+door.rowStart*.48;
+    const lowerY=.72;
+    const stepCount=10;
+    const run=lowerZ-portalZ;
+    const treadDepth=run/stepCount;
+    const rise=(startY-lowerY)/stepCount;
+    const width=2.18,wall=.18;
+    for(let stepIndex=0;stepIndex<stepCount;stepIndex++){
+      const top=startY-(stepIndex+1)*rise;
+      const z=portalZ+(stepIndex+.5)*treadDepth;
+      const tread=new THREE.Mesh(new THREE.BoxGeometry(width,rise+.12,treadDepth+.06),mats.pale);
+      tread.name="Small vomitorium 1 | inward descending stair tread "+(stepIndex+1)+" of "+stepCount;
+      tread.position.set(0,top-centerY-(rise+.12)/2,z);
+      tread.castShadow=true;tread.receiveShadow=true;stairGroup.add(tread);
+      for(const side of [-1,1]){
+        const cheek=new THREE.Mesh(new THREE.BoxGeometry(wall,rise+.36,treadDepth+.06),mats.tufa);
+        cheek.name="Small vomitorium 1 | inward stair cheek "+(stepIndex+1)+" | "+(side<0?"left":"right");
+        cheek.position.set(side*(width/2-wall/2),top-centerY+.02-(rise+.36)/2,z);
+        cheek.castShadow=true;cheek.receiveShadow=true;stairGroup.add(cheek);
+      }
+    }
+    const landing=new THREE.Mesh(new THREE.BoxGeometry(2.55,.36,1.55),mats.concrete);
+    landing.name="Small vomitorium 1 | lower inward stair landing";
+    landing.position.set(0,lowerY-centerY-.18,lowerZ+.70);
+    landing.castShadow=true;landing.receiveShadow=true;stairGroup.add(landing);
+    landing.userData={networkNode:true,connectsTo:"lower arena-side circulation apron",walkingSurfaceY:lowerY};
+  }
+
 
   // Four radial vomitoria align with the 48 structural seating pitches.
   // The southern route is progressively lost in the collapsed seating sector;
