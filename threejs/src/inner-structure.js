@@ -426,19 +426,12 @@ export function buildInnerStructure(group,mats){
   buildArcadeStory(group,1,0,mats);
   buildArcadeStory(group,2,0,mats);
   buildArcadeStory(group,3,0,mats);
-  // Stack each added story from the previous bearing-wall head datum.
-  // These offsets are derived from the actual floorTop/wallTop elevations:
-  // Ring 2 floor = Ring 1 wall head; Ring 3 floor = Ring 2 wall head, etc.
-  buildArcadeStory(group,2,STACK_OFFSETS.ring2,mats);
-  buildArcadeStory(group,3,STACK_OFFSETS.ring3,mats);
-  buildArcadeStory(group,3,STACK_OFFSETS.upperRing3,mats);
+  // Stop the annular ring walls at Level 3. No stacked ring-wall stories
+  // are built above the Level 3 seating tier.
   // Keep the stacked arcades structurally legible: each ring is carried by
   // its own deep piers, voussoir arches and thick annular bearing wall.
   // Do not fill the inter-storey bays with a solid annular connector, which
   // would bury the arches and turn the galleries into an opaque wall mass.
   buildVaultTier(group,1,mats);
   buildVaultTier(group,2,mats);
-  // The upper Ring 2–3 radial vault course is stacked with the third arcade story.
-  const upper=new THREE.Group();upper.name="Stacked radial vault | Ring 2-3 | story 2";upper.position.y=STACK_OFFSETS.ring2;group.add(upper);
-  buildVaultTier(upper,2,mats);
 }
