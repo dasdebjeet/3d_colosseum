@@ -204,8 +204,9 @@ function makeContinuousBarrelWeb(group,lane,angle,material){
     const geometry=new THREE.BufferGeometry();
     geometry.setAttribute("position",new THREE.Float32BufferAttribute(vertices,3));
     geometry.setIndex(indices);geometry.computeVertexNormals();geometry.computeBoundingSphere();
-    const web=addMesh(group,geometry,material,
-      `Vomitoria | lane ${lane} | covered flight vault ${segment+1} of 4`);
+    const web=addMesh(group,
+      `Vomitoria | lane ${lane} | covered flight vault ${segment+1} of 4`,
+      geometry,material);
     web.userData={floorDatum:"procedural wall-base profile; not a surveyed floor",
       springingDatum:"side-wall head +2.25 m",intradosRise:1.25,shellThickness:.72,
       landingOpenings:3,segment:[startT,endT]};
