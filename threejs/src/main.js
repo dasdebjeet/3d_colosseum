@@ -599,8 +599,13 @@ function cavea() {
     const midT=(seatRowDepth*midRow+3.0*register)/P.seatRadialSpan;
     const midRx=rx0+(rx1-rx0)*midT,midRy=ry0+(ry1-ry0)*midT;
     const {tangent,radial}=smallVomitoriumBasis(midRx,midRy,door.angle);
-    const inward=radial.clone().negate();
-    const basis=new THREE.Matrix4().makeBasis(tangent,new THREE.Vector3(0,1,0),inward);
+    // Build a genuinely orthonormal frame around the vomitorium axis.
+    // The splayed tangent and radial vectors are not exactly perpendicular;
+    // feeding both directly to makeBasis skews the stair group's transform.
+    const inward=radial.clone().negate().normalize();
+    const up=new THREE.Vector3(0,1,0);
+    const stairTangent=up.clone().cross(inward).normalize();
+    const basis=new THREE.Matrix4().makeBasis(stairTangent,up,inward);
     const centerY=2.10+door.rowStart*.48-.18;
     const center=new THREE.Vector3(midRx*Math.cos(door.angle),centerY,midRy*Math.sin(door.angle));
     const stairGroup=new THREE.Group();
