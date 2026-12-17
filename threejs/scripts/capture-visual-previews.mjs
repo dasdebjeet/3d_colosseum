@@ -16,6 +16,11 @@ const results = [];
 async function openPreview(page) {
   await page.goto(baseURL, { waitUntil: "domcontentloaded", timeout: 30000 });
   await page.locator("#viewport canvas").waitFor({ state: "visible", timeout: 20000 });
+  // The canvas is created before the model and deterministic capture controls
+  // are fully initialized. Wait for the capture API rather than racing the
+  // first camera/visibility operation against module initialization.
+  await page.waitForFunction(() => Boolean(window.__colosseumVisualCapture?.camera &&
+    window.__colosseumVisualCapture?.controls), null, { timeout: 30000 });
   // Give WebGL a short, bounded window to render; do not wait for network-idle
   // because animation frames and external font/CDN requests can keep it busy.
   await page.waitForTimeout(1800);
