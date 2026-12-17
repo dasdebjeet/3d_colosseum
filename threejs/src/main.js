@@ -156,10 +156,37 @@ function cavea() {
     g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();
     return addMesh(group,g,material,name);
   };
+  // Build each seating course as one efficient mesh, but divide it into
+  // the 80 radial bay modules of the amphitheatre. Narrow construction joints
+  // break the former uninterrupted concentric bands into actual stone units.
+  const addBayCourse=(name,rxInner,ryInner,rxOuter,ryOuter,yBottom,yTop,intervals,material)=>{
+    const verts=[],idx=[],steps=3,stride=steps+1;
+    const face=(a,b,c,d,offset)=>idx.push(offset+a,offset+b,offset+c,offset+a,offset+c,offset+d);
+    for(const [a0,a1] of intervals){
+      const offset=verts.length/3;
+      for(const y of [yBottom,yTop]) for(const [rx,ry] of [[rxInner,ryInner],[rxOuter,ryOuter]])
+        for(let j=0;j<=steps;j++){
+          const a=a0+(a1-a0)*j/steps;
+          verts.push(rx*Math.cos(a),y,ry*Math.sin(a));
+        }
+      for(let j=0;j<steps;j++){
+        const k=j+1;
+        face(2*stride+j,2*stride+k,3*stride+k,3*stride+j,offset);
+        face(k,j,stride+j,stride+k,offset);
+        face(j,k,2*stride+k,2*stride+j,offset);
+        face(stride+k,stride+j,3*stride+j,3*stride+k,offset);
+      }
+      face(0,stride,3*stride,2*stride,offset);
+      const e=steps;
+      face(e,2*stride+e,3*stride+e,stride+e,offset);
+    }
+    const geometry=new THREE.BufferGeometry();
+    geometry.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
+    geometry.setIndex(idx);geometry.computeVertexNormals();geometry.computeBoundingSphere();
+    return addMesh(seating,geometry,material,name);
+  };
   for(let row=P.seatStart;row<P.seatEnd;row++){
     const seatIndex=row-P.seatStart;
-    // The 24-row seating band occupies the adopted 11.25 m radial footprint.
-    // Keep its outer edge on the same radial datum as the stepped bearing webs.
     const seatSpanT=P.seatRadialSpan/(rx1-rx0);
     const t0=P.seatStart/rows+seatSpanT*seatIndex/(P.seatEnd-P.seatStart);
     const t1=P.seatStart/rows+seatSpanT*(seatIndex+1)/(P.seatEnd-P.seatStart);
@@ -170,36 +197,31 @@ function cavea() {
     const damageT=row/Math.max(1,rows-1),wear=2.6*Math.sin(row*1.71)+1.4*Math.sin(row*.63+1.2);
     const collapseStart=THREE.MathUtils.degToRad(200-22*damageT+wear);
     const collapseEnd=THREE.MathUtils.degToRad(340+22*damageT+wear*.72);
-    for(let sector=0;sector<4;sector++){
-      const baseStart=sector*Math.PI/2+.12,baseEnd=(sector+1)*Math.PI/2-.12,visible=[];
-      if(baseStart<collapseStart)visible.push([baseStart,Math.min(baseEnd,collapseStart)]);
-      if(baseEnd>collapseEnd)visible.push([Math.max(baseStart,collapseEnd),baseEnd]);
-      for(let fragment=0;fragment<visible.length;fragment++){
-        const [a0,a1]=visible[fragment];if(a1-a0<.02)continue;
-        const seat=addSectorSolid(seating,'Cavea | row '+(row+1)+' | sector '+(sector+1)+' | fragment '+(fragment+1),
-          innerRx,innerRy,outerRx,outerRy,bottom,top,a0,a1,row>rows-7?mats.dark:mats.travertine,24);
-        // The dense cavea surface is a field of adjacent stone treads. Do not
-        // let each tread self-shadow its own triangulated top: that produced a
-        // distracting cross-hatched surface instead of readable stone seating.
-        seat.castShadow=false;
-        seat.receiveShadow=false;
-        seat.userData={rowIndex:row,innerRx,innerRy,outerRx,outerRy,treadBottom:bottom,treadTop:top};
-        const previousTop=row===P.seatStart?bottom:topStart+(P.seatEndTop-topStart)*(seatIndex-1)/(P.seatRows-1);
-        // Close the vertical gap between successive tread levels with a full
-        // radial-depth masonry riser. The seat slab bears on the same stepped
-        // ledge as the radial buttress web; this is not a thin decorative strip.
-        if (row>P.seatStart) {
-          // A narrow, darkened vertical nosing closes the exposed front face
-          // of the tread. Keeping this to 70 mm avoids a second broad annular
-          // strip while making the true 0.36 m riser legible in section.
-          const riser=addSectorSolid(seating,'Cavea | row '+(row+1)+' | sector '+(sector+1)+' | vertical stone riser '+(fragment+1),
-            innerRx-.018,innerRy-.018,innerRx+.052,innerRy+.052,previousTop,top,a0,a1,mats.tufa,32);
-          riser.castShadow=false;
-          riser.receiveShadow=false;
-          riser.userData={rowIndex:row,riserBottom:previousTop,riserTop:top,detail:"70 mm vertical stone nosing closing the tread front"};
-        }
-
-      }
+    const bayAngle=Math.PI*2/P.bays,jointGap=.0018,intervals=[];
+    for(let bay=0;bay<P.bays;bay++){
+      const a0=bay*bayAngle+jointGap,a1=(bay+1)*bayAngle-jointGap;
+      const mid=(a0+a1)*.5;
+      if(mid>collapseStart&&mid<collapseEnd)continue;
+      intervals.push([a0,a1]);
+    }
+    const seat=addBayCourse(
+      'Cavea | row '+(row+1)+' | 80-bay dressed-stone tread course',
+      innerRx,innerRy,outerRx,outerRy,bottom,top,intervals,
+      row>rows-7?mats.dark:mats.travertine
+    );
+    seat.castShadow=false;seat.receiveShadow=false;
+    seat.userData={rowIndex:row,bayModules:intervals.length,innerRx,innerRy,outerRx,outerRy,treadBottom:bottom,treadTop:top};
+    if(row>P.seatStart){
+      const previousTop=topStart+(P.seatEndTop-topStart)*(seatIndex-1)/(P.seatRows-1);
+      // A properly exposed vertical riser face at each bay front. The narrow
+      // masonry return is interrupted at the same joints as the tread blocks.
+      const riser=addBayCourse(
+        'Cavea | row '+(row+1)+' | 80-bay vertical stone risers',
+        innerRx-.025,innerRy-.025,innerRx+.105,innerRy+.105,
+        previousTop,top,intervals,mats.pale
+      );
+      riser.castShadow=false;riser.receiveShadow=false;
+      riser.userData={rowIndex:row,bayModules:intervals.length,riserBottom:previousTop,riserTop:top,detail:"130 mm exposed stone riser faces with open bay joints"};
     }
   }
   // Four radial vomitoria; the fourth narrows out in the uppermost seating rows.
