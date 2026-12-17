@@ -141,7 +141,7 @@ try {
     v.structural.visible=true;
     v.architecture.visible=true;
     v.camera.fov=38;
-    v.camera.position.set(18,46,-164);
+    v.camera.position.set(18,88,-164);
     v.controls.target.set(0,12,0);
     v.controls.update();
     v.camera.lookAt(0,12,0);
@@ -176,7 +176,7 @@ try {
     v.structural.visible=true;
     v.architecture.visible=false;
     v.camera.fov=30;
-    v.camera.position.set(0,17,-105);
+    v.camera.position.set(0,52,-105);
     v.controls.target.set(0,8,0);
     v.controls.update();
     v.camera.lookAt(0,8,0);
@@ -193,7 +193,7 @@ try {
     v.structural.visible=true;
     v.architecture.visible=false;
     v.camera.fov=28;
-    v.camera.position.set(22,18,-112);
+    v.camera.position.set(22,52,-112);
     v.controls.target.set(0,8,0);
     v.controls.update();
     v.camera.lookAt(0,8,0);
