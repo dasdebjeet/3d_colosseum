@@ -686,7 +686,9 @@ function cavea() {
       const a=lane*Math.PI/2,p=ellipse(rx,ry,a,0);
       // The four cardinal routes use the same full-rise tread pitch. Their
       // continuous retaining walls are generated below, register by register.
-      const step=box(seating,'Primary radial stair | lane '+(lane+1)+' | full-rise tread '+(row+1),p.x,stepY,p.z,2.15,.48,.98,mats.pale);
+      // Widen the main cardinal flight to occupy the clear radial-passage throat.
+      // The tread remains just inside the paired retaining-wall faces.
+      const step=box(seating,'Primary radial stair | lane '+(lane+1)+' | full-rise tread '+(row+1),p.x,stepY,p.z,4.32,.48,.98,mats.pale);
       step.rotation.y=-(a+Math.PI/2);
     }
   }
@@ -695,7 +697,10 @@ function cavea() {
   // each pair stops at the praecinctiones so the annular landings stay open.
   for(let lane=0;lane<4;lane++){
     if(lane===3){} // the southern route terminates where the cavea is collapsed
-    const stairAngle=lane*Math.PI/2,wallThickness=.42,wallOffset=1.34;
+    // 4.32 m tread + 0.05 m clearance each side inside 4.42 m clear width.
+    // The 5.26 m outside wall envelope leaves a small margin within the
+    // approximately 5.7 m praecinctio throat.
+    const stairAngle=lane*Math.PI/2,wallThickness=.42,wallOffset=2.42;
     const stairWalls=new THREE.Group();
     stairWalls.name='Primary radial stair | lane '+(lane+1)+' | stepped retaining-wall pair';
     stairWalls.rotation.y=-stairAngle;
