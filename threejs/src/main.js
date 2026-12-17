@@ -616,6 +616,18 @@ function cavea() {
     // panel across the radial walking route at this landing.
   }
 
+  // The uppermost vomitorium aisles discharge onto a surviving northern
+  // perimeter promenade. It meets the radial stair heads at the same top
+  // cavea datum, so the final register also has a continuous onward route.
+  const upperCollapseStart=THREE.MathUtils.degToRad(200-22*(36/rows));
+  const upperCollapseEnd=THREE.MathUtils.degToRad(340+22*(36/rows));
+  for(const [a0,a1] of [[.035,upperCollapseStart],[upperCollapseEnd,Math.PI*2-.035]]){
+    addSectorSolid(caveaAisles,
+      'Upper cavea | perimeter landing linking secondary aisles to radial stair heads',
+      rx1-.35,ry1-.35,rx1+2.65,ry1+2.65,
+      P.seatEndTop-.26,P.seatEndTop,a0,a1,mats.concrete,Math.max(48,Math.ceil((a1-a0)*96)));
+  }
+
 }
 function site() {
   groundMesh=new THREE.Mesh(new THREE.CircleGeometry(132,160),mats.ground);
