@@ -241,7 +241,7 @@ function cavea() {
     const treadTop=2.10+row*.48,stepY=treadTop-.24;
     for(let lane=0;lane<4;lane++){
       if(row>=30&&lane===3)continue;
-      const a=lane*Math.PI/2,p=ellipse(rx,ry,a,y);
+      const a=lane*Math.PI/2,p=ellipse(rx,ry,a,0);
       // One tread occupies one structural-row pitch (about 0.94 m), rather
       // than overlapping several rows as the previous 4.6 m block did.
       const step=box(seating,'Vomitorium | lane '+(lane+1)+' | full-rise stair tread '+(row+1),p.x,stepY,p.z,2.15,.48,.98,mats.pale);
