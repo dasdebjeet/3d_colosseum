@@ -145,14 +145,19 @@ function buildAnnularGalleryEdge(group,name,rx,ry,offset,y,mats){
     let pieces=[[bayStart,bayEnd]];
     for(const angle of passageAngles){
       const half=openingHalfAngle(angle);
-      const cutStart=angle-half,cutEnd=angle+half;
-      pieces=pieces.flatMap(([lo,hi])=>{
-        if(cutEnd<=lo||cutStart>=hi)return [[lo,hi]];
-        const remaining=[];
-        if(cutStart>lo)remaining.push([lo,cutStart]);
-        if(cutEnd<hi)remaining.push([cutEnd,hi]);
-        return remaining;
-      });
+      // Test adjacent 2π copies as well: the +X opening straddles the
+      // 0/2π seam, so clipping only its negative-angle copy leaves the final
+      // parapet bay intact and projecting into the stair mouth.
+      for(const shift of [-Math.PI*2,0,Math.PI*2]){
+        const cutStart=angle-half+shift,cutEnd=angle+half+shift;
+        pieces=pieces.flatMap(([lo,hi])=>{
+          if(cutEnd<=lo||cutStart>=hi)return [[lo,hi]];
+          const remaining=[];
+          if(cutStart>lo)remaining.push([lo,cutStart]);
+          if(cutEnd<hi)remaining.push([cutEnd,hi]);
+          return remaining;
+        });
+      }
     }
     for(let piece=0;piece<pieces.length;piece++){
       const [a0,a1]=pieces[piece];
