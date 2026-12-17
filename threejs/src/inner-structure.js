@@ -87,9 +87,19 @@ function buildArcadeStory(group,level,offsetY,mats){
   const storeyBase=(level-1)*12*RISE+offsetY;
   const galleryZ=1.8+row*RISE+.04+offsetY;
   const spring=galleryZ-3, floorTop=1.84+storeyBase;
-  annularFloor(group,`Ambulacrum L${level} | full annular bearing floor`,
+  annularFloor(group,`Ambulacrum L${level} | central annular bearing floor`,
     rx+BEARING-1.55,ry+BEARING-1.55,rx+BEARING+1.55,ry+BEARING+1.55,
     floorTop,1.06,mats.tufa,Math.max(640,BAYS*8));
+  // Distinct walkable annular galleries sit on both sides of the heavy
+  // bearing ring. These are circulation floors, not decorative ring lines:
+  // each is a continuous 2.55 m wide, 420 mm deep masonry slab at the
+  // ambulatory datum, with a 100 mm overlap into the central bearing floor.
+  annularFloor(group,`Ambulacrum L${level} | inner annular corridor walking floor`,
+    rx+BEARING-4.0,ry+BEARING-4.0,rx+BEARING-1.45,ry+BEARING-1.45,
+    floorTop,.42,mats.pale,Math.max(640,BAYS*8));
+  annularFloor(group,`Ambulacrum L${level} | outer annular corridor walking floor`,
+    rx+BEARING+1.45,ry+BEARING+1.45,rx+BEARING+4.0,ry+BEARING+4.0,
+    floorTop,.42,mats.pale,Math.max(640,BAYS*8));
   // The annular bearing ring starts just above the arch extrados, not midway
   // through the arch crown. This gives the crown a positive masonry overlap
   // while preserving the open arcade below it.
