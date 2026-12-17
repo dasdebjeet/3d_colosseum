@@ -51,6 +51,14 @@ const seating = new THREE.Group(); seating.name = "Cavea seating";
 const structural = new THREE.Group(); structural.name = "Structural system";
 let groundMesh;
 scene.add(architecture, seating, structural);
+// Publish capture handles before the expensive procedural geometry build.
+// The groups are populated in-place by site(), so references remain valid.
+if (visualCapture) {
+  window.__colosseumVisualCapture = {
+    camera, controls, architecture, seating, structural,
+    get groundMesh() { return groundMesh; }
+  };
+}
 
 const mats = {
   travertine: new THREE.MeshStandardMaterial({ color: 0xb89a6b, roughness: 0.88 }),
@@ -312,13 +320,9 @@ scene.traverse(o=>{if(o.isMesh){const ms=Array.isArray(o.material)?o.material:[o
 const defaults=allMaterials.map(m=>m.wireframe);
 const sectionPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
 let savedSectionView = null;
-// Expose deterministic camera and visibility controls only to the screenshot
-// harness. This enables true plan/elevation captures instead of simulated orbiting.
+// Complete the capture API after the scene and clipping materials are built.
 if (visualCapture) {
-  window.__colosseumVisualCapture = {
-    camera, controls, sectionPlane, allMaterials, architecture, seating, structural,
-    get groundMesh() { return groundMesh; }
-  };
+  Object.assign(window.__colosseumVisualCapture, { sectionPlane, allMaterials });
 }
 document.querySelector("#toggle-wireframe").addEventListener("click",e=>{
   const active=e.currentTarget.getAttribute("aria-pressed")!=="true";
