@@ -198,9 +198,13 @@ function cavea() {
   };
   for(let row=P.seatStart;row<P.seatEnd;row++){
     const seatIndex=row-P.seatStart;
-    const seatSpanT=P.seatRadialSpan/(rx1-rx0);
-    const t0=P.seatStart/rows+seatSpanT*seatIndex/(P.seatEnd-P.seatStart);
-    const t1=P.seatStart/rows+seatSpanT*(seatIndex+1)/(P.seatEnd-P.seatStart);
+    // Four distinct cavea registers: twelve rows per seating block,
+    // separated by full 3.0 m praecinctiones. The row depth is compressed
+    // slightly so all four blocks and all three aisles fit the same envelope.
+    const aisleDepth=3.0,seatRowDepth=(P.seatRadialSpan-3*aisleDepth)/rows;
+    const register=Math.floor(seatIndex/12);
+    const t0=(seatRowDepth*seatIndex+aisleDepth*register)/P.seatRadialSpan;
+    const t1=(seatRowDepth*(seatIndex+1)+aisleDepth*register)/P.seatRadialSpan;
     const innerRx=rx0+(rx1-rx0)*t0,innerRy=ry0+(ry1-ry0)*t0;
     const outerRx=rx0+(rx1-rx0)*t1,outerRy=ry0+(ry1-ry0)*t1;
     const topStart=P.seatStartSoffit+.26;
@@ -276,12 +280,49 @@ function cavea() {
       }
     }
   }
-  // Three praecinctiones at rows 12, 24 and 36, interrupted at the north vomitorium.
+  // Three full-depth praecinctiones separate the four 12-row seating
+  // registers. They follow the surviving northern arc, retain the collapsed
+  // southern void, and leave clear mouths at all three radial vomitoria.
   for(const [index,row] of [12,24,36].entries()){
-    const t=row/rows,rx=rx0+(rx1-rx0)*t,ry=ry0+(ry1-ry0)*t,y=1.84+.26+row*.48+.04;
-    const half=Math.asin(2.45/rx),a=Math.PI/2;
-    addSectorSolid(seating,'Praecinctio | gallery '+(index+1)+' | west return',rx-1.2,ry-1.2,rx+1.8,ry+1.8,y-.28,y,.035,a-half,mats.concrete,100);
-    addSectorSolid(seating,'Praecinctio | gallery '+(index+1)+' | east return',rx-1.2,ry-1.2,rx+1.8,ry+1.8,y-.28,y,a+half,Math.PI-.035,mats.concrete,100);
+    const aisleDepth=3.0,seatRowDepth=(P.seatRadialSpan-3*aisleDepth)/rows;
+    const t0=(seatRowDepth*row+aisleDepth*index)/P.seatRadialSpan;
+    const t1=t0+aisleDepth/P.seatRadialSpan;
+    const rxi=rx0+(rx1-rx0)*t0,ryi=ry0+(ry1-ry0)*t0;
+    const rxo=rx0+(rx1-rx0)*t1,ryo=ry0+(ry1-ry0)*t1;
+    const y=1.84+.26+row*.48+.04;
+    const meanRadius=Math.sqrt(((rxi+rxo)*.5)*((ryi+ryo)*.5));
+    const halfOpen=Math.asin(2.85/meanRadius);
+    const collapseStart=THREE.MathUtils.degToRad(200-22*(row/rows));
+    const collapseEnd=THREE.MathUtils.degToRad(340+22*(row/rows));
+    let arcs=[[0.035,collapseStart],[collapseEnd,Math.PI*2-0.035]];
+    for(const center of [0,Math.PI/2,Math.PI]){
+      arcs=arcs.flatMap(([lo,hi])=>{
+        const a0=center-halfOpen,a1=center+halfOpen;
+        if(a1<=lo||a0>=hi)return [[lo,hi]];
+        const out=[];if(a0>lo)out.push([lo,a0]);if(a1<hi)out.push([a1,hi]);return out;
+      });
+    }
+    for(const [a0,a1] of arcs){
+      if(a1-a0>.01)addSectorSolid(seating,
+        'Praecinctio | gallery '+(index+1)+' | continuous northern aisle',
+        rxi,ryi,rxo,ryo,y-.28,y,a0,a1,mats.concrete,Math.max(24,Math.ceil((a1-a0)*64)));
+    }
+    // Arched vomitorium mouths rise directly from each tier landing.
+    // The clear opening aligns with the 4.1 m passage and its cheek walls.
+    for(const laneAngle of [0,Math.PI/2,Math.PI]){
+      const a=laneAngle,rx=(rxi+rxo)*.5,ry=(ryi+ryo)*.5;
+      const center=ellipse(rx,ry,a,y);
+      const tangent=new THREE.Vector3(-rx*Math.sin(a),0,ry*Math.cos(a)).normalize();
+      const normal=new THREE.Vector3(Math.cos(a),0,Math.sin(a)).normalize();
+      makeArch(seating,'Vomitorium | tier landing '+(index+1)+' | voussoir exit arch',
+        center,tangent,normal,4.5,1.45,y,1.15,mats.pale,24);
+      for(const side of [-1,1]){
+        const jamb=box(seating,'Vomitorium | tier landing '+(index+1)+' | stone jamb',
+          center.x+side*2.05*tangent.x,y+.72,center.z+side*2.05*tangent.z,
+          .48,1.45,1.15,mats.tufa);
+        jamb.rotation.y=-(a+Math.PI/2);
+      }
+    }
   }
 }
 function site() {
