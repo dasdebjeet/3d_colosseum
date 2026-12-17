@@ -2,7 +2,7 @@ import * as THREE from "three";
 
 const BAYS=80, ROWS=48, OUTER=[99,83], ARENA=[43,27];
 const SPACING=1.25, BEARING=.72, RISE=.48;
-const BASE_Z=1.84, STORY_PITCH=9.61;
+const BASE_Z=1.84, STORY_PITCH=6.62;
 const mat=(m)=>m;
 
 function mesh(group,name,vertices,indices,material){
