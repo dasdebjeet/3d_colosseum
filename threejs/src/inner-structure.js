@@ -268,7 +268,14 @@ function buildVaultTier(group,tier,mats){
   const layerSize=(angularSteps+1)*(radialSteps+1);
   for(let i=0;i<BAYS;i++){
     const a0=2*Math.PI*(i+.5)/BAYS,a1=2*Math.PI*(i+1.5)/BAYS;
-    const lo0=bearing(rx0,ry0,a0),lo1=bearing(rx0,ry0,a1);
+    const bayCenter=(a0+a1)/2;
+    // Apply the same full-bay exclusion to the web panels as to their ribs.
+    // Skipping only the rib leaves a solid double-curved shell across the
+    // passage axis, which closes the vomitorium overhead.
+    const secondaryBay=SMALL_VOMITORIA_ANGLES.some(a=>
+      Math.abs(Math.atan2(Math.sin(bayCenter-a),Math.cos(bayCenter-a)))<Math.PI/BAYS*.55);
+    if(secondaryBay)continue;
+    const lo0=bearing(rx0,ry0,a0),lo1=bearing(rx1,ry1,a0);
     const hi0=bearing(rx1,ry1,a0),hi1=bearing(rx1,ry1,a1);
     const vertices=[],indices=[];
     const surfacePoint=(u,t)=>{
