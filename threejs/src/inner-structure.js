@@ -60,7 +60,9 @@ function annularWall(group,name,rx,ry,innerOffset,outerOffset,z0,z1,material,seg
 function archRing(group,name,center,tangent,normal,width,rise,spring,depth,material,steps=16){
   const v=[],idx=[],half=width/2;
   for(const side of [-1,1])for(const r of [0,1]){
-    const hw=half+r*.55,h=rise+r*.55;
+    // A deep voussoir ring: the extrados grows outward from the intrados,
+    // while the separate depth below gives the arch a real masonry barrel.
+    const hw=half+r*.82,h=rise+r*.82;
     for(let i=0;i<=steps;i++){
       const a=Math.PI*i/steps,u=hw*Math.cos(a),z=spring+h*Math.sin(a);
       v.push(center.x+tangent.x*u+normal.x*side*depth/2,z,center.z+tangent.z*u+normal.z*side*depth/2);
@@ -94,26 +96,32 @@ function buildArcadeStory(group,level,offsetY,mats){
   const wallTop=galleryZ+.86;
   // A substantial 2.1 m annular parapet/bearing wall. It remains above the
   // arcade crown so the arch openings stay visibly open through the gallery.
-  annularWall(group,`Ambulacrum L${level} | 2.1 m thick continuous 360° wall`,rx,ry,BEARING-1.05,BEARING+1.05,
+  annularWall(group,`Ambulacrum L${level} | 2.8 m thick annular bearing wall`,rx,ry,BEARING-1.4,BEARING+1.4,
     wallBottom,wallTop,mats.tufa,Math.max(640,BAYS*8));
   for(let i=0;i<BAYS;i++){
     const a=2*Math.PI*i/BAYS,t=tangentAt(rx,ry,a),n=normalAt(rx,ry,a),p=ellipse(rx,ry,a).addScaledVector(n,BEARING);
     const pierTop=spring+.15,pierBase=floorTop-.30;
     const pierCenter=new THREE.Vector3(p.x,(pierTop+pierBase)/2,p.z);
-    addBlock(group,`Ambulacrum L${level} | shared pier ${i+1}`,pierCenter,t,n,1.35,1.74,pierTop-pierBase,mats.tufa);
+    addBlock(group,`Ambulacrum L${level} | full-depth bearing pier ${i+1}`,pierCenter,t,n,2.0,2.55,pierTop-pierBase,mats.tufa);
     const aa=2*Math.PI*(i+.5)/BAYS,tt=tangentAt(rx,ry,aa),nn=normalAt(rx,ry,aa),c=ellipse(rx,ry,aa).addScaledVector(nn,BEARING);
     const spacing=2*Math.PI/BAYS*Math.hypot(rx*Math.sin(aa),ry*Math.cos(aa));
     const gap=Math.min(.95,Math.max(.35,spacing-1.35)),width=spacing-gap;
-    archRing(group,`Ambulacrum L${level} | bay ${i+1} | arch`,c,tt,nn,width,2.15,spring,1.6,mats.concrete,16);
+    archRing(group,`Ambulacrum L${level} | bay ${i+1} | 2.6 m deep voussoir arch`,c,tt,nn,width,2.15,spring,2.6,mats.concrete,24);
     const crown=spring+2.70,wallB=galleryZ-1.10+.75+.21;
     const sb=crown-.04,st=wallB+.12;
     const blockCenter=c.clone();blockCenter.y=(sb+st)/2;
-    addBlock(group,`Ambulacrum L${level} | bay ${i+1} | spandrel`,blockCenter,tt,nn,spacing-.55,1.9,st-sb,mats.tufa);
+    addBlock(group,`Ambulacrum L${level} | bay ${i+1} | keyed spandrel masonry`,blockCenter,tt,nn,spacing-.35,2.65,st-sb,mats.tufa);
   }
+  // Sixteen heavy radial buttresses continue the annular wall down to the
+  // bearing floor. They are deliberately aligned with arcade piers, so the
+  // upper ring cannot read as a detached floating band.
   for(let i=0;i<16;i++){
-    const a=2*Math.PI*i/16,n=normalAt(rx,ry,a),p=ellipse(rx,ry,a).addScaledVector(n,BEARING);
-    const t=tangentAt(rx,ry,a),c=new THREE.Vector3(p.x,(wallBottom+wallTop)/2,p.z);
-    addBlock(group,`Ambulacrum L${level} | full-depth radial wall return ${i+1}`,c,t,n,1.8,2.2,wallTop-wallBottom,mats.tufa);
+    const bay=i*(BAYS/16),a=2*Math.PI*bay/BAYS;
+    const n=normalAt(rx,ry,a),p=ellipse(rx,ry,a).addScaledVector(n,BEARING);
+    const t=tangentAt(rx,ry,a);
+    const c=new THREE.Vector3(p.x,(floorTop+wallTop)/2,p.z);
+    addBlock(group,`Ambulacrum L${level} | floor-to-ring radial buttress ${i+1}`,
+      c,t,n,2.35,2.85,wallTop-floorTop,mats.tufa);
   }
 }
 function buildVaultTier(group,tier,mats){
