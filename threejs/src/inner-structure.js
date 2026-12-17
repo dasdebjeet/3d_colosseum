@@ -95,15 +95,15 @@ function buildArcadeStory(group,level,offsetY,mats){
   // meets the radial passage at its actual height rather than the lower
   // foundation datum of the arcade piers.
   const corridorY=BASE_Z+((rx+BEARING-(ARENA[0]+3))/(OUTER[0]-8-(ARENA[0]+3)))*(ROWS*RISE);
-  // Distinct inner and outer ambulatory routes: continuous 2.55 m wide,
-  // 420 mm deep masonry walking slabs, with a small overlap into the
+  // Distinct inner and outer ambulatory routes: continuous 3.0 m wide,
+  // 520 mm deep masonry walking slabs, with a small overlap into the
   // central bearing floor and no infill across the arcade openings.
   annularFloor(group,`Ambulacrum L${level} | inner annular corridor walking floor`,
-    rx+BEARING-4.0,ry+BEARING-4.0,rx+BEARING-1.45,ry+BEARING-1.45,
-    corridorY,.42,mats.pale,Math.max(640,BAYS*8));
+    rx+BEARING-4.4,ry+BEARING-4.4,rx+BEARING-1.4,ry+BEARING-1.4,
+    corridorY,.52,mats.pale,Math.max(640,BAYS*8));
   annularFloor(group,`Ambulacrum L${level} | outer annular corridor walking floor`,
-    rx+BEARING+1.45,ry+BEARING+1.45,rx+BEARING+4.0,ry+BEARING+4.0,
-    corridorY,.42,mats.pale,Math.max(640,BAYS*8));
+    rx+BEARING+1.4,ry+BEARING+1.4,rx+BEARING+4.4,ry+BEARING+4.4,
+    corridorY,.52,mats.pale,Math.max(640,BAYS*8));
   // The annular bearing ring starts just above the arch extrados, not midway
   // through the arch crown. This gives the crown a positive masonry overlap
   // while preserving the open arcade below it.
