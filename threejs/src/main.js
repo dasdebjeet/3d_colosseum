@@ -261,8 +261,14 @@ function cavea() {
   // Four radial vomitoria align with the 48 structural seating pitches.
   // The southern route is progressively lost in the collapsed seating sector;
   // the north, east and west flights remain continuous to the upper cavea.
+  const aisleDepth=3.0,seatRowDepth=(P.seatRadialSpan-3*aisleDepth)/rows;
   for(let row=0;row<rows;row++){
-    const t=(row+.5)/rows,rx=rx0+(rx1-rx0)*t,ry=ry0+(ry1-ry0)*t;
+    // Stair treads follow the exact same compressed row-and-aisle mapping
+    // as the seating courses. Uniform radial spacing made the stairs drift
+    // out of their openings and appear to pierce the seating blocks.
+    const register=Math.floor(row/12);
+    const seatT=(seatRowDepth*(row+.5)+aisleDepth*register)/P.seatRadialSpan;
+    const rx=rx0+(rx1-rx0)*seatT,ry=ry0+(ry1-ry0)*seatT;
     const treadTop=2.10+row*.48,stepY=treadTop-.24;
     for(let lane=0;lane<4;lane++){
       if(row>=30&&lane===3)continue;
