@@ -27,51 +27,38 @@ function passageStation(t,angle){
   const floorY=2.10+rowProgress*RISE;
   return {center:new THREE.Vector3(x,0,z),tangent,floorY};
 }
-function makeContinuousCorridorFloor(group,lane,angle,material){
-  // A continuous sloping ambulatory floor follows the same ellipse and
-  // elevation profile as the passage walls. Its top overlaps the wall bases
-  // by 100 mm so the walking surface and retaining masonry are bonded.
-  const longitudinalSteps=112,transverseSteps=12;
-  // Extend the floor beyond the vaulted corridor to the cavea's inner and
-  // outer stair limits: passage t=-3/38 maps to radius 46 m, and t=42/38
-  // maps to radius 91 m. This closes the 3 m / 4 m floor breaks at both ends.
-  const startT=-3/38,endT=42/38;
-  const layerSize=(longitudinalSteps+1)*(transverseSteps+1);
-  const vertices=[],indices=[];
-  for(let layer=0;layer<2;layer++){
-    for(let longitudinal=0;longitudinal<=longitudinalSteps;longitudinal++){
-      const t=startT+(endT-startT)*longitudinal/longitudinalSteps;
+function makeSteppedCorridorFloor(group,lane,angle,material){
+  // Build the walking surface as real horizontal treads and level praecinctiones,
+  // not as a continuous ramp hidden beneath decorative stair blocks.
+  const treadDepth=.25, treadRise=.16, width=4.10, slab=.42;
+  for(let row=0;row<ROWS;row++){
+    const register=Math.floor(row/12);
+    const rowStart=row*.75+register*3;
+    for(let sub=0;sub<3;sub++){
+      const radialStart=rowStart+sub*treadDepth;
+      if(radialStart<3||radialStart+treadDepth>41)continue;
+      const radialCenter=radialStart+treadDepth/2;
+      const t=(radialCenter-3)/38;
       const station=passageStation(t,angle);
-      for(let transverse=0;transverse<=transverseSteps;transverse++){
-        const u=transverse/transverseSteps;
-        const offset=(u-.5)*4.10;
-        const p=station.center.clone().addScaledVector(station.tangent,offset);
-        const y=station.floorY+(layer===0?.10:-.65);
-        vertices.push(p.x,y,p.z);
-      }
+      const topY=2.10+row*RISE+(sub+1)*treadRise;
+      const tread=new THREE.Mesh(new THREE.BoxGeometry(width,slab,treadDepth+.015),material);
+      tread.name=`Vomitoria | lane ${lane} | structural stair tread | row ${row+1} | riser ${sub+1}`;
+      tread.position.set(station.center.x,topY-slab/2,station.center.z);
+      tread.rotation.y=-(angle+Math.PI/2);
+      tread.castShadow=true;tread.receiveShadow=true;group.add(tread);
     }
   }
-  const ix=(layer,l,t)=>layer*layerSize+l*(transverseSteps+1)+t;
-  const quad=(a,b,c,d)=>indices.push(a,b,c,a,c,d);
-  for(let l=0;l<longitudinalSteps;l++){
-    for(let t=0;t<transverseSteps;t++){
-      // Top faces wind upward; underside faces wind downward.
-      quad(ix(0,l,t),ix(0,l,t+1),ix(0,l+1,t+1),ix(0,l+1,t));
-      quad(ix(1,l,t),ix(1,l+1,t),ix(1,l+1,t+1),ix(1,l,t+1));
-    }
-    quad(ix(0,l,0),ix(1,l,0),ix(1,l+1,0),ix(0,l+1,0));
-    quad(ix(0,l+1,transverseSteps),ix(1,l+1,transverseSteps),ix(1,l,transverseSteps),ix(0,l,transverseSteps));
+  // Three broad, genuinely level landings at the register breaks.
+  for(let register=1;register<=3;register++){
+    const radialStart=register*12, radialCenter=radialStart+1.5;
+    const t=(radialCenter-3)/38, station=passageStation(t,angle);
+    const topY=2.10+register*12*RISE;
+    const landing=new THREE.Mesh(new THREE.BoxGeometry(width,slab,3.02),material);
+    landing.name=`Vomitorium | lane ${lane} | level praecinctio landing ${register}`;
+    landing.position.set(station.center.x,topY-slab/2,station.center.z);
+    landing.rotation.y=-(angle+Math.PI/2);
+    landing.castShadow=true;landing.receiveShadow=true;group.add(landing);
   }
-  for(const l of [0,longitudinalSteps]){
-    for(let t=0;t<transverseSteps;t++){
-      quad(ix(0,l,t),ix(0,l,t+1),ix(1,l,t+1),ix(1,l,t));
-    }
-  }
-  const geometry=new THREE.BufferGeometry();
-  geometry.setAttribute("position",new THREE.Float32BufferAttribute(vertices,3));
-  geometry.setIndex(indices);geometry.computeVertexNormals();geometry.computeBoundingSphere();
-  const floor=addMesh(group,"Vomitoria | lane "+lane+" | continuous sloped corridor floor",geometry,material);
-  floor.userData={walkingSurface:"continuous sloped annular-to-radial passage",width:4.1,slabThickness:.75,wallBaseOverlap:.10,innerLandingRadius:46,outerLandingRadius:91,landingConnection:"continuous to both cavea stair limits"};
 }
 function makeCorridorWallFootings(group,lane,angle,material){
   // Continuous foundation shoes sit directly beneath both corridor walls.
@@ -245,7 +232,7 @@ export function buildCirculation(group,mats){
   const lanes=[0,Math.PI/2,Math.PI];
   for(let index=0;index<lanes.length;index++){
     const angle=lanes[index],lane=index+1;
-    makeContinuousCorridorFloor(group,lane,angle,mats.tufa);
+    makeSteppedCorridorFloor(group,lane,angle,mats.tufa);
     // Cavea geometry owns the stair flights and cheek walls; keep this
     // module focused on the connected corridor floor, walls and vault shell.
     makeCorridorWallFootings(group,lane,angle,mats.concrete);
