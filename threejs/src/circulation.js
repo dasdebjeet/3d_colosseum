@@ -45,8 +45,9 @@ function makeContinuousCorridorFloor(group,lane,angle,material){
   const quad=(a,b,c,d)=>indices.push(a,b,c,a,c,d);
   for(let l=0;l<longitudinalSteps;l++){
     for(let t=0;t<transverseSteps;t++){
-      quad(ix(0,l,t),ix(0,l+1,t),ix(0,l+1,t+1),ix(0,l,t+1));
-      quad(ix(1,l,t+1),ix(1,l+1,t+1),ix(1,l+1,t),ix(1,l,t));
+      // Top faces wind upward; underside faces wind downward.
+      quad(ix(0,l,t),ix(0,l,t+1),ix(0,l+1,t+1),ix(0,l+1,t));
+      quad(ix(1,l,t),ix(1,l+1,t),ix(1,l+1,t+1),ix(1,l,t+1));
     }
     quad(ix(0,l,0),ix(1,l,0),ix(1,l+1,0),ix(0,l+1,0));
     quad(ix(0,l+1,transverseSteps),ix(1,l+1,transverseSteps),ix(1,l,transverseSteps),ix(0,l,transverseSteps));
