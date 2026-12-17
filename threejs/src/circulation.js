@@ -18,7 +18,7 @@ function passageStation(t,angle){
   const tangent=new THREE.Vector3(tx/tangentLength,0,tz/tangentLength);
   const caveaT=(PASSAGE_INNER[0]-CAVEA_INNER[0]+t*(PASSAGE_OUTER[0]-PASSAGE_INNER[0]))/
     (CAVEA_OUTER[0]-CAVEA_INNER[0]);
-  const floorY=1.8+caveaT*(ROWS*RISE)-3.16; // recessed beneath the cavea tread line; vault crown meets seating underside
+  const floorY=1.8+caveaT*(ROWS*RISE)+.04;
   return {center:new THREE.Vector3(x,0,z),tangent,floorY};
 }
 function makeContinuousCorridorFloor(group,lane,angle,material){
