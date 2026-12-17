@@ -251,9 +251,39 @@ function makeSmallSeatingDoorway(group,name,center,tangent,radial,material){
   roof.name=name+" | continuous barrel-vault roof";
   roof.castShadow=true;roof.receiveShadow=true;tunnel.add(roof);
 
-  tunnel.userData={type:"seating vomitorium branch",clearWidth:2*halfWidth-2*wallThickness,
+  // A real arched stone portal marks the branch mouth at the annular-aisle
+  // end. The aperture matches the tunnel's clear width and remains open.
+  const portalWidth=2.62,portalHeight=2.45,clearWidth=2*halfWidth-2*wallThickness;
+  const jambHeight=1.45,archRise=.60,portalDepth=.34;
+  const portalShape=new THREE.Shape();
+  portalShape.moveTo(-portalWidth/2,0);
+  portalShape.lineTo(portalWidth/2,0);
+  portalShape.lineTo(portalWidth/2,portalHeight);
+  portalShape.lineTo(-portalWidth/2,portalHeight);
+  portalShape.closePath();
+  const portalOpening=new THREE.Path();
+  portalOpening.moveTo(-clearWidth/2,0);
+  portalOpening.lineTo(-clearWidth/2,jambHeight);
+  for(let i=0;i<=40;i++){
+    const theta=Math.PI-i*Math.PI/40;
+    portalOpening.lineTo(clearWidth/2*Math.cos(theta),jambHeight+archRise*Math.sin(theta));
+  }
+  portalOpening.lineTo(clearWidth/2,0);
+  portalOpening.closePath();
+  portalShape.holes.push(portalOpening);
+  const portalGeometry=new THREE.ExtrudeGeometry(portalShape,{
+    depth:portalDepth,bevelEnabled:false,curveSegments:40
+  });
+  portalGeometry.translate(0,0,-portalDepth/2);
+  const portal=new THREE.Mesh(portalGeometry,material);
+  portal.name=name+" | open arched portal to annular aisle";
+  portal.castShadow=true;portal.receiveShadow=true;
+  portal.position.set(0,0,-length/2);
+  tunnel.add(portal);
+
+  tunnel.userData={type:"seating vomitorium branch",clearWidth,
     clearHeight:spring+roofRise,passageLength:length,throughSeating:true,
-    connects:"annular circulation landing to seating opening"};
+    innerEnd:"open arched portal to annular aisle",outerEnd:"open mouth into seating"};
   return tunnel;
 }
 function cavea() {
@@ -415,7 +445,10 @@ function cavea() {
     const rx=rx0+(rx1-rx0)*seatT,ry=ry0+(ry1-ry0)*seatT;
     const radial=new THREE.Vector3(Math.cos(door.angle),0,Math.sin(door.angle));
     const tangent=new THREE.Vector3(-Math.sin(door.angle),0,Math.cos(door.angle));
-    const center=new THREE.Vector3(rx*Math.cos(door.angle),1.96+door.rowStart*.48,ry*Math.sin(door.angle));
+    // Match the annular praecinctio top exactly; the tunnel floor slab
+    // rises 180 mm from this local datum to meet the walkway surface.
+    const aisleTop=2.14+door.rowStart*.48;
+    const center=new THREE.Vector3(rx*Math.cos(door.angle),aisleTop-.18,ry*Math.sin(door.angle));
     makeSmallSeatingDoorway(caveaCourses,
       'Cavea | small vomitoria doorway '+(i+1)+' | register '+(register+1),
       center,tangent,radial,mats.pale);
