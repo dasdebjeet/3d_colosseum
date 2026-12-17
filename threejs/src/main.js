@@ -197,15 +197,16 @@ function makeSmallSeatingDoorway(group,name,center,tangent,radial,material){
   // entire volume; the floor, cheeks and barrel roof define the passage.
   const inward=radial.clone().negate();
   const basis=new THREE.Matrix4().makeBasis(tangent,new THREE.Vector3(0,1,0),inward);
-  const length=3.65, halfWidth=1.15, wallThickness=.18, spring=1.20, roofRise=.85;
+  const length=3.75, halfWidth=1.15, wallThickness=.18, spring=1.20, roofRise=.85;
   const tunnel=new THREE.Group();
   tunnel.name=name+" | recessed radial branch passage";
   tunnel.position.copy(center);
   tunnel.quaternion.setFromRotationMatrix(basis);
   group.add(tunnel);
 
-  // Five full-width stone treads climb from the annular/main route
-  // toward the seating mouth: one 480 mm rise per seating course.
+  // Four full-width stone treads climb across five seating courses.
+  // The lower portal opens onto the annular gallery; the upper portal
+  // emerges at the top of the fifth course.
   const treadCount=4, treadDepth=length/treadCount, treadRise=.48;
   for(let i=0;i<treadCount;i++){
     const tread=new THREE.Mesh(new THREE.BoxGeometry(2*halfWidth,.18,treadDepth+.025),mats.concrete);
@@ -263,7 +264,7 @@ function makeSmallSeatingDoorway(group,name,center,tangent,radial,material){
 
   // A real arched stone portal marks the branch mouth at the annular-aisle
   // end. The aperture matches the tunnel's clear width and remains open.
-  const portalWidth=2.62,portalHeight=2.45,clearWidth=2*halfWidth-2*wallThickness;
+  const portalWidth=2*halfWidth,portalHeight=2.45,clearWidth=2*halfWidth-2*wallThickness;
   const jambHeight=1.45,archRise=.60,portalDepth=.34;
   const portalShape=new THREE.Shape();
   portalShape.moveTo(-portalWidth/2,0);
@@ -464,7 +465,7 @@ function cavea() {
     const tangent=new THREE.Vector3(-Math.sin(door.angle),0,Math.cos(door.angle));
     // Match the annular praecinctio top exactly; the tunnel floor slab
     // rises 180 mm from this local datum to meet the walkway surface.
-    const aisleTop=2.14+door.rowStart*.48;
+    const aisleTop=2.10+door.rowStart*.48;
     const center=new THREE.Vector3(rx*Math.cos(door.angle),aisleTop-.18,ry*Math.sin(door.angle));
     makeSmallSeatingDoorway(caveaCourses,
       'Cavea | small vomitoria doorway '+(i+1)+' | register '+(register+1),
@@ -507,7 +508,7 @@ function cavea() {
     const t1=t0+aisleDepth/P.seatRadialSpan;
     const rxi=rx0+(rx1-rx0)*t0,ryi=ry0+(ry1-ry0)*t0;
     const rxo=rx0+(rx1-rx0)*t1,ryo=ry0+(ry1-ry0)*t1;
-    const y=1.84+.26+row*.48+.04;
+    const y=1.84+.26+row*.48;
     const meanRadius=Math.sqrt(((rxi+rxo)*.5)*((ryi+ryo)*.5));
     const halfOpen=Math.asin(2.85/meanRadius);
     const collapseStart=THREE.MathUtils.degToRad(200-22*(row/rows));
