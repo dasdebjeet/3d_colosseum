@@ -67,8 +67,8 @@ const P = {
   outerRx: 99, outerRy: 83, arenaRx: 43, arenaRy: 27,
   bays: 80, facadeDepth: 4.2, facadeLevels: [0, 12, 24, 36],
   levelHeights: [12, 12, 12, 12.5],
-  caveaRows: 48, seatStart: 12, seatEnd: 36, seatRadialSpan: 11.25,
-  seatStartSoffit: 7.75, seatEndTop: 16.13, seatRows: 24,
+  caveaRows: 48, seatStart: 0, seatEnd: 48, seatRadialSpan: 45,
+  seatStartSoffit: 1.84, seatEndTop: 24.66, seatRows: 48,
   ringWall1Crown: 7.30, ringWall2Head: 17.21,
   ringWallSpacingExtra: 1.25
 };
@@ -134,8 +134,9 @@ function makeArch(group, name, center, tangent, normal, width, rise, springY, de
   return addMesh(group,geometry,material,name);
 }
 function cavea() {
-  // Direct port of build_cavea(): 48 structural rows, with 24 individually
-  // modelled seating treads between Ring Walls 1 and 2.
+  // Complete 48-row cavea: lower, middle and upper seating tiers extend
+  // across the full radial seating envelope, with praecinctiones at rows
+  // 12, 24 and 36. Every tread is a full-depth stone course.
   const rows=P.caveaRows, rx0=P.arenaRx+3, ry0=P.arenaRy+3;
   const rx1=P.outerRx-8, ry1=P.outerRy-8;
   const ellipse=(rx,rz,a,y)=>new THREE.Vector3(rx*Math.cos(a),y,rz*Math.sin(a));
@@ -224,21 +225,24 @@ function cavea() {
       riser.userData={rowIndex:row,bayModules:intervals.length,riserBottom:previousTop,riserTop:top,detail:"130 mm exposed stone riser faces with open bay joints"};
     }
   }
-  // Four radial vomitoria; the fourth narrows out in the uppermost seating rows.
+  // Four radial vomitoria align with the 48 structural seating pitches.
+  // The southern route is progressively lost in the collapsed seating sector;
+  // the north, east and west flights remain continuous to the upper cavea.
   for(let row=0;row<rows;row++){
-    const t=(row+.5)/rows,rx=rx0+(rx1-rx0)*t,ry=ry0+(ry1-ry0)*t,y=1.84+.26+row*.48-.02;
+    const t=(row+.5)/rows,rx=rx0+(rx1-rx0)*t,ry=ry0+(ry1-ry0)*t;
+    const treadTop=2.10+row*.48,stepY=treadTop-.24;
     for(let lane=0;lane<4;lane++){
       if(row>=30&&lane===3)continue;
       const a=lane*Math.PI/2,p=ellipse(rx,ry,a,y);
       // One tread occupies one structural-row pitch (about 0.94 m), rather
       // than overlapping several rows as the previous 4.6 m block did.
-      const step=box(seating,'Vomitorium | lane '+(lane+1)+' | step '+(row+1),p.x,p.y,p.z,2.15,.24,.88,mats.pale);
+      const step=box(seating,'Vomitorium | lane '+(lane+1)+' | full-rise stair tread '+(row+1),p.x,stepY,p.z,2.15,.48,.98,mats.pale);
       step.rotation.y=-(a+Math.PI/2);
       for(const side of [-1,1]){
         // Cheeks sit immediately beside the 2.15 m stair clear width.
         const tangentX=-Math.sin(a),tangentZ=Math.cos(a);
         const cheek=box(seating,'Vomitorium | lane '+(lane+1)+' | cheek wall | row '+(row+1),
-          p.x+side*1.22*tangentX,y+.34,p.z+side*1.22*tangentZ,.28,.72,.88,mats.tufa);
+          p.x+side*1.22*tangentX,treadTop+.12,p.z+side*1.22*tangentZ,.28,.72,.98,mats.tufa);
         cheek.rotation.y=-(a+Math.PI/2);
       }
     }
