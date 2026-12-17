@@ -20,14 +20,14 @@ async function openPreview(page) {
   // are fully initialized. Wait for the capture API rather than racing the
   // first camera/visibility operation against module initialization.
   await page.waitForFunction(() => Boolean(window.__colosseumVisualCapture?.camera &&
-    window.__colosseumVisualCapture?.controls), null, { timeout: 30000 });
+    window.__colosseumVisualCapture?.controls), null, { timeout: 120000 });
   // Give WebGL a short, bounded window to render; do not wait for network-idle
   // because animation frames and external font/CDN requests can keep it busy.
   await page.waitForTimeout(1800);
 }
 
 async function capture(page, name, description) {
-  const viewportOnly = /^(02-section-cut|03-section-oblique|07-cavea-tiers|08-radial-vaults-circulation|09-seating-substructure-detail|12-reference14-annular-circulation|13-reference14-seating-load|10-plan-reference20|11-elevation-reference20)$/.test(name);
+  const viewportOnly = /^(02-section-cut|03-section-oblique|07-cavea-tiers|08-radial-vaults-circulation|09-seating-substructure-detail|12-reference14-annular-circulation|13-reference14-seating-load|14-reference12-northern-vomitorium-seating|10-plan-reference20|11-elevation-reference20)$/.test(name);
   if (viewportOnly) {
     await page.locator("#viewport").screenshot({
       path: `${out}/${name}.png`,
@@ -256,7 +256,7 @@ try {
     capturedAt: new Date().toISOString(),
     screenshots: results,
     errors,
-    capture_complete: results.length === 13 && !errors.some(e => e.type.endsWith("pageerror")),
+    capture_complete: results.length === 14 && !errors.some(e => e.type.endsWith("pageerror")),
     visual_acceptance: "manual screenshot inspection required"
   };
   await writeFile(`${out}/visual-report.json`, JSON.stringify(report, null, 2));
