@@ -588,11 +588,11 @@ function cavea() {
     connector.userData={networkEdge:true,from:'outer annular gallery',to:'secondary vomitorium branch',
       clearWidth:2.30,continuousWalkingSurface:true,register:register+1};
   }
-  // Connect each small vomitorium's low (annular-gallery) mouth directly
-  // to the matching ring-wall walking floor. The tunnel already contains the
-  // descending four-riser stair from the seating side; the annular gallery
-  // is at the same datum as this low portal, so another falling flight here
-  // was geometrically wrong and dropped below the gallery.
+  // Continue each small vomitorium from its inner portal to the next
+  // concentric ring-wall floor. The ring-wall bearing floor is 260 mm below
+  // the praecinctio datum; calculate its true inner edge from the same
+  // elliptical ring radii used by inner-structure.js and overlap the final
+  // tread into that floor so the route is physically continuous.
   for(let doorIndex=0;doorIndex<doorwaySpecs.length;doorIndex++){
     const door=doorwaySpecs[doorIndex];
     const register=Math.floor(door.rowStart/12);
@@ -600,29 +600,56 @@ function cavea() {
     const seatRowDepth=(P.seatRadialSpan-3*3.0)/rows;
     const midT=(seatRowDepth*midRow+3.0*register)/P.seatRadialSpan;
     const midRx=rx0+(rx1-rx0)*midT,midRy=ry0+(ry1-ry0)*midT;
-    const {tangent,radial}=smallVomitoriumBasis(midRx,midRy,door.angle);
+    const {radial}=smallVomitoriumBasis(midRx,midRy,door.angle);
     const inward=radial.clone().negate().normalize();
     const up=new THREE.Vector3(0,1,0);
     const localTangent=up.clone().cross(inward).normalize();
     const basis=new THREE.Matrix4().makeBasis(localTangent,up,inward);
     const aisleTop=2.10+door.rowStart*.48;
+    const floorTop=1.84+door.rowStart*.48;
     const center=new THREE.Vector3(midRx*Math.cos(door.angle),aisleTop-.18,midRy*Math.sin(door.angle));
-    const threshold=new THREE.Group();
-    threshold.name="Small vomitorium "+(doorIndex+1)+" | connected annular-gallery threshold";
-    threshold.position.copy(center);
-    threshold.quaternion.setFromRotationMatrix(basis);
-    caveaAisles.add(threshold);
+    const stairGroup=new THREE.Group();
+    stairGroup.name="Small vomitorium "+(doorIndex+1)+" | descending stair to next ring-wall floor";
+    stairGroup.position.copy(center);
+    stairGroup.quaternion.setFromRotationMatrix(basis);
+    caveaAisles.add(stairGroup);
 
-    // Local -Z is outward from the inner portal into the annular gallery.
-    // This stone threshold overlaps the existing radial connector and the
-    // annular walking slab, forming one continuous, level walking surface.
-    const landing=new THREE.Mesh(new THREE.BoxGeometry(2.30,.36,2.25),mats.pale);
-    landing.name="Small vomitorium "+(doorIndex+1)+" | level landing physically joined to ring-wall gallery";
-    landing.position.set(0,.0,-2.05);
-    landing.castShadow=true;landing.receiveShadow=true;
-    landing.userData={networkNode:true,connectsTo:"matching annular ring-wall walking floor",
-      walkingSurfaceY:aisleTop,register:register+1,doorwayIndex:doorIndex+1};
-    threshold.add(landing);
+    // Ring-wall inner bearing-floor edge, using the same radii, bearing
+    // offset and 3.10 m annular floor width as buildArcadeStory().
+    const targetRow=door.rowStart+12;
+    const targetT=targetRow/P.caveaRows;
+    const ringOffset=targetRow===12?-1.25:targetRow===36?1.25:0;
+    const ringRx=P.arenaRx+3+(P.outerRx-8-(P.arenaRx+3))*targetT+ringOffset;
+    const ringRy=P.arenaRy+3+(P.outerRy-8-(P.arenaRy+3))*targetT+ringOffset;
+    const floorInnerRx=ringRx+.72-1.55;
+    const floorInnerRy=ringRy+.72-1.55;
+    const floorEdge=new THREE.Vector3(floorInnerRx*Math.cos(door.angle),floorTop,
+      floorInnerRy*Math.sin(door.angle));
+    const floorEdgeZ=floorEdge.clone().sub(center).dot(inward);
+    const startZ=-3.08;
+    const endZ=floorEdgeZ-.28; // extend the last tread 280 mm onto the ring floor
+    const run=Math.abs(endZ-startZ);
+    const stepCount=3;
+    const treadDepth=run/stepCount;
+    const rise=(aisleTop-floorTop)/stepCount;
+    const stairWidth=2.30;
+    for(let stepIndex=0;stepIndex<stepCount;stepIndex++){
+      const top=aisleTop-(stepIndex+1)*rise;
+      const z=startZ-(stepIndex+.5)*treadDepth;
+      const tread=new THREE.Mesh(new THREE.BoxGeometry(stairWidth,.20,treadDepth+.08),mats.pale);
+      tread.name="Small vomitorium "+(doorIndex+1)+" | ring-wall stair tread "+(stepIndex+1)+" of "+stepCount;
+      tread.position.set(0,top-.10-(aisleTop-.18),z);
+      tread.castShadow=true;tread.receiveShadow=true;stairGroup.add(tread);
+      for(const side of [-1,1]){
+        const cheek=new THREE.Mesh(new THREE.BoxGeometry(.16,.42,treadDepth+.08),mats.tufa);
+        cheek.name="Small vomitorium "+(doorIndex+1)+" | ring-wall stair cheek "+(stepIndex+1)+" | "+(side<0?"left":"right");
+        cheek.position.set(side*(stairWidth/2-.08),top+.12-(aisleTop-.18),z);
+        cheek.castShadow=true;cheek.receiveShadow=true;stairGroup.add(cheek);
+      }
+    }
+    stairGroup.userData={networkEdge:true,from:"small vomitorium inner portal",
+      to:"next concentric ring-wall bearing floor",startElevation:aisleTop,
+      endElevation:floorTop,register:register+1,doorwayIndex:doorIndex+1};
   }
 
   // Four radial vomitoria align with the 48 structural seating pitches.
