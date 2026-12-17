@@ -45,18 +45,44 @@ function annularFloor(group,name,rx0,ry0,rx1,ry1,y,thickness,material,segments=6
   return mesh(group,name,v,idx,material);
 }
 function annularWall(group,name,rx,ry,innerOffset,outerOffset,z0,z1,material,segments=640){
-  const v=[],idx=[],loops=[[innerOffset,z0],[outerOffset,z0],[innerOffset,z1],[outerOffset,z1]];
-  for(const [offset,z] of loops)for(let i=0;i<=segments;i++){
-    const a=i/segments*Math.PI*2,n=normalAt(rx,ry,a),p=ellipse(rx,ry,a).addScaledVector(n,offset);
-    v.push(p.x,z,p.z);
+  // Build the annular bearing wall as separate arc segments, leaving full
+  // radial throats at the exact vomitorium centre-lines.
+  const passageAngles=[0,Math.PI/2,Math.PI,3*Math.PI/2];
+  const halfAngle=Math.asin(2.85/Math.sqrt(rx*ry));
+  const cuts=passageAngles.map(a=>[a-halfAngle,a+halfAngle]);
+  const pieces=[];
+  let cursor=0;
+  for(const [a0,a1] of cuts){
+    const lo=Math.max(0,a0),hi=Math.min(Math.PI*2,a1);
+    if(lo>cursor)pieces.push([cursor,lo]);
+    cursor=Math.max(cursor,hi);
   }
-  const s=segments+1,f=(a,b,c,d)=>idx.push(a,b,c,a,c,d);
-  for(let i=0;i<segments;i++){const j=i+1;
-    f(i,j,s+j,s+i);f(2*s+i,3*s+i,3*s+j,2*s+j);
-    f(i,2*s+i,2*s+j,j);f(s+j,3*s+j,3*s+i,s+i);
+  if(cursor<Math.PI*2)pieces.push([cursor,Math.PI*2]);
+  // Handle the wraparound opening at 0/2π by trimming both ends.
+  const trim=cuts.find(([a])=>a<0);
+  const wrap=halfAngle;
+  if(trim){
+    if(pieces.length)pieces[pieces.length-1][1]=Math.PI*2-wrap;
+    if(pieces.length)pieces[0][0]=wrap;
   }
-  f(0,s,3*s,2*s);const e=segments;f(e,2*s+e,3*s+e,s+e);
-  return mesh(group,name,v,idx,material);
+  for(let part=0;part<pieces.length;part++){
+    const [a0,a1]=pieces[part];
+    if(a1-a0<.002)continue;
+    const steps=Math.max(4,Math.ceil(segments*(a1-a0)/(Math.PI*2)));
+    const v=[],idx=[],loops=[[innerOffset,z0],[outerOffset,z0],[innerOffset,z1],[outerOffset,z1]];
+    for(const [offset,z] of loops)for(let i=0;i<=steps;i++){
+      const a=a0+(a1-a0)*i/steps,n=normalAt(rx,ry,a),p=ellipse(rx,ry,a).addScaledVector(n,offset);
+      v.push(p.x,z,p.z);
+    }
+    const stride=steps+1,f=(a,b,c,d)=>idx.push(a,b,c,a,c,d);
+    for(let i=0;i<steps;i++){const j=i+1;
+      f(i,j,stride+j,stride+i);f(2*stride+i,3*stride+i,3*stride+j,2*stride+j);
+      f(i,2*stride+i,2*stride+j,j);f(stride+j,3*stride+j,3*stride+i,stride+i);
+    }
+    f(0,stride,3*stride,2*stride);const e=steps;f(e,2*stride+e,3*stride+e,stride+e);
+    const wall=mesh(group,v,idx,material);
+    wall.name=name+` | uninterrupted arc segment ${part+1}`;
+  }
 }
 function archRing(group,name,center,tangent,normal,width,rise,spring,depth,material,steps=16){
   const v=[],idx=[],half=width/2;
@@ -150,18 +176,30 @@ function buildArcadeStory(group,level,offsetY,mats){
   // arcade crown so the arch openings stay visibly open through the gallery.
   annularWall(group,`Ambulacrum L${level} | 2.8 m thick annular bearing wall`,rx,ry,BEARING-1.4,BEARING+1.4,
     wallBottom,wallTop,mats.tufa,Math.max(640,BAYS*8));
+  const passageAngles=[0,Math.PI/2,Math.PI,3*Math.PI/2];
+  const throatHalfAngle=Math.asin(2.85/Math.sqrt(rx*ry));
   for(let i=0;i<BAYS;i++){
-    const a=2*Math.PI*i/BAYS,t=tangentAt(rx,ry,a),n=normalAt(rx,ry,a),p=ellipse(rx,ry,a).addScaledVector(n,BEARING);
-    const pierTop=spring+.15,pierBase=floorTop-.30;
-    const pierCenter=new THREE.Vector3(p.x,(pierTop+pierBase)/2,p.z);
-    addBlock(group,`Ambulacrum L${level} | full-depth bearing pier ${i+1}`,pierCenter,t,n,2.0,2.55,pierTop-pierBase,mats.tufa);
-    const aa=2*Math.PI*(i+.5)/BAYS,tt=tangentAt(rx,ry,aa),nn=normalAt(rx,ry,aa),c=ellipse(rx,ry,aa).addScaledVector(nn,BEARING);
+    const a=2*Math.PI*i/BAYS;
+    const pierBlocked=passageAngles.some(angle=>{
+      const delta=Math.atan2(Math.sin(a-angle),Math.cos(a-angle));
+      return Math.abs(delta)<throatHalfAngle+.035;
+    });
+    if(!pierBlocked){
+      const t=tangentAt(rx,ry,a),n=normalAt(rx,ry,a),p=ellipse(rx,ry,a).addScaledVector(n,BEARING);
+      const pierTop=spring+.15,pierBase=floorTop-.30;
+      const pierCenter=new THREE.Vector3(p.x,(pierTop+pierBase)/2,p.z);
+      addBlock(group,`Ambulacrum L${level} | full-depth bearing pier ${i+1}`,pierCenter,t,n,2.0,2.55,pierTop-pierBase,mats.tufa);
+    }
+    const aa=2*Math.PI*(i+.5)/BAYS;
+    const archBlocked=passageAngles.some(angle=>{
+      const delta=Math.atan2(Math.sin(aa-angle),Math.cos(aa-angle));
+      return Math.abs(delta)<throatHalfAngle+.055;
+    });
+    if(archBlocked)continue;
+    const tt=tangentAt(rx,ry,aa),nn=normalAt(rx,ry,aa),c=ellipse(rx,ry,aa).addScaledVector(nn,BEARING);
     const spacing=2*Math.PI/BAYS*Math.hypot(rx*Math.sin(aa),ry*Math.cos(aa));
     const gap=Math.min(.95,Math.max(.35,spacing-1.35)),width=spacing-gap;
     archRing(group,`Ambulacrum L${level} | bay ${i+1} | 2.6 m deep voussoir arch`,c,tt,nn,width,2.15,spring,2.6,mats.concrete,24);
-    // Match the actual extrados crown (2.15 m intrados rise + 0.82 m
-    // voussoir band). The spandrel overlaps both the arch crown and bearing
-    // ring, avoiding the previous negative-height/inverted masonry block.
     const crown=spring+2.15+.82;
     const sb=crown-.08,st=wallBottom+.10;
     const blockCenter=c.clone();blockCenter.y=(sb+st)/2;
