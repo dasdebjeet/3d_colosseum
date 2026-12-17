@@ -441,7 +441,7 @@ applyTheme("dark");
 const allMaterials=[];
 scene.traverse(o=>{if(o.isMesh){const ms=Array.isArray(o.material)?o.material:[o.material];allMaterials.push(...ms);}});
 const defaults=allMaterials.map(m=>m.wireframe);
-const sectionPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+const sectionPlane = new THREE.Plane(new THREE.Vector3(1, 0, 0), 0);
 let savedSectionView = null;
 // Complete the capture API after the scene and clipping materials are built.
 if (visualCapture) {
@@ -472,7 +472,7 @@ const exteriorView = () => narrowViewport()
   ? { position: new THREE.Vector3(0, 180, 440), target: new THREE.Vector3(0, 18, 0) }
   : { position: new THREE.Vector3(0, 112, 245), target: new THREE.Vector3(0, 18, 0) };
 const sectionView = () => narrowViewport()
-  ? { position: new THREE.Vector3(0, 54, -205), target: new THREE.Vector3(0, 13, 0) }
+  ? { position: new THREE.Vector3(205, 54, 0), target: new THREE.Vector3(0, 13, 0) }
   : { position: new THREE.Vector3(44, 42, -105), target: new THREE.Vector3(0, 13, 0) };
 const initial=exteriorView();
 camera.position.copy(initial.position);
