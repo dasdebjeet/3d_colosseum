@@ -141,35 +141,36 @@ function makeContinuousSideWall(group,lane,angle,side,material){
   wall.userData={continuous:true,wallHeight:height,wallThickness:halfThickness*2,stations:longitudinalSteps+1};
 }
 function makeTransverseRib(group,name,station,angle,material){
+  // One solid portal arch, extruded through the same radial thickness as the
+  // barrel shell. Its springings terminate on the cheek-wall centre-lines;
+  // there is no second, smaller arch profile nested inside the opening.
   const radial=new THREE.Vector3(Math.cos(angle),0,Math.sin(angle));
   const tangent=station.tangent;
-  const vertices=[],indices=[],steps=64;
-  for(const side of [-1,1])for(const ring of [0,1]){
-    const half=1.9+ring*.35,rise=1.80+ring*.35;
+  const vertices=[],indices=[],steps=96,half=2.05,rise=1.80,depth=.84;
+  for(const side of [-1,1]){
     for(let i=0;i<=steps;i++){
       const a=Math.PI*i/steps;
-      // Arch springings bear on the side-wall impost course. The former
-      // +1.9 m spring line sat well below the wall heads and left a visible
-      // unsupported gap at both ends of every transverse rib.
-      const u=half*Math.cos(a),y=station.floorY+4.30+rise*Math.sin(a);
-      const p=station.center.clone().addScaledVector(tangent,u).addScaledVector(radial,side*.42);
+      const u=half*Math.cos(a);
+      const y=station.floorY+4.30+rise*Math.sin(a);
+      const p=station.center.clone().addScaledVector(tangent,u)
+        .addScaledVector(radial,side*depth/2);
       vertices.push(p.x,y,p.z);
     }
   }
-  const n=steps+1,layer=2*n,ix=(side,ring,i)=>side*layer+ring*n+i;
-  const face=(a,b,c,d)=>indices.push(a,b,c,a,c,d);
+  const n=steps+1;
+  const quad=(a,b,c,d)=>indices.push(a,b,c,a,c,d);
   for(let i=0;i<steps;i++){
-    face(ix(0,0,i),ix(0,0,i+1),ix(0,1,i+1),ix(0,1,i));
-    face(ix(1,0,i+1),ix(1,0,i),ix(1,1,i),ix(1,1,i+1));
-    face(ix(0,0,i),ix(1,0,i),ix(1,0,i+1),ix(0,0,i+1));
-    face(ix(0,1,i+1),ix(1,1,i+1),ix(1,1,i),ix(0,1,i));
+    quad(i,i+1,n+i+1,n+i);
   }
-  face(ix(0,0,0),ix(0,1,0),ix(1,1,0),ix(1,0,0));
-  face(ix(0,0,steps),ix(1,0,steps),ix(1,1,steps),ix(0,1,steps));
+  // Close the two arch springings, forming one extruded arch web.
+  indices.push(0,n,n+steps,0,n+steps,steps);
   const geometry=new THREE.BufferGeometry();
   geometry.setAttribute("position",new THREE.Float32BufferAttribute(vertices,3));
   geometry.setIndex(indices);geometry.computeVertexNormals();geometry.computeBoundingSphere();
-  return addMesh(group,name,geometry,material);
+  const arch=addMesh(group,name,geometry,material);
+  arch.userData={singleProfile:true,clearSpan:4.10,rise:rise,radialDepth:depth,
+    springingDatum:"cheek-wall head +4.30 m"};
+  return arch;
 }
 function makeContinuousBarrelWeb(group,lane,angle,material){
   const longitudinalSteps=128,transverseSteps=64;
@@ -202,7 +203,7 @@ function makeContinuousBarrelWeb(group,lane,angle,material){
         const station=passageStation(t,angle);
         for(let transverse=0;transverse<=transverseSteps;transverse++){
           const theta=Math.PI*transverse/transverseSteps;
-          const offset=-1.9*Math.cos(theta);
+          const offset=-2.05*Math.cos(theta);
           const p=station.center.clone().addScaledVector(station.tangent,offset);
           const normal=station.tangent.clone().multiplyScalar(-Math.cos(theta))
             .add(new THREE.Vector3(0,Math.sin(theta),0)).normalize();
@@ -235,7 +236,7 @@ function makeContinuousBarrelWeb(group,lane,angle,material){
       `Vomitoria | lane ${lane} | covered flight vault ${segment+1} of 4`,
       geometry,material);
     web.userData={floorDatum:"procedural wall-base profile; not a surveyed floor",
-      springingDatum:"raised side-wall head +4.30 m",intradosRise:1.80,shellThickness:.72,
+      springingDatum:"raised side-wall head +4.30 m",intradosRise:1.80,shellThickness:.72,clearSpan:4.10,
       landingOpenings:3,segment:[startT,endT]};
   }
 }
