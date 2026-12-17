@@ -229,7 +229,8 @@ function cavea() {
     // passage, wall thickness and foundation shoes must not be buried by seats.
     const meanRadius=Math.sqrt(((innerRx+outerRx)*.5)*((innerRy+outerRy)*.5));
     const openingHalfAngle=Math.asin(2.85/meanRadius);
-    const openingCenters=[-Math.PI*2,0,Math.PI/2,Math.PI,Math.PI*2];
+    const landingBand=[10,11,12,13,22,23,24,25,34,35,36,37].includes(row);
+    const openingCenters=landingBand?[-Math.PI*2,0,Math.PI/2,Math.PI,Math.PI*2]:[];
     for(let bay=0;bay<P.bays;bay++){
       const a0=bay*bayAngle+jointGap,a1=(bay+1)*bayAngle-jointGap;
       const mid=(a0+a1)*.5;
