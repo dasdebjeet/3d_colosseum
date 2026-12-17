@@ -50,7 +50,7 @@ function makeSteppedCorridorFloor(group,lane,angle,material){
   }
   // Three broad, genuinely level landings at the register breaks.
   for(let register=1;register<=3;register++){
-    const radialStart=register*12, radialCenter=radialStart+1.5;
+    const radialStart=register*12-3, radialCenter=radialStart+1.5;
     const t=(radialCenter-3)/38, station=passageStation(t,angle);
     const topY=2.10+register*12*RISE;
     const landing=new THREE.Mesh(new THREE.BoxGeometry(width,slab,3.02),material);
@@ -251,7 +251,6 @@ export function buildCirculation(group,mats){
       makeTransverseRib(group,`Vomitoria | lane ${lane} | transverse arch rib ${segment+1}`,station,angle,mats.concrete);
     }
     makeContinuousBarrelWeb(group,lane,angle,mats.concrete);
-    makePassageStairTreads(group,lane,angle,mats.pale);
     for(const t of [0,.25,.5,.75,1]){
       const station=passageStation(t,angle);
       for(const side of [-1,1]){
