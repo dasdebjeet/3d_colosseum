@@ -102,6 +102,27 @@ const P = {
 function ellipsePoint(rx, ry, a, y=0) {
   return new THREE.Vector3(rx * Math.cos(a), y, ry * Math.sin(a));
 }
+
+// Measure vomitorium clear width in the local tangent plane of the elliptical
+// seating course. This keeps every course opening exactly registered to the
+// 2.30 m passage, including the oblique east/west branches.
+function ellipseHalfAngleForTangentWidth(rx, ry, angle, halfWidth) {
+  const center = ellipsePoint(rx, ry, angle);
+  const tangent = new THREE.Vector3(-rx * Math.sin(angle), 0, ry * Math.cos(angle)).normalize();
+  let lo = 0, hi = Math.min(Math.PI / 3, halfWidth / Math.min(rx, ry) * 2);
+  for (let i = 0; i < 32; i++) {
+    const mid = (lo + hi) / 2;
+    const point = ellipsePoint(rx, ry, angle + mid);
+    const projected = point.clone().sub(center).dot(tangent);
+    if (projected < halfWidth) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+const SMALL_VOMITORIA_DOORWAYS = [0, 12, 24, 36].flatMap(rowStart =>
+  [.62, 2.50].map(angle => ({ angle, rowStart }))
+);
 function addMesh(group, geometry, material, name, position) {
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = name;
@@ -413,15 +434,11 @@ function cavea() {
       // courses to form genuine short portals rather than surface decoration.
       // All eight openings share one seating-course datum, creating a
       // deliberate, continuous line across the upper northern seating arc.
-      const smallDoorways=[
-        {angle:.62,rowStart:0},{angle:2.50,rowStart:0},
-        {angle:.62,rowStart:12},{angle:2.50,rowStart:12},
-        {angle:.62,rowStart:24},{angle:2.50,rowStart:24},
-        {angle:.62,rowStart:36},{angle:2.50,rowStart:36}
-      ];
+      const smallDoorways = SMALL_VOMITORIA_DOORWAYS;
       for(const door of smallDoorways){
         if(row<door.rowStart||row>=door.rowStart+5)continue;
-        const halfDoor=Math.asin(1.15/meanRadius);
+        const rowCenterRx=(innerRx+outerRx)*.5,rowCenterRy=(innerRy+outerRy)*.5;
+        const halfDoor=ellipseHalfAngleForTangentWidth(rowCenterRx,rowCenterRy,door.angle,1.15);
         const cut0=door.angle-halfDoor,cut1=door.angle+halfDoor;
         pieces=pieces.flatMap(([lo,hi])=>{
           if(cut1<=lo||cut0>=hi)return [[lo,hi]];
@@ -438,7 +455,8 @@ function cavea() {
       // otherwise the five-course tunnel would discharge into solid seats.
       for(const door of smallDoorways){
         if(row<door.rowStart+4||row>=door.rowStart+12)continue;
-        const halfAisle=Math.asin(1.15/meanRadius);
+        const rowCenterRx=(innerRx+outerRx)*.5,rowCenterRy=(innerRy+outerRy)*.5;
+        const halfAisle=ellipseHalfAngleForTangentWidth(rowCenterRx,rowCenterRy,door.angle,1.15);
         const cut0=door.angle-halfAisle,cut1=door.angle+halfAisle;
         pieces=pieces.flatMap(([lo,hi])=>{
           if(cut1<=lo||cut0>=hi)return [[lo,hi]];
@@ -475,12 +493,7 @@ function cavea() {
   // Build eight short branch passages inside the matching five-course
   // voids. Each passage begins at an annular landing datum and opens through
   // the seating block; two are repeated in each of the four registers.
-  const doorwaySpecs=[
-      {angle:.62,rowStart:0},{angle:2.50,rowStart:0},
-      {angle:.62,rowStart:12},{angle:2.50,rowStart:12},
-      {angle:.62,rowStart:24},{angle:2.50,rowStart:24},
-      {angle:.62,rowStart:36},{angle:2.50,rowStart:36}
-    ];
+  const doorwaySpecs = SMALL_VOMITORIA_DOORWAYS;
   const doorwayAisleDepth=3.0;
   const doorwayRowDepth=(P.seatRadialSpan-3*doorwayAisleDepth)/rows;
   for(let i=0;i<doorwaySpecs.length;i++){
