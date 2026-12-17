@@ -18,7 +18,7 @@ function passageStation(t,angle){
   const tangent=new THREE.Vector3(tx/tangentLength,0,tz/tangentLength);
   const caveaT=(PASSAGE_INNER[0]-CAVEA_INNER[0]+t*(PASSAGE_OUTER[0]-PASSAGE_INNER[0]))/
     (CAVEA_OUTER[0]-CAVEA_INNER[0]);
-  const floorY=1.8+caveaT*(ROWS*RISE)+.04;
+  const floorY=1.8+caveaT*(ROWS*RISE)+.04-4.10;
   return {center:new THREE.Vector3(x,0,z),tangent,floorY};
 }
 function makeContinuousCorridorFloor(group,lane,angle,material){
@@ -212,6 +212,28 @@ function makeContinuousBarrelWeb(group,lane,angle,material){
       landingOpenings:3,segment:[startT,endT]};
   }
 }
+function makeVomitoriumLandingStairs(group,lane,angle,material){
+  // Each landing stair rises from the recessed radial passage to the
+  // corresponding praecinctio datum. The stair remains inside the passage
+  // envelope; it is not laid over the exposed seating surface.
+  const rowDepth=(45-3*3)/ROWS;
+  const aisleDepth=3;
+  const riseTotal=4.10,steps=12,stepRise=riseTotal/steps,stepRun=.42;
+  for(const row of [12,24,36]){
+    const passageT=((row/ROWS)*45-3)/38;
+    const station=passageStation(passageT,angle);
+    const radial=new THREE.Vector3(Math.cos(angle),0,Math.sin(angle));
+    const topY=1.84+row*RISE;
+    for(let i=0;i<steps;i++){
+      const center=station.center.clone().addScaledVector(radial,(i+.5-steps/2)*stepRun);
+      const step=new THREE.Mesh(new THREE.BoxGeometry(3.15,stepRise,stepRun+.035),material);
+      step.name=`Vomitorium | lane ${lane} | enclosed landing stair | tier ${row/12} | step ${i+1}`;
+      step.position.set(center.x,topY-riseTotal+(i+.5)*stepRise,center.z);
+      step.rotation.y=-(angle+Math.PI/2);
+      step.castShadow=true;step.receiveShadow=true;group.add(step);
+    }
+  }
+}
 export function buildCirculation(group,mats){
   // Three surviving radial access routes. The southernmost passage is omitted
   // with the collapsed seating sector; no unsupported floor datum is invented.
@@ -237,6 +259,7 @@ export function buildCirculation(group,mats){
       makeTransverseRib(group,`Vomitoria | lane ${lane} | transverse arch rib ${segment+1}`,station,angle,mats.concrete);
     }
     makeContinuousBarrelWeb(group,lane,angle,mats.concrete);
+    makeVomitoriumLandingStairs(group,lane,angle,mats.pale);
     for(const t of [0,.25,.5,.75,1]){
       const station=passageStation(t,angle);
       for(const side of [-1,1]){
