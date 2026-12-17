@@ -700,19 +700,27 @@ function cavea() {
     stairWalls.name='Primary radial stair | lane '+(lane+1)+' | stepped retaining-wall pair';
     stairWalls.rotation.y=-stairAngle;
     seating.add(stairWalls);
+    // In each rotated stair group, local +X is the lane's radial axis.
+    // East/west routes therefore use the ellipse X radius; north/south
+    // routes must use its Y radius. Using rx for every lane displaced the
+    // north/south retaining walls away from their actual tread centre-lines.
+    const laneUsesXRadius=lane===0||lane===2;
+    const radialStart=laneUsesXRadius?rx0:ry0;
+    const radialEnd=laneUsesXRadius?rx1:ry1;
     for(let register=0;register<4;register++){
       if(lane===3&&register===3)continue;
       const firstRow=register*12,lastRow=firstRow+11;
       const profile=[];
       for(let row=firstRow;row<=lastRow;row++){
         const seatT=(seatRowDepth*(row+.5)+aisleDepth*Math.floor(row/12))/P.seatRadialSpan;
-        const rx=rx0+(rx1-rx0)*seatT;
+        const radial=radialStart+(radialEnd-radialStart)*seatT;
         const treadTop=2.10+row*.48;
-        profile.push([rx,treadTop+.20]);
+        profile.push([radial,treadTop+.20]);
       }
       const firstT=(seatRowDepth*firstRow+aisleDepth*register)/P.seatRadialSpan;
       const lastT=(seatRowDepth*(lastRow+1)+aisleDepth*register)/P.seatRadialSpan;
-      const x0=rx0+(rx1-rx0)*firstT,x1=rx0+(rx1-rx0)*lastT;
+      const x0=radialStart+(radialEnd-radialStart)*firstT;
+      const x1=radialStart+(radialEnd-radialStart)*lastT;
       for(const side of [-1,1]){
         const shape=new THREE.Shape();
         shape.moveTo(x0,1.84);
