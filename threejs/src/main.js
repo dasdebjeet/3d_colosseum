@@ -485,12 +485,16 @@ function cavea() {
     // ambulatory. Its inner end overlaps the branch threshold; its outer end
     // overlaps the gallery floor, so the route is physically continuous.
     const registerStartT=(doorwayRowDepth*door.rowStart+doorwayAisleDepth*register)/P.seatRadialSpan;
-    const connectorT=registerStartT+1.30/P.seatRadialSpan;
+    // Carry the landing fully across the annular bearing-wall thickness
+    // and well into the outer gallery. The former 2.6 m slab only overlapped
+    // the gallery floor by about half a metre, leaving a fragile edge junction.
+    const connectorLength=4.80;
+    const connectorT=registerStartT+(connectorLength/2)/P.seatRadialSpan;
     const connectorRx=rx0+(rx1-rx0)*connectorT;
     const connectorRy=ry0+(ry1-ry0)*connectorT;
     const connectorCenter=new THREE.Vector3(
       connectorRx*Math.cos(door.angle),aisleTop-.18,connectorRy*Math.sin(door.angle));
-    const connector=new THREE.Mesh(new THREE.BoxGeometry(2.30,.36,2.60),mats.pale);
+    const connector=new THREE.Mesh(new THREE.BoxGeometry(2.30,.36,connectorLength),mats.pale);
     connector.name='Vomitoria network | annular gallery to branch connector '+(i+1);
     connector.position.copy(connectorCenter);
     connector.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(
