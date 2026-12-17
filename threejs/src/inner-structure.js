@@ -170,7 +170,7 @@ function buildArcadeStory(group,level,offsetY,mats){
   // central bearing floor and no infill across the arcade openings.
   annularFloor(group,`Ambulacrum L${level} | inner annular corridor walking floor`,
     rx+BEARING-4.4,ry+BEARING-4.4,rx+BEARING-1.4,ry+BEARING-1.4,
-    corridorY,.52,mats.pale,Math.max(640,BAYS*8,true));
+    corridorY,.52,mats.pale,Math.max(640,BAYS*8),true);
   if(level===3){
     // The outermost ring's ambulatory is the final annular passage between
     // the third concentric bearing wall and the inner face of the primary
