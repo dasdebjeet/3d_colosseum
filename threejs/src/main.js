@@ -684,28 +684,24 @@ function cavea() {
     for(let lane=0;lane<4;lane++){
       if(row>=30&&lane===3)continue;
       const a=lane*Math.PI/2,p=ellipse(rx,ry,a,0);
-      // One tread occupies one structural-row pitch (about 0.94 m), rather
-      // than overlapping several rows as the previous 4.6 m block did.
-      const step=box(seating,'Vomitorium | lane '+(lane+1)+' | full-rise stair tread '+(row+1),p.x,stepY,p.z,2.15,.48,.98,mats.pale);
+      // The four cardinal routes use the same full-rise tread pitch. Their
+      // continuous retaining walls are generated below, register by register.
+      const step=box(seating,'Primary radial stair | lane '+(lane+1)+' | full-rise tread '+(row+1),p.x,stepY,p.z,2.15,.48,.98,mats.pale);
       step.rotation.y=-(a+Math.PI/2);
-      if(lane!==0){
-        for(const side of [-1,1]){
-          const tangentX=-Math.sin(a),tangentZ=Math.cos(a);
-          const cheek=box(seating,'Vomitorium | lane '+(lane+1)+' | cheek wall | row '+(row+1),
-            p.x+side*1.22*tangentX,treadTop+.12,p.z+side*1.22*tangentZ,.28,.72,.98,mats.tufa);
-          cheek.rotation.y=-(a+Math.PI/2);
-        }
-      }
     }
   }
-  // Prototype: the +X cardinal stair receives continuous stepped masonry
-  // retaining walls. The wall profile follows the actual compressed cavea
-  // row mapping and is split at each praecinctio so gallery landings remain
-  // open. This replaces the prototype's disconnected cheek blocks.
-  {
-    const stairAngle=0,wallThickness=.42,wallOffset=1.34;
-    const tangentX=-Math.sin(stairAngle),tangentZ=Math.cos(stairAngle);
+  // The four cardinal radial stairways are built as matching stepped
+  // retaining-wall pairs. Each route follows the compressed cavea row datum;
+  // each pair stops at the praecinctiones so the annular landings stay open.
+  for(let lane=0;lane<4;lane++){
+    if(lane===3){} // the southern route terminates where the cavea is collapsed
+    const stairAngle=lane*Math.PI/2,wallThickness=.42,wallOffset=1.34;
+    const stairWalls=new THREE.Group();
+    stairWalls.name='Primary radial stair | lane '+(lane+1)+' | stepped retaining-wall pair';
+    stairWalls.rotation.y=-stairAngle;
+    seating.add(stairWalls);
     for(let register=0;register<4;register++){
+      if(lane===3&&register===3)continue;
       const firstRow=register*12,lastRow=firstRow+11;
       const profile=[];
       for(let row=firstRow;row<=lastRow;row++){
@@ -727,11 +723,11 @@ function cavea() {
         const geometry=new THREE.ExtrudeGeometry(shape,{depth:wallThickness,bevelEnabled:false,curveSegments:1});
         geometry.translate(0,0,-wallThickness/2);
         const wall=new THREE.Mesh(geometry,mats.tufa);
-        wall.name='Primary radial stair prototype | +X | '+(side<0?'left':'right')+' continuous stepped retaining wall | register '+(register+1);
+        wall.name='Primary radial stair | lane '+(lane+1)+' | '+(side<0?'left':'right')+' continuous stepped retaining wall | register '+(register+1);
         wall.position.z=side*wallOffset;
         wall.castShadow=true;wall.receiveShadow=true;
-        seating.add(wall);
-        wall.userData={primaryStairPrototype:true,axis:'+X',register:register+1,
+        stairWalls.add(wall);
+        wall.userData={primaryStair:true,axis:stairAngle,register:register+1,
           followsCaveaRowPitch:true,terminatesAtPraecinctio:true};
       }
     }
