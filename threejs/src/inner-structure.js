@@ -80,7 +80,7 @@ function annularWall(group,name,rx,ry,innerOffset,outerOffset,z0,z1,material,seg
       f(i,2*stride+i,2*stride+j,j);f(stride+j,3*stride+j,3*stride+i,stride+i);
     }
     f(0,stride,3*stride,2*stride);const e=steps;f(e,2*stride+e,3*stride+e,stride+e);
-    const wall=mesh(group,v,idx,material);
+    const wall=mesh(group,name,v,idx,material);
     wall.name=name+` | uninterrupted arc segment ${part+1}`;
   }
 }
@@ -210,6 +210,11 @@ function buildArcadeStory(group,level,offsetY,mats){
   // upper ring cannot read as a detached floating band.
   for(let i=0;i<16;i++){
     const bay=i*(BAYS/16),a=2*Math.PI*bay/BAYS;
+    const blocked=passageAngles.some(angle=>{
+      const delta=Math.atan2(Math.sin(a-angle),Math.cos(a-angle));
+      return Math.abs(delta)<throatHalfAngle+.05;
+    });
+    if(blocked)continue;
     const n=normalAt(rx,ry,a),p=ellipse(rx,ry,a).addScaledVector(n,BEARING);
     const t=tangentAt(rx,ry,a);
     const c=new THREE.Vector3(p.x,(floorTop+wallTop)/2,p.z);
