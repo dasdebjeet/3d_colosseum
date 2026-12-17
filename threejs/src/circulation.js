@@ -30,7 +30,9 @@ function passageStation(t,angle){
   const rowWithin=Math.min(11,Math.floor(within/.75));
   const floorY=within<9
     ? 2.10+(register*12+rowWithin)*RISE
-    : 2.10+(register+1)*12*RISE;
+    : register===3
+      ? 2.10+47*RISE
+      : 2.10+(register+1)*12*RISE;
   return {center:new THREE.Vector3(x,0,z),tangent,floorY};
 }
 function makeSteppedCorridorFloor(group,lane,angle,material){
@@ -53,7 +55,7 @@ function makeSteppedCorridorFloor(group,lane,angle,material){
   }
   // Inner and outer level aprons connect the radial flight to the
   // annular circulation system at both ends of the cavea.
-  for(const [label,radialCenter,topY] of [["inner ambulatory",1.5,2.10],["upper gallery",43.5,2.10+48*RISE]]){
+  for(const [label,radialCenter,topY] of [["inner ambulatory",1.5,2.10],["upper gallery",43.5,2.10+47*RISE]]){
     const station=passageStation(radialCenter/45,angle);
     const landing=new THREE.Mesh(new THREE.BoxGeometry(width,.42,3.02),material);
     landing.name=`Vomitoria | lane ${lane} | ${label} connection landing`;
@@ -164,7 +166,7 @@ function makeSideGalleryPortal(group,lane,angle,side,register,material){
   // the radial axis, its normal faces the annular gallery, and its sill is
   // flush with the level praecinctio floor.
   const radialCenter=register*12;
-  const t=(radialCenter-3)/38, station=passageStation(t,angle);
+  const t=radialCenter/45, station=passageStation(t,angle);
   const radial=new THREE.Vector3(Math.cos(angle),0,Math.sin(angle));
   const normal=station.tangent.clone().multiplyScalar(side);
   const center=station.center.clone().addScaledVector(station.tangent,side*2.05);
@@ -283,7 +285,7 @@ function makePassageStairTreads(group,lane,angle,material){
     for(let sub=0;sub<3;sub++){
       const caveaStart=rowStart+sub*.25;
       if(caveaStart<3||caveaStart+.25>41)continue;
-      const t=(caveaStart+.125-3)/38;
+      const t=(caveaStart+.125)/45;
       const station=passageStation(t,angle);
       const topY=2.10+row*RISE+(sub+1)*.16;
       const tread=new THREE.Mesh(new THREE.BoxGeometry(4.05,.16,.275),material);
