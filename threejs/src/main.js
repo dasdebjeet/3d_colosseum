@@ -588,13 +588,11 @@ function cavea() {
     connector.userData={networkEdge:true,from:'outer annular gallery',to:'secondary vomitorium branch',
       clearWidth:2.30,continuousWalkingSurface:true,register:register+1};
   }
-  // The lower three small-vomitorium registers descend from the BACK
+  // All four small-vomitorium registers descend from the BACK
   // (seating-side) portal into the matching ring-wall bearing floors.
-  // The fourth register is intentionally left out: this circulation route
-  // serves the bottom three ring-wall levels only.
+  // The uppermost pair lands on the existing row-36 ring-wall level.
   for(let doorIndex=0;doorIndex<doorwaySpecs.length;doorIndex++){
     const door=doorwaySpecs[doorIndex];
-    if(door.rowStart>=36)continue;
     const register=Math.floor(door.rowStart/12);
     const midRow=door.rowStart+2.5;
     const seatRowDepth=(P.seatRadialSpan-3*3.0)/rows;
@@ -615,10 +613,10 @@ function cavea() {
     stairGroup.quaternion.setFromRotationMatrix(basis);
     caveaAisles.add(stairGroup);
 
-    // The lower three bearing floors are the annular floors at rows 12, 24
-    // and 36. Their inner edges are calculated from the same ellipse and
-    // bearing offsets used by inner-structure.js.
-    const targetRow=door.rowStart+12;
+    // The bearing floors are the annular floors at rows 12, 24 and 36.
+    // The uppermost vomitoria connect back to the row-36 floor, not to a
+    // fictitious row-48 floor beyond the outer edge of the cavea.
+    const targetRow=door.rowStart>=36?36:door.rowStart+12;
     const targetT=targetRow/P.caveaRows;
     const ringOffset=targetRow===12?-1.25:targetRow===36?1.25:0;
     const ringRx=P.arenaRx+3+(P.outerRx-8-(P.arenaRx+3))*targetT+ringOffset;
@@ -636,9 +634,9 @@ function cavea() {
     const rise=(portalTop-floorTop)/stepCount;
     const stairWidth=2.30;
 
-    // Extend the bearing-floor deck outward at each of the bottom three
-    // ring-wall levels. The slab overlaps the existing annular floor and
-    // provides a real receiving platform beneath the final stair treads.
+    // Extend the bearing-floor deck outward at each receiving level,
+    // including both sides of the uppermost small-vomitorium pair. The slab
+    // overlaps the existing annular floor beneath the final stair treads.
     const extensionLength=3.65;
     const extension=new THREE.Mesh(
       new THREE.BoxGeometry(3.10,1.06,extensionLength),mats.tufa);
