@@ -212,7 +212,12 @@ function makeSmallSeatingDoorway(group,name,center,tangent,radial,material){
   geometry.applyMatrix4(new THREE.Matrix4().makeBasis(tangent,new THREE.Vector3(0,1,0),inward));
   geometry.translate(center.x,center.y,center.z);
   geometry.computeVertexNormals();geometry.computeBoundingSphere();
-  const portal=addMesh(group,geometry,material,name);
+  // The section camera can approach either face of the seating block.
+  // Use a dedicated two-sided stone material so the portal reads from both
+  // the arena side and the exterior section side.
+  const portalStone=material.clone();
+  portalStone.side=THREE.DoubleSide;
+  const portal=addMesh(group,geometry,portalStone,name);
 
   // Dress the aperture as Roman ashlar masonry: a clearly legible arch ring,
   // individually jointed voussoirs, three jamb courses and a low threshold.
@@ -223,7 +228,9 @@ function makeSmallSeatingDoorway(group,name,center,tangent,radial,material){
     detailGeometry.applyMatrix4(basis);
     detailGeometry.translate(center.x,center.y,center.z);
     detailGeometry.computeVertexNormals();
-    const detail=addMesh(group,detailGeometry,detailMaterial,detailName);
+    const twoSidedDetail=detailMaterial.clone();
+    twoSidedDetail.side=THREE.DoubleSide;
+    const detail=addMesh(group,detailGeometry,twoSidedDetail,detailName);
     detail.castShadow=true;detail.receiveShadow=true;
     return detail;
   };
