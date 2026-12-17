@@ -67,6 +67,47 @@ function makeContinuousCorridorFloor(group,lane,angle,material){
   const floor=addMesh(group,"Vomitoria | lane "+lane+" | continuous sloped corridor floor",geometry,material);
   floor.userData={walkingSurface:"continuous sloped annular-to-radial passage",width:4.1,slabThickness:.75,wallBaseOverlap:.10,innerLandingRadius:46,outerLandingRadius:91,landingConnection:"continuous to both cavea stair limits"};
 }
+function makeCorridorWallFootings(group,lane,angle,material){
+  // Continuous foundation shoes sit directly beneath both corridor walls.
+  // Their top is exactly the wall-base datum; their underside meets the
+  // corridor slab underside, forming a closed masonry support section.
+  const longitudinalSteps=96,acrossSteps=4,layerSize=(longitudinalSteps+1)*(acrossSteps+1);
+  const vertices=[],indices=[];
+  for(let layer=0;layer<2;layer++){
+    for(let longitudinal=0;longitudinal<=longitudinalSteps;longitudinal++){
+      const t=longitudinal/longitudinalSteps,station=passageStation(t,angle);
+      for(let across=0;across<=acrossSteps;across++){
+        const lateral=(across/acrossSteps-.5)*1.35;
+        const y=station.floorY-(layer===0?0:.65);
+        for(const side of [-1,1]){
+          const p=station.center.clone().addScaledVector(station.tangent,side*2.05+lateral);
+          vertices.push(p.x,y,p.z);
+        }
+      }
+    }
+  }
+  const stride=(acrossSteps+1)*2;
+  const ix=(layer,l,a,side)=>layer*layerSize+l*stride+a*2+(side>0?1:0);
+  const quad=(a,b,c,d)=>indices.push(a,b,c,a,c,d);
+  for(let l=0;l<longitudinalSteps;l++){
+    for(let a=0;a<acrossSteps;a++)for(const side of [-1,1]){
+      quad(ix(0,l,a,side),ix(0,l,a+1,side),ix(0,l+1,a+1,side),ix(0,l+1,a,side));
+      quad(ix(1,l,a,side),ix(1,l+1,a,side),ix(1,l+1,a+1,side),ix(1,l,a+1,side));
+    }
+    for(const a of [0,acrossSteps])for(const side of [-1,1]){
+      quad(ix(0,l,a,side),ix(1,l,a,side),ix(1,l+1,a,side),ix(0,l+1,a,side));
+    }
+    for(const lEnd of [l,l+1]){
+      quad(ix(0,lEnd,0,-1),ix(0,lEnd,0,1),ix(1,lEnd,0,1),ix(1,lEnd,0,-1));
+      quad(ix(0,lEnd,acrossSteps,1),ix(0,lEnd,acrossSteps,-1),ix(1,lEnd,acrossSteps,-1),ix(1,lEnd,acrossSteps,1));
+    }
+  }
+  const geometry=new THREE.BufferGeometry();
+  geometry.setAttribute("position",new THREE.Float32BufferAttribute(vertices,3));
+  geometry.setIndex(indices);geometry.computeVertexNormals();geometry.computeBoundingSphere();
+  const shoe=addMesh(group,"Vomitoria | lane "+lane+" | continuous wall foundation shoes",geometry,material);
+  shoe.userData={width:1.35,depth:.65,wallCenterOffset:2.05,topDatum:"side-wall base",bottomDatum:"corridor slab underside"};
+}
 function makeTransverseRib(group,name,station,angle,material){
   const radial=new THREE.Vector3(Math.cos(angle),0,Math.sin(angle));
   const tangent=station.tangent;
@@ -149,6 +190,7 @@ export function buildCirculation(group,mats){
   for(let index=0;index<lanes.length;index++){
     const angle=lanes[index],lane=index+1;
     makeContinuousCorridorFloor(group,lane,angle,mats.tufa);
+    makeCorridorWallFootings(group,lane,angle,mats.concrete);
     for(let segment=0;segment<8;segment++){
       const t=(segment+.5)/8,station=passageStation(t,angle);
       const next=passageStation(Math.min(1,t+.5/8),angle);
