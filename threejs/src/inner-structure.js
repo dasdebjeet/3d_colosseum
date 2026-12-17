@@ -319,9 +319,15 @@ function buildVaultTier(group,tier,mats){
     // Leave the complete bay clear: a continuous vault web or a voussoir rib
     // across this axis would cap the passage even where the bearing wall is cut.
     const passageAxes=[0,Math.PI/2,Math.PI,3*Math.PI/2,...SMALL_VOMITORIA_ANGLES];
-    const passageBay=passageAxes.some(a=>
-      Math.abs(Math.atan2(Math.sin(bayCenter-a),Math.cos(bayCenter-a)))<Math.PI/BAYS*.55);
-    if(passageBay)continue;
+    // A single skipped bay leaves its boundary ribs projecting into the
+    // stair throat. Size the opening from the actual inner-ring tangent
+    // radius and the 2.2 m rib depth, then clear every rib that intersects it.
+    const passageHalfAngle=(a)=>Math.asin(Math.min(.99,4.20/
+      Math.hypot(rx0*Math.sin(a),ry0*Math.cos(a))));
+    const ribAngle=a0;
+    const ribBlocked=passageAxes.some(a=>
+      Math.abs(Math.atan2(Math.sin(ribAngle-a),Math.cos(ribAngle-a)))<passageHalfAngle(a));
+    if(ribBlocked)continue;
     // Ribs sit on the shared bay boundaries, not through the middle of a web.
     // This makes both adjacent web edges land on the same voussoir rib.
     const ribAngle=a0;
@@ -346,8 +352,14 @@ function buildVaultTier(group,tier,mats){
     // Skipping only the rib leaves a solid double-curved shell across the
     // passage axis, which closes the vomitorium overhead.
     const passageAxes=[0,Math.PI/2,Math.PI,3*Math.PI/2,...SMALL_VOMITORIA_ANGLES];
+    // Clear the complete web bay wherever it overlaps the required throat;
+    // testing only its centre leaves the adjacent panel corners in the route.
+    const passageHalfAngle=(a)=>Math.asin(Math.min(.99,4.20/
+      Math.hypot(rx0*Math.sin(a),ry0*Math.cos(a))));
+    const halfBay=(a1-a0)/2;
     const passageBay=passageAxes.some(a=>
-      Math.abs(Math.atan2(Math.sin(bayCenter-a),Math.cos(bayCenter-a)))<Math.PI/BAYS*.55);
+      Math.abs(Math.atan2(Math.sin(bayCenter-a),Math.cos(bayCenter-a)))<
+        passageHalfAngle(a)+halfBay);
     if(passageBay)continue;
     const lo0=bearing(rx0,ry0,a0),lo1=bearing(rx0,ry0,a1);
     const hi0=bearing(rx1,ry1,a0),hi1=bearing(rx1,ry1,a1);
