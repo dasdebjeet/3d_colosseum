@@ -194,7 +194,7 @@ function makeVomitoriumPortal(group,name,center,tangent,radial,material){
 function makeSmallSeatingDoorway(group,name,center,tangent,radial,material){
   // Compact arched opening cut through a seating block: a real masonry
   // surround with a clear aperture, aligned to the radial access direction.
-  const wallWidth=1.92,wallHeight=2.55,wallDepth=.55;
+  const wallWidth=2.30,wallHeight=2.55,wallDepth=.55;
   const clearWidth=1.65,jambHeight=1.82,archRise=.62;
   const shape=new THREE.Shape();
   shape.moveTo(-wallWidth/2,0);shape.lineTo(wallWidth/2,0);
@@ -213,8 +213,45 @@ function makeSmallSeatingDoorway(group,name,center,tangent,radial,material){
   geometry.translate(center.x,center.y,center.z);
   geometry.computeVertexNormals();geometry.computeBoundingSphere();
   const portal=addMesh(group,geometry,material,name);
+
+  // Dress the aperture as Roman ashlar masonry: a clearly legible arch ring,
+  // individually jointed voussoirs, three jamb courses and a low threshold.
+  // These details sit on the exposed face only; the through-opening remains clear.
+  const basis=new THREE.Matrix4().makeBasis(tangent,new THREE.Vector3(0,1,0),inward);
+  const placeDetail=(detailName,detailGeometry,x,y,z,detailMaterial)=>{
+    detailGeometry.translate(x,y,z);
+    detailGeometry.applyMatrix4(basis);
+    detailGeometry.translate(center.x,center.y,center.z);
+    detailGeometry.computeVertexNormals();
+    const detail=addMesh(group,detailGeometry,detailMaterial,detailName);
+    detail.castShadow=true;detail.receiveShadow=true;
+    return detail;
+  };
+  const ringInner=clearWidth/2,ringOuter=ringInner+.17,segments=9;
+  for(let i=0;i<segments;i++){
+    const a0=.035+i*(Math.PI-.07)/segments;
+    const a1=.035+(i+1)*(Math.PI-.07)/segments;
+    const voussoir=new THREE.Shape();
+    voussoir.moveTo(ringInner*Math.cos(a0),jambHeight+ringInner*Math.sin(a0));
+    voussoir.lineTo(ringOuter*Math.cos(a0),jambHeight+ringOuter*Math.sin(a0));
+    voussoir.lineTo(ringOuter*Math.cos(a1),jambHeight+ringOuter*Math.sin(a1));
+    voussoir.lineTo(ringInner*Math.cos(a1),jambHeight+ringInner*Math.sin(a1));
+    voussoir.closePath();
+    const stone=new THREE.ExtrudeGeometry(voussoir,{depth:.12,bevelEnabled:false,curveSegments:8});
+    placeDetail(name+" | voussoir "+(i+1),stone,0,0,-wallDepth/2-.045,mats.travertine);
+  }
+  for(const side of [-1,1]){
+    for(let course=0;course<3;course++){
+      const jamb=new THREE.BoxGeometry(.17,.59,.12);
+      placeDetail(name+" | jamb ashlar "+(side<0?"left":"right")+" "+(course+1),
+        jamb,side*(ringInner+.085),.295+course*.59,-wallDepth/2-.045,mats.travertine);
+    }
+  }
+  const threshold=new THREE.BoxGeometry(clearWidth+.34,.12,.78);
+  placeDetail(name+" | dressed threshold",threshold,0,.06,0,mats.pale);
   portal.userData={opening:"small arched doorway cut through seating block",
-    clearWidth,clearHeight:jambHeight+archRise,integratedMasonry:true};
+    clearWidth,clearHeight:jambHeight+archRise,integratedMasonry:true,
+    detailing:"9 voussoirs, three jamb ashlar courses, dressed threshold"};
   return portal;
 }
 function cavea() {
@@ -324,7 +361,7 @@ function cavea() {
       ];
       for(const door of smallDoorways){
         if(row<door.rowStart||row>=door.rowStart+5)continue;
-        const halfDoor=Math.asin(.96/meanRadius);
+        const halfDoor=Math.asin(1.15/meanRadius);
         const cut0=door.angle-halfDoor,cut1=door.angle+halfDoor;
         pieces=pieces.flatMap(([lo,hi])=>{
           if(cut1<=lo||cut0>=hi)return [[lo,hi]];
