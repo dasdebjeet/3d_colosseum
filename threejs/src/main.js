@@ -588,13 +588,13 @@ function cavea() {
     connector.userData={networkEdge:true,from:'outer annular gallery',to:'secondary vomitorium branch',
       clearWidth:2.30,continuousWalkingSurface:true,register:register+1};
   }
-  // Continue each small vomitorium from its inner portal to the next
-  // concentric ring-wall floor. The ring-wall bearing floor is 260 mm below
-  // the praecinctio datum; calculate its true inner edge from the same
-  // elliptical ring radii used by inner-structure.js and overlap the final
-  // tread into that floor so the route is physically continuous.
+  // The lower three small-vomitorium registers descend from the BACK
+  // (seating-side) portal into the matching ring-wall bearing floors.
+  // The fourth register is intentionally left out: this circulation route
+  // serves the bottom three ring-wall levels only.
   for(let doorIndex=0;doorIndex<doorwaySpecs.length;doorIndex++){
     const door=doorwaySpecs[doorIndex];
+    if(door.rowStart>=36)continue;
     const register=Math.floor(door.rowStart/12);
     const midRow=door.rowStart+2.5;
     const seatRowDepth=(P.seatRadialSpan-3*3.0)/rows;
@@ -606,16 +606,18 @@ function cavea() {
     const localTangent=up.clone().cross(inward).normalize();
     const basis=new THREE.Matrix4().makeBasis(localTangent,up,inward);
     const aisleTop=2.10+door.rowStart*.48;
+    const portalTop=aisleTop+1.92; // raised back/seating-side mouth of the stepped passage
     const floorTop=1.84+door.rowStart*.48;
     const center=new THREE.Vector3(midRx*Math.cos(door.angle),aisleTop-.18,midRy*Math.sin(door.angle));
     const stairGroup=new THREE.Group();
-    stairGroup.name="Small vomitorium "+(doorIndex+1)+" | descending stair to next ring-wall floor";
+    stairGroup.name="Small vomitorium "+(doorIndex+1)+" | back-side stair descending into lower ring-wall floor";
     stairGroup.position.copy(center);
     stairGroup.quaternion.setFromRotationMatrix(basis);
     caveaAisles.add(stairGroup);
 
-    // Ring-wall inner bearing-floor edge, using the same radii, bearing
-    // offset and 3.10 m annular floor width as buildArcadeStory().
+    // The lower three bearing floors are the annular floors at rows 12, 24
+    // and 36. Their inner edges are calculated from the same ellipse and
+    // bearing offsets used by inner-structure.js.
     const targetRow=door.rowStart+12;
     const targetT=targetRow/P.caveaRows;
     const ringOffset=targetRow===12?-1.25:targetRow===36?1.25:0;
@@ -626,30 +628,47 @@ function cavea() {
     const floorEdge=new THREE.Vector3(floorInnerRx*Math.cos(door.angle),floorTop,
       floorInnerRy*Math.sin(door.angle));
     const floorEdgeZ=floorEdge.clone().sub(center).dot(inward);
-    const startZ=-3.08;
-    const endZ=floorEdgeZ-.28; // extend the last tread 280 mm onto the ring floor
+    const startZ=-3.08; // directly beyond the raised back portal
+    const endZ=floorEdgeZ-.35; // final tread overlaps the extended ring-wall floor
     const run=Math.abs(endZ-startZ);
-    const stepCount=3;
+    const stepCount=10;
     const treadDepth=run/stepCount;
-    const rise=(aisleTop-floorTop)/stepCount;
+    const rise=(portalTop-floorTop)/stepCount;
     const stairWidth=2.30;
+
+    // Extend the bearing-floor deck outward at each of the bottom three
+    // ring-wall levels. The slab overlaps the existing annular floor and
+    // provides a real receiving platform beneath the final stair treads.
+    const extensionLength=3.65;
+    const extension=new THREE.Mesh(
+      new THREE.BoxGeometry(3.10,1.06,extensionLength),mats.tufa);
+    extension.name="Ring-wall level "+(register+1)+" | radial floor extension for small vomitorium "+(doorIndex+1);
+    extension.position.copy(center).addScaledVector(inward,floorEdgeZ-extensionLength/2+.15);
+    extension.position.y=floorTop-.53;
+    extension.quaternion.setFromRotationMatrix(basis);
+    extension.castShadow=true;extension.receiveShadow=true;
+    structural.add(extension);
+    extension.userData={walkingSurfaceY:floorTop,radialFloorExtension:true,
+      ringWallLevel:register+1,doorwayIndex:doorIndex+1,overlapsAnnularBearingFloor:true};
+
     for(let stepIndex=0;stepIndex<stepCount;stepIndex++){
-      const top=aisleTop-(stepIndex+1)*rise;
+      const top=portalTop-(stepIndex+1)*rise;
       const z=startZ-(stepIndex+.5)*treadDepth;
-      const tread=new THREE.Mesh(new THREE.BoxGeometry(stairWidth,.20,treadDepth+.08),mats.pale);
-      tread.name="Small vomitorium "+(doorIndex+1)+" | ring-wall stair tread "+(stepIndex+1)+" of "+stepCount;
-      tread.position.set(0,top-.10-(aisleTop-.18),z);
+      const tread=new THREE.Mesh(new THREE.BoxGeometry(stairWidth,rise+.06,treadDepth+.06),mats.pale);
+      tread.name="Small vomitorium "+(doorIndex+1)+" | descending ring-wall stair tread "+(stepIndex+1)+" of "+stepCount;
+      tread.position.set(0,top-(rise+.06)/2-(aisleTop-.18),z);
       tread.castShadow=true;tread.receiveShadow=true;stairGroup.add(tread);
       for(const side of [-1,1]){
-        const cheek=new THREE.Mesh(new THREE.BoxGeometry(.16,.42,treadDepth+.08),mats.tufa);
-        cheek.name="Small vomitorium "+(doorIndex+1)+" | ring-wall stair cheek "+(stepIndex+1)+" | "+(side<0?"left":"right");
-        cheek.position.set(side*(stairWidth/2-.08),top+.12-(aisleTop-.18),z);
+        const cheek=new THREE.Mesh(new THREE.BoxGeometry(.18,rise+.42,treadDepth+.06),mats.tufa);
+        cheek.name="Small vomitorium "+(doorIndex+1)+" | descending stair cheek "+(stepIndex+1)+" | "+(side<0?"left":"right");
+        cheek.position.set(side*(stairWidth/2-.09),top+.21-(aisleTop-.18),z);
         cheek.castShadow=true;cheek.receiveShadow=true;stairGroup.add(cheek);
       }
     }
-    stairGroup.userData={networkEdge:true,from:"small vomitorium inner portal",
-      to:"next concentric ring-wall bearing floor",startElevation:aisleTop,
-      endElevation:floorTop,register:register+1,doorwayIndex:doorIndex+1};
+    stairGroup.userData={networkEdge:true,from:"small vomitorium back/seating-side portal",
+      to:"extended lower ring-wall bearing floor",startElevation:portalTop,
+      endElevation:floorTop,ringWallLevel:register+1,doorwayIndex:doorIndex+1,
+      descendingFlight:true,continuousToExtendedFloor:true};
   }
 
   // Four radial vomitoria align with the 48 structural seating pitches.
