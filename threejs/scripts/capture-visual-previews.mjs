@@ -377,6 +377,49 @@ try {
   await capture(desktop,"22-top-cardinal-stairs-both-hidden",
     "Top-down ring-wall floor plan with Seating and Structure both hidden");
 
+  // Cardinal stair inspection views: keep Seating and Structure visible,
+  // hide the outer architecture, and approach each major radial flight from
+  // an elevated tangential angle so tread-to-landing and wall intersections
+  // can be inspected without the façade masking the route.
+  const cardinalViews = [
+    { name: "23-cardinal-east-stair-junction", angle: 0, label: "East" },
+    { name: "24-cardinal-north-stair-junction", angle: Math.PI / 2, label: "North" },
+    { name: "25-cardinal-west-stair-junction", angle: Math.PI, label: "West" },
+    { name: "26-cardinal-south-stair-junction", angle: Math.PI * 1.5, label: "South" }
+  ];
+  for (const view of cardinalViews) {
+    await desktop.evaluate(({ angle }) => {
+      const v = window.__colosseumVisualCapture;
+      v.seating.visible = true;
+      v.structural.visible = true;
+      v.architecture.visible = false;
+      v.groundMesh.visible = false;
+      v.camera.up.set(0, 1, 0);
+      v.camera.fov = 32;
+      const radial = { x: Math.cos(angle), z: Math.sin(angle) };
+      const tangent = { x: -Math.sin(angle), z: Math.cos(angle) };
+      const targetRadius = 67;
+      const cameraRadius = 94;
+      const target = {
+        x: radial.x * targetRadius,
+        z: radial.z * targetRadius
+      };
+      const cameraPoint = {
+        x: radial.x * cameraRadius + tangent.x * 20,
+        z: radial.z * cameraRadius + tangent.z * 20
+      };
+      v.camera.position.set(cameraPoint.x, 31, cameraPoint.z);
+      v.controls.target.set(target.x, 10, target.z);
+      v.controls.update();
+      v.camera.lookAt(target.x, 10, target.z);
+      v.camera.updateProjectionMatrix();
+      v.controls.dispatchEvent({ type: "change" });
+    }, { angle: view.angle });
+    await desktop.waitForTimeout(450);
+    await capture(desktop, view.name,
+      view.label + " cardinal stair with Seating and Structure enabled; inspect stair cheeks, annular floor crossing, landings and overhead clearance");
+  }
+
   const exteriorBounds = await canvas.boundingBox();
   if (exteriorBounds) {
     await desktop.mouse.move(exteriorBounds.x + exteriorBounds.width * .5, exteriorBounds.y + exteriorBounds.height * .5);
