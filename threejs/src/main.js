@@ -503,7 +503,7 @@ function cavea() {
         const doorMidRow=door.rowStart+2.5,doorRegister=Math.floor(door.rowStart/12);
         const doorMidT=(seatRowDepth*doorMidRow+aisleDepth*doorRegister)/P.seatRadialSpan;
         const doorMidRx=rx0+(rx1-rx0)*doorMidT,doorMidRy=ry0+(ry1-ry0)*doorMidT;
-        const doorTangent=new THREE.Vector3(-doorMidRx*Math.sin(door.angle),0,doorMidRy*Math.cos(door.angle)).normalize();
+        const {tangent:doorTangent}=smallVomitoriumBasis(doorMidRx,doorMidRy,door.angle);
         const [halfAisleNegative,halfAislePositive]=ellipseAngleBoundsForTangentWidth(rowCenterRx,rowCenterRy,door.angle,1.15,doorTangent);
         const cut0=door.angle-halfAisleNegative,cut1=door.angle+halfAislePositive;
         pieces=pieces.flatMap(([lo,hi])=>{
@@ -588,8 +588,60 @@ function cavea() {
     connector.userData={networkEdge:true,from:'outer annular gallery',to:'secondary vomitorium branch',
       clearWidth:2.30,continuousWalkingSurface:true,register:register+1};
   }
-  // The small vomitoria open directly into the seating tiers. No separate
-  // stair flight is placed outside their seating-side portals.
+  // First secondary exit is the geometry test case: continue the raised
+  // seating-side portal as a real stair flight to the next praecinctio.
+  // The landing slab overlaps the existing annular floor so there is no
+  // unsupported edge or gap at the upper register.
+  {
+    const door=doorwaySpecs[0];
+    const startRow=door.rowStart+5;
+    const endRow=door.rowStart+12;
+    const register=Math.floor(door.rowStart/12);
+    const aisleDepth=3.0;
+    const seatRowDepth=(P.seatRadialSpan-3*aisleDepth)/rows;
+    const midRow=door.rowStart+2.5;
+    const midT=(seatRowDepth*midRow+aisleDepth*register)/P.seatRadialSpan;
+    const midRx=rx0+(rx1-rx0)*midT,midRy=ry0+(ry1-ry0)*midT;
+    const {tangent,radial}=smallVomitoriumBasis(midRx,midRy,door.angle);
+    const basis=new THREE.Matrix4().makeBasis(tangent,new THREE.Vector3(0,1,0),radial.clone().negate());
+    const width=2.30,wall=.18;
+    for(let row=startRow;row<endRow;row++){
+      const stairRegister=Math.floor(row/12);
+      const t=(seatRowDepth*(row+.5)+aisleDepth*stairRegister)/P.seatRadialSpan;
+      const rx=rx0+(rx1-rx0)*t,ry=ry0+(ry1-ry0)*t;
+      const point=ellipse(rx,ry,door.angle,0);
+      const treadTop=2.10+row*.48;
+      const depth=seatRowDepth+.06;
+      const tread=new THREE.Mesh(new THREE.BoxGeometry(width,.48,depth),mats.pale);
+      tread.name='Small vomitorium 1 | continuation stair tread | row '+(row+1);
+      tread.position.set(point.x,treadTop-.24,point.z);
+      tread.quaternion.setFromRotationMatrix(basis);
+      tread.castShadow=true;tread.receiveShadow=true;caveaAisles.add(tread);
+      for(const side of [-1,1]){
+        const cheek=new THREE.Mesh(new THREE.BoxGeometry(wall,.72,depth),mats.tufa);
+        cheek.name='Small vomitorium 1 | continuation stair cheek | row '+(row+1)+' | '+(side<0?'left':'right');
+        const offset=point.clone().addScaledVector(tangent,side*(width/2-wall/2));
+        cheek.position.set(offset.x,treadTop+.12,offset.z);
+        cheek.quaternion.setFromRotationMatrix(basis);
+        cheek.castShadow=true;cheek.receiveShadow=true;caveaAisles.add(cheek);
+      }
+    }
+    // Extend the next ring-level walking floor into a full-width landing.
+    const landingRow=door.rowStart+12;
+    const landingRegister=Math.floor(landingRow/12)-1;
+    const landingT0=(seatRowDepth*landingRow+aisleDepth*landingRegister)/P.seatRadialSpan;
+    const landingT1=landingT0+aisleDepth/P.seatRadialSpan;
+    const landingT=(landingT0+landingT1)/2;
+    const landingRx=rx0+(rx1-rx0)*landingT,landingRy=ry0+(ry1-ry0)*landingT;
+    const landingPoint=ellipse(landingRx,landingRy,door.angle,0);
+    const landingTop=2.10+landingRow*.48;
+    const landing=new THREE.Mesh(new THREE.BoxGeometry(2.65,.42,aisleDepth+.12),mats.concrete);
+    landing.name='Small vomitorium 1 | extended ring-floor landing | next register';
+    landing.position.set(landingPoint.x,landingTop-.21,landingPoint.z);
+    landing.quaternion.setFromRotationMatrix(basis);
+    landing.castShadow=true;landing.receiveShadow=true;caveaAisles.add(landing);
+    landing.userData={networkNode:true,connectsTo:'next annular praecinctio floor',walkingSurfaceY:landingTop};
+  }
 
   // Four radial vomitoria align with the 48 structural seating pitches.
   // The southern route is progressively lost in the collapsed seating sector;
