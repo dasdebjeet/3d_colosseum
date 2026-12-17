@@ -81,6 +81,14 @@ function buildCaveaRadialMasonry(group,material){
  }
 }
 
+function radialPierPoint(t,angle,side,rx0,ry0,rx1,ry1){
+ const rx=rx0+(rx1-rx0)*t,ry=ry0+(ry1-ry0)*t;
+ const x=rx*Math.cos(angle),z=ry*Math.sin(angle);
+ const tx=-rx*Math.sin(angle),tz=ry*Math.cos(angle),len=Math.hypot(tx,tz);
+ const ux=tx/len,uz=tz/len,cx=x+ux*side*8.2,cz=z+uz*side*8.2;
+ const top=1.8+t*(ROWS*RISE)-.02;
+ return {x:cx,z:cz,top};
+}
 function radialPier(group,name,angle,t,rx0,ry0,rx1,ry1,side,lift,material){
  const rx=rx0+(rx1-rx0)*t,ry=ry0+(ry1-ry0)*t;
  const x=rx*Math.cos(angle),z=ry*Math.sin(angle);
@@ -93,6 +101,20 @@ function radialPier(group,name,angle,t,rx0,ry0,rx1,ry1,side,lift,material){
  pier.name=name;pier.position.set(cx,(bottom+top)/2,cz);pier.rotation.y=-angle;
  pier.castShadow=true;pier.receiveShadow=true;group.add(pier);
  return {x:cx,z:cz,top,t};
+}
+function connectExistingSupports(group,name,start,end,tangent,width,depth,material){
+ const axis=end.clone().sub(start),length=axis.length();
+ if(length<.01)return null;
+ axis.normalize();
+ const side=tangent.clone().addScaledVector(axis,-tangent.dot(axis)).normalize();
+ const normal=side.clone().cross(axis).normalize();
+ const basis=new THREE.Matrix4().makeBasis(side,axis,normal);
+ const beam=new THREE.Mesh(new THREE.BoxGeometry(width,length,depth),material);
+ beam.name=name;
+ beam.position.copy(start).add(end).multiplyScalar(.5);
+ beam.quaternion.setFromRotationMatrix(basis);
+ beam.castShadow=true;beam.receiveShadow=true;group.add(beam);
+ return beam;
 }
 function radialArchBridge(group,name,angle,side,left,right,material){
  const half=Math.max(1.15,Math.hypot(right.x-left.x,right.z-left.z)/2+.12);
@@ -142,6 +164,31 @@ export function buildRadialSupports(group,mats){
     cap.name=`Radial stair support | lane ${lane+1} | pier ${i+1} | bearing capstone`;
     cap.position.set(p.x,p.top+.15,p.z);cap.rotation.y=-a;
     cap.castShadow=true;cap.receiveShadow=true;group.add(cap);
+   }
+   // Connect the existing upper seating piers at row 36 to the existing
+   // annular bearing piers of the two stacked upper ring walls (levels 4/5).
+   // These are beams only: no extra columns or diagonal pillar objects.
+   if(row===36){
+    const upperLevels=[
+     {label:"Level 4",offset:13.24},
+     {label:"Level 5",offset:19.86}
+    ];
+    const supportT=.10+.90*.5; // existing outermost radial pier (t = 0.80)
+    const seat=radialPierPoint(supportT,a,side,rx0,ry0,rx1,ry1);
+    for(const upper of upperLevels){
+     const wallRow=36,wallT=wallRow/ROWS;
+     const wallRx=rx0+(rx1-rx0)*wallT,wallRy=ry0+(ry1-ry0)*wallT;
+     const wallAngle=Math.round(a/(Math.PI*2/16))*(Math.PI*2/16);
+     const nx=Math.cos(wallAngle)/wallRx,nz=Math.sin(wallAngle)/wallRy,nLen=Math.hypot(nx,nz);
+     const wallX=wallRx*Math.cos(wallAngle)+(nx/nLen)*(.72+1.18);
+     const wallZ=wallRy*Math.sin(wallAngle)+(nz/nLen)*(.72+1.18);
+     const wallY=1.8+36*.48+.04+upper.offset+.86;
+     const start=new THREE.Vector3(seat.x,seat.top+.34,seat.z);
+     const end=new THREE.Vector3(wallX,wallY,wallZ);
+     connectExistingSupports(group,
+      `Existing seating pier to existing ${upper.label} ring pier | lane ${lane+1} | ${side<0?"left":"right"}`,
+      start,end,new THREE.Vector3(tangent[0],0,tangent[1]),2.25,1.35,material);
+    }
    }
    for(const row of [12,24,36]){
     const t=row/ROWS,rx=rx0+(rx1-rx0)*t,ry=ry0+(ry1-ry0)*t,[x,z]=point(rx,ry,a);
