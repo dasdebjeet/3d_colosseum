@@ -206,7 +206,7 @@ function makeSmallSeatingDoorway(group,name,center,tangent,radial,material){
 
   // Five full-width stone treads climb from the annular/main route
   // toward the seating mouth: one 480 mm rise per seating course.
-  const treadCount=5, treadDepth=length/treadCount, treadRise=.48;
+  const treadCount=4, treadDepth=length/treadCount, treadRise=.48;
   for(let i=0;i<treadCount;i++){
     const tread=new THREE.Mesh(new THREE.BoxGeometry(2*halfWidth,.18,treadDepth+.025),mats.concrete);
     tread.name=name+" | internal stair tread "+(i+1);
