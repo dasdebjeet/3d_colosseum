@@ -166,9 +166,18 @@ function buildArcadeStory(group,level,offsetY,mats){
   annularFloor(group,`Ambulacrum L${level} | inner annular corridor walking floor`,
     rx+BEARING-4.4,ry+BEARING-4.4,rx+BEARING-1.4,ry+BEARING-1.4,
     corridorY,.52,mats.pale,Math.max(640,BAYS*8));
-  annularFloor(group,`Ambulacrum L${level} | outer annular corridor walking floor`,
-    rx+BEARING+1.4,ry+BEARING+1.4,rx+BEARING+4.4,ry+BEARING+4.4,
-    corridorY,.52,mats.pale,Math.max(640,BAYS*8));
+  // Continue every ring-wall level's outer ambulatory floor across the
+  // full radial gap until it meets the inner face of the corresponding
+  // primary-facade wall. The facade's structural wall occupies ex-3.2..ex-1
+  // (and ez-3.2..ez-1), so the slab terminates exactly at ex/ez-3.2.
+  // This is shared by all six arcade-story builds, including the stacked
+  // upper registers; the existing corridor inner edge remains unchanged.
+  const facadeScale=1-(level-1)*.006;
+  const outerWallInnerRx=99*facadeScale-3.2;
+  const outerWallInnerRy=83*facadeScale-3.2;
+  annularFloor(group,`Ambulacrum L${level} | extended outer annular floor to perimeter wall inner face`,
+    rx+BEARING+1.4,ry+BEARING+1.4,outerWallInnerRx,outerWallInnerRy,
+    corridorY,.52,mats.pale,Math.max(960,BAYS*12));
   // The annular bearing ring starts just above the arch extrados, not midway
   // through the arch crown. This gives the crown a positive masonry overlap
   // while preserving the open arcade below it.
