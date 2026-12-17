@@ -330,7 +330,6 @@ function buildVaultTier(group,tier,mats){
     if(ribBlocked)continue;
     // Ribs sit on the shared bay boundaries, not through the middle of a web.
     // This makes both adjacent web edges land on the same voussoir rib.
-    const ribAngle=a0;
     const p0=bearing(rx0,ry0,ribAngle),p1=bearing(rx1,ry1,ribAngle);
     const chord=new THREE.Vector3(p1.x-p0.x,0,p1.z-p0.z);
     const span=chord.length(),axis=chord.normalize();
