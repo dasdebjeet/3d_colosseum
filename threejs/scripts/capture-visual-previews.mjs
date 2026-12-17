@@ -321,6 +321,49 @@ try {
   await capture(desktop,"18-secondary-vomitorium-gallery-connection",
     "Wider Seating plus Structure view showing the small vomitorium portal, connected level threshold and annular gallery floor");
 
+  // Cardinal-stair acceptance: reproduce the user's exact layer test from
+  // a true top-down view. Capture all four Seating/Structure combinations so
+  // floor continuity and wall-edge intrusions can be distinguished by layer.
+  await desktop.evaluate(() => {
+    const v=window.__colosseumVisualCapture;
+    v.camera.up.set(0,0,-1);
+    v.camera.position.set(0,245,0.01);
+    v.controls.target.set(0,0,0);
+    v.camera.fov=34;
+    v.controls.enabled=false;
+    v.groundMesh.visible=false;
+    v.architecture.visible=false;
+    v.seating.visible=true;v.structural.visible=true;
+    v.controls.update();v.camera.lookAt(0,0,0);v.camera.updateProjectionMatrix();
+  });
+  await desktop.waitForTimeout(500);
+  await capture(desktop,"19-top-cardinal-stairs-both-layers",
+    "Top-down cardinal stair acceptance view with only Seating and Structure enabled");
+  await desktop.evaluate(() => {
+    const v=window.__colosseumVisualCapture;
+    v.seating.visible=true;v.structural.visible=false;
+    v.camera.lookAt(0,0,0);v.camera.updateProjectionMatrix();
+  });
+  await desktop.waitForTimeout(350);
+  await capture(desktop,"20-top-cardinal-stairs-seating-only",
+    "Top-down cardinal stair plan with Seating only");
+  await desktop.evaluate(() => {
+    const v=window.__colosseumVisualCapture;
+    v.seating.visible=false;v.structural.visible=true;
+    v.camera.lookAt(0,0,0);v.camera.updateProjectionMatrix();
+  });
+  await desktop.waitForTimeout(350);
+  await capture(desktop,"21-top-cardinal-stairs-structure-only",
+    "Top-down cardinal stair plan with Structure only");
+  await desktop.evaluate(() => {
+    const v=window.__colosseumVisualCapture;
+    v.seating.visible=false;v.structural.visible=false;
+    v.camera.lookAt(0,0,0);v.camera.updateProjectionMatrix();
+  });
+  await desktop.waitForTimeout(350);
+  await capture(desktop,"22-top-cardinal-stairs-both-hidden",
+    "Top-down ring-wall floor plan with Seating and Structure both hidden");
+
   const exteriorBounds = await canvas.boundingBox();
   if (exteriorBounds) {
     await desktop.mouse.move(exteriorBounds.x + exteriorBounds.width * .5, exteriorBounds.y + exteriorBounds.height * .5);
@@ -349,7 +392,7 @@ try {
     capturedAt: new Date().toISOString(),
     screenshots: results,
     errors,
-    capture_complete: results.length === 18 && !errors.some(e => e.type.endsWith("pageerror")),
+    capture_complete: results.length === 22 && !errors.some(e => e.type.endsWith("pageerror")),
     visual_acceptance: "manual screenshot inspection required"
   };
   await writeFile(`${out}/visual-report.json`, JSON.stringify(report, null, 2));
