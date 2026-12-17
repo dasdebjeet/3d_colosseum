@@ -213,7 +213,7 @@ function buildArcadeStory(group,level,offsetY,mats){
 
     // The uppermost ring must not project outward on unsupported hanging
     // relieving arches. Lower gallery decks retain their radial relieving arches.
-    if(offsetY<STACK_OFFSETS.upperRing3-.01){
+    if(offsetY<STACK_OFFSETS.ring3-.01){
       const passageAngles=[0,Math.PI/2,Math.PI,3*Math.PI/2,...SMALL_VOMITORIA_ANGLES];
       const springY=corridorY-1.65;
       for(let i=0;i<BAYS;i++){
@@ -293,28 +293,6 @@ function buildArcadeStory(group,level,offsetY,mats){
     const c=new THREE.Vector3(p.x,(floorTop+wallTop)/2,p.z);
     addBlock(group,`Ambulacrum L${level} | floor-to-ring radial buttress ${i+1}`,
       c,t,n,2.35,2.85,wallTop-floorTop,mats.tufa);
-  }
-  // Connect the existing piers projecting from the seating edge to the
-  // existing annular bearing piers with straight radial masonry beams.
-  // No additional pillars are introduced; beam positions share the existing
-  // 16-pier support rhythm and keep all vomitorium throats clear.
-  if(level===3&&offsetY>=STACK_OFFSETS.upperRing3-.01){
-    for(let i=0;i<16;i++){
-      const a=2*Math.PI*i/16;
-      const blocked=passageAngles.some(angle=>{
-        const delta=Math.atan2(Math.sin(a-angle),Math.cos(a-angle));
-        return Math.abs(delta)<throatHalfAngleAt(angle)+.05;
-      });
-      if(blocked)continue;
-      const tangent=tangentAt(rx,ry,a),normal=normalAt(rx,ry,a);
-      const seat=ellipse(rx,ry,a).addScaledVector(normal,BEARING+5.0);
-      const pier=ellipse(rx,ry,a).addScaledVector(normal,BEARING);
-      const center=seat.clone().add(pier).multiplyScalar(.5);
-      center.y=wallBottom+.43;
-      const span=seat.distanceTo(pier);
-      addBlock(group,`Upper annular ring | seating-to-existing-pier tie beam ${i+1}`,
-        center,tangent,normal,2.35,span+.24,.86,mats.tufa);
-    }
   }
   // Bound the annular walking surfaces with substantial parapet masonry.
   // The central bearing wall divides the paired galleries; these outer edges
