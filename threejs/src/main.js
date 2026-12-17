@@ -219,10 +219,16 @@ function makeSmallSeatingDoorway(group,name,center,tangent,radial,material){
   // Cheeks follow the four-riser stair profile without obstructing the route.
   const cheekRise=treadRise*(treadCount-1);
   for(const side of [-1,1]){
-    const cheek=new THREE.Mesh(new THREE.BoxGeometry(wallThickness,spring,length),material);
-    cheek.name=name+" | continuous sloped passage cheek "+(side<0?"left":"right");
-    cheek.position.set(side*(halfWidth-wallThickness/2),spring/2+cheekRise/2,0);
-    cheek.rotation.x=Math.atan(cheekRise/length);
+    const cheekGeometry=new THREE.BoxGeometry(wallThickness,spring,length);
+    const positions=cheekGeometry.attributes.position;
+    for(let vertex=0;vertex<positions.count;vertex++){
+      const z=positions.getZ(vertex);
+      positions.setY(vertex,positions.getY(vertex)+spring/2+cheekRise*(.5-z/length));
+    }
+    positions.needsUpdate=true;cheekGeometry.computeVertexNormals();cheekGeometry.computeBoundingSphere();
+    const cheek=new THREE.Mesh(cheekGeometry,material);
+    cheek.name=name+" | continuous floor-following passage cheek "+(side<0?"left":"right");
+    cheek.position.set(side*(halfWidth-wallThickness/2),0,0);
     cheek.castShadow=true;cheek.receiveShadow=true;tunnel.add(cheek);
   }
 
