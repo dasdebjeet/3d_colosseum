@@ -51,7 +51,7 @@ function annularWall(group,name,rx,ry,innerOffset,outerOffset,z0,z1,material,seg
   // radial throats at the exact vomitorium centre-lines.
   const passageAngles=[0,Math.PI/2,Math.PI,3*Math.PI/2,...SMALL_VOMITORIA_ANGLES];
   const halfAngle=Math.asin(2.85/Math.sqrt(rx*ry));
-  const cuts=passageAngles.map(a=>[a-halfAngle,a+halfAngle]);
+  const cuts=passageAngles.map(a=>[a-halfAngle,a+halfAngle]).sort((a,b)=>a[0]-b[0]);
   const pieces=[];
   let cursor=0;
   for(const [a0,a1] of cuts){
