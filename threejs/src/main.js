@@ -480,6 +480,24 @@ function cavea() {
     makeSmallSeatingDoorway(caveaCourses,
       'Cavea | small vomitoria doorway '+(i+1)+' | register '+(register+1),
       center,tangent,radial,mats.pale);
+
+    // A short radial connector joins the inner mouth to the outer annular
+    // ambulatory. Its inner end overlaps the branch threshold; its outer end
+    // overlaps the gallery floor, so the route is physically continuous.
+    const registerStartT=(doorwayRowDepth*door.rowStart+doorwayAisleDepth*register)/P.seatRadialSpan;
+    const connectorT=registerStartT+1.35/P.seatRadialSpan;
+    const connectorRx=rx0+(rx1-rx0)*connectorT;
+    const connectorRy=ry0+(ry1-ry0)*connectorT;
+    const connectorCenter=new THREE.Vector3(
+      connectorRx*Math.cos(door.angle),aisleTop-.18,connectorRy*Math.sin(door.angle));
+    const connector=new THREE.Mesh(new THREE.BoxGeometry(2.30,.36,1.90),mats.pale);
+    connector.name='Vomitoria network | annular gallery to branch connector '+(i+1);
+    connector.position.copy(connectorCenter);
+    connector.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(
+      tangent,new THREE.Vector3(0,1,0),radial.clone().negate()));
+    connector.castShadow=true;connector.receiveShadow=true;caveaAisles.add(connector);
+    connector.userData={networkEdge:true,from:'outer annular gallery',to:'secondary vomitorium branch',
+      clearWidth:2.30,continuousWalkingSurface:true,register:register+1};
   }
   // Four radial vomitoria align with the 48 structural seating pitches.
   // The southern route is progressively lost in the collapsed seating sector;
