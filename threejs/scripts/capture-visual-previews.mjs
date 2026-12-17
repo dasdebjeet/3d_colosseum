@@ -115,13 +115,14 @@ try {
   // Return to the straight section camera before isolating either system.
   await desktop.locator("#reset-view").click();
   await desktop.waitForTimeout(200);
-  // Focused structural previews are evidence for manual review only. The
-  // script captures them; it does not score or approve their appearance.
-  await desktop.locator("#toggle-structure").click();
+  // Focused structural previews are evidence for manual review only. Set
+  // visibility directly so toolbar state cannot accidentally hide the system
+  // that a particular inspection image is meant to document.
   await desktop.evaluate(() => {
     const v=window.__colosseumVisualCapture;
-    // Low, close section angle: prioritize the vertical seat fronts and
-    // individual tread depth rather than compressing all 24 rows into stripes.
+    v.seating.visible=true;
+    v.structural.visible=false;
+    v.architecture.visible=false;
     v.camera.fov=34;
     v.camera.position.set(0,20,-132);
     v.controls.target.set(0,11.5,0);
@@ -130,31 +131,32 @@ try {
     v.camera.updateProjectionMatrix();
   });
   await desktop.waitForTimeout(250);
-  await capture(desktop, "07-cavea-tiers", "Low close section focused on individual tread and riser profiles");
-  await desktop.locator("#toggle-seating").click();
-  await desktop.locator("#toggle-structure").click();
-  // A modest oblique orbit reveals radial span and rib depth that disappear
-  // in a perfectly frontal section. Zoom slightly for a closer manual check.
-  const structuralBounds = await canvas.boundingBox();
-  if (structuralBounds) {
-    const cx = structuralBounds.x + structuralBounds.width * .5;
-    const cy = structuralBounds.y + structuralBounds.height * .5;
-    await desktop.mouse.move(cx, cy);
-    await desktop.mouse.down();
-    await desktop.mouse.move(cx + structuralBounds.height * .045, cy, { steps: 6 });
-    await desktop.mouse.up();
-    await desktop.mouse.wheel(0, -120);
-  }
-  await desktop.waitForTimeout(350);
-  await capture(desktop, "08-radial-vaults-circulation", "Oblique section with seating hidden to inspect radial vault ribs, webs and covered circulation");
-  await desktop.locator("#toggle-seating").click();
+  await capture(desktop, "07-cavea-tiers", "Cavea-only close section showing the actual stone tread and riser profile");
 
-  // Close section inspection of the historic seating/substructure relationship.
-  await desktop.locator("#reset-view").click();
+  // Show the complete load-bearing and circulation system without the seat
+  // surface masking the vaults, piers, annular galleries and passage shells.
   await desktop.evaluate(() => {
     const v=window.__colosseumVisualCapture;
-    // A deterministic close section aimed at the cavea bearing interface.
-    // The cut plane retains z >= 0, so the camera looks in from the cut face.
+    v.seating.visible=false;
+    v.structural.visible=true;
+    v.architecture.visible=true;
+    v.camera.fov=38;
+    v.camera.position.set(18,46,-164);
+    v.controls.target.set(0,12,0);
+    v.controls.update();
+    v.camera.lookAt(0,12,0);
+    v.camera.updateProjectionMatrix();
+  });
+  await desktop.waitForTimeout(350);
+  await capture(desktop, "08-radial-vaults-circulation", "Oblique structural section showing radial vaults, annular galleries, piers and vaulted circulation");
+
+  // Restore every architectural system together for the critical bearing
+  // junction: seating, radial support webs, annular structure and circulation.
+  await desktop.evaluate(() => {
+    const v=window.__colosseumVisualCapture;
+    v.seating.visible=true;
+    v.structural.visible=true;
+    v.architecture.visible=true;
     v.camera.fov=32;
     v.camera.position.set(28,30,-76);
     v.controls.target.set(0,12,0);
