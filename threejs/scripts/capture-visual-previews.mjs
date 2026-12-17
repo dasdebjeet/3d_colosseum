@@ -280,8 +280,8 @@ try {
   await capture(desktop,"16-secondary-vomitoria-gallery-junction",
     "Interior approach showing the vomitorium lower portal, connector floor and annular gallery junction");
 
-  // Dedicated proof view for the inward descending stair behind the first
-  // small vomitorium. Camera is placed beyond the lower landing and looks
+  // Dedicated proof view for the inward descending stairs behind the small
+  // vomitoria. The first doorway is used for the close-up inspection. Camera is placed beyond the lower landing and looks
   // back up the actual local inward axis toward the back portal.
   await desktop.evaluate(() => {
     const v=window.__colosseumVisualCapture;
