@@ -92,7 +92,9 @@ function buildArcadeStory(group,level,offsetY,mats){
   // The former 3.85 m upstand buried the springing zone and visually read as
   // a continuous opaque slab, obscuring the radial vaults and gallery arches.
   const wallTop=galleryZ+.86;
-  annularWall(group,`Ambulacrum L${level} | continuous 360° wall`,rx,ry,BEARING-.8,BEARING+.8,
+  // A substantial 2.1 m annular parapet/bearing wall. It remains above the
+  // arcade crown so the arch openings stay visibly open through the gallery.
+  annularWall(group,`Ambulacrum L${level} | 2.1 m thick continuous 360° wall`,rx,ry,BEARING-1.05,BEARING+1.05,
     wallBottom,wallTop,mats.tufa,Math.max(640,BAYS*8));
   for(let i=0;i<BAYS;i++){
     const a=2*Math.PI*i/BAYS,t=tangentAt(rx,ry,a),n=normalAt(rx,ry,a),p=ellipse(rx,ry,a).addScaledVector(n,BEARING);
@@ -111,7 +113,7 @@ function buildArcadeStory(group,level,offsetY,mats){
   for(let i=0;i<16;i++){
     const a=2*Math.PI*i/16,n=normalAt(rx,ry,a),p=ellipse(rx,ry,a).addScaledVector(n,BEARING);
     const t=tangentAt(rx,ry,a),c=new THREE.Vector3(p.x,(wallBottom+wallTop)/2,p.z);
-    addBlock(group,`Ambulacrum L${level} | radial wall return ${i+1}`,c,t,n,1.2,1.8,wallTop-wallBottom,mats.tufa);
+    addBlock(group,`Ambulacrum L${level} | full-depth radial wall return ${i+1}`,c,t,n,1.8,2.2,wallTop-wallBottom,mats.tufa);
   }
 }
 function buildVaultTier(group,tier,mats){
@@ -200,19 +202,6 @@ function buildVaultTier(group,tier,mats){
   annularFloor(group,`Radial vault T${tier} | continuous upper bearing course`,
     rx1-1.1,ry1-1.1,rx1+1.1,ry1+1.1,galleryDatum-.34,.74,mats.tufa,640);
 }
-function bridgeStackedRingWall(group,level,lowerOffset,upperOffset,mats){
-  const row=level*12,[rx,ry]=ringRadii(row);
-  const galleryAt=(offset)=>1.8+row*RISE+.04+offset;
-  const lowerTop=galleryAt(lowerOffset)+.86;
-  const upperBottom=galleryAt(upperOffset)-1.10+.75+.21;
-  if(upperBottom<=lowerTop)return;
-  // The repeated upper arcade stories share the same annular radius as the
-  // lower story. Close the otherwise exposed 8.61 m vertical discontinuity
-  // with load-bearing ring masonry, tying the stacked wall courses together.
-  annularWall(group,
-    `Ambulacrum L${level} | continuous stacked ring-wall connector | ${lowerOffset.toFixed(2)}-${upperOffset.toFixed(2)} m`,
-    rx,ry,BEARING-.8,BEARING+.8,lowerTop,upperBottom,mats.tufa,Math.max(640,BAYS*8));
-}
 export function buildInnerStructure(group,mats){
   buildArcadeStory(group,1,0,mats);
   buildArcadeStory(group,2,0,mats);
@@ -220,13 +209,10 @@ export function buildInnerStructure(group,mats){
   buildArcadeStory(group,2,STORY_PITCH,mats);
   buildArcadeStory(group,3,STORY_PITCH,mats);
   buildArcadeStory(group,3,STORY_PITCH*2,mats);
-  // Close the tall breaks between vertically stacked ring-wall courses.
-  // These connectors share the exact elliptical bearing footprint of each
-  // arcade wall, so the rings become continuous masonry rather than floating
-  // horizontal bands separated by open vertical gaps.
-  bridgeStackedRingWall(group,2,0,STORY_PITCH,mats);
-  bridgeStackedRingWall(group,3,0,STORY_PITCH,mats);
-  bridgeStackedRingWall(group,3,STORY_PITCH,STORY_PITCH*2,mats);
+  // Keep the stacked arcades structurally legible: each ring is carried by
+  // its own deep piers, voussoir arches and thick annular bearing wall.
+  // Do not fill the inter-storey bays with a solid annular connector, which
+  // would bury the arches and turn the galleries into an opaque wall mass.
   buildVaultTier(group,1,mats);
   buildVaultTier(group,2,mats);
   // The upper Ring 2–3 radial vault course is stacked with the third arcade story.
