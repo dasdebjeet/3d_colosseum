@@ -224,7 +224,8 @@ function makeSmallSeatingDoorway(group,name,center,tangent,radial,material){
       for(let i=0;i<=steps;i++){
         const theta=Math.PI*i/steps;
         const x=radius*Math.cos(theta);
-        const verticalRadius=layer===0?roofRise:roofRise-wallThickness;\n        const y=spring+verticalRadius*Math.sin(theta);
+        const verticalRadius=layer===0?roofRise:roofRise-wallThickness;
+        const y=spring+verticalRadius*Math.sin(theta);
         vertices.push(x,y,longitudinal);
       }
     }
