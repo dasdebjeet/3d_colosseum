@@ -31,7 +31,7 @@ function addBlock(group,name,center,tangent,normal,w,d,h,material){
   o.position.copy(center);o.rotation.y=Math.atan2(-tangent.z,tangent.x);
   o.castShadow=true;o.receiveShadow=true;group.add(o);return o;
 }
-function annularFloor(group,name,rx0,ry0,rx1,ry1,y,thickness,material,segments=640){
+function annularFloor(group,name,rx0,ry0,rx1,ry1,y,thickness,material,segments=640,radialThroat=false){
   const v=[],idx=[],stride=segments+1;
   for(const yy of [y-thickness,y]){
     for(const [rx,ry] of [[rx0,ry0],[rx1,ry1]]){
@@ -39,7 +39,12 @@ function annularFloor(group,name,rx0,ry0,rx1,ry1,y,thickness,material,segments=6
     }
   }
   const f=(a,b,c,d)=>idx.push(a,b,c,a,c,d);
-  for(let i=0;i<segments;i++){const j=i+1;
+  const throatHalf=radialThroat?Math.asin(1.65/Math.sqrt(((rx0+rx1)/2)*((ry0+ry1)/2))):0;
+  for(let i=0;i<segments;i++){
+    const a=(i+.5)/segments*Math.PI*2;
+    const delta=Math.atan2(Math.sin(a),Math.cos(a));
+    if(radialThroat&&Math.abs(delta)<throatHalf)continue;
+    const j=i+1;
     f(i,j,stride+j,stride+i);f(2*stride+i,2*stride+j,3*stride+j,3*stride+i);
     f(i,2*stride+i,2*stride+j,j);f(stride+j,3*stride+j,3*stride+i,stride+i);
   }
@@ -154,7 +159,7 @@ function buildArcadeStory(group,level,offsetY,mats){
   const spring=galleryZ-3, floorTop=1.84+storeyBase;
   annularFloor(group,`Ambulacrum L${level} | central annular bearing floor`,
     rx+BEARING-1.55,ry+BEARING-1.55,rx+BEARING+1.55,ry+BEARING+1.55,
-    floorTop,1.06,mats.tufa,Math.max(640,BAYS*8));
+    floorTop,1.06,mats.tufa,Math.max(640,BAYS*8,true));
   // The radial vomitoria rise with the cavea. Set each annular walking
   // surface from the same radial/elevation profile so the corridor junction
   // meets the radial passage at its actual height rather than the lower
@@ -165,7 +170,7 @@ function buildArcadeStory(group,level,offsetY,mats){
   // central bearing floor and no infill across the arcade openings.
   annularFloor(group,`Ambulacrum L${level} | inner annular corridor walking floor`,
     rx+BEARING-4.4,ry+BEARING-4.4,rx+BEARING-1.4,ry+BEARING-1.4,
-    corridorY,.52,mats.pale,Math.max(640,BAYS*8));
+    corridorY,.52,mats.pale,Math.max(640,BAYS*8,true));
   if(level===3){
     // The outermost ring's ambulatory is the final annular passage between
     // the third concentric bearing wall and the inner face of the primary
@@ -180,7 +185,7 @@ function buildArcadeStory(group,level,offsetY,mats){
     const ambulatoryInnerRy=ry+BEARING+1.4;
     annularFloor(group,`Ambulacrum L${level} | outer ambulatory floor to façade inner face`,
       ambulatoryInnerRx,ambulatoryInnerRy,facadeInnerRx,facadeInnerRy,
-      corridorY,.52,mats.pale,Math.max(960,BAYS*12));
+      corridorY,.52,mats.pale,Math.max(960,BAYS*12,true));
 
     // Radial relieving arches carry the extended deck from the outer face
     // of the annular bearing wall to the inner face of the façade. Keep the
@@ -206,7 +211,7 @@ function buildArcadeStory(group,level,offsetY,mats){
   }else{
     annularFloor(group,`Ambulacrum L${level} | outer annular corridor walking floor`,
       rx+BEARING+1.4,ry+BEARING+1.4,rx+BEARING+4.4,ry+BEARING+4.4,
-      corridorY,.52,mats.pale,Math.max(640,BAYS*8));
+      corridorY,.52,mats.pale,Math.max(640,BAYS*8,true));
   }
   // The annular bearing ring starts just above the arch extrados, not midway
   // through the arch crown. This gives the crown a positive masonry overlap
