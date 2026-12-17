@@ -403,7 +403,8 @@ function applyTheme(theme) {
   toggle.textContent = activeTheme === "dark" ? "☼ White theme" : "☾ Dark theme";
   toggle.setAttribute("aria-pressed", String(activeTheme === "light"));
   toggle.setAttribute("aria-label", activeTheme === "dark" ? "Switch to white theme" : "Switch to dark theme");
-  if (visualCapture) renderer.render(scene,camera);
+  // Do not render here: applyTheme("dark") runs before the scene bounds and
+  // capture setup are normalised. The first frame is rendered after setup.
 }
 const themeToggle = document.querySelector("#toggle-theme");
 themeToggle.addEventListener("click", () => applyTheme(activeTheme === "dark" ? "light" : "dark"));
