@@ -527,7 +527,9 @@ export function buildInnerStructure(group,mats){
   upper.name="Level 4 | radial vault | Ring 2 to Ring 3";
   upper.position.y=STACK_OFFSETS.ring2;
   group.add(upper);
-  buildVaultTier(upper,2,mats);\n  // Upper wooden summa-cavea seating rests on the completed Level 4 radial-vault deck.\n  buildUpperTimberCavea(group,mats);
+  buildVaultTier(upper,2,mats);
+  // Upper wooden summa-cavea seating rests on the completed Level 4 radial-vault deck.
+  buildUpperTimberCavea(group,mats);
 
   // Direct horizontal ties land on existing seating capstones and existing
   // Level 4 annular piers. No freestanding diagonal supports are added.
