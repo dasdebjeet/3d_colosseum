@@ -187,7 +187,7 @@ function buildArcadeStory(group,level,offsetY,mats){
     // cardinal and secondary vomitorium axes clear so their radial routes
     // remain open through the annular gallery.
     const passageAngles=[0,Math.PI/2,Math.PI,3*Math.PI/2,...SMALL_VOMITORIA_ANGLES];
-    const springY=corridorY-1.10;
+    const springY=corridorY-1.65; // extrados overlaps the deck underside by 0.11 m
     for(let i=0;i<BAYS;i++){
       const a=2*Math.PI*(i+.5)/BAYS;
       const blocked=passageAngles.some(angle=>
