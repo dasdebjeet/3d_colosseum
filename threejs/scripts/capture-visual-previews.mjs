@@ -21,9 +21,14 @@ async function openPreview(page) {
   // first camera/visibility operation against module initialization.
   await page.waitForFunction(() => Boolean(window.__colosseumVisualCapture?.camera &&
     window.__colosseumVisualCapture?.controls), null, { timeout: 120000 });
-  // Give WebGL a short, bounded window to render; do not wait for network-idle
-  // because animation frames and external font/CDN requests can keep it busy.
-  await page.waitForTimeout(1800);
+  // The capture API is exposed before all heavy scene geometry is built.
+  // Wait for the actual loading overlay to be removed, otherwise screenshots
+  // can silently capture only the "Building the Colosseum geometry" screen.
+  await page.waitForFunction(() => !document.querySelector("#loading") &&
+    !/Initialising renderer|Building the Colosseum geometry/i.test(
+      document.querySelector("#model-status")?.textContent || ""
+    ), null, { timeout: 120000 });
+  await page.waitForTimeout(700);
 }
 
 async function capture(page, name, description) {
