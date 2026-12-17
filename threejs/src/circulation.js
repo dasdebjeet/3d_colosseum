@@ -146,47 +146,60 @@ function makeTransverseRib(group,name,station,angle,material){
 }
 function makeContinuousBarrelWeb(group,lane,angle,material){
   const longitudinalSteps=64,transverseSteps=24;
-  const layerSize=(longitudinalSteps+1)*(transverseSteps+1);
-  const vertices=[],indices=[];
-  for(let layer=0;layer<2;layer++){
-    for(let longitudinal=0;longitudinal<=longitudinalSteps;longitudinal++){
-      const t=longitudinal/longitudinalSteps;
-      const station=passageStation(t,angle);
-      for(let transverse=0;transverse<=transverseSteps;transverse++){
-        const theta=Math.PI*transverse/transverseSteps;
-        const offset=-1.9*Math.cos(theta);
-        const p=station.center.clone().addScaledVector(station.tangent,offset);
-        const normal=station.tangent.clone().multiplyScalar(-Math.cos(theta))
-          .add(new THREE.Vector3(0,Math.sin(theta),0)).normalize();
-        p.addScaledVector(normal,layer===0?-.36:.36);
-        // Keep the barrel-web springing on the same +2.25 m bearing line
-        // as the side walls and transverse ribs.
-        vertices.push(p.x,station.floorY+2.25+1.25*Math.sin(theta)+normal.y*(layer===0?-.36:.36),p.z);
+  // The barrel vault is interrupted at each praecinctio. These three
+  // transverse openings are the actual vomitorium mouths into the seating
+  // aisles; a single uninterrupted shell made the passage look like a tube
+  // laid over the cavea instead of a sequence of covered flights and exits.
+  const aisleRanges=[[.158,.237],[.474,.553],[.789,.868]];
+  const segments=[];
+  let cursor=0;
+  for(const [a,b] of aisleRanges){segments.push([cursor,a]);cursor=b;}
+  segments.push([cursor,1]);
+  for(let segment=0;segment<segments.length;segment++){
+    const [startT,endT]=segments[segment];
+    const layerSize=(longitudinalSteps+1)*(transverseSteps+1);
+    const vertices=[],indices=[];
+    for(let layer=0;layer<2;layer++){
+      for(let longitudinal=0;longitudinal<=longitudinalSteps;longitudinal++){
+        const t=startT+(endT-startT)*longitudinal/longitudinalSteps;
+        const station=passageStation(t,angle);
+        for(let transverse=0;transverse<=transverseSteps;transverse++){
+          const theta=Math.PI*transverse/transverseSteps;
+          const offset=-1.9*Math.cos(theta);
+          const p=station.center.clone().addScaledVector(station.tangent,offset);
+          const normal=station.tangent.clone().multiplyScalar(-Math.cos(theta))
+            .add(new THREE.Vector3(0,Math.sin(theta),0)).normalize();
+          p.addScaledVector(normal,layer===0?-.36:.36);
+          vertices.push(p.x,station.floorY+2.25+1.25*Math.sin(theta)+normal.y*(layer===0?-.36:.36),p.z);
+        }
       }
     }
-  }
-  const ix=(layer,longitudinal,transverse)=>layer*layerSize+
-    longitudinal*(transverseSteps+1)+transverse;
-  const quad=(a,b,c,d)=>indices.push(a,b,c,a,c,d);
-  for(let l=0;l<longitudinalSteps;l++){
-    for(let t=0;t<transverseSteps;t++){
-      quad(ix(0,l,t),ix(0,l+1,t),ix(0,l+1,t+1),ix(0,l,t+1));
-      quad(ix(1,l,t+1),ix(1,l+1,t+1),ix(1,l+1,t),ix(1,l,t));
+    const ix=(layer,longitudinal,transverse)=>layer*layerSize+
+      longitudinal*(transverseSteps+1)+transverse;
+    const quad=(a,b,c,d)=>indices.push(a,b,c,a,c,d);
+    for(let l=0;l<longitudinalSteps;l++){
+      for(let t=0;t<transverseSteps;t++){
+        quad(ix(0,l,t),ix(0,l+1,t),ix(0,l+1,t+1),ix(0,l,t+1));
+        quad(ix(1,l,t+1),ix(1,l+1,t+1),ix(1,l+1,t),ix(1,l,t));
+      }
+      for(const t of [0,transverseSteps]){
+        quad(ix(0,l,t),ix(1,l,t),ix(1,l+1,t),ix(0,l+1,t));
+      }
     }
-    for(const t of [0,transverseSteps]){
-      quad(ix(0,l,t),ix(1,l,t),ix(1,l+1,t),ix(0,l+1,t));
+    for(const l of [0,longitudinalSteps]){
+      for(let t=0;t<transverseSteps;t++){
+        quad(ix(0,l,t),ix(0,l,t+1),ix(1,l,t+1),ix(1,l,t));
+      }
     }
+    const geometry=new THREE.BufferGeometry();
+    geometry.setAttribute("position",new THREE.Float32BufferAttribute(vertices,3));
+    geometry.setIndex(indices);geometry.computeVertexNormals();geometry.computeBoundingSphere();
+    const web=addMesh(group,geometry,material,
+      `Vomitoria | lane ${lane} | covered flight vault ${segment+1} of 4`);
+    web.userData={floorDatum:"procedural wall-base profile; not a surveyed floor",
+      springingDatum:"side-wall head +2.25 m",intradosRise:1.25,shellThickness:.72,
+      landingOpenings:3,segment:[startT,endT]};
   }
-  for(const l of [0,longitudinalSteps]){
-    for(let t=0;t<transverseSteps;t++){
-      quad(ix(0,l,t),ix(0,l,t+1),ix(1,l,t+1),ix(1,l,t));
-    }
-  }
-  const geometry=new THREE.BufferGeometry();
-  geometry.setAttribute("position",new THREE.Float32BufferAttribute(vertices,3));
-  geometry.setIndex(indices);geometry.computeVertexNormals();geometry.computeBoundingSphere();
-  const web=addMesh(group,`Vomitoria | lane ${lane} | continuous barrel-vault web`,geometry,material);
-  web.userData={floorDatum:"procedural wall-base profile; not a surveyed floor",springingDatum:"side-wall head +2.25 m",intradosRise:1.25,shellThickness:.72};
 }
 export function buildCirculation(group,mats){
   // Three surviving radial access routes. The southernmost passage is omitted
