@@ -80,6 +80,22 @@ function archRing(group,name,center,tangent,normal,width,rise,spring,depth,mater
   f(ix(0,0,steps),ix(1,0,steps),ix(1,1,steps),ix(0,1,steps));
   return mesh(group,name,v,idx,material);
 }
+function buildAnnularGalleryEdge(group,name,rx,ry,offset,y,mats){
+  // Low, full-depth masonry parapets define the annular walking galleries.
+  // Four deliberate openings align with the radial vomitoria.
+  const height=1.12,thickness=.62;
+  const openings=new Set([19,39,59,79]);
+  for(let i=0;i<BAYS;i++){
+    if(openings.has(i))continue;
+    const a=2*Math.PI*(i+.5)/BAYS;
+    const tangent=tangentAt(rx,ry,a),normal=normalAt(rx,ry,a);
+    const p=ellipse(rx,ry,a).addScaledVector(normal,offset);
+    const spacing=2*Math.PI/BAYS*Math.hypot(rx*Math.sin(a),ry*Math.cos(a));
+    const center=new THREE.Vector3(p.x,y+height/2,p.z);
+    addBlock(group,name+` | masonry parapet bay ${i+1}`,center,tangent,normal,
+      spacing-.28,thickness,height,mats.tufa);
+  }
+}
 function buildArcadeStory(group,level,offsetY,mats){
   const row=level*12, [rx,ry]=ringRadii(row);
   // Each arcade storey is tied to its own 12-row structural datum.
@@ -141,6 +157,13 @@ function buildArcadeStory(group,level,offsetY,mats){
     addBlock(group,`Ambulacrum L${level} | floor-to-ring radial buttress ${i+1}`,
       c,t,n,2.35,2.85,wallTop-floorTop,mats.tufa);
   }
+  // Bound the annular walking surfaces with substantial parapet masonry.
+  // The central bearing wall divides the paired galleries; these outer edges
+  // complete their enclosure while retaining four radial-vomitorium openings.
+  buildAnnularGalleryEdge(group,`Ambulacrum L${level} | inner gallery parapet`,
+    rx,ry,BEARING-4.4,corridorY,mats);
+  buildAnnularGalleryEdge(group,`Ambulacrum L${level} | outer gallery parapet`,
+    rx,ry,BEARING+4.4,corridorY,mats);
 }
 function buildVaultTier(group,tier,mats){
   const lower=tier*12,upper=(tier+1)*12;
