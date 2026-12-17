@@ -204,14 +204,23 @@ function makeSmallSeatingDoorway(group,name,center,tangent,radial,material){
   tunnel.quaternion.setFromRotationMatrix(basis);
   group.add(tunnel);
 
-  const floor=new THREE.Mesh(new THREE.BoxGeometry(2*halfWidth,.18,length),mats.concrete);
-  floor.name=name+" | continuous passage floor";
-  floor.position.set(0,.09,0);floor.castShadow=true;floor.receiveShadow=true;tunnel.add(floor);
+  // Five full-width stone treads climb from the annular/main route
+  // toward the seating mouth: one 480 mm rise per seating course.
+  const treadCount=5, treadDepth=length/treadCount, treadRise=.48;
+  for(let i=0;i<treadCount;i++){
+    const tread=new THREE.Mesh(new THREE.BoxGeometry(2*halfWidth,.18,treadDepth+.025),mats.concrete);
+    tread.name=name+" | internal stair tread "+(i+1);
+    tread.position.set(0,.09+i*treadRise,length/2-(i+.5)*treadDepth);
+    tread.castShadow=true;tread.receiveShadow=true;tunnel.add(tread);
+  }
 
+  // Cheeks follow the stair profile so neither wall cuts across the route.
+  const cheekRise=treadRise*treadCount;
   for(const side of [-1,1]){
     const cheek=new THREE.Mesh(new THREE.BoxGeometry(wallThickness,spring,length),material);
-    cheek.name=name+" | continuous passage cheek "+(side<0?"left":"right");
-    cheek.position.set(side*(halfWidth-wallThickness/2),spring/2,0);
+    cheek.name=name+" | continuous sloped passage cheek "+(side<0?"left":"right");
+    cheek.position.set(side*(halfWidth-wallThickness/2),spring/2+cheekRise/2,0);
+    cheek.rotation.x=Math.atan(cheekRise/length);
     cheek.castShadow=true;cheek.receiveShadow=true;tunnel.add(cheek);
   }
 
@@ -225,7 +234,8 @@ function makeSmallSeatingDoorway(group,name,center,tangent,radial,material){
         const theta=Math.PI*i/steps;
         const x=radius*Math.cos(theta);
         const verticalRadius=layer===0?roofRise:roofRise-wallThickness;
-        const y=spring+verticalRadius*Math.sin(theta);
+        const stairDatum=treadRise*treadCount*(0.5-longitudinal/length);
+        const y=spring+verticalRadius*Math.sin(theta)+stairDatum;
         vertices.push(x,y,longitudinal);
       }
     }
@@ -278,12 +288,19 @@ function makeSmallSeatingDoorway(group,name,center,tangent,radial,material){
   const portal=new THREE.Mesh(portalGeometry,material);
   portal.name=name+" | open arched portal to annular aisle";
   portal.castShadow=true;portal.receiveShadow=true;
-  portal.position.set(0,0,-length/2);
+  // The inner portal meets the level annular landing. A matching outer
+  // portal is raised to the final stair tread and opens directly into seats.
+  portal.position.set(0,0,length/2);
   tunnel.add(portal);
+  const seatingPortal=portal.clone();
+  seatingPortal.name=name+" | open arched portal into seating";
+  seatingPortal.position.set(0,treadRise*treadCount,-length/2);
+  tunnel.add(seatingPortal);
 
-  tunnel.userData={type:"seating vomitorium branch",clearWidth,
-    clearHeight:spring+roofRise,passageLength:length,throughSeating:true,
-    innerEnd:"open arched portal to annular aisle",outerEnd:"open mouth into seating"};
+  tunnel.userData={type:"stepped seating vomitorium branch",clearWidth,
+    clearHeight:spring+roofRise,passageLength:length,stairTreads:treadCount,
+    risePerTread:treadRise,throughSeating:true,
+    innerEnd:"arched portal to annular aisle",outerEnd:"raised arched portal into seating"};
   return tunnel;
 }
 function cavea() {
