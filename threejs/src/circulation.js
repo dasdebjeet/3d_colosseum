@@ -18,7 +18,13 @@ function passageStation(t,angle){
   const tangent=new THREE.Vector3(tx/tangentLength,0,tz/tangentLength);
   const caveaT=(PASSAGE_INNER[0]-CAVEA_INNER[0]+t*(PASSAGE_OUTER[0]-PASSAGE_INNER[0]))/
     (CAVEA_OUTER[0]-CAVEA_INNER[0]);
-  const floorY=1.8+caveaT*(ROWS*RISE)+.04-2.50;
+  // Shared cavea datum: each 12-row seating register rises 5.76 m over
+  // 9 m of radial depth, followed by a 3 m level praecinctio.
+  const caveaRadial=3+38*t;
+  const register=Math.min(3,Math.floor(caveaRadial/12));
+  const within=caveaRadial-register*12;
+  const rowProgress=within<9 ? register*12+within/.75 : (register+1)*12;
+  const floorY=2.10+rowProgress*RISE;
   return {center:new THREE.Vector3(x,0,z),tangent,floorY};
 }
 function makeContinuousCorridorFloor(group,lane,angle,material){
@@ -212,42 +218,24 @@ function makeContinuousBarrelWeb(group,lane,angle,material){
       landingOpenings:3,segment:[startT,endT]};
   }
 }
-function makeVomitoriumLandingStairs(group,lane,angle,material){
-  // The stair head is set at the centre of each praecinctio portal. Its
-  // lower flight remains inside the recessed tunnel; the upper flight rises
-  // through the vault interruption and meets the arched seating exit.
-  const rowDepth=(45-3*3)/ROWS;
-  const aisleDepth=3;
-  const steps=12,stepRun=.46,flightRun=steps*stepRun;
-  const radial=new THREE.Vector3(Math.cos(angle),0,Math.sin(angle));
-  for(let index=0;index<3;index++){
-    const row=[12,24,36][index];
-    const caveaT=(rowDepth*row+aisleDepth*index+aisleDepth/2)/45;
-    const passageT=(caveaT*45-3)/38;
-    const station=passageStation(passageT,angle);
-    const topY=2.14+row*RISE;
-    // The flight begins 5.52 m inward from the portal. Use the actual
-    // lower-end corridor datum, not the portal-centre datum: using the latter
-    // made the first treads float above the sloping passage floor.
-    const startT=Math.max(0,passageT-flightRun/(PASSAGE_OUTER[0]-PASSAGE_INNER[0]));
-    const startStation=passageStation(startT,angle);
-    const riseTotal=topY-startStation.floorY;
-    const stepRise=riseTotal/steps;
-    for(let i=0;i<steps;i++){
-      const center=station.center.clone().addScaledVector(radial,(i+.5)*stepRun-flightRun);
-      const step=new THREE.Mesh(new THREE.BoxGeometry(3.15,stepRise,stepRun+.035),material);
-      step.name=`Vomitorium | lane ${lane} | enclosed landing stair | tier ${index+1} | step ${i+1}`;
-      step.position.set(center.x,startStation.floorY+(i+.5)*stepRise,center.z);
-      step.rotation.y=-(angle+Math.PI/2);
-      step.castShadow=true;step.receiveShadow=true;group.add(step);
+function makePassageStairTreads(group,lane,angle,material){
+  // Three modest risers per seating-row pitch (160 mm each), following the
+  // stepped cavea profile. The three praecinctiones remain level landings.
+  for(let row=0;row<ROWS;row++){
+    const register=Math.floor(row/12);
+    const rowStart=row*.75+register*3;
+    for(let sub=0;sub<3;sub++){
+      const caveaStart=rowStart+sub*.25;
+      if(caveaStart<3||caveaStart+.25>41)continue;
+      const t=(caveaStart+.125-3)/38;
+      const station=passageStation(t,angle);
+      const topY=2.10+row*RISE+(sub+1)*.16;
+      const tread=new THREE.Mesh(new THREE.BoxGeometry(4.05,.16,.275),material);
+      tread.name=`Vomitorium | lane ${lane} | internal stair | row ${row+1} | riser ${sub+1}`;
+      tread.position.set(station.center.x,topY-.08,station.center.z);
+      tread.rotation.y=-(angle+Math.PI/2);
+      tread.castShadow=true;tread.receiveShadow=true;group.add(tread);
     }
-    // A full-width threshold ties the final tread into the praecinctio floor.
-    const thresholdCenter=station.center.clone().addScaledVector(radial,-.12);
-    const threshold=new THREE.Mesh(new THREE.BoxGeometry(4.05,.32,1.05),material);
-    threshold.name=`Vomitorium | lane ${lane} | tier ${index+1} | portal threshold`;
-    threshold.position.set(thresholdCenter.x,topY-.16,thresholdCenter.z);
-    threshold.rotation.y=-(angle+Math.PI/2);
-    threshold.castShadow=true;threshold.receiveShadow=true;group.add(threshold);
   }
 }
 
@@ -276,7 +264,7 @@ export function buildCirculation(group,mats){
       makeTransverseRib(group,`Vomitoria | lane ${lane} | transverse arch rib ${segment+1}`,station,angle,mats.concrete);
     }
     makeContinuousBarrelWeb(group,lane,angle,mats.concrete);
-    makeVomitoriumLandingStairs(group,lane,angle,mats.pale);
+    makePassageStairTreads(group,lane,angle,mats.pale);
     for(const t of [0,.25,.5,.75,1]){
       const station=passageStation(t,angle);
       for(const side of [-1,1]){
