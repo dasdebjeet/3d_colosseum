@@ -27,7 +27,7 @@ async function openPreview(page) {
 }
 
 async function capture(page, name, description) {
-  const viewportOnly = /^(02-section-cut|03-section-oblique|07-cavea-tiers|08-radial-vaults-circulation|09-seating-substructure-detail|12-reference14-annular-circulation|13-reference14-seating-load|14-reference12-northern-vomitorium-seating|10-plan-reference20|11-elevation-reference20)$/.test(name);
+  const viewportOnly = /^(02-section-cut|03-section-oblique|07-cavea-tiers|08-radial-vaults-circulation|09-seating-substructure-detail|12-reference14-annular-circulation|13-reference14-seating-load|14-reference12-northern-vomitorium-seating|15-secondary-vomitoria-seating-exit|16-secondary-vomitoria-gallery-junction|10-plan-reference20|11-elevation-reference20)$/.test(name);
   if (viewportOnly) {
     await page.locator("#viewport").screenshot({
       path: `${out}/${name}.png`,
@@ -228,6 +228,35 @@ try {
   await desktop.locator("#toggle-section").click();
   await desktop.evaluate(() => { const v=window.__colosseumVisualCapture; v.camera.fov=42; v.camera.updateProjectionMatrix(); });
   await desktop.locator("#reset-view").click();
+
+  // Dedicated Reference 12 inspection: approach a secondary vomitorium
+  // along its radial axis with the section plane disabled. This makes the
+  // real seating aperture, stepped branch and surrounding annular structure
+  // visible together rather than relying on the distant north-section view.
+  await desktop.evaluate(() => {
+    const v=window.__colosseumVisualCapture;
+    v.seating.visible=true;v.structural.visible=true;v.architecture.visible=false;
+    v.camera.up.set(0,1,0);v.camera.fov=34;
+    v.camera.position.set(82,34,58);
+    v.controls.target.set(47.7,10,33.7);
+    v.controls.update();v.camera.lookAt(47.7,10,33.7);v.camera.updateProjectionMatrix();
+  });
+  await desktop.waitForTimeout(450);
+  await capture(desktop,"15-secondary-vomitoria-seating-exit",
+    "Close radial-axis view of the secondary vomitorium opening through seating, its stepped passage and annular circulation junction");
+
+  // Reverse approach from the arena side to inspect the branch's lower
+  // landing and the physical connector into the annular gallery.
+  await desktop.evaluate(() => {
+    const v=window.__colosseumVisualCapture;
+    v.camera.position.set(30,24,20);
+    v.controls.target.set(48,9,34);
+    v.controls.update();v.camera.lookAt(48,9,34);v.camera.updateProjectionMatrix();
+  });
+  await desktop.waitForTimeout(450);
+  await capture(desktop,"16-secondary-vomitoria-gallery-junction",
+    "Interior approach showing the vomitorium lower portal, connector floor and annular gallery junction");
+
   const exteriorBounds = await canvas.boundingBox();
   if (exteriorBounds) {
     await desktop.mouse.move(exteriorBounds.x + exteriorBounds.width * .5, exteriorBounds.y + exteriorBounds.height * .5);
