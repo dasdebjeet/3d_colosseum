@@ -106,18 +106,24 @@ function ellipsePoint(rx, ry, a, y=0) {
 // Measure vomitorium clear width in the local tangent plane of the elliptical
 // seating course. This keeps every course opening exactly registered to the
 // 2.30 m passage, including the oblique east/west branches.
-function ellipseHalfAngleForTangentWidth(rx, ry, angle, halfWidth) {
+function ellipseAngleBoundsForTangentWidth(rx, ry, angle, halfWidth) {
   const center = ellipsePoint(rx, ry, angle);
   const tangent = new THREE.Vector3(-rx * Math.sin(angle), 0, ry * Math.cos(angle)).normalize();
-  let lo = 0, hi = Math.min(Math.PI / 3, halfWidth / Math.min(rx, ry) * 2);
-  for (let i = 0; i < 32; i++) {
-    const mid = (lo + hi) / 2;
-    const point = ellipsePoint(rx, ry, angle + mid);
-    const projected = point.clone().sub(center).dot(tangent);
-    if (projected < halfWidth) lo = mid;
-    else hi = mid;
-  }
-  return (lo + hi) / 2;
+  const solve = direction => {
+    let lo = 0, hi = Math.min(Math.PI / 3, halfWidth / Math.min(rx, ry) * 2);
+    for (let i = 0; i < 36; i++) {
+      const mid = (lo + hi) / 2;
+      const point = ellipsePoint(rx, ry, angle + direction * mid);
+      const projected = point.clone().sub(center).dot(tangent) * direction;
+      if (projected < halfWidth) lo = mid;
+      else hi = mid;
+    }
+    return (lo + hi) / 2;
+  };
+  // An ellipse is not locally symmetric around its angular parameter.
+  // Solve each side independently so the opening stays centred on the
+  // actual doorway axis in the tangent plane.
+  return [solve(-1), solve(1)];
 }
 
 const SMALL_VOMITORIA_DOORWAYS = [0, 12, 24, 36].flatMap(rowStart =>
@@ -438,8 +444,8 @@ function cavea() {
       for(const door of smallDoorways){
         if(row<door.rowStart||row>=door.rowStart+5)continue;
         const rowCenterRx=(innerRx+outerRx)*.5,rowCenterRy=(innerRy+outerRy)*.5;
-        const halfDoor=ellipseHalfAngleForTangentWidth(rowCenterRx,rowCenterRy,door.angle,1.15);
-        const cut0=door.angle-halfDoor,cut1=door.angle+halfDoor;
+        const [halfDoorNegative,halfDoorPositive]=ellipseAngleBoundsForTangentWidth(rowCenterRx,rowCenterRy,door.angle,1.15);
+        const cut0=door.angle-halfDoorNegative,cut1=door.angle+halfDoorPositive;
         pieces=pieces.flatMap(([lo,hi])=>{
           if(cut1<=lo||cut0>=hi)return [[lo,hi]];
           const remaining=[];
@@ -456,8 +462,8 @@ function cavea() {
       for(const door of smallDoorways){
         if(row<door.rowStart+4||row>=door.rowStart+12)continue;
         const rowCenterRx=(innerRx+outerRx)*.5,rowCenterRy=(innerRy+outerRy)*.5;
-        const halfAisle=ellipseHalfAngleForTangentWidth(rowCenterRx,rowCenterRy,door.angle,1.15);
-        const cut0=door.angle-halfAisle,cut1=door.angle+halfAisle;
+        const [halfAisleNegative,halfAislePositive]=ellipseAngleBoundsForTangentWidth(rowCenterRx,rowCenterRy,door.angle,1.15);
+        const cut0=door.angle-halfAisleNegative,cut1=door.angle+halfAislePositive;
         pieces=pieces.flatMap(([lo,hi])=>{
           if(cut1<=lo||cut0>=hi)return [[lo,hi]];
           const remaining=[];
@@ -505,8 +511,10 @@ function cavea() {
     // true surface normal. A circular radial/tangent basis is not orthogonal
     // to an ellipse and skews the passage, portal and connector at oblique bays.
     const tangent=new THREE.Vector3(-rx*Math.sin(door.angle),0,ry*Math.cos(door.angle)).normalize();
-    const inward=new THREE.Vector3(-tangent.z,0,tangent.x);
-    const radial=inward.clone().negate();
+    // Use the true normal of the ellipse, not a 90-degree rotation of its
+    // tangent. Those directions differ on an ellipse and the old basis
+    // skewed the tunnel away from the centre of its seating-course cut.
+    const radial=new THREE.Vector3(Math.cos(door.angle)/rx,0,Math.sin(door.angle)/ry).normalize();
     // Match the annular praecinctio top exactly; the tunnel floor slab
     // rises 180 mm from this local datum to meet the walkway surface.
     const aisleTop=2.10+door.rowStart*.48;
