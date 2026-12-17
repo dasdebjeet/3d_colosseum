@@ -67,19 +67,6 @@ function makeContinuousCorridorFloor(group,lane,angle,material){
   const floor=addMesh(group,"Vomitoria | lane "+lane+" | continuous sloped corridor floor",geometry,material);
   floor.userData={walkingSurface:"continuous sloped annular-to-radial passage",width:4.1,slabThickness:.75,wallBaseOverlap:.10,innerLandingRadius:46,outerLandingRadius:91,landingConnection:"continuous to both cavea stair limits"};
 }
-function makeVomitoriumStair(group,lane,angle,material){
-  // Individually built stone treads follow the cavea's radial rise and
-  // overlap slightly so the flight remains continuous across the corridor.
-  const steps=48,width=3.35,tread=.88,rise=.48;
-  for(let i=0;i<steps;i++){
-    const t=(i+.5)/steps,station=passageStation(t,angle);
-    const step=new THREE.Mesh(new THREE.BoxGeometry(width,rise,tread),material);
-    step.name=`Vomitoria | lane ${lane} | stair ${i+1} | stone tread and riser`;
-    step.position.set(station.center.x,station.floorY+rise/2,station.center.z);
-    step.rotation.y=Math.PI/2-angle;
-    step.castShadow=true;step.receiveShadow=true;group.add(step);
-  }
-}
 function makeCorridorWallFootings(group,lane,angle,material){
   // Continuous foundation shoes sit directly beneath both corridor walls.
   // Their top is exactly the wall-base datum; their underside meets the
@@ -208,7 +195,8 @@ export function buildCirculation(group,mats){
   for(let index=0;index<lanes.length;index++){
     const angle=lanes[index],lane=index+1;
     makeContinuousCorridorFloor(group,lane,angle,mats.tufa);
-    makeVomitoriumStair(group,lane,angle,mats.pale);
+    // Cavea geometry owns the stair flights and cheek walls; keep this
+    // module focused on the connected corridor floor, walls and vault shell.
     makeCorridorWallFootings(group,lane,angle,mats.concrete);
     for(let segment=0;segment<8;segment++){
       const t=(segment+.5)/8,station=passageStation(t,angle);
