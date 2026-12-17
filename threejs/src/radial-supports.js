@@ -41,6 +41,14 @@ function buildCaveaRadialMasonry(group,material){
  for(let i=0;i<wallAngles;i++){
   const angle=(i+.5)*Math.PI*2/wallAngles;
   if(angle>Math.PI*1.11&&angle<Math.PI*1.89)continue;
+  // Keep the four principal stair corridors completely free of diagonal
+  // radial buttress webs. The neighbouring 9-degree web bays intruded into
+  // the widened 4.32 m flights at their inner ends, despite missing the
+  // exact cardinal centre-lines. The 7-degree exclusion also accounts for
+  // the 1.55 m web depth and preserves a clear structural reveal each side.
+  const cardinalRoute=[0,Math.PI/2,Math.PI,3*Math.PI/2].some(a=>
+    Math.abs(Math.atan2(Math.sin(angle-a),Math.cos(angle-a)))<7*Math.PI/180);
+  if(cardinalRoute)continue;
   // These two radial bearing webs coincide with the secondary vomitorium
   // axes. The vaulted passage cheeks replace the interrupted web locally;
   // leaving the full web in place would bury the circulation route.
