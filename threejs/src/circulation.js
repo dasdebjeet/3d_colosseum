@@ -71,7 +71,7 @@ function makeCorridorWallFootings(group,lane,angle,material){
   // Continuous foundation shoes sit directly beneath both corridor walls.
   // Their top is exactly the wall-base datum; their underside meets the
   // corridor slab underside, forming a closed masonry support section.
-  const longitudinalSteps=96,acrossSteps=4,layerSize=(longitudinalSteps+1)*(acrossSteps+1);
+  const longitudinalSteps=96,acrossSteps=4,layerSize=(longitudinalSteps+1)*(acrossSteps+1)*2;
   const vertices=[],indices=[];
   for(let layer=0;layer<2;layer++){
     for(let longitudinal=0;longitudinal<=longitudinalSteps;longitudinal++){
