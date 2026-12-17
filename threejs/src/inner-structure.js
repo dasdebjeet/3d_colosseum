@@ -82,7 +82,7 @@ function annularWall(group,name,rx,ry,innerOffset,outerOffset,z0,z1,material,seg
   if(cursor<Math.PI*2)pieces.push([cursor,Math.PI*2]);
   // Handle the wraparound opening at 0/2π by trimming both ends.
   const trim=cuts.find(([a])=>a<0);
-  const wrap=halfAngle;
+  const wrap=trim?trim[1]:0;
   if(trim){
     if(pieces.length)pieces[pieces.length-1][1]=Math.PI*2-wrap;
     if(pieces.length)pieces[0][0]=wrap;
