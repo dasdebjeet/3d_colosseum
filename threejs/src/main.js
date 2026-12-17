@@ -197,7 +197,7 @@ function makeSmallSeatingDoorway(group,name,center,tangent,radial,material){
   // entire volume; the floor, cheeks and barrel roof define the passage.
   const inward=radial.clone().negate();
   const basis=new THREE.Matrix4().makeBasis(tangent,new THREE.Vector3(0,1,0),inward);
-  const length=3.65, halfWidth=1.15, wallThickness=.18, spring=1.25, roofRise=.93;
+  const length=3.65, halfWidth=1.15, wallThickness=.18, spring=1.20, roofRise=.85;
   const tunnel=new THREE.Group();
   tunnel.name=name+" | recessed radial branch passage";
   tunnel.position.copy(center);
@@ -401,10 +401,9 @@ function cavea() {
       riser.userData={rowIndex:row,bayModules:intervals.length,riserBottom:previousTop,riserTop:top,detail:"130 mm exposed stone riser faces with open bay joints"};
     }
   }
-  // Place the eight masonry door surrounds in the same five-course
-  // openings cut above. Each register receives two evenly spaced entrances.
-  // Eight identical doorways on one shared course line, evenly spaced
-  // along the visible northern seating arc (rather than scattered by tier).
+  // Build eight short branch passages inside the matching five-course
+  // voids. Each passage begins at an annular landing datum and opens through
+  // the seating block; two are repeated in each of the four registers.
   const doorwaySpecs=[
       {angle:.62,rowStart:0},{angle:2.50,rowStart:0},
       {angle:.62,rowStart:12},{angle:2.50,rowStart:12},
