@@ -235,7 +235,9 @@ try {
   // visible together rather than relying on the distant north-section view.
   await desktop.evaluate(() => {
     const v=window.__colosseumVisualCapture;
-    v.seating.visible=true;v.structural.visible=true;v.architecture.visible=false;
+    // Isolate the cavea group: hide all structural and architectural
+    // geometry so the seating-course cuts can be checked without occlusion.
+    v.seating.visible=true;v.structural.visible=false;v.architecture.visible=false;
     v.camera.up.set(0,1,0);v.camera.fov=34;
     // Derive the view from the actual first-register doorway geometry:
     // rx=47.875, ry=31.875 at angle .62, with the elliptical-normal
