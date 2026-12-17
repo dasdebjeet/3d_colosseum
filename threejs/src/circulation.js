@@ -112,7 +112,7 @@ function makeContinuousSideWall(group,lane,angle,side,material){
   // panels below occupy these exact gaps; no doorway is placed across the
   // walking axis where it would block the radial passage.
   const longitudinalSteps=192, vertices=[], indices=[];
-  const halfThickness=.425, height=4.30, offset=2.05;
+  const halfThickness=.425, height=2.75, offset=2.05;
   const landings=[1,2,3].map(register=>{
     const radialCenter=register*12-1.5;
     const t=(radialCenter-3)/38;
@@ -156,7 +156,7 @@ function makeSideGalleryPortal(group,lane,angle,side,register,material){
   const normal=station.tangent.clone().multiplyScalar(side);
   const center=station.center.clone().addScaledVector(station.tangent,side*2.05);
   center.y=station.floorY;
-  const width=3.10,height=4.30,depth=.85,clearWidth=2.20,jamb=1.90,rise=.85;
+  const width=3.10,height=2.75,depth=.85,clearWidth=2.20,jamb=1.90,rise=.85;
   const shape=new THREE.Shape();
   shape.moveTo(-width/2,0);shape.lineTo(width/2,0);
   shape.lineTo(width/2,height);shape.lineTo(-width/2,height);shape.closePath();
@@ -182,12 +182,12 @@ function makeTransverseRib(group,name,station,angle,material){
   // there is no second, smaller arch profile nested inside the opening.
   const radial=new THREE.Vector3(Math.cos(angle),0,Math.sin(angle));
   const tangent=station.tangent;
-  const vertices=[],indices=[],steps=96,half=2.05,rise=1.80,depth=.84;
+  const vertices=[],indices=[],steps=96,half=2.05,rise=1.15,depth=.84;
   for(const side of [-1,1]){
     for(let i=0;i<=steps;i++){
       const a=Math.PI*i/steps;
       const u=half*Math.cos(a);
-      const y=station.floorY+4.30+rise*Math.sin(a);
+      const y=station.floorY+2.75+rise*Math.sin(a);
       const p=station.center.clone().addScaledVector(tangent,u)
         .addScaledVector(radial,side*depth/2);
       vertices.push(p.x,y,p.z);
@@ -205,7 +205,7 @@ function makeTransverseRib(group,name,station,angle,material){
   geometry.setIndex(indices);geometry.computeVertexNormals();geometry.computeBoundingSphere();
   const arch=addMesh(group,name,geometry,material);
   arch.userData={singleProfile:true,clearSpan:4.10,rise:rise,radialDepth:depth,
-    springingDatum:"cheek-wall head +4.30 m"};
+    springingDatum:"cheek-wall head +2.75 m"};
   return arch;
 }
 function makeContinuousBarrelWeb(group,lane,angle,material){
@@ -227,7 +227,7 @@ function makeContinuousBarrelWeb(group,lane,angle,material){
           .add(new THREE.Vector3(0,Math.sin(theta),0)).normalize();
         const p=station.center.clone().addScaledVector(station.tangent,offset)
           .addScaledVector(normal,layer===0?-.36:.36);
-        const y=station.floorY+4.30+1.80*Math.sin(theta)+normal.y*(layer===0?-.36:.36);
+        const y=station.floorY+2.75+1.15*Math.sin(theta)+normal.y*(layer===0?-.36:.36);
         vertices.push(p.x,y,p.z);
       }
     }
@@ -257,7 +257,7 @@ function makeContinuousBarrelWeb(group,lane,angle,material){
     `Vomitoria | lane ${lane} | continuous full-length barrel vault`,
     geometry,material);
   web.userData={floorDatum:"stepped passage floor with three level praecinctiones",
-    springingDatum:"continuous raised side-wall head +4.30 m",intradosRise:1.80,
+    springingDatum:"continuous raised side-wall head +2.75 m",intradosRise:1.15,
     shellThickness:.72,clearSpan:4.10,continuous:true,landingRoofBreaks:0,
     radialExtent:[0,1]};
 }
@@ -314,7 +314,7 @@ export function buildCirculation(group,mats){
         const p=station.center.clone().addScaledVector(station.tangent,side*2.05);
         const block=new THREE.Mesh(new THREE.BoxGeometry(.95,.70,.90),mats.pale);
         block.name=`Vomitoria | lane ${lane} | springing impost ${t} | ${side}`;
-        block.position.set(p.x,station.floorY+4.30,p.z);
+        block.position.set(p.x,station.floorY+2.75,p.z);
         block.rotation.y=-angle;block.castShadow=true;block.receiveShadow=true;group.add(block);
       }
     }
