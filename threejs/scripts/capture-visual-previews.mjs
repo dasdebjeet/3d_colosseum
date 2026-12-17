@@ -27,7 +27,7 @@ async function openPreview(page) {
 }
 
 async function capture(page, name, description) {
-  const viewportOnly = /^(02-section-cut|03-section-oblique|07-cavea-tiers|08-radial-vaults-circulation|09-seating-substructure-detail|12-reference14-annular-circulation|13-reference14-seating-load|14-reference12-northern-vomitorium-seating|15-secondary-vomitoria-seating-exit|16-secondary-vomitoria-gallery-junction|10-plan-reference20|11-elevation-reference20)$/.test(name);
+  const viewportOnly = /^(02-section-cut|03-section-oblique|07-cavea-tiers|08-radial-vaults-circulation|09-seating-substructure-detail|12-reference14-annular-circulation|13-reference14-seating-load|14-reference12-northern-vomitorium-seating|15-secondary-vomitoria-seating-exit|16-secondary-vomitoria-gallery-junction|17-secondary-vomitorium-inward-stair|10-plan-reference20|11-elevation-reference20)$/.test(name);
   if (viewportOnly) {
     await page.locator("#viewport").screenshot({
       path: `${out}/${name}.png`,
@@ -279,6 +279,28 @@ try {
   await desktop.waitForTimeout(450);
   await capture(desktop,"16-secondary-vomitoria-gallery-junction",
     "Interior approach showing the vomitorium lower portal, connector floor and annular gallery junction");
+
+  // Dedicated proof view for the inward descending stair behind the first
+  // small vomitorium. Camera is placed beyond the lower landing and looks
+  // back up the actual local inward axis toward the back portal.
+  await desktop.evaluate(() => {
+    const v=window.__colosseumVisualCapture;
+    v.seating.visible=true;v.structural.visible=false;v.architecture.visible=false;
+    const a=.62,rx=47.875,ry=31.875;
+    const nx=Math.cos(a)/rx,nz=Math.sin(a)/ry,nl=Math.hypot(nx,nz);
+    const inward={x:-nx/nl,z:-nz/nl};
+    const center={x:rx*Math.cos(a),z:ry*Math.sin(a)};
+    const cameraPoint={x:center.x+inward.x*13,z:center.z+inward.z*13};
+    const target={x:center.x+inward.x*4.4,z:center.z+inward.z*4.4};
+    v.camera.up.set(0,1,0);v.camera.fov=38;
+    v.camera.position.set(cameraPoint.x,5.6,cameraPoint.z);
+    v.controls.target.set(target.x,1.45,target.z);
+    v.controls.update();v.camera.lookAt(target.x,1.45,target.z);
+    v.camera.updateProjectionMatrix();
+  });
+  await desktop.waitForTimeout(500);
+  await capture(desktop,"17-secondary-vomitorium-inward-stair",
+    "Dedicated inward-facing view from the lower landing back up the straight descending stair to the small vomitorium's arena-facing portal");
 
   const exteriorBounds = await canvas.boundingBox();
   if (exteriorBounds) {
