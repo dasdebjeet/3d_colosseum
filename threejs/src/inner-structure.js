@@ -205,7 +205,7 @@ function buildArcadeStory(group,level,offsetY,mats){
     // façade. The two inner ring galleries remain separate: their radial
     // vault tiers already connect them to the next bearing wall inward.
     // Map this stacked gallery datum to the matching façade storey.
-    const facadeLevelIndex=offsetY<1?1:offsetY<16?2:3;
+    const facadeLevelIndex=offsetY<1?1:offsetY<10?2:3;
     const facadeScale=1-facadeLevelIndex*.006;
     const facadeInnerRx=99*facadeScale-3.2;
     const facadeInnerRy=83*facadeScale-3.2;
