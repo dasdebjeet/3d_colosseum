@@ -244,8 +244,8 @@ try {
     // passage axis. The camera stands beyond the seating mouth, not inside
     // the cavea masonry, and looks back through the stepped branch.
     const a=.62,rx=47.875,ry=31.875;
-    const tx=-rx*Math.sin(a),tz=ry*Math.cos(a),tl=Math.hypot(tx,tz);
-    const radial={x:tz/tl,z:-tx/tl};
+    const nx=Math.cos(a)/rx,nz=Math.sin(a)/ry,nl=Math.hypot(nx,nz);
+    const radial={x:nx/nl,z:nz/nl};
     const center={x:rx*Math.cos(a),z:ry*Math.sin(a)};
     const exit={x:center.x+radial.x*1.875,z:center.z+radial.z*1.875};
     const target={x:exit.x-radial.x*1.2,z:exit.z-radial.z*1.2};
@@ -261,12 +261,14 @@ try {
   // landing and the physical connector into the annular gallery.
   await desktop.evaluate(() => {
     const v=window.__colosseumVisualCapture;
+    // Keep the reverse inspection equally isolated: seating only, with
+    // structure and architecture hidden so the course edges remain readable.
+    v.seating.visible=true;v.structural.visible=false;v.architecture.visible=false;
     // Reverse approach from the annular side, calculated from the same
-    // elliptical-normal axis. This view looks outward through the connector
-    // and inner portal instead of placing the camera inside the wall.
+    // true elliptical-normal axis used by the passage itself.
     const a=.62,rx=47.875,ry=31.875;
-    const tx=-rx*Math.sin(a),tz=ry*Math.cos(a),tl=Math.hypot(tx,tz);
-    const radial={x:tz/tl,z:-tx/tl};
+    const nx=Math.cos(a)/rx,nz=Math.sin(a)/ry,nl=Math.hypot(nx,nz);
+    const radial={x:nx/nl,z:nz/nl};
     const center={x:rx*Math.cos(a),z:ry*Math.sin(a)};
     const inner={x:center.x-radial.x*1.875,z:center.z-radial.z*1.875};
     const target={x:inner.x+radial.x*3.2,z:inner.z+radial.z*3.2};
