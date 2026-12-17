@@ -628,7 +628,7 @@ function cavea() {
     const floorEdge=new THREE.Vector3(floorInnerRx*Math.cos(door.angle),floorTop,
       floorInnerRy*Math.sin(door.angle));
     const floorEdgeZ=floorEdge.clone().sub(center).dot(inward);
-    const startZ=-3.08; // directly beyond the raised back portal
+    const startZ=-1.92; // first tread begins flush with the raised back portal
     const endZ=floorEdgeZ-.35; // final tread overlaps the extended ring-wall floor
     const run=Math.abs(endZ-startZ);
     const stepCount=10;
