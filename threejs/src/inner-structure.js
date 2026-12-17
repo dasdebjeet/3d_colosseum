@@ -31,6 +31,19 @@ function addBlock(group,name,center,tangent,normal,w,d,h,material){
   o.position.copy(center);o.rotation.y=Math.atan2(-tangent.z,tangent.x);
   o.castShadow=true;o.receiveShadow=true;group.add(o);return o;
 }
+function addInclinedButtress(group,name,start,end,tangent,width,depth,material){
+  const axis=end.clone().sub(start),length=axis.length();
+  if(length<.01)return null;
+  axis.normalize();
+  const side=tangent.clone().addScaledVector(axis,-tangent.dot(axis)).normalize();
+  const normal=side.clone().cross(axis).normalize();
+  const basis=new THREE.Matrix4().makeBasis(side,axis,normal);
+  const beam=new THREE.Mesh(new THREE.BoxGeometry(width,length,depth),material);
+  beam.name=name;beam.position.copy(start).add(end).multiplyScalar(.5);
+  beam.quaternion.setFromRotationMatrix(basis);
+  beam.castShadow=true;beam.receiveShadow=true;group.add(beam);
+  return beam;
+}
 function annularFloor(group,name,rx0,ry0,rx1,ry1,y,thickness,material,segments=640,radialThroat=false){
   const v=[],idx=[],stride=segments+1;
   for(const yy of [y-thickness,y]){
@@ -211,26 +224,26 @@ function buildArcadeStory(group,level,offsetY,mats){
       ambulatoryInnerRx,ambulatoryInnerRy,facadeInnerRx,facadeInnerRy,
       corridorY,.52,mats.pale,Math.max(960,BAYS*12));
 
-    // Radial relieving arches carry the extended deck from the outer face
-    // of the annular bearing wall to the inner face of the façade. Keep the
-    // cardinal and secondary vomitorium axes clear so their radial routes
-    // remain open through the annular gallery.
-    const passageAngles=[0,Math.PI/2,Math.PI,3*Math.PI/2,...SMALL_VOMITORIA_ANGLES];
-    const springY=corridorY-1.65; // extrados overlaps the deck underside by 0.11 m
-    for(let i=0;i<BAYS;i++){
-      const a=2*Math.PI*(i+.5)/BAYS;
-      const blocked=passageAngles.some(angle=>
-        Math.abs(Math.atan2(Math.sin(a-angle),Math.cos(a-angle)))<.065);
-      if(blocked)continue;
-      const inner=ellipse(ambulatoryInnerRx,ambulatoryInnerRy,a);
-      const outer=ellipse(facadeInnerRx,facadeInnerRy,a);
-      const spanVector=outer.clone().sub(inner);
-      const span=spanVector.length();
-      const radialAxis=spanVector.normalize();
-      const circumferential=tangentAt(rx,ry,a);
-      const center=inner.clone().add(outer).multiplyScalar(.5);
-      archRing(group,`Outer ambulatory L${level} | radial relieving arch ${i+1}`,
-        center,radialAxis,circumferential,span-.18,.42,springY,2.25,mats.concrete,20);
+    // The uppermost ring must not project outward on unsupported hanging
+    // relieving arches. Lower gallery decks retain their radial relieving arches.
+    if(offsetY<STACK_OFFSETS.upperRing3-.01){
+      const passageAngles=[0,Math.PI/2,Math.PI,3*Math.PI/2,...SMALL_VOMITORIA_ANGLES];
+      const springY=corridorY-1.65;
+      for(let i=0;i<BAYS;i++){
+        const a=2*Math.PI*(i+.5)/BAYS;
+        const blocked=passageAngles.some(angle=>
+          Math.abs(Math.atan2(Math.sin(a-angle),Math.cos(a-angle)))<.065);
+        if(blocked)continue;
+        const inner=ellipse(ambulatoryInnerRx,ambulatoryInnerRy,a);
+        const outer=ellipse(facadeInnerRx,facadeInnerRy,a);
+        const spanVector=outer.clone().sub(inner);
+        const span=spanVector.length();
+        const radialAxis=spanVector.normalize();
+        const circumferential=tangentAt(rx,ry,a);
+        const center=inner.clone().add(outer).multiplyScalar(.5);
+        archRing(group,`Outer ambulatory L${level} | radial relieving arch ${i+1}`,
+          center,radialAxis,circumferential,span-.18,.42,springY,2.25,mats.concrete,20);
+      }
     }
   }else{
     annularFloor(group,`Ambulacrum L${level} | outer annular corridor walking floor`,
@@ -293,6 +306,30 @@ function buildArcadeStory(group,level,offsetY,mats){
     const c=new THREE.Vector3(p.x,(floorTop+wallTop)/2,p.z);
     addBlock(group,`Ambulacrum L${level} | floor-to-ring radial buttress ${i+1}`,
       c,t,n,2.35,2.85,wallTop-floorTop,mats.tufa);
+  }
+  // Replace the uppermost hanging arch ring with direct supports rising
+  // from the outer seating structure into the underside of the annular wall.
+  // Supports stay outside the ambulatory and clear every radial vomitorium.
+  if(level===3&&offsetY>=STACK_OFFSETS.upperRing3-.01){
+    const supportCount=16;
+    const supportStartOffset=BEARING+5.0;
+    const supportEndOffset=BEARING+1.38;
+    for(let i=0;i<supportCount;i++){
+      const a=2*Math.PI*(i+.5)/supportCount;
+      const blocked=passageAngles.some(angle=>{
+        const delta=Math.atan2(Math.sin(a-angle),Math.cos(a-angle));
+        return Math.abs(delta)<throatHalfAngleAt(angle)+.08;
+      });
+      if(blocked)continue;
+      const tangent=tangentAt(rx,ry,a),normal=normalAt(rx,ry,a);
+      const seat=ellipse(rx,ry,a).addScaledVector(normal,supportStartOffset);
+      const wall=ellipse(rx,ry,a).addScaledVector(normal,supportEndOffset);
+      const start=new THREE.Vector3(seat.x,24.66,seat.z);
+      const end=new THREE.Vector3(wall.x,wallBottom+.04,wall.z);
+      addInclinedButtress(group,
+        `Upper annular ring | seating-to-wall support ${i+1}`,
+        start,end,tangent,2.35,2.0,mats.tufa);
+    }
   }
   // Bound the annular walking surfaces with substantial parapet masonry.
   // The central bearing wall divides the paired galleries; these outer edges
