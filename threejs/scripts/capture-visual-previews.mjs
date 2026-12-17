@@ -237,11 +237,19 @@ try {
     const v=window.__colosseumVisualCapture;
     v.seating.visible=true;v.structural.visible=true;v.architecture.visible=false;
     v.camera.up.set(0,1,0);v.camera.fov=34;
-    // Close approach from the seating side, aligned with the .62 rad
-    // vomitorium axis. Keep the full branch and its gallery mouth in frame.
-    v.camera.position.set(56.6,14,40.0);
-    v.controls.target.set(43.8,9,31.3);
-    v.controls.update();v.camera.lookAt(43.8,9,31.3);v.camera.updateProjectionMatrix();
+    // Derive the view from the actual first-register doorway geometry:
+    // rx=47.875, ry=31.875 at angle .62, with the elliptical-normal
+    // passage axis. The camera stands beyond the seating mouth, not inside
+    // the cavea masonry, and looks back through the stepped branch.
+    const a=.62,rx=47.875,ry=31.875;
+    const tx=-rx*Math.sin(a),tz=ry*Math.cos(a),tl=Math.hypot(tx,tz);
+    const radial={x:tz/tl,z:-tx/tl};
+    const center={x:rx*Math.cos(a),z:ry*Math.sin(a)};
+    const exit={x:center.x+radial.x*1.875,z:center.z+radial.z*1.875};
+    const target={x:exit.x-radial.x*1.2,z:exit.z-radial.z*1.2};
+    v.camera.position.set(exit.x+radial.x*7,8.2,exit.z+radial.z*7);
+    v.controls.target.set(target.x,3.8,target.z);
+    v.controls.update();v.camera.lookAt(target.x,3.8,target.z);v.camera.updateProjectionMatrix();
   });
   await desktop.waitForTimeout(450);
   await capture(desktop,"15-secondary-vomitoria-seating-exit",
@@ -251,11 +259,18 @@ try {
   // landing and the physical connector into the annular gallery.
   await desktop.evaluate(() => {
     const v=window.__colosseumVisualCapture;
-    // Reverse close approach from the inner annular corridor, looking
-    // outward through the opened bearing-wall throat into the branch.
-    v.camera.position.set(39.9,10,28.0);
-    v.controls.target.set(50.5,9,35.9);
-    v.controls.update();v.camera.lookAt(50.5,9,35.9);v.camera.updateProjectionMatrix();
+    // Reverse approach from the annular side, calculated from the same
+    // elliptical-normal axis. This view looks outward through the connector
+    // and inner portal instead of placing the camera inside the wall.
+    const a=.62,rx=47.875,ry=31.875;
+    const tx=-rx*Math.sin(a),tz=ry*Math.cos(a),tl=Math.hypot(tx,tz);
+    const radial={x:tz/tl,z:-tx/tl};
+    const center={x:rx*Math.cos(a),z:ry*Math.sin(a)};
+    const inner={x:center.x-radial.x*1.875,z:center.z-radial.z*1.875};
+    const target={x:inner.x+radial.x*3.2,z:inner.z+radial.z*3.2};
+    v.camera.position.set(inner.x-radial.x*7,5.2,inner.z-radial.z*7);
+    v.controls.target.set(target.x,3.0,target.z);
+    v.controls.update();v.camera.lookAt(target.x,3.0,target.z);v.camera.updateProjectionMatrix();
   });
   await desktop.waitForTimeout(450);
   await capture(desktop,"16-secondary-vomitoria-gallery-junction",
