@@ -23,3 +23,7 @@ p{color:#b9b5aa;line-height:1.7}.viewport-wrap{border:1px solid #ffffff2a;border
 .toolbar-leading{display:flex;align-items:center;gap:12px;min-width:0}
 #toggle-theme{white-space:nowrap;border-color:#c5a978;color:#e4c995;background:#343128}
 @media(max-width:700px){.toolbar-leading{width:100%;justify-content:space-between}#toggle-theme{min-height:38px;padding:8px 11px;font-size:12px}}
+
+/* Detail inspection controls */
+#zoom-in,#zoom-out{min-width:84px}
+@media(max-width:700px){.top-actions{gap:5px}.top-actions button{padding:8px 9px}}
