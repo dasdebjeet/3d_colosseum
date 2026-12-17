@@ -197,7 +197,7 @@ function makeSmallSeatingDoorway(group,name,center,tangent,radial,material){
   // entire volume; the floor, cheeks and barrel roof define the passage.
   const inward=radial.clone().negate();
   const basis=new THREE.Matrix4().makeBasis(tangent,new THREE.Vector3(0,1,0),inward);
-  const length=3.75, halfWidth=1.15, wallThickness=.18, spring=1.20, roofRise=.85;
+  const length=3.75, halfWidth=1.15, wallThickness=.18, spring=1.20, roofRise=1.21;
   const tunnel=new THREE.Group();
   tunnel.name=name+" | recessed radial branch passage";
   tunnel.position.copy(center);
@@ -309,7 +309,7 @@ function makeSmallSeatingDoorway(group,name,center,tangent,radial,material){
   tunnel.add(seatingPortal);
 
   tunnel.userData={type:"stepped seating vomitorium branch",clearWidth,
-    clearHeight:spring+roofRise,passageLength:length,stairTreads:treadCount,risers:treadCount-1,
+    clearHeight:2.05,passageLength:length,stairTreads:treadCount,risers:treadCount-1,
     risePerTread:treadRise,throughSeating:true,
     innerEnd:"arched portal to annular aisle",outerEnd:"raised arched portal into seating"};
   return tunnel;
@@ -485,11 +485,14 @@ function cavea() {
     // ambulatory. Its inner end overlaps the branch threshold; its outer end
     // overlaps the gallery floor, so the route is physically continuous.
     const registerStartT=(doorwayRowDepth*door.rowStart+doorwayAisleDepth*register)/P.seatRadialSpan;
-    // Carry the landing fully across the annular bearing-wall thickness
-    // and well into the outer gallery. The former 2.6 m slab only overlapped
-    // the gallery floor by about half a metre, leaving a fragile edge junction.
-    const connectorLength=4.80;
-    const connectorT=registerStartT+(connectorLength/2)/P.seatRadialSpan;
+    // The upper-register branch must cross the inner corridor, the full
+    // annular bearing wall and the outer corridor before meeting the stair.
+    // The lower register instead begins at the outer edge of the inner
+    // ambulatory, so it uses a shorter outward landing and never projects
+    // into the arena.
+    const connectorLength=register===0?5.20:9.20;
+    const connectorStartT=register===0?registerStartT:registerStartT-4.60/P.seatRadialSpan;
+    const connectorT=connectorStartT+(connectorLength/2)/P.seatRadialSpan;
     const connectorRx=rx0+(rx1-rx0)*connectorT;
     const connectorRy=ry0+(ry1-ry0)*connectorT;
     const connectorCenter=new THREE.Vector3(
