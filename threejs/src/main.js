@@ -333,23 +333,27 @@ function cavea() {
         'Praecinctio | gallery '+(index+1)+' | continuous northern aisle',
         rxi,ryi,rxo,ryo,y-.28,y,a0,a1,mats.concrete,Math.max(24,Math.ceil((a1-a0)*64)));
     }
-    // Arched vomitorium mouths rise directly from each tier landing.
-    // The clear opening aligns with the 4.1 m passage and its cheek walls.
+    // Small vomitorium doorways emerge from the seating edge at each
+    // praecinctio. These are pedestrian portals, not full-height passage arches.
+    // The clear opening is 2.20 m wide and 2.75 m high; the surrounding
+    // masonry is kept outside the walking throat.
     for(const laneAngle of [0,Math.PI/2,Math.PI]){
       const a=laneAngle,rx=(rxi+rxo)*.5,ry=(ryi+ryo)*.5;
       const center=ellipse(rx,ry,a,y);
       const tangent=new THREE.Vector3(-rx*Math.sin(a),0,ry*Math.cos(a)).normalize();
       const normal=new THREE.Vector3(Math.cos(a),0,Math.sin(a)).normalize();
-      makeArch(seating,'Vomitorium | tier landing '+(index+1)+' | voussoir exit arch',
-        center,tangent,normal,4.5,5.30,y,1.15,mats.pale,24);
+      const clearWidth=2.20, jambHeight=1.90, archRise=.85, depth=1.15;
+      makeArch(seating,'Vomitorium | tier landing '+(index+1)+' | small seating-exit doorway',
+        center,tangent,normal,clearWidth,archRise,y,depth,mats.pale,32);
       for(const side of [-1,1]){
-        const jamb=box(seating,'Vomitorium | tier landing '+(index+1)+' | stone jamb',
-          center.x+side*2.05*tangent.x,y+2.15,center.z+side*2.05*tangent.z,
-          .48,4.30,1.15,mats.tufa);
+        const jamb=box(seating,'Vomitorium | tier landing '+(index+1)+' | doorway jamb',
+          center.x+side*(clearWidth/2+.18)*tangent.x,
+          y+jambHeight/2,
+          center.z+side*(clearWidth/2+.18)*tangent.z,
+          .36,jambHeight,depth,mats.tufa);
         jamb.rotation.y=-(a+Math.PI/2);
       }
-    }
-  }
+    }  }
 }
 function site() {
   groundMesh=new THREE.Mesh(new THREE.CircleGeometry(132,160),mats.ground);
