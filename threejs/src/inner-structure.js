@@ -242,6 +242,13 @@ function buildVaultTier(group,tier,mats){
   const meanRibRise=.20,junctionOverlap=.95;
   for(let i=0;i<BAYS;i++){
     const a0=2*Math.PI*(i+.5)/BAYS,a1=2*Math.PI*(i+1.5)/BAYS;
+    const bayCenter=(a0+a1)/2;
+    // The secondary vomitoria pass radially through these vault bays.
+    // Leave the complete bay clear: a continuous vault web or a voussoir rib
+    // across this axis would cap the passage even where the bearing wall is cut.
+    const secondaryBay=SMALL_VOMITORIA_ANGLES.some(a=>
+      Math.abs(Math.atan2(Math.sin(bayCenter-a),Math.cos(bayCenter-a)))<Math.PI/BAYS*.55);
+    if(secondaryBay)continue;
     // Ribs sit on the shared bay boundaries, not through the middle of a web.
     // This makes both adjacent web edges land on the same voussoir rib.
     const ribAngle=a0;
