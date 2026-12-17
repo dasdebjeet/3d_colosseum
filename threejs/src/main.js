@@ -60,7 +60,8 @@ fill.position.set(140, 90, -160); scene.add(fill);
 const architecture = new THREE.Group(); architecture.name = "Colosseum architecture";
 const seating = new THREE.Group(); seating.name = "Cavea circulation and landings";
 const caveaCourses = new THREE.Group(); caveaCourses.name = "Cavea seating courses | temporarily removed for circulation rebuild";
-seating.add(caveaCourses);
+const caveaAisles = new THREE.Group(); caveaAisles.name = "Cavea praecinctiones | retained circulation landings";
+seating.add(caveaCourses, caveaAisles);
 // Keep the original stair aisles, praecinctiones and portal masonry visible
 // while the seating courses are rebuilt around verified vomitoria.
 caveaCourses.visible = false;
@@ -73,7 +74,7 @@ scene.add(architecture, seating, structural);
 // The groups are populated in-place by site(), so references remain valid.
 if (visualCapture) {
   window.__colosseumVisualCapture = {
-    camera, controls, architecture, seating, caveaCourses, structural, outerFacade,
+    camera, controls, architecture, seating, caveaCourses, caveaAisles, structural, outerFacade,
     get groundMesh() { return groundMesh; }
   };
 }
@@ -234,8 +235,10 @@ function cavea() {
     // passage, wall thickness and foundation shoes must not be buried by seats.
     const meanRadius=Math.sqrt(((innerRx+outerRx)*.5)*((innerRy+outerRy)*.5));
     const openingHalfAngle=Math.asin(2.85/meanRadius);
-    const landingBand=[10,11,12,13,22,23,24,25,34,35,36,37].includes(row);
-    const openingCenters=landingBand?[-Math.PI*2,0,Math.PI/2,Math.PI,Math.PI*2]:[];
+    // Each radial vomitorium must remain open through every seating course,
+    // not merely at the three praecinctio bands. The same clear width is
+    // maintained from the lower to upper cavea so the passage is continuous.
+    const openingCenters=[-Math.PI*2,0,Math.PI/2,Math.PI,Math.PI*2];
     for(let bay=0;bay<P.bays;bay++){
       const a0=bay*bayAngle+jointGap,a1=(bay+1)*bayAngle-jointGap;
       const mid=(a0+a1)*.5;
@@ -261,7 +264,7 @@ function cavea() {
       row>rows-7?mats.dark:mats.travertine
     );
     seat.castShadow=false;seat.receiveShadow=false;
-    seat.userData={rowIndex:row,bayModules:intervals.length,innerRx,innerRy,outerRx,outerRy,treadBottom:bottom,treadTop:top,vomitoriumPortalBand:landingBand};
+    seat.userData={rowIndex:row,bayModules:intervals.length,innerRx,innerRy,outerRx,outerRy,treadBottom:bottom,treadTop:top,vomitoriumPortalBand:true};
     if(row>P.seatStart){
       const previousTop=topStart+(P.seatEndTop-topStart)*(seatIndex-1)/(P.seatRows-1);
       // A properly exposed vertical riser face at each bay front. The narrow
@@ -326,7 +329,7 @@ function cavea() {
       });
     }
     for(const [a0,a1] of arcs){
-      if(a1-a0>.01)addSectorSolid(caveaCourses,
+      if(a1-a0>.01)addSectorSolid(caveaAisles,
         'Praecinctio | gallery '+(index+1)+' | continuous northern aisle',
         rxi,ryi,rxo,ryo,y-.28,y,a0,a1,mats.concrete,Math.max(24,Math.ceil((a1-a0)*64)));
     }
