@@ -192,74 +192,72 @@ function makeVomitoriumPortal(group,name,center,tangent,radial,material){
   return panel;
 }
 function makeSmallSeatingDoorway(group,name,center,tangent,radial,material){
-  // Compact arched opening cut through a seating block: a real masonry
-  // surround with a clear aperture, aligned to the radial access direction.
-  const wallWidth=2.30,wallHeight=2.55,wallDepth=1.45; // extend beyond the full seating-course depth so the opening cannot be buried
-  const clearWidth=1.65,jambHeight=1.82,archRise=.62;
-  const shape=new THREE.Shape();
-  shape.moveTo(-wallWidth/2,0);shape.lineTo(wallWidth/2,0);
-  shape.lineTo(wallWidth/2,wallHeight);shape.lineTo(-wallWidth/2,wallHeight);shape.closePath();
-  const hole=new THREE.Path();
-  hole.moveTo(-clearWidth/2,0);hole.lineTo(-clearWidth/2,jambHeight);
-  for(let i=0;i<=32;i++){
-    const a=Math.PI-i*Math.PI/32;
-    hole.lineTo(clearWidth/2*Math.cos(a),jambHeight+archRise*Math.sin(a));
-  }
-  hole.lineTo(clearWidth/2,0);hole.closePath();shape.holes.push(hole);
-  const geometry=new THREE.ExtrudeGeometry(shape,{depth:wallDepth,bevelEnabled:false,curveSegments:32});
-  geometry.translate(0,0,-wallDepth/2);
+  // A real short radial branch tunnel through the seating block, not a
+  // freestanding doorway panel. Seating courses are removed around this
+  // entire volume; the floor, cheeks and barrel roof define the passage.
   const inward=radial.clone().negate();
-  geometry.applyMatrix4(new THREE.Matrix4().makeBasis(tangent,new THREE.Vector3(0,1,0),inward));
-  geometry.translate(center.x,center.y,center.z);
-  geometry.computeVertexNormals();geometry.computeBoundingSphere();
-  // The section camera can approach either face of the seating block.
-  // Use a dedicated two-sided stone material so the portal reads from both
-  // the arena side and the exterior section side.
-  const portalStone=material.clone();
-  portalStone.side=THREE.DoubleSide;
-  const portal=addMesh(group,geometry,portalStone,name);
-
-  // Dress the aperture as Roman ashlar masonry: a clearly legible arch ring,
-  // individually jointed voussoirs, three jamb courses and a low threshold.
-  // These details sit on the exposed face only; the through-opening remains clear.
   const basis=new THREE.Matrix4().makeBasis(tangent,new THREE.Vector3(0,1,0),inward);
-  const placeDetail=(detailName,detailGeometry,x,y,z,detailMaterial)=>{
-    detailGeometry.translate(x,y,z);
-    detailGeometry.applyMatrix4(basis);
-    detailGeometry.translate(center.x,center.y,center.z);
-    detailGeometry.computeVertexNormals();
-    const twoSidedDetail=detailMaterial.clone();
-    twoSidedDetail.side=THREE.DoubleSide;
-    const detail=addMesh(group,detailGeometry,twoSidedDetail,detailName);
-    detail.castShadow=true;detail.receiveShadow=true;
-    return detail;
-  };
-  const ringInner=clearWidth/2,ringOuter=ringInner+.17,segments=9;
-  for(let i=0;i<segments;i++){
-    const a0=.035+i*(Math.PI-.07)/segments;
-    const a1=.035+(i+1)*(Math.PI-.07)/segments;
-    const voussoir=new THREE.Shape();
-    voussoir.moveTo(ringInner*Math.cos(a0),jambHeight+ringInner*Math.sin(a0));
-    voussoir.lineTo(ringOuter*Math.cos(a0),jambHeight+ringOuter*Math.sin(a0));
-    voussoir.lineTo(ringOuter*Math.cos(a1),jambHeight+ringOuter*Math.sin(a1));
-    voussoir.lineTo(ringInner*Math.cos(a1),jambHeight+ringInner*Math.sin(a1));
-    voussoir.closePath();
-    const stone=new THREE.ExtrudeGeometry(voussoir,{depth:.12,bevelEnabled:false,curveSegments:8});
-    placeDetail(name+" | voussoir "+(i+1),stone,0,0,-wallDepth/2-.045,mats.travertine);
-  }
+  const length=4.35, halfWidth=1.15, wallThickness=.18, spring=1.55, roofRise=.78;
+  const tunnel=new THREE.Group();
+  tunnel.name=name+" | recessed radial branch passage";
+  tunnel.position.copy(center);
+  tunnel.quaternion.setFromRotationMatrix(basis);
+  group.add(tunnel);
+
+  const floor=new THREE.Mesh(new THREE.BoxGeometry(2*halfWidth,.18,length),mats.concrete);
+  floor.name=name+" | continuous passage floor";
+  floor.position.set(0,.09,0);floor.castShadow=true;floor.receiveShadow=true;tunnel.add(floor);
+
   for(const side of [-1,1]){
-    for(let course=0;course<3;course++){
-      const jamb=new THREE.BoxGeometry(.17,.59,.12);
-      placeDetail(name+" | jamb ashlar "+(side<0?"left":"right")+" "+(course+1),
-        jamb,side*(ringInner+.085),.295+course*.59,-wallDepth/2-.045,mats.travertine);
+    const cheek=new THREE.Mesh(new THREE.BoxGeometry(wallThickness,spring,length),material);
+    cheek.name=name+" | continuous passage cheek "+(side<0?"left":"right");
+    cheek.position.set(side*(halfWidth-wallThickness/2),spring/2,0);
+    cheek.castShadow=true;cheek.receiveShadow=true;tunnel.add(cheek);
+  }
+
+  // Continuous curved barrel roof, extruded along the radial passage axis.
+  const steps=40, along=12, vertices=[],indices=[];
+  for(let layer=0;layer<2;layer++){
+    const radius=layer===0?halfWidth:halfWidth-wallThickness;
+    for(let z=0;z<=along;z++){
+      const longitudinal=-length/2+length*z/along;
+      for(let i=0;i<=steps;i++){
+        const theta=Math.PI*i/steps;
+        const x=radius*Math.cos(theta);
+        const y=spring+radius*Math.sin(theta);
+        vertices.push(x,y,longitudinal);
+      }
     }
   }
-  const threshold=new THREE.BoxGeometry(clearWidth+.34,.12,.78);
-  placeDetail(name+" | dressed threshold",threshold,0,.06,0,mats.pale);
-  portal.userData={opening:"small arched doorway cut through seating block",
-    clearWidth,clearHeight:jambHeight+archRise,integratedMasonry:true,
-    detailing:"9 voussoirs, three jamb ashlar courses, dressed threshold"};
-  return portal;
+  const stride=steps+1, layerSize=(along+1)*stride;
+  const quad=(a,b,c,d)=>indices.push(a,b,c,a,c,d);
+  for(let z=0;z<along;z++){
+    for(let i=0;i<steps;i++){
+      const a=z*stride+i,b=(z+1)*stride+i;
+      quad(a,a+1,b+1,b);
+      const c=layerSize+z*stride+i,d=layerSize+(z+1)*stride+i;
+      quad(c,d,d+1,c+1);
+    }
+  }
+  for(let z of [0,along]){
+    for(let i=0;i<steps;i++){
+      const a=z*stride+i,b=layerSize+z*stride+i;
+      const c=layerSize+z*stride+i+1,d=z*stride+i+1;
+      quad(a,b,c,d);
+    }
+  }
+  const roofGeometry=new THREE.BufferGeometry();
+  roofGeometry.setAttribute("position",new THREE.Float32BufferAttribute(vertices,3));
+  roofGeometry.setIndex(indices);roofGeometry.computeVertexNormals();roofGeometry.computeBoundingSphere();
+  const roofMaterial=material.clone();roofMaterial.side=THREE.DoubleSide;
+  const roof=new THREE.Mesh(roofGeometry,roofMaterial);
+  roof.name=name+" | continuous barrel-vault roof";
+  roof.castShadow=true;roof.receiveShadow=true;tunnel.add(roof);
+
+  tunnel.userData={type:"seating vomitorium branch",clearWidth:2*halfWidth-2*wallThickness,
+    clearHeight:spring+roofRise,passageLength:length,throughSeating:true,
+    connects:"annular circulation landing to seating opening"};
+  return tunnel;
 }
 function cavea() {
   // Complete 48-row cavea: lower, middle and upper seating tiers extend
@@ -361,10 +359,10 @@ function cavea() {
       // All eight openings share one seating-course datum, creating a
       // deliberate, continuous line across the upper northern seating arc.
       const smallDoorways=[
-        {angle:.28,rowStart:20},{angle:.62,rowStart:20},
-        {angle:.96,rowStart:20},{angle:1.30,rowStart:20},
-        {angle:1.64,rowStart:20},{angle:1.98,rowStart:20},
-        {angle:2.32,rowStart:20},{angle:2.66,rowStart:20}
+        {angle:.62,rowStart:2},{angle:2.50,rowStart:2},
+        {angle:.62,rowStart:14},{angle:2.50,rowStart:14},
+        {angle:.62,rowStart:26},{angle:2.50,rowStart:26},
+        {angle:.62,rowStart:38},{angle:2.50,rowStart:38}
       ];
       for(const door of smallDoorways){
         if(row<door.rowStart||row>=door.rowStart+5)continue;
@@ -406,12 +404,12 @@ function cavea() {
   // openings cut above. Each register receives two evenly spaced entrances.
   // Eight identical doorways on one shared course line, evenly spaced
   // along the visible northern seating arc (rather than scattered by tier).
-  const doorwaySpecs=[
-    {angle:.28,rowStart:20},{angle:.62,rowStart:20},
-    {angle:.96,rowStart:20},{angle:1.30,rowStart:20},
-    {angle:1.64,rowStart:20},{angle:1.98,rowStart:20},
-    {angle:2.32,rowStart:20},{angle:2.66,rowStart:20}
-  ];
+  const smallDoorways=[
+      {angle:.62,rowStart:2},{angle:2.50,rowStart:2},
+      {angle:.62,rowStart:14},{angle:2.50,rowStart:14},
+      {angle:.62,rowStart:26},{angle:2.50,rowStart:26},
+      {angle:.62,rowStart:38},{angle:2.50,rowStart:38}
+    ];
   const doorwayAisleDepth=3.0;
   const doorwayRowDepth=(P.seatRadialSpan-3*doorwayAisleDepth)/rows;
   for(let i=0;i<doorwaySpecs.length;i++){
