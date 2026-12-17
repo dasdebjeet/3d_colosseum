@@ -194,7 +194,7 @@ function makeVomitoriumPortal(group,name,center,tangent,radial,material){
 function makeSmallSeatingDoorway(group,name,center,tangent,radial,material){
   // Compact arched opening cut through a seating block: a real masonry
   // surround with a clear aperture, aligned to the radial access direction.
-  const wallWidth=2.45,wallHeight=2.55,wallDepth=.55;
+  const wallWidth=1.92,wallHeight=2.55,wallDepth=.55;
   const clearWidth=1.65,jambHeight=1.82,archRise=.62;
   const shape=new THREE.Shape();
   shape.moveTo(-wallWidth/2,0);shape.lineTo(wallWidth/2,0);
