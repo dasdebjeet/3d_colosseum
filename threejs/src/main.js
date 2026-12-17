@@ -341,11 +341,11 @@ function cavea() {
       const tangent=new THREE.Vector3(-rx*Math.sin(a),0,ry*Math.cos(a)).normalize();
       const normal=new THREE.Vector3(Math.cos(a),0,Math.sin(a)).normalize();
       makeArch(seating,'Vomitorium | tier landing '+(index+1)+' | voussoir exit arch',
-        center,tangent,normal,4.5,1.45,y,1.15,mats.pale,24);
+        center,tangent,normal,4.5,2.65,y,1.15,mats.pale,24);
       for(const side of [-1,1]){
         const jamb=box(seating,'Vomitorium | tier landing '+(index+1)+' | stone jamb',
-          center.x+side*2.05*tangent.x,y+.72,center.z+side*2.05*tangent.z,
-          .48,1.45,1.15,mats.tufa);
+          center.x+side*2.05*tangent.x,y+1.075,center.z+side*2.05*tangent.z,
+          .48,2.15,1.15,mats.tufa);
         jamb.rotation.y=-(a+Math.PI/2);
       }
     }
