@@ -209,11 +209,30 @@ function cavea() {
     const collapseStart=THREE.MathUtils.degToRad(200-22*damageT+wear);
     const collapseEnd=THREE.MathUtils.degToRad(340+22*damageT+wear*.72);
     const bayAngle=Math.PI*2/P.bays,jointGap=.0018,intervals=[];
+    // Keep the three surviving radial vomitoria genuinely open through every
+    // seating course. Their clear width follows the corridor envelope rather
+    // than allowing the stone bay modules to bridge over the vaults.
+    const meanRadius=Math.sqrt(((innerRx+outerRx)*.5)*((innerRy+outerRy)*.5));
+    const openingHalfAngle=Math.asin(2.20/meanRadius);
+    const openingCenters=[-Math.PI*2,0,Math.PI/2,Math.PI,Math.PI*2];
     for(let bay=0;bay<P.bays;bay++){
       const a0=bay*bayAngle+jointGap,a1=(bay+1)*bayAngle-jointGap;
       const mid=(a0+a1)*.5;
       if(mid>collapseStart&&mid<collapseEnd)continue;
-      intervals.push([a0,a1]);
+      let pieces=[[a0,a1]];
+      for(const center of openingCenters){
+        const cut0=center-openingHalfAngle,cut1=center+openingHalfAngle;
+        pieces=pieces.flatMap(([lo,hi])=>{
+          if(cut1<=lo||cut0>=hi)return [[lo,hi]];
+          const remaining=[];
+          if(cut0>lo)remaining.push([lo,cut0]);
+          if(cut1<hi)remaining.push([cut1,hi]);
+          return remaining;
+        });
+      }
+      for(const piece of pieces){
+        if(piece[1]-piece[0]>.002)intervals.push(piece);
+      }
     }
     const seat=addBayCourse(
       'Cavea | row '+(row+1)+' | 80-bay dressed-stone tread course',
