@@ -313,6 +313,24 @@ function makeSmallSeatingDoorway(group,name,center,tangent,radial,material){
   roof.name=name+" | continuous barrel-vault roof";
   roof.castShadow=true;roof.receiveShadow=true;tunnel.add(roof);
 
+  // Solid masonry crown infill closes the sightline above the small
+  // vomitorium vault. It follows the same rising stair datum as the vault,
+  // while staying above the barrel shell so the walking passage and both
+  // arched mouths remain open.
+  const crownHeight=1.20;
+  const crownGeometry=new THREE.BoxGeometry(2*halfWidth,crownHeight,length);
+  const crownPositions=crownGeometry.attributes.position;
+  for(let vertex=0;vertex<crownPositions.count;vertex++){
+    const z=crownPositions.getZ(vertex);
+    const roofCrown=spring+roofRise+cheekRise*(0.5-z/length);
+    crownPositions.setY(vertex,crownPositions.getY(vertex)+roofCrown+crownHeight/2);
+  }
+  crownPositions.needsUpdate=true;
+  crownGeometry.computeVertexNormals();crownGeometry.computeBoundingSphere();
+  const crown=new THREE.Mesh(crownGeometry,material);
+  crown.name=name+" | solid masonry crown infill above barrel vault";
+  crown.castShadow=true;crown.receiveShadow=true;tunnel.add(crown);
+
   // A real arched stone portal marks the branch mouth at the annular-aisle
   // end. The aperture matches the tunnel's clear width and remains open.
   const portalWidth=2*halfWidth,portalHeight=2.45,clearWidth=2*halfWidth-2*wallThickness;
