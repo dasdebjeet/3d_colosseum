@@ -365,18 +365,9 @@ function cavea() {
         'Praecinctio | gallery '+(index+1)+' | continuous northern aisle',
         rxi,ryi,rxo,ryo,y-.28,y,a0,a1,mats.concrete,Math.max(24,Math.ceil((a1-a0)*64)));
     }
-    // Build a masonry portal surround with a genuine 2.20 m × 2.75 m
-    // arched aperture through the full 4.10 m passage width. The opening is
-    // centred on the landing and aligned to the radial vomitorium throat.
-    for(const laneAngle of [0,Math.PI/2,Math.PI]){
-      const a=laneAngle,rx=(rxi+rxo)*.5,ry=(ryi+ryo)*.5;
-      const center=ellipse(rx,ry,a,y);
-      const tangent=new THREE.Vector3(-rx*Math.sin(a),0,ry*Math.cos(a)).normalize();
-      const radial=new THREE.Vector3(Math.cos(a),0,Math.sin(a)).normalize();
-      makeVomitoriumPortal(seating,
-        'Vomitorium | tier landing '+(index+1)+' | integrated arched masonry doorway',
-        center,tangent,radial,mats.tufa);
-    }
+    // Lateral arched gallery entrances are built in circulation.js as real
+    // openings through the passage cheek walls. Do not place a transverse
+    // panel across the radial walking route at this landing.
   }
 }
 function site() {
