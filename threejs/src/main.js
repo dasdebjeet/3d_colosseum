@@ -405,7 +405,7 @@ function cavea() {
   // openings cut above. Each register receives two evenly spaced entrances.
   // Eight identical doorways on one shared course line, evenly spaced
   // along the visible northern seating arc (rather than scattered by tier).
-  const smallDoorways=[
+  const doorwaySpecs=[
       {angle:.62,rowStart:2},{angle:2.50,rowStart:2},
       {angle:.62,rowStart:14},{angle:2.50,rowStart:14},
       {angle:.62,rowStart:26},{angle:2.50,rowStart:26},
