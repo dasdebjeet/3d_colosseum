@@ -213,27 +213,39 @@ function makeContinuousBarrelWeb(group,lane,angle,material){
   }
 }
 function makeVomitoriumLandingStairs(group,lane,angle,material){
-  // Each landing stair rises from the recessed radial passage to the
-  // corresponding praecinctio datum. The stair remains inside the passage
-  // envelope; it is not laid over the exposed seating surface.
+  // The stair head is set at the centre of each praecinctio portal. Its
+  // lower flight remains inside the recessed tunnel; the upper flight rises
+  // through the vault interruption and meets the arched seating exit.
   const rowDepth=(45-3*3)/ROWS;
   const aisleDepth=3;
-  const riseTotal=4.40,steps=12,stepRise=riseTotal/steps,stepRun=.42;
-  for(const row of [12,24,36]){
-    const passageT=((row/ROWS)*45-3)/38;
+  const steps=12,stepRun=.46,flightRun=steps*stepRun;
+  const radial=new THREE.Vector3(Math.cos(angle),0,Math.sin(angle));
+  for(let index=0;index<3;index++){
+    const row=[12,24,36][index];
+    const caveaT=(rowDepth*row+aisleDepth*index+aisleDepth/2)/45;
+    const passageT=(caveaT*45-3)/38;
     const station=passageStation(passageT,angle);
-    const radial=new THREE.Vector3(Math.cos(angle),0,Math.sin(angle));
     const topY=2.14+row*RISE;
+    const riseTotal=topY-station.floorY;
+    const stepRise=riseTotal/steps;
     for(let i=0;i<steps;i++){
-      const center=station.center.clone().addScaledVector(radial,(i+.5-steps/2)*stepRun);
+      const center=station.center.clone().addScaledVector(radial,(i+.5)*stepRun-flightRun);
       const step=new THREE.Mesh(new THREE.BoxGeometry(3.15,stepRise,stepRun+.035),material);
-      step.name=`Vomitorium | lane ${lane} | enclosed landing stair | tier ${row/12} | step ${i+1}`;
-      step.position.set(center.x,topY-riseTotal+(i+.5)*stepRise,center.z);
+      step.name=`Vomitorium | lane ${lane} | enclosed landing stair | tier ${index+1} | step ${i+1}`;
+      step.position.set(center.x,station.floorY+(i+.5)*stepRise,center.z);
       step.rotation.y=-(angle+Math.PI/2);
       step.castShadow=true;step.receiveShadow=true;group.add(step);
     }
+    // A full-width threshold ties the final tread into the praecinctio floor.
+    const thresholdCenter=station.center.clone().addScaledVector(radial,-.12);
+    const threshold=new THREE.Mesh(new THREE.BoxGeometry(4.05,.32,1.05),material);
+    threshold.name=`Vomitorium | lane ${lane} | tier ${index+1} | portal threshold`;
+    threshold.position.set(thresholdCenter.x,topY-.16,thresholdCenter.z);
+    threshold.rotation.y=-(angle+Math.PI/2);
+    threshold.castShadow=true;threshold.receiveShadow=true;group.add(threshold);
   }
 }
+
 export function buildCirculation(group,mats){
   // Three surviving radial access routes. The southernmost passage is omitted
   // with the collapsed seating sector; no unsupported floor datum is invented.
