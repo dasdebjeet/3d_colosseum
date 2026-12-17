@@ -377,10 +377,10 @@ try {
   await capture(desktop,"22-top-cardinal-stairs-both-hidden",
     "Top-down ring-wall floor plan with Seating and Structure both hidden");
 
-  // Cardinal stair inspection views: keep Seating and Structure visible,
-  // hide the outer architecture, and approach each major radial flight from
-  // an elevated tangential angle so tread-to-landing and wall intersections
-  // can be inspected without the façade masking the route.
+  // Cardinal stair inspection views: use a local radial section cut instead
+  // of distant exterior obliques. The vertical clipping plane follows each
+  // stair centreline, removing one half of the surrounding cavea so the
+  // stair/landing/floor junction can be inspected as actual geometry.
   const cardinalViews = [
     { name: "23-cardinal-east-stair-junction", angle: 0, label: "East" },
     { name: "24-cardinal-north-stair-junction", angle: Math.PI / 2, label: "North" },
@@ -395,30 +395,50 @@ try {
       v.architecture.visible = false;
       v.groundMesh.visible = false;
       v.camera.up.set(0, 1, 0);
-      v.camera.fov = 32;
+      v.camera.fov = 38;
       const radial = { x: Math.cos(angle), z: Math.sin(angle) };
       const tangent = { x: -Math.sin(angle), z: Math.cos(angle) };
-      const targetRadius = 67;
-      const cameraRadius = 94;
+      // Clip on the radial centreline. Keeping the positive tangent half
+      // exposes one complete cheek and the landing edges without hiding the
+      // tread run behind the opposite half of the seating bowl.
+      const localCut = new THREE.Plane(
+        new THREE.Vector3(tangent.x, 0, tangent.z), 0
+      );
+      v.allMaterials.forEach(material => {
+        material.clippingPlanes = [localCut];
+        material.clipShadows = true;
+      });
+      const targetRadius = 68;
+      const cameraRadius = 52;
       const target = {
         x: radial.x * targetRadius,
         z: radial.z * targetRadius
       };
       const cameraPoint = {
-        x: radial.x * cameraRadius + tangent.x * 20,
-        z: radial.z * cameraRadius + tangent.z * 20
+        x: radial.x * cameraRadius + tangent.x * 26,
+        z: radial.z * cameraRadius + tangent.z * 26
       };
-      v.camera.position.set(cameraPoint.x, 31, cameraPoint.z);
-      v.controls.target.set(target.x, 10, target.z);
+      v.camera.position.set(cameraPoint.x, 24, cameraPoint.z);
+      v.controls.target.set(target.x, 9, target.z);
       v.controls.update();
-      v.camera.lookAt(target.x, 10, target.z);
+      v.camera.lookAt(target.x, 9, target.z);
       v.camera.updateProjectionMatrix();
       v.controls.dispatchEvent({ type: "change" });
     }, { angle: view.angle });
-    await desktop.waitForTimeout(450);
+    await desktop.waitForTimeout(500);
     await capture(desktop, view.name,
-      view.label + " cardinal stair with Seating and Structure enabled; inspect stair cheeks, annular floor crossing, landings and overhead clearance");
+      view.label + " cardinal stair local radial cutaway with Seating and Structure enabled; inspect the full stair flight, cheeks, annular floor junction and overhead clearance");
   }
+  // Restore the application's normal clipping state before the exterior
+  // and mobile captures that follow.
+  await desktop.evaluate(() => {
+    const v = window.__colosseumVisualCapture;
+    v.allMaterials.forEach(material => {
+      material.clippingPlanes = [];
+      material.clipShadows = false;
+    });
+    v.controls.dispatchEvent({ type: "change" });
+  });
 
   const exteriorBounds = await canvas.boundingBox();
   if (exteriorBounds) {
