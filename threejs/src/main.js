@@ -240,13 +240,9 @@ function makeSmallSeatingDoorway(group,name,center,tangent,radial,material){
       quad(c,d,d+1,c+1);
     }
   }
-  for(let z of [0,along]){
-    for(let i=0;i<steps;i++){
-      const a=z*stride+i,b=layerSize+z*stride+i;
-      const c=layerSize+z*stride+i+1,d=z*stride+i+1;
-      quad(a,b,c,d);
-    }
-  }
+  // Leave both longitudinal ends open: these are the actual vomitorium
+  // mouths through the seating masonry. Capping the curved shell here turns
+  // the passage into a sealed box and prevents any spectator circulation.
   const roofGeometry=new THREE.BufferGeometry();
   roofGeometry.setAttribute("position",new THREE.Float32BufferAttribute(vertices,3));
   roofGeometry.setIndex(indices);roofGeometry.computeVertexNormals();roofGeometry.computeBoundingSphere();
