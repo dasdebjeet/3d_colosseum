@@ -173,72 +173,57 @@ function makeTransverseRib(group,name,station,angle,material){
   return arch;
 }
 function makeContinuousBarrelWeb(group,lane,angle,material){
-  const longitudinalSteps=128,transverseSteps=64;
-  // The barrel vault is interrupted exactly beneath the three 3 m
-  // praecinctiones in cavea(). Convert the seating's radial coordinates
-  // into this corridor's local 0..1 station range; the previous hard-coded
-  // values were offset from the actual aisles and left the vault crossing
-  // the seating exits, making the vomitoria read as projecting tubes.
-  const radialSpan=45, aisleDepth=3, rows=ROWS;
-  const rowDepth=(radialSpan-3*aisleDepth)/rows;
-  const passageStart=(PASSAGE_INNER[0]-CAVEA_INNER[0])/radialSpan;
-  const passageSpan=(PASSAGE_OUTER[0]-PASSAGE_INNER[0])/radialSpan;
-  const aisleRanges=[12,24,36].map((row,index)=>{
-    const caveaStart=(rowDepth*row+aisleDepth*index)/radialSpan;
-    const caveaEnd=caveaStart+aisleDepth/radialSpan;
-    return [(caveaStart-passageStart)/passageSpan,
-      (caveaEnd-passageStart)/passageSpan];
-  });
-  const segments=[];
-  let cursor=0;
-  for(const [a,b] of aisleRanges){segments.push([cursor,a]);cursor=b;}
-  segments.push([cursor,1]);
-  for(let segment=0;segment<segments.length;segment++){
-    const [startT,endT]=segments[segment];
-    const layerSize=(longitudinalSteps+1)*(transverseSteps+1);
-    const vertices=[],indices=[];
-    for(let layer=0;layer<2;layer++){
-      for(let longitudinal=0;longitudinal<=longitudinalSteps;longitudinal++){
-        const t=startT+(endT-startT)*longitudinal/longitudinalSteps;
-        const station=passageStation(t,angle);
-        for(let transverse=0;transverse<=transverseSteps;transverse++){
-          const theta=Math.PI*transverse/transverseSteps;
-          const offset=-2.05*Math.cos(theta);
-          const p=station.center.clone().addScaledVector(station.tangent,offset);
-          const normal=station.tangent.clone().multiplyScalar(-Math.cos(theta))
-            .add(new THREE.Vector3(0,Math.sin(theta),0)).normalize();
-          p.addScaledVector(normal,layer===0?-.36:.36);
-          vertices.push(p.x,station.floorY+4.30+1.80*Math.sin(theta)+normal.y*(layer===0?-.36:.36),p.z);
-        }
+  // One continuous barrel-vault shell runs from the inner portal to the
+  // outer portal. It deliberately continues over all three level
+  // praecinctiones: the walking floor changes level, but the roof never
+  // breaks into four disconnected flight covers.
+  const longitudinalSteps=192,transverseSteps=64;
+  const layerSize=(longitudinalSteps+1)*(transverseSteps+1);
+  const vertices=[],indices=[];
+  for(let layer=0;layer<2;layer++){
+    for(let longitudinal=0;longitudinal<=longitudinalSteps;longitudinal++){
+      const t=longitudinal/longitudinalSteps;
+      const station=passageStation(t,angle);
+      for(let transverse=0;transverse<=transverseSteps;transverse++){
+        const theta=Math.PI*transverse/transverseSteps;
+        const offset=-2.05*Math.cos(theta);
+        const normal=station.tangent.clone().multiplyScalar(-Math.cos(theta))
+          .add(new THREE.Vector3(0,Math.sin(theta),0)).normalize();
+        const p=station.center.clone().addScaledVector(station.tangent,offset)
+          .addScaledVector(normal,layer===0?-.36:.36);
+        const y=station.floorY+4.30+1.80*Math.sin(theta)+normal.y*(layer===0?-.36:.36);
+        vertices.push(p.x,y,p.z);
       }
     }
-    const ix=(layer,longitudinal,transverse)=>layer*layerSize+
-      longitudinal*(transverseSteps+1)+transverse;
-    const quad=(a,b,c,d)=>indices.push(a,b,c,a,c,d);
-    for(let l=0;l<longitudinalSteps;l++){
-      for(let t=0;t<transverseSteps;t++){
-        quad(ix(0,l,t),ix(0,l+1,t),ix(0,l+1,t+1),ix(0,l,t+1));
-        quad(ix(1,l,t+1),ix(1,l+1,t+1),ix(1,l+1,t),ix(1,l,t));
-      }
-      for(const t of [0,transverseSteps]){
-        quad(ix(0,l,t),ix(1,l,t),ix(1,l+1,t),ix(0,l+1,t));
-      }
-    }
-    for(const l of [0,longitudinalSteps]){
-      for(let t=0;t<transverseSteps;t++){
-        quad(ix(0,l,t),ix(0,l,t+1),ix(1,l,t+1),ix(1,l,t));
-      }
-    }
-    const geometry=new THREE.BufferGeometry();
-    geometry.setAttribute("position",new THREE.Float32BufferAttribute(vertices,3));
-    geometry.setIndex(indices);geometry.computeVertexNormals();geometry.computeBoundingSphere();
-    const web=addMesh(group,
-      `Vomitoria | lane ${lane} | covered flight vault ${segment+1} of 4`,
-      geometry,material);
-    web.userData={floorDatum:"procedural wall-base profile; not a surveyed floor",
-      springingDatum:"raised side-wall head +4.30 m",intradosRise:1.80,shellThickness:.72,clearSpan:4.10,
-      landingOpenings:3,segment:[startT,endT]};
   }
+  const ix=(layer,longitudinal,transverse)=>layer*layerSize+
+    longitudinal*(transverseSteps+1)+transverse;
+  const quad=(a,b,c,d)=>indices.push(a,b,c,a,c,d);
+  for(let l=0;l<longitudinalSteps;l++){
+    for(let t=0;t<transverseSteps;t++){
+      quad(ix(0,l,t),ix(0,l+1,t),ix(0,l+1,t+1),ix(0,l,t+1));
+      quad(ix(1,l,t+1),ix(1,l+1,t+1),ix(1,l+1,t),ix(1,l,t));
+    }
+    for(const t of [0,transverseSteps]){
+      quad(ix(0,l,t),ix(1,l,t),ix(1,l+1,t),ix(0,l+1,t));
+    }
+  }
+  // Close only the two actual portals; there are no roof breaks at landings.
+  for(const l of [0,longitudinalSteps]){
+    for(let t=0;t<transverseSteps;t++){
+      quad(ix(0,l,t),ix(0,l,t+1),ix(1,l,t+1),ix(1,l,t));
+    }
+  }
+  const geometry=new THREE.BufferGeometry();
+  geometry.setAttribute("position",new THREE.Float32BufferAttribute(vertices,3));
+  geometry.setIndex(indices);geometry.computeVertexNormals();geometry.computeBoundingSphere();
+  const web=addMesh(group,
+    `Vomitoria | lane ${lane} | continuous full-length barrel vault`,
+    geometry,material);
+  web.userData={floorDatum:"stepped passage floor with three level praecinctiones",
+    springingDatum:"continuous raised side-wall head +4.30 m",intradosRise:1.80,
+    shellThickness:.72,clearSpan:4.10,continuous:true,landingRoofBreaks:0,
+    radialExtent:[0,1]};
 }
 function makePassageStairTreads(group,lane,angle,material){
   // Three modest risers per seating-row pitch (160 mm each), following the
