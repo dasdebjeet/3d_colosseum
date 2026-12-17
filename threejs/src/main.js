@@ -191,6 +191,32 @@ function makeVomitoriumPortal(group,name,center,tangent,radial,material){
     wallDepth,opening:"arched through-aperture",integratedMasonry:true};
   return panel;
 }
+function makeSmallSeatingDoorway(group,name,center,tangent,radial,material){
+  // Compact arched opening cut through a seating block: a real masonry
+  // surround with a clear aperture, aligned to the radial access direction.
+  const wallWidth=2.45,wallHeight=2.55,wallDepth=.55;
+  const clearWidth=1.65,jambHeight=1.82,archRise=.62;
+  const shape=new THREE.Shape();
+  shape.moveTo(-wallWidth/2,0);shape.lineTo(wallWidth/2,0);
+  shape.lineTo(wallWidth/2,wallHeight);shape.lineTo(-wallWidth/2,wallHeight);shape.closePath();
+  const hole=new THREE.Path();
+  hole.moveTo(-clearWidth/2,0);hole.lineTo(-clearWidth/2,jambHeight);
+  for(let i=0;i<=32;i++){
+    const a=Math.PI-i*Math.PI/32;
+    hole.lineTo(clearWidth/2*Math.cos(a),jambHeight+archRise*Math.sin(a));
+  }
+  hole.lineTo(clearWidth/2,0);hole.closePath();shape.holes.push(hole);
+  const geometry=new THREE.ExtrudeGeometry(shape,{depth:wallDepth,bevelEnabled:false,curveSegments:32});
+  geometry.translate(0,0,-wallDepth/2);
+  const inward=radial.clone().negate();
+  geometry.applyMatrix4(new THREE.Matrix4().makeBasis(tangent,new THREE.Vector3(0,1,0),inward));
+  geometry.translate(center.x,center.y,center.z);
+  geometry.computeVertexNormals();geometry.computeBoundingSphere();
+  const portal=addMesh(group,geometry,material,name);
+  portal.userData={opening:"small arched doorway cut through seating block",
+    clearWidth,clearHeight:jambHeight+archRise,integratedMasonry:true};
+  return portal;
+}
 function cavea() {
   // Complete 48-row cavea: lower, middle and upper seating tiers extend
   // across the full radial seating envelope, with praecinctiones at rows
@@ -285,6 +311,27 @@ function cavea() {
           return remaining;
         });
       }
+      // Eight compact seating-block vomitoria: two openings in each of the
+      // four cavea registers. Their cut-outs repeat through five adjacent
+      // courses to form genuine short portals rather than surface decoration.
+      const smallDoorways=[
+        {angle:.38,rowStart:2},{angle:.78,rowStart:2},
+        {angle:1.18,rowStart:14},{angle:1.58,rowStart:14},
+        {angle:1.98,rowStart:26},{angle:2.38,rowStart:26},
+        {angle:2.78,rowStart:38},{angle:3.18,rowStart:38}
+      ];
+      for(const door of smallDoorways){
+        if(row<door.rowStart||row>=door.rowStart+5)continue;
+        const halfDoor=Math.asin(.96/meanRadius);
+        const cut0=door.angle-halfDoor,cut1=door.angle+halfDoor;
+        pieces=pieces.flatMap(([lo,hi])=>{
+          if(cut1<=lo||cut0>=hi)return [[lo,hi]];
+          const remaining=[];
+          if(cut0>lo)remaining.push([lo,cut0]);
+          if(cut1<hi)remaining.push([cut1,hi]);
+          return remaining;
+        });
+      }
       for(const piece of pieces){
         if(piece[1]-piece[0]>.002)intervals.push(piece);
       }
@@ -308,6 +355,28 @@ function cavea() {
       riser.castShadow=false;riser.receiveShadow=false;
       riser.userData={rowIndex:row,bayModules:intervals.length,riserBottom:previousTop,riserTop:top,detail:"130 mm exposed stone riser faces with open bay joints"};
     }
+  }
+  // Place the eight masonry door surrounds in the same five-course
+  // openings cut above. Each register receives two evenly spaced entrances.
+  const doorwaySpecs=[
+    {angle:.38,rowStart:2},{angle:.78,rowStart:2},
+    {angle:1.18,rowStart:14},{angle:1.58,rowStart:14},
+    {angle:1.98,rowStart:26},{angle:2.38,rowStart:26},
+    {angle:2.78,rowStart:38},{angle:3.18,rowStart:38}
+  ];
+  const doorwayAisleDepth=3.0;
+  const doorwayRowDepth=(P.seatRadialSpan-3*doorwayAisleDepth)/rows;
+  for(let i=0;i<doorwaySpecs.length;i++){
+    const door=doorwaySpecs[i],midRow=door.rowStart+2.5;
+    const register=Math.floor(door.rowStart/12);
+    const seatT=(doorwayRowDepth*midRow+doorwayAisleDepth*register)/P.seatRadialSpan;
+    const rx=rx0+(rx1-rx0)*seatT,ry=ry0+(ry1-ry0)*seatT;
+    const radial=new THREE.Vector3(Math.cos(door.angle),0,Math.sin(door.angle));
+    const tangent=new THREE.Vector3(-Math.sin(door.angle),0,Math.cos(door.angle));
+    const center=new THREE.Vector3(rx*Math.cos(door.angle),1.84+.26+door.rowStart*.48,ry*Math.sin(door.angle));
+    makeSmallSeatingDoorway(caveaCourses,
+      'Cavea | small vomitoria doorway '+(i+1)+' | register '+(register+1),
+      center,tangent,radial,mats.pale);
   }
   // Four radial vomitoria align with the 48 structural seating pitches.
   // The southern route is progressively lost in the collapsed seating sector;
