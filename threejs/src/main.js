@@ -204,19 +204,20 @@ function makeSmallSeatingDoorway(group,name,center,tangent,radial,material){
   tunnel.quaternion.setFromRotationMatrix(basis);
   group.add(tunnel);
 
-  // Four full-width stone treads climb across five seating courses.
-  // The lower portal opens onto the annular gallery; the upper portal
-  // emerges at the top of the fifth course.
-  const treadCount=4, treadDepth=length/treadCount, treadRise=.48;
+  // Five solid stepped blocks create four real risers across the five-course opening.
+  // Each block is filled down to a common sub-floor: no floating treads or voids.
+  const treadCount=5, treadDepth=length/treadCount, treadRise=.48, baseThickness=.18;
   for(let i=0;i<treadCount;i++){
-    const tread=new THREE.Mesh(new THREE.BoxGeometry(2*halfWidth,.18,treadDepth+.025),mats.concrete);
-    tread.name=name+" | internal stair tread "+(i+1);
-    tread.position.set(0,.09+i*treadRise,length/2-(i+.5)*treadDepth);
+    const top=baseThickness+i*treadRise;
+    const blockHeight=baseThickness+i*treadRise;
+    const tread=new THREE.Mesh(new THREE.BoxGeometry(2*halfWidth,blockHeight,treadDepth+.025),mats.concrete);
+    tread.name=name+" | solid stair step "+(i+1)+" of 5";
+    tread.position.set(0,top-blockHeight/2,length/2-(i+.5)*treadDepth);
     tread.castShadow=true;tread.receiveShadow=true;tunnel.add(tread);
   }
 
-  // Cheeks follow the stair profile so neither wall cuts across the route.
-  const cheekRise=treadRise*treadCount;
+  // Cheeks follow the four-riser stair profile without obstructing the route.
+  const cheekRise=treadRise*(treadCount-1);
   for(const side of [-1,1]){
     const cheek=new THREE.Mesh(new THREE.BoxGeometry(wallThickness,spring,length),material);
     cheek.name=name+" | continuous sloped passage cheek "+(side<0?"left":"right");
@@ -235,7 +236,8 @@ function makeSmallSeatingDoorway(group,name,center,tangent,radial,material){
         const theta=Math.PI*i/steps;
         const x=radius*Math.cos(theta);
         const verticalRadius=layer===0?roofRise:roofRise-wallThickness;
-        const stairDatum=treadRise*treadCount*(0.5-longitudinal/length);
+        const stairDatum=cheekRise*(0.5-longitudinal/length);
+        // The concentric profiles differ by the actual 180 mm masonry thickness.
         const y=spring+verticalRadius*Math.sin(theta)+stairDatum;
         vertices.push(x,y,longitudinal);
       }
@@ -293,15 +295,15 @@ function makeSmallSeatingDoorway(group,name,center,tangent,radial,material){
   // upper registers use their praecinctiones, while register one meets the
   // inner ambulatory that is joined to the extended radial access routes.
   // The outer portal rises to the final tread and opens directly into seats.
-  portal.position.set(0,0,length/2);
+  portal.position.set(0,.18,length/2);
   tunnel.add(portal);
   const seatingPortal=portal.clone();
   seatingPortal.name=name+" | open arched portal into seating";
-  seatingPortal.position.set(0,treadRise*treadCount,-length/2);
+  seatingPortal.position.set(0,.18+cheekRise,-length/2);
   tunnel.add(seatingPortal);
 
   tunnel.userData={type:"stepped seating vomitorium branch",clearWidth,
-    clearHeight:spring+roofRise,passageLength:length,stairTreads:treadCount,
+    clearHeight:spring+roofRise,passageLength:length,stairTreads:treadCount,risers:treadCount-1,
     risePerTread:treadRise,throughSeating:true,
     innerEnd:"arched portal to annular aisle",outerEnd:"raised arched portal into seating"};
   return tunnel;
