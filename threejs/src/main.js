@@ -431,6 +431,23 @@ function cavea() {
           return remaining;
         });
       }
+
+      // Continue each small vomitorium as a real radial seating aisle from
+      // its tunnel mouth to the next praecinctio (or the upper cavea edge).
+      // This removes the seating courses along the complete stair flight;
+      // otherwise the five-course tunnel would discharge into solid seats.
+      for(const door of smallDoorways){
+        if(row<door.rowStart+5||row>=door.rowStart+12)continue;
+        const halfAisle=Math.asin(1.15/meanRadius);
+        const cut0=door.angle-halfAisle,cut1=door.angle+halfAisle;
+        pieces=pieces.flatMap(([lo,hi])=>{
+          if(cut1<=lo||cut0>=hi)return [[lo,hi]];
+          const remaining=[];
+          if(cut0>lo)remaining.push([lo,cut0]);
+          if(cut1<hi)remaining.push([cut1,hi]);
+          return remaining;
+        });
+      }
       for(const piece of pieces){
         if(piece[1]-piece[0]>.002)intervals.push(piece);
       }
@@ -510,6 +527,35 @@ function cavea() {
     connector.userData={networkEdge:true,from:'outer annular gallery',to:'secondary vomitorium branch',
       clearWidth:2.30,continuousWalkingSurface:true,register:register+1};
   }
+  // Seating-side continuation of the eight small vomitoria. Each branch
+  // opens into a 2.30 m clear radial stair aisle. The flight rises one cavea
+  // row at a time and discharges onto the existing praecinctio at the next
+  // register; the upper register continues to the top edge of the cavea.
+  for(const door of doorwaySpecs){
+    for(let row=door.rowStart+5;row<Math.min(door.rowStart+12,rows);row++){
+      const aisleDepth=3.0,seatRowDepth=(P.seatRadialSpan-3*aisleDepth)/rows;
+      const register=Math.floor(row/12);
+      const seatT=(seatRowDepth*(row+.5)+aisleDepth*register)/P.seatRadialSpan;
+      const rx=rx0+(rx1-rx0)*seatT,ry=ry0+(ry1-ry0)*seatT;
+      const treadTop=2.10+row*.48;
+      const p=ellipse(rx,ry,door.angle,0);
+      const tread=box(caveaAisles,
+        'Secondary vomitorium | seating aisle '+door.angle.toFixed(2)+' | row '+(row+1)+' stair tread',
+        p.x,treadTop-.24,p.z,2.30,.48,.98,mats.pale);
+      tread.rotation.y=-(door.angle+Math.PI/2);
+      tread.userData={networkEdge:true,route:'vomitorium to praecinctio',
+        clearWidth:2.30,riser:.48,row:row+1,angle:door.angle};
+      for(const side of [-1,1]){
+        const tangentX=-Math.sin(door.angle),tangentZ=Math.cos(door.angle);
+        const cheek=box(caveaAisles,
+          'Secondary vomitorium | seating aisle '+door.angle.toFixed(2)+' | row '+(row+1)+' cheek '+side,
+          p.x+side*1.27*tangentX,treadTop+.08,p.z+side*1.27*tangentZ,
+          .18,.42,.98,mats.tufa);
+        cheek.rotation.y=-(door.angle+Math.PI/2);
+      }
+    }
+  }
+
   // Four radial vomitoria align with the 48 structural seating pitches.
   // The southern route is progressively lost in the collapsed seating sector;
   // the north, east and west flights remain continuous to the upper cavea.
