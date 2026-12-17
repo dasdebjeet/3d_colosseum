@@ -31,7 +31,7 @@ const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = !visualCapture;
 controls.dampingFactor = 0.055;
 controls.target.set(0, 18, 0);
-controls.minDistance = 100;
+controls.minDistance = 14;
 controls.maxDistance = 800;
 controls.maxPolarAngle = Math.PI * 0.49;
 
@@ -49,13 +49,15 @@ fill.position.set(140, 90, -160); scene.add(fill);
 const architecture = new THREE.Group(); architecture.name = "Colosseum architecture";
 const seating = new THREE.Group(); seating.name = "Cavea seating";
 const structural = new THREE.Group(); structural.name = "Structural system";
+const outerFacade = new THREE.Group(); outerFacade.name = "Outer main façade";
+architecture.add(outerFacade);
 let groundMesh;
 scene.add(architecture, seating, structural);
 // Publish capture handles before the expensive procedural geometry build.
 // The groups are populated in-place by site(), so references remain valid.
 if (visualCapture) {
   window.__colosseumVisualCapture = {
-    camera, controls, architecture, seating, structural,
+    camera, controls, architecture, seating, structural, outerFacade,
     get groundMesh() { return groundMesh; }
   };
 }
@@ -267,7 +269,7 @@ function site() {
   groundMesh=new THREE.Mesh(new THREE.CircleGeometry(132,160),mats.ground);
   groundMesh.name="Site | ground plane";
   groundMesh.rotation.x=-Math.PI/2; groundMesh.position.y=-.2; groundMesh.receiveShadow=true; architecture.add(groundMesh);
-  buildPrimaryFacade(architecture, mats); buildInnerStructure(structural, mats); buildRadialSupports(structural, mats); cavea();
+  buildPrimaryFacade(outerFacade, mats); buildInnerStructure(structural, mats); buildRadialSupports(structural, mats); cavea();
   buildHypogeum(architecture, mats);
   buildCirculation(structural, mats);
   // Elliptical timber arena deck with eight removable lift-trapdoor openings.
@@ -333,6 +335,13 @@ document.querySelector("#toggle-seating").addEventListener("click",e=>{
   const active=e.currentTarget.getAttribute("aria-pressed")!=="true";
   e.currentTarget.setAttribute("aria-pressed",String(active)); seating.visible=active; if(visualCapture)renderer.render(scene,camera);
 });
+document.querySelector("#toggle-outer-wall").addEventListener("click",e=>{
+  const active=e.currentTarget.getAttribute("aria-pressed")!=="true";
+  e.currentTarget.setAttribute("aria-pressed",String(active));
+  outerFacade.visible=active;
+  e.currentTarget.textContent=active?"Outer wall":"Show outer wall";
+  if(visualCapture)renderer.render(scene,camera);
+});
 document.querySelector("#toggle-structure").addEventListener("click",e=>{
   const active=e.currentTarget.getAttribute("aria-pressed")!=="true";
   e.currentTarget.setAttribute("aria-pressed",String(active)); structural.visible=active; if(visualCapture)renderer.render(scene,camera);
@@ -368,6 +377,16 @@ document.querySelector("#toggle-section").addEventListener("click",e=>{
   controls.update();
   if(visualCapture)renderer.render(scene,camera);
 });
+function zoomBy(factor){
+  const offset=camera.position.clone().sub(controls.target);
+  const distance=THREE.MathUtils.clamp(offset.length()*factor,14,850);
+  offset.setLength(distance);
+  camera.position.copy(controls.target).add(offset);
+  controls.update();
+  if(visualCapture)renderer.render(scene,camera);
+}
+document.querySelector("#zoom-in").addEventListener("click",()=>zoomBy(.72));
+document.querySelector("#zoom-out").addEventListener("click",()=>zoomBy(1.38));
 document.querySelector("#reset-view").addEventListener("click",()=>{
   const sectionActive=document.querySelector("#toggle-section").getAttribute("aria-pressed")==="true";
   if(sectionActive){const view=sectionView();camera.position.copy(view.position);controls.target.copy(view.target);}
