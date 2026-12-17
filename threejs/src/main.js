@@ -209,11 +209,11 @@ function cavea() {
     const collapseStart=THREE.MathUtils.degToRad(200-22*damageT+wear);
     const collapseEnd=THREE.MathUtils.degToRad(340+22*damageT+wear*.72);
     const bayAngle=Math.PI*2/P.bays,jointGap=.0018,intervals=[];
-    // Keep the three surviving radial vomitoria genuinely open through every
-    // seating course. Their clear width follows the corridor envelope rather
-    // than allowing the stone bay modules to bridge over the vaults.
+    // Keep the three surviving radial vomitoria open through every seating
+    // course. Clear 5.7 m around the full corridor envelope: the 4.1 m
+    // passage, wall thickness and foundation shoes must not be buried by seats.
     const meanRadius=Math.sqrt(((innerRx+outerRx)*.5)*((innerRy+outerRy)*.5));
-    const openingHalfAngle=Math.asin(2.20/meanRadius);
+    const openingHalfAngle=Math.asin(2.85/meanRadius);
     const openingCenters=[-Math.PI*2,0,Math.PI/2,Math.PI,Math.PI*2];
     for(let bay=0;bay<P.bays;bay++){
       const a0=bay*bayAngle+jointGap,a1=(bay+1)*bayAngle-jointGap;
