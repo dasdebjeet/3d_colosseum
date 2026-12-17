@@ -6,6 +6,17 @@ import { buildRadialSupports } from "./radial-supports.js";
 import { buildHypogeum } from "./hypogeum.js";
 import { buildCirculation } from "./circulation.js";
 
+// Three.js expects every BufferGeometry to expose a morphAttributes map.
+// Some procedural geometry paths supply null; these meshes have no morph
+// targets, so normalise that empty map before the Mesh constructor inspects it.
+const updateMorphTargets = THREE.Mesh.prototype.updateMorphTargets;
+THREE.Mesh.prototype.updateMorphTargets = function () {
+  if (this.geometry && this.geometry.morphAttributes == null) {
+    this.geometry.morphAttributes = {};
+  }
+  return updateMorphTargets.call(this);
+};
+
 const visualCapture = new URLSearchParams(window.location.search).has("visual-capture");
 const viewport = document.querySelector("#viewport");
 const status = document.querySelector("#model-status");
