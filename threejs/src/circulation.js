@@ -21,6 +21,47 @@ function passageStation(t,angle){
   const floorY=1.8+caveaT*(ROWS*RISE)+.04;
   return {center:new THREE.Vector3(x,0,z),tangent,floorY};
 }
+function makeContinuousCorridorFloor(group,lane,angle,material){
+  // A continuous sloping ambulatory floor follows the same ellipse and
+  // elevation profile as the passage walls. Its top overlaps the wall bases
+  // by 100 mm so the walking surface and retaining masonry are bonded.
+  const longitudinalSteps=96,transverseSteps=12;
+  const layerSize=(longitudinalSteps+1)*(transverseSteps+1);
+  const vertices=[],indices=[];
+  for(let layer=0;layer<2;layer++){
+    for(let longitudinal=0;longitudinal<=longitudinalSteps;longitudinal++){
+      const t=longitudinal/longitudinalSteps;
+      const station=passageStation(t,angle);
+      for(let transverse=0;transverse<=transverseSteps;transverse++){
+        const u=transverse/transverseSteps;
+        const offset=(u-.5)*4.10;
+        const p=station.center.clone().addScaledVector(station.tangent,offset);
+        const y=station.floorY+(layer===0?.10:-.65);
+        vertices.push(p.x,y,p.z);
+      }
+    }
+  }
+  const ix=(layer,l,t)=>layer*layerSize+l*(transverseSteps+1)+t;
+  const quad=(a,b,c,d)=>indices.push(a,b,c,a,c,d);
+  for(let l=0;l<longitudinalSteps;l++){
+    for(let t=0;t<transverseSteps;t++){
+      quad(ix(0,l,t),ix(0,l+1,t),ix(0,l+1,t+1),ix(0,l,t+1));
+      quad(ix(1,l,t+1),ix(1,l+1,t+1),ix(1,l+1,t),ix(1,l,t));
+    }
+    quad(ix(0,l,0),ix(1,l,0),ix(1,l+1,0),ix(0,l+1,0));
+    quad(ix(0,l+1,transverseSteps),ix(1,l+1,transverseSteps),ix(1,l,transverseSteps),ix(0,l,transverseSteps));
+  }
+  for(const l of [0,longitudinalSteps]){
+    for(let t=0;t<transverseSteps;t++){
+      quad(ix(0,l,t),ix(0,l,t+1),ix(1,l,t+1),ix(1,l,t));
+    }
+  }
+  const geometry=new THREE.BufferGeometry();
+  geometry.setAttribute("position",new THREE.Float32BufferAttribute(vertices,3));
+  geometry.setIndex(indices);geometry.computeVertexNormals();geometry.computeBoundingSphere();
+  const floor=addMesh(group,"Vomitoria | lane "+lane+" | continuous sloped corridor floor",geometry,material);
+  floor.userData={walkingSurface:"continuous sloped annular-to-radial passage",width:4.1,slabThickness:.75,wallBaseOverlap:.10};
+}
 function makeTransverseRib(group,name,station,angle,material){
   const radial=new THREE.Vector3(Math.cos(angle),0,Math.sin(angle));
   const tangent=station.tangent;
@@ -102,6 +143,7 @@ export function buildCirculation(group,mats){
   const lanes=[0,Math.PI/2,Math.PI];
   for(let index=0;index<lanes.length;index++){
     const angle=lanes[index],lane=index+1;
+    makeContinuousCorridorFloor(group,lane,angle,mats.tufa);
     for(let segment=0;segment<8;segment++){
       const t=(segment+.5)/8,station=passageStation(t,angle);
       const next=passageStation(Math.min(1,t+.5/8),angle);
