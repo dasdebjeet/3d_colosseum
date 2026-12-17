@@ -5,7 +5,11 @@ const SPACING=1.25, BEARING=.72, RISE=.48;
 const BASE_Z=1.84;
 // Secondary seating vomitoria share the annular circulation system with the four main radial routes.
 const SMALL_VOMITORIA_ANGLES=[.62,2.50];
-const STACK_OFFSETS={ring2:12.38,ring3:13.24,upperRing3:19.86};
+// Upper-storey elevations follow the actual bearing datums:
+// Level 4 / inner ring starts on the Level 2 annular wall head;
+// its outer ring starts on the crown of the Level 4 radial vault;
+// Level 5 starts on the Level 4 outer-ring wall head.
+const STACK_OFFSETS={ring2:6.62,ring3:7.48,upperRing3:14.10};
 const mat=(m)=>m;
 
 function mesh(group,name,vertices,indices,material){
@@ -422,16 +426,76 @@ function buildVaultTier(group,tier,mats){
   annularFloor(group,`Radial vault T${tier} | outer annular springing course`,
     rx1-1.1,ry1-1.1,rx1+1.1,ry1+1.1,galleryDatum-.34,.74,mats.tufa,640,true);
 }
+function buildUpperLevelSeatingTies(group,mats){
+  // Reuse the six existing outer seating piers on the three main radial
+  // stair lanes. Short horizontal stone ties meet the matching Level 4
+  // annular bearing piers; no diagonal braces or new columns are introduced.
+  const lanes=[0,Math.PI/2,Math.PI],seatRx0=ARENA[0]+3,seatRy0=ARENA[1]+3;
+  const seatRx1=OUTER[0]-8,seatRy1=OUTER[1]-8,seatT=.8,halfWidth=8.2;
+  const [ringRx,ringRy]=ringRadii(36);
+  const passageAngles=[0,Math.PI/2,Math.PI,3*Math.PI/2,...SMALL_VOMITORIA_ANGLES];
+  const throatHalfAngleAt=(angle)=>Math.asin(Math.min(.99,
+    3.10/Math.hypot(ringRx*Math.sin(angle),ringRy*Math.cos(angle))));
+  const bearingPiers=[];
+  for(let i=0;i<BAYS;i++){
+    const angle=2*Math.PI*i/BAYS;
+    const blocked=passageAngles.some(passage=>{
+      const delta=Math.atan2(Math.sin(angle-passage),Math.cos(angle-passage));
+      return Math.abs(delta)<throatHalfAngleAt(passage)+.035;
+    });
+    if(blocked)continue;
+    const p=ellipse(ringRx,ringRy,angle).addScaledVector(normalAt(ringRx,ringRy,angle),BEARING);
+    bearingPiers.push({angle,x:p.x,z:p.z});
+  }
+  for(let lane=0;lane<lanes.length;lane++){
+    const angle=lanes[lane],lift=lane===1?-.30:0;
+    const rx=seatRx0+(seatRx1-seatRx0)*seatT;
+    const ry=seatRy0+(seatRy1-seatRy0)*seatT;
+    const tangent=tangentAt(rx,ry,angle);
+    for(const side of [-1,1]){
+      const seatX=rx*Math.cos(angle)+tangent.x*side*halfWidth;
+      const seatZ=ry*Math.sin(angle)+tangent.z*side*halfWidth;
+      const seatTop=1.8+seatT*(ROWS*RISE)+lift-.02;
+      const target=bearingPiers.reduce((best,p)=>{
+        const d=Math.hypot(p.x-seatX,p.z-seatZ);
+        return d<best.distance?{...p,distance:d}:best;
+      },{distance:Infinity});
+      if(!target||target.distance<.5||target.distance>5)continue;
+      const dx=target.x-seatX,dz=target.z-seatZ;
+      const beam=new THREE.Mesh(
+        new THREE.BoxGeometry(target.distance+.90,.70,2.0),mats.tufa);
+      beam.name=`Level 4 | horizontal tie beam | existing seating pier to existing annular pier | lane ${lane+1} | ${side<0?"left":"right"}`;
+      beam.position.set((seatX+target.x)/2,seatTop+.15,(seatZ+target.z)/2);
+      beam.rotation.y=Math.atan2(-dz,dx);
+      beam.castShadow=true;beam.receiveShadow=true;group.add(beam);
+    }
+  }
+}
 export function buildInnerStructure(group,mats){
   buildArcadeStory(group,1,0,mats);
   buildArcadeStory(group,2,0,mats);
   buildArcadeStory(group,3,0,mats);
-  // Stop the annular ring walls at Level 3. No stacked ring-wall stories
-  // are built above the Level 3 seating tier.
-  // Keep the stacked arcades structurally legible: each ring is carried by
-  // its own deep piers, voussoir arches and thick annular bearing wall.
-  // Do not fill the inter-storey bays with a solid annular connector, which
-  // would bury the arches and turn the galleries into an opaque wall mass.
+
+  // Level 4: the inner ring bears on the existing Level 2 wall head;
+  // the outer ring bears on the Level 4 radial-vault crown.
+  buildArcadeStory(group,2,STACK_OFFSETS.ring2,mats);
+  buildArcadeStory(group,3,STACK_OFFSETS.ring3,mats);
+
+  // Level 5 continues only above the outer ring, directly on its bearing-wall
+  // head. Its piers remain vertically aligned with the Level 4 outer arcade.
+  buildArcadeStory(group,3,STACK_OFFSETS.upperRing3,mats);
+
+  // The original lower radial-vault tiers remain, and a matching upper tier
+  // ties the Level 4 inner and outer annular rings into one masonry system.
   buildVaultTier(group,1,mats);
   buildVaultTier(group,2,mats);
+  const upper=new THREE.Group();
+  upper.name="Level 4 | radial vault | Ring 2 to Ring 3";
+  upper.position.y=STACK_OFFSETS.ring2;
+  group.add(upper);
+  buildVaultTier(upper,2,mats);
+
+  // Direct horizontal ties land on existing seating capstones and existing
+  // Level 4 annular piers. No freestanding diagonal supports are added.
+  buildUpperLevelSeatingTies(group,mats);
 }
