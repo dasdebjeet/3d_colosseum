@@ -406,10 +406,10 @@ function cavea() {
   // Eight identical doorways on one shared course line, evenly spaced
   // along the visible northern seating arc (rather than scattered by tier).
   const doorwaySpecs=[
-      {angle:.62,rowStart:2},{angle:2.50,rowStart:2},
-      {angle:.62,rowStart:14},{angle:2.50,rowStart:14},
-      {angle:.62,rowStart:26},{angle:2.50,rowStart:26},
-      {angle:.62,rowStart:38},{angle:2.50,rowStart:38}
+      {angle:.62,rowStart:0},{angle:2.50,rowStart:0},
+      {angle:.62,rowStart:12},{angle:2.50,rowStart:12},
+      {angle:.62,rowStart:24},{angle:2.50,rowStart:24},
+      {angle:.62,rowStart:36},{angle:2.50,rowStart:36}
     ];
   const doorwayAisleDepth=3.0;
   const doorwayRowDepth=(P.seatRadialSpan-3*doorwayAisleDepth)/rows;
