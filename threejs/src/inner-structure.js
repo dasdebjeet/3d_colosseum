@@ -166,9 +166,48 @@ function buildArcadeStory(group,level,offsetY,mats){
   annularFloor(group,`Ambulacrum L${level} | inner annular corridor walking floor`,
     rx+BEARING-4.4,ry+BEARING-4.4,rx+BEARING-1.4,ry+BEARING-1.4,
     corridorY,.52,mats.pale,Math.max(640,BAYS*8));
-  annularFloor(group,`Ambulacrum L${level} | outer annular corridor walking floor`,
-    rx+BEARING+1.4,ry+BEARING+1.4,rx+BEARING+4.4,ry+BEARING+4.4,
-    corridorY,.52,mats.pale,Math.max(640,BAYS*8));
+  if(level===3){
+    // The outermost ring's ambulatory is the final annular passage between
+    // the third concentric bearing wall and the inner face of the primary
+    // façade. The two inner ring galleries remain separate: their radial
+    // vault tiers already connect them to the next bearing wall inward.
+    // Map this stacked gallery datum to the matching façade storey.
+    const facadeLevelIndex=offsetY<1?1:offsetY<16?2:3;
+    const facadeScale=1-facadeLevelIndex*.006;
+    const facadeInnerRx=99*facadeScale-3.2;
+    const facadeInnerRy=83*facadeScale-3.2;
+    const ambulatoryInnerRx=rx+BEARING+1.4;
+    const ambulatoryInnerRy=ry+BEARING+1.4;
+    annularFloor(group,`Ambulacrum L${level} | outer ambulatory floor to façade inner face`,
+      ambulatoryInnerRx,ambulatoryInnerRy,facadeInnerRx,facadeInnerRy,
+      corridorY,.52,mats.pale,Math.max(960,BAYS*12));
+
+    // Radial relieving arches carry the extended deck from the outer face
+    // of the annular bearing wall to the inner face of the façade. Keep the
+    // cardinal and secondary vomitorium axes clear so their radial routes
+    // remain open through the annular gallery.
+    const passageAngles=[0,Math.PI/2,Math.PI,3*Math.PI/2,...SMALL_VOMITORIA_ANGLES];
+    const springY=corridorY-1.10;
+    for(let i=0;i<BAYS;i++){
+      const a=2*Math.PI*(i+.5)/BAYS;
+      const blocked=passageAngles.some(angle=>
+        Math.abs(Math.atan2(Math.sin(a-angle),Math.cos(a-angle)))<.065);
+      if(blocked)continue;
+      const inner=ellipse(ambulatoryInnerRx,ambulatoryInnerRy,a);
+      const outer=ellipse(facadeInnerRx,facadeInnerRy,a);
+      const spanVector=outer.clone().sub(inner);
+      const span=spanVector.length();
+      const radialAxis=spanVector.normalize();
+      const circumferential=tangentAt(rx,ry,a);
+      const center=inner.clone().add(outer).multiplyScalar(.5);
+      archRing(group,`Outer ambulatory L${level} | radial relieving arch ${i+1}`,
+        center,radialAxis,circumferential,span-.18,.42,springY,2.25,mats.concrete,20);
+    }
+  }else{
+    annularFloor(group,`Ambulacrum L${level} | outer annular corridor walking floor`,
+      rx+BEARING+1.4,ry+BEARING+1.4,rx+BEARING+4.4,ry+BEARING+4.4,
+      corridorY,.52,mats.pale,Math.max(640,BAYS*8));
+  }
   // The annular bearing ring starts just above the arch extrados, not midway
   // through the arch crown. This gives the crown a positive masonry overlap
   // while preserving the open arcade below it.
@@ -228,8 +267,10 @@ function buildArcadeStory(group,level,offsetY,mats){
   // complete their enclosure while retaining four radial-vomitorium openings.
   buildAnnularGalleryEdge(group,`Ambulacrum L${level} | inner gallery parapet`,
     rx,ry,BEARING-4.4,corridorY,mats);
-  buildAnnularGalleryEdge(group,`Ambulacrum L${level} | outer gallery parapet`,
-    rx,ry,BEARING+4.4,corridorY,mats);
+  if(level!==3){
+    buildAnnularGalleryEdge(group,`Ambulacrum L${level} | outer gallery parapet`,
+      rx,ry,BEARING+4.4,corridorY,mats);
+  }
 }
 function buildVaultTier(group,tier,mats){
   const lower=tier*12,upper=(tier+1)*12;
