@@ -256,7 +256,7 @@ function cavea() {
       row>rows-7?mats.dark:mats.travertine
     );
     seat.castShadow=false;seat.receiveShadow=false;
-    seat.userData={rowIndex:row,bayModules:intervals.length,innerRx,innerRy,outerRx,outerRy,treadBottom:bottom,treadTop:top};
+    seat.userData={rowIndex:row,bayModules:intervals.length,innerRx,innerRy,outerRx,outerRy,treadBottom:bottom,treadTop:top,vomitoriumPortalBand:landingBand};
     if(row>P.seatStart){
       const previousTop=topStart+(P.seatEndTop-topStart)*(seatIndex-1)/(P.seatRows-1);
       // A properly exposed vertical riser face at each bay front. The narrow
