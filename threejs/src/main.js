@@ -588,59 +588,69 @@ function cavea() {
     connector.userData={networkEdge:true,from:'outer annular gallery',to:'secondary vomitorium branch',
       clearWidth:2.30,continuousWalkingSurface:true,register:register+1};
   }
-  // First secondary exit is the geometry test case: continue the raised
-  // seating-side portal as a real stair flight to the next praecinctio.
-  // The landing slab overlaps the existing annular floor so there is no
-  // unsupported edge or gap at the upper register.
+  // First secondary exit is the geometry test case. Build the continuation in
+  // the vomitorium's own local frame so the first tread actually overlaps the
+  // raised seating-side threshold and the final landing reaches the next
+  // annular gallery floor. The previous world-axis/row-centred placement
+  // drifted away from the splayed passage and stopped short of the gallery.
   {
     const door=doorwaySpecs[0];
-    const startRow=door.rowStart+5;
-    const endRow=door.rowStart+12;
     const register=Math.floor(door.rowStart/12);
-    const aisleDepth=3.0;
-    const seatRowDepth=(P.seatRadialSpan-3*aisleDepth)/rows;
     const midRow=door.rowStart+2.5;
-    const midT=(seatRowDepth*midRow+aisleDepth*register)/P.seatRadialSpan;
+    const seatRowDepth=(P.seatRadialSpan-3*3.0)/rows;
+    const midT=(seatRowDepth*midRow+3.0*register)/P.seatRadialSpan;
     const midRx=rx0+(rx1-rx0)*midT,midRy=ry0+(ry1-ry0)*midT;
     const {tangent,radial}=smallVomitoriumBasis(midRx,midRy,door.angle);
-    const basis=new THREE.Matrix4().makeBasis(tangent,new THREE.Vector3(0,1,0),radial.clone().negate());
+    const outward=radial.clone();
+    const basis=new THREE.Matrix4().makeBasis(tangent,new THREE.Vector3(0,1,0),outward.clone().negate());
+    const centerY=2.10+door.rowStart*.48-.18;
+    const center=new THREE.Vector3(midRx*Math.cos(door.angle),centerY,midRy*Math.sin(door.angle));
+    const localGroup=new THREE.Group();
+    localGroup.name="Small vomitorium 1 | seating-exit stair and upper annular landing";
+    localGroup.position.copy(center);
+    localGroup.quaternion.setFromRotationMatrix(basis);
+    caveaAisles.add(localGroup);
+
+    // The portal's seating-side threshold is at local z=-1.875 and
+    // global y=4.02. The upper Ring-2 outer ambulatory is at y=7.86.
+    // Extend the stair beyond the cavea edge to the centre of that actual
+    // annular walking band (ring-2 bearing radius plus outer-corridor offset).
+    const [ringRx,ringRy]=[rx0+(rx1-rx0)*.25-1.25,ry0+(ry1-ry0)*.25-1.25];
+    const galleryRx=ringRx+3.62,galleryRy=ringRy+3.62;
+    const galleryPoint=new THREE.Vector3(galleryRx*Math.cos(door.angle),0,galleryRy*Math.sin(door.angle));
+    const galleryOffset=galleryPoint.clone().sub(center).dot(outward);
+    const landingZ=-galleryOffset;
+    const portalZ=-1.875;
+    const startY=2.10+door.rowStart*.48+1.92;
+    const galleryY=1.8+12*.48+.04+.26;
+    const stepCount=8;
+    const run=landingZ-portalZ-1.35;
+    const treadDepth=run/stepCount;
+    const rise=(galleryY-startY)/stepCount;
     const width=2.30,wall=.18;
-    for(let row=startRow;row<endRow;row++){
-      const stairRegister=Math.floor(row/12);
-      const t=(seatRowDepth*(row+.5)+aisleDepth*stairRegister)/P.seatRadialSpan;
-      const rx=rx0+(rx1-rx0)*t,ry=ry0+(ry1-ry0)*t;
-      const point=ellipse(rx,ry,door.angle,0);
-      const treadTop=2.10+row*.48;
-      const depth=seatRowDepth+.06;
-      const tread=new THREE.Mesh(new THREE.BoxGeometry(width,.48,depth),mats.pale);
-      tread.name='Small vomitorium 1 | continuation stair tread | row '+(row+1);
-      tread.position.set(point.x,treadTop-.24,point.z);
-      tread.quaternion.setFromRotationMatrix(basis);
-      tread.castShadow=true;tread.receiveShadow=true;caveaAisles.add(tread);
+    for(let i=0;i<stepCount;i++){
+      const top=startY+(i+1)*rise;
+      const z=portalZ-(i+.5)*treadDepth;
+      const tread=new THREE.Mesh(new THREE.BoxGeometry(width,rise,treadDepth+.08),mats.pale);
+      tread.name="Small vomitorium 1 | aligned exit stair tread "+(i+1)+" of "+stepCount;
+      tread.position.set(0,top-centerY-rise/2,z);
+      tread.castShadow=true;tread.receiveShadow=true;localGroup.add(tread);
       for(const side of [-1,1]){
-        const cheek=new THREE.Mesh(new THREE.BoxGeometry(wall,.72,depth),mats.tufa);
-        cheek.name='Small vomitorium 1 | continuation stair cheek | row '+(row+1)+' | '+(side<0?'left':'right');
-        const offset=point.clone().addScaledVector(tangent,side*(width/2-wall/2));
-        cheek.position.set(offset.x,treadTop+.12,offset.z);
-        cheek.quaternion.setFromRotationMatrix(basis);
-        cheek.castShadow=true;cheek.receiveShadow=true;caveaAisles.add(cheek);
+        const cheek=new THREE.Mesh(new THREE.BoxGeometry(wall,rise+.52,treadDepth+.08),mats.tufa);
+        cheek.name="Small vomitorium 1 | exit stair cheek "+(i+1)+" | "+(side<0?"left":"right");
+        cheek.position.set(side*(width/2-wall/2),top-centerY+.20-rise/2,z);
+        cheek.castShadow=true;cheek.receiveShadow=true;localGroup.add(cheek);
       }
     }
-    // Extend the next ring-level walking floor into a full-width landing.
-    const landingRow=door.rowStart+12;
-    const landingRegister=Math.floor(landingRow/12)-1;
-    const landingT0=(seatRowDepth*landingRow+aisleDepth*landingRegister)/P.seatRadialSpan;
-    const landingT1=landingT0+aisleDepth/P.seatRadialSpan;
-    const landingT=(landingT0+landingT1)/2;
-    const landingRx=rx0+(rx1-rx0)*landingT,landingRy=ry0+(ry1-ry0)*landingT;
-    const landingPoint=ellipse(landingRx,landingRy,door.angle,0);
-    const landingTop=2.10+landingRow*.48;
-    const landing=new THREE.Mesh(new THREE.BoxGeometry(2.65,.42,aisleDepth+.12),mats.concrete);
-    landing.name='Small vomitorium 1 | extended ring-floor landing | next register';
-    landing.position.set(landingPoint.x,landingTop-.21,landingPoint.z);
-    landing.quaternion.setFromRotationMatrix(basis);
-    landing.castShadow=true;landing.receiveShadow=true;caveaAisles.add(landing);
-    landing.userData={networkNode:true,connectsTo:'next annular praecinctio floor',walkingSurfaceY:landingTop};
+    // The landing overlaps the existing outer annular corridor walking slab
+    // by design, creating a continuous walking surface rather than a floating
+    // pad at the edge of the seating.
+    const landing=new THREE.Mesh(new THREE.BoxGeometry(2.70,.42,2.80),mats.concrete);
+    landing.name="Small vomitorium 1 | extended ring-floor landing | Ring 2 outer ambulatory";
+    landing.position.set(0,galleryY-centerY-.21,landingZ);
+    landing.castShadow=true;landing.receiveShadow=true;localGroup.add(landing);
+    landing.userData={networkNode:true,connectsTo:"Ring 2 outer annular corridor walking floor",
+      walkingSurfaceY:galleryY,overlapsExistingGallery:true};
   }
 
   // Four radial vomitoria align with the 48 structural seating pitches.
