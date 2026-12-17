@@ -366,7 +366,7 @@ document.querySelector("#toggle-section").addEventListener("click",e=>{
     if(groundMesh)groundMesh.visible=false;
     const view=sectionView();
     camera.position.copy(view.position);controls.target.copy(view.target);
-    controls.minDistance=narrowViewport()?150:100;controls.maxDistance=850;
+    controls.minDistance=14;controls.maxDistance=850;
     status.textContent="Architectural section · façade / cavea / hypogeum";
   }else{
     allMaterials.forEach(m=>{m.clippingPlanes=[];m.clipShadows=false;});
