@@ -39,12 +39,13 @@ function annularFloor(group,name,rx0,ry0,rx1,ry1,y,thickness,material,segments=6
     }
   }
   const f=(a,b,c,d)=>idx.push(a,b,c,a,c,d);
-  // Keep a 4.0 m clear radial throat at each cardinal stair axis. The
-  // angular half-width uses the local transverse radius of the ellipse:
-  // ry for the east/west routes and rx for the north/south routes.
+  // Keep a 5.7 m clear radial throat at each cardinal stair axis. This
+  // option is used only for the vault springing courses, never for the
+  // annular gallery walking floors that must remain continuous.
+  // Use the local transverse ellipse radius: ry east/west, rx north/south.
   const cardinalAxes=[0,Math.PI/2,Math.PI,3*Math.PI/2];
-  const throatHalfEW=Math.asin(2.0/Math.min(ry0,ry1));
-  const throatHalfNS=Math.asin(2.0/Math.min(rx0,rx1));
+  const throatHalfEW=Math.asin(2.85/Math.min(ry0,ry1));
+  const throatHalfNS=Math.asin(2.85/Math.min(rx0,rx1));
   for(let i=0;i<segments;i++){
     const a=(i+.5)/segments*Math.PI*2;
     const blocked=radialThroat&&cardinalAxes.some(axis=>{
@@ -417,9 +418,9 @@ function buildVaultTier(group,tier,mats){
   // springing without a receiving ring. The course overlaps the web shell by
   // design so the load path closes into both annular walls.
   annularFloor(group,`Radial vault T${tier} | inner annular springing course`,
-    rx0-1.1,ry0-1.1,rx0+1.1,ry0+1.1,galleryDatum-.34,.74,mats.tufa,640);
+    rx0-1.1,ry0-1.1,rx0+1.1,ry0+1.1,galleryDatum-.34,.74,mats.tufa,640,true);
   annularFloor(group,`Radial vault T${tier} | outer annular springing course`,
-    rx1-1.1,ry1-1.1,rx1+1.1,ry1+1.1,galleryDatum-.34,.74,mats.tufa,640);
+    rx1-1.1,ry1-1.1,rx1+1.1,ry1+1.1,galleryDatum-.34,.74,mats.tufa,640,true);
 }
 export function buildInnerStructure(group,mats){
   buildArcadeStory(group,1,0,mats);
