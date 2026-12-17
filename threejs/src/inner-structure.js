@@ -89,10 +89,10 @@ function buildArcadeStory(group,level,offsetY,mats){
   annularFloor(group,`Ambulacrum L${level} | full annular bearing floor`,
     rx+BEARING-1.55,ry+BEARING-1.55,rx+BEARING+1.55,ry+BEARING+1.55,
     floorTop,1.06,mats.tufa,Math.max(640,BAYS*8));
-  const wallBottom=galleryZ-1.10+.75+.21;
-  // Keep the annular masonry above the arcade as a low parapet/bearing curb.
-  // The former 3.85 m upstand buried the springing zone and visually read as
-  // a continuous opaque slab, obscuring the radial vaults and gallery arches.
+  // The annular bearing ring starts just above the arch extrados, not midway
+  // through the arch crown. This gives the crown a positive masonry overlap
+  // while preserving the open arcade below it.
+  const wallBottom=galleryZ+.12;
   const wallTop=galleryZ+.86;
   // A substantial 2.1 m annular parapet/bearing wall. It remains above the
   // arcade crown so the arch openings stay visibly open through the gallery.
@@ -107,8 +107,11 @@ function buildArcadeStory(group,level,offsetY,mats){
     const spacing=2*Math.PI/BAYS*Math.hypot(rx*Math.sin(aa),ry*Math.cos(aa));
     const gap=Math.min(.95,Math.max(.35,spacing-1.35)),width=spacing-gap;
     archRing(group,`Ambulacrum L${level} | bay ${i+1} | 2.6 m deep voussoir arch`,c,tt,nn,width,2.15,spring,2.6,mats.concrete,24);
-    const crown=spring+2.70,wallB=galleryZ-1.10+.75+.21;
-    const sb=crown-.04,st=wallB+.12;
+    // Match the actual extrados crown (2.15 m intrados rise + 0.82 m
+    // voussoir band). The spandrel overlaps both the arch crown and bearing
+    // ring, avoiding the previous negative-height/inverted masonry block.
+    const crown=spring+2.15+.82;
+    const sb=crown-.08,st=wallBottom+.10;
     const blockCenter=c.clone();blockCenter.y=(sb+st)/2;
     addBlock(group,`Ambulacrum L${level} | bay ${i+1} | keyed spandrel masonry`,blockCenter,tt,nn,spacing-.35,2.65,st-sb,mats.tufa);
   }
