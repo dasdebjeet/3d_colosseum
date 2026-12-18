@@ -188,7 +188,9 @@ export function buildPrimaryFacade(group, mats) {
     for(let i=0;i<bays;i++){
       const angle=2*Math.PI*(i+.5)/bays, deg=THREE.MathUtils.radToDeg(angle);
       const south=deg>=195&&deg<=345;
-      const survives=south?SURVIVORS[level].includes(i):angle>=start&&angle<=end;
+      // Leave the complete southern sector empty for a clean rebuild.
+      if(south)continue;
+      const survives=angle>=start&&angle<=end;
       if(!survives) continue;
       const p=ellipse(ex,ez,angle);
       const tangent=new THREE.Vector3(-ex*Math.sin(angle),0,ez*Math.cos(angle)).normalize();
