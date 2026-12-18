@@ -151,7 +151,7 @@ function radialArchBridge(group,name,angle,side,left,right,material){
 export function buildRadialSupports(group,mats){
  const rx0=ARENA[0]+3,ry0=ARENA[1]+3,rx1=OUTER[0]-8,ry1=OUTER[1]-8;
  buildCaveaRadialMasonry(group,mats.tufa);
- const lanes=[0,Math.PI/2,Math.PI],segments=72,thickness=1.35,halfWidth=8.2;
+ const lanes=[0,Math.PI/2,Math.PI,Math.PI*1.5],segments=72,thickness=1.35,halfWidth=8.2;
  for(let lane=0;lane<lanes.length;lane++){
   const a=lanes[lane],lift=lane===1?-.30:0,tangent=[-Math.sin(a),Math.cos(a)];
   for(const side of [-1,1]){
@@ -164,9 +164,23 @@ export function buildRadialSupports(group,mats){
      a,t,rx0,ry0,rx1,ry1,side,lift,mats.tufa));
    }
    for(let i=0;i<piers.length-1;i++){
-    radialArchBridge(group,
-     `Radial stair support | lane ${lane+1} | ${side<0?"left":"right"} | relieving arch ${i+1}`,
-     a,side,piers[i],piers[i+1],mats.concrete);
+    if(lane===3){
+     // The southern radial members descend from the outer pier toward the
+     // arena-side pier. Build each span in 3D so the fall is visible in an
+     // oblique/side view, not merely implied by the plan geometry.
+     const inner=piers[i],outer=piers[i+1];
+     const dx=outer.x-inner.x,dy=outer.top-inner.top,dz=outer.z-inner.z;
+     const length=Math.hypot(dx,dy,dz);
+     const beam=new THREE.Mesh(new THREE.BoxGeometry(length+.55,.88,1.95),mats.tufa);
+     beam.name=`Southern radial support | sloped tie beam ${i+1} | outer pier down to arena-side pier | ${side<0?"left":"right"}`;
+     beam.position.set((inner.x+outer.x)/2,(inner.top+outer.top)/2,(inner.z+outer.z)/2);
+     beam.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0),new THREE.Vector3(dx,dy,dz).normalize());
+     beam.castShadow=true;beam.receiveShadow=true;group.add(beam);
+    }else{
+     radialArchBridge(group,
+      `Radial stair support | lane ${lane+1} | ${side<0?"left":"right"} | relieving arch ${i+1}`,
+      a,side,piers[i],piers[i+1],mats.concrete);
+    }
    }
    // The existing connecting shoe is the ground-level tie between these piers.
    structuralBand(group,`Radial stair support | lane ${lane+1} | ${side<0?"left":"right"} | continuous foundation shoe`,a,side,1.12,-.2,.3,mats.concrete);
