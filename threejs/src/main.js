@@ -945,8 +945,11 @@ const sectionView = () => narrowViewport()
 // The southern/northern viewing axis also avoids the eight lift openings
 // distributed along the arena's east-west centreline.
 const arenaInteriorView = () => narrowViewport()
-  ? { position: new THREE.Vector3(0, 5.5, 12), target: new THREE.Vector3(0, 13, -40) }
-  : { position: new THREE.Vector3(0, 5.5, 12), target: new THREE.Vector3(0, 14, -44) };
+  // Stand just inside the arena perimeter and look down toward the exposed
+  // hypogeum service spine. This keeps the lift gantries, movable platforms
+  // and the surrounding cavea in one connected interior view.
+  ? { position: new THREE.Vector3(0, 5.8, 23), target: new THREE.Vector3(0, -3.2, 0) }
+  : { position: new THREE.Vector3(0, 6.8, 27), target: new THREE.Vector3(0, -3.4, 0) };
 let savedInteriorView = null;
 let savedInteriorStatus = "";
 let savedInteriorGroundVisibility = true;

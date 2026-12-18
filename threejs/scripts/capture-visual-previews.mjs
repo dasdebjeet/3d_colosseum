@@ -88,14 +88,14 @@ try {
       target: t.toArray(),
       aboveArenaDeck: c.position.y > 1.8,
       withinArenaFootprint: (c.position.x*c.position.x)/(43*43) + (c.position.z*c.position.z)/(27*27) < 1,
-      aimedAtCavea: Math.abs(t.x) < 1 && t.z < -30 && t.z > -65 && t.y >= 8 && t.y <= 20
+      aimedAtHypogeum: Math.abs(t.x) < 1 && t.z > -5 && t.z < 5 && t.y >= -5 && t.y <= -1
     };
   });
   if (insideState.pressed !== "true" || insideState.groundVisible !== false ||
       insideState.arenaDeckVisible !== false ||
       !insideGeometryState.aboveArenaDeck || !insideGeometryState.withinArenaFootprint ||
-      !insideGeometryState.aimedAtCavea) {
-    errors.push({type:"arena-interior-view",message:"Interior preset must hide both the site ground/foundation plane and timber arena deck, sit inside the arena footprint, and aim at the lower/middle cavea",state:insideState,geometry:insideGeometryState});
+      !insideGeometryState.aimedAtHypogeum) {
+    errors.push({type:"arena-interior-view",message:"Interior preset must hide both the site ground/foundation plane and timber arena deck, sit inside the arena footprint, and aim down into the hypogeum service spine",state:insideState,geometry:insideGeometryState});
   }
   await capture(desktop, "31-arena-interior-view",
     "Dedicated interior arena camera from arena-floor height facing the cavea and seating bowl");
