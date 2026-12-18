@@ -4,8 +4,6 @@ import { buildPrimaryFacade } from "./primary-facade.js";
 import { buildInnerStructure } from "./inner-structure.js";
 import { buildRadialSupports } from "./radial-supports.js";
 import { buildArenaSystem } from "./arena-system.js";
-import { buildSouthernForecourt } from "./southern-exterior.js";
-import { buildSouthernInterior } from "./southern-interior.js";
 
 // Three.js expects every BufferGeometry to expose a morphAttributes map.
 // Some procedural geometry paths supply null; these meshes have no morph
@@ -446,8 +444,8 @@ function cavea() {
     const topStart=P.seatStartSoffit+.26;
     const top=topStart+(P.seatEndTop-topStart)*seatIndex/(P.seatRows-1),bottom=top-.26;
     const damageT=row/Math.max(1,rows-1),wear=2.6*Math.sin(row*1.71)+1.4*Math.sin(row*.63+1.2);
-    const collapseStart=THREE.MathUtils.degToRad(200-22*damageT+wear);
-    const collapseEnd=THREE.MathUtils.degToRad(340+22*damageT+wear*.72);
+    const collapseStart=THREE.MathUtils.degToRad(195);
+    const collapseEnd=THREE.MathUtils.degToRad(345);
     const bayAngle=Math.PI*2/P.bays,jointGap=.0018,intervals=[];
     // Keep the three surviving radial vomitoria open through every seating
     // course. Clear 5.7 m around the full corridor envelope: the 4.1 m
@@ -841,8 +839,8 @@ function site() {
   groundMesh.rotation.x=-Math.PI/2; groundMesh.position.y=-.2; groundMesh.receiveShadow=true; architecture.add(groundMesh);
   buildPrimaryFacade(outerFacade, mats);
   buildInnerStructure(structural, mats); buildRadialSupports(structural, mats); cavea();
-  buildSouthernInterior(structural, mats);
-  buildSouthernForecourt(architecture, mats);
+  // Southern reconstruction intentionally removed; rebuild will be added
+  // as a separate, controlled module after the structural layout is reset.
   const arenaSystem=buildArenaSystem(architecture,mats);
   hypogeum=arenaSystem.hypogeum;
   arenaMesh=arenaSystem.deck;
