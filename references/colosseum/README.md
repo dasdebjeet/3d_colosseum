@@ -271,8 +271,6 @@ The Parco archeologico del Colosseo states that the original perimeter survives 
 
 ### 26 — Southern survival and collapse map: present-day archaeological evidence
 
-![Southern Colosseum archaeological area and collapsed ambulatory footprint](https://colosseo.it/sito/wp-content/uploads/2026/07/restauro_piazza-Colosseo_2-1920x1440.jpg)
-
 **Primary source:** [Parco archeologico del Colosseo — Southern-side excavation diary](https://colosseo.it/en/event/archaeological-colosseum-square-excavation-southern-side/).
 
 **Supporting source:** [Parco archeologico del Colosseo — The Lost Ambulatories from Arch 18 to 60](https://colosseo.it/en/southern-ambulatories/).
@@ -300,8 +298,6 @@ The Parco archeologico del Colosseo states that the original perimeter survives 
 **Modelling rule:** reuse the existing pillar-and-beam/support generators and their connection logic. Create the ruin through evidence-led omissions, partial-height survivors, broken arch spans and missing vault sections. If a support is removed, review every beam, arch and vault that depended on it; never leave unsupported or floating members. Do not mirror the intact north.
 
 ### 28 — Multi-angle present-day southern inspection and visual acceptance
-
-![Present-day southern Colosseum restoration and archaeological forecourt](https://www.stefanoboerinteriors.com/wp-content/uploads/2026/04/Colosseo_Stefano-Boeri-Interiors_Simona-Murrone_01.jpg)
 
 **Primary visual reference:** [User-specified Google Maps 3D viewpoint — southern Colosseum](https://www.google.com/maps/@41.8903955,12.4900886,209a,35y,90h,44.94t/data=!3m1!1e3).
 
