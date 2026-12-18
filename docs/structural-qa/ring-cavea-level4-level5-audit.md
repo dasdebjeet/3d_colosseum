@@ -75,3 +75,18 @@ The corrected approach retains the existing open arcade construction:
 - Upper ring-storey piers are not dropped straight through the radial-vault passages; their loads remain routed through the existing annular bearing walls, radial vaults and lower arcade system.
 
 This is a geometry continuity correction, not an archaeological foundation reconstruction. Inspect a ground-level section and underside oblique capture to verify the pier feet meet the terrain without closing passages.
+
+
+## Radial stair support feet grounded — 2026-12-18
+
+A further low-oblique review identified a separate floating support assembly not addressed by the annular arcade pier correction: the existing radial stair-support piers still began at Y=1.8 m, and their existing continuous foundation shoes were also elevated at Y=1.8–2.3 m, while the site plane is Y=-0.2 m.
+
+Correction:
+
+- Extend the same existing radial stair-support piers vertically to Y=-0.2 m, preserving their plan positions, cross-sections, lane alignment, upper heads and relieving arches.
+- Lower the same existing narrow connecting foundation shoes to span Y=-0.2 to Y=0.3 m, tying the existing pier feet together at ground level.
+- Keep all four principal stair routes and their clear widths; no new piers, solid wall infill or diagonal braces.
+- Retain the existing annular arcade piers' earlier vertical continuation to the same site datum.
+- Preserve the southern collapse and all upper radial-vault geometry.
+
+This targets the visible radial support frame rather than adding a generic retaining wall. A new underside/low-oblique preview is required to verify that the existing posts and shoes visibly meet grade.

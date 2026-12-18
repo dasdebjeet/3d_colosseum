@@ -111,7 +111,7 @@ function radialPier(group,name,angle,t,rx0,ry0,rx1,ry1,side,lift,material){
  const tx=-rx*Math.sin(angle),tz=ry*Math.cos(angle),len=Math.hypot(tx,tz);
  const ux=tx/len,uz=tz/len;
  const cx=x+ux*side*8.2,cz=z+uz*side*8.2;
- const bottom=1.8+lift,top=1.8+t*(ROWS*RISE)+lift-.02;
+ // Continue each existing stair-support pier to the actual site footing.\n const bottom=-.2,top=1.8+t*(ROWS*RISE)+lift-.02;
  const geometry=new THREE.BoxGeometry(2.2,top-bottom,1.65);
  const pier=new THREE.Mesh(geometry,material);
  pier.name=name;pier.position.set(cx,(bottom+top)/2,cz);pier.rotation.y=-angle;
@@ -158,7 +158,7 @@ export function buildRadialSupports(group,mats){
      `Radial stair support | lane ${lane+1} | ${side<0?"left":"right"} | relieving arch ${i+1}`,
      a,side,piers[i],piers[i+1],mats.concrete);
    }
-   structuralBand(group,`Radial stair support | lane ${lane+1} | ${side<0?"left":"right"} | continuous foundation shoe`,a,side,1.12,1.80,2.30,mats.concrete);
+   // The existing connecting shoe is the ground-level tie between these piers.\n   structuralBand(group,`Radial stair support | lane ${lane+1} | ${side<0?"left":"right"} | continuous foundation shoe`,a,side,1.12,-.2,.3,mats.concrete);
    // Discrete capstones bear directly over the piers instead of a
    // continuous sloping strip that reads as a detached slab.
    for(let i=0;i<piers.length;i++){
