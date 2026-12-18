@@ -142,12 +142,12 @@ function buildUnderstructure(parent,mats){
     // a matching lower-register portal at this exact elliptical coordinate.
     const structuralEdgeZ=30*Math.sqrt(Math.max(.12,1-(x/46)**2));
     for(const side of [-1,1]){
-      const start=side*2.0,end=side*structuralEdgeZ,length=Math.abs(end-start);
-      const mid=(start+end)/2,width=2.72,height=springY-wallBottom;
+      const start=side*1.69,end=side*structuralEdgeZ,length=Math.abs(end-start);
+      const mid=(start+end)/2,width=1.92,wall=.24,height=springY-wallBottom;
       for(const dx of [-1,1]){
-        box(group,"Hypogeum | lateral passage cheek wall",
-          x+dx*(width/2+.18),(wallBottom+springY)/2,mid,
-          .36,height,length,mats.tufa);
+        box(group,"Hypogeum | lift-aligned lateral passage cheek wall",
+          x+dx*(width/2+wall/2),(wallBottom+springY)/2,mid,
+          wall,height,length,mats.tufa);
       }
       // The gallery threshold is kept explicit in the mesh hierarchy while
       // the floor and vault continue through it into the radial masonry bay.
