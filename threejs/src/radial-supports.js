@@ -50,6 +50,10 @@ function buildCaveaRadialMasonry(group,material){
   const rxB=rx0+(rx1-rx0)*t1,ryB=ry0+(ry1-ry0)*t1;
   for(let i=0;i<wallAngles;i++){
    const angle=(i+.5)*Math.PI*2/wallAngles;
+   // Southern sector: remove radial partition registers 1 and 3,
+   // counted outward from the arena; retain registers 2 and 4.
+   const inSouthernSector=angle>THREE.MathUtils.degToRad(195)&&angle<THREE.MathUtils.degToRad(345);
+   if(inSouthernSector&&(register===0||register===2))continue;
    // Keep the fourth radial partition register through the southern
    // collapse sector: Reference 23 shows the inner radial bay system
    // surviving even where the outer perimeter arcade is lost.
