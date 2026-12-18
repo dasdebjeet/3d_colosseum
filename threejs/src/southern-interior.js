@@ -60,38 +60,42 @@ function addAnnularFragments(group, mats, level, yBase, ring) {
     }
   }
 }
-function addRadialPartitions(group, mats, level, yBase, radii) {
+function addRadialPartitions(group, mats, level, yBase, innerRing, outerRing) {
   // Radial walls follow the 1910 plan's repeated structural bays, linking
   // annular circulation walls without filling the passage openings.
   const angles = [DEG(202.5), DEG(225), DEG(247.5), DEG(270), DEG(292.5), DEG(315), DEG(337.5)];
   for (let i = 0; i < angles.length; i++) {
     const a = angles[i];
     const noise = stableNoise(i, level, 7);
-    const inner = radii[0], outer = radii[1];
-    const start = inner + (outer - inner) * (.08 + .12 * noise);
-    const end = outer - (outer - inner) * (.04 + .18 * stableNoise(i, level, 8));
-    const midR = (start + end) * .5;
-    const rx = midR, rz = midR * .84;
-    const radial = new THREE.Vector3(Math.cos(a), 0, Math.sin(a)).normalize();
+    const innerT = .08 + .12 * noise;
+    const outerT = 1 - (.04 + .18 * stableNoise(i, level, 8));
+    const start = new THREE.Vector3(
+      THREE.MathUtils.lerp(innerRing.rx, outerRing.rx, innerT) * Math.cos(a), 0,
+      THREE.MathUtils.lerp(innerRing.rz, outerRing.rz, innerT) * Math.sin(a));
+    const end = new THREE.Vector3(
+      THREE.MathUtils.lerp(innerRing.rx, outerRing.rx, outerT) * Math.cos(a), 0,
+      THREE.MathUtils.lerp(innerRing.rz, outerRing.rz, outerT) * Math.sin(a));
+    const span = end.clone().sub(start);
+    const radial = span.clone().normalize();
     const transverse = new THREE.Vector3(-radial.z, 0, radial.x);
-    const pieces = noise > .56 ? [[start, end]] : [
-      [start, start + (end - start) * (.38 + .12 * noise)],
-      [start + (end - start) * (.56 + .08 * noise), end]
+    const pieces = noise > .56 ? [[0, 1]] : [
+      [0, .38 + .12 * noise],
+      [.56 + .08 * noise, 1]
     ];
     for (let j = 0; j < pieces.length; j++) {
       const [lo, hi] = pieces[j];
-      const r = (lo + hi) * .5;
-      const p = new THREE.Vector3(r * Math.cos(a), yBase, r * Math.sin(a));
+      const p = start.clone().lerp(end, (lo + hi) * .5);
+      p.y = yBase;
       const h = 1.35 + stableNoise(i, level, 9 + j) * (level === 1 ? 2.8 : 2.1);
       p.y += h * .5;
       wallBlock(group, `South interior | L${level} | radial partition ${i + 1} | segment ${j + 1}`,
-        p, radial, transverse, hi - lo, 1.65 + noise * .45, h,
+        p, radial, transverse, span.length() * (hi - lo), 1.65 + noise * .45, h,
         (i + j) % 3 === 0 ? mats.pale : mats.tufa);
     }
     // Heavy piers at selected radial-wall junctions make the load path legible.
     if (i % 2 === 0) {
-      const r = outer - 1.2;
-      const p = new THREE.Vector3(r * Math.cos(a), yBase + 1.25, r * Math.sin(a));
+      const p = end.clone().addScaledVector(radial, -1.2);
+      p.y = yBase + 1.25;
       wallBlock(group, `South interior | L${level} | radial junction pier ${i + 1}`,
         p, radial, transverse, 2.15, 2.35, 2.5, mats.pale);
     }
@@ -115,6 +119,6 @@ export function buildSouthernInterior(group, mats) {
   ];
   for (const tier of levels) {
     for (const index of tier.rings) addAnnularFragments(group, mats, tier.level, tier.y, rings[index]);
-    if (tier.partitions) addRadialPartitions(group, mats, tier.level, tier.y, [48, 91]);
+    if (tier.partitions) addRadialPartitions(group, mats, tier.level, tier.y, rings[0], rings[3]);
   }
 }
