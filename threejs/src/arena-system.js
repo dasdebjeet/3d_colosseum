@@ -29,6 +29,46 @@ function ellipseRing(group,name,outerRx,outerRz,innerRx,innerRz,y,depth,material
   const mesh=new THREE.Mesh(geometry,material);mesh.name=name;mesh.position.y=y;
   mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);return mesh;
 }
+function buildConcentricHypogeumWalls(group,mats){
+  // Three standing elliptical masonry walls form the hypogeum's annular
+  // circulation bands. These are vertical walls, not floor-ring decoration.
+  // Each lift-aligned radial passage cuts through all three walls on both
+  // sides of the arena; the axial service spine remains open at both ends.
+  const rings=[
+    {rx:35.2,rz:19.2,name:"outer"},
+    {rx:30.0,rz:15.8,name:"middle"},
+    {rx:24.8,rz:12.4,name:"inner"}
+  ];
+  const bottom=-5.08,top=-1.18,height=top-bottom,thickness=.62;
+  const passageHalfWidth=1.32,steps=384;
+  for(const [ringIndex,ring] of rings.entries()){
+    const wall=new THREE.Group();
+    wall.name="Hypogeum | "+ring.name+" concentric elliptical masonry wall";
+    group.add(wall);
+    const openings=[];
+    for(const x of LIFT_XS){
+      const ratio=THREE.MathUtils.clamp(x/ring.rx,-.999,.999);
+      const z=ring.rz*Math.sqrt(1-ratio*ratio);
+      openings.push([x,z],[x,-z]);
+    }
+    // The long-axis spine crosses each elliptical wall at its two ends.
+    openings.push([ring.rx,0],[-ring.rx,0]);
+    for(let i=0;i<steps;i++){
+      const a0=i/steps*Math.PI*2,a1=(i+1)/steps*Math.PI*2;
+      const p0=new THREE.Vector3(ring.rx*Math.cos(a0),0,ring.rz*Math.sin(a0));
+      const p1=new THREE.Vector3(ring.rx*Math.cos(a1),0,ring.rz*Math.sin(a1));
+      const mid=p0.clone().add(p1).multiplyScalar(.5);
+      if(openings.some(([ox,oz])=>Math.hypot(mid.x-ox,mid.z-oz)<passageHalfWidth))continue;
+      const dx=p1.x-p0.x,dz=p1.z-p0.z,length=Math.hypot(dx,dz)+.045;
+      const segment=new THREE.Mesh(new THREE.BoxGeometry(length,height,thickness),mats.tufa);
+      segment.name="Hypogeum | "+ring.name+" elliptical wall voussoir course";
+      segment.position.set(mid.x,(bottom+top)/2,mid.z);
+      segment.rotation.y=-Math.atan2(dz,dx);
+      segment.castShadow=true;segment.receiveShadow=true;wall.add(segment);
+    }
+    wall.userData={ellipse:[ring.rx,ring.rz],passageOpenings:openings.length,wallHeight:height};
+  }
+}
 function barrelVault(group,name,cx,cz,length,halfWidth,springY,rise,thickness,material,axis="x"){
   const alongSteps=Math.max(12,Math.ceil(length/1.2)),arcSteps=28;
   const vertices=[],indices=[];
@@ -103,6 +143,7 @@ function buildUnderstructure(parent,mats){
     45.5,29.5,39.8,23.8,-5.72,.82,mats.concrete);
   ellipseRing(group,"Hypogeum | perimeter service ambulatory floor",
     39.6,23.6,36.6,20.6,-5.18,.16,mats.pale);
+  buildConcentricHypogeumWalls(group,mats);
 
   // The central service spine is the primary distribution route. Its side
   // walls stop at every lift bay and every lateral passage mouth; no beam or
