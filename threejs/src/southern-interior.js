@@ -33,21 +33,30 @@ function inPassage(a) {
     return Math.abs(d) < DEG(3.9);
   });
 }
+const RADIAL_BAYS = 80;
+const BAY_STEP = Math.PI * 2 / RADIAL_BAYS;
+function southernBay(i, level) {
+  // Use the same 80-bay angular register as the cavea's radial masonry.
+  // This puts each annular wall segment and its footing pier directly under
+  // a radial partition instead of creating a second, offset bay rhythm.
+  const center = (i + .5) * BAY_STEP;
+  if (center < SOUTH_START || center > SOUTH_END) return null;
+  const n = noise(i, level, 1);
+  if (n < .15 && i % 3 !== 0) return null;
+  const a0 = center - BAY_STEP * (.5 - .08 * noise(i, level, 2));
+  const a1 = center + BAY_STEP * (.5 - .10 * noise(i, level, 3));
+  const a = (a0 + a1) * .5;
+  if (inPassage(a)) return null;
+  return { n, a0, a1, a };
+}
 function addLoadBearingPiers(group, mats, level, row, yBottom) {
   const [rx, rz] = ringRadii(row);
-  const count = 44;
-  const step = (SOUTH_END - SOUTH_START) / count;
-  // Match every retained wall segment exactly: same bay, same irregular
-  // segment endpoints, same passage exclusions and same missing-bay rule.
-  // Each surviving fragment therefore lands on a pier that runs continuously
-  // from its bearing level down to a visible footing at ground level.
-  for (let i = 0; i < count; i++) {
-    const n = noise(i, level, 1);
-    if (n < .15 && i % 3 !== 0) continue;
-    const a0 = SOUTH_START + i * step + step * (.035 + .08 * noise(i, level, 2));
-    const a1 = SOUTH_START + (i + 1) * step - step * (.035 + .10 * noise(i, level, 3));
-    const a = (a0 + a1) * .5;
-    if (inPassage(a)) continue;
+  // Match every retained annular segment to the same radial partition bay.
+  // Each surviving fragment lands on a footing pier that continues to grade.
+  for (let i = 0; i < RADIAL_BAYS; i++) {
+    const bay = southernBay(i, level);
+    if (!bay) continue;
+    const { a0, a1, a } = bay;
     const normal = normalAt(rx, rz, a);
     const tangent = tangentAt(rx, rz, a);
     const arcLength = (a1 - a0) * Math.hypot(rx * Math.sin(a), rz * Math.cos(a));
@@ -78,16 +87,10 @@ function addLoadBearingPiers(group, mats, level, row, yBottom) {
 }
 function addBrokenAnnularWall(group, mats, level, row, yBottom, yTop) {
   const [rx, rz] = ringRadii(row);
-  const count = 44;
-  const step = (SOUTH_END - SOUTH_START) / count;
-  for (let i = 0; i < count; i++) {
-    const n = noise(i, level, 1);
-    // Deliberate missing stretches alternate with longer reconstructed runs.
-    if (n < .15 && i % 3 !== 0) continue;
-    const a0 = SOUTH_START + i * step + step * (.035 + .08 * noise(i, level, 2));
-    const a1 = SOUTH_START + (i + 1) * step - step * (.035 + .10 * noise(i, level, 3));
-    const mid = (a0 + a1) * .5;
-    if (inPassage(mid)) continue;
+  for (let i = 0; i < RADIAL_BAYS; i++) {
+    const bay = southernBay(i, level);
+    if (!bay) continue;
+    const { n, a0, a1, a: mid } = bay;
     const center = new THREE.Vector3(rx * Math.cos(mid), (yBottom + yTop) * .5, rz * Math.sin(mid));
     center.addScaledVector(normalAt(rx, rz, mid), BEARING);
     const tangent = tangentAt(rx, rz, mid);
