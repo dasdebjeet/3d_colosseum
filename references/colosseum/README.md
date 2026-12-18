@@ -199,3 +199,26 @@ These photographs are visual evidence for silhouette and material relationships;
 - Use authoritative dimensions and measured plans for geometry; use renders for appearance and assembly ideas.
 - Record uncertain or reconstructed features in the Blender project notes.
 - Do not include publisher images in redistributed renders or documentation unless their licenses permit it.
+
+
+### 23 — Colosseum plans at multiple levels: cavea and substructures (1910)
+
+![Historical composite plan showing the seating/cavea arrangement on one half and the radial/annular substructure on the other](https://exhibits.lib.ttu.edu/files/original/653ec257c8a4ca8b7f70b7a01a3c339cc5e4f217.jpg)
+
+**What to study:** this composite plate juxtaposes the plan of the seating/cavea with the plan of the supporting substructures. It is especially useful for understanding how the radial structural bays, annular circulation bands, radial partitions and stair/corridor connections sit beneath and around the seating. The two halves are complementary level plans, not a literal sectional cut through the building. Use it to check the continuity and spacing of the northern radial bays and ring corridors; do not infer an exact north direction from the scan unless its original orientation key is independently confirmed.
+
+Source: Heliog J. Chauvet, drafter; Georges Seure, *Monuments antiques, relevés et restaurés par les architectes pensionnaires de l’Académie de France à Rome; notices archéologiques par Georges Seure* (Paris: C. Massin, 1910), p. 111. [Texas Tech University Libraries — Colosseum, Arch Design Images](https://exhibits.lib.ttu.edu/s/archlib/item/18827). The catalogue identifies the sheet as current plans of the amphitheatre and substructions and records **Public Domain** access rights.
+
+**Use in this project:** primary historical plan reference for the next northern-side structural study, alongside the existing sections, radial-vault diagrams and measured/reference plans. Treat the plate as a historical documentation drawing, not a modern measured survey.
+
+## Northern-side work scope (current phase)
+
+The arena and hypogeum are frozen for this phase: do not modify their geometry, materials, controls or presentation while working on the northern half of the amphitheatre. Work only on the northern side of the Colosseum. Use the references above as a coordinated set:
+
+- The 1910 multi-level plan (reference 23) for the plan relationship between cavea and substructures.
+- The historical 1805 plan/elevation and the 1888 cavea section (references 21 and 20 in the historical plate section) for broad plan, elevation and seating/substructure relationships.
+- The architectural section, radial-vault/circulation and vomitoria references (13, 15 and 12) for vertical assembly, bearing, galleries and spectator circulation.
+- The current-condition exterior photographs (20–22 in the southern-ruin section) to preserve the actual surviving northern shell and its transition to the damaged southern flank. These are condition references, not a reason to rebuild the south.
+- The official archaeological-park sources listed above for the present-day condition and distinctions between ancient fabric and modern interventions.
+
+**Orientation discipline:** establish the repository's north/south axis from the existing scene coordinate contract and verified site orientation before changing geometry. Do not rotate, mirror or infer the plate's north arrow from page layout. Keep the southern ruin unchanged while extending or correcting only geometry demonstrably belonging to the northern side.
