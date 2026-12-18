@@ -119,9 +119,10 @@ function addBrokenAnnularWall(group, mats, level, row, yBottom, yTop) {
 }
 
 function addRadialStructuralWalls(group, mats) {
-  // Reference 23: radial masonry partitions tie the concentric bearing rings
-  // into wedge-shaped structural cells. These are confined to the southern
-  // collapse sector and stop short of every principal/secondary passage.
+  // Reference 23: radial structural members connect the concentric annular
+  // supports. In the southern reconstruction these are sloped masonry ties,
+  // not tall solid infill walls. Their outer bearing is higher; each member
+  // descends continuously toward the arena-facing inner ring.
   const count = 22;
   const step = (SOUTH_END - SOUTH_START) / count;
   const ringPairs = [[12, 24], [24, 36]];
@@ -135,44 +136,68 @@ function addRadialStructuralWalls(group, mats) {
     for (let i = 0; i < count; i++) {
       const a = SOUTH_START + (i + .5) * step;
       if (inPassage(a)) continue;
-      // A few deliberately absent bays retain the irregular ruin profile.
       const wear = noise(i, story + 4, 8);
       if (wear < .10 && i % 4 !== 0) continue;
       for (let pair = 0; pair < ringPairs.length; pair++) {
         const [innerRow, outerRow] = ringPairs[pair];
         const [rx0, rz0] = ringRadii(innerRow);
         const [rx1, rz1] = ringRadii(outerRow);
-        const p0 = new THREE.Vector3(rx0 * Math.cos(a), 0, rz0 * Math.sin(a));
-        const p1 = new THREE.Vector3(rx1 * Math.cos(a), 0, rz1 * Math.sin(a));
-        const axis = p1.clone().sub(p0).normalize();
-        const length = p0.distanceTo(p1) + 2.2; // overlap both annular walls
+        const inner = new THREE.Vector3(rx0 * Math.cos(a), 0, rz0 * Math.sin(a));
+        const outer = new THREE.Vector3(rx1 * Math.cos(a), 0, rz1 * Math.sin(a));
         const normal = normalAt((rx0 + rx1) * .5, (rz0 + rz1) * .5, a);
-        const center = p0.clone().add(p1).multiplyScalar(.5).addScaledVector(normal, BEARING);
+        inner.addScaledVector(normal, BEARING);
+        outer.addScaledVector(normal, BEARING);
+
+        // A clear 3.8–4.2 m fall across each radial bay makes the load path
+        // legible from a side/oblique camera. The inner end is lower.
+        const innerY = bottom + .92;
+        const outerY = top - .92;
+        const startPoint = new THREE.Vector3(outer.x, outerY, outer.z);
+        const endPoint = new THREE.Vector3(inner.x, innerY, inner.z);
+        const direction = endPoint.clone().sub(startPoint);
+        const length = direction.length();
+        const beamHeight = 1.42;
         const thickness = 1.85;
-        const height = (top - bottom) * (.82 + .18 * noise(i, story + 5, 3));
-        const wall = new THREE.Mesh(
-          new THREE.BoxGeometry(length, height, thickness),
+        const beam = new THREE.Mesh(
+          new THREE.BoxGeometry(length + 1.35, beamHeight, thickness),
           wear > .82 ? mats.pale : mats.tufa
         );
-        wall.name = `South interior | radial structural partition | story ${story + 1} | ring span ${innerRow}-${outerRow} | bay ${i + 1}`;
-        wall.position.set(center.x, bottom + height * .5, center.z);
-        wall.rotation.y = Math.atan2(-axis.z, axis.x);
-        wall.castShadow = true;
-        wall.receiveShadow = true;
-        group.add(wall);
+        beam.name = `South interior | sloped radial tie | story ${story + 1} | outer high to arena-side low | bay ${i + 1} | span ${innerRow}-${outerRow}`;
+        beam.position.copy(startPoint.add(endPoint).multiplyScalar(.5));
+        beam.position.y += beamHeight * .5;
+        beam.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), direction.normalize());
+        beam.castShadow = true;
+        beam.receiveShadow = true;
+        group.add(beam);
 
-        // A continuous low footing closes the load path into the ground or
-        // the preceding gallery deck; it overlaps the annular wall footings.
-        const shoe = new THREE.Mesh(
-          new THREE.BoxGeometry(length + .25, .62, thickness + .34),
+        // Bearing shoes visibly seat both ends into the annular supports.
+        for (const [point, y, label] of [
+          [inner, innerY, "arena-side inner bearing"],
+          [outer, outerY, "outer-ring bearing"]
+        ]) {
+          const shoe = new THREE.Mesh(
+            new THREE.BoxGeometry(2.8, 1.05, 2.45),
+            mats.concrete
+          );
+          shoe.name = `South interior | sloped tie bearing shoe | story ${story + 1} | ${label} | bay ${i + 1}`;
+          shoe.position.set(point.x, y - .28, point.z);
+          shoe.castShadow = true;
+          shoe.receiveShadow = true;
+          group.add(shoe);
+        }
+
+        // Keep a low, grounded masonry shoe below the inner end of each span;
+        // this ties the descending member into the supporting gallery datum.
+        const foundation = new THREE.Mesh(
+          new THREE.BoxGeometry(length + 1.55, .42, thickness + .34),
           mats.concrete
         );
-        shoe.name = `South interior | radial partition foundation shoe | story ${story + 1} | bay ${i + 1}`;
-        shoe.position.set(center.x, footingTop - .31, center.z);
-        shoe.rotation.y = wall.rotation.y;
-        shoe.castShadow = true;
-        shoe.receiveShadow = true;
-        group.add(shoe);
+        foundation.name = `South interior | radial tie lower bearing course | story ${story + 1} | bay ${i + 1}`;
+        foundation.position.set((inner.x + outer.x) * .5, footingTop - .21, (inner.z + outer.z) * .5);
+        foundation.quaternion.copy(beam.quaternion);
+        foundation.castShadow = true;
+        foundation.receiveShadow = true;
+        group.add(foundation);
       }
     }
   }
