@@ -36,3 +36,28 @@
 - Rosengarten, *A Handbook of Architectural Styles* (1888), Fig. 225, [historical cross-section](https://commons.wikimedia.org/wiki/File:Fig_225_Cross_section_of_Colosseum,_Rome.jpg).
 - Gutiérrez et al., *AI and virtual crowds: Populating the Colosseum* (2007), [structural and circulation study](https://graphics.unizar.es/papers/colosseum.pdf).
 - Coccia et al., *Historical Static Analysis of the Coliseum*, [radial arches and structural system](https://the-colosseum.net/docs/Coccia%20Como%20Conforto%20-%20Statical%20analysis.pdf).
+
+## Register-by-register seating bearing trace — 2026-12-18
+
+The current source geometry was checked using the actual 48-row radial mapping in `threejs/src/main.js`, the three radial-vault tiers in `threejs/src/inner-structure.js`, and the 40 radial masonry webs in `threejs/src/radial-supports.js`. This is a source-geometry audit, not a finite-element or archaeological engineering certification.
+
+| Stone seating register | Rows | Approx. radial parameter range | Existing adjacent support geometry | Finding |
+|---|---:|---:|---|---|
+| 1 | 1–12 | 0.000–0.200 | Inner ambulatory at the arena edge; first annular bearing wall and the first radial-vault tier begin at the next register boundary | No continuous under-seat backing/deck is identified by the current source. The ambulatory is a circulation slab, not proof of support beneath the whole register. |
+| 2 | 13–24 | 0.267–0.467 | 40 radial masonry webs span parameter 0.250–0.500; radial-vault tier T1 spans the same ring interval | This is the only register intersected by the dedicated radial webs. Their authored top rises from 7.75 m to 15.87 m, while the stone-seat soffit rises from about 7.60 m to 12.88 m across rows 13–24. The top profile therefore does not match the seat soffit and extends materially above it toward the outer end. Contact/overlap must be resolved before treating these webs as a verified bearing surface. |
+| 3 | 25–36 | 0.533–0.733 | Radial-vault tier T2 spans the ring interval from row 24 to row 36; annular bearing walls bound the tier | The vault crown is authored around 13.86 m, while the seat soffit rises from about 13.36 m to 18.64 m. The vault is a real structural element, but the source does not demonstrate continuous contact with the full register underside. |
+| 4 | 37–48 | 0.800–1.000 | Radial-vault tier T3 spans the ring interval from row 36 to row 48; outer bearing wall/arcade bounds the tier | The vault crown is authored around 19.62 m, while the seat soffit rises from about 19.12 m to 24.40 m. Again, the source does not demonstrate continuous contact with the full register underside. The southern portion is intentionally absent. |
+
+### What this establishes
+
+- The stone seats are 48 thin tread-course meshes, each 0.26 m thick, with their underside elevations increasing from approximately 1.84 m to 24.40 m.
+- The three radial-vault tiers are not full-height solid infill. Their intrados spring at the register datum and their crowns rise by roughly 1.6 m; their webs and annular springing courses tie adjacent bearing rings together.
+- The dedicated radial masonry webs are not a complete substructure for all four stone registers. They occupy only the second register's radial zone, and their current raked top profile does not coincide with that register's seat soffit.
+- The existing annular walls, radial vaults, and webs are plausible parts of a load path, but source names and proximity do not establish bearing contact. No additional pillars, diagonal braces, or speculative supports should be added to conceal this gap.
+
+### Required next geometry pass
+
+1. Establish the intended historical substructure for each register from the section references before changing the model.
+2. In a section cut, measure the actual seat soffit against the top surfaces of the existing radial webs, vault extrados, and annular wall heads at representative bays.
+3. Correct only verified contact/elevation mismatches. Preserve all cardinal and secondary vomitoria, praecinctiones, and the 195°–345° southern collapse opening.
+4. Capture structure-only and seating-plus-structure views for manual inspection. Do not mark the load path accepted from a successful build alone.
