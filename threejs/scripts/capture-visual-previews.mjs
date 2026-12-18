@@ -595,6 +595,60 @@ try {
   await capture(desktop, "30-arena-hypogeum-section",
     "Combined arena deck, seating tiers, supporting structure and hypogeum cutaway, checking the full vertical relationship");
 
+
+  // Dedicated interior inspection views: keep the same visibility state as
+  // the Inside arena control, but move only the capture camera so the whole
+  // hypogeum can be checked from directly above and from a cut side elevation.
+  await desktop.evaluate(() => {
+    const v = window.__colosseumVisualCapture;
+    v.architecture.visible = true;
+    v.outerFacade.visible = false;
+    v.groundMesh.visible = false;
+    v.arena.visible = false;
+    v.podium.visible = false;
+    v.hypogeum.visible = true;
+    v.seating.visible = false;
+    v.structural.visible = false;
+    v.controls.enabled = false;
+    const vaults = v.hypogeum.getObjectByName("Hypogeum | barrel vaults");
+    if (vaults) vaults.visible = false;
+    v.allMaterials.forEach(material => { material.clippingPlanes = []; material.clipShadows = false; });
+    v.camera.up.set(0, 0, -1);
+    v.camera.fov = 34;
+    v.camera.position.set(0, 76, 0.01);
+    v.controls.target.set(0, -2.5, 0);
+    v.controls.update();
+    v.camera.lookAt(0, -2.5, 0);
+    v.camera.updateProjectionMatrix();
+    v.controls.dispatchEvent({ type: "change" });
+  });
+  await desktop.waitForTimeout(450);
+  await capture(desktop, "32-arena-interior-top",
+    "Inside arena inspection from directly above, showing all eight lift positions and the fourteen lateral passage layout");
+
+  await desktop.evaluate(() => {
+    const v = window.__colosseumVisualCapture;
+    const vaults = v.hypogeum.getObjectByName("Hypogeum | barrel vaults");
+    if (vaults) vaults.visible = true;
+    // Remove the near half at the arena centreline to expose the passage
+    // vaults, lift cages and their connection to the perimeter service route.
+    const sideCut = v.sectionPlane.clone();
+    sideCut.normal.set(0, 0, -1);
+    sideCut.constant = 0;
+    v.allMaterials.forEach(material => { material.clippingPlanes = [sideCut]; material.clipShadows = true; });
+    v.camera.up.set(0, 1, 0);
+    v.camera.fov = 28;
+    v.camera.position.set(0, -0.8, 104);
+    v.controls.target.set(0, -2.5, 0);
+    v.controls.update();
+    v.camera.lookAt(0, -2.5, 0);
+    v.camera.updateProjectionMatrix();
+    v.controls.dispatchEvent({ type: "change" });
+  });
+  await desktop.waitForTimeout(450);
+  await capture(desktop, "33-arena-interior-side-section",
+    "Inside arena side cutaway exposing the eight lift mechanisms, vaulted passages, service spine and perimeter connections");
+
   const exteriorBounds = await canvas.boundingBox();
   if (exteriorBounds) {
     await desktop.mouse.move(exteriorBounds.x + exteriorBounds.width * .5, exteriorBounds.y + exteriorBounds.height * .5);
