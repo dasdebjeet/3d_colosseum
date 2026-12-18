@@ -947,6 +947,16 @@ let savedInteriorGroundVisibility = true;
 let savedInteriorArenaVisibility = true;
 let interiorViewActive = false;
 const interiorButton = document.querySelector("#view-arena-interior");
+// Used only by the explicit Reset and Section controls; the Inside arena
+// visibility toggle itself never changes the camera.
+function applyCameraPose(position, target) {
+  const wasDamping = controls.enableDamping;
+  controls.enableDamping = false;
+  camera.position.copy(position);
+  controls.target.copy(target);
+  controls.update();
+  controls.enableDamping = wasDamping;
+}
 function setInteriorView(active) {
   if (active) {
     if (document.querySelector("#toggle-section").getAttribute("aria-pressed") === "true") {
