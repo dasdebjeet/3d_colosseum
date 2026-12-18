@@ -202,14 +202,23 @@ export function buildPrimaryFacade(group, mats) {
         const center=p.clone().addScaledVector(tangent,side*spacing*.43);
         center.y=south?y0+remnantH*.5:y0+h*.48;
         orientedBlock(group,`L${level+1} bay ${i+1} | pier`,center,tangent,normal,pierW,5.2,remnantH,mats.travertine);
+        if(south && level===0){
+          // Ground-level southern pier remnants sit on broad, irregular
+          // travertine footing pads rather than appearing to emerge from soil.
+          const footing=center.clone();footing.y=y0+.34;
+          orientedBlock(group,`South bay ${i+1} | surviving pier footing`,footing,
+            tangent,normal,pierW*1.58,6.25,.78,mats.pale);
+        }
         if(!south){
           const base=center.clone();base.y=y0+.38;
           orientedBlock(group,`L${level+1} bay ${i+1} | base`,base,tangent,normal,pierW*1.42,5.8,1.08,mats.pale);
           const cap=center.clone();cap.y=y0+h*.87;
           orientedBlock(group,`L${level+1} bay ${i+1} | capital`,cap,tangent,normal,pierW*1.48,5.9,1.12,mats.pale);
           const columnCenter=center.clone();
-          engagedColumn(group,`North L${level+1} bay ${i+1} | ${["Doric","Ionic","Corinthian"][level]} order`,
-            columnCenter,tangent,normal,level,y0,h,mats);
+          if(level<3){
+            engagedColumn(group,`North L${level+1} bay ${i+1} | ${["Doric","Ionic","Corinthian"][level]} order`,
+              columnCenter,tangent,normal,level,y0,h,mats);
+          }
         }
       }
       if(level<3&&!south){
