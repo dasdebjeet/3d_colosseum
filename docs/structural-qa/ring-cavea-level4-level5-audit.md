@@ -61,3 +61,17 @@ The current source geometry was checked using the actual 48-row radial mapping i
 2. In a section cut, measure the actual seat soffit against the top surfaces of the existing radial webs, vault extrados, and annular wall heads at representative bays.
 3. Correct only verified contact/elevation mismatches. Preserve all cardinal and secondary vomitoria, praecinctiones, and the 195°–345° southern collapse opening.
 4. Capture structure-only and seating-plus-structure views for manual inspection. Do not mark the load path accepted from a successful build alone.
+
+
+## Lower ring foundations — 2026-12-18
+
+The oblique underside review showed the lower ring arcade and radial stair support piers stopping above the site plane (ground is at -0.2 m). The previous central annular bearing slabs began at y=0.78 m, and the radial stair support piers began at y=1.8 m, leaving visible daylight beneath their support system.
+
+Correction on the Three.js branch:
+
+- The first-storey central annular bearing slab beneath each lower ring now extends from its existing top datum down to the site plane. The same southern open-sector clipping remains active for Ring 2 and Ring 3; the footing does not bridge the collapsed south.
+- Existing radial stair support piers now extend down to the site plane. Their positions, spacing, capstones, arches, and radial alignment are unchanged.
+- Upper stacked-storey floor thicknesses are unchanged.
+- No new columns, diagonal braces, or speculative support members were introduced.
+
+This is a geometric foundation continuity correction based on the current model's explicit ground datum, not a claim that the simplified footing reproduces the archaeological foundation in survey detail. Validate with underside, section, and south-oblique captures.

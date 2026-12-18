@@ -200,9 +200,14 @@ function buildArcadeStory(group,level,offsetY,mats){
   const storeyBase=(level-1)*12*RISE+offsetY;
   const galleryZ=1.8+row*RISE+.04+offsetY;
   const spring=galleryZ-3, floorTop=1.84+storeyBase;
-  annularFloor(group,`Ambulacrum L${level} | central annular bearing floor`,
+  // The first-storey annular bearing slab is also the continuous footing
+  // for the lower ring arcade. Extend its underside to the site datum (-0.2 m)
+  // so the ring walls and arcade piers are founded, not perched above grade.
+  // Upper stacked stories retain the original 1.06 m floor thickness.
+  const bearingFloorDepth=offsetY<.01?floorTop+.20:1.06;
+  annularFloor(group,`Ambulacrum L${level} | central annular bearing floor and lower ring footing`,
     rx+BEARING-1.55,ry+BEARING-1.55,rx+BEARING+1.55,ry+BEARING+1.55,
-    floorTop,1.06,mats.tufa,Math.max(640,BAYS*8),false,openSector);
+    floorTop,bearingFloorDepth,mats.tufa,Math.max(640,BAYS*8),false,openSector);
   // The radial vomitoria rise with the cavea. Set each annular walking
   // surface from the same radial/elevation profile so the corridor junction
   // meets the radial passage at its actual height rather than the lower

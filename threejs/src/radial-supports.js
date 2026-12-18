@@ -111,7 +111,7 @@ function radialPier(group,name,angle,t,rx0,ry0,rx1,ry1,side,lift,material){
  const tx=-rx*Math.sin(angle),tz=ry*Math.cos(angle),len=Math.hypot(tx,tz);
  const ux=tx/len,uz=tz/len;
  const cx=x+ux*side*8.2,cz=z+uz*side*8.2;
- const bottom=1.8+lift,top=1.8+t*(ROWS*RISE)+lift-.02;
+ // Carry the existing radial stair piers down to the site datum. The old 1.8 m start left the entire lower support frame visibly suspended above the ground plane at -0.2 m.\n const bottom=-.2+lift,top=1.8+t*(ROWS*RISE)+lift-.02;
  const geometry=new THREE.BoxGeometry(2.2,top-bottom,1.65);
  const pier=new THREE.Mesh(geometry,material);
  pier.name=name;pier.position.set(cx,(bottom+top)/2,cz);pier.rotation.y=-angle;
