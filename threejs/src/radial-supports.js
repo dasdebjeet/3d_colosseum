@@ -127,7 +127,7 @@ function buildSouthernRadialPartitionLinks(group,material){
  // Each link overlaps the existing radial walls at both ends; it is not a
  // detached beam and does not bridge the outermost (fourth) register.
  const rx0=ARENA[0]+3,ry0=ARENA[1]+3,rx1=OUTER[0]-8,ry1=OUTER[1]-8;
- const stations=[.145,.385,.625];
+ const wallAngles=80,stations=[.145,.385,.625];
  const seatBottom=row=>1.84+(24.66-.26-1.84)*row/(ROWS-1);
  const angleStep=2*Math.PI/wallAngles,depth=1.75;
  for(let station=0;station<stations.length;station++){
@@ -167,7 +167,7 @@ function buildSouthernRadialPartitionLinks(group,material){
    const center=new THREE.Vector3((p0[0]+p1[0])/2,bottom,(p0[1]+p1[1])/2);
    mesh.position.copy(center);
    const tangent=new THREE.Vector3(dx,0,dz).normalize();
-   const normal=new THREE.Vector3(tangent.z,0,-tangent.x).normalize();
+   const normal=new THREE.Vector3(-tangent.z,0,tangent.x).normalize();
    mesh.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(tangent,new THREE.Vector3(0,1,0),normal));
    mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
   }
