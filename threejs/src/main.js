@@ -3,8 +3,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { buildPrimaryFacade } from "./primary-facade.js";
 import { buildInnerStructure } from "./inner-structure.js";
 import { buildRadialSupports } from "./radial-supports.js";
-import { buildHypogeum } from "./hypogeum.js";
-import { buildCirculation } from "./circulation.js";
+import { buildArenaSystem } from "./arena-system.js";
 
 // Three.js expects every BufferGeometry to expose a morphAttributes map.
 // Some procedural geometry paths supply null; these meshes have no morph
@@ -839,32 +838,10 @@ function site() {
   groundMesh.name="Site | ground plane";
   groundMesh.rotation.x=-Math.PI/2; groundMesh.position.y=-.2; groundMesh.receiveShadow=true; architecture.add(groundMesh);
   buildPrimaryFacade(outerFacade, mats); buildInnerStructure(structural, mats); buildRadialSupports(structural, mats); cavea();
-  hypogeum = buildHypogeum(architecture, mats);
-  buildCirculation(structural, mats);
-  // Elliptical timber arena deck with eight removable lift-trapdoor openings.
-  const arenaShape=new THREE.Shape();
-  for(let i=0;i<=192;i++){
-    const a=i/192*Math.PI*2,x=43*Math.cos(a),z=27*Math.sin(a);
-    if(i===0)arenaShape.moveTo(x,z);else arenaShape.lineTo(x,z);
-  }
-  arenaShape.closePath();
-  for(let i=0;i<8;i++){
-    const x=-28+i*8,h=1.72,hole=new THREE.Path();
-    hole.moveTo(x-h,-h);hole.lineTo(x-h,h);hole.lineTo(x+h,h);hole.lineTo(x+h,-h);hole.closePath();
-    arenaShape.holes.push(hole);
-  }
-  const arenaGeometry=new THREE.ExtrudeGeometry(arenaShape,{depth:.24,bevelEnabled:false,curveSegments:192});
-  arenaGeometry.rotateX(-Math.PI/2);
-  arenaMesh=new THREE.Mesh(arenaGeometry,mats.wood);
-  const arena=arenaMesh;
-  arena.name="Arena | elliptical timber deck with lift trapdoors";
-  arena.position.y=1.56;arena.castShadow=true;arena.receiveShadow=true;architecture.add(arena);
-  // No raised continuous perimeter trim sits above the arena deck. The old
-  // elliptical torus read as a long beam suspended across the lift machinery
-  // in the interior view, so retain an empty inspection handle only.
-  podiumMesh=new THREE.Group();
-  podiumMesh.name="Arena | raised perimeter beam removed";
-  architecture.add(podiumMesh);
+  const arenaSystem=buildArenaSystem(architecture,mats);
+  hypogeum=arenaSystem.hypogeum;
+  arenaMesh=arenaSystem.deck;
+  podiumMesh=arenaSystem.podium;
 }
 site();
 
