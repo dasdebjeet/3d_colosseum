@@ -109,10 +109,7 @@ function buildUnderstructure(parent,mats){
   // wall crosses those openings.
   const floorY=-5.20,wallBottom=-5.10,springY=-2.65;
   box(group,"Hypogeum | central spine floor",0,floorY,0,76,.16,4.0,mats.concrete);
-  const openings=[
-    ...PASSAGE_XS.map(x=>({x,half:1.48})),
-    ...LIFT_XS.map(x=>({x,half:1.92}))
-  ].sort((a,b)=>a.x-b.x);
+  const openings=LIFT_XS.map(x=>({x,half:1.92}));
   const segments=[];let cursor=-38;
   for(const opening of openings){
     const lo=opening.x-opening.half,hi=opening.x+opening.half;
