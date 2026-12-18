@@ -27,7 +27,7 @@ function ellipseRing(group,name,outerRx,outerRz,innerRx,innerRz,y,depth,material
   const mesh=new THREE.Mesh(geometry,material);mesh.name=name;mesh.position.y=y;
   mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);return mesh;
 }
-function barrelVault(group,name,cx,cz,length,halfWidth,springY,rise,thickness,material){
+function barrelVault(group,name,cx,cz,length,halfWidth,springY,rise,thickness,material,axis="x"){
   const alongSteps=Math.max(12,Math.ceil(length/1.2)),arcSteps=28;
   const vertices=[],indices=[];
   for(let shell=0;shell<2;shell++){
@@ -37,7 +37,7 @@ function barrelVault(group,name,cx,cz,length,halfWidth,springY,rise,thickness,ma
       const along=-length/2+length*j/alongSteps;
       for(let i=0;i<=arcSteps;i++){
         const a=Math.PI*i/arcSteps;
-        vertices.push(cx+along,springY+h*Math.sin(a),cz+w*Math.cos(a));
+        vertices.push(axis==="x"?cx+along:cx+w*Math.cos(a),springY+h*Math.sin(a),axis==="x"?cz+w*Math.cos(a):cz+along);
       }
     }
   }
@@ -140,14 +140,7 @@ function buildUnderstructure(parent,mats){
       }
       box(group,"Hypogeum | lateral passage floor",x,floorY,mid,width,.16,length,mats.pale);
       barrelVault(group,"Hypogeum | continuous lateral passage barrel vault",
-        x,mid,length,width/2,springY,1.08,.26,mats.concrete);
-      // Open-ended return cheeks guide the passage into the perimeter gallery
-      // without capping its mouth or introducing a separate holding box.
-      for(const dx of [-1,1]){
-        box(group,"Hypogeum | perimeter passage return",
-          x+dx*(width/2+.18),(wallBottom+springY)/2,end-side*.38,
-          .36,height,.76,mats.tufa);
-      }
+        x,mid,length,width/2,springY,1.08,.26,mats.concrete,"z");
     }
   }
 
