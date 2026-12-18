@@ -630,6 +630,10 @@ try {
     v.seating.visible = false;
     v.structural.visible = false;
     v.controls.enabled = false;
+    // Overhead inspection should reveal the passage and lift layout, not long
+    // directional shadows cast by the tall timber gantry posts and passage walls.
+    const previousShadowState = v.renderer.shadowMap.enabled;
+    v.renderer.shadowMap.enabled = false;
     const vaults = v.hypogeum.getObjectByName("Hypogeum | barrel vaults");
     if (vaults) vaults.visible = false;
     v.allMaterials.forEach(material => { material.clippingPlanes = []; material.clipShadows = false; });
@@ -645,6 +649,7 @@ try {
   await desktop.waitForTimeout(450);
   await capture(desktop, "32-arena-interior-top",
     "Inside arena inspection from directly above, showing all eight lift positions and the fourteen lateral passage layout");
+  await desktop.evaluate(() => { const v=window.__colosseumVisualCapture; v.renderer.shadowMap.enabled = true; v.controls.dispatchEvent({ type: "change" }); });
 
   await desktop.evaluate(() => {
     const v = window.__colosseumVisualCapture;
@@ -685,6 +690,9 @@ try {
     v.structural.visible = true;
     v.allMaterials.forEach(material => { material.clippingPlanes = []; material.clipShadows = false; });
     v.controls.enabled = false;
+    // Keep the plan legible: the overhead view is for geometry relationships,
+    // not directional shadow rendering from the gantry posts.
+    v.renderer.shadowMap.enabled = false;
     v.camera.up.set(0, 0, -1);
     v.camera.fov = 38;
     v.camera.position.set(0, 220, 0.01);
@@ -696,6 +704,7 @@ try {
   await desktop.waitForTimeout(500);
   await capture(desktop, "34-arena-axial-access-plan",
     "Top-down plan checking all four arena threshold ramps, continuous inner ambulatory, podium edge and connections to the seating circulation");
+  await desktop.evaluate(() => { const v=window.__colosseumVisualCapture; v.renderer.shadowMap.enabled = true; v.controls.dispatchEvent({ type: "change" }); });
 
   await desktop.evaluate(() => {
     const v = window.__colosseumVisualCapture;
