@@ -134,16 +134,23 @@ function buildUnderstructure(parent,mats){
   for(const x of PASSAGE_XS){
     // Stop exactly at the inner edge of the annular service gallery so each
     // passage floor and its cheek walls physically discharge into that route.
-    const edgeZ=20.6*Math.sqrt(Math.max(.12,1-(x/36.6)**2));
+    const galleryEdgeZ=20.6*Math.sqrt(Math.max(.12,1-(x/36.6)**2));
+    // Continue each route through the annular service ring to the inner face
+    // of the first radial cavea register. The radial-support builder leaves
+    // a matching lower-register portal at this exact elliptical coordinate.
+    const structuralEdgeZ=30*Math.sqrt(Math.max(.12,1-(x/46)**2));
     for(const side of [-1,1]){
-      const start=side*2.0,end=side*edgeZ,length=Math.abs(end-start);
+      const start=side*2.0,end=side*structuralEdgeZ,length=Math.abs(end-start);
       const mid=(start+end)/2,width=2.72,height=springY-wallBottom;
       for(const dx of [-1,1]){
         box(group,"Hypogeum | lateral passage cheek wall",
           x+dx*(width/2+.18),(wallBottom+springY)/2,mid,
           .36,height,length,mats.tufa);
       }
+      // The gallery threshold is kept explicit in the mesh hierarchy while
+      // the floor and vault continue through it into the radial masonry bay.
       box(group,"Hypogeum | lateral passage floor",x,floorY,mid,width,.16,length,mats.pale);
+      box(group,"Hypogeum | passage-to-gallery threshold",x,floorY+.10,side*(galleryEdgeZ+.10),width,.12,.34,mats.pale);
       barrelVault(vaults,"Hypogeum | continuous lateral passage barrel vault",
         x,mid,length,width/2,springY,1.08,.26,mats.concrete,"z");
     }
