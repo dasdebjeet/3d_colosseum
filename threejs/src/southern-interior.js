@@ -171,15 +171,16 @@ function addBrokenAnnularWall(group, mats, level, row, yBottom, yTop) {
       rx, rz, a0, a1, yBottom, yBottom + height, 2.8,
       i % 5 === 0 ? mats.pale : mats.tufa);
 
-    // Raised crown fragments follow the same curved bearing line. Do not
-    // clone the wall and replace its geometry with a tangent box: that would
-    // recreate the very alignment gap this annular wall is intended to fix.
+    // Raised, short crown fragments create an irregular surviving masonry edge.
     if (n > .70) {
-      const crownHeight = .42 + .45 * n;
-      addCurvedAnnularSegment(group,
-        `South interior | Level ${level} | fractured curved wall crown | bay ${i + 1}`,
-        rx, rz, a0, a1, yBottom + height - .08,
-        yBottom + height - .08 + crownHeight, 2.94, mats.pale);
+      const cap = wall.clone();
+      cap.name = `South interior | Level ${level} | fractured wall crown | bay ${i + 1}`;
+      cap.geometry = new THREE.BoxGeometry(arcLength * (.30 + .25 * n), .42 + .45 * n, thickness * 1.05);
+      cap.position.y = yBottom + height + cap.geometry.parameters.height * .5 - .08;
+      cap.position.x += normalAt(rx, rz, mid).x * .04;
+      cap.position.z += normalAt(rx, rz, mid).z * .04;
+      cap.material = mats.pale;
+      group.add(cap);
     }
   }
 }
