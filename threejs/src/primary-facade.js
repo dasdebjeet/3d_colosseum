@@ -2,16 +2,20 @@ import * as THREE from "three";
 
 // Blender builder parity constants. Coordinates are mapped from Blender Z-up
 // to Three.js Y-up; plan coordinates remain X/Z.
+// Present-day southern survival is clustered, not a sparse row of isolated
+// posts. These bay runs preserve connected stretches of the lower arcade,
+// with wider losses between groups and progressively fewer upper remnants.
+// The open outer ambulatory sector itself remains absent.
 const SURVIVORS = [
-  [43,44,46,48,49,52,53,56,58,59,62,64,65,68,70,71,73,75,76],
-  [44,49,53,58,62,68,73,76],
-  [49,58,68,76],
-  [58,76]
+  [43,44,45,46,47,48,49,50,51,52,53,54,56,57,58,59,60,61,62,63,64,65,66,68,69,70,71,72,73,74,75,76],
+  [44,45,46,47,48,49,50,51,52,57,58,59,60,61,62,63,64,69,70,71,72,73,74,75],
+  [47,48,49,50,51,58,59,60,61,62,70,71,72,73],
+  [58,59,60,70,71]
 ];
 const BROKEN_ARCHES = [
-  [44,49,53,58,62,68,73,76],
-  [49,58,68,76],
-  [58,76],
+  [44,47,50,53,57,60,63,66,69,72,75],
+  [45,49,58,62,70,74],
+  [48,60,71],
   []
 ];
 
@@ -199,20 +203,28 @@ export function buildPrimaryFacade(group, mats) {
       const tangent=new THREE.Vector3(-ex*Math.sin(angle),0,ez*Math.cos(angle)).normalize();
       const normal=new THREE.Vector3(Math.cos(angle)/ex,0,Math.sin(angle)/ez).normalize();
       const spacing=2*Math.PI/bays*Math.hypot(ex*Math.sin(angle),ez*Math.cos(angle));
-      const pierW=Math.max(1.65,spacing*.22);
+      const pierW=Math.max(1.95,spacing*.27);
       const continues=south&&level<3&&SURVIVORS[level+1].includes(i);
       const stump=.18+.52*(.5+.5*Math.sin(i*2.17+level*.8));
-      const remnantH=south?(continues?levels[level+1]-y0+.24:h*stump):h*.96;
+      const hasArch=south&&level<3;
+      // Surviving arches must bear on actual pier heads. Raise the shorter
+      // remnants to their springing datum; upper storeys remain irregular.
+      const remnantH=south
+        ? (continues?levels[level+1]-y0+.24:(hasArch?Math.max(h*stump,h*.59):h*stump))
+        : h*.96;
       for(const side of [-1,1]){
         const center=p.clone().addScaledVector(tangent,side*spacing*.43);
         center.y=south?y0+remnantH*.5:y0+h*.48;
-        orientedBlock(group,`L${level+1} bay ${i+1} | pier`,center,tangent,normal,pierW,5.2,remnantH,mats.travertine);
+        orientedBlock(group,`L${level+1} bay ${i+1} | pier`,center,tangent,normal,pierW,6.4,remnantH,mats.travertine);
+        if(south&&hasArch){
+          const bearing=center.clone();bearing.y=y0+remnantH-.28;
+          orientedBlock(group,`South L${level+1} bay ${i+1} | arch springing cap`,
+            bearing,tangent,normal,pierW*1.32,6.8,.56,mats.pale);
+        }
         if(south && level===0){
-          // Ground-level southern pier remnants sit on broad, irregular
-          // travertine footing pads rather than appearing to emerge from soil.
           const footing=center.clone();footing.y=y0+.34;
           orientedBlock(group,`South bay ${i+1} | surviving pier footing`,footing,
-            tangent,normal,pierW*1.58,6.25,.78,mats.pale);
+            tangent,normal,pierW*1.58,7.2,.78,mats.pale);
         }
         if(!south){
           const base=center.clone();base.y=y0+.38;
@@ -228,16 +240,20 @@ export function buildPrimaryFacade(group, mats) {
       }
       if(level<3&&!south){
         archRing(group,`L${level+1} bay ${i+1} | voussoir arch`,p,tangent,normal,spacing*.66,h*.34,y0+h*.55,5.2,mats.pale,20);
-      } else if(level<3&&south&&BROKEN_ARCHES[level].includes(i)){
-        // The southern crowns are fractured rather than uniformly removed.
-        // Vary the two exposed break faces by bay while keeping both limbs
-        // seated on their surviving piers; this avoids a repeated, machine-cut
-        // semicircle across the ruin.
-        const fracturePhase=((i*7+level*11)%9)/8;
-        const rightBreak=1.04+.22*fracturePhase;
-        const leftBreak=1.43+.23*(1-fracturePhase);
-        archRing(group,`Southern broken arch | L${level+1} bay ${i+1} | right surviving limb`,p,tangent,normal,spacing*.86,h*.34,y0+h*.55,5.2,mats.pale,12,0,rightBreak);
-        archRing(group,`Southern broken arch | L${level+1} bay ${i+1} | left surviving limb`,p,tangent,normal,spacing*.86,h*.34,y0+h*.55,5.2,mats.pale,12,leftBreak,Math.PI);
+      } else if(level<3&&south){
+        const spring=y0+h*.55;
+        if(BROKEN_ARCHES[level].includes(i)){
+          const fracturePhase=((i*7+level*11)%9)/8;
+          const rightBreak=1.02+.24*fracturePhase;
+          const leftBreak=1.40+.25*(1-fracturePhase);
+          archRing(group,`Southern broken arch | L${level+1} bay ${i+1} | right surviving limb`,
+            p,tangent,normal,spacing*.86,h*.34,spring,6.4,mats.pale,14,0,rightBreak);
+          archRing(group,`Southern broken arch | L${level+1} bay ${i+1} | left surviving limb`,
+            p,tangent,normal,spacing*.86,h*.34,spring,6.4,mats.pale,14,leftBreak,Math.PI);
+        }else{
+          archRing(group,`Southern surviving arcade | L${level+1} bay ${i+1} | voussoir arch`,
+            p,tangent,normal,spacing*.86,h*.34,spring,6.4,mats.pale,18);
+        }
       } else if(level===3&&!south){
         const panel=p.clone();panel.y=y0+h*.5;
         orientedBlock(group,`Attic | masonry bay ${i+1}`,panel,tangent,normal,spacing*.66,2.25,h*.78,mats.travertine);
