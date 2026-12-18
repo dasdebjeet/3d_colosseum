@@ -57,8 +57,8 @@ function buildCaveaRadialMasonry(group,material){
    for(let row=firstRow;row<=lastRow;row++){
     const damageT=row/Math.max(1,ROWS-1);
     const wear=2.6*Math.sin(row*1.71)+1.4*Math.sin(row*.63+1.2);
-    const collapseStart=THREE.MathUtils.degToRad(200-22*damageT+wear);
-    const collapseEnd=THREE.MathUtils.degToRad(340+22*damageT+wear*.72);
+    const collapseStart=THREE.MathUtils.degToRad(195);
+    const collapseEnd=THREE.MathUtils.degToRad(345);
     if(angle>collapseStart&&angle<collapseEnd){collapsed=true;break;}
    }
    if(collapsed)continue;
@@ -151,7 +151,8 @@ function radialArchBridge(group,name,angle,side,left,right,material){
 export function buildRadialSupports(group,mats){
  const rx0=ARENA[0]+3,ry0=ARENA[1]+3,rx1=OUTER[0]-8,ry1=OUTER[1]-8;
  buildCaveaRadialMasonry(group,mats.tufa);
- const lanes=[0,Math.PI/2,Math.PI,Math.PI*1.5],segments=72,thickness=1.35,halfWidth=8.2;
+ // The southern lane is intentionally omitted until its structural system is rebuilt.
+ const lanes=[0,Math.PI/2,Math.PI],segments=72,thickness=1.35,halfWidth=8.2;
  for(let lane=0;lane<lanes.length;lane++){
   const a=lanes[lane],lift=lane===1?-.30:0,tangent=[-Math.sin(a),Math.cos(a)];
   for(const side of [-1,1]){
