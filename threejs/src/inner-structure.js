@@ -255,7 +255,7 @@ function buildArcadeStory(group,level,offsetY,mats){
   }else{
     annularFloor(group,`Ambulacrum L${level} | outer annular corridor walking floor`,
       rx+BEARING+1.4,ry+BEARING+1.4,rx+BEARING+4.4,ry+BEARING+4.4,
-      corridorY,.52,mats.pale,Math.max(640,BAYS*8));
+      corridorY,.52,mats.pale,Math.max(640,BAYS*8),false,openSector);
   }
   // The annular bearing ring starts just above the arch extrados, not midway
   // through the arch crown. This gives the crown a positive masonry overlap
