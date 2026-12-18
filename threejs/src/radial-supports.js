@@ -62,6 +62,15 @@ function buildCaveaRadialMasonry(group,material){
     if(angle>collapseStart&&angle<collapseEnd){collapsed=true;break;}
    }
    if(collapsed)continue;
+   // The lowest cavea register opens into the fourteen hypogeum routes.
+   // Each portal is aligned to the inner elliptical face of the radial
+   // masonry (46 x 30 m); upper registers remain continuous to carry seating.
+   const hypogeumPortal=register===0&&[...[-24,-16,-8,0,8,16,24].flatMap(x=>{
+    const a=Math.acos(THREE.MathUtils.clamp(x/46,-1,1));
+    return [a,Math.PI*2-a];
+   })].some(a=>
+    Math.abs(Math.atan2(Math.sin(angle-a),Math.cos(angle-a)))<THREE.MathUtils.degToRad(2.8));
+   if(hypogeumPortal)continue;
    // Keep the four principal stair throats and the two secondary vomitoria
    // clear; these are existing circulation routes, not bearing locations.
    const cardinalRoute=[0,Math.PI/2,Math.PI,3*Math.PI/2].some(a=>
