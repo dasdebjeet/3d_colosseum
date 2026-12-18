@@ -43,19 +43,14 @@ jobs:
         run: npm run build
 
       - name: Install headless browser for visual checks
-        id: browser-install
-        continue-on-error: true
-        timeout-minutes: 3
         working-directory: threejs
         run: |
           npm install --no-save --package-lock=false playwright
           npx playwright install chromium
 
       - name: Capture multi-angle visual previews
-        if: steps.browser-install.outcome == 'success'
-        continue-on-error: true
         working-directory: threejs
-        timeout-minutes: 3
+        timeout-minutes: 6
         run: |
           npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/threejs-preview.log 2>&1 &
           PREVIEW_PID=$!
