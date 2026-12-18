@@ -37,20 +37,24 @@ function addLoadBearingPiers(group, mats, level, row, yBottom) {
   const [rx, rz] = ringRadii(row);
   const count = 44;
   const step = (SOUTH_END - SOUTH_START) / count;
-  // The south-side bearing arcades are lost. Reconstruct a sparse but
-  // continuous load path beneath the restored wall runs, down to the base.
-  // Supports are deliberately omitted at the cardinal and secondary passages.
-  for (let i = 0; i < count; i += 2) {
-    const a = SOUTH_START + (i + .5) * step;
-    if (inPassage(a)) continue;
+  // Match every retained wall segment exactly: same bay, same irregular
+  // segment endpoints, same passage exclusions and same missing-bay rule.
+  // Each surviving fragment therefore lands on a pier that runs continuously
+  // from its bearing level down to a visible footing at ground level.
+  for (let i = 0; i < count; i++) {
     const n = noise(i, level, 1);
     if (n < .15 && i % 3 !== 0) continue;
+    const a0 = SOUTH_START + i * step + step * (.035 + .08 * noise(i, level, 2));
+    const a1 = SOUTH_START + (i + 1) * step - step * (.035 + .10 * noise(i, level, 3));
+    const a = (a0 + a1) * .5;
+    if (inPassage(a)) continue;
     const normal = normalAt(rx, rz, a);
     const tangent = tangentAt(rx, rz, a);
+    const arcLength = (a1 - a0) * Math.hypot(rx * Math.sin(a), rz * Math.cos(a));
     const center = new THREE.Vector3(rx * Math.cos(a), yBottom * .5, rz * Math.sin(a));
     center.addScaledVector(normal, BEARING);
     const pier = new THREE.Mesh(
-      new THREE.BoxGeometry(1.75, yBottom + .22, 2.55),
+      new THREE.BoxGeometry(Math.max(2.35, arcLength * .58), yBottom + .22, 3.05),
       mats.tufa
     );
     pier.name = `South interior | Level ${level} | foundation-connected bearing pier | bay ${i + 1}`;
@@ -61,7 +65,7 @@ function addLoadBearingPiers(group, mats, level, row, yBottom) {
     group.add(pier);
 
     const footing = new THREE.Mesh(
-      new THREE.BoxGeometry(2.25, .48, 3.05),
+      new THREE.BoxGeometry(2.65, .48, 3.45),
       mats.pale
     );
     footing.name = `South interior | Level ${level} | bearing pier footing | bay ${i + 1}`;
