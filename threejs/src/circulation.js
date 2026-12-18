@@ -57,7 +57,39 @@ function makeInnerAnnularAmbulatory(group,material){
     connectsTo:"all four cardinal radial stairways and first-register vomitoria"
   };
 }
+ 
+function makeArenaAxisAccess(group,material){
+  // The two long-axis ceremonial gates lead directly onto the arena floor.
+  // The two short-axis approaches serve the imperial/podium side. These are
+  // shallow travertine threshold ramps across the inner annular ambulatory,
+  // matching the arena-deck and ambulatory walking-surface datums.
+  const rise=.30, run=3.0, midY=1.95, midRadius=44.5;
+  const approaches=[
+    {name:"west",x:-midRadius,z:0,width:4.2,depth:run,rx:0,rz:-Math.atan(rise/run)},
+    {name:"east",x: midRadius,z:0,width:4.2,depth:run,rx:0,rz: Math.atan(rise/run)},
+    {name:"south",x:0,z:-28.5,width:4.2,depth:run,rx: Math.atan(rise/run),rz:0},
+    {name:"north",x:0,z: 28.5,width:4.2,depth:run,rx:-Math.atan(rise/run),rz:0}
+  ];
+  for(const gate of approaches){
+    const ramp=addMesh(group,
+      "Arena access | "+gate.name+" axial threshold ramp",
+      new THREE.BoxGeometry(gate.width,.22,gate.depth),material);
+    ramp.position.set(gate.x,midY,gate.z);
+    ramp.rotation.set(gate.rx,0,gate.rz);
+    ramp.userData={
+      networkEdge:true,
+      from:"arena timber deck",
+      to:"inner annular ambulatory",
+      axis:gate.name,
+      walkingSurfaceLow:1.80,
+      walkingSurfaceHigh:2.10,
+      clearWidth:gate.width,
+      ceremonialAxis:gate.name==="east"||gate.name==="west"
+    };
+  }
+}
 
 export function buildCirculation(group,mats){
   makeInnerAnnularAmbulatory(group,mats.concrete);
+  makeArenaAxisAccess(group,mats.pale);
 }
