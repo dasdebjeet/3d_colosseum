@@ -53,6 +53,52 @@ function southernBay(i, level) {
   return { n, a0, a1, a };
 }
 
+function addCurvedAnnularSegment(group, name, rx, rz, a0, a1, yBottom, yTop, thickness, material) {
+  // Build the wall as a true curved annular masonry segment. A tangent-aligned
+  // box follows only the midpoint chord of an ellipse; across a long bay this
+  // pulls its ends away from the bearing piers. This mesh follows the ellipse
+  // at every vertex and closes the inner, outer, top, bottom and end faces.
+  const steps = Math.max(3, Math.ceil((a1 - a0) * 48));
+  const vertices = [], indices = [];
+  const loops = [
+    { offset: -thickness / 2, y: yBottom },
+    { offset: thickness / 2, y: yBottom },
+    { offset: -thickness / 2, y: yTop },
+    { offset: thickness / 2, y: yTop }
+  ];
+  for (const loop of loops) {
+    for (let i = 0; i <= steps; i++) {
+      const a = a0 + (a1 - a0) * i / steps;
+      const p = new THREE.Vector3(rx * Math.cos(a), loop.y, rz * Math.sin(a));
+      p.addScaledVector(normalAt(rx, rz, a), BEARING + loop.offset);
+      vertices.push(p.x, p.y, p.z);
+    }
+  }
+  const stride = steps + 1;
+  const face = (a, b, c, d) => indices.push(a, b, c, a, c, d);
+  for (let i = 0; i < steps; i++) {
+    const j = i + 1;
+    face(i, j, stride + j, stride + i);
+    face(2 * stride + i, 3 * stride + i, 3 * stride + j, 2 * stride + j);
+    face(i, 2 * stride + i, 2 * stride + j, j);
+    face(stride + j, 3 * stride + j, 3 * stride + i, stride + i);
+  }
+  face(0, stride, 3 * stride, 2 * stride);
+  const end = steps;
+  face(end, 2 * stride + end, 3 * stride + end, stride + end);
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  geometry.computeBoundingSphere();
+  const wall = new THREE.Mesh(geometry, material);
+  wall.name = name;
+  wall.castShadow = true;
+  wall.receiveShadow = true;
+  group.add(wall);
+  return wall;
+}
+
 const NORTH_START = DEG(15);
 const NORTH_END = DEG(165);
 
@@ -66,23 +112,11 @@ function addNorthernAnnularWall(group, mats, level, row, yBottom, yTop) {
     const a = (a0 + a1) * .5;
     if (a < NORTH_START || a > NORTH_END) continue;
     if (inPassage(a)) continue;
-    const tangent = tangentAt(rx, rz, a);
-    const normal = normalAt(rx, rz, a);
-    const arcLength = (a1 - a0) * Math.hypot(rx * Math.sin(a), rz * Math.cos(a));
-    const center = new THREE.Vector3(rx * Math.cos(a), (yBottom + yTop) * .5, rz * Math.sin(a));
-    center.addScaledVector(normal, BEARING);
-    const wallHeight = 2.35 + .28 * noise(i, level, 7);
-    const wall = new THREE.Mesh(
-      new THREE.BoxGeometry(Math.max(1, arcLength - .24), wallHeight, 2.8),
-      i % 5 === 0 ? mats.pale : mats.tufa
-    );
-    wall.name = `North interior | Level ${level} | annular bearing wall segment | bay ${i + 1}`;
-    center.y = yBottom + wallHeight * .5;
-    wall.position.copy(center);
-    wall.rotation.y = Math.atan2(-tangent.z, tangent.x);
-    wall.castShadow = true;
-    wall.receiveShadow = true;
-    group.add(wall);
+    const wallHeight = 2.55 + .20 * noise(i, level, 7);
+    addCurvedAnnularSegment(group,
+      `North interior | Level ${level} | curved annular bearing wall | bay ${i + 1}`,
+      rx, rz, a0 + .0015, a1 - .0015, yBottom, yBottom + wallHeight, 2.8,
+      i % 5 === 0 ? mats.pale : mats.tufa);
   }
 }
 
@@ -128,23 +162,14 @@ function addBrokenAnnularWall(group, mats, level, row, yBottom, yTop) {
     const bay = southernBay(i, level);
     if (!bay) continue;
     const { n, a0, a1, a: mid } = bay;
-    const center = new THREE.Vector3(rx * Math.cos(mid), (yBottom + yTop) * .5, rz * Math.sin(mid));
-    center.addScaledVector(normalAt(rx, rz, mid), BEARING);
-    const tangent = tangentAt(rx, rz, mid);
-    const thickness = 2.8;
-    const arcLength = (a1 - a0) * Math.hypot(rx * Math.sin(mid), rz * Math.cos(mid));
-    // Full-height surviving masonry bridges adjacent radial supports rather
-    // than appearing as short caps perched on isolated bearing piers.
-    const height = 2.30 + .42 * noise(i, level, 4);
-    center.y = yBottom + height * .5;
-    const wall = new THREE.Mesh(new THREE.BoxGeometry(arcLength, height, thickness),
+    // Follow the ellipse continuously rather than using a straight chord
+    // between bay endpoints; this keeps the wall physically seated on the
+    // same bearing line as the radial partitions and foundation piers.
+    const height = 2.55 + .20 * noise(i, level, 4);
+    const wall = addCurvedAnnularSegment(group,
+      `South interior | Level ${level} | curved annular bearing wall | bay ${i + 1}`,
+      rx, rz, a0, a1, yBottom, yBottom + height, 2.8,
       i % 5 === 0 ? mats.pale : mats.tufa);
-    wall.name = `South interior | Level ${level} | restored annular bearing wall | bay ${i + 1}`;
-    wall.position.copy(center);
-    wall.rotation.y = Math.atan2(-tangent.z, tangent.x);
-    wall.castShadow = true;
-    wall.receiveShadow = true;
-    group.add(wall);
 
     // Raised, short crown fragments create an irregular surviving masonry edge.
     if (n > .70) {
