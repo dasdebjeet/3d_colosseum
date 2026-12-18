@@ -92,6 +92,9 @@ function buildUnderstructure(parent,mats){
   const group=new THREE.Group();
   group.name="Arena substructure | integrated hypogeum and lift network";
   parent.add(group);
+  const vaults=new THREE.Group();
+  vaults.name="Hypogeum | barrel vaults";
+  group.add(vaults);
   // The bearing collar sits directly below the arena edge and meets the inner
   // annular structure. It replaces the isolated oversized basement raft.
   ellipseRing(group,"Arena foundation | continuous elliptical bearing collar",
@@ -121,7 +124,7 @@ function buildUnderstructure(parent,mats){
         (lo+hi)/2,(wallBottom+springY)/2,side*2.12,
         hi-lo,springY-wallBottom,.42,mats.tufa);
     }
-    barrelVault(group,"Hypogeum | central spine barrel-vault bay",
+    barrelVault(vaults,"Hypogeum | central spine barrel-vault bay",
       (lo+hi)/2,0,hi-lo,1.92,springY,1.10,.28,mats.concrete);
   }
 
@@ -139,7 +142,7 @@ function buildUnderstructure(parent,mats){
           .36,height,length,mats.tufa);
       }
       box(group,"Hypogeum | lateral passage floor",x,floorY,mid,width,.16,length,mats.pale);
-      barrelVault(group,"Hypogeum | continuous lateral passage barrel vault",
+      barrelVault(vaults,"Hypogeum | continuous lateral passage barrel vault",
         x,mid,length,width/2,springY,1.08,.26,mats.concrete,"z");
     }
   }
