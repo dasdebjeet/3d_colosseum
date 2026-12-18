@@ -166,7 +166,7 @@ function buildUnderstructure(parent,mats){
     // The shaft is entered directly from the central spine on both sides.
     // Build the end walls as jambs + lintel around a full-height access portal;
     // never place a solid wall across the passage-to-lift connection.
-    const doorWidth=1.92,doorTop=-2.72,shaftWidth=well-wall;
+    const doorWidth=1.92,doorTop=-1.45,shaftWidth=well-wall;
     const pierWidth=(shaftWidth-doorWidth)/2;
     for(const side of [-1,1]){
       box(group,"Hypogeum lift "+(i+1)+" | shaft side wall",
@@ -180,23 +180,7 @@ function buildUnderstructure(parent,mats){
       box(group,"Hypogeum lift "+(i+1)+" | access portal lintel",
         x,(doorTop+top)/2,side*(well/2-wall/2),
         doorWidth,top-doorTop,wall,mats.concrete);
-      // Two leaves are hinged open against the shaft interior, leaving the
-      // entire doorway clear for the passage and the lift cage.
-      for(const hingeSide of [-1,1]){
-        const leaf=new THREE.Mesh(new THREE.BoxGeometry(.94,2.18,.10),mats.wood);
-        leaf.name="Hypogeum lift "+(i+1)+" | open access door leaf";
-        leaf.position.set(x+hingeSide*(doorWidth/2-.04),doorTop-1.09,
-          side*(well/2-wall/2-.48));
-        leaf.rotation.y=side*hingeSide*Math.PI/2;
-        leaf.castShadow=true;leaf.receiveShadow=true;group.add(leaf);
-        const hinge=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,2.20,10),mats.dark);
-        hinge.name="Hypogeum lift "+(i+1)+" | open door hinge";
-        hinge.position.set(x+hingeSide*(doorWidth/2-.04),doorTop-1.09,
-          side*(well/2-wall/2-.48));
-        hinge.castShadow=true;group.add(hinge);
-      }
-    }
-    const frameY=1.39,frameThickness=.22,frameOuter=4.28,frameInner=3.44;
+      // Keep the portal completely unobstructed: the aligned barrel vault\n      // opens directly into the lift bay with no leaf or hinge geometry.\n    }\n    const frameY=1.39,frameThickness=.22,frameOuter=4.28,frameInner=3.44;
     const frameHalf=(frameOuter-frameInner)/2;
     const frameOffset=(frameOuter+frameInner)/4;
     for(const side of [-1,1]){
