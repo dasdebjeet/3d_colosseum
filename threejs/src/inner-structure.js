@@ -280,7 +280,11 @@ function buildArcadeStory(group,level,offsetY,mats){
     });
     if(!pierBlocked){
       const t=tangentAt(rx,ry,a),n=normalAt(rx,ry,a),p=ellipse(rx,ry,a).addScaledVector(n,BEARING);
-      const pierTop=spring+.15,pierBase=floorTop-.30;
+      // Continue the existing lowest-ring arcade piers—not a new solid
+      // annular wall—through the ground-level bearing slab into the foundation.
+      // Upper ring piers remain supported by their existing radial vaults and
+      // annular bearing courses; only the ground-storey piers reach site datum.
+      const pierTop=spring+.15,pierBase=level===1?-.2:floorTop-.30;
       const pierCenter=new THREE.Vector3(p.x,(pierTop+pierBase)/2,p.z);
       addBlock(group,`Ambulacrum L${level} | full-depth bearing pier ${i+1}`,pierCenter,t,n,2.0,2.55,pierTop-pierBase,mats.tufa);
     }

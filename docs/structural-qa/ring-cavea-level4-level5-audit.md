@@ -61,3 +61,17 @@ The current source geometry was checked using the actual 48-row radial mapping i
 2. In a section cut, measure the actual seat soffit against the top surfaces of the existing radial webs, vault extrados, and annular wall heads at representative bays.
 3. Correct only verified contact/elevation mismatches. Preserve all cardinal and secondary vomitoria, praecinctiones, and the 195°–345° southern collapse opening.
 4. Capture structure-only and seating-plus-structure views for manual inspection. Do not mark the load path accepted from a successful build alone.
+
+
+## Ground-storey arcade piers continued into foundation — 2026-12-18
+
+The earlier lower-foundation attempt was reverted because it extended a generic annular floor and unrelated radial stair piers, which did not express the actual load-bearing arcade system.
+
+The corrected approach retains the existing open arcade construction:
+
+- Each existing Level 1 full-depth bearing pier is continued vertically from its existing springing/head to the site datum at Y = -0.2 m.
+- The existing pier positions, tangent/normal alignment, width, depth, arch bays, keyed spandrels, annular bearing wall, vomitoria cuts and southern collapse exclusions remain unchanged.
+- The arcade remains open between its existing piers and arches. No continuous solid wall, extra columns, diagonal braces or new unsupported beams are added.
+- Upper ring-storey piers are not dropped straight through the radial-vault passages; their loads remain routed through the existing annular bearing walls, radial vaults and lower arcade system.
+
+This is a geometry continuity correction, not an archaeological foundation reconstruction. Inspect a ground-level section and underside oblique capture to verify the pier feet meet the terrain without closing passages.
