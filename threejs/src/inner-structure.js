@@ -570,13 +570,13 @@ function buildLevel5Portico(group,mats){
   }
 }
 function buildUpperLevelSeatingTies(group,mats){
-  // Reuse the six existing outer seating piers on the three main radial
-  // stair lanes. Short horizontal stone ties meet the matching Level 4
-  // annular bearing piers; no diagonal braces or new columns are introduced.
-  const lanes=[0,Math.PI/2,Math.PI],seatRx0=ARENA[0]+3,seatRy0=ARENA[1]+3;
+  // Southern side only: retain the same radial support language as the
+  // northern structure, but let the long ties descend with the cavea toward
+  // the inner/arena-side bearing piers instead of reading as level bridges.
+  const lanes=[Math.PI*1.5],seatRx0=ARENA[0]+3,seatRy0=ARENA[1]+3;
   const seatRx1=OUTER[0]-8,seatRy1=OUTER[1]-8,seatT=.8,halfWidth=8.2;
   const [ringRx,ringRy]=ringRadii(36);
-  const passageAngles=[0,Math.PI/2,Math.PI,3*Math.PI/2,...SMALL_VOMITORIA_ANGLES];
+  const passageAngles=[0,Math.PI/2,Math.PI,Math.PI*1.5,...SMALL_VOMITORIA_ANGLES];
   const throatHalfAngleAt=(angle)=>Math.asin(Math.min(.99,
     3.10/Math.hypot(ringRx*Math.sin(angle),ringRy*Math.cos(angle))));
   const bearingPiers=[];
@@ -591,7 +591,7 @@ function buildUpperLevelSeatingTies(group,mats){
     bearingPiers.push({angle,x:p.x,z:p.z});
   }
   for(let lane=0;lane<lanes.length;lane++){
-    const angle=lanes[lane],lift=lane===1?-.30:0;
+    const angle=lanes[lane],lift=0;
     const rx=seatRx0+(seatRx1-seatRx0)*seatT;
     const ry=seatRy0+(seatRy1-seatRy0)*seatT;
     const tangent=tangentAt(rx,ry,angle);
@@ -604,12 +604,14 @@ function buildUpperLevelSeatingTies(group,mats){
         return d<best.distance?{...p,distance:d}:best;
       },{distance:Infinity});
       if(!target||target.distance<.5||target.distance>5)continue;
-      const dx=target.x-seatX,dz=target.z-seatZ;
-      const beam=new THREE.Mesh(
-        new THREE.BoxGeometry(target.distance+.90,.70,2.0),mats.tufa);
-      beam.name=`Level 4 | horizontal tie beam | existing seating pier to existing annular pier | lane ${lane+1} | ${side<0?"left":"right"}`;
-      beam.position.set((seatX+target.x)/2,seatTop+.15,(seatZ+target.z)/2);
-      beam.rotation.y=Math.atan2(-dz,dx);
+      const targetT=36/ROWS;
+      const targetTop=1.8+targetT*(ROWS*RISE)+lift-.02;
+      const dx=target.x-seatX,dz=target.z-seatZ,dy=targetTop-seatTop;
+      const length=Math.hypot(dx,dy,dz);
+      const beam=new THREE.Mesh(new THREE.BoxGeometry(length+.90,.70,2.0),mats.tufa);
+      beam.name=`South | Level 4 | sloped tie beam | outer seating pier down to inner annular pier | side ${side<0?"left":"right"}`;
+      beam.position.set((seatX+target.x)/2,(seatTop+targetTop)/2,(seatZ+target.z)/2);
+      beam.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0),new THREE.Vector3(dx,dy,dz).normalize());
       beam.castShadow=true;beam.receiveShadow=true;group.add(beam);
     }
   }
