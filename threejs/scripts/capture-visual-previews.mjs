@@ -32,7 +32,7 @@ async function openPreview(page) {
 }
 
 async function capture(page, name, description) {
-  const viewportOnly = /^(02-section-cut|03-section-oblique|07-cavea-tiers|08-radial-vaults-circulation|09-seating-substructure-detail|12-reference14-annular-circulation|13-reference14-seating-load|14-reference12-northern-vomitorium-seating|15-secondary-vomitoria-seating-exit|16-secondary-vomitoria-gallery-junction|17-secondary-vomitorium-inward-stair|10-plan-reference20|11-elevation-reference20|19-top-cardinal-stairs-both-layers|20-top-cardinal-stairs-seating-only|21-top-cardinal-stairs-structure-only|22-top-cardinal-stairs-both-hidden|23-cardinal-east-stair-junction|24-cardinal-north-stair-junction|25-cardinal-west-stair-junction|26-cardinal-south-stair-junction|27-hypogeum-plan|28-hypogeum-side-section|29-hypogeum-oblique|30-arena-hypogeum-section|31-arena-interior-view)$/.test(name);
+  const viewportOnly = /^(02-section-cut|03-section-oblique|36-south-interior-structure|07-cavea-tiers|08-radial-vaults-circulation|09-seating-substructure-detail|12-reference14-annular-circulation|13-reference14-seating-load|14-reference12-northern-vomitorium-seating|15-secondary-vomitoria-seating-exit|16-secondary-vomitoria-gallery-junction|17-secondary-vomitorium-inward-stair|10-plan-reference20|11-elevation-reference20|19-top-cardinal-stairs-both-layers|20-top-cardinal-stairs-seating-only|21-top-cardinal-stairs-structure-only|22-top-cardinal-stairs-both-hidden|23-cardinal-east-stair-junction|24-cardinal-north-stair-junction|25-cardinal-west-stair-junction|26-cardinal-south-stair-junction|27-hypogeum-plan|28-hypogeum-side-section|29-hypogeum-oblique|30-arena-hypogeum-section|31-arena-interior-view)$/.test(name);
   if (viewportOnly) {
     await page.locator("#viewport").screenshot({
       path: `${out}/${name}.png`,
@@ -727,6 +727,34 @@ try {
   await capture(desktop, "35-arena-ambulatory-cutaway",
     "Cutaway through arena deck, axial threshold, inner annular ambulatory, cavea seating and supporting structure to verify connected walking levels");
 
+  // Southern interior structural acceptance: isolate only the newly restored
+  // annular wall fragments, their bearing piers and footings. This close
+  // south-facing view makes wall-to-pier contact and ground connection
+  // inspectable without the cavea or façade masking the masonry.
+  await desktop.evaluate(() => {
+    const v = window.__colosseumVisualCapture;
+    v.architecture.visible = false;
+    v.seating.visible = false;
+    v.structural.visible = true;
+    v.groundMesh.visible = false;
+    v.allMaterials.forEach(material => { material.clippingPlanes = []; material.clipShadows = false; });
+    v.structural.traverse(object => {
+      if (object.isMesh) object.visible = object.name.startsWith("South interior |");
+    });
+    v.camera.up.set(0, 1, 0);
+    v.camera.fov = 34;
+    v.camera.position.set(0, 34, -116);
+    v.controls.target.set(0, 10, -48);
+    v.controls.update();
+    v.camera.lookAt(0, 10, -48);
+    v.camera.updateProjectionMatrix();
+    v.controls.dispatchEvent({ type: "change" });
+  });
+  await desktop.waitForTimeout(450);
+  await capture(desktop, "36-south-interior-structure",
+    "Isolated southern annular wall fragments, foundation-connected bearing piers and footings; inspect wall contact and ground connection");
+
+
   const exteriorBounds = await canvas.boundingBox();
   if (exteriorBounds) {
     await desktop.mouse.move(exteriorBounds.x + exteriorBounds.width * .5, exteriorBounds.y + exteriorBounds.height * .5);
@@ -759,7 +787,7 @@ try {
     v.controls.dispatchEvent({ type: "change" });
   });
   await desktop.waitForTimeout(450);
-  await capture(desktop, "36-south-exterior", "South-facing exterior view showing the broken perimeter, both end buttresses and archaeological forecourt");
+  await capture(desktop, "37-south-exterior", "South-facing exterior view showing the broken perimeter, both end buttresses and archaeological forecourt");
 
   await desktop.evaluate(() => {
     const v = window.__colosseumVisualCapture;
@@ -772,7 +800,7 @@ try {
     v.controls.dispatchEvent({ type: "change" });
   });
   await desktop.waitForTimeout(450);
-  await capture(desktop, "37-south-forecourt-oblique", "Closer south-east oblique view checking the Stern buttress, modern paving bands and raised pier imprints");
+  await capture(desktop, "38-south-forecourt-oblique", "Closer south-east oblique view checking the Stern buttress, modern paving bands and raised pier imprints");
 
   const mobile = await browser.newPage({
     viewport: { width: 390, height: 844 },
@@ -793,7 +821,7 @@ try {
     capturedAt: new Date().toISOString(),
     screenshots: results,
     errors,
-    capture_complete: results.length === 37 && !errors.some(e => e.type.endsWith("pageerror")),
+    capture_complete: results.length === 38 && !errors.some(e => e.type.endsWith("pageerror")),
     visual_acceptance: "manual screenshot inspection required"
   };
   await writeFile(`${out}/visual-report.json`, JSON.stringify(report, null, 2));
