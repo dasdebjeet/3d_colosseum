@@ -118,81 +118,6 @@ function addBrokenAnnularWall(group, mats, level, row, yBottom, yTop) {
   }
 }
 
-function addRadialStructuralWalls(group, mats) {
-  // Reference 23, fourth (bottom-right) quadrant: repeated radial masonry
-  // partitions tie adjacent concentric bearing rings into connected cells.
-  // The panels are broad, sloped masonry walls rather than isolated beams.
-  const count = 22;
-  const step = (SOUTH_END - SOUTH_START) / count;
-  const ringPairs = [
-    { innerRow: 12, outerRow: 24, innerY: 7.72, outerY: 13.48 },
-    { innerRow: 24, outerRow: 36, innerY: 13.48, outerY: 19.24 }
-  ];
-
-  for (const pair of ringPairs) {
-    for (let i = 0; i < count; i++) {
-      const angle = SOUTH_START + (i + .5) * step;
-      if (inPassage(angle)) continue;
-      const wear = noise(i, pair.innerRow, 8);
-      if (wear < .10 && i % 4 !== 0) continue;
-
-      const [rx0, rz0] = ringRadii(pair.innerRow);
-      const [rx1, rz1] = ringRadii(pair.outerRow);
-      const inner = new THREE.Vector3(rx0 * Math.cos(angle), 0, rz0 * Math.sin(angle));
-      const outer = new THREE.Vector3(rx1 * Math.cos(angle), 0, rz1 * Math.sin(angle));
-      const normal = normalAt((rx0 + rx1) * .5, (rz0 + rz1) * .5, angle);
-      inner.addScaledVector(normal, BEARING);
-      outer.addScaledVector(normal, BEARING);
-
-      const radial = outer.clone().sub(inner);
-      radial.y = 0;
-      const length = radial.length();
-      radial.normalize();
-      const tangent = new THREE.Vector3(-radial.z, 0, radial.x);
-      // Extend the panel into both annular wall fragments; this overlap is
-      // what makes the radial and concentric masonry read as one structure.
-      const embed = 1.05;
-      const startPoint = inner.clone().addScaledVector(radial, -embed);
-      const endPoint = outer.clone().addScaledVector(radial, embed);
-      const wallLength = length + embed * 2;
-      const innerY = pair.innerY + .36;
-      const outerY = pair.outerY + .36;
-      const wallHeight = 3.25;
-
-      const shape = new THREE.Shape();
-      shape.moveTo(0, innerY);
-      shape.lineTo(wallLength, outerY);
-      shape.lineTo(wallLength, outerY + wallHeight);
-      shape.lineTo(0, innerY + wallHeight);
-      shape.closePath();
-
-      const geometry = new THREE.ExtrudeGeometry(shape, {
-        depth: 2.15,
-        bevelEnabled: false,
-        curveSegments: 1,
-        steps: 1
-      });
-      geometry.translate(0, 0, -1.075);
-      const basis = new THREE.Matrix4().makeBasis(radial, new THREE.Vector3(0, 1, 0), tangent);
-      geometry.applyMatrix4(basis);
-      geometry.translate(startPoint.x, 0, startPoint.z);
-      geometry.computeVertexNormals();
-      geometry.computeBoundingSphere();
-
-      const wall = new THREE.Mesh(geometry, wear > .82 ? mats.pale : mats.tufa);
-      wall.name = `South interior | radial masonry partition | ring span ${pair.innerRow}-${pair.outerRow} | bay ${i + 1}`;
-      wall.castShadow = true;
-      wall.receiveShadow = true;
-      wall.userData = {
-        reference: "23-fourth-quadrant",
-        structuralType: "radial masonry partition",
-        connectsAnnularRings: true,
-        ringSpan: [pair.innerRow, pair.outerRow]
-      };
-      group.add(wall);
-    }
-  }
-}
 
 export function buildSouthernInterior(group, mats) {
   // These are the same bearing-ring radii and elevations used by
@@ -207,5 +132,4 @@ export function buildSouthernInterior(group, mats) {
     addLoadBearingPiers(group, mats, item.level, item.row, item.bottom);
     addBrokenAnnularWall(group, mats, item.level, item.row, item.bottom, item.top);
   }
-  addRadialStructuralWalls(group, mats);
 }
