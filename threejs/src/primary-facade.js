@@ -236,8 +236,8 @@ export function buildPrimaryFacade(group, mats) {
         const fracturePhase=((i*7+level*11)%9)/8;
         const rightBreak=1.04+.22*fracturePhase;
         const leftBreak=1.43+.23*(1-fracturePhase);
-        archRing(group,`Southern broken arch | L${level+1} bay ${i+1} | right surviving limb`,p,tangent,normal,spacing*.66,h*.34,y0+h*.55,5.2,mats.pale,12,0,rightBreak);
-        archRing(group,`Southern broken arch | L${level+1} bay ${i+1} | left surviving limb`,p,tangent,normal,spacing*.66,h*.34,y0+h*.55,5.2,mats.pale,12,leftBreak,Math.PI);
+        archRing(group,`Southern broken arch | L${level+1} bay ${i+1} | right surviving limb`,p,tangent,normal,spacing*.86,h*.34,y0+h*.55,5.2,mats.pale,12,0,rightBreak);
+        archRing(group,`Southern broken arch | L${level+1} bay ${i+1} | left surviving limb`,p,tangent,normal,spacing*.86,h*.34,y0+h*.55,5.2,mats.pale,12,leftBreak,Math.PI);
       } else if(level===3&&!south){
         const panel=p.clone();panel.y=y0+h*.5;
         orientedBlock(group,`Attic | masonry bay ${i+1}`,panel,tangent,normal,spacing*.66,2.25,h*.78,mats.travertine);
