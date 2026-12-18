@@ -120,6 +120,59 @@ function buildCaveaRadialMasonry(group,material){
   }
  }
 }
+function buildSouthernRadialPartitionLinks(group,material){
+ // Reference 23: in the southern half, the first three radial masonry
+ // registers are not isolated spokes. Short transverse masonry arches tie
+ // neighbouring partitions together, producing repeated connected bays.
+ // Each link overlaps the existing radial walls at both ends; it is not a
+ // detached beam and does not bridge the outermost (fourth) register.
+ const rx0=ARENA[0]+3,ry0=ARENA[1]+3,rx1=OUTER[0]-8,ry1=OUTER[1]-8;
+ const stations=[.145,.385,.625];
+ const seatBottom=row=>1.84+(24.66-.26-1.84)*row/(ROWS-1);
+ const angleStep=2*Math.PI/wallAngles,depth=1.75;
+ for(let station=0;station<stations.length;station++){
+  const t=stations[station],row=Math.round(t*(ROWS-1));
+  const top=seatBottom(row)-.08,bottom=top-2.95;
+  for(let i=0;i<wallAngles;i++){
+   const a0=(i+.5)*angleStep,a1=(i+1.5)*angleStep,mid=(a0+a1)/2;
+   if(mid<THREE.MathUtils.degToRad(195)||mid>THREE.MathUtils.degToRad(345))continue;
+   // Preserve the cardinal stair throats and the secondary vomitoria.
+   const routeBlocked=[0,Math.PI/2,Math.PI,3*Math.PI/2].some(a=>
+    Math.abs(Math.atan2(Math.sin(mid-a),Math.cos(mid-a)))<7*Math.PI/180);
+   const secondaryBlocked=[.62,2.50].some(a=>
+    Math.abs(Math.atan2(Math.sin(mid-a),Math.cos(mid-a)))<Math.PI/wallAngles*1.6);
+   if(routeBlocked||secondaryBlocked)continue;
+   const rx=rx0+(rx1-rx0)*t,ry=ry0+(ry1-ry0)*t;
+   const p0=point(rx,ry,a0),p1=point(rx,ry,a1);
+   const dx=p1[0]-p0[0],dz=p1[1]-p0[1],span=Math.hypot(dx,dz);
+   if(span<1.4)continue;
+   const shape=new THREE.Shape();
+   shape.moveTo(-span/2-.9,0);
+   shape.lineTo(-span/2-.9,top-bottom);
+   shape.lineTo(span/2+.9,top-bottom);
+   shape.lineTo(span/2+.9,0);
+   shape.closePath();
+   // Leave a generous arched passage through every transverse tie.
+   const opening=new THREE.Path(),half=Math.min(1.0,span*.27);
+   const spring=1.72,rise=.78;
+   opening.moveTo(-half, -.04);
+   opening.lineTo(-half,spring);
+   opening.quadraticCurveTo(0,spring+rise,half,spring);
+   opening.lineTo(half,-.04);
+   opening.closePath();shape.holes.push(opening);
+   const geometry=new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:false,curveSegments:20});
+   geometry.translate(0,0,-depth/2);
+   const mesh=new THREE.Mesh(geometry,material);
+   mesh.name=`South | Reference 23 | integrated transverse partition link | register ${station+1} | bay ${i+1}`;
+   const center=new THREE.Vector3((p0[0]+p1[0])/2,bottom,(p0[1]+p1[1])/2);
+   mesh.position.copy(center);
+   const tangent=new THREE.Vector3(dx,0,dz).normalize();
+   const normal=new THREE.Vector3(tangent.z,0,-tangent.x).normalize();
+   mesh.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(tangent,new THREE.Vector3(0,1,0),normal));
+   mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
+  }
+ }
+}
 function radialPier(group,name,angle,t,rx0,ry0,rx1,ry1,side,lift,material){
  const rx=rx0+(rx1-rx0)*t,ry=ry0+(ry1-ry0)*t;
  const x=rx*Math.cos(angle),z=ry*Math.sin(angle);
@@ -157,6 +210,8 @@ function radialArchBridge(group,name,angle,side,left,right,material){
 export function buildRadialSupports(group,mats){
  const rx0=ARENA[0]+3,ry0=ARENA[1]+3,rx1=OUTER[0]-8,ry1=OUTER[1]-8;
  buildCaveaRadialMasonry(group,mats.tufa);
+ // Tie the first three southern radial registers into the repeated 1910-plan bay pattern.
+ buildSouthernRadialPartitionLinks(group,mats.tufa);
  // Keep the southern radial support lane as exposed structure: unlike the
  // intact north/east/west lanes, its paired pier lines are joined by sloped
  // masonry ties that remain visible through the collapsed outer perimeter.
