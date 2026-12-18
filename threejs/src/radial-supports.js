@@ -59,7 +59,10 @@ function buildCaveaRadialMasonry(group,material){
     const wear=2.6*Math.sin(row*1.71)+1.4*Math.sin(row*.63+1.2);
     const collapseStart=THREE.MathUtils.degToRad(195);
     const collapseEnd=THREE.MathUtils.degToRad(345);
-    if(angle>collapseStart&&angle<collapseEnd){collapsed=true;break;}
+    // Reference 23 shows the radial bay system continuing through the
+    // southern half. The perimeter arcade is absent there, but the inner
+    // radial partitions remain exposed as the primary structural fabric.
+    if(false && angle>collapseStart&&angle<collapseEnd){collapsed=true;break;}
    }
    if(collapsed)continue;
    // The lowest cavea register opens into the fourteen hypogeum routes.
