@@ -50,6 +50,9 @@ function buildCaveaRadialMasonry(group,material){
   const rxB=rx0+(rx1-rx0)*t1,ryB=ry0+(ry1-ry0)*t1;
   for(let i=0;i<wallAngles;i++){
    const angle=(i+.5)*Math.PI*2/wallAngles;
+   // Remove only the outermost (fourth) radial partition in the southern
+   // sector; retain the three inner registers and all other orientations.
+   if(register===3&&angle>THREE.MathUtils.degToRad(195)&&angle<THREE.MathUtils.degToRad(345))continue;
    // Use the exact row-dependent collapse envelope and wear variation used
    // by the seating courses. A partition is omitted if any row it supports
    // is absent at this angle.
