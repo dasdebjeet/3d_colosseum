@@ -32,7 +32,7 @@ async function openPreview(page) {
 }
 
 async function capture(page, name, description) {
-  const viewportOnly = /^(02-section-cut|03-section-oblique|36-south-interior-structure|07-cavea-tiers|08-radial-vaults-circulation|09-seating-substructure-detail|12-reference14-annular-circulation|13-reference14-seating-load|14-reference12-northern-vomitorium-seating|15-secondary-vomitoria-seating-exit|16-secondary-vomitoria-gallery-junction|17-secondary-vomitorium-inward-stair|10-plan-reference20|11-elevation-reference20|19-top-cardinal-stairs-both-layers|20-top-cardinal-stairs-seating-only|21-top-cardinal-stairs-structure-only|22-top-cardinal-stairs-both-hidden|23-cardinal-east-stair-junction|24-cardinal-north-stair-junction|25-cardinal-west-stair-junction|26-cardinal-south-stair-junction|27-hypogeum-plan|28-hypogeum-side-section|29-hypogeum-oblique|30-arena-hypogeum-section|31-arena-interior-view)$/.test(name);
+  const viewportOnly = /^(02-section-cut|03-section-oblique|36-south-interior-structure|39-south-structural-inspection|07-cavea-tiers|08-radial-vaults-circulation|09-seating-substructure-detail|12-reference14-annular-circulation|13-reference14-seating-load|14-reference12-northern-vomitorium-seating|15-secondary-vomitoria-seating-exit|16-secondary-vomitoria-gallery-junction|17-secondary-vomitorium-inward-stair|10-plan-reference20|11-elevation-reference20|19-top-cardinal-stairs-both-layers|20-top-cardinal-stairs-seating-only|21-top-cardinal-stairs-structure-only|22-top-cardinal-stairs-both-hidden|23-cardinal-east-stair-junction|24-cardinal-north-stair-junction|25-cardinal-west-stair-junction|26-cardinal-south-stair-junction|27-hypogeum-plan|28-hypogeum-side-section|29-hypogeum-oblique|30-arena-hypogeum-section|31-arena-interior-view)$/.test(name);
   if (viewportOnly) {
     await page.locator("#viewport").screenshot({
       path: `${out}/${name}.png`,
@@ -802,6 +802,24 @@ try {
   await desktop.waitForTimeout(450);
   await capture(desktop, "38-south-forecourt-oblique", "Closer south-east oblique view checking the Stern buttress, modern paving bands and raised pier imprints");
 
+  // User-facing structural inspection preset: reproduce the elevated
+  // south-east oblique angle needed to judge whether radial members descend
+  // toward the arena-side supports. Keep all principal layers visible.
+  await desktop.evaluate(() => {
+    const v = window.__colosseumVisualCapture;
+    v.allMaterials.forEach(material => { material.clippingPlanes = []; material.clipShadows = false; });
+    v.architecture.visible = true;
+    v.outerFacade.visible = true;
+    v.groundMesh.visible = true;
+    v.seating.visible = true;
+    v.structural.visible = true;
+    v.arena.visible = true;
+  });
+  await desktop.locator("#view-structural-inspection").click();
+  await desktop.waitForTimeout(500);
+  await capture(desktop, "39-south-structural-inspection",
+    "User-facing elevated south-east oblique structural inspection camera, with façade, cavea, radial supports and arena visible together");
+
   const mobile = await browser.newPage({
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 1,
@@ -821,7 +839,7 @@ try {
     capturedAt: new Date().toISOString(),
     screenshots: results,
     errors,
-    capture_complete: results.length === 38 && !errors.some(e => e.type.endsWith("pageerror")),
+    capture_complete: results.length === 39 && !errors.some(e => e.type.endsWith("pageerror")),
     visual_acceptance: "manual screenshot inspection required"
   };
   await writeFile(`${out}/visual-report.json`, JSON.stringify(report, null, 2));
