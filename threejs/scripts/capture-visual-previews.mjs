@@ -263,6 +263,9 @@ try {
   // Reference 14 detail: isolate the radial and annular circulation fabric so
   // the walkable gallery bands, radial passage vaults, stair supports and
   // bearing piers can be inspected without the cavea seat surface masking them.
+  // The inner ambulatory also receives the four axial arena thresholds:
+  // two processional gates on the long axis and two podium approaches on
+  // the short axis, as documented in the historical arena/podium plan.
   await desktop.evaluate(() => {
     const v=window.__colosseumVisualCapture;
     v.seating.visible=false;
