@@ -840,7 +840,7 @@ function site() {
   groundMesh.rotation.x=-Math.PI/2; groundMesh.position.y=-.2; groundMesh.receiveShadow=true; architecture.add(groundMesh);
   buildPrimaryFacade(outerFacade, mats);
   buildInnerStructure(structural, mats); buildRadialSupports(structural, mats);
-  buildSouthernReconstruction(structural, mats);
+  buildSouthernReconstruction(outerFacade, structural, mats);
   cavea();
   const arenaSystem=buildArenaSystem(architecture,mats);
   hypogeum=arenaSystem.hypogeum;
