@@ -32,7 +32,7 @@ async function openPreview(page) {
 }
 
 async function capture(page, name, description) {
-  const viewportOnly = /^(02-section-cut|03-section-oblique|07-cavea-tiers|08-radial-vaults-circulation|09-seating-substructure-detail|12-reference14-annular-circulation|13-reference14-seating-load|14-reference12-northern-vomitorium-seating|15-secondary-vomitoria-seating-exit|16-secondary-vomitoria-gallery-junction|17-secondary-vomitorium-inward-stair|10-plan-reference20|11-elevation-reference20|19-top-cardinal-stairs-both-layers|20-top-cardinal-stairs-seating-only|21-top-cardinal-stairs-structure-only|22-top-cardinal-stairs-both-hidden|23-cardinal-east-stair-junction|24-cardinal-north-stair-junction|25-cardinal-west-stair-junction|26-cardinal-south-stair-junction)$/.test(name);
+  const viewportOnly = /^(02-section-cut|03-section-oblique|07-cavea-tiers|08-radial-vaults-circulation|09-seating-substructure-detail|12-reference14-annular-circulation|13-reference14-seating-load|14-reference12-northern-vomitorium-seating|15-secondary-vomitoria-seating-exit|16-secondary-vomitoria-gallery-junction|17-secondary-vomitorium-inward-stair|10-plan-reference20|11-elevation-reference20|19-top-cardinal-stairs-both-layers|20-top-cardinal-stairs-seating-only|21-top-cardinal-stairs-structure-only|22-top-cardinal-stairs-both-hidden|23-cardinal-east-stair-junction|24-cardinal-north-stair-junction|25-cardinal-west-stair-junction|26-cardinal-south-stair-junction|27-hypogeum-plan|28-hypogeum-side-section|29-hypogeum-oblique|30-arena-hypogeum-section)$/.test(name);
   if (viewportOnly) {
     await page.locator("#viewport").screenshot({
       path: `${out}/${name}.png`,
@@ -440,6 +440,87 @@ try {
     v.controls.dispatchEvent({ type: "change" });
   });
 
+  // Hypogeum review set for references 13, 14, 18 and 19. Isolate the
+  // existing underground group through the normal architecture parent; no
+  // inspection-only geometry or UI is introduced.
+  await desktop.evaluate(() => {
+    const v = window.__colosseumVisualCapture;
+    v.architecture.visible = true;
+    v.outerFacade.visible = false;
+    v.groundMesh.visible = false;
+    v.arena.visible = false;
+    v.podium.visible = false;
+    v.hypogeum.visible = true;
+    v.seating.visible = false;
+    v.structural.visible = false;
+    v.controls.enabled = false;
+    v.allMaterials.forEach(material => { material.clippingPlanes = []; material.clipShadows = false; });
+    v.camera.up.set(0, 0, -1);
+    v.camera.fov = 38;
+    v.camera.position.set(0, 88, 0.01);
+    v.controls.target.set(0, -2.5, 0);
+    v.controls.update();
+    v.camera.lookAt(0, -2.5, 0);
+    v.camera.updateProjectionMatrix();
+    v.controls.dispatchEvent({ type: "change" });
+  });
+  await desktop.waitForTimeout(450);
+  await capture(desktop, "27-hypogeum-plan",
+    "Top view of the isolated underground service spine, fourteen lateral passages, perimeter route and eight arena-aligned lift shafts");
+
+  await desktop.evaluate(() => {
+    const v = window.__colosseumVisualCapture;
+    const sideCut = v.sectionPlane.clone();
+    sideCut.normal.set(0, 0, 1);
+    sideCut.constant = 0;
+    v.allMaterials.forEach(material => { material.clippingPlanes = [sideCut]; material.clipShadows = true; });
+    v.camera.up.set(0, 1, 0);
+    v.camera.position.set(0, 12, 96);
+    v.controls.target.set(0, -2.4, 0);
+    v.camera.lookAt(0, -2.4, 0);
+    v.camera.updateProjectionMatrix();
+    v.controls.dispatchEvent({ type: "change" });
+  });
+  await desktop.waitForTimeout(450);
+  await capture(desktop, "28-hypogeum-side-section",
+    "Side elevation of underground passages, holding bays, lift shafts, timber gantries and movable cages");
+
+  await desktop.evaluate(() => {
+    const v = window.__colosseumVisualCapture;
+    const cut = v.sectionPlane.clone();
+    cut.normal.set(1, 0, 0);
+    cut.constant = 0;
+    v.allMaterials.forEach(material => { material.clippingPlanes = [cut]; material.clipShadows = true; });
+    v.camera.position.set(54, 24, 72);
+    v.controls.target.set(0, -2.2, 0);
+    v.camera.lookAt(0, -2.2, 0);
+    v.camera.updateProjectionMatrix();
+    v.controls.dispatchEvent({ type: "change" });
+  });
+  await desktop.waitForTimeout(450);
+  await capture(desktop, "29-hypogeum-oblique",
+    "Oblique cutaway exposing the internal passage depth, lift cage travel and masonry relationship");
+
+  await desktop.evaluate(() => {
+    const v = window.__colosseumVisualCapture;
+    const combinedCut = v.sectionPlane.clone();
+    combinedCut.normal.set(0, 0, 1);
+    combinedCut.constant = 0;
+    v.allMaterials.forEach(material => { material.clippingPlanes = [combinedCut]; material.clipShadows = true; });
+    v.arena.visible = true;
+    v.podium.visible = true;
+    v.seating.visible = true;
+    v.structural.visible = true;
+    v.camera.position.set(0, 42, 138);
+    v.controls.target.set(0, 6, 0);
+    v.camera.lookAt(0, 6, 0);
+    v.camera.updateProjectionMatrix();
+    v.controls.dispatchEvent({ type: "change" });
+  });
+  await desktop.waitForTimeout(550);
+  await capture(desktop, "30-arena-hypogeum-section",
+    "Combined arena deck, seating tiers, supporting structure and hypogeum cutaway, checking the full vertical relationship");
+
   const exteriorBounds = await canvas.boundingBox();
   if (exteriorBounds) {
     await desktop.mouse.move(exteriorBounds.x + exteriorBounds.width * .5, exteriorBounds.y + exteriorBounds.height * .5);
@@ -468,7 +549,7 @@ try {
     capturedAt: new Date().toISOString(),
     screenshots: results,
     errors,
-    capture_complete: results.length === 26 && !errors.some(e => e.type.endsWith("pageerror")),
+    capture_complete: results.length === 30 && !errors.some(e => e.type.endsWith("pageerror")),
     visual_acceptance: "manual screenshot inspection required"
   };
   await writeFile(`${out}/visual-report.json`, JSON.stringify(report, null, 2));

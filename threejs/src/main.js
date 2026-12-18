@@ -67,14 +67,17 @@ caveaCourses.visible = true;
 const structural = new THREE.Group(); structural.name = "Structural system";
 const outerFacade = new THREE.Group(); outerFacade.name = "Outer main façade";
 architecture.add(outerFacade);
-let groundMesh;
+let groundMesh, hypogeum, arenaMesh, podiumMesh;
 scene.add(architecture, seating, structural);
 // Publish capture handles before the expensive procedural geometry build.
 // The groups are populated in-place by site(), so references remain valid.
 if (visualCapture) {
   window.__colosseumVisualCapture = {
     camera, controls, architecture, seating, caveaCourses, caveaAisles, structural, outerFacade,
-    get groundMesh() { return groundMesh; }
+    get groundMesh() { return groundMesh; },
+    get hypogeum() { return hypogeum; },
+    get arena() { return arenaMesh; },
+    get podium() { return podiumMesh; }
   };
 }
 
@@ -836,7 +839,7 @@ function site() {
   groundMesh.name="Site | ground plane";
   groundMesh.rotation.x=-Math.PI/2; groundMesh.position.y=-.2; groundMesh.receiveShadow=true; architecture.add(groundMesh);
   buildPrimaryFacade(outerFacade, mats); buildInnerStructure(structural, mats); buildRadialSupports(structural, mats); cavea();
-  buildHypogeum(architecture, mats);
+  hypogeum = buildHypogeum(architecture, mats);
   buildCirculation(structural, mats);
   // Elliptical timber arena deck with eight removable lift-trapdoor openings.
   const arenaShape=new THREE.Shape();
@@ -852,10 +855,12 @@ function site() {
   }
   const arenaGeometry=new THREE.ExtrudeGeometry(arenaShape,{depth:.24,bevelEnabled:false,curveSegments:192});
   arenaGeometry.rotateX(-Math.PI/2);
-  const arena=new THREE.Mesh(arenaGeometry,mats.wood);
+  arenaMesh=new THREE.Mesh(arenaGeometry,mats.wood);
+  const arena=arenaMesh;
   arena.name="Arena | elliptical timber deck with lift trapdoors";
   arena.position.y=1.56;arena.castShadow=true;arena.receiveShadow=true;architecture.add(arena);
-  const podium=new THREE.Mesh(new THREE.TorusGeometry(1,.035,8,240),mats.pale);
+  podiumMesh=new THREE.Mesh(new THREE.TorusGeometry(1,.035,8,240),mats.pale);
+  const podium=podiumMesh;
   podium.scale.set(43,1,27); podium.rotation.x=Math.PI/2; podium.position.y=2; architecture.add(podium);
 }
 site();
