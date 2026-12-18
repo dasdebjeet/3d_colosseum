@@ -110,8 +110,10 @@ try {
   await desktop.evaluate(() => {
     const v=window.__colosseumVisualCapture;
     v.controls.enabled=false;
-    v.camera.fov=38;
-    v.camera.position.set(0,30,132);
+    // Frame the underground system at a useful inspection scale rather
+    // than showing the entire oval as a tiny distant silhouette.
+    v.camera.fov=44;
+    v.camera.position.set(0,15,82);
     v.controls.target.set(0,-2.5,0);
     v.controls.update();
     v.camera.lookAt(0,-2.5,0);
@@ -652,8 +654,8 @@ try {
     sideCut.constant = 0;
     v.allMaterials.forEach(material => { material.clippingPlanes = [sideCut]; material.clipShadows = true; });
     v.camera.up.set(0, 1, 0);
-    v.camera.fov = 28;
-    v.camera.position.set(0, -0.8, 104);
+    v.camera.fov = 38;
+    v.camera.position.set(0, -0.8, 78);
     v.controls.target.set(0, -2.5, 0);
     v.controls.update();
     v.camera.lookAt(0, -2.5, 0);
