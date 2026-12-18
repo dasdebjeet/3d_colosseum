@@ -2,7 +2,9 @@ import * as THREE from "three";
 
 const ARENA_RX=43, ARENA_RZ=27;
 const LIFT_XS=Array.from({length:8},(_,i)=>-28+i*8);
-// One radial tunnel is centred on each lift shaft; the passage and shaft\n// share the same x-axis so the route enters the actual lift doorway.\nconst PASSAGE_XS=LIFT_XS;
+// One radial tunnel is centred on each lift shaft; the passage and shaft
+// share the same x-axis so the route enters the actual lift doorway.
+const PASSAGE_XS=LIFT_XS;
 
 function box(group,name,x,y,z,sx,sy,sz,material){
   const mesh=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);
@@ -128,7 +130,7 @@ function buildUnderstructure(parent,mats){
       (lo+hi)/2,0,hi-lo,1.92,springY,1.10,.28,mats.concrete);
   }
 
-  // Fourteen lateral routes branch from the spine and discharge into the
+  // Eight lift-aligned lateral routes branch from the spine and discharge into the
   // curved perimeter service ambulatory. Their lengths follow the ellipse,
   // rather than terminating at an arbitrary rectangular basement wall.
   for(const x of PASSAGE_XS){
@@ -180,7 +182,10 @@ function buildUnderstructure(parent,mats){
       box(group,"Hypogeum lift "+(i+1)+" | access portal lintel",
         x,(doorTop+top)/2,side*(well/2-wall/2),
         doorWidth,top-doorTop,wall,mats.concrete);
-      // Keep the portal completely unobstructed: the aligned barrel vault\n      // opens directly into the lift bay with no leaf or hinge geometry.\n    }\n    const frameY=1.39,frameThickness=.22,frameOuter=4.28,frameInner=3.44;
+      // Keep the portal completely unobstructed: the aligned barrel vault
+      // opens directly into the lift bay with no leaf or hinge geometry.
+    }
+    const frameY=1.39,frameThickness=.22,frameOuter=4.28,frameInner=3.44;
     const frameHalf=(frameOuter-frameInner)/2;
     const frameOffset=(frameOuter+frameInner)/4;
     for(const side of [-1,1]){
