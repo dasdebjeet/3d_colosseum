@@ -123,6 +123,7 @@ export function buildSouthernInterior(group, mats) {
     { level: 3, row: 36, bottom: 19.24, top: 19.98 }
   ];
   for (const item of levels) {
-    addLoadBearingPiers(group, mats, item.level, item.row, item.bottom);\n    addBrokenAnnularWall(group, mats, item.level, item.row, item.bottom, item.top);
+    addLoadBearingPiers(group, mats, item.level, item.row, item.bottom);
+    addBrokenAnnularWall(group, mats, item.level, item.row, item.bottom, item.top);
   }
 }
