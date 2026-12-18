@@ -98,7 +98,7 @@ function buildUnderstructure(parent,mats){
   // The bearing collar sits directly below the arena edge and meets the inner
   // annular structure. It replaces the isolated oversized basement raft.
   ellipseRing(group,"Arena foundation | continuous elliptical bearing collar",
-    42.6,26.6,39.8,23.8,-5.72,.82,mats.concrete);
+    45.5,29.5,39.8,23.8,-5.72,.82,mats.concrete);
   ellipseRing(group,"Hypogeum | perimeter service ambulatory floor",
     39.6,23.6,36.6,20.6,-5.18,.16,mats.pale);
 
