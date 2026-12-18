@@ -189,6 +189,7 @@ export function buildPrimaryFacade(group, mats) {
     const end=Math.PI-0.035-THREE.MathUtils.degToRad([2,6,12,8][level]);
     sectorWall(group,`L${level+1} | surviving north spandrel`,ex-1,ez-1,2.2,y0+h*.90,y1,start,end,mats.travertine,240);
     annularFloorSector(group,`L${level+1} | surviving north gallery`,ex-4,ez-4,ex+1.2,ez+1.2,y0+h*.18,.62,start,end,mats.pale,240);
+    const southBearingPoints=new Map();
     for(let i=0;i<bays;i++){
       const angle=2*Math.PI*(i+.5)/bays, deg=THREE.MathUtils.radToDeg(angle);
       const south=deg>=195&&deg<=345;
@@ -216,6 +217,7 @@ export function buildPrimaryFacade(group, mats) {
         const center=p.clone().addScaledVector(tangent,side*spacing*.43);
         center.y=south?y0+remnantH*.5:y0+h*.48;
         orientedBlock(group,`L${level+1} bay ${i+1} | pier`,center,tangent,normal,pierW,6.4,remnantH,mats.travertine);
+        if(south)southBearingPoints.set(`${i}:${side}`,{center:center.clone(),top:y0+remnantH});
         if(south&&hasArch){
           const bearing=center.clone();bearing.y=y0+remnantH-.28;
           orientedBlock(group,`South L${level+1} bay ${i+1} | arch springing cap`,
@@ -259,6 +261,27 @@ export function buildPrimaryFacade(group, mats) {
         orientedBlock(group,`Attic | masonry bay ${i+1}`,panel,tangent,normal,spacing*.66,2.25,h*.78,mats.travertine);
         const inset=p.clone().addScaledVector(normal,1.1);inset.y=y0+h*.53;
         orientedBlock(group,`Attic | recessed window ${i+1}`,inset,tangent,normal,spacing*.34,.12,h*.38,mats.dark);
+      }
+    }
+    // Annular bearing courses connect neighbouring piers into surviving
+    // masonry runs. They terminate at mapped losses instead of closing the
+    // southern perimeter or spanning unsupported gaps.
+    for(let i=0;i<bays;i++){
+      const next=(i+1)%bays;
+      if(!SURVIVORS[level].includes(i)||!SURVIVORS[level].includes(next))continue;
+      for(const side of [-1,1]){
+        const left=southBearingPoints.get(`${i}:${side}`);
+        const right=southBearingPoints.get(`${next}:${side}`);
+        if(!left||!right)continue;
+        const delta=right.center.clone().sub(left.center);
+        const span=delta.length();
+        if(span<.5)continue;
+        const midpoint=left.center.clone().add(right.center).multiplyScalar(.5);
+        midpoint.y=Math.min(left.top,right.top)-.58;
+        const beamTangent=delta.normalize();
+        const beamNormal=new THREE.Vector3(midpoint.x/(ex*ex),0,midpoint.z/(ez*ez)).normalize();
+        orientedBlock(group,`South L${level+1} | annular tie course | bays ${i+1}-${next+1} | ${side<0?"left":"right"}`,
+          midpoint,beamTangent,beamNormal,span+.65,6.6,1.16,mats.pale);
       }
     }
     sectorWall(group,`L${level+1} | surviving north cornice`,ex+1.5,ez+1.5,.85,y1-.65,y1,start,end,mats.pale,240);
