@@ -925,6 +925,9 @@ const exteriorView = () => narrowViewport()
 const sectionView = () => narrowViewport()
   ? { position: new THREE.Vector3(205, 54, 0), target: new THREE.Vector3(0, 13, 0) }
   : { position: new THREE.Vector3(44, 42, -105), target: new THREE.Vector3(0, 13, 0) };
+const structuralInspectionView = () => narrowViewport()
+  ? { position: new THREE.Vector3(188, 158, -232), target: new THREE.Vector3(0, 13, -4) }
+  : { position: new THREE.Vector3(172, 142, -218), target: new THREE.Vector3(0, 13, -4) };
 // The Inside arena control is a visibility toggle, like the other layer
 // controls. It exposes the hypogeum by hiding the site ground and arena deck;
 // it deliberately leaves the user's current camera position and target alone.
@@ -982,6 +985,16 @@ function setInteriorView(active) {
   if (visualCapture) renderer.render(scene, camera);
 }
 interiorButton.addEventListener("click", () => setInteriorView(!interiorViewActive));
+const structuralInspectionButton = document.querySelector("#view-structural-inspection");
+structuralInspectionButton.addEventListener("click", () => {
+  if (document.querySelector("#toggle-section").getAttribute("aria-pressed") === "true") {
+    document.querySelector("#toggle-section").click();
+  }
+  if (interiorViewActive) setInteriorView(false);
+  const view = structuralInspectionView();
+  applyCameraPose(view.position, view.target);
+  status.textContent = "Structural inspection · elevated south-east oblique view";
+});
 const initial=exteriorView();
 camera.position.copy(initial.position);
 controls.target.copy(initial.target);
