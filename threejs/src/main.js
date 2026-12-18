@@ -926,8 +926,8 @@ const sectionView = () => narrowViewport()
   ? { position: new THREE.Vector3(205, 54, 0), target: new THREE.Vector3(0, 13, 0) }
   : { position: new THREE.Vector3(44, 42, -105), target: new THREE.Vector3(0, 13, 0) };
 const structuralInspectionView = () => narrowViewport()
-  ? { position: new THREE.Vector3(188, 158, -232), target: new THREE.Vector3(0, 13, -4) }
-  : { position: new THREE.Vector3(172, 142, -218), target: new THREE.Vector3(0, 13, -4) };
+  ? { position: new THREE.Vector3(150, 112, -205), target: new THREE.Vector3(0, 14, -12) }
+  : { position: new THREE.Vector3(132, 104, -178), target: new THREE.Vector3(0, 14, -12) };
 // The Inside arena control is a visibility toggle, like the other layer
 // controls. It exposes the hypogeum by hiding the site ground and arena deck;
 // it deliberately leaves the user's current camera position and target alone.
