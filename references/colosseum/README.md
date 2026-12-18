@@ -1,6 +1,6 @@
 # Colosseum visual reference gallery
 
-**18 image references** for the Blender reconstruction, collected from accessible public source pages. The earlier chat's original preview attachments are not available as files in the current project context, so this is a reconstructed source gallery—not a claim that these are byte-for-byte copies of those previews.
+**23 numbered visual references and supporting research sources** for the Blender reconstruction, collected from accessible public source pages. The earlier chat's original preview attachments are not available as files in the current project context, so this is a reconstructed source gallery—not a claim that these are byte-for-byte copies of those previews.
 
 > **Storage note:** GitHub Markdown embeds the source-hosted images below. The image binaries have not been copied into this repository. Each entry links to its publisher/source page; check the stated rights before reuse. These are for architectural study, not redistribution.
 
@@ -201,33 +201,38 @@ These photographs are visual evidence for silhouette and material relationships;
 - Do not include publisher images in redistributed renders or documentation unless their licenses permit it.
 
 
-### 23 — Colosseum plans at multiple levels: cavea and substructures (1910)
+### 23 — Restored plans of the Colosseum at multiple levels (1910)
 
-![Historical composite plan showing the seating/cavea arrangement on one half and the radial/annular substructure on the other](https://exhibits.lib.ttu.edu/files/original/653ec257c8a4ca8b7f70b7a01a3c339cc5e4f217.jpg)
+![Historical composite plan showing the cavea/seating arrangement and the radial and annular substructure](https://exhibits.lib.ttu.edu/files/original/653ec257c8a4ca8b7f70b7a01a3c339cc5e4f217.jpg)
 
-**What to study:** this composite plate juxtaposes the plan of the seating/cavea with the plan of the supporting substructures. It is especially useful for understanding how the radial structural bays, annular circulation bands, radial partitions and stair/corridor connections sit beneath and around the seating. The two halves are complementary level plans, not a literal sectional cut through the building. Use it to check the continuity and spacing of the northern radial bays and ring corridors; do not infer an exact north direction from the scan unless its original orientation key is independently confirmed.
+**What the plate shows:** a composite architectural plan presenting different levels of the amphitheatre. One half emphasizes the cavea and its concentric seating registers; the other exposes the supporting system, including radial structural bays, concentric/annular circulation bands, piers and stair/corridor connections around the arena. It is a comparison of level plans, not a sectional cut and not a measured modern survey.
 
-Source: Heliog J. Chauvet, drafter; Georges Seure, *Monuments antiques, relevés et restaurés par les architectes pensionnaires de l’Académie de France à Rome; notices archéologiques par Georges Seure* (Paris: C. Massin, 1910), p. 111. [Texas Tech University Libraries — Colosseum, Arch Design Images](https://exhibits.lib.ttu.edu/s/archlib/item/18827). The catalogue identifies the sheet as current plans of the amphitheatre and substructions and records **Public Domain** access rights.
+**What to use it for on the south:** once the drawing is registered to the site's verified north/south axis, compare the spacing and continuity of the radial bays and annular corridors against the southern surviving fragments and the lost ambulatory footprint. Do not assume that the left or right half of the scan corresponds to north or south. The sheet itself does not provide a reliable north arrow in the supplied image.
 
-**Use in this project:** primary historical plan reference for the next northern-side structural study, alongside the existing sections, radial-vault diagrams and measured/reference plans. Treat the plate as a historical documentation drawing, not a modern measured survey.
+Source: Heliog J. Chauvet, drafter; Georges Seure, *Monuments antiques, relevés et restaurés par les architectes pensionnaires de l’Académie de France à Rome; notices archéologiques par Georges Seure* (Paris: C. Massin, 1910), p. 116. [Texas Tech University Libraries — Colosseum, Arch Design Images](https://exhibits.lib.ttu.edu/s/openarch/item/18831). The catalogue classifies it as architectural documentation/plans and records **Public Domain** access rights.
 
-## North and south façade work scope (current phase)
+**Use in this project:** historical plan reference for structural layout and the cavea/substructure relationship. It complements, but does not override, the modern southern-condition photographs, the official archaeological-park documentation and the section/radial-vault references.
 
-Both exterior halves are active in this phase, but they have different present-day targets:
+## Current modelling scope — southern exterior only
 
-- **North (positive Z in the Three.js scene):** preserve the largely complete original perimeter, including all three superposed arcade orders and the attic. Refine the surviving travertine fabric, column orders, arch/pier relationships, weathering and local repairs without inventing broad collapse.
-- **South (negative Z):** reproduce the real, extensive loss of the two outer ambulatory rings. Keep the irregular surviving wall fragments, exposed pier/foundation evidence and the present archaeological forecourt legible. Do not turn the damaged flank into a neat mirrored copy of the north.
-- **Frozen systems:** the arena and hypogeum remain out of scope. Do not modify their geometry, materials, controls or presentation while working on the exterior halves.
+**Active work area: the southern half of the Colosseum (negative Z in the current Three.js scene).** Keep the arena, hypogeum and northern exterior unchanged while this phase is underway.
 
-Use the references as a coordinated set:
+- Reconstruct the southern ruin as an irregular, historically grounded transition from the standing northern shell—not as a mirrored or neatly sliced half.
+- Preserve the two distinct surviving brick buttresses (Stern and Valadier) at the ends of the missing southern perimeter; do not merge them into a continuous wall.
+- Keep the broad southern gap where the two outer ambulatory rings are lost. Expose the surviving inner structural fabric and its radial/annular organization without inventing a complete outer arcade.
+- Treat the southern forecourt paving, lost-pier imprints, route markers and crepidoma as the **modern archaeological presentation**, visually distinct from ancient masonry.
+- Use the northern intact shell only as a reference for original construction, level heights, arcade orders, material and structural rhythm. Do not edit it.
+- The arena and hypogeum are frozen for this phase: no geometry, material, control, camera-mode or presentation changes.
 
-- Reference 23 (1910 multi-level plan) for the plan relationship between cavea and substructures.
-- The 1805 plan/elevation and 1888 cavea section (references 21 and 20 in the historical plate section) for broad plan, elevation and seating/substructure relationships.
-- The architectural section, radial-vault/circulation and vomitoria references (13, 15 and 12) for vertical assembly, bearing, galleries and spectator circulation.
-- The northern-condition and southern-ruin photographs for the contrast between the largely preserved northern perimeter and the missing southern ambulatory rings.
-- The official archaeological-park sources below for present-day condition and the distinction between ancient remains and modern interventions.
+### Reference roles for the southern phase
 
-**Orientation discipline:** establish the north/south axis from the repository's scene coordinate contract and verified site orientation before changing geometry. The current Three.js facade implementation places its intact northern sector at positive Z and the broken southern sector at negative Z. Do not infer a north arrow from the page layout of a historical scan.
+- **Reference 23 (Chauvet/Seure, 1910):** relationship between cavea plan, radial bays and annular circulation at different levels. Establish orientation from the site coordinate contract before assigning any feature to the south.
+- **References 20–21 and the 1805 plan/elevation:** broad historic plan, seating/substructure relationship and overall massing; use as historical drawings, not modern surveys.
+- **References 12–15:** vomitoria, radial vaults, structural piers and annular galleries; use to understand how the surviving southern internal structure was assembled.
+- **References 20–22 (current-condition southern photographs):** broken southern silhouette, exposed masonry, buttress form and transition to the standing shell. These image numbers overlap earlier historical-plate numbering; use the descriptive titles rather than number alone.
+- **Official Parco archeologico sources:** governing evidence for the present-day lost ambulatory rings, excavated forecourt, paving, pillar-footprint traces and modern interventions.
+
+**Orientation discipline:** the current Three.js facade implementation places the intact northern sector at positive Z and the broken southern sector at negative Z. Verify this against the repository's coordinate contract and site orientation before editing. Never infer geographic orientation from a historical sheet's page layout.
 
 ### Current-condition authority — northern perimeter and southern ambulatory loss
 
@@ -237,4 +242,3 @@ The Parco archeologico del Colosseo states that the original perimeter survives 
 - [Parco archeologico del Colosseo — Restoration of the floor surfaces in Piazza del Colosseo](https://colosseo.it/en/restauri/colosseum/restoration-of-the-floor-surfaces-in-piazza-del-colosseo/) — excavated southern pavement, mortar bedding and surviving pier-footprint evidence.
 - [Parco archeologico del Colosseo — Southern-side archaeological excavation diary](https://colosseo.it/en/event/archaeological-colosseum-square-excavation-southern-side/) — excavation observations, exposed foundations and surviving traces.
 - [Parco archeologico del Colosseo — 2026 southern ambulatory technical sheet](https://colosseo.it/sito/wp-content/uploads/2026/03/SCHEDA-TECNICA-STEFANO-BOERI-INTERIORS-ENGLISH.pdf) — modern intervention and restored legibility of the southern perimeter, crepidine and paving.
-
