@@ -1078,3 +1078,5 @@ if(visualCapture){
 // Preview rebuild trigger: geometry unchanged.
 
 // Build trigger: regenerate the Three.js preview for the reverted baseline.
+
+// Build trigger: regenerate preview after northern annular bay segmentation.
