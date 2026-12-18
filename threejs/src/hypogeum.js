@@ -162,13 +162,21 @@ export function buildHypogeum(parent, mats) {
   // A continuous long-axis backstage spine links the lift bays. Its two cheek
   // walls are interrupted at each lift and lateral-passage junction.
   const passageStations = [-24,-16,-8,0,8,16,24];
+  const liftXs = Array.from({length:8},(_,i)=>-28+i*8);
+  // Open the spine cheeks at both the fourteen lateral passage mouths and
+  // every lift bay. The former uninterrupted cheek-wall runs looked like
+  // two long beams laid across the tops of the lift machinery in plan view.
+  const spineOpenings = [
+    ...passageStations.map(x => ({x, half: passageWidth/2 + .18})),
+    ...liftXs.map(x => ({x, half: 1.80}))
+  ].sort((a,b)=>a.x-b.x);
   const spineSegments = [];
   let spineCursor = -38;
-  for (const x of passageStations) {
-    const gapStart = x - passageWidth/2 - .18;
-    const gapEnd = x + passageWidth/2 + .18;
+  for (const opening of spineOpenings) {
+    const gapStart = opening.x - opening.half;
+    const gapEnd = opening.x + opening.half;
     if (gapStart > spineCursor) spineSegments.push([spineCursor,gapStart]);
-    spineCursor = gapEnd;
+    spineCursor = Math.max(spineCursor,gapEnd);
   }
   if (spineCursor < 38) spineSegments.push([spineCursor,38]);
   for (const [a,b] of spineSegments) {
@@ -180,7 +188,6 @@ export function buildHypogeum(parent, mats) {
   addBox(group, "Hypogeum | axial service-spine paving", 0, floorY, 0, 75.5, .18, 3.25, mats.concrete);
   // Barrel vaults cover the axial spine in independent bays. Openings are
   // deliberately left at every lateral junction and every lift shaft.
-  const liftXs = Array.from({length:8},(_,i)=>-28+i*8);
   for (const [a,b] of spineSegments) {
     let pieces=[[a,b]];
     for (const liftX of liftXs) {
