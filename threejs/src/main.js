@@ -3,6 +3,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { buildPrimaryFacade } from "./primary-facade.js";
 import { buildInnerStructure } from "./inner-structure.js";
 import { buildRadialSupports } from "./radial-supports.js";
+import { buildSouthernInterior } from "./southern-interior.js";
 import { buildArenaSystem } from "./arena-system.js";
 
 // Three.js expects every BufferGeometry to expose a morphAttributes map.
@@ -839,6 +840,7 @@ function site() {
   groundMesh.rotation.x=-Math.PI/2; groundMesh.position.y=-.2; groundMesh.receiveShadow=true; architecture.add(groundMesh);
   buildPrimaryFacade(outerFacade, mats);
   buildInnerStructure(structural, mats); buildRadialSupports(structural, mats);
+  buildSouthernInterior(structural, mats);
   cavea();
   const arenaSystem=buildArenaSystem(architecture,mats);
   hypogeum=arenaSystem.hypogeum;

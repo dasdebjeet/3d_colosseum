@@ -174,17 +174,9 @@ export function buildRadialSupports(group,mats){
    }
    for(let i=0;i<piers.length-1;i++){
     if(lane===3){
-     // The southern radial members descend from the outer pier toward the
-     // arena-side pier. Build each span in 3D so the fall is visible in an
-     // oblique/side view, not merely implied by the plan geometry.
-     const inner=piers[i],outer=piers[i+1];
-     const dx=outer.x-inner.x,dy=outer.top-inner.top,dz=outer.z-inner.z;
-     const length=Math.hypot(dx,dy,dz);
-     const beam=new THREE.Mesh(new THREE.BoxGeometry(length+.55,.88,1.95),mats.tufa);
-     beam.name=`Southern radial support | sloped tie beam ${i+1} | outer pier down to arena-side pier | ${side<0?"left":"right"}`;
-     beam.position.set((inner.x+outer.x)/2,(inner.top+outer.top)/2,(inner.z+outer.z)/2);
-     beam.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0),new THREE.Vector3(dx,dy,dz).normalize());
-     beam.castShadow=true;beam.receiveShadow=true;group.add(beam);
+     // The southern collapse is represented by the connected radial masonry
+     // panels built in southern-interior.js. Do not add a separate row of
+     // narrow sloping tie beams across this lane.
     }else{
      radialArchBridge(group,
       `Radial stair support | lane ${lane+1} | ${side<0?"left":"right"} | relieving arch ${i+1}`,
