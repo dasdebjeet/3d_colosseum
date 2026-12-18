@@ -76,51 +76,53 @@ function annularFloor(group,name,rx0,ry0,rx1,ry1,y,thickness,material,segments=6
   return mesh(group,name,v,idx,material);
 }
 function annularWall(group,name,rx,ry,innerOffset,outerOffset,z0,z1,material,segments=640,openSector=null){
-  // Build the annular bearing wall as separate arc segments, leaving full
-  // radial throats at the exact vomitorium centre-lines.
+  // Build the annular bearing wall as individual curved masonry bays.
+  // Each segment follows the same 80-bay register as the radial partitions,
+  // while passage throats and the southern collapse remain fully open.
   const passageAngles=[0,Math.PI/2,Math.PI,3*Math.PI/2,...SMALL_VOMITORIA_ANGLES];
-  // Use the true local tangent radius at each opening. A geometric-mean
-  // radius makes east/west openings too narrow on this elongated ellipse.
-  // 3.10 m half-clearance leaves the stair cheek-wall envelope unobstructed.
   const cuts=passageAngles.map(a=>{
     const tangentRadius=Math.hypot(rx*Math.sin(a),ry*Math.cos(a));
     const halfAngle=Math.asin(Math.min(.99,3.10/tangentRadius));
     return [a-halfAngle,a+halfAngle];
   });
-  if(openSector)cuts.push(openSector);
-  cuts.sort((a,b)=>a[0]-b[0]);
-  const pieces=[];
-  let cursor=0;
-  for(const [a0,a1] of cuts){
-    const lo=Math.max(0,a0),hi=Math.min(Math.PI*2,a1);
-    if(lo>cursor)pieces.push([cursor,lo]);
-    cursor=Math.max(cursor,hi);
-  }
-  if(cursor<Math.PI*2)pieces.push([cursor,Math.PI*2]);
-  // Handle the wraparound opening at 0/2π by trimming both ends.
-  const trim=cuts.find(([a])=>a<0);
-  const wrap=trim?trim[1]:0;
-  if(trim){
-    if(pieces.length)pieces[pieces.length-1][1]=Math.PI*2-wrap;
-    if(pieces.length)pieces[0][0]=wrap;
-  }
-  for(let part=0;part<pieces.length;part++){
-    const [a0,a1]=pieces[part];
-    if(a1-a0<.002)continue;
-    const steps=Math.max(4,Math.ceil(segments*(a1-a0)/(Math.PI*2)));
-    const v=[],idx=[],loops=[[innerOffset,z0],[outerOffset,z0],[innerOffset,z1],[outerOffset,z1]];
-    for(const [offset,z] of loops)for(let i=0;i<=steps;i++){
-      const a=a0+(a1-a0)*i/steps,n=normalAt(rx,ry,a),p=ellipse(rx,ry,a).addScaledVector(n,offset);
-      v.push(p.x,z,p.z);
+  const bayAngle=2*Math.PI/BAYS;
+  for(let bay=0;bay<BAYS;bay++){
+    const bayStart=bay*bayAngle+.0018;
+    const bayEnd=(bay+1)*bayAngle-.0018;
+    const bayMid=(bayStart+bayEnd)/2;
+    if(openSector&&bayMid>=openSector[0]&&bayMid<=openSector[1])continue;
+    let pieces=[[bayStart,bayEnd]];
+    const allCuts=openSector?[...cuts,openSector]:cuts;
+    for(const [cut0,cut1] of allCuts){
+      for(const shift of [-Math.PI*2,0,Math.PI*2]){
+        const lo=cut0+shift,hi=cut1+shift;
+        pieces=pieces.flatMap(([p0,p1])=>{
+          if(hi<=p0||lo>=p1)return [[p0,p1]];
+          const remain=[];
+          if(lo>p0)remain.push([p0,lo]);
+          if(hi<p1)remain.push([hi,p1]);
+          return remain;
+        });
+      }
     }
-    const stride=steps+1,f=(a,b,c,d)=>idx.push(a,b,c,a,c,d);
-    for(let i=0;i<steps;i++){const j=i+1;
-      f(i,j,stride+j,stride+i);f(2*stride+i,3*stride+i,3*stride+j,2*stride+j);
-      f(i,2*stride+i,2*stride+j,j);f(stride+j,3*stride+j,3*stride+i,stride+i);
+    for(let part=0;part<pieces.length;part++){
+      const [a0,a1]=pieces[part];
+      if(a1-a0<.001)continue;
+      const steps=Math.max(3,Math.ceil(segments*(a1-a0)/(Math.PI*2)));
+      const v=[],idx=[],loops=[[innerOffset,z0],[outerOffset,z0],[innerOffset,z1],[outerOffset,z1]];
+      for(const [offset,z] of loops)for(let i=0;i<=steps;i++){
+        const a=a0+(a1-a0)*i/steps,n=normalAt(rx,ry,a),p=ellipse(rx,ry,a).addScaledVector(n,offset);
+        v.push(p.x,z,p.z);
+      }
+      const stride=steps+1,f=(a,b,c,d)=>idx.push(a,b,c,a,c,d);
+      for(let i=0;i<steps;i++){const j=i+1;
+        f(i,j,stride+j,stride+i);f(2*stride+i,3*stride+i,3*stride+j,2*stride+j);
+        f(i,2*stride+i,2*stride+j,j);f(stride+j,3*stride+j,3*stride+i,stride+i);
+      }
+      f(0,stride,3*stride,2*stride);const e=steps;f(e,2*stride+e,3*stride+e,stride+e);
+      const wall=mesh(group,name,v,idx,material);
+      wall.name=name+` | radial bay ${bay+1} | segment ${part+1}`;
     }
-    f(0,stride,3*stride,2*stride);const e=steps;f(e,2*stride+e,3*stride+e,stride+e);
-    const wall=mesh(group,name,v,idx,material);
-    wall.name=name+` | uninterrupted arc segment ${part+1}`;
   }
 }
 function archRing(group,name,center,tangent,normal,width,rise,spring,depth,material,steps=16){
