@@ -1,4 +1,5 @@
 name: Colosseum — Three.js feature preview
+# Rebuild trigger: restore preview from the requested known-good revision.
 
 on:
   push:
