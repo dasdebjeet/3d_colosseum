@@ -132,7 +132,9 @@ function buildUnderstructure(parent,mats){
   // curved perimeter service ambulatory. Their lengths follow the ellipse,
   // rather than terminating at an arbitrary rectangular basement wall.
   for(const x of PASSAGE_XS){
-    const edgeZ=20.4*Math.sqrt(Math.max(.12,1-(x/38)**2));
+    // Stop exactly at the inner edge of the annular service gallery so each
+    // passage floor and its cheek walls physically discharge into that route.
+    const edgeZ=20.6*Math.sqrt(Math.max(.12,1-(x/36.6)**2));
     for(const side of [-1,1]){
       const start=side*2.0,end=side*edgeZ,length=Math.abs(end-start);
       const mid=(start+end)/2,width=2.72,height=springY-wallBottom;
@@ -147,8 +149,10 @@ function buildUnderstructure(parent,mats){
     }
   }
 
-  // Eight shafts align exactly with the eight deck apertures. The masonry
-  // wells are continuous to the underside of the deck; the timber machinery
+  // Eight shafts align exactly with the eight deck apertures. Their masonry
+  // wells rise to a stone bearing frame immediately below the timber deck;
+  // the frame transfers load around each opening without closing the shaft.
+  // The timber machinery
   // remains inside each clear shaft, not suspended above the passage network.
   for(let i=0;i<LIFT_XS.length;i++){
     const x=LIFT_XS[i],well=3.62,wall=.24,top=1.48;
@@ -159,6 +163,15 @@ function buildUnderstructure(parent,mats){
       box(group,"Hypogeum lift "+(i+1)+" | shaft end wall",
         x,(wallBottom+top)/2,side*(well/2-wall/2),
         well-wall,top-wallBottom,wall,mats.concrete);
+    }
+    const frameY=1.39,frameThickness=.22,frameOuter=4.28,frameInner=3.44;
+    const frameHalf=(frameOuter-frameInner)/2;
+    const frameOffset=(frameOuter+frameInner)/4;
+    for(const side of [-1,1]){
+      box(group,"Hypogeum lift "+(i+1)+" | deck bearing frame long side",
+        x,frameY,side*frameOffset,frameOuter,frameThickness,frameHalf,mats.pale);
+      box(group,"Hypogeum lift "+(i+1)+" | deck bearing frame short side",
+        x+side*frameOffset,frameY,0,frameHalf,frameThickness,frameInner,mats.pale);
     }
     const postOffset=2.08;
     for(const dx of [-postOffset,postOffset])for(const dz of [-postOffset,postOffset]){

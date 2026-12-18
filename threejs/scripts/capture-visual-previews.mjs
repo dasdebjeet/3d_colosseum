@@ -708,15 +708,18 @@ try {
 
   await desktop.evaluate(() => {
     const v = window.__colosseumVisualCapture;
+    // Cut through the arena's long axis and frame the inner edge, rather
+    // than looking across the full cavea slab. This exposes the actual deck,
+    // threshold ramp, ambulatory bearing and lift-shaft junction together.
     const cut = v.sectionPlane.clone();
     cut.normal.set(0, 0, 1);
     cut.constant = 0;
     v.allMaterials.forEach(material => { material.clippingPlanes = [cut]; material.clipShadows = true; });
     v.camera.up.set(0, 1, 0);
-    v.camera.fov = 36;
-    v.camera.position.set(0, 34, 104);
-    v.controls.target.set(0, 2.2, 0);
-    v.camera.lookAt(0, 2.2, 0);
+    v.camera.fov = 27;
+    v.camera.position.set(0, 10, 76);
+    v.controls.target.set(0, -1.2, 0);
+    v.camera.lookAt(0, -1.2, 0);
     v.camera.updateProjectionMatrix();
     v.controls.dispatchEvent({ type: "change" });
   });
