@@ -47,18 +47,20 @@ function buildConcentricHypogeumWalls(group,mats){
     group.add(wall);
     const openings=[];
     for(const x of LIFT_XS){
-      const ratio=THREE.MathUtils.clamp(x/ring.rx,-.999,.999);
+      if(Math.abs(x)>=ring.rx)continue;
+      const ratio=x/ring.rx;
       const z=ring.rz*Math.sqrt(1-ratio*ratio);
-      openings.push([x,z],[x,-z]);
+      openings.push([x,z,passageHalfWidth],[x,-z,passageHalfWidth]);
     }
-    // The long-axis spine crosses each elliptical wall at its two ends.
-    openings.push([ring.rx,0],[-ring.rx,0]);
+    // The long-axis spine crosses each elliptical wall at its two ends;
+    // its wider opening matches the four-metre service corridor.
+    openings.push([ring.rx,0,2.12],[-ring.rx,0,2.12]);
     for(let i=0;i<steps;i++){
       const a0=i/steps*Math.PI*2,a1=(i+1)/steps*Math.PI*2;
       const p0=new THREE.Vector3(ring.rx*Math.cos(a0),0,ring.rz*Math.sin(a0));
       const p1=new THREE.Vector3(ring.rx*Math.cos(a1),0,ring.rz*Math.sin(a1));
       const mid=p0.clone().add(p1).multiplyScalar(.5);
-      if(openings.some(([ox,oz])=>Math.hypot(mid.x-ox,mid.z-oz)<passageHalfWidth))continue;
+      if(openings.some(([ox,oz,halfWidth])=>Math.hypot(mid.x-ox,mid.z-oz)<halfWidth))continue;
       const dx=p1.x-p0.x,dz=p1.z-p0.z,length=Math.hypot(dx,dz)+.045;
       const segment=new THREE.Mesh(new THREE.BoxGeometry(length,height,thickness),mats.tufa);
       segment.name="Hypogeum | "+ring.name+" elliptical wall voussoir course";
