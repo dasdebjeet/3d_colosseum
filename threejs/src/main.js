@@ -947,6 +947,17 @@ let savedInteriorView = null;
 let savedInteriorStatus = "";
 let interiorViewActive = false;
 const interiorButton = document.querySelector("#view-arena-interior");
+// Apply a saved camera pose without allowing OrbitControls' previous
+// damping/pan deltas to pull the camera away from the requested position.
+// This is especially important when exiting a preset after the user has orbited.
+function applyCameraPose(position, target) {
+  const wasDamping = controls.enableDamping;
+  controls.enableDamping = false;
+  camera.position.copy(position);
+  controls.target.copy(target);
+  controls.update(); // with damping disabled, clears pending orbit/pan deltas
+  controls.enableDamping = wasDamping;
+}
 function setInteriorView(active) {
   if (active) {
     if (document.querySelector("#toggle-section").getAttribute("aria-pressed") === "true") {
@@ -955,16 +966,14 @@ function setInteriorView(active) {
     savedInteriorView = { position: camera.position.clone(), target: controls.target.clone() };
     savedInteriorStatus = status.textContent;
     const view = arenaInteriorView();
-    camera.position.copy(view.position);
-    controls.target.copy(view.target);
+    applyCameraPose(view.position, view.target);
     interiorViewActive = true;
     interiorButton.setAttribute("aria-pressed", "true");
     interiorButton.textContent = "Exit arena view";
     status.textContent = "Arena interior · camera at arena-floor level";
   } else {
     if (savedInteriorView) {
-      camera.position.copy(savedInteriorView.position);
-      controls.target.copy(savedInteriorView.target);
+      applyCameraPose(savedInteriorView.position, savedInteriorView.target);
     }
     savedInteriorView = null;
     interiorViewActive = false;
@@ -973,7 +982,6 @@ function setInteriorView(active) {
     status.textContent = savedInteriorStatus || "Blender-derived architecture";
     savedInteriorStatus = "";
   }
-  controls.update();
 }
 interiorButton.addEventListener("click", () => setInteriorView(!interiorViewActive));
 const initial=exteriorView();

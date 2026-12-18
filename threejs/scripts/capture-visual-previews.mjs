@@ -67,6 +67,10 @@ try {
 
   // Dedicated arena-interior camera control: verify it moves the camera
   // inside the arena and that the second click restores the previous view.
+  const beforeInteriorState = await desktop.evaluate(() => ({
+    position: window.__colosseumVisualCapture.camera.position.toArray(),
+    target: window.__colosseumVisualCapture.controls.target.toArray()
+  }));
   await desktop.locator("#view-arena-interior").click();
   await desktop.waitForTimeout(350);
   const insideState = await desktop.evaluate(() => ({
@@ -81,8 +85,18 @@ try {
     "Dedicated interior arena camera from arena-floor height facing the cavea and seating bowl");
   await desktop.locator("#view-arena-interior").click();
   await desktop.waitForTimeout(250);
-  const restoredState = await desktop.locator("#view-arena-interior").getAttribute("aria-pressed");
-  if (restoredState !== "false") errors.push({type:"arena-interior-view",message:"Inside arena button did not restore its inactive state"});
+  const restoredState = await desktop.evaluate(() => ({
+    pressed: document.querySelector("#view-arena-interior").getAttribute("aria-pressed"),
+    position: window.__colosseumVisualCapture.camera.position.toArray(),
+    target: window.__colosseumVisualCapture.controls.target.toArray()
+  }));
+  const poseError = Math.max(
+    ...restoredState.position.map((value, index) => Math.abs(value - beforeInteriorState.position[index])),
+    ...restoredState.target.map((value, index) => Math.abs(value - beforeInteriorState.target[index]))
+  );
+  if (restoredState.pressed !== "false" || poseError > 0.01) {
+    errors.push({type:"arena-interior-view",message:"Exit arena view did not restore the previous camera pose",state:restoredState,poseError});
+  }
 
 
   // Reference 20 (Gualtani, 1805): inspect the complete elliptical plan and
