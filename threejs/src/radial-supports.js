@@ -62,7 +62,7 @@ function buildCaveaRadialMasonry(group,material){
     if(angle>collapseStart&&angle<collapseEnd){collapsed=true;break;}
    }
    if(collapsed)continue;
-   // The lowest cavea register opens into the sixteen lift-aligned hypogeum passage mouths.
+   // The lowest cavea register opens into the fourteen hypogeum routes.
    // Each portal is aligned to the inner elliptical face of the radial
    // masonry (46 x 30 m); upper registers remain continuous to carry seating.
    const hypogeumPortal=register===0&&[...[-28,-20,-12,-4,4,12,20,28].flatMap(x=>{
@@ -99,10 +99,7 @@ function buildCaveaRadialMasonry(group,material){
    // register retains a shallow relief; upper registers retain arched reliefs.
    const opening=new THREE.Path(),half=register===0?1.75:2.45;
    const openingSpring=register===0?baseY+.32:baseY+2.45;
-   // The lowest relief must clear the full lift-passage section. Its crown
-   // reaches above the passage vault spring, otherwise the upper half of the
-   // front/back tunnel mouth remains buried behind this radial partition.
-   const openingRise=register===0?1.72:2.40;
+   const openingRise=register===0?.62:2.40;
    opening.moveTo(-half,baseY-.05);
    opening.lineTo(-half,openingSpring);
    opening.quadraticCurveTo(0,openingSpring+openingRise,half,openingSpring);
