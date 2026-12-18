@@ -196,9 +196,12 @@ export function buildPrimaryFacade(group, mats) {
       // Keep the northern standing shell on its original continuous arc.
       // In the south, restore only the bay piers documented by the survivor
       // map; the absent bays remain open and the outer ambulatory is not rebuilt.
-      const survives=south
-        ? SURVIVORS[level].includes(i)
-        : angle>=start&&angle<=end;
+      // The southern outer arcade wall is intentionally removed for this
+      // reconstruction phase. Keep the two historic end buttresses below;
+      // expose the inner radial/annular structure instead of rebuilding a
+      // perimeter shell from isolated piers and arches.
+      if(south) continue;
+      const survives=angle>=start&&angle<=end;
       if(!survives) continue;
       const p=ellipse(ex,ez,angle);
       const tangent=new THREE.Vector3(-ex*Math.sin(angle),0,ez*Math.cos(angle)).normalize();
