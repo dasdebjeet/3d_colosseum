@@ -49,6 +49,38 @@ function southernBay(i, level) {
   if (inPassage(a)) return null;
   return { n, a0, a1, a };
 }
+
+const NORTH_START = DEG(15);
+const NORTH_END = DEG(165);
+
+function addNorthernAnnularWall(group, mats, level, row, yBottom, yTop) {
+  const [rx, rz] = ringRadii(row);
+  const bayStep = Math.PI * 2 / RADIAL_BAYS;
+  const passages = [0, Math.PI / 2, Math.PI, Math.PI * 1.5, .62, 2.50];
+  for (let i = 0; i < RADIAL_BAYS; i++) {
+    const a0 = i * bayStep;
+    const a1 = (i + 1) * bayStep;
+    const a = (a0 + a1) * .5;
+    if (a < NORTH_START || a > NORTH_END) continue;
+    if (inPassage(a)) continue;
+    const tangent = tangentAt(rx, rz, a);
+    const normal = normalAt(rx, rz, a);
+    const arcLength = (a1 - a0) * Math.hypot(rx * Math.sin(a), rz * Math.cos(a));
+    const center = new THREE.Vector3(rx * Math.cos(a), (yBottom + yTop) * .5, rz * Math.sin(a));
+    center.addScaledVector(normal, BEARING);
+    const wall = new THREE.Mesh(
+      new THREE.BoxGeometry(Math.max(1, arcLength - .24), yTop - yBottom, 2.8),
+      i % 5 === 0 ? mats.pale : mats.tufa
+    );
+    wall.name = `North interior | Level ${level} | annular bearing wall segment | bay ${i + 1}`;
+    wall.position.copy(center);
+    wall.rotation.y = Math.atan2(-tangent.z, tangent.x);
+    wall.castShadow = true;
+    wall.receiveShadow = true;
+    group.add(wall);
+  }
+}
+
 function addLoadBearingPiers(group, mats, level, row, yBottom) {
   const [rx, rz] = ringRadii(row);
   // Match every retained annular segment to the same radial partition bay.
@@ -132,6 +164,7 @@ export function buildSouthernInterior(group, mats) {
     { level: 3, row: 36, bottom: 19.24, top: 19.98 }
   ];
   for (const item of levels) {
+    addNorthernAnnularWall(group, mats, item.level, item.row, item.bottom, item.top);
     addLoadBearingPiers(group, mats, item.level, item.row, item.bottom);
     addBrokenAnnularWall(group, mats, item.level, item.row, item.bottom, item.top);
   }
