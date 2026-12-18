@@ -12,8 +12,10 @@ function tangentAt(rx, rz, angle) {
   return new THREE.Vector3(-rx * Math.sin(angle), 0, rz * Math.cos(angle)).normalize();
 }
 
-function normalAt(angle) {
-  return new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle)).normalize();
+function normalAt(rx, rz, angle) {
+  // The true ellipse normal is perpendicular to the local tangent; using the
+  // centre-to-point radius here would skew the buttress extrusion.
+  return new THREE.Vector3(Math.cos(angle) / rx, 0, Math.sin(angle) / rz).normalize();
 }
 
 function addSolidSlab(group, name, corners, topY, thickness, material) {
@@ -68,7 +70,7 @@ function buildBatteredButtress(group, name, angle, widthAtBase, widthAtTop, heig
   const rx = 99, rz = 83;
   const point = ellipsePoint(rx, rz, angle);
   const tangent = tangentAt(rx, rz, angle);
-  const normal = normalAt(angle);
+  const normal = normalAt(rx, rz, angle);
   const inward = normal.clone().negate();
   const halfBase = widthAtBase / 2;
   const halfTop = widthAtTop / 2;
@@ -205,15 +207,16 @@ export function buildSouthernForecourt(parent, mats) {
   // Restore the double crepidine as two distinct 38 cm treads with 19 cm
   // risers. These are modernly exposed/reinstated base steps, not ancient
   // replacement walls or a continuation of the missing outer arcades.
-  addSectorBand(forecourt, "Southern crepidine | lower tread", 99.0, 83.0, 99.38, 83.38, 0.30, 0.19, mats.pale, angularSegments);
-  addSectorBand(forecourt, "Southern crepidine | upper tread", 99.38, 83.38, 99.76, 83.76, 0.11, 0.19, mats.pale, angularSegments);
+  addSectorBand(forecourt, "Southern crepidine | inner tread", 99.0, 83.0, 99.38, 83.38, 0.30, 0.19, mats.pale, angularSegments);
+  addSectorBand(forecourt, "Southern crepidine | outer tread", 99.38, 83.38, 99.76, 83.76, 0.11, 0.19, mats.pale, angularSegments);
 
   // The official 2026 scheme uses 44 extruded, 40 cm-high pillar imprints.
   // Two rows recall the two lost ambulatory rings without reconstructing them.
   const imprintRows = [0.30, 0.70];
   for (let row = 0; row < imprintRows.length; row++) {
     for (let i = 0; i < 22; i++) {
-      const angle = SOUTH_START + SOUTH_SPAN * (i + 0.5) / 22;
+      const endMargin = THREE.MathUtils.degToRad(5);
+      const angle = SOUTH_START + endMargin + (SOUTH_SPAN - 2 * endMargin) * (i + 0.5) / 22;
       const t = imprintRows[row];
       const rx = innerRx + (outerRx - innerRx) * t;
       const rz = innerRz + (outerRz - innerRz) * t;
@@ -234,7 +237,7 @@ export function buildSouthernForecourt(parent, mats) {
     const marker = addOrientedMarker(
       forecourt,
       "Southern forecourt | flush route marker " + (i + 1) + " of 8",
-      rx, rz, angle, 3.0, 2.4, 0.06, -0.08, mats.concrete
+      rx, rz, angle, 3.0, 2.4, 0.14, -0.22, mats.concrete
     );
     marker.userData = { modernInterpretation: true, purpose: "accessible route / circulation node", flush: true };
   }
