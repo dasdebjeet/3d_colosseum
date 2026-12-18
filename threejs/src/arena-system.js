@@ -2,7 +2,7 @@ import * as THREE from "three";
 
 const ARENA_RX=43, ARENA_RZ=27;
 const LIFT_XS=Array.from({length:8},(_,i)=>-28+i*8);
-const PASSAGE_XS=[-24,-16,-8,0,8,16,24];
+// One radial tunnel is centred on each lift shaft; the passage and shaft\n// share the same x-axis so the route enters the actual lift doorway.\nconst PASSAGE_XS=LIFT_XS;
 
 function box(group,name,x,y,z,sx,sy,sz,material){
   const mesh=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);
@@ -231,7 +231,7 @@ function buildUnderstructure(parent,mats){
         x,-2.13,-.9+slat*.30,2.3,.06,.10,mats.pale);
     }
   }
-  group.userData={liftCount:8,lateralPassageCount:14,centralSpine:true,integratedBearingCollar:true};
+  group.userData={liftCount:8,lateralPassageCount:16,centralSpine:true,integratedBearingCollar:true};
   return group;
 }
 function buildAmbulatory(parent,mats){
