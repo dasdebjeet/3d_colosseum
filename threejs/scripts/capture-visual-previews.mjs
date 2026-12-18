@@ -32,7 +32,7 @@ async function openPreview(page) {
 }
 
 async function capture(page, name, description) {
-  const viewportOnly = /^(02-section-cut|03-section-oblique|07-cavea-tiers|08-radial-vaults-circulation|09-seating-substructure-detail|12-reference14-annular-circulation|13-reference14-seating-load|14-reference12-northern-vomitorium-seating|15-secondary-vomitoria-seating-exit|16-secondary-vomitoria-gallery-junction|17-secondary-vomitorium-inward-stair|10-plan-reference20|11-elevation-reference20|19-top-cardinal-stairs-both-layers|20-top-cardinal-stairs-seating-only|21-top-cardinal-stairs-structure-only|22-top-cardinal-stairs-both-hidden|23-cardinal-east-stair-junction|24-cardinal-north-stair-junction|25-cardinal-west-stair-junction|26-cardinal-south-stair-junction|27-hypogeum-plan|28-hypogeum-side-section|29-hypogeum-oblique|30-arena-hypogeum-section)$/.test(name);
+  const viewportOnly = /^(02-section-cut|03-section-oblique|07-cavea-tiers|08-radial-vaults-circulation|09-seating-substructure-detail|12-reference14-annular-circulation|13-reference14-seating-load|14-reference12-northern-vomitorium-seating|15-secondary-vomitoria-seating-exit|16-secondary-vomitoria-gallery-junction|17-secondary-vomitorium-inward-stair|10-plan-reference20|11-elevation-reference20|19-top-cardinal-stairs-both-layers|20-top-cardinal-stairs-seating-only|21-top-cardinal-stairs-structure-only|22-top-cardinal-stairs-both-hidden|23-cardinal-east-stair-junction|24-cardinal-north-stair-junction|25-cardinal-west-stair-junction|26-cardinal-south-stair-junction|27-hypogeum-plan|28-hypogeum-side-section|29-hypogeum-oblique|30-arena-hypogeum-section|31-arena-interior-view)$/.test(name);
   if (viewportOnly) {
     await page.locator("#viewport").screenshot({
       path: `${out}/${name}.png`,
@@ -64,6 +64,26 @@ desktop.on("requestfailed", request => {
 try {
   await openPreview(desktop);
   await capture(desktop, "01-exterior-front", "Full-HD viewport exterior camera, desktop");
+
+  // Dedicated arena-interior camera control: verify it moves the camera
+  // inside the arena and that the second click restores the previous view.
+  await desktop.locator("#view-arena-interior").click();
+  await desktop.waitForTimeout(350);
+  const insideState = await desktop.evaluate(() => ({
+    pressed: document.querySelector("#view-arena-interior").getAttribute("aria-pressed"),
+    y: window.__colosseumVisualCapture.camera.position.y,
+    status: document.querySelector("#model-status").textContent
+  }));
+  if (insideState.pressed !== "true" || insideState.y > 12) {
+    errors.push({type:"arena-interior-view",message:"Inside arena button did not place the camera at arena-floor height",state:insideState});
+  }
+  await capture(desktop, "31-arena-interior-view",
+    "Dedicated interior arena camera from arena-floor height facing the cavea and seating bowl");
+  await desktop.locator("#view-arena-interior").click();
+  await desktop.waitForTimeout(250);
+  const restoredState = await desktop.locator("#view-arena-interior").getAttribute("aria-pressed");
+  if (restoredState !== "false") errors.push({type:"arena-interior-view",message:"Inside arena button did not restore its inactive state"});
+
 
   // Reference 20 (Gualtani, 1805): inspect the complete elliptical plan and
   // the principal façade elevation from stable, repeatable orthogonal-like views.
@@ -451,6 +471,8 @@ try {
     v.arena.visible = false;
     v.podium.visible = false;
     v.hypogeum.visible = true;
+    const vaults = v.hypogeum.getObjectByName("Hypogeum | barrel vaults");
+    if (vaults) vaults.visible = false;
     v.seating.visible = false;
     v.structural.visible = false;
     v.controls.enabled = false;
@@ -470,6 +492,8 @@ try {
 
   await desktop.evaluate(() => {
     const v = window.__colosseumVisualCapture;
+    const vaults = v.hypogeum.getObjectByName("Hypogeum | barrel vaults");
+    if (vaults) vaults.visible = true;
     const sideCut = v.sectionPlane.clone();
     sideCut.normal.set(0, 0, 1);
     sideCut.constant = 0;
@@ -549,7 +573,7 @@ try {
     capturedAt: new Date().toISOString(),
     screenshots: results,
     errors,
-    capture_complete: results.length === 30 && !errors.some(e => e.type.endsWith("pageerror")),
+    capture_complete: results.length === 31 && !errors.some(e => e.type.endsWith("pageerror")),
     visual_acceptance: "manual screenshot inspection required"
   };
   await writeFile(`${out}/visual-report.json`, JSON.stringify(report, null, 2));

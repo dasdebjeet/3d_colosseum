@@ -92,6 +92,51 @@ function addEllipseRingFloor(group, name, outerRx, outerRz, innerRx, innerRz, y,
   return mesh;
 }
 
+function addBarrelVault(group, name, axis, centerX, centerZ, length, halfWidth, springY, rise, thickness, material) {
+  const geometry = new THREE.BufferGeometry();
+  const vertices = [], indices = [];
+  const alongSteps = Math.max(8, Math.ceil(length / 1.25)), arcSteps = 32;
+  for (let shell=0; shell<2; shell++) {
+    const w = halfWidth + (shell===0 ? thickness : 0);
+    const h = rise + (shell===0 ? thickness : 0);
+    for (let j=0;j<=alongSteps;j++) {
+      const along = -length/2 + length*j/alongSteps;
+      for (let i=0;i<=arcSteps;i++) {
+        const a=Math.PI*i/arcSteps;
+        const cross=w*Math.cos(a), y=springY+h*Math.sin(a);
+        const x=axis==="x" ? centerX+along : centerX+cross;
+        const z=axis==="x" ? centerZ+cross : centerZ+along;
+        vertices.push(x,y,z);
+      }
+    }
+  }
+  const stride=arcSteps+1, layer=(alongSteps+1)*stride;
+  const quad=(a,b,c,d)=>indices.push(a,b,c,a,c,d);
+  for(let shell=0;shell<2;shell++){
+    const base=shell*layer;
+    for(let j=0;j<alongSteps;j++)for(let i=0;i<arcSteps;i++){
+      const a=base+j*stride+i,b=a+stride;
+      if(shell===0)quad(a,a+1,b+1,b); else quad(a,b,b+1,a+1);
+    }
+  }
+  for(let j=0;j<alongSteps;j++){
+    const a=j*stride,b=a+stride,c=layer+a,d=layer+b;
+    quad(a,b,d,c);
+    const e=a+arcSteps,f=b+arcSteps,g=c+arcSteps,h=d+arcSteps;
+    quad(e,g,h,f);
+  }
+  for(const j of [0,alongSteps]){
+    const base=j*stride, inner=layer+base;
+    for(let i=0;i<arcSteps;i++)quad(base+i,base+i+1,inner+i+1,inner+i);
+  }
+  geometry.setAttribute("position",new THREE.Float32BufferAttribute(vertices,3));
+  geometry.setIndex(indices);geometry.computeVertexNormals();geometry.computeBoundingSphere();
+  const shellMaterial=material.clone();shellMaterial.side=THREE.DoubleSide;
+  const mesh=new THREE.Mesh(geometry,shellMaterial);
+  mesh.name=name;mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
+  return mesh;
+}
+
 export function buildHypogeum(parent, mats) {
   const group = new THREE.Group();
   group.name = "Hypogeum | service spine, lateral passages and lift machinery";
@@ -101,6 +146,11 @@ export function buildHypogeum(parent, mats) {
   const floorY = -5.22, wallBottom = -5.12, wallTop = -1.92;
   const wallHeight = wallTop - wallBottom;
   const passageWidth = 2.35;
+  const passageSpringY = -3.98;
+  const passageWallHeight = passageSpringY - wallBottom;
+  const vaults = new THREE.Group();
+  vaults.name = "Hypogeum | barrel vaults";
+  group.add(vaults);
 
   // The underground footprint follows the arena's long elliptical plan rather
   // than a detached rectangular basement. Keep the masonry below the arena datum.
@@ -124,10 +174,27 @@ export function buildHypogeum(parent, mats) {
   for (const [a,b] of spineSegments) {
     for (const side of [-1,1]) {
       addBox(group, "Hypogeum | axial service-spine cheek wall",
-        (a+b)/2, wallBottom+wallHeight/2, side*2.05, b-a, wallHeight, .48, mats.tufa);
+        (a+b)/2, wallBottom+passageWallHeight/2, side*2.05, b-a, passageWallHeight, .48, mats.tufa);
     }
   }
   addBox(group, "Hypogeum | axial service-spine paving", 0, floorY, 0, 75.5, .18, 3.25, mats.pale);
+  // Barrel vaults cover the axial spine in independent bays. Openings are
+  // deliberately left at every lateral junction and every lift shaft.
+  const liftXs = Array.from({length:8},(_,i)=>-28+i*8);
+  for (const [a,b] of spineSegments) {
+    let pieces=[[a,b]];
+    for (const liftX of liftXs) {
+      pieces=pieces.flatMap(([lo,hi])=>{
+        const cut0=liftX-1.62,cut1=liftX+1.62,out=[];
+        if(cut0>lo)out.push([lo,Math.min(cut0,hi)]);
+        if(cut1<hi)out.push([Math.max(cut1,lo),hi]);
+        return out.filter(([x0,x1])=>x1-x0>.35);
+      });
+    }
+    for(const [lo,hi] of pieces) addBarrelVault(vaults,
+      "Hypogeum | axial spine barrel vault bay", "x", (lo+hi)/2, 0,
+      hi-lo, 1.625, passageSpringY, 1.42, .30, mats.concrete);
+  }
 
   // Fourteen lateral passages, seven to either side of the main service spine.
   // Their arched mouths open directly into the spine; the outer ends connect to
@@ -137,8 +204,8 @@ export function buildHypogeum(parent, mats) {
       const z0 = side*2.0, z1 = side*15.0, midZ = (z0+z1)/2;
       for (const dx of [-1,1]) {
         addBox(group, "Hypogeum | lateral passage cheek",
-          x+dx*passageWidth/2, wallBottom+wallHeight/2, midZ,
-          .48, wallHeight, Math.abs(z1-z0), mats.tufa);
+          x+dx*passageWidth/2, wallBottom+passageWallHeight/2, midZ,
+          .48, passageWallHeight, Math.abs(z1-z0), mats.tufa);
       }
       addBox(group, "Hypogeum | lateral passage paving", x, floorY, midZ,
         passageWidth, .16, Math.abs(z1-z0), mats.pale);
@@ -147,13 +214,15 @@ export function buildHypogeum(parent, mats) {
         passageWidth, 1.12, -3.98, .62, mats.concrete);
       addArch(group, "Hypogeum | outer lateral passage arch",
         {x,z:side*15.0}, {x:1,z:0}, {x:0,z:1},
-        passageWidth, 1.12, -3.98, .62, mats.concrete);
+        passageWidth, 1.12, passageSpringY, .62, mats.concrete);
+      addBarrelVault(vaults, "Hypogeum | lateral passage barrel vault",
+        "z", x, side*8.5, 13.0, passageWidth/2, passageSpringY, 1.12, .28, mats.concrete);
       // Low holding bay at the outer end, with an open arched connection.
       addBox(group, "Hypogeum | lateral holding bay floor", x, floorY, side*17.0,
         5.6, .16, 3.2, mats.dark);
       for (const dx of [-3.0,3.0]) {
         addBox(group, "Hypogeum | holding bay return wall", x+dx,
-          wallBottom+wallHeight/2, side*17.0, .45, wallHeight, 3.0, mats.tufa);
+          wallBottom+passageWallHeight/2, side*17.0, .45, passageWallHeight, 3.0, mats.tufa);
       }
     }
   }
@@ -173,12 +242,12 @@ export function buildHypogeum(parent, mats) {
       x, wallBottom+wallHeight/2, z, length+.12, wallHeight, .62, mats.tufa);
     segment.rotation.y = -Math.atan2(tangent.z,tangent.x);
   }
-  addBox(group, "Hypogeum | perimeter circulation paving", 0, floorY, 0, 1, .12, 1, mats.pale).visible=false;
+  // The curved perimeter circulation route remains open to the service bays.
+
 
   // Eight arena trapdoors already exist in the deck. Each shaft is centred
   // precisely below one opening; masonry sides stop at the arena underside.
   // Open faces are retained for cage travel and access from the service spine.
-  const liftXs = Array.from({length:8},(_,i)=>-28+i*8);
   for (let i=0;i<liftXs.length;i++) {
     const x=liftXs[i], shaftW=2.62, shaftDepth=2.62, shaftTop=1.48;
     for (const side of [-1,1]) {

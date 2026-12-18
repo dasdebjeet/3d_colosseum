@@ -940,6 +940,42 @@ const exteriorView = () => narrowViewport()
 const sectionView = () => narrowViewport()
   ? { position: new THREE.Vector3(205, 54, 0), target: new THREE.Vector3(0, 13, 0) }
   : { position: new THREE.Vector3(44, 42, -105), target: new THREE.Vector3(0, 13, 0) };
+const arenaInteriorView = () => narrowViewport()
+  ? { position: new THREE.Vector3(0, 7.5, 0), target: new THREE.Vector3(0, 15, -58) }
+  : { position: new THREE.Vector3(0, 7.5, 0), target: new THREE.Vector3(0, 17, -78) };
+let savedInteriorView = null;
+let savedInteriorStatus = "";
+let interiorViewActive = false;
+const interiorButton = document.querySelector("#view-arena-interior");
+function setInteriorView(active) {
+  if (active) {
+    if (document.querySelector("#toggle-section").getAttribute("aria-pressed") === "true") {
+      document.querySelector("#toggle-section").click();
+    }
+    savedInteriorView = { position: camera.position.clone(), target: controls.target.clone() };
+    savedInteriorStatus = status.textContent;
+    const view = arenaInteriorView();
+    camera.position.copy(view.position);
+    controls.target.copy(view.target);
+    interiorViewActive = true;
+    interiorButton.setAttribute("aria-pressed", "true");
+    interiorButton.textContent = "Exit arena view";
+    status.textContent = "Arena interior · camera at arena-floor level";
+  } else {
+    if (savedInteriorView) {
+      camera.position.copy(savedInteriorView.position);
+      controls.target.copy(savedInteriorView.target);
+    }
+    savedInteriorView = null;
+    interiorViewActive = false;
+    interiorButton.setAttribute("aria-pressed", "false");
+    interiorButton.textContent = "Inside arena";
+    status.textContent = savedInteriorStatus || "Blender-derived architecture";
+    savedInteriorStatus = "";
+  }
+  controls.update();
+}
+interiorButton.addEventListener("click", () => setInteriorView(!interiorViewActive));
 const initial=exteriorView();
 camera.position.copy(initial.position);
 controls.target.copy(initial.target);
@@ -948,6 +984,11 @@ document.querySelector("#toggle-section").addEventListener("click",e=>{
   const active=e.currentTarget.getAttribute("aria-pressed")!=="true";
   e.currentTarget.setAttribute("aria-pressed",String(active));
   if(active){
+    if(interiorViewActive){
+      if(savedInteriorView){camera.position.copy(savedInteriorView.position);controls.target.copy(savedInteriorView.target);}
+      savedInteriorView=null;savedInteriorStatus="";interiorViewActive=false;
+      interiorButton.setAttribute("aria-pressed","false");interiorButton.textContent="Inside arena";
+    }
     savedSectionView={position:camera.position.clone(),target:controls.target.clone()};
     allMaterials.forEach(m=>{m.clippingPlanes=[sectionPlane];m.clipShadows=true;});
     if(groundMesh)groundMesh.visible=false;
@@ -975,6 +1016,10 @@ function zoomBy(factor){
 document.querySelector("#zoom-in").addEventListener("click",()=>zoomBy(.72));
 document.querySelector("#zoom-out").addEventListener("click",()=>zoomBy(1.38));
 document.querySelector("#reset-view").addEventListener("click",()=>{
+  if(interiorViewActive){
+    interiorViewActive=false;savedInteriorView=null;savedInteriorStatus="";
+    interiorButton.setAttribute("aria-pressed","false");interiorButton.textContent="Inside arena";
+  }
   const sectionActive=document.querySelector("#toggle-section").getAttribute("aria-pressed")==="true";
   if(sectionActive){const view=sectionView();camera.position.copy(view.position);controls.target.copy(view.target);}
   else{const view=exteriorView();camera.position.copy(view.position);controls.target.copy(view.target);}
