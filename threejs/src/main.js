@@ -859,9 +859,12 @@ function site() {
   const arena=arenaMesh;
   arena.name="Arena | elliptical timber deck with lift trapdoors";
   arena.position.y=1.56;arena.castShadow=true;arena.receiveShadow=true;architecture.add(arena);
-  podiumMesh=new THREE.Mesh(new THREE.TorusGeometry(1,.035,8,240),mats.pale);
-  const podium=podiumMesh;
-  podium.scale.set(43,1,27); podium.rotation.x=Math.PI/2; podium.position.y=2; architecture.add(podium);
+  // No raised continuous perimeter trim sits above the arena deck. The old
+  // elliptical torus read as a long beam suspended across the lift machinery
+  // in the interior view, so retain an empty inspection handle only.
+  podiumMesh=new THREE.Group();
+  podiumMesh.name="Arena | raised perimeter beam removed";
+  architecture.add(podiumMesh);
 }
 site();
 
