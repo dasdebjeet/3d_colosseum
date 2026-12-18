@@ -950,6 +950,7 @@ const arenaInteriorView = () => narrowViewport()
 let savedInteriorView = null;
 let savedInteriorStatus = "";
 let savedInteriorGroundVisibility = true;
+let savedInteriorArenaVisibility = true;
 let interiorViewActive = false;
 const interiorButton = document.querySelector("#view-arena-interior");
 // Apply a saved camera pose without allowing OrbitControls' previous
@@ -973,9 +974,12 @@ function setInteriorView(active) {
     savedInteriorView = { position: camera.position.clone(), target: controls.target.clone() };
     savedInteriorStatus = status.textContent;
     savedInteriorGroundVisibility = groundMesh ? groundMesh.visible : true;
-    // Match Section view: remove the site/foundation ground plane while
-    // looking from arena-floor level, then restore its prior state on exit.
+    savedInteriorArenaVisibility = arenaMesh ? arenaMesh.visible : true;
+    // Remove the site ground and the timber arena deck to expose the
+    // hypogeum directly from the arena-interior camera. Both are restored
+    // to their prior visibility when this view is exited.
     if (groundMesh) groundMesh.visible = false;
+    if (arenaMesh) arenaMesh.visible = false;
     const view = arenaInteriorView();
     applyCameraPose(view.position, view.target);
     interiorViewActive = true;
@@ -987,7 +991,9 @@ function setInteriorView(active) {
       applyCameraPose(savedInteriorView.position, savedInteriorView.target);
     }
     if (groundMesh) groundMesh.visible = savedInteriorGroundVisibility;
+    if (arenaMesh) arenaMesh.visible = savedInteriorArenaVisibility;
     savedInteriorGroundVisibility = true;
+    savedInteriorArenaVisibility = true;
     savedInteriorView = null;
     interiorViewActive = false;
     interiorButton.setAttribute("aria-pressed", "false");
@@ -1008,7 +1014,10 @@ document.querySelector("#toggle-section").addEventListener("click",e=>{
     if(interiorViewActive){
       if(savedInteriorView){camera.position.copy(savedInteriorView.position);controls.target.copy(savedInteriorView.target);}
       savedInteriorView=null;savedInteriorStatus="";interiorViewActive=false;
-      // Section view takes over the scene cut and keeps the ground hidden.
+      // Section view takes over: restore the arena deck, but keep the
+      // ground hidden as required by the section cut.
+      if(arenaMesh)arenaMesh.visible=savedInteriorArenaVisibility;
+      savedInteriorArenaVisibility=true;
       savedInteriorGroundVisibility=true;
       interiorButton.setAttribute("aria-pressed","false");interiorButton.textContent="Inside arena";
     }
@@ -1041,7 +1050,8 @@ document.querySelector("#zoom-out").addEventListener("click",()=>zoomBy(1.38));
 document.querySelector("#reset-view").addEventListener("click",()=>{
   if(interiorViewActive){
     if(groundMesh)groundMesh.visible=savedInteriorGroundVisibility;
-    savedInteriorGroundVisibility=true;
+    if(arenaMesh)arenaMesh.visible=savedInteriorArenaVisibility;
+    savedInteriorGroundVisibility=true;savedInteriorArenaVisibility=true;
     interiorViewActive=false;savedInteriorView=null;savedInteriorStatus="";
     interiorButton.setAttribute("aria-pressed","false");interiorButton.textContent="Inside arena";
   }
