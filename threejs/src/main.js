@@ -940,9 +940,13 @@ const exteriorView = () => narrowViewport()
 const sectionView = () => narrowViewport()
   ? { position: new THREE.Vector3(205, 54, 0), target: new THREE.Vector3(0, 13, 0) }
   : { position: new THREE.Vector3(44, 42, -105), target: new THREE.Vector3(0, 13, 0) };
+// Keep the camera above the timber arena deck and inside its elliptical
+// footprint. Aim at the lower/middle cavea, not the far outer foundation.
+// The southern/northern viewing axis also avoids the eight lift openings
+// distributed along the arena's east-west centreline.
 const arenaInteriorView = () => narrowViewport()
-  ? { position: new THREE.Vector3(0, 7.5, 0), target: new THREE.Vector3(0, 15, -58) }
-  : { position: new THREE.Vector3(0, 7.5, 0), target: new THREE.Vector3(0, 17, -78) };
+  ? { position: new THREE.Vector3(0, 5.5, 12), target: new THREE.Vector3(0, 13, -40) }
+  : { position: new THREE.Vector3(0, 5.5, 12), target: new THREE.Vector3(0, 14, -44) };
 let savedInteriorView = null;
 let savedInteriorStatus = "";
 let interiorViewActive = false;
@@ -957,6 +961,8 @@ function applyCameraPose(position, target) {
   controls.target.copy(target);
   controls.update(); // with damping disabled, clears pending orbit/pan deltas
   controls.enableDamping = wasDamping;
+  // Keep the camera's near plane clear of the deck/foundation while entering
+  // or leaving the arena preset; never move the model or its foundations.
 }
 function setInteriorView(active) {
   if (active) {
@@ -1029,9 +1035,8 @@ document.querySelector("#reset-view").addEventListener("click",()=>{
     interiorButton.setAttribute("aria-pressed","false");interiorButton.textContent="Inside arena";
   }
   const sectionActive=document.querySelector("#toggle-section").getAttribute("aria-pressed")==="true";
-  if(sectionActive){const view=sectionView();camera.position.copy(view.position);controls.target.copy(view.target);}
-  else{const view=exteriorView();camera.position.copy(view.position);controls.target.copy(view.target);}
-  controls.update();
+  if(sectionActive){const view=sectionView();applyCameraPose(view.position,view.target);}
+  else{const view=exteriorView();applyCameraPose(view.position,view.target);}
 });
 const full=document.querySelector("#fullscreen");
 full.addEventListener("click",async()=>{

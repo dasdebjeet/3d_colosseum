@@ -78,8 +78,20 @@ try {
     y: window.__colosseumVisualCapture.camera.position.y,
     status: document.querySelector("#model-status").textContent
   }));
-  if (insideState.pressed !== "true" || insideState.y > 12) {
-    errors.push({type:"arena-interior-view",message:"Inside arena button did not place the camera at arena-floor height",state:insideState});
+  const insideGeometryState = await desktop.evaluate(() => {
+    const c = window.__colosseumVisualCapture.camera;
+    const t = window.__colosseumVisualCapture.controls.target;
+    return {
+      camera: c.position.toArray(),
+      target: t.toArray(),
+      aboveArenaDeck: c.position.y > 1.8,
+      withinArenaFootprint: (c.position.x*c.position.x)/(43*43) + (c.position.z*c.position.z)/(27*27) < 1,
+      aimedAtCavea: Math.abs(t.x) < 1 && t.z < -30 && t.z > -65 && t.y >= 8 && t.y <= 20
+    };
+  });
+  if (insideState.pressed !== "true" || !insideGeometryState.aboveArenaDeck ||
+      !insideGeometryState.withinArenaFootprint || !insideGeometryState.aimedAtCavea) {
+    errors.push({type:"arena-interior-view",message:"Interior preset must sit above the arena deck, inside the arena footprint, and aim at the lower/middle cavea",state:insideState,geometry:insideGeometryState});
   }
   await capture(desktop, "31-arena-interior-view",
     "Dedicated interior arena camera from arena-floor height facing the cavea and seating bowl");
