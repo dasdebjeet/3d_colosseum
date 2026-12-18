@@ -259,6 +259,10 @@ The Parco archeologico del Colosseo states that the original perimeter survives 
 
 **Purpose:** document the existing model components that must be reused rather than replaced with a separately invented southern system.
 
+![Close view of the surviving southern Colosseum arcade and masonry piers](https://cdnmedia.mapei.com/images/realta-mapei-images--new-/colosseo/diapositiva3.jpg?sfvrsn=7809fd8a_1)
+
+*Image: surviving arcade, piers and masonry fabric; source: [Mapei — Colosseum southern ambulatory project](https://www.mapei.com/it/it/realta-mapei/dettaglio/valorizzare-per-custodire). Image credit: project documentation / Parco archeologico del Colosseo. Check publisher rights before reuse.*
+
 **Repository sources to inspect alongside the visual references:**
 - `threejs/src/primary-facade.js` — surviving outer arcade and facade construction logic.
 - `threejs/src/inner-structure.js` — annular galleries, structural walls, vaults and southern collapse handling.
@@ -272,6 +276,10 @@ The Parco archeologico del Colosseo states that the original perimeter survives 
 ### 26 — Southern survival and collapse map: present-day archaeological evidence
 
 **Primary source:** [Parco archeologico del Colosseo — Southern-side excavation diary](https://colosseo.it/en/event/archaeological-colosseum-square-excavation-southern-side/).
+
+![Present-day southern archaeological forecourt and the surviving Colosseum perimeter](https://www.artandobject.com/sites/default/files/styles/gallery_item/public/anew-piazza-south-side-colosseum-1.jpeg?itok=c-EWbZqv)
+
+*Image: the open southern forecourt and the surviving arcade; source: [Art & Object — A Look at the New Piazza Around Rome’s Colosseum](https://www.artandobject.com/news/look-new-piazza-around-romes-colosseum). Publisher photograph; check reuse rights.*
 
 **Supporting source:** [Parco archeologico del Colosseo — The Lost Ambulatories from Arch 18 to 60](https://colosseo.it/en/southern-ambulatories/).
 
@@ -287,6 +295,10 @@ The Parco archeologico del Colosseo states that the original perimeter survives 
 
 **Primary source:** [Parco archeologico del Colosseo — The Construction System of the Colosseum](https://colosseo.it/en/southern-ambulatories/).
 
+![Aerial view of exposed southern foundations, surviving arches and archaeological remains](https://images.divisare.com/images/f_auto%2Cq_auto%2Cw_auto/v1773854035/c8a57551-69fb-40f2-b331-1300f3661efa/stefano-boeri-interiors-simona-murrone-colosseum-enhancement-and-revitalization-of-the-southern-ambulatory-areas.jpg)
+
+*Image: archaeological remains beneath the surviving southern arcade; source: [Divisare — Colosseum: Enhancement and Revitalization of the Southern Ambulatory Areas](https://divisare.com/projects/553857-stefano-boeri-interiors-simona-murrone-colosseum-enhancement-and-revitalization-of-the-southern-ambulatory-areas). Photo credit: Simona Murrone / project team; check image rights before reuse.*
+
 **Supporting source:** [Architecture of the Colosseum — structural system and cavea](https://colosseo-roma.it/en/explore/coliseum/architecture/).
 
 **Structural evidence to follow:**
@@ -300,6 +312,10 @@ The Parco archeologico del Colosseo states that the original perimeter survives 
 ### 28 — Multi-angle present-day southern inspection and visual acceptance
 
 **Primary visual reference:** [User-specified Google Maps 3D viewpoint — southern Colosseum](https://www.google.com/maps/@41.8903955,12.4900886,209a,35y,90h,44.94t/data=!3m1!1e3).
+
+![Oblique present-day view along the southern Colosseum arcade and open forecourt](https://images.divisare.com/images/f_auto%2Cq_auto%2Cw_auto/v1773853998/2a654379-ac7f-458a-9c87-eaf6aa24288c/stefano-boeri-interiors-simona-murrone-colosseum-enhancement-and-revitalization-of-the-southern-ambulatory-areas.jpg)
+
+*Image: oblique view of the surviving southern arcade and restored forecourt; source: [Divisare — Colosseum: Enhancement and Revitalization of the Southern Ambulatory Areas](https://divisare.com/projects/553857-stefano-boeri-interiors-simona-murrone-colosseum-enhancement-and-revitalization-of-the-southern-ambulatory-areas). Photo credit: Simona Murrone / project team; check image rights before reuse.*
 
 **Supporting visual reference:** [Stefano Boeri Interiors — Enhancement Interventions on the Southern Ambulatories](https://www.stefanoboerinteriors.com/project/enhancement-interventions-on-the-southern-ambulatories-of-the-colosseum/).
 
