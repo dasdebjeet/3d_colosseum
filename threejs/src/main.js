@@ -925,6 +925,9 @@ const sectionView = () => narrowViewport()
 // it deliberately leaves the user's current camera position and target alone.
 let savedInteriorGroundVisibility = true;
 let savedInteriorArenaVisibility = true;
+let savedInteriorFoundationVisibility = true;
+let savedInteriorCameraPosition = null;
+let savedInteriorCameraTarget = null;
 let interiorViewActive = false;
 const interiorButton = document.querySelector("#view-arena-interior");
 // Used only by the explicit Reset and Section controls; the Inside arena
@@ -944,16 +947,29 @@ function setInteriorView(active) {
     }
     savedInteriorGroundVisibility = groundMesh ? groundMesh.visible : true;
     savedInteriorArenaVisibility = arenaMesh ? arenaMesh.visible : true;
+    savedInteriorCameraPosition = camera.position.clone();
+    savedInteriorCameraTarget = controls.target.clone();
+    const foundation = hypogeum?.getObjectByName("Arena foundation | continuous elliptical bearing collar");
+    savedInteriorFoundationVisibility = foundation ? foundation.visible : true;
     if (groundMesh) groundMesh.visible = false;
     if (arenaMesh) arenaMesh.visible = false;
+    if (foundation) foundation.visible = false;
     interiorViewActive = true;
     interiorButton.setAttribute("aria-pressed", "true");
     interiorButton.textContent = "Exit arena view";
   } else {
     if (groundMesh) groundMesh.visible = savedInteriorGroundVisibility;
     if (arenaMesh) arenaMesh.visible = savedInteriorArenaVisibility;
+    const foundation = hypogeum?.getObjectByName("Arena foundation | continuous elliptical bearing collar");
+    if (foundation) foundation.visible = savedInteriorFoundationVisibility;
+    if (savedInteriorCameraPosition && savedInteriorCameraTarget) {
+      applyCameraPose(savedInteriorCameraPosition, savedInteriorCameraTarget);
+    }
+    savedInteriorCameraPosition = null;
+    savedInteriorCameraTarget = null;
     savedInteriorGroundVisibility = true;
     savedInteriorArenaVisibility = true;
+    savedInteriorFoundationVisibility = true;
     interiorViewActive = false;
     interiorButton.setAttribute("aria-pressed", "false");
     interiorButton.textContent = "Inside arena";

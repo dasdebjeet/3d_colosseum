@@ -29,46 +29,77 @@ function ellipseRing(group,name,outerRx,outerRz,innerRx,innerRz,y,depth,material
   const mesh=new THREE.Mesh(geometry,material);mesh.name=name;mesh.position.y=y;
   mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);return mesh;
 }
+function ellipticalWallArcGeometry(ring,bottom,top,thickness,startAngle,endAngle,steps){
+  const positions=[],indices=[],half=thickness/2;
+  for(let i=0;i<=steps;i++){
+    const a=startAngle+(endAngle-startAngle)*i/steps,c=Math.cos(a),s=Math.sin(a);
+    const nx=c/ring.rx,nz=s/ring.rz,norm=Math.hypot(nx,nz);
+    const ox=nx/norm*half,oz=nz/norm*half,x=ring.rx*c,z=ring.rz*s;
+    positions.push(x-ox,bottom,z-oz,x-ox,top,z-oz,x+ox,bottom,z+oz,x+ox,top,z+oz);
+  }
+  const v=(i,k)=>i*4+k,quad=(a,b,c,d)=>indices.push(a,b,c,a,c,d);
+  for(let i=0;i<steps;i++){
+    quad(v(i,0),v(i,1),v(i+1,1),v(i+1,0));
+    quad(v(i,2),v(i+1,2),v(i+1,3),v(i,3));
+    quad(v(i,1),v(i,3),v(i+1,3),v(i+1,1));
+    quad(v(i,0),v(i+1,0),v(i+1,2),v(i,2));
+  }
+  quad(v(0,0),v(0,2),v(0,3),v(0,1));
+  quad(v(steps,0),v(steps,1),v(steps,3),v(steps,2));
+  const geometry=new THREE.BufferGeometry();
+  geometry.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
+  geometry.setIndex(indices);geometry.computeVertexNormals();geometry.computeBoundingSphere();
+  return geometry;
+}
 function buildConcentricHypogeumWalls(group,mats){
-  // Three standing elliptical masonry walls form the hypogeum's annular
-  // circulation bands. These are vertical walls, not floor-ring decoration.
-  // Each lift-aligned radial passage cuts through all three walls on both
-  // sides of the arena; the axial service spine remains open at both ends.
+  // Three smooth, continuous curved masonry walls define the annular
+  // circulation bands. Their portal gaps are cut in angular space.
   const rings=[
     {rx:35.2,rz:19.2,name:"outer"},
     {rx:30.0,rz:15.8,name:"middle"},
     {rx:24.8,rz:12.4,name:"inner"}
   ];
   const bottom=-5.08,top=-1.18,height=top-bottom,thickness=.62;
-  const passageHalfWidth=1.32,steps=384;
-  for(const [ringIndex,ring] of rings.entries()){
+  const passageHalfWidth=1.48,spineHalfWidth=2.42;
+  for(const ring of rings){
     const wall=new THREE.Group();
     wall.name="Hypogeum | "+ring.name+" concentric elliptical masonry wall";
     group.add(wall);
     const openings=[];
     for(const x of LIFT_XS){
       if(Math.abs(x)>=ring.rx)continue;
-      const ratio=x/ring.rx;
-      const z=ring.rz*Math.sqrt(1-ratio*ratio);
+      const z=ring.rz*Math.sqrt(1-(x/ring.rx)**2);
       openings.push([x,z,passageHalfWidth],[x,-z,passageHalfWidth]);
     }
-    // The long-axis spine crosses each elliptical wall at its two ends;
-    // its wider opening matches the four-metre service corridor.
-    openings.push([ring.rx,0,2.12],[-ring.rx,0,2.12]);
-    for(let i=0;i<steps;i++){
-      const a0=i/steps*Math.PI*2,a1=(i+1)/steps*Math.PI*2;
-      const p0=new THREE.Vector3(ring.rx*Math.cos(a0),0,ring.rz*Math.sin(a0));
-      const p1=new THREE.Vector3(ring.rx*Math.cos(a1),0,ring.rz*Math.sin(a1));
-      const mid=p0.clone().add(p1).multiplyScalar(.5);
-      if(openings.some(([ox,oz,halfWidth])=>Math.hypot(mid.x-ox,mid.z-oz)<halfWidth))continue;
-      const dx=p1.x-p0.x,dz=p1.z-p0.z,length=Math.hypot(dx,dz)+.045;
-      const segment=new THREE.Mesh(new THREE.BoxGeometry(length,height,thickness),mats.tufa);
-      segment.name="Hypogeum | "+ring.name+" elliptical wall voussoir course";
-      segment.position.set(mid.x,(bottom+top)/2,mid.z);
-      segment.rotation.y=-Math.atan2(dz,dx);
-      segment.castShadow=true;segment.receiveShadow=true;wall.add(segment);
+    openings.push([ring.rx,0,spineHalfWidth],[-ring.rx,0,spineHalfWidth]);
+    const blocked=[];
+    for(const [x,z,halfWidth] of openings){
+      const angle=Math.atan2(z/ring.rz,x/ring.rx);
+      const tangentRadius=Math.hypot(ring.rx*Math.sin(angle),ring.rz*Math.cos(angle));
+      const halfAngle=Math.asin(Math.min(.999,halfWidth/tangentRadius));
+      let lo=angle-halfAngle,hi=angle+halfAngle;
+      while(lo<0){blocked.push([0,hi],[lo+Math.PI*2,Math.PI*2]);lo=0;hi=0;break;}
+      while(hi>Math.PI*2){blocked.push([lo,Math.PI*2],[0,hi-Math.PI*2]);lo=Math.PI*2;hi=Math.PI*2;break;}
+      if(hi>lo)blocked.push([lo,hi]);
     }
-    wall.userData={ellipse:[ring.rx,ring.rz],passageOpenings:openings.length,wallHeight:height};
+    blocked.sort((a,b)=>a[0]-b[0]);
+    const merged=[];
+    for(const interval of blocked){
+      const last=merged[merged.length-1];
+      if(last&&interval[0]<=last[1]+1e-5)last[1]=Math.max(last[1],interval[1]);
+      else merged.push([...interval]);
+    }
+    const visible=[];let cursor=0;
+    for(const [lo,hi] of merged){if(lo>cursor+1e-5)visible.push([cursor,lo]);cursor=Math.max(cursor,hi);}
+    if(cursor<Math.PI*2-1e-5)visible.push([cursor,Math.PI*2]);
+    for(const [lo,hi] of visible){
+      const steps=Math.max(16,Math.ceil((hi-lo)*Math.max(ring.rx,ring.rz)/.45));
+      const mesh=new THREE.Mesh(ellipticalWallArcGeometry(ring,bottom,top,thickness,lo,hi,steps),mats.tufa);
+      mesh.name="Hypogeum | "+ring.name+" continuous curved masonry arc";
+      mesh.castShadow=true;mesh.receiveShadow=true;wall.add(mesh);
+    }
+    wall.userData={ellipse:[ring.rx,ring.rz],passageOpenings:openings.length,
+      wallHeight:height,construction:"continuous curved masonry with clear portal gaps"};
   }
 }
 function barrelVault(group,name,cx,cz,length,halfWidth,springY,rise,thickness,material,axis="x"){
@@ -210,28 +241,25 @@ function buildUnderstructure(parent,mats){
     // never place a solid wall across the passage-to-lift connection.
     const doorWidth=1.92,doorTop=-1.45,shaftWidth=well-wall;
     const pierWidth=(shaftWidth-doorWidth)/2;
+    // North/south portals connect to the radial passages.
     for(const side of [-1,1]){
-      // Four-sided access: the z-facing portals connect the radial
-      // passages, while the x-facing portals connect the axial service spine.
-      // Never place a continuous shaft wall across any of these four doors.
       for(const jambSide of [-1,1]){
         box(group,"Hypogeum lift "+(i+1)+" | north/south portal jamb",
           x+jambSide*(doorWidth/2+pierWidth/2),(wallBottom+doorTop)/2,
           side*(well/2-wall/2),pierWidth,doorTop-wallBottom,wall,mats.concrete);
       }
       box(group,"Hypogeum lift "+(i+1)+" | north/south portal lintel",
-        x,(doorTop+top)/2,side*(well/2-wall/2),
-        doorWidth,top-doorTop,wall,mats.concrete);
+        x,(doorTop+top)/2,side*(well/2-wall/2),doorWidth,top-doorTop,wall,mats.concrete);
+    }
+    // East/west portals connect to the central spine. Each side is built once.
+    for(const side of [-1,1]){
       for(const jambSide of [-1,1]){
         box(group,"Hypogeum lift "+(i+1)+" | east/west portal jamb",
           x+side*(well/2-wall/2),(wallBottom+doorTop)/2,
           jambSide*(doorWidth/2+pierWidth/2),wall,doorTop-wallBottom,pierWidth,mats.concrete);
       }
       box(group,"Hypogeum lift "+(i+1)+" | east/west portal lintel",
-        x+side*(well/2-wall/2),(doorTop+top)/2,0,
-        wall,top-doorTop,doorWidth,mats.concrete);
-      // All four openings remain unobstructed and align with the axial spine
-      // and the two radial passage mouths.
+        x+side*(well/2-wall/2),(doorTop+top)/2,0,wall,top-doorTop,doorWidth,mats.concrete);
     }
     const frameY=1.39,frameThickness=.22,frameOuter=4.28,frameInner=3.44;
     const frameHalf=(frameOuter-frameInner)/2;
@@ -245,22 +273,22 @@ function buildUnderstructure(parent,mats){
     const postOffset=2.08;
     for(const dx of [-postOffset,postOffset])for(const dz of [-postOffset,postOffset]){
       box(group,"Hypogeum lift "+(i+1)+" | timber gantry post",
-        x+dx,-1.88,dz,.20,6.0,.20,mats.wood);
+        x+dx,-2.72,dz,.20,4.2,.20,mats.wood);
     }
-    for(const y of [-4.82,1.22]){
+    for(const y of [-4.82,-.62]){
       box(group,"Hypogeum lift "+(i+1)+" | timber head tie",
         x,y,0,4.45,.22,.22,mats.wood);
     }
     const axle=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,3.15,16),mats.wood);
     axle.name="Hypogeum lift "+(i+1)+" | winding axle";
-    axle.position.set(x,.42,0);axle.rotation.z=Math.PI/2;axle.castShadow=true;group.add(axle);
+    axle.position.set(x,-.12,0);axle.rotation.z=Math.PI/2;axle.castShadow=true;group.add(axle);
     for(const dx of [-1.12,1.12]){
       const drum=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.22,20),mats.wood);
       drum.name="Hypogeum lift "+(i+1)+" | rope drum";
-      drum.position.set(x+dx,.42,0);drum.rotation.z=Math.PI/2;drum.castShadow=true;group.add(drum);
+      drum.position.set(x+dx,-.12,0);drum.rotation.z=Math.PI/2;drum.castShadow=true;group.add(drum);
       const rope=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,2.75,8),mats.dark);
       rope.name="Hypogeum lift "+(i+1)+" | hoist rope";
-      rope.position.set(x+dx,-.98,0);rope.castShadow=true;group.add(rope);
+      rope.position.set(x+dx,-1.48,0);rope.castShadow=true;group.add(rope);
     }
     box(group,"Hypogeum lift "+(i+1)+" | timber cage platform",x,-2.25,0,2.5,.18,2.5,mats.wood);
     for(let slat=0;slat<7;slat++){
