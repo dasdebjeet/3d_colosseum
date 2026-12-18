@@ -163,10 +163,11 @@ export function buildSouthernForecourt(parent, mats) {
   forecourt.name = "Southern archaeological forecourt | modern intervention";
   parent.add(forecourt);
 
-  // The 99 x 83 m inner ellipse and 111 x 95 m outer ellipse produce an
-  // approximately 3,000 m² southern band over the current 195°–345° ruin arc.
-  // It is deliberately a modern surface, not a rebuilt ancient ambulatory.
-  const innerRx = 99, innerRz = 83, outerRx = 111, outerRz = 95;
+  // The forecourt occupies the lost outer-ambulatory footprint, inside the
+  // original 99 x 83 m perimeter. These ellipses produce approximately
+  // 3,047 m² over the current 195°–345° southern arc. This is modern paving,
+  // not a rebuilt ancient ambulatory or an extra ring outside the monument.
+  const innerRx = 85.6, innerRz = 68.8, outerRx = 99, outerRz = 83;
   const radialBands = 3;
   const angularSegments = 34;
   for (let radial = 0; radial < radialBands; radial++) {
@@ -207,8 +208,8 @@ export function buildSouthernForecourt(parent, mats) {
   // Restore the double crepidine as two distinct 38 cm treads with 19 cm
   // risers. These are modernly exposed/reinstated base steps, not ancient
   // replacement walls or a continuation of the missing outer arcades.
-  addSectorBand(forecourt, "Southern crepidine | inner tread", 99.0, 83.0, 99.38, 83.38, 0.30, 0.19, mats.pale, angularSegments);
-  addSectorBand(forecourt, "Southern crepidine | outer tread", 99.38, 83.38, 99.76, 83.76, 0.11, 0.19, mats.pale, angularSegments);
+  addSectorBand(forecourt, "Southern crepidine | inner tread", 98.62, 82.62, 99.0, 83.0, 0.30, 0.19, mats.pale, angularSegments);
+  addSectorBand(forecourt, "Southern crepidine | outer tread", 98.24, 82.24, 98.62, 82.62, 0.11, 0.19, mats.pale, angularSegments);
 
   // The official 2026 scheme uses 44 extruded, 40 cm-high pillar imprints.
   // Two rows recall the two lost ambulatory rings without reconstructing them.
