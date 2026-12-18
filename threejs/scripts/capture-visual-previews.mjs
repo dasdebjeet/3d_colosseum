@@ -76,6 +76,7 @@ try {
   const insideState = await desktop.evaluate(() => ({
     pressed: document.querySelector("#view-arena-interior").getAttribute("aria-pressed"),
     y: window.__colosseumVisualCapture.camera.position.y,
+    groundVisible: window.__colosseumVisualCapture.groundMesh.visible,
     status: document.querySelector("#model-status").textContent
   }));
   const insideGeometryState = await desktop.evaluate(() => {
@@ -89,9 +90,10 @@ try {
       aimedAtCavea: Math.abs(t.x) < 1 && t.z < -30 && t.z > -65 && t.y >= 8 && t.y <= 20
     };
   });
-  if (insideState.pressed !== "true" || !insideGeometryState.aboveArenaDeck ||
-      !insideGeometryState.withinArenaFootprint || !insideGeometryState.aimedAtCavea) {
-    errors.push({type:"arena-interior-view",message:"Interior preset must sit above the arena deck, inside the arena footprint, and aim at the lower/middle cavea",state:insideState,geometry:insideGeometryState});
+  if (insideState.pressed !== "true" || insideState.groundVisible !== false ||
+      !insideGeometryState.aboveArenaDeck || !insideGeometryState.withinArenaFootprint ||
+      !insideGeometryState.aimedAtCavea) {
+    errors.push({type:"arena-interior-view",message:"Interior preset must hide the site ground/foundation plane, sit above the arena deck inside the arena footprint, and aim at the lower/middle cavea",state:insideState,geometry:insideGeometryState});
   }
   await capture(desktop, "31-arena-interior-view",
     "Dedicated interior arena camera from arena-floor height facing the cavea and seating bowl");
@@ -99,6 +101,7 @@ try {
   await desktop.waitForTimeout(250);
   const restoredState = await desktop.evaluate(() => ({
     pressed: document.querySelector("#view-arena-interior").getAttribute("aria-pressed"),
+    groundVisible: window.__colosseumVisualCapture.groundMesh.visible,
     position: window.__colosseumVisualCapture.camera.position.toArray(),
     target: window.__colosseumVisualCapture.controls.target.toArray()
   }));
@@ -106,8 +109,8 @@ try {
     ...restoredState.position.map((value, index) => Math.abs(value - beforeInteriorState.position[index])),
     ...restoredState.target.map((value, index) => Math.abs(value - beforeInteriorState.target[index]))
   );
-  if (restoredState.pressed !== "false" || poseError > 0.01) {
-    errors.push({type:"arena-interior-view",message:"Exit arena view did not restore the previous camera pose",state:restoredState,poseError});
+  if (restoredState.pressed !== "false" || restoredState.groundVisible !== true || poseError > 0.01) {
+    errors.push({type:"arena-interior-view",message:"Exit arena view did not restore the previous camera pose and site ground visibility",state:restoredState,poseError});
   }
 
 

@@ -949,6 +949,7 @@ const arenaInteriorView = () => narrowViewport()
   : { position: new THREE.Vector3(0, 5.5, 12), target: new THREE.Vector3(0, 14, -44) };
 let savedInteriorView = null;
 let savedInteriorStatus = "";
+let savedInteriorGroundVisibility = true;
 let interiorViewActive = false;
 const interiorButton = document.querySelector("#view-arena-interior");
 // Apply a saved camera pose without allowing OrbitControls' previous
@@ -971,6 +972,10 @@ function setInteriorView(active) {
     }
     savedInteriorView = { position: camera.position.clone(), target: controls.target.clone() };
     savedInteriorStatus = status.textContent;
+    savedInteriorGroundVisibility = groundMesh ? groundMesh.visible : true;
+    // Match Section view: remove the site/foundation ground plane while
+    // looking from arena-floor level, then restore its prior state on exit.
+    if (groundMesh) groundMesh.visible = false;
     const view = arenaInteriorView();
     applyCameraPose(view.position, view.target);
     interiorViewActive = true;
@@ -981,6 +986,8 @@ function setInteriorView(active) {
     if (savedInteriorView) {
       applyCameraPose(savedInteriorView.position, savedInteriorView.target);
     }
+    if (groundMesh) groundMesh.visible = savedInteriorGroundVisibility;
+    savedInteriorGroundVisibility = true;
     savedInteriorView = null;
     interiorViewActive = false;
     interiorButton.setAttribute("aria-pressed", "false");
@@ -1001,6 +1008,8 @@ document.querySelector("#toggle-section").addEventListener("click",e=>{
     if(interiorViewActive){
       if(savedInteriorView){camera.position.copy(savedInteriorView.position);controls.target.copy(savedInteriorView.target);}
       savedInteriorView=null;savedInteriorStatus="";interiorViewActive=false;
+      // Section view takes over the scene cut and keeps the ground hidden.
+      savedInteriorGroundVisibility=true;
       interiorButton.setAttribute("aria-pressed","false");interiorButton.textContent="Inside arena";
     }
     savedSectionView={position:camera.position.clone(),target:controls.target.clone()};
@@ -1031,6 +1040,8 @@ document.querySelector("#zoom-in").addEventListener("click",()=>zoomBy(.72));
 document.querySelector("#zoom-out").addEventListener("click",()=>zoomBy(1.38));
 document.querySelector("#reset-view").addEventListener("click",()=>{
   if(interiorViewActive){
+    if(groundMesh)groundMesh.visible=savedInteriorGroundVisibility;
+    savedInteriorGroundVisibility=true;
     interiorViewActive=false;savedInteriorView=null;savedInteriorStatus="";
     interiorButton.setAttribute("aria-pressed","false");interiorButton.textContent="Inside arena";
   }
