@@ -1,0 +1,82 @@
+name: Prepare southern reference image previews
+
+on:
+  push:
+    branches: [feature/threejs-colosseum]
+    paths:
+      - "references/colosseum/Screenshot 2026-12-18 191843.png"
+      - "references/colosseum/Screenshot 2026-12-18 195613.png"
+      - "references/colosseum/Screenshot 2026-12-18 195622.png"
+      - "references/colosseum/Screenshot 2026-12-18 195629.png"
+      - "references/colosseum/Screenshot 2026-12-18 195646.png"
+      - ".github/workflows/southern-reference-previews.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  previews:
+    name: Generate inspectable southern reference previews
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out feature branch
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install image processing dependency
+        run: python -m pip install --disable-pip-version-check Pillow
+
+      - name: Create resized previews and contact sheet
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageOps, ImageDraw
+          import math
+
+          root = Path("references/colosseum")
+          out = Path("southern-reference-previews")
+          out.mkdir(parents=True, exist_ok=True)
+          names = [
+              "Screenshot 2026-12-18 191843.png",
+              "Screenshot 2026-12-18 195613.png",
+              "Screenshot 2026-12-18 195622.png",
+              "Screenshot 2026-12-18 195629.png",
+              "Screenshot 2026-12-18 195646.png",
+          ]
+          tiles = []
+          for index, name in enumerate(names, 1):
+              source = root / name
+              if not source.is_file():
+                  raise SystemExit(f"Missing primary reference: {source}")
+              with Image.open(source) as original:
+                  image = ImageOps.exif_transpose(original).convert("RGB")
+                  image.thumbnail((1800, 1800), Image.Resampling.LANCZOS)
+                  target = out / f"southern-reference-{index:02d}.jpg"
+                  image.save(target, "JPEG", quality=88, optimize=True, progressive=True)
+                  tile = image.copy()
+                  tile.thumbnail((760, 560), Image.Resampling.LANCZOS)
+                  tiles.append((name, tile))
+                  print(f"{source}: {original.size} -> {image.size}; {target.stat().st_size} bytes")
+          cell_w, cell_h = 800, 620
+          cols = 2
+          rows = math.ceil(len(tiles) / cols)
+          sheet = Image.new("RGB", (cols * cell_w, rows * cell_h), "white")
+          draw = ImageDraw.Draw(sheet)
+          for i, (name, tile) in enumerate(tiles):
+              x = (i % cols) * cell_w
+              y = (i // cols) * cell_h
+              sheet.paste(tile, (x + (cell_w-tile.width)//2, y + 36))
+              draw.text((x + 18, y + 12), name, fill="black")
+          sheet.save(out / "southern-reference-contact-sheet.jpg", "JPEG", quality=88, optimize=True)
+          PY
+
+      - name: Upload resized references
+        uses: actions/upload-artifact@v4
+        with:
+          name: southern-colosseum-reference-previews-${{ github.sha }}
+          path: southern-reference-previews/
+          if-no-files-found: error
+          retention-days: 14
