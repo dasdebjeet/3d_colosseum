@@ -242,3 +242,13 @@ The Parco archeologico del Colosseo states that the original perimeter survives 
 - [Parco archeologico del Colosseo — Restoration of the floor surfaces in Piazza del Colosseo](https://colosseo.it/en/restauri/colosseum/restoration-of-the-floor-surfaces-in-piazza-del-colosseo/) — excavated southern pavement, mortar bedding and surviving pier-footprint evidence.
 - [Parco archeologico del Colosseo — Southern-side archaeological excavation diary](https://colosseo.it/en/event/archaeological-colosseum-square-excavation-southern-side/) — excavation observations, exposed foundations and surviving traces.
 - [Parco archeologico del Colosseo — 2026 southern ambulatory technical sheet](https://colosseo.it/sito/wp-content/uploads/2026/03/SCHEDA-TECNICA-STEFANO-BOERI-INTERIORS-ENGLISH.pdf) — modern intervention and restored legibility of the southern perimeter, crepidine and paving.
+
+
+### 24 — User-specified Google Maps 3D view of the southern Colosseum
+
+**Primary reference (user supplied):** [Open the exact Google Maps 3D viewpoint](https://www.google.com/maps/@41.8903955,12.4900886,209a,35y,90h,44.94t/data=!3m1!1e3)
+
+- Camera location: 41.8903955, 12.4900886
+- Google Maps camera parameters: 209a altitude, 35° view, 90° heading, 44.94° tilt.
+- Treat this exact view as the governing visual target for the southern reconstruction. Match the visible silhouette, height transitions, exposed/restored fabric, radial structure, and how the southern flank meets the surviving adjacent structure. Do not infer hidden geometry that the view does not show.
+- The Google Maps URL is interactive and cannot be embedded as a static image preview in this repository. A screenshot of this exact view is still needed to make the reference gallery show the same image and to compare geometry pixel-for-pixel. Do not substitute a different Colosseum photograph and label it as this view.
