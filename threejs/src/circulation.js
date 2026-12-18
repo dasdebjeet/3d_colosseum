@@ -65,10 +65,10 @@ function makeArenaAxisAccess(group,material){
   // matching the arena-deck and ambulatory walking-surface datums.
   const rise=.30, run=3.0, midY=1.95, midRadius=44.5;
   const approaches=[
-    {name:"west",x:-midRadius,z:0,width:4.2,depth:run,rx:0,rz:-Math.atan(rise/run)},
-    {name:"east",x: midRadius,z:0,width:4.2,depth:run,rx:0,rz: Math.atan(rise/run)},
-    {name:"south",x:0,z:-28.5,width:4.2,depth:run,rx: Math.atan(rise/run),rz:0},
-    {name:"north",x:0,z: 28.5,width:4.2,depth:run,rx:-Math.atan(rise/run),rz:0}
+    {name:"west",x:-midRadius,z:0,width:run,depth:4.2,clearWidth:4.2,rx:0,rz:-Math.atan(rise/run)},
+    {name:"east",x: midRadius,z:0,width:run,depth:4.2,clearWidth:4.2,rx:0,rz: Math.atan(rise/run)},
+    {name:"south",x:0,z:-28.5,width:4.2,depth:run,clearWidth:4.2,rx: Math.atan(rise/run),rz:0},
+    {name:"north",x:0,z: 28.5,width:4.2,depth:run,clearWidth:4.2,rx:-Math.atan(rise/run),rz:0}
   ];
   for(const gate of approaches){
     const ramp=addMesh(group,
@@ -83,7 +83,7 @@ function makeArenaAxisAccess(group,material){
       axis:gate.name,
       walkingSurfaceLow:1.80,
       walkingSurfaceHigh:2.10,
-      clearWidth:gate.width,
+      clearWidth:gate.clearWidth,
       ceremonialAxis:gate.name==="east"||gate.name==="west"
     };
   }
