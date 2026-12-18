@@ -33,6 +33,45 @@ function inPassage(a) {
     return Math.abs(d) < DEG(3.9);
   });
 }
+function addLoadBearingPiers(group, mats, level, row, yBottom) {
+  const [rx, rz] = ringRadii(row);
+  const count = 44;
+  const step = (SOUTH_END - SOUTH_START) / count;
+  // The south-side bearing arcades are lost. Reconstruct a sparse but
+  // continuous load path beneath the restored wall runs, down to the base.
+  // Supports are deliberately omitted at the cardinal and secondary passages.
+  for (let i = 0; i < count; i += 2) {
+    const a = SOUTH_START + (i + .5) * step;
+    if (inPassage(a)) continue;
+    const n = noise(i, level, 1);
+    if (n < .15 && i % 3 !== 0) continue;
+    const normal = normalAt(rx, rz, a);
+    const tangent = tangentAt(rx, rz, a);
+    const center = new THREE.Vector3(rx * Math.cos(a), yBottom * .5, rz * Math.sin(a));
+    center.addScaledVector(normal, BEARING);
+    const pier = new THREE.Mesh(
+      new THREE.BoxGeometry(1.75, yBottom + .22, 2.55),
+      mats.tufa
+    );
+    pier.name = `South interior | Level ${level} | foundation-connected bearing pier | bay ${i + 1}`;
+    pier.position.copy(center);
+    pier.rotation.y = Math.atan2(-tangent.z, tangent.x);
+    pier.castShadow = true;
+    pier.receiveShadow = true;
+    group.add(pier);
+
+    const footing = new THREE.Mesh(
+      new THREE.BoxGeometry(2.25, .48, 3.05),
+      mats.pale
+    );
+    footing.name = `South interior | Level ${level} | bearing pier footing | bay ${i + 1}`;
+    footing.position.set(center.x, .24, center.z);
+    footing.rotation.y = pier.rotation.y;
+    footing.castShadow = true;
+    footing.receiveShadow = true;
+    group.add(footing);
+  }
+}
 function addBrokenAnnularWall(group, mats, level, row, yBottom, yTop) {
   const [rx, rz] = ringRadii(row);
   const count = 44;
@@ -84,6 +123,6 @@ export function buildSouthernInterior(group, mats) {
     { level: 3, row: 36, bottom: 19.24, top: 19.98 }
   ];
   for (const item of levels) {
-    addBrokenAnnularWall(group, mats, item.level, item.row, item.bottom, item.top);
+    addLoadBearingPiers(group, mats, item.level, item.row, item.bottom);\n    addBrokenAnnularWall(group, mats, item.level, item.row, item.bottom, item.top);
   }
 }
