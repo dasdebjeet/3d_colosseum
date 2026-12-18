@@ -23,14 +23,14 @@ function addBlock(group, name, center, tangentAxis, width, depth, height, materi
   group.add(mesh);
   return mesh;
 }
-function addArch(group, name, center, tangentAxis, normalAxis, width, rise, springY, depth, material) {
-  const vertices = [], indices = [], steps = 24;
+function addArch(group, name, center, tangentAxis, normalAxis, width, rise, springY, depth, material, angleStart = 0, angleEnd = Math.PI) {
+  const vertices = [], indices = [], steps = Math.max(8, Math.ceil(24 * (angleEnd - angleStart) / Math.PI));
   const innerHalf = width / 2, outerHalf = innerHalf + .48;
   const innerRise = rise, outerRise = rise + .48;
   for (const side of [-1, 1]) {
     for (const [half, height] of [[innerHalf, innerRise], [outerHalf, outerRise]]) {
       for (let i = 0; i <= steps; i++) {
-        const a = Math.PI * i / steps;
+        const a = angleStart + (angleEnd - angleStart) * i / steps;
         const u = half * Math.cos(a);
         const y = springY + height * Math.sin(a);
         vertices.push(
@@ -106,14 +106,14 @@ function addArcade(group, mats, label, rx, rz, storyHeights, options = {}) {
           p, tan, norm, arcLength * .72, h * .31, y0 + h * .54, depth, mats.pale);
       } else if (level < 3 && broken && !missingPier) {
         const phase = ((i * 7 + level * 5) % 9) / 8;
+        // Two partial voussoir limbs remain seated on the pier heads; the
+        // crown gap is intentionally irregular and varies by bay.
+        const breakLeft = 1.16 + .16 * phase;
+        const breakRight = 1.46 + .12 * (1 - phase);
+        addArch(group, `South ${label} | level ${level + 1} | bay ${i + 1} | broken right arch limb`,
+          p, tan, norm, arcLength * .72, h * .31, y0 + h * .54, depth, mats.pale, 0, breakLeft);
         addArch(group, `South ${label} | level ${level + 1} | bay ${i + 1} | broken left arch limb`,
-          p, tan, norm, arcLength * .72, h * .31, y0 + h * .54, depth, mats.pale);
-        // A fractured crown cap interrupts the arch irregularly; the paired
-        // pier heights remain the bearing points, avoiding detached fragments.
-        const remnant = p.clone().addScaledVector(norm, depth * .12);
-        remnant.y = y0 + h * (.72 + .10 * phase);
-        addBlock(group, `South ${label} | level ${level + 1} | bay ${i + 1} | fractured crown remnant`,
-          remnant, tan, arcLength * (.16 + .08 * phase), depth * 1.04, .72, mats.pale);
+          p, tan, norm, arcLength * .72, h * .31, y0 + h * .54, depth, mats.pale, breakRight, Math.PI);
       }
       if (level === 3) {
         const panel = p.clone().addScaledVector(norm, depth * .12);
