@@ -254,21 +254,64 @@ The Parco archeologico del Colosseo states that the original perimeter survives 
 - The Google Maps URL is interactive and cannot be embedded as a static image preview in this repository. A screenshot of this exact view is still needed to make the reference gallery show the same image and to compare geometry pixel-for-pixel. Do not substitute a different Colosseum photograph and label it as this view.
 
 
-### 25 — Present-day southern ambulatory loss and archaeological footprint (2026)
 
-![Present-day southern Colosseum: surviving inner arcade above the excavated footprint of the two lost outer ambulatories](https://colosseo.it/sito/wp-content/uploads/2026/07/restauro_piazza-Colosseo_2-1920x1440.jpg)
+### 25 — Existing model: structural-system inventory before southern edits
 
-**What this official photograph shows:** surviving arcade fabric on the southern side above the exposed archaeological ground where the outer passageways no longer survive. The excavated surface preserves the traces of the former pavement and the positions of the load-bearing pillars. This is a present-day condition photograph, not a reconstruction of the lost exterior elevation.
+**Purpose:** document the existing model components that must be reused rather than replaced with a separately invented southern system.
 
-**What to use it for in the model:**
-- Preserve the surviving inner arcade and its masonry piers as real structure; do not clear the entire southern interior.
-- Keep the broad outer perimeter void where the two outer ambulatory rings and their pillar-and-vault framework are lost.
-- Show the exposed structural depth behind the missing perimeter: surviving annular and radial fabric must remain connected to its actual bearing supports.
-- Represent the present-day forecourt separately from ancient masonry. The modern paving and raised markers indicate the lost perimeter and former pillar positions; they are not surviving ancient walls or full-height pillars.
-- Use irregular, evidence-led damage at the transition into the standing fabric. Do not mirror the northern façade or create a continuous southern outer arcade.
+**Repository sources to inspect alongside the visual references:**
+- `threejs/src/primary-facade.js` — surviving outer arcade and facade construction logic.
+- `threejs/src/inner-structure.js` — annular galleries, structural walls, vaults and southern collapse handling.
+- `threejs/src/radial-supports.js` — radial piers and connecting support members.
+- `threejs/src/main.js` — scene assembly and the boundary between the northern and southern sectors.
 
-**Primary source:** [Parco archeologico del Colosseo — Colosseum: The Lost Ambulatories from Arch 18 to 60](https://colosseo.it/en/southern-ambulatories/). The official project page states that the northern perimeter survives in its entirety, while the southern perimeter lacks two ambulatories whose original framework consisted of pillars and vaults reaching nearly 50 metres. It documents the 2022–March 2026 excavation and enhancement project.
+**Implementation rule:** first trace how each existing pillar, pier, arch, beam, vault and annular ring is generated and connected. Preserve the northern sector exactly. Southern changes must be isolated to southern geometry and must use the same architectural vocabulary and compatible generators.
 
-**Supporting source:** [Parco archeologico del Colosseo — Restoration of the floor surfaces in Piazza del Colosseo](https://colosseo.it/en/restauri/colosseum/restoration-of-the-floor-surfaces-in-piazza-del-colosseo/). Documents the excavated mortar bedding, surviving travertine pavement and rectangular impressions marking the former pillar-bearing positions.
+**Visual authority:** [Parco archeologico del Colosseo — The Lost Ambulatories](https://colosseo.it/en/southern-ambulatories/), especially “The Construction System of the Colosseum”. This is a structural reference, not permission to copy northern survival conditions onto the south.
 
-**Use in this project:** governing present-day evidence for the lost southern outer rings and the surviving inner fabric. It supersedes speculative interpretations of the southern collapse extent; it does not by itself define the geometry of every surviving upper-level support.
+### 26 — Southern survival and collapse map: present-day archaeological evidence
+
+![Southern Colosseum archaeological area and collapsed ambulatory footprint](https://colosseo.it/sito/wp-content/uploads/2026/07/restauro_piazza-Colosseo_2-1920x1440.jpg)
+
+**Primary source:** [Parco archeologico del Colosseo — Southern-side excavation diary](https://colosseo.it/en/event/archaeological-colosseum-square-excavation-southern-side/).
+
+**Supporting source:** [Parco archeologico del Colosseo — The Lost Ambulatories from Arch 18 to 60](https://colosseo.it/en/southern-ambulatories/).
+
+**What this reference establishes:**
+- The southern perimeter lost its two outer ambulatory rings; their original pillar-and-vault framework is gone.
+- The collapse area extends between the Valadier and Stern buttresses, from Arch 60 to Arch 18.
+- The exposed ground contains archaeological traces of the former paving, pillar bases and radial drainage features.
+- Surviving inner fabric must not be confused with the completely lost outer ambulatory structure.
+
+**Modelling rule:** map the surviving and missing sectors before changing geometry. Do not turn the whole southern half into an empty cutaway, and do not fill the missing outer rings with a new continuous wall.
+
+### 27 — Reuse the Roman pillar, arch, vault and radial-beam construction logic
+
+**Primary source:** [Parco archeologico del Colosseo — The Construction System of the Colosseum](https://colosseo.it/en/southern-ambulatories/).
+
+**Supporting source:** [Architecture of the Colosseum — structural system and cavea](https://colosseo-roma.it/en/explore/coliseum/architecture/).
+
+**Structural evidence to follow:**
+- Travertine load-bearing pier bases and massive masonry piers.
+- Radial partitions and supports connecting the annular circulation levels.
+- Vaults and arches that transfer loads into piers and adjoining structural walls.
+- Annular passages and radial circulation bays as a connected system, not isolated decorative arches.
+
+**Modelling rule:** reuse the existing pillar-and-beam/support generators and their connection logic. Create the ruin through evidence-led omissions, partial-height survivors, broken arch spans and missing vault sections. If a support is removed, review every beam, arch and vault that depended on it; never leave unsupported or floating members. Do not mirror the intact north.
+
+### 28 — Multi-angle present-day southern inspection and visual acceptance
+
+![Present-day southern Colosseum restoration and archaeological forecourt](https://www.stefanoboerinteriors.com/wp-content/uploads/2026/04/Colosseo_Stefano-Boeri-Interiors_Simona-Murrone_01.jpg)
+
+**Primary visual reference:** [User-specified Google Maps 3D viewpoint — southern Colosseum](https://www.google.com/maps/@41.8903955,12.4900886,209a,35y,90h,44.94t/data=!3m1!1e3).
+
+**Supporting visual reference:** [Stefano Boeri Interiors — Enhancement Interventions on the Southern Ambulatories](https://www.stefanoboerinteriors.com/project/enhancement-interventions-on-the-southern-ambulatories-of-the-colosseum/).
+
+**Inspection views required:**
+- Elevated oblique structural view: verify the surviving southern inner fabric, broken upper silhouette and exposed radial/annular construction.
+- Exterior southern view: verify the missing outer ambulatory rings and irregular surviving edges; no continuous northern-style facade.
+- Interior view: verify that surviving supports remain connected and that missing sectors read as actual collapse, not a flat cut.
+- Ground/forecourt view: distinguish modern paving and raised pillar-position markers from ancient full-height masonry.
+
+**Acceptance rule:** inspect screenshots manually from all four views. Check for floating beams, disconnected piers, unsupported arches, accidental north-side changes and any new southern geometry that is not supported by the references. Automated capture is diagnostic only; it does not replace visual review.
+
