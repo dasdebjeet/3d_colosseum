@@ -211,14 +211,30 @@ Source: Heliog J. Chauvet, drafter; Georges Seure, *Monuments antiques, relevés
 
 **Use in this project:** primary historical plan reference for the next northern-side structural study, alongside the existing sections, radial-vault diagrams and measured/reference plans. Treat the plate as a historical documentation drawing, not a modern measured survey.
 
-## Northern-side work scope (current phase)
+## North and south façade work scope (current phase)
 
-The arena and hypogeum are frozen for this phase: do not modify their geometry, materials, controls or presentation while working on the northern half of the amphitheatre. Work only on the northern side of the Colosseum. Use the references above as a coordinated set:
+Both exterior halves are active in this phase, but they have different present-day targets:
 
-- The 1910 multi-level plan (reference 23) for the plan relationship between cavea and substructures.
-- The historical 1805 plan/elevation and the 1888 cavea section (references 21 and 20 in the historical plate section) for broad plan, elevation and seating/substructure relationships.
+- **North (positive Z in the Three.js scene):** preserve the largely complete original perimeter, including all three superposed arcade orders and the attic. Refine the surviving travertine fabric, column orders, arch/pier relationships, weathering and local repairs without inventing broad collapse.
+- **South (negative Z):** reproduce the real, extensive loss of the two outer ambulatory rings. Keep the irregular surviving wall fragments, exposed pier/foundation evidence and the present archaeological forecourt legible. Do not turn the damaged flank into a neat mirrored copy of the north.
+- **Frozen systems:** the arena and hypogeum remain out of scope. Do not modify their geometry, materials, controls or presentation while working on the exterior halves.
+
+Use the references as a coordinated set:
+
+- Reference 23 (1910 multi-level plan) for the plan relationship between cavea and substructures.
+- The 1805 plan/elevation and 1888 cavea section (references 21 and 20 in the historical plate section) for broad plan, elevation and seating/substructure relationships.
 - The architectural section, radial-vault/circulation and vomitoria references (13, 15 and 12) for vertical assembly, bearing, galleries and spectator circulation.
-- The current-condition exterior photographs (20–22 in the southern-ruin section) to preserve the actual surviving northern shell and its transition to the damaged southern flank. These are condition references, not a reason to rebuild the south.
-- The official archaeological-park sources listed above for the present-day condition and distinctions between ancient fabric and modern interventions.
+- The northern-condition and southern-ruin photographs for the contrast between the largely preserved northern perimeter and the missing southern ambulatory rings.
+- The official archaeological-park sources below for present-day condition and the distinction between ancient remains and modern interventions.
 
-**Orientation discipline:** establish the repository's north/south axis from the existing scene coordinate contract and verified site orientation before changing geometry. Do not rotate, mirror or infer the plate's north arrow from page layout. Keep the southern ruin unchanged while extending or correcting only geometry demonstrably belonging to the northern side.
+**Orientation discipline:** establish the north/south axis from the repository's scene coordinate contract and verified site orientation before changing geometry. The current Three.js facade implementation places its intact northern sector at positive Z and the broken southern sector at negative Z. Do not infer a north arrow from the page layout of a historical scan.
+
+### Current-condition authority — northern perimeter and southern ambulatory loss
+
+The Parco archeologico del Colosseo states that the original perimeter survives in its entirety only in the northern sector, while the southern sector lacks two ambulatory rings. Its 2026 enhancement project also documents the modern paving and archaeological presentation of the lost southern footprint. Use these official sources as the governing present-day condition references:
+
+- [Parco archeologico del Colosseo — The Lost Ambulatories](https://colosseo.it/en/southern-ambulatories/) — explicit north/south condition statement and description of the missing southern rings.
+- [Parco archeologico del Colosseo — Restoration of the floor surfaces in Piazza del Colosseo](https://colosseo.it/en/restauri/colosseum/restoration-of-the-floor-surfaces-in-piazza-del-colosseo/) — excavated southern pavement, mortar bedding and surviving pier-footprint evidence.
+- [Parco archeologico del Colosseo — Southern-side archaeological excavation diary](https://colosseo.it/en/event/archaeological-colosseum-square-excavation-southern-side/) — excavation observations, exposed foundations and surviving traces.
+- [Parco archeologico del Colosseo — 2026 southern ambulatory technical sheet](https://colosseo.it/sito/wp-content/uploads/2026/03/SCHEDA-TECNICA-STEFANO-BOERI-INTERIORS-ENGLISH.pdf) — modern intervention and restored legibility of the southern perimeter, crepidine and paving.
+

@@ -126,6 +126,56 @@ function archRing(group,name,center,tangent,normal,width,rise,springY,depth,mate
   return addMesh(group,name,vertices,indices,material);
 }
 
+
+function engagedColumn(group,name,center,tangent,normal,level,y0,height,mats){
+  // The preserved northern exterior uses the superposed Doric, Ionic and
+  // Corinthian orders. Shafts are sunk into the pier face so they read as
+  // engaged columns, not freestanding posts.
+  const radius=[.62,.55,.49][level];
+  const shaftBottom=y0+1.28, shaftTop=y0+height*.79;
+  const shaftHeight=shaftTop-shaftBottom;
+  const shaft=new THREE.Mesh(
+    new THREE.CylinderGeometry(radius*.88,radius,shaftHeight,16,1,false),
+    mats.travertine
+  );
+  shaft.name=name+" | engaged column shaft";
+  shaft.position.set(center.x+normal.x*2.30,(shaftBottom+shaftTop)/2,center.z+normal.z*2.30);
+  shaft.castShadow=true;shaft.receiveShadow=true;group.add(shaft);
+
+  const baseY=y0+.82;
+  const base=new THREE.Mesh(
+    new THREE.CylinderGeometry(radius*1.48,radius*1.62,.48,16,1,false),
+    mats.pale
+  );
+  base.name=name+" | column base";
+  base.position.set(center.x+normal.x*2.30,baseY,center.z+normal.z*2.30);
+  base.castShadow=true;base.receiveShadow=true;group.add(base);
+
+  const neckY=shaftTop-.12;
+  const neck=new THREE.Mesh(
+    new THREE.CylinderGeometry(radius*1.04,radius*1.04,.24,16,1,false),
+    mats.pale
+  );
+  neck.name=name+" | necking";
+  neck.position.set(center.x+normal.x*2.30,neckY,center.z+normal.z*2.30);
+  neck.castShadow=true;neck.receiveShadow=true;group.add(neck);
+
+  const capitalY=shaftTop+.26;
+  const echinus=new THREE.Mesh(
+    new THREE.CylinderGeometry(radius*1.30,radius*1.06,.48,16,1,false),
+    mats.pale
+  );
+  echinus.name=name+" | "+["Doric echinus","Ionic capital moulding","Corinthian capital basket"][level];
+  echinus.position.set(center.x+normal.x*2.30,capitalY,center.z+normal.z*2.30);
+  echinus.castShadow=true;echinus.receiveShadow=true;group.add(echinus);
+
+  const abacus=center.clone();
+  abacus.x+=normal.x*2.30;abacus.z+=normal.z*2.30;abacus.y=shaftTop+.58;
+  const abacusWidth=radius*[2.85,2.95,3.05][level];
+  orientedBlock(group,name+" | capital abacus",abacus,tangent,normal,
+    abacusWidth,.72,abacusWidth*.82,mats.pale);
+}
+
 export function buildPrimaryFacade(group, mats) {
   const rx=99, rz=83, bays=80, levels=[0,12,24,36], heights=[12,12,12,12.5];
   for(let level=0;level<4;level++){
@@ -157,6 +207,9 @@ export function buildPrimaryFacade(group, mats) {
           orientedBlock(group,`L${level+1} bay ${i+1} | base`,base,tangent,normal,pierW*1.42,5.8,1.08,mats.pale);
           const cap=center.clone();cap.y=y0+h*.87;
           orientedBlock(group,`L${level+1} bay ${i+1} | capital`,cap,tangent,normal,pierW*1.48,5.9,1.12,mats.pale);
+          const columnCenter=center.clone();
+          engagedColumn(group,`North L${level+1} bay ${i+1} | ${["Doric","Ionic","Corinthian"][level]} order`,
+            columnCenter,tangent,normal,level,y0,h,mats);
         }
       }
       if(level<3&&!south){
