@@ -669,6 +669,52 @@ try {
   await capture(desktop, "33-arena-interior-side-section",
     "Inside arena side cutaway exposing the eight lift mechanisms, vaulted passages, service spine and perimeter connections");
 
+  // Arena-to-cavea circulation acceptance views. These expose the four
+  // axial threshold ramps together with the continuous inner ambulatory,
+  // arena deck, seating and supporting structure. No inspection geometry is
+  // added; only visibility and camera state are changed.
+  await desktop.evaluate(() => {
+    const v = window.__colosseumVisualCapture;
+    v.architecture.visible = true;
+    v.outerFacade.visible = false;
+    v.groundMesh.visible = false;
+    v.arena.visible = true;
+    v.podium.visible = true;
+    v.hypogeum.visible = true;
+    v.seating.visible = true;
+    v.structural.visible = true;
+    v.allMaterials.forEach(material => { material.clippingPlanes = []; material.clipShadows = false; });
+    v.controls.enabled = false;
+    v.camera.up.set(0, 0, -1);
+    v.camera.fov = 38;
+    v.camera.position.set(0, 220, 0.01);
+    v.controls.target.set(0, 1.5, 0);
+    v.camera.lookAt(0, 1.5, 0);
+    v.camera.updateProjectionMatrix();
+    v.controls.dispatchEvent({ type: "change" });
+  });
+  await desktop.waitForTimeout(500);
+  await capture(desktop, "34-arena-axial-access-plan",
+    "Top-down plan checking all four arena threshold ramps, continuous inner ambulatory, podium edge and connections to the seating circulation");
+
+  await desktop.evaluate(() => {
+    const v = window.__colosseumVisualCapture;
+    const cut = v.sectionPlane.clone();
+    cut.normal.set(0, 0, 1);
+    cut.constant = 0;
+    v.allMaterials.forEach(material => { material.clippingPlanes = [cut]; material.clipShadows = true; });
+    v.camera.up.set(0, 1, 0);
+    v.camera.fov = 36;
+    v.camera.position.set(0, 34, 104);
+    v.controls.target.set(0, 2.2, 0);
+    v.camera.lookAt(0, 2.2, 0);
+    v.camera.updateProjectionMatrix();
+    v.controls.dispatchEvent({ type: "change" });
+  });
+  await desktop.waitForTimeout(500);
+  await capture(desktop, "35-arena-ambulatory-cutaway",
+    "Cutaway through arena deck, axial threshold, inner annular ambulatory, cavea seating and supporting structure to verify connected walking levels");
+
   const exteriorBounds = await canvas.boundingBox();
   if (exteriorBounds) {
     await desktop.mouse.move(exteriorBounds.x + exteriorBounds.width * .5, exteriorBounds.y + exteriorBounds.height * .5);
@@ -697,7 +743,7 @@ try {
     capturedAt: new Date().toISOString(),
     screenshots: results,
     errors,
-    capture_complete: results.length === 33 && !errors.some(e => e.type.endsWith("pageerror")),
+    capture_complete: results.length === 35 && !errors.some(e => e.type.endsWith("pageerror")),
     visual_acceptance: "manual screenshot inspection required"
   };
   await writeFile(`${out}/visual-report.json`, JSON.stringify(report, null, 2));
