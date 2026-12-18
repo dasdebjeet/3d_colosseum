@@ -820,6 +820,55 @@ try {
   await capture(desktop, "39-south-structural-inspection",
     "User-facing elevated south-east oblique structural inspection camera, with façade, cavea, radial supports and arena visible together");
 
+  // User-requested isolated layer check: use the real toolbar controls, with
+  // Structure as the sole active layer. This deliberately avoids direct group
+  // visibility changes so the capture matches the in-app button behavior.
+  for (const selector of ["#toggle-wireframe", "#toggle-seating", "#toggle-outer-wall", "#toggle-section", "#view-arena-interior"]) {
+    const pressed = await desktop.locator(selector).getAttribute("aria-pressed");
+    if (pressed === "true") await desktop.locator(selector).click();
+  }
+  if (await desktop.locator("#toggle-structure").getAttribute("aria-pressed") !== "true") {
+    await desktop.locator("#toggle-structure").click();
+  }
+  await desktop.waitForTimeout(400);
+  const structureOnlyState = await desktop.evaluate(() => Object.fromEntries(
+    ["#toggle-wireframe", "#toggle-seating", "#toggle-structure", "#toggle-outer-wall", "#toggle-section", "#view-arena-interior"]
+      .map(selector => [selector, document.querySelector(selector)?.getAttribute("aria-pressed")])
+  ));
+  if (structureOnlyState["#toggle-structure"] !== "true" ||
+      ["#toggle-wireframe", "#toggle-seating", "#toggle-outer-wall", "#toggle-section", "#view-arena-interior"]
+        .some(selector => structureOnlyState[selector] !== "false")) {
+    errors.push({ type: "structure-only-toolbar-state", message: "Structure must be the only active toolbar layer", state: structureOnlyState });
+  }
+  await desktop.evaluate(() => {
+    const v = window.__colosseumVisualCapture;
+    v.allMaterials.forEach(material => { material.clippingPlanes = []; material.clipShadows = false; });
+    v.camera.up.set(0, 1, 0);
+    v.camera.fov = 36;
+    v.camera.position.set(0, 36, 116);
+    v.controls.target.set(0, 10, 48);
+    v.controls.update();
+    v.camera.lookAt(0, 10, 48);
+    v.camera.updateProjectionMatrix();
+    v.controls.dispatchEvent({ type: "change" });
+  });
+  await desktop.waitForTimeout(400);
+  await capture(desktop, "40-north-structure-only",
+    "North interior with only the Structure toolbar button active; inspect annular wall segments and their continuity");
+
+  await desktop.evaluate(() => {
+    const v = window.__colosseumVisualCapture;
+    v.camera.position.set(0, 36, -116);
+    v.controls.target.set(0, 10, -48);
+    v.controls.update();
+    v.camera.lookAt(0, 10, -48);
+    v.camera.updateProjectionMatrix();
+    v.controls.dispatchEvent({ type: "change" });
+  });
+  await desktop.waitForTimeout(400);
+  await capture(desktop, "41-south-structure-only",
+    "South interior with only the Structure toolbar button active; inspect annular wall fragments bridging bearing piers");
+
   const mobile = await browser.newPage({
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 1,
@@ -839,7 +888,7 @@ try {
     capturedAt: new Date().toISOString(),
     screenshots: results,
     errors,
-    capture_complete: results.length === 39 && !errors.some(e => e.type.endsWith("pageerror")),
+    capture_complete: results.length === 41 && !errors.some(e => e.type.endsWith("pageerror")),
     visual_acceptance: "manual screenshot inspection required"
   };
   await writeFile(`${out}/visual-report.json`, JSON.stringify(report, null, 2));
