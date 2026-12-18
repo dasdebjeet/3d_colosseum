@@ -73,7 +73,7 @@ scene.add(architecture, seating, structural);
 // The groups are populated in-place by site(), so references remain valid.
 if (visualCapture) {
   window.__colosseumVisualCapture = {
-    camera, controls, architecture, seating, caveaCourses, caveaAisles, structural, outerFacade,
+    camera, controls, renderer, architecture, seating, caveaCourses, caveaAisles, structural, outerFacade,
     get groundMesh() { return groundMesh; },
     get hypogeum() { return hypogeum; },
     get arena() { return arenaMesh; },
