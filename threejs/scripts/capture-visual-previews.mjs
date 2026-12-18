@@ -736,6 +736,44 @@ try {
   }
   await capture(desktop, "04-exterior-oblique", "Full-HD viewport exterior orbit angle, desktop");
 
+  // South-facing review views are mandatory during the southern-exterior
+  // phase. The normal front camera looks at the intact north, so explicitly
+  // turn to negative Z and restore all exterior layers before capturing.
+  await desktop.evaluate(() => {
+    const v = window.__colosseumVisualCapture;
+    v.allMaterials.forEach(material => { material.clippingPlanes = []; material.clipShadows = false; });
+    v.architecture.visible = true;
+    v.outerFacade.visible = true;
+    v.seating.visible = true;
+    v.structural.visible = true;
+    v.groundMesh.visible = true;
+    v.arena.visible = true;
+    v.controls.enabled = false;
+    v.camera.up.set(0, 1, 0);
+    v.camera.fov = 38;
+    v.camera.position.set(0, 112, -252);
+    v.controls.target.set(0, 15, 0);
+    v.controls.update();
+    v.camera.lookAt(0, 15, 0);
+    v.camera.updateProjectionMatrix();
+    v.controls.dispatchEvent({ type: "change" });
+  });
+  await desktop.waitForTimeout(450);
+  await capture(desktop, "36-south-exterior", "South-facing exterior view showing the broken perimeter, both end buttresses and archaeological forecourt");
+
+  await desktop.evaluate(() => {
+    const v = window.__colosseumVisualCapture;
+    v.camera.fov = 34;
+    v.camera.position.set(132, 72, -205);
+    v.controls.target.set(0, 12, -28);
+    v.controls.update();
+    v.camera.lookAt(0, 12, -28);
+    v.camera.updateProjectionMatrix();
+    v.controls.dispatchEvent({ type: "change" });
+  });
+  await desktop.waitForTimeout(450);
+  await capture(desktop, "37-south-forecourt-oblique", "Closer south-east oblique view checking the Stern buttress, modern paving bands and raised pier imprints");
+
   const mobile = await browser.newPage({
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 1,
@@ -755,7 +793,7 @@ try {
     capturedAt: new Date().toISOString(),
     screenshots: results,
     errors,
-    capture_complete: results.length === 35 && !errors.some(e => e.type.endsWith("pageerror")),
+    capture_complete: results.length === 37 && !errors.some(e => e.type.endsWith("pageerror")),
     visual_acceptance: "manual screenshot inspection required"
   };
   await writeFile(`${out}/visual-report.json`, JSON.stringify(report, null, 2));
