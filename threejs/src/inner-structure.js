@@ -644,7 +644,6 @@ export function buildInnerStructure(group,mats){
   // Level 5 colonnade rises from the existing bearing wall and aligned buttresses.
   buildLevel5Portico(group,mats);
 
-  // Direct horizontal ties land on existing seating capstones and existing
-  // Level 4 annular piers. No freestanding diagonal supports are added.
-  buildUpperLevelSeatingTies(group,mats);
+  // The long southern radial ties are built with the radial support piers,
+  // where their full outer-to-inner downward slope remains visible.
 }
