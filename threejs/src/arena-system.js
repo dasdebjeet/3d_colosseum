@@ -209,19 +209,27 @@ function buildUnderstructure(parent,mats){
     const doorWidth=1.92,doorTop=-1.45,shaftWidth=well-wall;
     const pierWidth=(shaftWidth-doorWidth)/2;
     for(const side of [-1,1]){
-      box(group,"Hypogeum lift "+(i+1)+" | shaft side wall",
-        x+side*(well/2-wall/2),(wallBottom+top)/2,0,
-        wall,top-wallBottom,well,mats.concrete);
+      // Four-sided access: the z-facing portals connect the radial
+      // passages, while the x-facing portals connect the axial service spine.
+      // Never place a continuous shaft wall across any of these four doors.
       for(const jambSide of [-1,1]){
-        box(group,"Hypogeum lift "+(i+1)+" | access portal jamb",
+        box(group,"Hypogeum lift "+(i+1)+" | north/south portal jamb",
           x+jambSide*(doorWidth/2+pierWidth/2),(wallBottom+doorTop)/2,
           side*(well/2-wall/2),pierWidth,doorTop-wallBottom,wall,mats.concrete);
       }
-      box(group,"Hypogeum lift "+(i+1)+" | access portal lintel",
+      box(group,"Hypogeum lift "+(i+1)+" | north/south portal lintel",
         x,(doorTop+top)/2,side*(well/2-wall/2),
         doorWidth,top-doorTop,wall,mats.concrete);
-      // Keep the portal completely unobstructed: the aligned barrel vault
-      // opens directly into the lift bay with no leaf or hinge geometry.
+      for(const jambSide of [-1,1]){
+        box(group,"Hypogeum lift "+(i+1)+" | east/west portal jamb",
+          x+side*(well/2-wall/2),(wallBottom+doorTop)/2,
+          jambSide*(doorWidth/2+pierWidth/2),wall,doorTop-wallBottom,pierWidth,mats.concrete);
+      }
+      box(group,"Hypogeum lift "+(i+1)+" | east/west portal lintel",
+        x+side*(well/2-wall/2),(doorTop+top)/2,0,
+        wall,top-doorTop,doorWidth,mats.concrete);
+      // All four openings remain unobstructed and align with the axial spine
+      // and the two radial passage mouths.
     }
     const frameY=1.39,frameThickness=.22,frameOuter=4.28,frameInner=3.44;
     const frameHalf=(frameOuter-frameInner)/2;
