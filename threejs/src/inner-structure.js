@@ -194,7 +194,8 @@ function buildAnnularGalleryEdge(group,name,rx,ry,offset,y,mats,openSector=null)
 }
 function buildArcadeStory(group,level,offsetY,mats){
   const row=level*12, [rx,ry]=ringRadii(row);
-  const openSector=level>=2?SOUTHERN_COLLAPSE:null;
+  // Clear every annular level across the southern sector for a clean rebuild.
+  const openSector=SOUTHERN_COLLAPSE;
   // Each arcade storey is tied to its own 12-row structural datum.
   // Keep the independent stacked-story offset separate and apply it once.
   const storeyBase=(level-1)*12*RISE+offsetY;
