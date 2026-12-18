@@ -50,9 +50,6 @@ function buildCaveaRadialMasonry(group,material){
   const rxB=rx0+(rx1-rx0)*t1,ryB=ry0+(ry1-ry0)*t1;
   for(let i=0;i<wallAngles;i++){
    const angle=(i+.5)*Math.PI*2/wallAngles;
-   // Remove only the outermost (fourth) radial partition in the southern
-   // sector; retain the three inner registers and all other orientations.
-   if(register===3&&angle>THREE.MathUtils.degToRad(195)&&angle<THREE.MathUtils.degToRad(345))continue;
    // Use the exact row-dependent collapse envelope and wear variation used
    // by the seating courses. A partition is omitted if any row it supports
    // is absent at this angle.
@@ -120,6 +117,54 @@ function buildCaveaRadialMasonry(group,material){
   }
  }
 }
+
+function buildSouthernZPlanConnections(group,material){
+ // Reference 23's structural-level plan is not a set of isolated straight
+ // spokes: short diagonal masonry ties repeat between neighbouring radial
+ // partitions, producing a stepped/Z rhythm within each southern wedge bay.
+ // Keep these ties low, beneath the arched relief openings, so they do not
+ // obstruct the annular walking routes or the existing vomitoria.
+ const rx0=ARENA[0]+3,ry0=ARENA[1]+3,rx1=OUTER[0]-8,ry1=OUTER[1]-8;
+ const seatRadialSpan=45,aisleDepth=3,seatRowDepth=(seatRadialSpan-3*aisleDepth)/ROWS;
+ const rowT0=row=>(seatRowDepth*row+aisleDepth*Math.floor(row/12))/seatRadialSpan;
+ const rowT1=row=>(seatRowDepth*(row+1)+aisleDepth*Math.floor(row/12))/seatRadialSpan;
+ const seatBottom=row=>1.84+(24.66-.26-1.84)*row/(ROWS-1);
+ const addTie=(name,a,b,y)=>{
+  const dx=b.x-a.x,dz=b.z-a.z,length=Math.hypot(dx,dz);
+  if(length<.2)return;
+  const beam=new THREE.Mesh(new THREE.BoxGeometry(length,.62,.78),material);
+  beam.name=name;beam.position.set((a.x+b.x)/2,y,(a.z+b.z)/2);
+  beam.rotation.y=-Math.atan2(dz,dx);
+  beam.castShadow=true;beam.receiveShadow=true;group.add(beam);
+ };
+ const pointAt=(angle,t)=>{
+  const rx=rx0+(rx1-rx0)*t,ry=ry0+(ry1-ry0)*t;
+  return {x:rx*Math.cos(angle),z:ry*Math.sin(angle)};
+ };
+ const angles=80,step=Math.PI*2/angles;
+ for(let register=0;register<3;register++){
+  const firstRow=register*12,lastRow=firstRow+11;
+  const t0=rowT0(firstRow),t1=rowT1(lastRow),span=t1-t0;
+  const baseY=seatBottom(firstRow)-5.30;
+  const tieY=baseY-.16;
+  for(let i=0;i<angles;i++){
+   const a0=(i+.5)*step,a1=(i+1.5)*step;
+   const mid=(a0+a1)/2;
+   if(mid<THREE.MathUtils.degToRad(195)||mid>THREE.MathUtils.degToRad(345))continue;
+   // Four alternating anchor points create one continuous Z-shaped tie
+   // between the same pair of radial partitions.
+   const p0=pointAt(a0,t0+span*.12);
+   const p1=pointAt(a1,t0+span*.36);
+   const p2=pointAt(a0,t0+span*.64);
+   const p3=pointAt(a1,t1-span*.12);
+   const prefix='Southern radial plan | register '+(register+1)+' | Z tie bay '+(i+1);
+   addTie(prefix+' | diagonal 1',p0,p1,tieY);
+   addTie(prefix+' | diagonal 2',p1,p2,tieY);
+   addTie(prefix+' | diagonal 3',p2,p3,tieY);
+  }
+ }
+}
+
 function radialPier(group,name,angle,t,rx0,ry0,rx1,ry1,side,lift,material){
  const rx=rx0+(rx1-rx0)*t,ry=ry0+(ry1-ry0)*t;
  const x=rx*Math.cos(angle),z=ry*Math.sin(angle);
@@ -157,6 +202,7 @@ function radialArchBridge(group,name,angle,side,left,right,material){
 export function buildRadialSupports(group,mats){
  const rx0=ARENA[0]+3,ry0=ARENA[1]+3,rx1=OUTER[0]-8,ry1=OUTER[1]-8;
  buildCaveaRadialMasonry(group,mats.tufa);
+ buildSouthernZPlanConnections(group,mats.tufa);
  // Keep the southern radial support lane as exposed structure: unlike the
  // intact north/east/west lanes, its paired pier lines are joined by sloped
  // masonry ties that remain visible through the collapsed outer perimeter.
