@@ -581,9 +581,13 @@ try {
     v.podium.visible = true;
     v.seating.visible = true;
     v.structural.visible = true;
-    v.camera.position.set(0, 42, 138);
-    v.controls.target.set(0, 6, 0);
-    v.camera.lookAt(0, 6, 0);
+    // Lower the section camera to the hypogeum datum so the cut exposes
+    // the underground service spine and lift machinery beneath the arena,
+    // rather than looking down across the cavea and masking the basement.
+    v.camera.fov = 36;
+    v.camera.position.set(0, 17, 112);
+    v.controls.target.set(0, -2.4, 0);
+    v.camera.lookAt(0, -2.4, 0);
     v.camera.updateProjectionMatrix();
     v.controls.dispatchEvent({ type: "change" });
   });
