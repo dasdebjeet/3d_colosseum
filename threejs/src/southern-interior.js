@@ -42,7 +42,7 @@ function southernBay(i, level) {
   const center = (i + .5) * BAY_STEP;
   if (center < SOUTH_START || center > SOUTH_END) return null;
   const n = noise(i, level, 1);
-  if (n < .15 && i % 3 !== 0) return null;
+  if (n < .09 && i % 3 !== 0) return null;
   const a0 = center - BAY_STEP * (.5 - .08 * noise(i, level, 2));
   const a1 = center + BAY_STEP * (.5 - .10 * noise(i, level, 3));
   const a = (a0 + a1) * .5;
@@ -68,11 +68,13 @@ function addNorthernAnnularWall(group, mats, level, row, yBottom, yTop) {
     const arcLength = (a1 - a0) * Math.hypot(rx * Math.sin(a), rz * Math.cos(a));
     const center = new THREE.Vector3(rx * Math.cos(a), (yBottom + yTop) * .5, rz * Math.sin(a));
     center.addScaledVector(normal, BEARING);
+    const wallHeight = 1.05 + .22 * noise(i, level, 7);
     const wall = new THREE.Mesh(
-      new THREE.BoxGeometry(Math.max(1, arcLength - .24), yTop - yBottom, 2.8),
+      new THREE.BoxGeometry(Math.max(1, arcLength - .24), wallHeight, 2.8),
       i % 5 === 0 ? mats.pale : mats.tufa
     );
     wall.name = `North interior | Level ${level} | annular bearing wall segment | bay ${i + 1}`;
+    center.y = yBottom + wallHeight * .5;
     wall.position.copy(center);
     wall.rotation.y = Math.atan2(-tangent.z, tangent.x);
     wall.castShadow = true;
@@ -128,7 +130,9 @@ function addBrokenAnnularWall(group, mats, level, row, yBottom, yTop) {
     const tangent = tangentAt(rx, rz, mid);
     const thickness = 2.8;
     const arcLength = (a1 - a0) * Math.hypot(rx * Math.sin(mid), rz * Math.cos(mid));
-    const height = Math.max(.55, (yTop - yBottom) * (.58 + .42 * noise(i, level, 4)));
+    // Taller surviving masonry makes the annular fragments read as walls
+    // that bridge adjacent radial supports, not as thin caps on isolated piers.
+    const height = 1.02 + .48 * noise(i, level, 4);
     center.y = yBottom + height * .5;
     const wall = new THREE.Mesh(new THREE.BoxGeometry(arcLength, height, thickness),
       i % 5 === 0 ? mats.pale : mats.tufa);

@@ -80,10 +80,6 @@ function annularWall(group,name,rx,ry,innerOffset,outerOffset,z0,z1,material,seg
   // Each segment follows the same 80-bay register as the radial partitions,
   // while passage throats and the southern collapse remain fully open.
   const passageAngles=[0,Math.PI/2,Math.PI,3*Math.PI/2,...SMALL_VOMITORIA_ANGLES];
-  // Leave the northern half of this bearing ring to the matching 80-bay
-  // masonry segments built by southern-interior.js. The south remains open
-  // for the collapsed-sector fragments; cardinal and secondary passages stay clear.
-  const northSector=[THREE.MathUtils.degToRad(15),THREE.MathUtils.degToRad(165)];
   const cuts=passageAngles.map(a=>{
     const tangentRadius=Math.hypot(rx*Math.sin(a),ry*Math.cos(a));
     const halfAngle=Math.asin(Math.min(.99,3.10/tangentRadius));
@@ -94,10 +90,9 @@ function annularWall(group,name,rx,ry,innerOffset,outerOffset,z0,z1,material,seg
     const bayStart=bay*bayAngle+.0018;
     const bayEnd=(bay+1)*bayAngle-.0018;
     const bayMid=(bayStart+bayEnd)/2;
-    if((openSector&&bayMid>=openSector[0]&&bayMid<=openSector[1])||
-       (bayMid>=northSector[0]&&bayMid<=northSector[1]))continue;
+    if(openSector&&bayMid>=openSector[0]&&bayMid<=openSector[1])continue;
     let pieces=[[bayStart,bayEnd]];
-    const allCuts=[...cuts,northSector,...(openSector?[openSector]:[])];
+    const allCuts=openSector?[...cuts,openSector]:cuts;
     for(const [cut0,cut1] of allCuts){
       for(const shift of [-Math.PI*2,0,Math.PI*2]){
         const lo=cut0+shift,hi=cut1+shift;
