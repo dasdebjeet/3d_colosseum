@@ -40,7 +40,7 @@ function buildCaveaRadialMasonry(group,material){
  const wallAngles=40,depth=1.55;
  for(let i=0;i<wallAngles;i++){
   const angle=(i+.5)*Math.PI*2/wallAngles;
-  if(angle>Math.PI*1.11&&angle<Math.PI*1.89)continue;
+  if(angle>Math.PI*195/180&&angle<Math.PI*345/180)continue;
   // Keep the four principal stair corridors completely free of diagonal
   // radial buttress webs. The neighbouring 9-degree web bays intruded into
   // the widened 4.32 m flights at their inner ends, despite missing the

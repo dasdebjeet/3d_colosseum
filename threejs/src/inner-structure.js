@@ -11,6 +11,14 @@ const SMALL_VOMITORIA_ANGLES=[.62,2.50];
 // Level 5 starts on the Level 4 outer-ring wall head.
 const STACK_OFFSETS={ring2:6.62,ring3:7.48,upperRing3:14.10};
 const mat=(m)=>m;
+// The archaeological southern collapse removes the two outer ambulatory rings.
+// Keep the innermost ring as the surviving inner structure; outer rings, vaults,
+// galleries and upper cavea are clipped to the same documented open sector.
+const SOUTHERN_COLLAPSE=[THREE.MathUtils.degToRad(195),THREE.MathUtils.degToRad(345)];
+function isSouthernCollapseAngle(angle){
+  const degrees=(THREE.MathUtils.radToDeg(angle)%360+360)%360;
+  return degrees>=195&&degrees<=345;
+}
 
 function mesh(group,name,vertices,indices,material){
   const g=new THREE.BufferGeometry();
@@ -35,7 +43,7 @@ function addBlock(group,name,center,tangent,normal,w,d,h,material){
   o.position.copy(center);o.rotation.y=Math.atan2(-tangent.z,tangent.x);
   o.castShadow=true;o.receiveShadow=true;group.add(o);return o;
 }
-function annularFloor(group,name,rx0,ry0,rx1,ry1,y,thickness,material,segments=640,radialThroat=false){
+function annularFloor(group,name,rx0,ry0,rx1,ry1,y,thickness,material,segments=640,radialThroat=false,openSector=null){
   const v=[],idx=[],stride=segments+1;
   for(const yy of [y-thickness,y]){
     for(const [rx,ry] of [[rx0,ry0],[rx1,ry1]]){
@@ -52,6 +60,8 @@ function annularFloor(group,name,rx0,ry0,rx1,ry1,y,thickness,material,segments=6
   const throatHalfNS=Math.asin(2.85/Math.min(rx0,rx1));
   for(let i=0;i<segments;i++){
     const a=(i+.5)/segments*Math.PI*2;
+    const inOpenSector=openSector&&a>=openSector[0]&&a<=openSector[1];
+    if(inOpenSector)continue;
     const blocked=radialThroat&&cardinalAxes.some(axis=>{
       const delta=Math.atan2(Math.sin(a-axis),Math.cos(a-axis));
       const half=(axis===0||axis===Math.PI)?throatHalfEW:throatHalfNS;
@@ -65,7 +75,7 @@ function annularFloor(group,name,rx0,ry0,rx1,ry1,y,thickness,material,segments=6
   f(0,stride,3*stride,2*stride);const e=segments;f(e,2*stride+e,3*stride+e,stride+e);
   return mesh(group,name,v,idx,material);
 }
-function annularWall(group,name,rx,ry,innerOffset,outerOffset,z0,z1,material,segments=640){
+function annularWall(group,name,rx,ry,innerOffset,outerOffset,z0,z1,material,segments=640,openSector=null){
   // Build the annular bearing wall as separate arc segments, leaving full
   // radial throats at the exact vomitorium centre-lines.
   const passageAngles=[0,Math.PI/2,Math.PI,3*Math.PI/2,...SMALL_VOMITORIA_ANGLES];
@@ -76,7 +86,9 @@ function annularWall(group,name,rx,ry,innerOffset,outerOffset,z0,z1,material,seg
     const tangentRadius=Math.hypot(rx*Math.sin(a),ry*Math.cos(a));
     const halfAngle=Math.asin(Math.min(.99,3.10/tangentRadius));
     return [a-halfAngle,a+halfAngle];
-  }).sort((a,b)=>a[0]-b[0]);
+  });
+  if(openSector)cuts.push(openSector);
+  cuts.sort((a,b)=>a[0]-b[0]);
   const pieces=[];
   let cursor=0;
   for(const [a0,a1] of cuts){
@@ -133,7 +145,7 @@ function archRing(group,name,center,tangent,normal,width,rise,spring,depth,mater
   f(ix(0,0,steps),ix(1,0,steps),ix(1,1,steps),ix(0,1,steps));
   return mesh(group,name,v,idx,material);
 }
-function buildAnnularGalleryEdge(group,name,rx,ry,offset,y,mats){
+function buildAnnularGalleryEdge(group,name,rx,ry,offset,y,mats,openSector=null){
   // Low masonry parapets define the annular walking galleries. Their gaps
   // are cut around the exact radial-passage centre-lines, not approximated
   // by omitting whichever 80-bay block happens to be nearest a cardinal axis.
@@ -147,6 +159,8 @@ function buildAnnularGalleryEdge(group,name,rx,ry,offset,y,mats){
   };
   for(let i=0;i<BAYS;i++){
     const bayStart=i*bayAngle+.0018,bayEnd=(i+1)*bayAngle-.0018;
+    const bayMid=(bayStart+bayEnd)/2;
+    if(openSector&&bayMid>=openSector[0]&&bayMid<=openSector[1])continue;
     let pieces=[[bayStart,bayEnd]];
     for(const angle of passageAngles){
       const half=openingHalfAngle(angle);
@@ -180,6 +194,7 @@ function buildAnnularGalleryEdge(group,name,rx,ry,offset,y,mats){
 }
 function buildArcadeStory(group,level,offsetY,mats){
   const row=level*12, [rx,ry]=ringRadii(row);
+  const openSector=level>=2?SOUTHERN_COLLAPSE:null;
   // Each arcade storey is tied to its own 12-row structural datum.
   // Keep the independent stacked-story offset separate and apply it once.
   const storeyBase=(level-1)*12*RISE+offsetY;
@@ -187,7 +202,7 @@ function buildArcadeStory(group,level,offsetY,mats){
   const spring=galleryZ-3, floorTop=1.84+storeyBase;
   annularFloor(group,`Ambulacrum L${level} | central annular bearing floor`,
     rx+BEARING-1.55,ry+BEARING-1.55,rx+BEARING+1.55,ry+BEARING+1.55,
-    floorTop,1.06,mats.tufa,Math.max(640,BAYS*8));
+    floorTop,1.06,mats.tufa,Math.max(640,BAYS*8),false,openSector);
   // The radial vomitoria rise with the cavea. Set each annular walking
   // surface from the same radial/elevation profile so the corridor junction
   // meets the radial passage at its actual height rather than the lower
@@ -198,7 +213,7 @@ function buildArcadeStory(group,level,offsetY,mats){
   // central bearing floor and no infill across the arcade openings.
   annularFloor(group,`Ambulacrum L${level} | inner annular corridor walking floor`,
     rx+BEARING-4.4,ry+BEARING-4.4,rx+BEARING-1.4,ry+BEARING-1.4,
-    corridorY,.52,mats.pale,Math.max(640,BAYS*8));
+    corridorY,.52,mats.pale,Math.max(640,BAYS*8),false,openSector);
   if(level===3){
     // The outermost ring's ambulatory is the final annular passage between
     // the third concentric bearing wall and the inner face of the primary
@@ -213,7 +228,7 @@ function buildArcadeStory(group,level,offsetY,mats){
     const ambulatoryInnerRy=ry+BEARING+1.4;
     annularFloor(group,`Ambulacrum L${level} | outer ambulatory floor to façade inner face`,
       ambulatoryInnerRx,ambulatoryInnerRy,facadeInnerRx,facadeInnerRy,
-      corridorY,.52,mats.pale,Math.max(960,BAYS*12));
+      corridorY,.52,mats.pale,Math.max(960,BAYS*12),false,openSector);
 
     // The uppermost ring must not project outward on unsupported hanging
     // relieving arches. Lower gallery decks retain their radial relieving arches.
@@ -222,6 +237,7 @@ function buildArcadeStory(group,level,offsetY,mats){
       const springY=corridorY-1.65;
       for(let i=0;i<BAYS;i++){
         const a=2*Math.PI*(i+.5)/BAYS;
+        if(openSector&&a>=openSector[0]&&a<=openSector[1])continue;
         const blocked=passageAngles.some(angle=>
           Math.abs(Math.atan2(Math.sin(a-angle),Math.cos(a-angle)))<.065);
         if(blocked)continue;
@@ -249,7 +265,7 @@ function buildArcadeStory(group,level,offsetY,mats){
   // A substantial 2.1 m annular parapet/bearing wall. It remains above the
   // arcade crown so the arch openings stay visibly open through the gallery.
   annularWall(group,`Ambulacrum L${level} | 2.8 m thick annular bearing wall`,rx,ry,BEARING-1.4,BEARING+1.4,
-    wallBottom,wallTop,mats.tufa,Math.max(640,BAYS*8));
+    wallBottom,wallTop,mats.tufa,Math.max(640,BAYS*8),openSector);
   const passageAngles=[0,Math.PI/2,Math.PI,3*Math.PI/2,...SMALL_VOMITORIA_ANGLES];
   const throatHalfAngleAt=(angle)=>{
     const tangentRadius=Math.hypot(rx*Math.sin(angle),ry*Math.cos(angle));
@@ -257,6 +273,7 @@ function buildArcadeStory(group,level,offsetY,mats){
   };
   for(let i=0;i<BAYS;i++){
     const a=2*Math.PI*i/BAYS;
+    if(openSector&&a>=openSector[0]&&a<=openSector[1])continue;
     const pierBlocked=passageAngles.some(angle=>{
       const delta=Math.atan2(Math.sin(a-angle),Math.cos(a-angle));
       return Math.abs(delta)<throatHalfAngleAt(angle)+.035;
@@ -268,6 +285,7 @@ function buildArcadeStory(group,level,offsetY,mats){
       addBlock(group,`Ambulacrum L${level} | full-depth bearing pier ${i+1}`,pierCenter,t,n,2.0,2.55,pierTop-pierBase,mats.tufa);
     }
     const aa=2*Math.PI*(i+.5)/BAYS;
+    if(openSector&&aa>=openSector[0]&&aa<=openSector[1])continue;
     const archBlocked=passageAngles.some(angle=>{
       const delta=Math.atan2(Math.sin(aa-angle),Math.cos(aa-angle));
       return Math.abs(delta)<throatHalfAngleAt(angle)+.055;
@@ -287,6 +305,7 @@ function buildArcadeStory(group,level,offsetY,mats){
   // upper ring cannot read as a detached floating band.
   for(let i=0;i<16;i++){
     const bay=i*(BAYS/16),a=2*Math.PI*bay/BAYS;
+    if(openSector&&a>=openSector[0]&&a<=openSector[1])continue;
     const blocked=passageAngles.some(angle=>{
       const delta=Math.atan2(Math.sin(a-angle),Math.cos(a-angle));
       return Math.abs(delta)<throatHalfAngleAt(angle)+.05;
@@ -302,10 +321,10 @@ function buildArcadeStory(group,level,offsetY,mats){
   // The central bearing wall divides the paired galleries; these outer edges
   // complete their enclosure while retaining four radial-vomitorium openings.
   buildAnnularGalleryEdge(group,`Ambulacrum L${level} | inner gallery parapet`,
-    rx,ry,BEARING-4.4,corridorY,mats);
+    rx,ry,BEARING-4.4,corridorY,mats,openSector);
   if(level!==3){
     buildAnnularGalleryEdge(group,`Ambulacrum L${level} | outer gallery parapet`,
-      rx,ry,BEARING+4.4,corridorY,mats);
+      rx,ry,BEARING+4.4,corridorY,mats,openSector);
   }
 }
 function buildVaultTier(group,tier,mats){
@@ -320,6 +339,7 @@ function buildVaultTier(group,tier,mats){
   for(let i=0;i<BAYS;i++){
     const a0=2*Math.PI*(i+.5)/BAYS,a1=2*Math.PI*(i+1.5)/BAYS;
     const bayCenter=(a0+a1)/2;
+    if(isSouthernCollapseAngle(bayCenter))continue;
     // The secondary vomitoria pass radially through these vault bays.
     // Leave the complete bay clear: a continuous vault web or a voussoir rib
     // across this axis would cap the passage even where the bearing wall is cut.
@@ -352,6 +372,7 @@ function buildVaultTier(group,tier,mats){
   for(let i=0;i<BAYS;i++){
     const a0=2*Math.PI*(i+.5)/BAYS,a1=2*Math.PI*(i+1.5)/BAYS;
     const bayCenter=(a0+a1)/2;
+    if(isSouthernCollapseAngle(bayCenter))continue;
     // Apply the same full-bay exclusion to the web panels as to their ribs.
     // Skipping only the rib leaves a solid double-curved shell across the
     // passage axis, which closes the vomitorium overhead.
@@ -422,9 +443,9 @@ function buildVaultTier(group,tier,mats){
   // springing without a receiving ring. The course overlaps the web shell by
   // design so the load path closes into both annular walls.
   annularFloor(group,`Radial vault T${tier} | inner annular springing course`,
-    rx0-1.1,ry0-1.1,rx0+1.1,ry0+1.1,galleryDatum-.34,.74,mats.tufa,640,true);
+    rx0-1.1,ry0-1.1,rx0+1.1,ry0+1.1,galleryDatum-.34,.74,mats.tufa,640,true,SOUTHERN_COLLAPSE);
   annularFloor(group,`Radial vault T${tier} | outer annular springing course`,
-    rx1-1.1,ry1-1.1,rx1+1.1,ry1+1.1,galleryDatum-.34,.74,mats.tufa,640,true);
+    rx1-1.1,ry1-1.1,rx1+1.1,ry1+1.1,galleryDatum-.34,.74,mats.tufa,640,true,SOUTHERN_COLLAPSE);
 }
 function buildUpperTimberCavea(group,mats){
   // The historical summa cavea was the upper wooden seating register,
@@ -448,8 +469,7 @@ function buildUpperTimberCavea(group,mats){
     for(let bay=0;bay<BAYS;bay++){
       const angle=(bay+.5)*bayAngle;
       // Preserve the southern collapse sector as an open, visibly broken area.
-      const south=THREE.MathUtils.radToDeg(angle)>=195&&THREE.MathUtils.radToDeg(angle)<=345;
-      if(south)continue;
+      if(isSouthernCollapseAngle(angle))continue;
       const blocked=passages.some(passage=>{
         const delta=Math.atan2(Math.sin(angle-passage),Math.cos(angle-passage));
         const tangentRadius=Math.hypot(innerRx*Math.sin(passage),innerRy*Math.cos(passage));
@@ -479,8 +499,7 @@ function buildUpperTimberCavea(group,mats){
     // Stone treads continue the four radial cross-aisles across the rising seat profile.
     for(let aisle=0;aisle<aisleAngles.length;aisle++){
       const angle=aisleAngles[aisle];
-      const south=THREE.MathUtils.radToDeg(angle)>=195&&THREE.MathUtils.radToDeg(angle)<=345;
-      if(south)continue;
+      if(isSouthernCollapseAngle(angle))continue;
       const midRx=(innerRx+outerRx)/2,midRy=(innerRy+outerRy)/2;
       const tangent=tangentAt(midRx,midRy,angle),normal=normalAt(midRx,midRy,angle);
       const center=ellipse(midRx,midRy,angle);center.y=seatTop-.12;
@@ -500,8 +519,7 @@ function buildLevel5Portico(group,mats){
   for(let i=0;i<16;i++){
     const angle=2*Math.PI*i/16;
     // The southern perimeter is intentionally incomplete in this reconstruction.
-    const degrees=THREE.MathUtils.radToDeg(angle);
-    if(degrees>=195&&degrees<=345)continue;
+    if(isSouthernCollapseAngle(angle))continue;
     const blocked=passages.some(passage=>{
       const delta=Math.atan2(Math.sin(angle-passage),Math.cos(angle-passage));
       const passageRadius=Math.hypot(rx*Math.sin(passage),ry*Math.cos(passage));
