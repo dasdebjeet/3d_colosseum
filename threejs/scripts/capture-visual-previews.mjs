@@ -97,8 +97,32 @@ try {
       !insideGeometryState.aimedAtHypogeum) {
     errors.push({type:"arena-interior-view",message:"Interior preset must hide both the site ground/foundation plane and timber arena deck, sit inside the arena footprint, and aim down into the hypogeum service spine",state:insideState,geometry:insideGeometryState});
   }
+  // Inspect the dedicated arena view with every other view toggle off,
+  // matching the intended user workflow: only "Inside arena" remains active.
+  // Keep the scene layers visible in their normal state until after entering,
+  // then use the actual toolbar controls rather than mutating scene groups.
+  for (const selector of ["#toggle-wireframe", "#toggle-seating", "#toggle-structure", "#toggle-outer-wall", "#toggle-section"]) {
+    const pressed = await desktop.locator(selector).getAttribute("aria-pressed");
+    if (pressed === "true") await desktop.locator(selector).click();
+  }
+  await desktop.waitForTimeout(350);
+  const isolatedToolbarState = await desktop.evaluate(() => Object.fromEntries(
+    ["#toggle-wireframe", "#toggle-seating", "#toggle-structure", "#toggle-outer-wall", "#toggle-section", "#view-arena-interior"]
+      .map(selector => [selector, document.querySelector(selector).getAttribute("aria-pressed")])
+  ));
+  if (isolatedToolbarState["#view-arena-interior"] !== "true" ||
+      ["#toggle-wireframe", "#toggle-seating", "#toggle-structure", "#toggle-outer-wall", "#toggle-section"]
+        .some(selector => isolatedToolbarState[selector] !== "false")) {
+    errors.push({type:"arena-interior-toolbar-state",message:"Only Inside arena should remain active for the isolated interior inspection",state:isolatedToolbarState});
+  }
   await capture(desktop, "31-arena-interior-view",
-    "Dedicated interior arena camera from arena-floor height facing the cavea and seating bowl");
+    "Inside arena button active; wireframe, seating, structure, outer wall and section controls all off");
+  // Restore the normal layer state before exiting so the following capture
+  // stages and camera-restoration assertions are independent of this test.
+  for (const selector of ["#toggle-seating", "#toggle-structure", "#toggle-outer-wall"]) {
+    const pressed = await desktop.locator(selector).getAttribute("aria-pressed");
+    if (pressed === "false") await desktop.locator(selector).click();
+  }
   await desktop.locator("#view-arena-interior").click();
   await desktop.waitForTimeout(250);
   const restoredState = await desktop.evaluate(() => ({
