@@ -160,20 +160,29 @@ function addRadialBearingLinks(group, mats) {
     beam.castShadow = true; beam.receiveShadow = true; group.add(beam);
   }
 }
-export function buildSouthernReconstruction(parent, mats) {
-  const south = new THREE.Group();
-  south.name = "Southern reconstruction | new concentric arcade system";
-  south.userData = {
-    scope: "southern sector only",
+export function buildSouthernReconstruction(outerParent, structuralParent, mats) {
+  const outer = new THREE.Group();
+  outer.name = "Southern outer façade | four-level arcade reconstruction";
+  outer.userData = {
+    scope: "southern outer façade only",
     angularRangeDegrees: [195, 345],
-    outerArcade: "99 x 83 m ellipse",
-    innerArcade: "88 x 72 m ellipse",
+    ellipse: "99 x 83 m",
     levels: 4,
-    basis: "Reference 24 user-specified Google Maps view; Reference 25 3D reconstruction; Reference 26 CC0 partly ruined model"
+    basis: "References 24–26"
   };
-  parent.add(south);
-  addArcade(south, mats, "outer arcade", 99, 83, [12, 12, 12, 12.5], { depth: 5.2 });
-  addArcade(south, mats, "inner arcade", 88, 72, [10.5, 10.5, 10.5, 10.5], { depth: 4.4, pierFactor: .22 });
-  addRadialBearingLinks(south, mats);
-  return south;
+  outerParent.add(outer);
+  addArcade(outer, mats, "outer arcade", 99, 83, [12, 12, 12, 12.5], { depth: 5.2 });
+
+  const inner = new THREE.Group();
+  inner.name = "Southern inner arcade | concentric structural ring";
+  inner.userData = {
+    scope: "southern interior structural ring only",
+    ellipse: "88 x 72 m",
+    levels: 4,
+    basis: "References 24–26"
+  };
+  structuralParent.add(inner);
+  addArcade(inner, mats, "inner arcade", 88, 72, [10.5, 10.5, 10.5, 10.5], { depth: 4.4, pierFactor: .22 });
+  addRadialBearingLinks(inner, mats);
+  return { outer, inner };
 }
