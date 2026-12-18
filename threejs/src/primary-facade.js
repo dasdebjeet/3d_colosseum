@@ -224,8 +224,15 @@ export function buildPrimaryFacade(group, mats) {
       if(level<3&&!south){
         archRing(group,`L${level+1} bay ${i+1} | voussoir arch`,p,tangent,normal,spacing*.66,h*.34,y0+h*.55,5.2,mats.pale,20);
       } else if(level<3&&south&&BROKEN_ARCHES[level].includes(i)){
-        archRing(group,`Southern broken arch | L${level+1} bay ${i+1} | right limb`,p,tangent,normal,spacing*.66,h*.34,y0+h*.55,5.2,mats.pale,12,0,1.18);
-        archRing(group,`Southern broken arch | L${level+1} bay ${i+1} | left limb`,p,tangent,normal,spacing*.66,h*.34,y0+h*.55,5.2,mats.pale,12,1.48,Math.PI);
+        // The southern crowns are fractured rather than uniformly removed.
+        // Vary the two exposed break faces by bay while keeping both limbs
+        // seated on their surviving piers; this avoids a repeated, machine-cut
+        // semicircle across the ruin.
+        const fracturePhase=((i*7+level*11)%9)/8;
+        const rightBreak=1.04+.22*fracturePhase;
+        const leftBreak=1.43+.23*(1-fracturePhase);
+        archRing(group,`Southern broken arch | L${level+1} bay ${i+1} | right surviving limb`,p,tangent,normal,spacing*.66,h*.34,y0+h*.55,5.2,mats.pale,12,0,rightBreak);
+        archRing(group,`Southern broken arch | L${level+1} bay ${i+1} | left surviving limb`,p,tangent,normal,spacing*.66,h*.34,y0+h*.55,5.2,mats.pale,12,leftBreak,Math.PI);
       } else if(level===3&&!south){
         const panel=p.clone();panel.y=y0+h*.5;
         orientedBlock(group,`Attic | masonry bay ${i+1}`,panel,tangent,normal,spacing*.66,2.25,h*.78,mats.travertine);
