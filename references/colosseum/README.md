@@ -252,3 +252,20 @@ The Parco archeologico del Colosseo states that the original perimeter survives 
 - Google Maps camera parameters: 209a altitude, 35° view, 90° heading, 44.94° tilt.
 - Treat this exact view as the governing visual target for the southern reconstruction. Match the visible silhouette, height transitions, exposed/restored fabric, radial structure, and how the southern flank meets the surviving adjacent structure. Do not infer hidden geometry that the view does not show.
 - The Google Maps URL is interactive and cannot be embedded as a static image preview in this repository. A screenshot of this exact view is still needed to make the reference gallery show the same image and to compare geometry pixel-for-pixel. Do not substitute a different Colosseum photograph and label it as this view.
+
+
+### 25 — 3D aerial reconstruction of the Colosseum
+
+![Colosseum 3D aerial reconstruction by Stoa Patrimonio y Tecnología](https://s1.elespanol.com/2024/11/28/actualidad/904670466_251282268_1706x963.jpg)
+
+**What to study:** the overall oval massing, the relationship between the outer arcades and the inner cavea, the repeated structural rhythm, and how the upper levels read together from an elevated oblique camera. This is a fully reconstructed ancient-state visualization, so use it for three-dimensional architectural continuity and proportions—not as evidence for the present-day southern ruin pattern.
+
+Source: [El Español — immersive reconstruction of the Colosseum](https://www.elespanol.com/historia/20241129/roma-septiembre-ano-viaje-inmersivo-espectaculos-coliseo-no-cuenta-gladiator/904659911_0.amp.html). Image credited in the article to Stoa Patrimonio y Tecnología; publisher image, check reuse rights.
+
+### 26 — Partly ruined Colosseum 3D model (CC0)
+
+**Interactive 3D model:** [Open the partly ruined Colosseum model and viewer](https://www.innerscene.com/tools/library/3d-parts/colosseum-rome-approximate-model-partly-ruined-2ded3cb8)
+
+**What to study:** the contrast between the more complete northern outer ring and the collapsed southern side, including the exposed second ring, surviving pier stumps, cavea, radial walls and hypogeum. This is an approximate model, not a measured archaeological survey; use it as a visual cross-check rather than a dimensional authority.
+
+Source: [Innerscene 3D Parts Library — Colosseum, Rome (approximate model, partly ruined)](https://www.innerscene.com/tools/library/3d-parts/colosseum-rome-approximate-model-partly-ruined-2ded3cb8). The listing identifies the model as CC0.
