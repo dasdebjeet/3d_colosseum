@@ -4,6 +4,7 @@ import { buildPrimaryFacade } from "./primary-facade.js";
 import { buildInnerStructure } from "./inner-structure.js";
 import { buildRadialSupports } from "./radial-supports.js";
 import { buildArenaSystem } from "./arena-system.js";
+import { buildSouthernReconstruction } from "./southern-reconstruction.js";
 
 // Three.js expects every BufferGeometry to expose a morphAttributes map.
 // Some procedural geometry paths supply null; these meshes have no morph
@@ -838,9 +839,9 @@ function site() {
   groundMesh.name="Site | ground plane";
   groundMesh.rotation.x=-Math.PI/2; groundMesh.position.y=-.2; groundMesh.receiveShadow=true; architecture.add(groundMesh);
   buildPrimaryFacade(outerFacade, mats);
-  buildInnerStructure(structural, mats); buildRadialSupports(structural, mats); cavea();
-  // Southern reconstruction intentionally removed; rebuild will be added
-  // as a separate, controlled module after the structural layout is reset.
+  buildInnerStructure(structural, mats); buildRadialSupports(structural, mats);
+  buildSouthernReconstruction(structural, mats);
+  cavea();
   const arenaSystem=buildArenaSystem(architecture,mats);
   hypogeum=arenaSystem.hypogeum;
   arenaMesh=arenaSystem.deck;
