@@ -104,8 +104,23 @@ try {
         .some(selector => isolatedToolbarState[selector] !== "false")) {
     errors.push({type:"arena-interior-toolbar-state",message:"Only Inside arena should remain active for the isolated interior inspection",state:isolatedToolbarState});
   }
+  // The UI toggle intentionally preserves the user's camera. For this
+  // dedicated screenshot only, move closer so the complete exposed hypogeum
+  // fills the viewport and the eight lift mechanisms can be inspected.
+  await desktop.evaluate(() => {
+    const v=window.__colosseumVisualCapture;
+    v.controls.enabled=false;
+    v.camera.fov=38;
+    v.camera.position.set(0,30,132);
+    v.controls.target.set(0,-2.5,0);
+    v.controls.update();
+    v.camera.lookAt(0,-2.5,0);
+    v.camera.updateProjectionMatrix();
+    v.controls.dispatchEvent({type:"change"});
+  });
+  await desktop.waitForTimeout(400);
   await capture(desktop, "31-arena-interior-view",
-    "Inside arena button active; wireframe, seating, structure, outer wall and section controls all off");
+    "Inside arena button active; close inspection of the exposed hypogeum and all eight lift mechanisms");
   // Restore the normal layer state before exiting so the following capture
   // stages and camera-restoration assertions are independent of this test.
   for (const selector of ["#toggle-seating", "#toggle-structure", "#toggle-outer-wall"]) {
