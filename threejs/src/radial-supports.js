@@ -33,54 +33,59 @@ function structuralBand(group,name,a,side,halfWidth,yBottom,yTop,material){
  return addClosedMesh(group,name,verts,faces,material);
 }
 function buildCaveaRadialMasonry(group,material){
- // The radial buttress webs are full-depth masonry supports with arched
- // ambulatory openings. Their upper bearing edge follows the 24 seat soffits.
+ // Four sets of radial masonry partitions follow the actual four stone-seat
+ // registers. The 3 m praecinctiones remain outside these bearing footprints.
+ // Their raked upper edges track the underside of the 48 existing seat courses.
  const rx0=ARENA[0]+3,ry0=ARENA[1]+3,rx1=OUTER[0]-8,ry1=OUTER[1]-8;
- const t0=.25,t1=.25+11.25/(rx1-rx0),baseY=7.30,innerTop=7.75,outerTop=15.87;
- const wallAngles=40,depth=1.55;
- for(let i=0;i<wallAngles;i++){
-  const angle=(i+.5)*Math.PI*2/wallAngles;
-  if(angle>Math.PI*195/180&&angle<Math.PI*345/180)continue;
-  // Keep the four principal stair corridors completely free of diagonal
-  // radial buttress webs. The neighbouring 9-degree web bays intruded into
-  // the widened 4.32 m flights at their inner ends, despite missing the
-  // exact cardinal centre-lines. The 7-degree exclusion also accounts for
-  // the 1.55 m web depth and preserves a clear structural reveal each side.
-  const cardinalRoute=[0,Math.PI/2,Math.PI,3*Math.PI/2].some(a=>
+ const seatRowDepth=(45-3*3)/48,aisleDepth=3,wallAngles=40,depth=1.55;
+ for(let register=0;register<4;register++){
+  const firstRow=register*12,lastRow=firstRow+11;
+  const t0=(seatRowDepth*firstRow+aisleDepth*register)/45;
+  const t1=(seatRowDepth*(lastRow+1)+aisleDepth*register)/45;
+  const innerBottom=1.84+(24.66-.26-1.84)*firstRow/47;
+  const outerBottom=1.84+(24.66-.26-1.84)*lastRow/47;
+  const baseY=register===0?.25:innerBottom-5.30;
+  const openingSpring=register===0?.32:baseY+2.45;
+  const openingRise=register===0?.62:2.40;
+  for(let i=0;i<wallAngles;i++){
+   const angle=(i+.5)*Math.PI*2/wallAngles;
+   const degrees=(angle*180/Math.PI+360)%360;
+   if(degrees>=195&&degrees<=345)continue;
+   // Preserve all four principal stair throats and both secondary vomitoria.
+   const cardinalRoute=[0,Math.PI/2,Math.PI,3*Math.PI/2].some(a=>
     Math.abs(Math.atan2(Math.sin(angle-a),Math.cos(angle-a)))<7*Math.PI/180);
-  if(cardinalRoute)continue;
-  // These two radial bearing webs coincide with the secondary vomitorium
-  // axes. The vaulted passage cheeks replace the interrupted web locally;
-  // leaving the full web in place would bury the circulation route.
-  const secondaryRoute=[.62,2.50].some(a=>
+   if(cardinalRoute)continue;
+   const secondaryRoute=[.62,2.50].some(a=>
     Math.abs(Math.atan2(Math.sin(angle-a),Math.cos(angle-a)))<Math.PI/wallAngles*1.35);
-  if(secondaryRoute)continue;
-  const rxA=rx0+(rx1-rx0)*t0,ryA=ry0+(ry1-ry0)*t0;
-  const rxB=rx0+(rx1-rx0)*t1,ryB=ry0+(ry1-ry0)*t1;
-  const pA=point(rxA,ryA,angle),pB=point(rxB,ryB,angle);
-  const dx=pB[0]-pA[0],dz=pB[1]-pA[1],span=Math.hypot(dx,dz);
-  const shape=new THREE.Shape();
-  shape.moveTo(-span/2,baseY);shape.lineTo(-span/2,innerTop);
-  // A continuous raked masonry/concrete backing supports the underside
-  // of the individual stone seating slabs. The seat blocks above provide
-  // the visible tread-and-riser rhythm; repeating that rhythm here created
-  // a second set of exposed stripes and obscured the actual cavea.
-  shape.lineTo(span/2,outerTop);
-  shape.lineTo(span/2,baseY);
-  shape.closePath();
-  const opening=new THREE.Path(),half=2.45,spring=baseY+2.45,rise=2.55;
-  opening.moveTo(-half,baseY-.05);opening.lineTo(-half,spring);
-  opening.quadraticCurveTo(0,spring+rise,half,spring);
-  opening.lineTo(half,baseY-.05);opening.closePath();shape.holes.push(opening);
-  const geometry=new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:false,curveSegments:24});
-  geometry.translate(0,0,-depth/2);
-  const mesh=new THREE.Mesh(geometry,material);
-  mesh.name='Cavea | radial buttress web '+(i+1)+' | 24 stepped bearing ledges | arched ambulatory opening';
-  mesh.position.set((pA[0]+pB[0])/2,0,(pA[1]+pB[1])/2);
-  mesh.rotation.y=-angle;mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
+   if(secondaryRoute)continue;
+   const rxA=rx0+(rx1-rx0)*t0,ryA=ry0+(ry1-ry0)*t0;
+   const rxB=rx0+(rx1-rx0)*t1,ryB=ry0+(ry1-ry0)*t1;
+   const pA=point(rxA,ryA,angle),pB=point(rxB,ryB,angle);
+   const span=Math.hypot(pB[0]-pA[0],pB[1]-pA[1]);
+   const shape=new THREE.Shape();
+   shape.moveTo(-span/2,baseY);
+   shape.lineTo(-span/2,innerBottom-.035);
+   shape.lineTo(span/2,outerBottom-.035);
+   shape.lineTo(span/2,baseY);
+   shape.closePath();
+   // The lowest register has only a shallow sub-seat zone; its low relieving
+   // opening is intentionally not presented as a public passage. Upper
+   // registers retain full-height arched ambulatory openings.
+   const opening=new THREE.Path(),half=register===0?1.75:2.45;
+   opening.moveTo(-half,baseY-.05);
+   opening.lineTo(-half,openingSpring);
+   opening.quadraticCurveTo(0,openingSpring+openingRise,half,openingSpring);
+   opening.lineTo(half,baseY-.05);
+   opening.closePath();shape.holes.push(opening);
+   const geometry=new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:false,curveSegments:24});
+   geometry.translate(0,0,-depth/2);
+   const mesh=new THREE.Mesh(geometry,material);
+   mesh.name='Cavea | radial masonry partition | register '+(register+1)+' | seat-soffit bearing | arched relief';
+   mesh.position.set((pA[0]+pB[0])/2,0,(pA[1]+pB[1])/2);
+   mesh.rotation.y=-angle;mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
+  }
  }
 }
-
 function radialPier(group,name,angle,t,rx0,ry0,rx1,ry1,side,lift,material){
  const rx=rx0+(rx1-rx0)*t,ry=ry0+(ry1-ry0)*t;
  const x=rx*Math.cos(angle),z=ry*Math.sin(angle);
