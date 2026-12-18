@@ -1,6 +1,6 @@
 # Colosseum visual reference gallery
 
-**23 numbered visual references and supporting research sources** for the Blender reconstruction, collected from accessible public source pages. The earlier chat's original preview attachments are not available as files in the current project context, so this is a reconstructed source gallery—not a claim that these are byte-for-byte copies of those previews.
+**25 numbered visual references and supporting research sources** for the Blender reconstruction, collected from accessible public source pages. The earlier chat's original preview attachments are not available as files in the current project context, so this is a reconstructed source gallery—not a claim that these are byte-for-byte copies of those previews.
 
 > **Storage note:** GitHub Markdown embeds the source-hosted images below. The image binaries have not been copied into this repository. Each entry links to its publisher/source page; check the stated rights before reuse. These are for architectural study, not redistribution.
 
@@ -252,3 +252,23 @@ The Parco archeologico del Colosseo states that the original perimeter survives 
 - Google Maps camera parameters: 209a altitude, 35° view, 90° heading, 44.94° tilt.
 - Treat this exact view as the governing visual target for the southern reconstruction. Match the visible silhouette, height transitions, exposed/restored fabric, radial structure, and how the southern flank meets the surviving adjacent structure. Do not infer hidden geometry that the view does not show.
 - The Google Maps URL is interactive and cannot be embedded as a static image preview in this repository. A screenshot of this exact view is still needed to make the reference gallery show the same image and to compare geometry pixel-for-pixel. Do not substitute a different Colosseum photograph and label it as this view.
+
+
+### 25 — Present-day southern ambulatory loss and archaeological footprint (2026)
+
+![Present-day southern Colosseum: surviving inner arcade above the excavated footprint of the two lost outer ambulatories](https://colosseo.it/sito/wp-content/uploads/2026/07/restauro_piazza-Colosseo_2-1920x1440.jpg)
+
+**What this official photograph shows:** surviving arcade fabric on the southern side above the exposed archaeological ground where the outer passageways no longer survive. The excavated surface preserves the traces of the former pavement and the positions of the load-bearing pillars. This is a present-day condition photograph, not a reconstruction of the lost exterior elevation.
+
+**What to use it for in the model:**
+- Preserve the surviving inner arcade and its masonry piers as real structure; do not clear the entire southern interior.
+- Keep the broad outer perimeter void where the two outer ambulatory rings and their pillar-and-vault framework are lost.
+- Show the exposed structural depth behind the missing perimeter: surviving annular and radial fabric must remain connected to its actual bearing supports.
+- Represent the present-day forecourt separately from ancient masonry. The modern paving and raised markers indicate the lost perimeter and former pillar positions; they are not surviving ancient walls or full-height pillars.
+- Use irregular, evidence-led damage at the transition into the standing fabric. Do not mirror the northern façade or create a continuous southern outer arcade.
+
+**Primary source:** [Parco archeologico del Colosseo — Colosseum: The Lost Ambulatories from Arch 18 to 60](https://colosseo.it/en/southern-ambulatories/). The official project page states that the northern perimeter survives in its entirety, while the southern perimeter lacks two ambulatories whose original framework consisted of pillars and vaults reaching nearly 50 metres. It documents the 2022–March 2026 excavation and enhancement project.
+
+**Supporting source:** [Parco archeologico del Colosseo — Restoration of the floor surfaces in Piazza del Colosseo](https://colosseo.it/en/restauri/colosseum/restoration-of-the-floor-surfaces-in-piazza-del-colosseo/). Documents the excavated mortar bedding, surviving travertine pavement and rectangular impressions marking the former pillar-bearing positions.
+
+**Use in this project:** governing present-day evidence for the lost southern outer rings and the surviving inner fabric. It supersedes speculative interpretations of the southern collapse extent; it does not by itself define the geometry of every surviving upper-level support.
