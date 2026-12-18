@@ -940,70 +940,35 @@ const exteriorView = () => narrowViewport()
 const sectionView = () => narrowViewport()
   ? { position: new THREE.Vector3(205, 54, 0), target: new THREE.Vector3(0, 13, 0) }
   : { position: new THREE.Vector3(44, 42, -105), target: new THREE.Vector3(0, 13, 0) };
-// Keep the camera above the timber arena deck and inside its elliptical
-// footprint. Aim at the lower/middle cavea, not the far outer foundation.
-// The southern/northern viewing axis also avoids the eight lift openings
-// distributed along the arena's east-west centreline.
-const arenaInteriorView = () => narrowViewport()
-  // Look steeply down from within the arena footprint so the exposed
-  // hypogeum reads as one connected system: lift shafts, axial service spine,
-  // lateral passage vaults and the cavea bearing structure beyond.
-  ? { position: new THREE.Vector3(0, 14, 16), target: new THREE.Vector3(0, -3.2, 0) }
-  : { position: new THREE.Vector3(0, 16.5, 19), target: new THREE.Vector3(0, -3.4, 0) };
-let savedInteriorView = null;
-let savedInteriorStatus = "";
+// The Inside arena control is a visibility toggle, like the other layer
+// controls. It exposes the hypogeum by hiding the site ground and arena deck;
+// it deliberately leaves the user's current camera position and target alone.
 let savedInteriorGroundVisibility = true;
 let savedInteriorArenaVisibility = true;
 let interiorViewActive = false;
 const interiorButton = document.querySelector("#view-arena-interior");
-// Apply a saved camera pose without allowing OrbitControls' previous
-// damping/pan deltas to pull the camera away from the requested position.
-// This is especially important when exiting a preset after the user has orbited.
-function applyCameraPose(position, target) {
-  const wasDamping = controls.enableDamping;
-  controls.enableDamping = false;
-  camera.position.copy(position);
-  controls.target.copy(target);
-  controls.update(); // with damping disabled, clears pending orbit/pan deltas
-  controls.enableDamping = wasDamping;
-  // Keep the camera's near plane clear of the deck/foundation while entering
-  // or leaving the arena preset; never move the model or its foundations.
-}
 function setInteriorView(active) {
   if (active) {
     if (document.querySelector("#toggle-section").getAttribute("aria-pressed") === "true") {
       document.querySelector("#toggle-section").click();
     }
-    savedInteriorView = { position: camera.position.clone(), target: controls.target.clone() };
-    savedInteriorStatus = status.textContent;
     savedInteriorGroundVisibility = groundMesh ? groundMesh.visible : true;
     savedInteriorArenaVisibility = arenaMesh ? arenaMesh.visible : true;
-    // Remove the site ground and the timber arena deck to expose the
-    // hypogeum directly from the arena-interior camera. Both are restored
-    // to their prior visibility when this view is exited.
     if (groundMesh) groundMesh.visible = false;
     if (arenaMesh) arenaMesh.visible = false;
-    const view = arenaInteriorView();
-    applyCameraPose(view.position, view.target);
     interiorViewActive = true;
     interiorButton.setAttribute("aria-pressed", "true");
     interiorButton.textContent = "Exit arena view";
-    status.textContent = "Arena interior · camera at arena-floor level";
   } else {
-    if (savedInteriorView) {
-      applyCameraPose(savedInteriorView.position, savedInteriorView.target);
-    }
     if (groundMesh) groundMesh.visible = savedInteriorGroundVisibility;
     if (arenaMesh) arenaMesh.visible = savedInteriorArenaVisibility;
     savedInteriorGroundVisibility = true;
     savedInteriorArenaVisibility = true;
-    savedInteriorView = null;
     interiorViewActive = false;
     interiorButton.setAttribute("aria-pressed", "false");
     interiorButton.textContent = "Inside arena";
-    status.textContent = savedInteriorStatus || "Blender-derived architecture";
-    savedInteriorStatus = "";
   }
+  if (visualCapture) renderer.render(scene, camera);
 }
 interiorButton.addEventListener("click", () => setInteriorView(!interiorViewActive));
 const initial=exteriorView();
@@ -1015,13 +980,12 @@ document.querySelector("#toggle-section").addEventListener("click",e=>{
   e.currentTarget.setAttribute("aria-pressed",String(active));
   if(active){
     if(interiorViewActive){
-      if(savedInteriorView){camera.position.copy(savedInteriorView.position);controls.target.copy(savedInteriorView.target);}
-      savedInteriorView=null;savedInteriorStatus="";interiorViewActive=false;
-      // Section view takes over: restore the arena deck, but keep the
-      // ground hidden as required by the section cut.
+      // Section view takes over without inheriting the arena visibility
+      // override. Restore the arena deck; the section cut keeps the ground off.
       if(arenaMesh)arenaMesh.visible=savedInteriorArenaVisibility;
       savedInteriorArenaVisibility=true;
       savedInteriorGroundVisibility=true;
+      interiorViewActive=false;
       interiorButton.setAttribute("aria-pressed","false");interiorButton.textContent="Inside arena";
     }
     savedSectionView={position:camera.position.clone(),target:controls.target.clone()};
@@ -1055,7 +1019,7 @@ document.querySelector("#reset-view").addEventListener("click",()=>{
     if(groundMesh)groundMesh.visible=savedInteriorGroundVisibility;
     if(arenaMesh)arenaMesh.visible=savedInteriorArenaVisibility;
     savedInteriorGroundVisibility=true;savedInteriorArenaVisibility=true;
-    interiorViewActive=false;savedInteriorView=null;savedInteriorStatus="";
+    interiorViewActive=false;
     interiorButton.setAttribute("aria-pressed","false");interiorButton.textContent="Inside arena";
   }
   const sectionActive=document.querySelector("#toggle-section").getAttribute("aria-pressed")==="true";

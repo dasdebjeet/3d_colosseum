@@ -65,8 +65,8 @@ try {
   await openPreview(desktop);
   await capture(desktop, "01-exterior-front", "Full-HD viewport exterior camera, desktop");
 
-  // Dedicated arena-interior camera control: verify it moves the camera
-  // inside the arena and that the second click restores the previous view.
+  // Dedicated arena-interior visibility control: verify it exposes the
+  // hypogeum without changing the current camera viewpoint.
   const beforeInteriorState = await desktop.evaluate(() => ({
     position: window.__colosseumVisualCapture.camera.position.toArray(),
     target: window.__colosseumVisualCapture.controls.target.toArray()
@@ -75,27 +75,16 @@ try {
   await desktop.waitForTimeout(350);
   const insideState = await desktop.evaluate(() => ({
     pressed: document.querySelector("#view-arena-interior").getAttribute("aria-pressed"),
-    y: window.__colosseumVisualCapture.camera.position.y,
     groundVisible: window.__colosseumVisualCapture.groundMesh.visible,
     arenaDeckVisible: window.__colosseumVisualCapture.arena.visible,
-    status: document.querySelector("#model-status").textContent
+    position: window.__colosseumVisualCapture.camera.position.toArray(),
+    target: window.__colosseumVisualCapture.controls.target.toArray()
   }));
-  const insideGeometryState = await desktop.evaluate(() => {
-    const c = window.__colosseumVisualCapture.camera;
-    const t = window.__colosseumVisualCapture.controls.target;
-    return {
-      camera: c.position.toArray(),
-      target: t.toArray(),
-      aboveArenaDeck: c.position.y > 1.8,
-      withinArenaFootprint: (c.position.x*c.position.x)/(43*43) + (c.position.z*c.position.z)/(27*27) < 1,
-      aimedAtHypogeum: Math.abs(t.x) < 1 && t.z > -5 && t.z < 5 && t.y >= -5 && t.y <= -1
-    };
-  });
+  const unchangedCamera = JSON.stringify(beforeInteriorState.position) === JSON.stringify(insideState.position) &&
+    JSON.stringify(beforeInteriorState.target) === JSON.stringify(insideState.target);
   if (insideState.pressed !== "true" || insideState.groundVisible !== false ||
-      insideState.arenaDeckVisible !== false ||
-      !insideGeometryState.aboveArenaDeck || !insideGeometryState.withinArenaFootprint ||
-      !insideGeometryState.aimedAtHypogeum) {
-    errors.push({type:"arena-interior-view",message:"Interior preset must hide both the site ground/foundation plane and timber arena deck, sit inside the arena footprint, and aim down into the hypogeum service spine",state:insideState,geometry:insideGeometryState});
+      insideState.arenaDeckVisible !== false || !unchangedCamera) {
+    errors.push({type:"arena-interior-view",message:"Inside arena must hide the ground and deck while preserving the exact camera position and target",before:beforeInteriorState,state:insideState});
   }
   // Inspect the dedicated arena view with every other view toggle off,
   // matching the intended user workflow: only "Inside arena" remains active.
