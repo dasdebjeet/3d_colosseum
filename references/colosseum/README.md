@@ -327,3 +327,32 @@ The Parco archeologico del Colosseo states that the original perimeter survives 
 
 **Acceptance rule:** inspect screenshots manually from all four views. Check for floating beams, disconnected piers, unsupported arches, accidental north-side changes and any new southern geometry that is not supported by the references. Automated capture is diagnostic only; it does not replace visual review.
 
+
+
+## Primary user-supplied repository references — southern side (18 December 2026)
+
+**These five PNG files are the primary visual references for the current southern-side reconstruction.** They are stored directly in this repository under `references/colosseum/`; use the images themselves as the governing visual evidence. Do not substitute the README's other photographs, historical plates, or general web references for these five images. Other sources in this gallery are secondary cross-checks only.
+
+Each preview below opens the original full-resolution PNG in the repository.
+
+### Primary reference 1 — Screenshot 2026-12-18 191843
+
+[![Primary southern-side reference 1](./Screenshot%202026-12-18%20191843.png)](./Screenshot%202026-12-18%20191843.png)
+
+### Primary reference 2 — Screenshot 2026-12-18 195613
+
+[![Primary southern-side reference 2](./Screenshot%202026-12-18%20195613.png)](./Screenshot%202026-12-18%20195613.png)
+
+### Primary reference 3 — Screenshot 2026-12-18 195622
+
+[![Primary southern-side reference 3](./Screenshot%202026-12-18%20195622.png)](./Screenshot%202026-12-18%20195622.png)
+
+### Primary reference 4 — Screenshot 2026-12-18 195629
+
+[![Primary southern-side reference 4](./Screenshot%202026-12-18%20195629.png)](./Screenshot%202026-12-18%20195629.png)
+
+### Primary reference 5 — Screenshot 2026-12-18 195646
+
+[![Primary southern-side reference 5](./Screenshot%202026-12-18%20195646.png)](./Screenshot%202026-12-18%20195646.png)
+
+**Inspection workflow:** the `Prepare southern reference image previews` GitHub Actions workflow creates resized JPEG copies and a contact sheet as a downloadable artifact. The source PNGs remain unchanged. Use the resized artifact previews for visual inspection when direct repository image rendering is unavailable.
