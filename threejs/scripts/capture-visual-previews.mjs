@@ -32,7 +32,7 @@ async function openPreview(page) {
 }
 
 async function capture(page, name, description) {
-  const viewportOnly = /^(02-section-cut|03-section-oblique|36-south-interior-structure|39-south-structural-inspection|07-cavea-tiers|08-radial-vaults-circulation|09-seating-substructure-detail|12-reference14-annular-circulation|13-reference14-seating-load|14-reference12-northern-vomitorium-seating|15-secondary-vomitoria-seating-exit|16-secondary-vomitoria-gallery-junction|17-secondary-vomitorium-inward-stair|10-plan-reference20|11-elevation-reference20|19-top-cardinal-stairs-both-layers|20-top-cardinal-stairs-seating-only|21-top-cardinal-stairs-structure-only|22-top-cardinal-stairs-both-hidden|23-cardinal-east-stair-junction|24-cardinal-north-stair-junction|25-cardinal-west-stair-junction|26-cardinal-south-stair-junction|27-hypogeum-plan|28-hypogeum-side-section|29-hypogeum-oblique|30-arena-hypogeum-section|31-arena-interior-view)$/.test(name);
+  const viewportOnly = /^(02-section-cut|03-section-oblique|36-south-interior-structure|39-south-structural-inspection|40-north-structure-only|41-south-structure-only|07-cavea-tiers|08-radial-vaults-circulation|09-seating-substructure-detail|12-reference14-annular-circulation|13-reference14-seating-load|14-reference12-northern-vomitorium-seating|15-secondary-vomitoria-seating-exit|16-secondary-vomitoria-gallery-junction|17-secondary-vomitorium-inward-stair|10-plan-reference20|11-elevation-reference20|19-top-cardinal-stairs-both-layers|20-top-cardinal-stairs-seating-only|21-top-cardinal-stairs-structure-only|22-top-cardinal-stairs-both-hidden|23-cardinal-east-stair-junction|24-cardinal-north-stair-junction|25-cardinal-west-stair-junction|26-cardinal-south-stair-junction|27-hypogeum-plan|28-hypogeum-side-section|29-hypogeum-oblique|30-arena-hypogeum-section|31-arena-interior-view)$/.test(name);
   if (viewportOnly) {
     await page.locator("#viewport").screenshot({
       path: `${out}/${name}.png`,
@@ -820,6 +820,36 @@ try {
   await capture(desktop, "39-south-structural-inspection",
     "User-facing elevated south-east oblique structural inspection camera, with façade, cavea, radial supports and arena visible together");
 
+  // Paired north/south structural-only checks with the actual Structure
+  // toolbar button as the sole active view toggle.
+  for (const selector of ["#toggle-wireframe", "#toggle-seating", "#toggle-outer-wall", "#toggle-section"]) {
+    if (await desktop.locator(selector).getAttribute("aria-pressed") === "true") await desktop.locator(selector).click();
+  }
+  if (await desktop.locator("#toggle-structure").getAttribute("aria-pressed") !== "true") await desktop.locator("#toggle-structure").click();
+  const state = await desktop.evaluate(() => Object.fromEntries(
+    ["#toggle-wireframe", "#toggle-seating", "#toggle-structure", "#toggle-outer-wall", "#toggle-section"]
+      .map(s => [s, document.querySelector(s).getAttribute("aria-pressed")])
+  ));
+  if (Object.entries(state).some(([s,v]) => s === "#toggle-structure" ? v !== "true" : v !== "false"))
+    errors.push({type:"structure-only-toolbar-state",message:"Only Structure must be active",state});
+  await desktop.evaluate(() => {
+    const v=window.__colosseumVisualCapture;
+    v.architecture.visible=false; v.seating.visible=false; v.structural.visible=true; v.groundMesh.visible=false;
+    v.structural.traverse(o=>{if(o.isMesh)o.visible=o.name.startsWith("North interior |");});
+    v.camera.up.set(0,1,0);v.camera.fov=34;v.camera.position.set(0,34,116);v.controls.target.set(0,10,48);
+    v.controls.update();v.camera.lookAt(0,10,48);v.camera.updateProjectionMatrix();v.controls.dispatchEvent({type:"change"});
+  });
+  await desktop.waitForTimeout(450);
+  await capture(desktop,"40-north-structure-only","North annular walls, foundation-connected piers and footings; only Structure toolbar button active");
+  await desktop.evaluate(() => {
+    const v=window.__colosseumVisualCapture;
+    v.structural.traverse(o=>{if(o.isMesh)o.visible=o.name.startsWith("South interior |");});
+    v.camera.position.set(0,34,-116);v.controls.target.set(0,10,-48);v.controls.update();
+    v.camera.lookAt(0,10,-48);v.camera.updateProjectionMatrix();v.controls.dispatchEvent({type:"change"});
+  });
+  await desktop.waitForTimeout(450);
+  await capture(desktop,"41-south-structure-only","South annular walls, foundation-connected piers and footings; only Structure toolbar button active");
+
   const mobile = await browser.newPage({
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 1,
@@ -839,7 +869,7 @@ try {
     capturedAt: new Date().toISOString(),
     screenshots: results,
     errors,
-    capture_complete: results.length === 39 && !errors.some(e => e.type.endsWith("pageerror")),
+    capture_complete: results.length === 41 && !errors.some(e => e.type.endsWith("pageerror")),
     visual_acceptance: "manual screenshot inspection required"
   };
   await writeFile(`${out}/visual-report.json`, JSON.stringify(report, null, 2));

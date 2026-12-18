@@ -53,42 +53,24 @@ function southernBay(i, level) {
 const NORTH_START = DEG(15);
 const NORTH_END = DEG(165);
 
-function addNorthernAnnularWall(group, mats, level, row, yBottom, yTop) {
-  const [rx, rz] = ringRadii(row);
-  const bayStep = Math.PI * 2 / RADIAL_BAYS;
-  const passages = [0, Math.PI / 2, Math.PI, Math.PI * 1.5, .62, 2.50];
-  for (let i = 0; i < RADIAL_BAYS; i++) {
-    const a0 = i * bayStep;
-    const a1 = (i + 1) * bayStep;
-    const a = (a0 + a1) * .5;
-    if (a < NORTH_START || a > NORTH_END) continue;
-    if (inPassage(a)) continue;
-    const tangent = tangentAt(rx, rz, a);
-    const normal = normalAt(rx, rz, a);
-    const arcLength = (a1 - a0) * Math.hypot(rx * Math.sin(a), rz * Math.cos(a));
-    const center = new THREE.Vector3(rx * Math.cos(a), (yBottom + yTop) * .5, rz * Math.sin(a));
-    center.addScaledVector(normal, BEARING);
-    const wallHeight = 1.05 + .22 * noise(i, level, 7);
-    const wall = new THREE.Mesh(
-      new THREE.BoxGeometry(Math.max(1, arcLength - .24), wallHeight, 2.8),
-      i % 5 === 0 ? mats.pale : mats.tufa
-    );
-    wall.name = `North interior | Level ${level} | annular bearing wall segment | bay ${i + 1}`;
-    center.y = yBottom + wallHeight * .5;
-    wall.position.copy(center);
-    wall.rotation.y = Math.atan2(-tangent.z, tangent.x);
-    wall.castShadow = true;
-    wall.receiveShadow = true;
-    group.add(wall);
-  }
-}
 
-function addLoadBearingPiers(group, mats, level, row, yBottom) {
+function sectorBay(i, level, start, end) {
+  const center = (i + .5) * BAY_STEP;
+  if (center < start || center > end) return null;
+  const n = noise(i, level, 1);
+  if (n < .09 && i % 3 !== 0) return null;
+  const a0 = center - BAY_STEP * (.5 - .08 * noise(i, level, 2));
+  const a1 = center + BAY_STEP * (.5 - .10 * noise(i, level, 3));
+  const a = (a0 + a1) * .5;
+  if (inPassage(a)) return null;
+  return { n, a0, a1, a };
+}
+function northernBay(i, level) { return sectorBay(i, level, NORTH_START, NORTH_END); }
+
+function addLoadBearingPiers(group, mats, level, row, yBottom, bayForIndex = southernBay, label = "South") {
   const [rx, rz] = ringRadii(row);
-  // Match every retained annular segment to the same radial partition bay.
-  // Each surviving fragment lands on a footing pier that continues to grade.
   for (let i = 0; i < RADIAL_BAYS; i++) {
-    const bay = southernBay(i, level);
+    const bay = bayForIndex(i, level);
     if (!bay) continue;
     const { a0, a1, a } = bay;
     const normal = normalAt(rx, rz, a);
@@ -100,7 +82,7 @@ function addLoadBearingPiers(group, mats, level, row, yBottom) {
       new THREE.BoxGeometry(Math.max(2.35, arcLength * .58), yBottom + .22, 3.05),
       mats.tufa
     );
-    pier.name = `South interior | Level ${level} | foundation-connected bearing pier | bay ${i + 1}`;
+    pier.name = `${label} interior | Level ${level} | foundation-connected bearing pier | bay ${i + 1}`;
     pier.position.copy(center);
     pier.rotation.y = Math.atan2(-tangent.z, tangent.x);
     pier.castShadow = true;
@@ -111,7 +93,7 @@ function addLoadBearingPiers(group, mats, level, row, yBottom) {
       new THREE.BoxGeometry(2.65, .48, 3.45),
       mats.pale
     );
-    footing.name = `South interior | Level ${level} | bearing pier footing | bay ${i + 1}`;
+    footing.name = `${label} interior | Level ${level} | bearing pier footing | bay ${i + 1}`;
     footing.position.set(center.x, .24, center.z);
     footing.rotation.y = pier.rotation.y;
     footing.castShadow = true;
@@ -119,10 +101,10 @@ function addLoadBearingPiers(group, mats, level, row, yBottom) {
     group.add(footing);
   }
 }
-function addBrokenAnnularWall(group, mats, level, row, yBottom, yTop) {
+function addBrokenAnnularWall(group, mats, level, row, yBottom, yTop, bayForIndex = southernBay, label = "South", fracturedCrowns = true) {
   const [rx, rz] = ringRadii(row);
   for (let i = 0; i < RADIAL_BAYS; i++) {
-    const bay = southernBay(i, level);
+    const bay = bayForIndex(i, level);
     if (!bay) continue;
     const { n, a0, a1, a: mid } = bay;
     const center = new THREE.Vector3(rx * Math.cos(mid), (yBottom + yTop) * .5, rz * Math.sin(mid));
@@ -136,7 +118,7 @@ function addBrokenAnnularWall(group, mats, level, row, yBottom, yTop) {
     center.y = yBottom + height * .5;
     const wall = new THREE.Mesh(new THREE.BoxGeometry(arcLength, height, thickness),
       i % 5 === 0 ? mats.pale : mats.tufa);
-    wall.name = `South interior | Level ${level} | restored annular bearing wall | bay ${i + 1}`;
+    wall.name = `${label} interior | Level ${level} | restored annular bearing wall | bay ${i + 1}`;
     wall.position.copy(center);
     wall.rotation.y = Math.atan2(-tangent.z, tangent.x);
     wall.castShadow = true;
@@ -144,9 +126,9 @@ function addBrokenAnnularWall(group, mats, level, row, yBottom, yTop) {
     group.add(wall);
 
     // Raised, short crown fragments create an irregular surviving masonry edge.
-    if (n > .70) {
+    if (fracturedCrowns && n > .70) {
       const cap = wall.clone();
-      cap.name = `South interior | Level ${level} | fractured wall crown | bay ${i + 1}`;
+      cap.name = `${label} interior | Level ${level} | fractured wall crown | bay ${i + 1}`;
       cap.geometry = new THREE.BoxGeometry(arcLength * (.30 + .25 * n), .42 + .45 * n, thickness * 1.05);
       cap.position.y = yBottom + height + cap.geometry.parameters.height * .5 - .08;
       cap.position.x += normalAt(rx, rz, mid).x * .04;
@@ -168,7 +150,10 @@ export function buildSouthernInterior(group, mats) {
     { level: 3, row: 36, bottom: 19.24, top: 19.98 }
   ];
   for (const item of levels) {
-    addNorthernAnnularWall(group, mats, item.level, item.row, item.bottom, item.top);
+    // Mirror the southern bearing system into the intact north on the same
+    // 80-bay register, with matching walls, supports and grade-connected feet.
+    addLoadBearingPiers(group, mats, item.level, item.row, item.bottom, northernBay, "North");
+    addBrokenAnnularWall(group, mats, item.level, item.row, item.bottom, item.top, northernBay, "North", false);
     addLoadBearingPiers(group, mats, item.level, item.row, item.bottom);
     addBrokenAnnularWall(group, mats, item.level, item.row, item.bottom, item.top);
   }
