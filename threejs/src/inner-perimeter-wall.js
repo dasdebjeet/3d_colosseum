@@ -4,7 +4,7 @@ import { WALL_REGISTER, OUTER_RECEIVING_DATUM } from "./wall-geometry-register.j
 const BAYS = WALL_REGISTER.bays;
 const MAIN_STAIRS = [0, Math.PI / 2, Math.PI, Math.PI * 1.5];
 const SECONDARY_PASSAGES = [0.62, 2.50];
-const MAIN_CLEAR_WIDTH = 8.4;
+const MAIN_CLEAR_WIDTH = 12.0;
 const SECONDARY_CLEAR_WIDTH = 3.8;
 const STEP = Math.PI * 2 / BAYS;
 
@@ -59,8 +59,11 @@ function addArchedSegment(group, name, a0, a1, material) {
   const pierBearing = WALL_REGISTER.partitionDepth + 0.35;
   const outerHalf = span / 2 + 0.10;
   const innerHalf = Math.max(0.8, outerHalf - pierBearing / 2 - 0.08);
-  const springY = baseY + Math.min(2.15, (topY - baseY) * 0.42);
-  const crownY = topY + 0.08;
+  const springY = baseY + Math.min(2.65, (topY - baseY) * 0.30);
+  // Keep the crown safely inside the solid wall head. The previous crown
+  // sat above topY, breaking through the outer profile and leaving only
+  // thin horizontal remnants instead of a visible arch ring.
+  const crownY = Math.min(topY - 0.65, springY + 2.45);
 
   // Open below the arch crown: the void is a real passage, not a dark inset.
   // The arch ring keys onto the radial-partition end piers at both ends.
@@ -153,7 +156,7 @@ function addPierAndFooting(group, angle, bay, mats) {
 
 function addPortal(group, angle, width, material, label) {
   const { baseY } = OUTER_RECEIVING_DATUM;
-  const springY = baseY + 7.85, jambWidth = width > 5 ? 1.8 : 1.05;
+  const springY = baseY + 2.8, jambWidth = width > 5 ? 2.0 : 1.05;
   const jambOffset = width / 2 + jambWidth / 2, center = point(angle), yawAngle = yaw(angle);
   const tx = -OUTER_RECEIVING_DATUM.rx * Math.sin(angle);
   const tz = OUTER_RECEIVING_DATUM.ry * Math.cos(angle), length = Math.hypot(tx, tz);
@@ -163,7 +166,7 @@ function addPortal(group, angle, width, material, label) {
     jamb.position.set(center.x + side * jambOffset * tx / length, (baseY + springY) / 2, center.z + side * jambOffset * tz / length);
     jamb.rotation.y = yawAngle; jamb.castShadow = true; jamb.receiveShadow = true; group.add(jamb);
   }
-  const outerHalf = width / 2 + 0.62, innerHalf = width / 2, outerRise = 2.72, innerRise = 2.12;
+  const outerHalf = width / 2 + 0.72, innerHalf = width / 2, outerRise = 2.45, innerRise = 2.02;
   const shape = new THREE.Shape();
   shape.moveTo(-outerHalf, 0); shape.quadraticCurveTo(0, outerRise * 1.95, outerHalf, 0); shape.lineTo(-outerHalf, 0);
   const hole = new THREE.Path();
@@ -189,7 +192,13 @@ export function buildInnerPerimeterWall(group, mats) {
   // open arches. This produces genuine see-through circulation openings.
   addContinuousFoundation(wall, mats);
   const pierAngles = Array.from({ length: BAYS }, (_, bay) => (bay + 0.5) * STEP);
-  pierAngles.forEach((angle, bay) => addPierAndFooting(wall, angle, bay, mats));
+  // Do not place a bearing pier inside any portal clear width. The four
+  // cardinal stair entrances must remain genuinely unobstructed from side
+  // to side, rather than being cut through the arches but blocked by piers.
+  pierAngles.forEach((angle, bay) => {
+    const blocked = openings.some(o => Math.abs(wrap(angle - o.angle)) < o.half);
+    if (!blocked) addPierAndFooting(wall, angle, bay, mats);
+  });
 
   for (let bay = 0; bay < BAYS; bay++) {
     const a0 = pierAngles[bay] + 0.0018;
@@ -199,8 +208,8 @@ export function buildInnerPerimeterWall(group, mats) {
     );
   }
 
-  // Preserve all four cardinal stair entrances, including the southern
-  // gateway, where the surrounding outer receiving wall is archaeologically lost.
+  // Preserve four generous, 12 m clear cardinal stair entrances, including
+  // the southern gateway where the surrounding outer receiving wall is lost.
   MAIN_STAIRS.forEach((angle, i) =>
     addPortal(wall, angle, MAIN_CLEAR_WIDTH, mats.pale, `Wall A | main stair entrance ${i + 1}`)
   );
