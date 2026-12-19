@@ -42,13 +42,13 @@ Implemented in the current Wall A pass:
 - shared endpoint calculations in `threejs/src/wall-geometry-register.js`, mirroring the row-depth and seat-soffit equations in `radial-supports.js`;
 - outer receiving datum derived from register 4, rows 36–47, ending at the exact (91, 75) m envelope;
 - receiving wall base and top elevations derived from the register 4 partition profile, rather than the old ground-level -0.2 to 6.4 m range;
-- curved annular masonry spans with exact normal offsets, bay-aligned end piers and footings;
-- 8.4 m cardinal stair openings and 3.8 m secondary passage openings, with all four cardinal gateway arches retained;
+- repeated open arched spans between radial-partition-aligned end piers, with matching footings; the arch openings are genuine through-voids rather than decorative recesses;
+- repeated see-through radial-bay arches, plus 8.4 m cardinal stair openings and 3.8 m secondary passage openings;
 - continuous Wall A spans all 80 bays, including the southern 195°–345° sector; the outer ambulatory loss remains separate and is not filled by Wall A.
 
 Still required before acceptance:
 - inspect the new build from all capture angles and verify the radial web-to-pier overlap in section;
-- check the stair throat and all opening clearances against the actual stair meshes;
+- check the stair throat, repeated arch openings and secondary passage clearances against the actual circulation meshes;
 - refine footing and portal-head elevations if the screenshots show gaps, collisions or unsupported geometry;
 - verify the curved spans and end piers do not create z-fighting or doubled wall thickness.
 
