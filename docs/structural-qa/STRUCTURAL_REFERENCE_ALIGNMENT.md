@@ -152,6 +152,17 @@ The capture filter is corrected in `threejs/scripts/capture-visual-previews.mjs`
 - Detailed calculations and implementation record: [Phase 2 radial-vault bearing alignment](phase-2-radial-vault-bearing-alignment.md).
 - Remaining acceptance: fresh preview build, manual plan/section/oblique inspection, and transformed mesh-contact checks. Source-coordinate coincidence is not a substitute for 3D contact validation.
 
+## Phase 4 — secondary vomitorium landing datum correction
+
+**Status: source correction committed; fresh workflow and visual review pending.**
+
+- Compared the eight secondary vomitorium descending-stair receivers in `main.js` with the shared register boundaries used by `inner-structure.js` and `radial-supports.js`.
+- Found a stale coordinate formula: the receiving floor still used `targetRow / 48` with legacy ±1.25 m offsets. That formula no longer matched the active 45 m cavea envelope with three 3 m praecinctiones.
+- Changed the receiver radii to use `caveaRegisterBoundaryT(targetRow)` for the actual row-12, row-24 and row-36 gallery boundaries. Removed the obsolete offsets; the existing four-register route selection and geometry remain unchanged.
+- Commit: `1f9cd22` — `Align vomitorium stair landings to shared gallery datums`.
+- No perimeter wall files, radial-vault geometry, cardinal stair count or user controls were changed.
+- Required validation: the shared-datum tests and production capture workflow must pass; inspect the small-vomitorium landing against its receiving gallery floor in a fresh preview. This source alignment alone does not establish final visual acceptance.
+
 ## Implementation sequence
 
 | Phase | Work | Required evidence |
