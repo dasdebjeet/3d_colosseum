@@ -424,13 +424,15 @@ try {
     const nx=Math.cos(a)/rx,nz=Math.sin(a)/ry,nl=Math.hypot(nx,nz);
     const inward={x:-nx/nl,z:-nz/nl};
     const center={x:rx*Math.cos(a),z:ry*Math.sin(a)};
-    const cameraPoint={x:center.x-inward.x*13,z:center.z-inward.z*13};
-    const target={x:center.x-inward.x*4.4,z:center.z-inward.z*4.4};
+    // Elevated near-plan view: look down across the stair foot and
+    // annular landing so the foreground bearing slab cannot mask the junction.
+    const cameraPoint={x:center.x+inward.x*5,z:center.z+inward.z*5};
+    const target={x:center.x+inward.x*1,z:center.z+inward.z*1};
     v.allMaterials.forEach(material=>{material.clippingPlanes=[];material.clipShadows=false;});
-    v.camera.up.set(0,1,0);v.camera.fov=38;
-    v.camera.position.set(cameraPoint.x,5.6,cameraPoint.z);
-    v.controls.target.set(target.x,1.45,target.z);
-    v.controls.update();v.camera.lookAt(target.x,1.45,target.z);
+    v.camera.up.set(0,1,0);v.camera.fov=48;
+    v.camera.position.set(cameraPoint.x,19,cameraPoint.z);
+    v.controls.target.set(target.x,1.1,target.z);
+    v.controls.update();v.camera.lookAt(target.x,1.1,target.z);
     v.camera.updateProjectionMatrix();
   });
   await desktop.waitForTimeout(500);
