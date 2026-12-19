@@ -144,7 +144,61 @@ function addBrickArchRing(group, material, rx, ry, angle, openingWidth, springY,
   group.add(ring);
 }
 
-function makeOpenArchPanel(group, material, brickMaterial, rx, ry, angle, span, openingWidth, springY, rise, label, followEllipse = false) {
+function addTravertineImposts(group, material, rx, ry, angle, openingWidth, springY, label) {
+  // Squared travertine springer/impost stones mark where each brick arch
+  // transfers its load into the tufa wall legs. They sit on the wall face,
+  // not inside the clear opening.
+  const frame = ellipseFrame(rx, ry, angle);
+  const half = openingWidth / 2;
+  for (const side of [-1, 1]) {
+    const block = new THREE.Mesh(
+      new THREE.BoxGeometry(0.72, 0.42, 0.18),
+      material
+    );
+    const basis = new THREE.Matrix4().makeBasis(
+      frame.tangent, new THREE.Vector3(0, 1, 0), frame.inward
+    );
+    block.quaternion.setFromRotationMatrix(basis);
+    block.position.copy(frame.point)
+      .addScaledVector(frame.tangent, side * (half + 0.34))
+      .addScaledVector(frame.normal, WALL_DEPTH / 2 + 0.055);
+    block.position.y = PANEL_BOTTOM + springY - 0.18;
+    block.name = label + (side < 0 ? " | left travertine impost" : " | right travertine impost");
+    block.castShadow = true;
+    block.receiveShadow = true;
+    block.userData = { type: "travertine arch springer", construction: "flush-faced impost block at arch spring" };
+    group.add(block);
+  }
+}
+
+function buildUpperStringcourse(group, material, rx, ry) {
+  // A restrained segmented travertine cornice caps the first-storey wall.
+  // Short overlapping tangent blocks follow the ellipse without a faceted
+  // oversized ring or a projecting ornamental balcony.
+  for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
+    const angle = bay * BAY_ANGLE;
+    const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
+    const span = tangentRadius * BAY_ANGLE + 0.12;
+    const frame = ellipseFrame(rx, ry, angle);
+    const course = new THREE.Mesh(
+      new THREE.BoxGeometry(span, 0.34, 0.28),
+      material
+    );
+    const basis = new THREE.Matrix4().makeBasis(
+      frame.tangent, new THREE.Vector3(0, 1, 0), frame.inward
+    );
+    course.quaternion.setFromRotationMatrix(basis);
+    course.position.copy(frame.point).addScaledVector(frame.normal, WALL_DEPTH / 2 + 0.08);
+    course.position.y = PANEL_BOTTOM + STORY_TOP - 0.17;
+    course.name = `Inner wall | first-storey travertine crown course | bay ${bay + 1}`;
+    course.castShadow = true;
+    course.receiveShadow = true;
+    course.userData = { type: "segmented travertine crown course", construction: "continuous ring course over the tufa arcade" };
+    group.add(course);
+  }
+}
+
+function makeOpenArchPanel(group, material, brickMaterial, impostMaterial, rx, ry, angle, span, openingWidth, springY, rise, label, followEllipse = false) {
   const panelBottom = PANEL_BOTTOM;
   const panelTop = STORY_TOP;
   // Trace one continuous concave masonry profile around the open portal.
@@ -217,6 +271,7 @@ function makeOpenArchPanel(group, material, brickMaterial, rx, ry, angle, span, 
   };
   group.add(panel);
   addBrickArchRing(group, brickMaterial, rx, ry, angle, openingWidth, springY, rise, label, followEllipse);
+  addTravertineImposts(group, impostMaterial, rx, ry, angle, openingWidth, springY, label);
   return panel;
 }
 
@@ -243,7 +298,7 @@ function buildFirstStoreyArches(group, materials, rx, ry) {
     const span = tangentRadius * BAY_ANGLE + 0.10;
     const openingWidth = span * 0.74;
     makeOpenArchPanel(
-      group, materials.tufa, materials.brick, rx, ry, angle, span, openingWidth,
+      group, materials.tufa, materials.brick, materials.pale, rx, ry, angle, span, openingWidth,
       STANDARD_SPRING, STANDARD_RISE,
       `Inner wall base | first storey | standard open arch | bay ${bay + 1}`
     );
@@ -264,6 +319,8 @@ function buildFirstStoreyArches(group, materials, rx, ry) {
       true
     );
   }
+
+  buildUpperStringcourse(group, materials.pale, rx, ry);
 }
 
 export function buildInnerWallFoundation(parent, materials) {
