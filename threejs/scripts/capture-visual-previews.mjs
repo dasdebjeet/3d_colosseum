@@ -797,7 +797,7 @@ try {
     v.groundMesh.visible = false;
     v.allMaterials.forEach(material => { material.clippingPlanes = []; material.clipShadows = false; });
     v.structural.traverse(object => {
-      if (object.isMesh) object.visible = object.name.startsWith("South interior |");
+      if (object.isMesh) object.visible = typeof object.name === "string" && object.name.startsWith("South interior |");
     });
     v.camera.up.set(0, 1, 0);
     v.camera.fov = 34;
