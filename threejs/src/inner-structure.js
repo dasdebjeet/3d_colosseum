@@ -229,12 +229,9 @@ function buildArcadeStory(group,level,offsetY,mats){
   // meets the radial passage at its actual height rather than the lower
   // foundation datum of the arcade piers.
   const corridorY=galleryZ+.26;
-  // Fill the southern bay between radial partitions 2 and 4 on every
-  // raised storey. The ground/lower storey is deliberately excluded; its
-  // collapsed opening remains as-is. Because this function is also used for
-  // the stacked upper arcades, the same bounded infill is placed at each
-  // corresponding upper elevation and can be removed selectively later.
-  if(level>1){
+  // Keep the southern bay infill only on the two lower raised storeys.
+  // The three stacked upper-storey extensions are intentionally omitted.
+  if(level>1&&offsetY<.01){
     const [partition2Rx,partition2Ry]=ringRadii(24);
     const [partition4Rx,partition4Ry]=ringRadii(36);
     annularFloor(group,`South | L${level} | register 3 floor between radial partitions 2 and 4`,
