@@ -83,8 +83,16 @@ function buildCaveaRadialMasonry(group,material){
    if(hypogeumPortal)continue;
    // Keep the four principal stair throats and the two secondary vomitoria
    // clear; these are existing circulation routes, not bearing locations.
-   const cardinalRoute=[0,Math.PI/2,Math.PI,3*Math.PI/2].some(a=>
-    Math.abs(Math.atan2(Math.sin(angle-a),Math.cos(angle-a)))<7*Math.PI/180);
+   // Keep the complete 4.42 m stair clear width plus partition thickness
+   // and a small construction margin free of radial masonry. The transverse
+   // ellipse radius differs by axis, so east/west needs a wider angular cut.
+   const cardinalRoute=[0,Math.PI/2,Math.PI,3*Math.PI/2].some(axis=>{
+    const transverseRadius=(axis===0||axis===Math.PI)?ryA:rxA;
+    const clearHalf=2.85+depth/2+.25;
+    const clearance=Math.asin(Math.min(.99,clearHalf/transverseRadius));
+    const delta=Math.atan2(Math.sin(angle-axis),Math.cos(angle-axis));
+    return Math.abs(delta)<clearance;
+   });
    if(cardinalRoute)continue;
    const secondaryRoute=[.62,2.50].some(a=>
     Math.abs(Math.atan2(Math.sin(angle-a),Math.cos(angle-a)))<Math.PI/wallAngles*1.35);
