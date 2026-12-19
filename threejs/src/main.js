@@ -4,6 +4,7 @@ import { buildInnerStructure } from "./inner-structure.js";
 import { buildRadialSupports } from "./radial-supports.js";
 import { buildSouthernInterior } from "./southern-interior.js";
 import { buildArenaSystem } from "./arena-system.js";
+import { buildInnerWallFoundation } from "./inner-wall-foundation.js";
 
 // Three.js expects every BufferGeometry to expose a morphAttributes map.
 // Some procedural geometry paths supply null; these meshes have no morph
@@ -839,6 +840,7 @@ function site() {
   groundMesh.rotation.x=-Math.PI/2; groundMesh.position.y=-.2; groundMesh.receiveShadow=true; architecture.add(groundMesh);
   buildInnerStructure(structural, mats); buildRadialSupports(structural, mats);
   buildSouthernInterior(structural, mats);
+  buildInnerWallFoundation(structural, mats);
   cavea();
   const arenaSystem=buildArenaSystem(architecture,mats);
   hypogeum=arenaSystem.hypogeum;
