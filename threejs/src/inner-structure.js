@@ -28,9 +28,14 @@ function mesh(group,name,vertices,indices,material){
 }
 function ellipse(rx,ry,a,y=0){return new THREE.Vector3(rx*Math.cos(a),y,ry*Math.sin(a));}
 function ringRadii(row){
-  const t=row/ROWS,rx0=ARENA[0]+3,ry0=ARENA[1]+3,rx1=OUTER[0]-8,ry1=OUTER[1]-8;
-  const offset=row===12?-SPACING:row===24?0:SPACING;
-  return [rx0+(rx1-rx0)*t+offset,ry0+(ry1-ry0)*t+offset];
+  // Match main.js and radial-supports.js exactly: three 3 m praecinctiones
+  // interrupt the 45 m cavea envelope, leaving 0.75 m per seating row.
+  // At register boundaries (12, 24, 36) this yields t = row / 45.
+  const aisleDepth=3,seatRowDepth=(45-3*aisleDepth)/ROWS;
+  const register=Math.floor(row/12);
+  const t=(seatRowDepth*row+aisleDepth*register)/45;
+  const rx0=ARENA[0]+3,ry0=ARENA[1]+3,rx1=OUTER[0]-8,ry1=OUTER[1]-8;
+  return [rx0+(rx1-rx0)*t,ry0+(ry1-ry0)*t];
 }
 function normalAt(rx,ry,a){
   const n=new THREE.Vector3(Math.cos(a)/rx,0,Math.sin(a)/ry);return n.normalize();
