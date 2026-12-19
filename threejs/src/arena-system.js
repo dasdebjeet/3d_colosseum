@@ -29,6 +29,70 @@ function ellipseRing(group,name,outerRx,outerRz,innerRx,innerRz,y,depth,material
   const mesh=new THREE.Mesh(geometry,material);mesh.name=name;mesh.position.y=y;
   mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);return mesh;
 }
+function ellipseRingWithRadialPassages(group,name,outerRx,outerRz,innerRx,innerRz,y,depth,material,passageXs,passageHalfWidth){
+  // Keep the foundation collar continuous everywhere except the actual
+  // north/south service routes. The cuts span both elliptical boundaries,
+  // so the lateral passages are not capped by a hidden concrete ring.
+  const blocked=[];
+  for(const x of passageXs){
+    for(const side of [-1,1]){
+      const edgeAngles=[];
+      for(const [rx,rz] of [[outerRx,outerRz],[innerRx,innerRz]]){
+        for(const edgeX of [x-passageHalfWidth,x+passageHalfWidth]){
+          const ratio=edgeX/rx;
+          if(Math.abs(ratio)>=1)continue;
+          let angle=Math.atan2(side*Math.sqrt(1-ratio*ratio),ratio);
+          if(angle<0)angle+=Math.PI*2;
+          edgeAngles.push(angle);
+        }
+      }
+      if(edgeAngles.length!==4)continue;
+      blocked.push([Math.max(0,Math.min(...edgeAngles)-.002),
+        Math.min(Math.PI*2,Math.max(...edgeAngles)+.002)]);
+    }
+  }
+  blocked.sort((a,b)=>a[0]-b[0]);
+  const merged=[];
+  for(const interval of blocked){
+    const last=merged[merged.length-1];
+    if(last&&interval[0]<=last[1]+1e-5)last[1]=Math.max(last[1],interval[1]);
+    else merged.push([...interval]);
+  }
+  const visible=[];let cursor=0;
+  for(const [lo,hi] of merged){
+    if(lo>cursor+1e-5)visible.push([cursor,lo]);
+    cursor=Math.max(cursor,hi);
+  }
+  if(cursor<Math.PI*2-1e-5)visible.push([cursor,Math.PI*2]);
+
+  const collar=new THREE.Group();
+  collar.name=name;
+  group.add(collar);
+  visible.forEach(([startAngle,endAngle],index)=>{
+    const steps=Math.max(2,Math.ceil((endAngle-startAngle)*192/(Math.PI*2)));
+    const shape=new THREE.Shape();
+    for(let i=0;i<=steps;i++){
+      const a=startAngle+(endAngle-startAngle)*i/steps;
+      const x=outerRx*Math.cos(a),z=outerRz*Math.sin(a);
+      if(i===0)shape.moveTo(x,z);else shape.lineTo(x,z);
+    }
+    for(let i=steps;i>=0;i--){
+      const a=startAngle+(endAngle-startAngle)*i/steps;
+      shape.lineTo(innerRx*Math.cos(a),innerRz*Math.sin(a));
+    }
+    shape.closePath();
+    const geometry=new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:false,curveSegments:steps});
+    geometry.rotateX(-Math.PI/2);
+    const segment=new THREE.Mesh(geometry,material);
+    segment.name=name+" | bearing segment "+(index+1);
+    segment.position.y=y;segment.castShadow=true;segment.receiveShadow=true;
+    collar.add(segment);
+  });
+  collar.userData={outerEllipse:[outerRx,outerRz],innerEllipse:[innerRx,innerRz],
+    northSouthPassageCount:passageXs.length*2,passageHalfWidth,
+    openingCount:merged.length,segmentedAroundServicePassages:true};
+  return collar;
+}
 function ellipticalWallArcGeometry(ring,bottom,top,thickness,startAngle,endAngle,steps){
   const positions=[],indices=[],half=thickness/2;
   for(let i=0;i<=steps;i++){
@@ -172,8 +236,8 @@ function buildUnderstructure(parent,mats){
   group.add(vaults);
   // The bearing collar sits directly below the arena edge and meets the inner
   // annular structure. It replaces the isolated oversized basement raft.
-  ellipseRing(group,"Arena foundation | continuous elliptical bearing collar",
-    45.5,29.5,39.8,23.8,-5.72,.82,mats.concrete);
+  ellipseRingWithRadialPassages(group,"Arena foundation | elliptical bearing collar with service openings",
+    45.5,29.5,39.8,23.8,-5.72,.82,mats.concrete,PASSAGE_XS,1.28);
   ellipseRing(group,"Hypogeum | perimeter service ambulatory floor",
     39.6,23.6,36.6,20.6,-5.18,.16,mats.pale);
   buildConcentricHypogeumWalls(group,mats);
