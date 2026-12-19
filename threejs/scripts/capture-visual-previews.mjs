@@ -835,7 +835,12 @@ try {
   await desktop.evaluate(() => {
     const v=window.__colosseumVisualCapture;
     v.architecture.visible=false; v.seating.visible=false; v.structural.visible=true; v.groundMesh.visible=false;
-    v.structural.traverse(o=>{if(o.isMesh)o.visible=o.name.startsWith("North interior |");});
+    // The intact northern annular system is authored by inner-structure.js
+    // and radial-supports.js, not under a "North interior |" name prefix.
+    // Keep every structural mesh except the explicitly southern-collapse
+    // fragments; the north-facing camera then inspects the complete north
+    // bearing stack without silently capturing an empty scene.
+    v.structural.traverse(o=>{if(o.isMesh)o.visible=!o.name.startsWith("South interior |");});
     v.camera.up.set(0,1,0);v.camera.fov=34;v.camera.position.set(0,34,116);v.controls.target.set(0,10,48);
     v.controls.update();v.camera.lookAt(0,10,48);v.camera.updateProjectionMatrix();v.controls.dispatchEvent({type:"change"});
   });
