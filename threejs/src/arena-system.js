@@ -390,7 +390,9 @@ function buildAmbulatory(parent,mats){
   for(const [i,g] of gates.entries()){
     const ramp=new THREE.Mesh(new THREE.BoxGeometry(g.w,.22,g.d),mats.pale);
     ramp.name="Arena | axial threshold "+(i+1)+" | deck-to-ambulatory connection";
-    ramp.position.set(g.x,1.95,g.z);ramp.rotation.set(g.rx||0,0,g.rz||0);
+    // The box's upper face is 0.11 m above its centre; place that
+    // face on the 1.80 m deck-to-2.10 m ambulatory walking plane.
+    ramp.position.set(g.x,1.84,g.z);ramp.rotation.set(g.rx||0,0,g.rz||0);
     ramp.castShadow=true;ramp.receiveShadow=true;group.add(ramp);
   }
   return group;
