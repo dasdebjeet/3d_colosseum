@@ -53,10 +53,12 @@ function southernBay(i, level) {
 
 const NORTH_START = DEG(15);
 const NORTH_END = DEG(165);
-// Bearing bases run continuously across the full intact northern half.
-// Keep this separate from the narrower restored-wall sector above.
-const NORTH_BASE_START = DEG(0);
-const NORTH_BASE_END = DEG(180);
+// Carry the northern bearing courses 15 degrees into each side junction.
+// The overlap meets the first/last southern remnant footings at 195/345
+// degrees, while the central southern collapse sector remains open.
+// This is a 210-degree arc crossing the 0/360 seam as one solid course.
+const NORTH_BASE_START = DEG(-15);
+const NORTH_BASE_END = DEG(195);
 
 
 function sectorBay(i, level, start, end) {

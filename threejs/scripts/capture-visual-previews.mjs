@@ -32,7 +32,7 @@ async function openPreview(page) {
 }
 
 async function capture(page, name, description) {
-  const viewportOnly = /^(02-section-cut|03-section-oblique|36-south-interior-structure|39-south-structural-inspection|40-north-structure-only|41-south-structure-only|07-cavea-tiers|08-radial-vaults-circulation|09-seating-substructure-detail|12-reference14-annular-circulation|13-reference14-seating-load|14-reference12-northern-vomitorium-seating|15-secondary-vomitoria-seating-exit|16-secondary-vomitoria-gallery-junction|17-secondary-vomitorium-inward-stair|10-plan-reference20|11-elevation-reference20|19-top-cardinal-stairs-both-layers|20-top-cardinal-stairs-seating-only|21-top-cardinal-stairs-structure-only|22-top-cardinal-stairs-both-hidden|23-cardinal-east-stair-junction|24-cardinal-north-stair-junction|25-cardinal-west-stair-junction|26-cardinal-south-stair-junction|27-hypogeum-plan|28-hypogeum-side-section|29-hypogeum-oblique|30-arena-hypogeum-section|31-arena-interior-view)$/.test(name);
+  const viewportOnly = /^(02-section-cut|03-section-oblique|36-south-interior-structure|39-south-structural-inspection|40-north-structure-only|41-south-structure-only|07-cavea-tiers|08-radial-vaults-circulation|09-seating-substructure-detail|12-reference14-annular-circulation|13-reference14-seating-load|14-reference12-northern-vomitorium-seating|15-secondary-vomitoria-seating-exit|16-secondary-vomitoria-gallery-junction|17-secondary-vomitorium-inward-stair|10-plan-reference20|11-elevation-reference20|19-top-cardinal-stairs-both-layers|20-top-cardinal-stairs-seating-only|21-top-cardinal-stairs-structure-only|22-top-cardinal-stairs-both-hidden|23-cardinal-east-stair-junction|24-cardinal-north-stair-junction|25-cardinal-west-stair-junction|26-cardinal-south-stair-junction|27-hypogeum-plan|42-top-ring-base-junctions-structure-only|28-hypogeum-side-section|29-hypogeum-oblique|30-arena-hypogeum-section|31-arena-interior-view)$/.test(name);
   if (viewportOnly) {
     await page.locator("#viewport").screenshot({
       path: `${out}/${name}.png`,
@@ -452,6 +452,26 @@ try {
   await desktop.waitForTimeout(350);
   await capture(desktop,"21-top-cardinal-stairs-structure-only",
     "Top-down cardinal stair plan with Structure only");
+  await desktop.evaluate(() => {
+    const v=window.__colosseumVisualCapture;
+    // Exact inspection state: Structure on; Seating, architecture and ground off.
+    v.seating.visible=false;
+    v.structural.visible=true;
+    v.architecture.visible=false;
+    v.groundMesh.visible=false;
+    v.camera.up.set(0,0,-1);
+    v.camera.fov=34;
+    v.camera.position.set(0,245,0.01);
+    v.controls.target.set(0,0,0);
+    v.controls.update();
+    v.camera.lookAt(0,0,0);
+    v.camera.updateProjectionMatrix();
+    v.controls.dispatchEvent({type:"change"});
+  });
+  await desktop.waitForTimeout(400);
+  await capture(desktop,"42-top-ring-base-junctions-structure-only",
+    "Top-down plan with only Structure visible; inspect east and west joints between northern continuous bases and southern remnant footings");
+
   await desktop.evaluate(() => {
     const v=window.__colosseumVisualCapture;
     v.seating.visible=false;v.structural.visible=false;
