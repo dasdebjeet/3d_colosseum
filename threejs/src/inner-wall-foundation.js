@@ -9,11 +9,11 @@ const FOOTING_TOP = 0.55;
 const PANEL_BOTTOM = FOOTING_TOP - 0.12;
 // Keep this as one real storey. Later storeys will be added as separate
 // bearing levels rather than stretching this arcade to the cavea height.
-const STORY_TOP = 8.30;
-const STANDARD_SPRING = 3.90;
-const STANDARD_RISE = 2.60;
-const ENTRANCE_SPRING = 4.10;
-const ENTRANCE_RISE = 3.10;
+const STORY_TOP = 10.50;
+const STANDARD_SPRING = 5.40;
+const STANDARD_RISE = 3.00;
+const ENTRANCE_SPRING = 5.60;
+const ENTRANCE_RISE = 3.40;
 const WALL_DEPTH = 3.0;
 const BAY_ANGLE = Math.PI * 2 / WALL_REGISTER.bays;
 const ENTRANCE_AXES = [0, Math.PI / 2, Math.PI, Math.PI * 1.5];
@@ -119,7 +119,7 @@ function buildFirstStoreyArches(group, material, rx, ry) {
     const angle = bay * BAY_ANGLE;
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
     const span = tangentRadius * BAY_ANGLE - 0.12;
-    const openingWidth = span * 0.68;
+    const openingWidth = span * 0.74;
     makeOpenArchPanel(
       group, material, rx, ry, angle, span, openingWidth,
       STANDARD_SPRING, STANDARD_RISE,
@@ -133,7 +133,7 @@ function buildFirstStoreyArches(group, material, rx, ry) {
     const span = tangentRadius * BAY_ANGLE * 2 - 0.16;
     // The entrance opening is more than twice the standard clear width and
     // taller, while remaining within the same first-storey bearing course.
-    const openingWidth = span * 0.72;
+    const openingWidth = span * 0.78;
     makeOpenArchPanel(
       group, material, rx, ry, angle, span, openingWidth,
       ENTRANCE_SPRING, ENTRANCE_RISE,
