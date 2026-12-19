@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { caveaRegisterBoundaryT } from "./cavea-datums.js";
 
 const BAYS=80, ROWS=48, OUTER=[99,83], ARENA=[43,27];
 const SPACING=1.25, BEARING=.72, RISE=.48;
@@ -28,12 +29,8 @@ function mesh(group,name,vertices,indices,material){
 }
 function ellipse(rx,ry,a,y=0){return new THREE.Vector3(rx*Math.cos(a),y,ry*Math.sin(a));}
 function ringRadii(row){
-  // Match main.js and radial-supports.js exactly: three 3 m praecinctiones
-  // interrupt the 45 m cavea envelope, leaving 0.75 m per seating row.
-  // At register boundaries (12, 24, 36) this yields t = row / 45.
-  const aisleDepth=3,seatRowDepth=(45-3*aisleDepth)/ROWS;
-  const register=Math.floor(row/12);
-  const t=(seatRowDepth*row+aisleDepth*register)/45;
+  // Use the exact shared register boundary used by seating and partitions.
+  const t=caveaRegisterBoundaryT(row);
   const rx0=ARENA[0]+3,ry0=ARENA[1]+3,rx1=OUTER[0]-8,ry1=OUTER[1]-8;
   return [rx0+(rx1-rx0)*t,ry0+(ry1-ry0)*t];
 }
