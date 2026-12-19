@@ -88,7 +88,7 @@ for(const crosshead of crossheads){
   const expectedTop=gallery+.25;
   const box=bounds(crosshead);
   assert.ok(Math.abs(box.min.y-expectedBottom)<1e-4,
-    crosshead.name+": cross-head underside must meet its radial web datum");
+    crosshead.name+`: cross-head underside ${box.min.y.toFixed(5)} must meet radial web datum ${expectedBottom.toFixed(5)} (lane ${lane}, lift ${lift})`);
   assert.ok(Math.abs(box.max.y-expectedTop)<1e-4,
     crosshead.name+": cross-head top must meet its gallery datum");
 }
