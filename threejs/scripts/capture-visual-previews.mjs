@@ -880,6 +880,19 @@ try {
   await writeFile(`${out}/visual-report.json`, JSON.stringify(report, null, 2));
   console.log(JSON.stringify(report, null, 2));
   if (!report.capture_complete) process.exitCode = 1;
+} catch (error) {
+  const diagnostics = {
+    failure: error?.stack || String(error),
+    pageErrors: errors,
+    status: await desktop.locator("#model-status").textContent().catch(() => "status unavailable"),
+    loadingVisible: await desktop.locator("#loading").isVisible().catch(() => false),
+    canvasCount: await desktop.locator("#viewport canvas").count().catch(() => 0),
+    bodyText: (await desktop.locator("body").innerText().catch(() => "body unavailable")).slice(0, 3000)
+  };
+  await desktop.screenshot({ path: `${out}/capture-failure-diagnostics.png`, fullPage: false }).catch(() => {});
+  await writeFile(`${out}/capture-failure-diagnostics.json`, JSON.stringify(diagnostics, null, 2));
+  console.error("VISUAL CAPTURE DIAGNOSTICS", JSON.stringify(diagnostics, null, 2));
+  throw error;
 } finally {
   await browser.close();
 }
