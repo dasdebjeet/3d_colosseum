@@ -52,37 +52,38 @@ function subtractCuts(a, b) {
   return pieces.filter(([x, y]) => y - x > 0.002);
 }
 
-function addArchedSegment(group, name, a0, a1, material) {
-  const { baseY, topY } = OUTER_RECEIVING_DATUM;
+function addArchedSegment(group, name, a0, a1, material, y0, y1, windowLevel = false) {
   const mid = (a0 + a1) / 2;
   const span = 2 * tangentRadius(mid) * Math.sin((a1 - a0) / 2);
   const pierBearing = WALL_REGISTER.partitionDepth + 0.35;
   const outerHalf = span / 2 + 0.10;
   const innerHalf = Math.max(0.8, outerHalf - pierBearing / 2 - 0.08);
-  const springY = baseY + Math.min(2.65, (topY - baseY) * 0.30);
-  // Keep the crown safely inside the solid wall head. The previous crown
-  // sat above topY, breaking through the outer profile and leaving only
-  // thin horizontal remnants instead of a visible arch ring.
-  const crownY = Math.min(topY - 0.65, springY + 2.45);
+  const height = y1 - y0;
+  const springY = y0 + height * (windowLevel ? 0.30 : 0.48);
+  const crownY = windowLevel ? springY + height * 0.34 : springY + height * 0.40;
 
-  // Open below the arch crown: the void is a real passage, not a dark inset.
-  // The arch ring keys onto the radial-partition end piers at both ends.
   const shape = new THREE.Shape();
-  shape.moveTo(-outerHalf, baseY);
-  shape.lineTo(-outerHalf, topY);
-  shape.lineTo(outerHalf, topY);
-  shape.lineTo(outerHalf, baseY);
+  shape.moveTo(-outerHalf, y0);
+  shape.lineTo(-outerHalf, y1);
+  shape.lineTo(outerHalf, y1);
+  shape.lineTo(outerHalf, y0);
   shape.closePath();
 
   const opening = new THREE.Path();
-  // Hole contours must run opposite to the outer profile. Reversing this
-  // path is essential: with matching winding Three.js may triangulate the
-  // opening as solid material, which is why the previous "arches" read as
-  // flat lintels in the structural captures.
-  opening.moveTo(-innerHalf, baseY - 0.08);
-  opening.lineTo(innerHalf, baseY - 0.08);
-  opening.lineTo(innerHalf, springY);
-  opening.quadraticCurveTo(0, crownY, -innerHalf, springY);
+  if (windowLevel) {
+    const winHalf = Math.max(0.48, innerHalf * 0.34);
+    const sill = y0 + height * 0.25;
+    const head = y0 + height * 0.76;
+    opening.moveTo(-winHalf, sill);
+    opening.lineTo(-winHalf, head);
+    opening.lineTo(winHalf, head);
+    opening.lineTo(winHalf, sill);
+  } else {
+    opening.moveTo(-innerHalf, y0 - 0.08);
+    opening.lineTo(innerHalf, y0 - 0.08);
+    opening.lineTo(innerHalf, springY);
+    opening.quadraticCurveTo(0, crownY, -innerHalf, springY);
+  }
   opening.closePath();
   shape.holes.push(opening);
 
@@ -125,7 +126,7 @@ function addContinuousFoundation(group, mats) {
   // annular footing, not an upright wall.
   geometry.rotateX(-Math.PI / 2);
   const foundation = new THREE.Mesh(geometry, mats.concrete);
-  foundation.name = "Wall A | continuous elliptical foundation ring | full circumference";
+  foundation.name = "Wall 2 | continuous elliptical foundation ring | southern loss respected";
   foundation.position.y = foundationBottom;
   foundation.castShadow = true;
   foundation.receiveShadow = true;
@@ -147,7 +148,7 @@ function addPierAndFooting(group, angle, bay, mats) {
     ),
     mats.tufa
   );
-  pier.name = `Wall A | foundation-to-register-4 bearing pier | bay ${bay + 1}`;
+  pier.name = `Wall 2 | full-height bearing pier | bay ${bay + 1}`;
   pier.position.set(p.x, (foundationY + topY) / 2, p.z);
   pier.rotation.y = yaw(angle);
   pier.castShadow = true;
@@ -191,7 +192,7 @@ function addPortal(group, angle, width, material, label) {
 
 export function buildInnerPerimeterWall(group, mats) {
   const wall = new THREE.Group();
-  wall.name = "Wall A | inner receiving wall | row-derived radial register 4";
+  wall.name = "Wall 2 | inner receiving façade | two arcade storeys + upper window storey | row-derived register 4";
   group.add(wall);
 
   // Radial partition ends are the repeated supports. Place one pier at
@@ -207,20 +208,31 @@ export function buildInnerPerimeterWall(group, mats) {
     if (!blocked) addPierAndFooting(wall, angle, bay, mats);
   });
 
-  for (let bay = 0; bay < BAYS; bay++) {
-    const a0 = pierAngles[bay] + 0.0018;
-    const a1 = (bay === BAYS - 1 ? pierAngles[0] + Math.PI * 2 : pierAngles[bay + 1]) - 0.0018;
-    subtractCuts(a0, a1).forEach(([lo, hi], part) =>
-      addArchedSegment(wall, `Wall A | open radial-bay arch | bay ${bay + 1} | segment ${part + 1}`, lo, hi, mats.tufa)
-    );
+  const { baseY, topY } = OUTER_RECEIVING_DATUM;
+  const storyHeight = (topY - baseY) / 3;
+  for (let level = 0; level < 3; level++) {
+    const y0 = baseY + level * storyHeight;
+    const y1 = level === 2 ? topY : baseY + (level + 1) * storyHeight;
+    const windowLevel = level === 2;
+    for (let bay = 0; bay < BAYS; bay++) {
+      const a0 = pierAngles[bay] + 0.0018;
+      const a1 = (bay === BAYS - 1 ? pierAngles[0] + Math.PI * 2 : pierAngles[bay + 1]) - 0.0018;
+      subtractCuts(a0, a1).forEach(([lo, hi], part) =>
+        addArchedSegment(
+          wall,
+          `Wall A | ${windowLevel ? "upper window storey" : "arcade storey " + (level + 1)} | bay ${bay + 1} | segment ${part + 1}`,
+          lo, hi, windowLevel ? mats.pale : mats.tufa, y0, y1, windowLevel
+        )
+      );
+    }
   }
 
   // Preserve four generous, 12 m clear cardinal stair entrances, including
   // the southern gateway where the surrounding outer receiving wall is lost.
   MAIN_STAIRS.forEach((angle, i) =>
-    addPortal(wall, angle, MAIN_CLEAR_WIDTH, mats.pale, `Wall A | main stair entrance ${i + 1}`)
+    addPortal(wall, angle, MAIN_CLEAR_WIDTH, mats.pale, `Wall 2 | main stair entrance ${i + 1}`)
   );
   SECONDARY_PASSAGES.forEach((angle, i) => {
-    if (!southLoss(angle)) addPortal(wall, angle, SECONDARY_CLEAR_WIDTH, mats.pale, `Wall A | secondary vomitorium entrance ${i + 1}`);
+    if (!southLoss(angle)) addPortal(wall, angle, SECONDARY_CLEAR_WIDTH, mats.pale, `Wall 2 | secondary vomitorium entrance ${i + 1}`);
   });
 }
