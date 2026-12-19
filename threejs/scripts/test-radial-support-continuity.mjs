@@ -77,9 +77,20 @@ for(const pier of radialPiers){
 assert.equal(usedCaps.size,32,"all capstones must be paired to exactly one pier");
 
 for(const crosshead of crossheads){
-  const candidates=pierGroups.get(key(crosshead.name))||[];
-  assert.ok(candidates.some(pier=>overlaps(crosshead,pier)),
-    crosshead.name+": gallery cross-head must physically intersect a pier in its lane/side support line");
+  const match=crosshead.name.match(/lane (\\d+) \\| (left|right) \\| integrated gallery cross-head row (12|24|36)$/);
+  assert.ok(match,"expected gallery cross-head lane, side and row: "+crosshead.name);
+  const lane=Number(match[1]),row=Number(match[3]);
+  const lift=lane===2?-.30:0;
+  const t=row/48;
+  const webTop=1.8+t*(48*.48)+lift-.02;
+  const gallery=1.8+row*.48+.04+lift;
+  const expectedBottom=webTop-.20;
+  const expectedTop=gallery+.25;
+  const box=bounds(crosshead);
+  assert.ok(Math.abs(box.min.y-expectedBottom)<1e-4,
+    crosshead.name+": cross-head underside must meet its radial web datum");
+  assert.ok(Math.abs(box.max.y-expectedTop)<1e-4,
+    crosshead.name+": cross-head top must meet its gallery datum");
 }
 
 for(const bridge of bridges){
