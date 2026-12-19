@@ -981,9 +981,11 @@ function setInteriorView(active) {
     interiorButton.setAttribute("aria-pressed", "true");
     interiorButton.textContent = "Exit arena view";
   } else {
+    const restorePosition = savedInteriorCameraPosition?.clone() || null;
+    const restoreTarget = savedInteriorCameraTarget?.clone() || null;
     restoreInteriorLayers();
-    if (savedInteriorCameraPosition && savedInteriorCameraTarget) {
-      applyCameraPose(savedInteriorCameraPosition, savedInteriorCameraTarget);
+    if (restorePosition && restoreTarget) {
+      applyCameraPose(restorePosition, restoreTarget);
     }
   }
   if (visualCapture) renderer.render(scene, camera);
