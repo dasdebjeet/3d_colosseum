@@ -397,8 +397,11 @@ try {
     const nx=Math.cos(a)/rx,nz=Math.sin(a)/ry,nl=Math.hypot(nx,nz);
     const inward={x:-nx/nl,z:-nz/nl};
     const center={x:rx*Math.cos(a),z:ry*Math.sin(a)};
-    const cameraPoint={x:center.x+inward.x*13,z:center.z+inward.z*13};
-    const target={x:center.x+inward.x*4.4,z:center.z+inward.z*4.4};
+    // The descending ring-wall flight is on the outward side of the
+    // seating portal (local passage -Z). Approach from that side and look
+    // inward so the ten descending treads are actually in the camera frustum.
+    const cameraPoint={x:center.x-inward.x*13,z:center.z-inward.z*13};
+    const target={x:center.x-inward.x*4.4,z:center.z-inward.z*4.4};
     v.camera.up.set(0,1,0);v.camera.fov=38;
     v.camera.position.set(cameraPoint.x,5.6,cameraPoint.z);
     v.controls.target.set(target.x,1.45,target.z);
@@ -417,7 +420,9 @@ try {
     const nx=Math.cos(a)/rx,nz=Math.sin(a)/ry,nl=Math.hypot(nx,nz);
     const inward={x:-nx/nl,z:-nz/nl};
     const center={x:rx*Math.cos(a),z:ry*Math.sin(a)};
-    const cameraPoint={x:center.x+inward.x*18,z:center.z+inward.z*18};
+    // Keep the wider junction view on the same outward-facing side as
+    // the stair flight, while including the landing and gallery threshold.
+    const cameraPoint={x:center.x-inward.x*18,z:center.z-inward.z*18};
     const target={x:center.x-inward.x*1.0,z:center.z-inward.z*1.0};
     v.camera.position.set(cameraPoint.x,8.2,cameraPoint.z);
     v.controls.target.set(target.x,2.0,target.z);
