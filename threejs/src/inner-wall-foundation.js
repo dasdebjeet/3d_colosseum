@@ -54,7 +54,7 @@ function buildBearingPads(group, material, rx, ry) {
   }
 }
 
-function makeOpenArchPanel(group, material, rx, ry, angle, span, openingWidth, springY, rise, label) {
+function makeOpenArchPanel(group, material, rx, ry, angle, span, openingWidth, springY, rise, label, followEllipse = false) {
   const panelBottom = PANEL_BOTTOM;
   const panelTop = STORY_TOP;
   // Trace one continuous concave masonry profile around the open portal.
@@ -78,12 +78,40 @@ function makeOpenArchPanel(group, material, rx, ry, angle, span, openingWidth, s
     curveSegments: 28,
     steps: 1
   });
-  geometry.computeVertexNormals();
+  const frame = ellipseFrame(rx, ry, angle);
+  if (followEllipse) {
+    // Wide cardinal portals cannot be represented by one flat tangent panel:
+    // its ends stand proud of the curved wall. Bend every vertex around the
+    // same ellipse used by the adjoining bays so the portal is part of the
+    // continuous wall rather than a projecting block.
+    const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
+    const positions = geometry.attributes.position;
+    const point = new THREE.Vector3();
+    const normal = new THREE.Vector3();
+    for (let i = 0; i < positions.count; i++) {
+      const localX = positions.getX(i);
+      const localY = positions.getY(i);
+      const depth = positions.getZ(i);
+      const vertexAngle = angle + localX / tangentRadius;
+      point.set(rx * Math.cos(vertexAngle), 0, ry * Math.sin(vertexAngle));
+      normal.set(Math.cos(vertexAngle) / rx, 0, Math.sin(vertexAngle) / ry).normalize();
+      positions.setXYZ(i,
+        point.x + normal.x * (WALL_DEPTH / 2 - depth),
+        localY,
+        point.z + normal.z * (WALL_DEPTH / 2 - depth)
+      );
+    }
+    positions.needsUpdate = true;
+    geometry.computeVertexNormals();
+    geometry.computeBoundingBox();
+    geometry.computeBoundingSphere();
+  } else {
+    geometry.computeVertexNormals();
+  }
 
   const panel = new THREE.Mesh(geometry, material);
   panel.name = label;
-  const frame = ellipseFrame(rx, ry, angle);
-  orientOnEllipse(panel, frame, WALL_DEPTH);
+  if (!followEllipse) orientOnEllipse(panel, frame, WALL_DEPTH);
   panel.position.y = panelBottom;
   panel.castShadow = true;
   panel.receiveShadow = true;
@@ -141,7 +169,8 @@ function buildFirstStoreyArches(group, material, rx, ry) {
     makeOpenArchPanel(
       group, material, rx, ry, angle, span, openingWidth,
       ENTRANCE_SPRING, ENTRANCE_RISE,
-      `Inner wall base | first storey | enlarged cardinal entrance arch ${entrance.index + 1}`
+      `Inner wall base | first storey | enlarged cardinal entrance arch ${entrance.index + 1}`,
+      true
     );
   }
 }
@@ -175,6 +204,7 @@ export function buildInnerWallFoundation(parent, materials) {
     enlargedEntrances: 4,
     entranceBayWidth: 3,
     panelJointOverlap: 0.10,
+    cardinalEntranceGeometry: "curved to match continuous elliptical wall";
     entranceAxesDegrees: [0, 90, 180, 270],
     openings: "fully open through-arches; radial partitions remain visible behind them",
     upperWallStories: "not built"
