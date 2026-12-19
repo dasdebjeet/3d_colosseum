@@ -28,11 +28,15 @@ function noise(i, level, salt = 0) {
   return x - Math.floor(x);
 }
 function inPassage(a) {
-  const passages = [0, Math.PI / 2, Math.PI, Math.PI * 1.5, .62, 2.50];
-  return passages.some(p => {
-    const d = Math.atan2(Math.sin(a - p), Math.cos(a - p));
-    return Math.abs(d) < DEG(3.9);
-  });
+  // Main stairways need a wider exclusion than the secondary vomitoria:
+  // preserve the 5.7 m structural throat plus the pier/wall half-depth.
+  const cardinal = [0, Math.PI / 2, Math.PI, Math.PI * 1.5];
+  if (cardinal.some(p => Math.abs(Math.atan2(Math.sin(a - p), Math.cos(a - p))) < DEG(8.5))) {
+    return true;
+  }
+  return [.62, 2.50].some(p =>
+    Math.abs(Math.atan2(Math.sin(a - p), Math.cos(a - p))) < DEG(3.9)
+  );
 }
 const RADIAL_BAYS = 80;
 const BAY_STEP = Math.PI * 2 / RADIAL_BAYS;
