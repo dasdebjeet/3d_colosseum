@@ -7,7 +7,7 @@
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "test": "node scripts/test-cavea-datums.mjs"
+    "test": "node scripts/test-cavea-datums.mjs && node scripts/test-radial-vault-bearing.mjs"
   },
   "dependencies": {
     "three": "0.180.0"
