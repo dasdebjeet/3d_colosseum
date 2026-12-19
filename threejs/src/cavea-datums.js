@@ -33,3 +33,13 @@ export function caveaRegisterBoundaryT(row) {
   }
   return row === 0 ? 0 : caveaRowStartT(row);
 }
+
+ 
+// Landing decks use the same orientation as the stair treads: local X is
+// transverse to the radial route, local Z runs along the radial route.
+export function cardinalStairLandingYaw(lane) {
+  if (!Number.isInteger(lane) || lane < 0 || lane > 3) {
+    throw new RangeError(`Cardinal stair lane must be 0, 1, 2 or 3; received ${lane}`);
+  }
+  return -(lane * Math.PI / 2 + Math.PI / 2);
+}
