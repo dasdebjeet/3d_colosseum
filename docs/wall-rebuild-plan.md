@@ -1,6 +1,6 @@
 # Two-wall reconstruction — geometry register and phase plan
 
-Status: Phase 1 inventory / registration. No wall geometry has been added.
+Status: Phase 2 Wall A implementation — first row-derived receiving-wall pass committed; visual acceptance pending.
 
 ## Coordinate and dimension contract
 
@@ -38,12 +38,19 @@ Status: Phase 1 inventory / registration. No wall geometry has been added.
 
 A distinct receiving structure at the outer side of the radial substructure, not a replacement for the three existing internal annular rings. Its exact centreline must be resolved against radial partition end faces and surviving northern perimeter evidence before geometry is committed.
 
-Before implementation, define:
-- bay-by-bay plan register for all radial partition end faces;
-- north/east/west wall schedule and separate southern survivor/absence schedule;
-- exact inner/outer offsets, thickness, base datum, top/bearing courses and support/pier positions;
-- principal and secondary passage openings checked against current passage axes;
-- junction schedule showing which partitions, vaults and piers physically key into the wall.
+Implemented in the first Wall A pass:
+- shared endpoint calculations in `threejs/src/wall-geometry-register.js`, mirroring the row-depth and seat-soffit equations in `radial-supports.js`;
+- outer receiving datum derived from register 4, rows 36–47, ending at the exact (91, 75) m envelope;
+- receiving wall base and top elevations derived from the register 4 partition profile, rather than the old ground-level -0.2 to 6.4 m range;
+- curved annular masonry spans with exact normal offsets, bay-aligned end piers and footings;
+- 8.4 m cardinal stair openings and 3.8 m secondary passage openings, with all four cardinal gateway arches retained;
+- southern 195°–345° perimeter loss preserved, with the south cardinal gateway retained as a freestanding entrance.
+
+Still required before acceptance:
+- inspect the new build from all capture angles and verify the radial web-to-pier overlap in section;
+- check the stair throat and all opening clearances against the actual stair meshes;
+- refine footing and portal-head elevations if the screenshots show gaps, collisions or unsupported geometry;
+- verify the curved spans and end piers do not create z-fighting or doubled wall thickness.
 
 Build order: foundations/footings → piers → masonry spans/panels → openings → bearing/head courses → radial partition and vault connections. No member may terminate in free space.
 
@@ -53,8 +60,8 @@ A separate façade system outside Wall A. Reuse the 80-bay angular register and 
 
 ## Phase gates
 
-- Phase 1 — inventory and dimension/ownership register. Documentation only.
-- Phase 2 — implement Wall A as a separate module/group; do not alter existing ring systems, arena, hypogeum or seating.
+- Phase 1 — inventory and dimension/ownership register. Completed.
+- Phase 2 — implement Wall A as a separate module/group; first row-derived pass committed, visual acceptance pending. Do not alter existing ring systems, arena, hypogeum or seating.
 - Phase 3 — connect radial partition end faces, vaults and bearing piers to Wall A; verify top-down and section views.
 - Phase 4 — implement Wall B as a separate module/group; verify northern elevations and southern ruin views.
 - Phase 5 — manual visual acceptance from top-down, elevated oblique, north exterior, south exterior and sectional views.
