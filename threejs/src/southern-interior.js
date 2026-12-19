@@ -150,16 +150,21 @@ function addLoadBearingPiers(group, mats, level, row, yBottom, bayForIndex = sou
     pier.receiveShadow = true;
     group.add(pier);
 
-    const footing = new THREE.Mesh(
-      new THREE.BoxGeometry(2.65, .48, BEARING_BASE_WIDTH),
-      mats.pale
-    );
-    footing.name = `${label} interior | Level ${level} | bearing pier footing | bay ${i + 1}`;
-    footing.position.set(center.x, .24, center.z);
-    footing.rotation.y = pier.rotation.y;
-    footing.castShadow = true;
-    footing.receiveShadow = true;
-    group.add(footing);
+    // The north has one uninterrupted annular base per ring level, so
+    // do not overlay it with isolated rectangular pads. Southern remnants
+    // retain individual footings at the correct level datum.
+    if (label !== "North") {
+      const footing = new THREE.Mesh(
+        new THREE.BoxGeometry(2.65, .48, BEARING_BASE_WIDTH),
+        mats.pale
+      );
+      footing.name = `${label} interior | Level ${level} | bearing pier footing | bay ${i + 1}`;
+      footing.position.set(center.x, yBottom + .24, center.z);
+      footing.rotation.y = pier.rotation.y;
+      footing.castShadow = true;
+      footing.receiveShadow = true;
+      group.add(footing);
+    }
   }
 }
 function addBrokenAnnularWall(group, mats, level, row, yBottom, yTop, bayForIndex = southernBay, label = "South", fracturedCrowns = true) {

@@ -271,7 +271,9 @@ function buildArcadeStory(group,level,offsetY,mats){
     // outside edge of the seating/cavea. The unsupported strip beyond that
     // boundary is removed, while the floor inside the seating edge remains.
     const northSeatingEdge=[THREE.MathUtils.degToRad(15),THREE.MathUtils.degToRad(165)];
-    const northSeatOuterRx=OUTER[0]-5.5,northSeatOuterRy=OUTER[1]-5.5;
+    // This clip belongs only to the outer ambulatory walking deck.
+    // Keep it independent of the three 3.45 m bearing-base courses.
+    const northSeatOuterRx=OUTER[0]-6,northSeatOuterRy=OUTER[1]-6;
     annularFloor(group,`Ambulacrum L${level} | outer ambulatory floor to façade inner face`,
       ambulatoryInnerRx,ambulatoryInnerRy,facadeInnerRx,facadeInnerRy,
       corridorY,.52,mats.pale,Math.max(960,BAYS*12),false,openSector,null,[],northSeatingEdge,[northSeatOuterRx,northSeatOuterRy]);
