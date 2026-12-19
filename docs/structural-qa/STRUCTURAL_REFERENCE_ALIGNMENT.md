@@ -3,7 +3,7 @@
 **Branch:** `fix/structural-reference-alignment`  
 **Baseline branch:** `feature/threejs-colosseum`  
 **Baseline commit:** `dd56e407e4a16df7e3178c04deb6b59f363df4f1`  
-**Status:** audit and implementation plan; geometry changes have not yet started.
+**Status:** Phase 0 audit complete; Phase 1 ownership correction implemented; fresh preview validation pending.
 
 ## Purpose
 
@@ -55,7 +55,7 @@ Relevant modules:
 - `threejs/src/radial-supports.js`: radial partitions and cardinal support systems.
 - `threejs/src/main.js`: scene assembly and circulation generation.
 
-The audit found overlapping responsibilities: arcade-story construction creates piers while the southern-interior builder also emits some ring-wall/pier geometry at related levels. Some sectors may be complementary by design, but ownership is not sufficiently explicit. Map each generated structural element by level, angular span, datum and builder before changing geometry. Establish one authoritative owner per physical element; complementary sectors must be documented as such.
+The audit found overlapping responsibilities: arcade-story construction creates piers while the southern-interior builder also emitted northern-sector copies at related levels. Phase 1 removed those duplicate northern copies. A follow-up source check then found a stale northern-sector exclusion in `inner-structure.js`; that exclusion has now been removed so the active arcade builder owns the intact north while `southern-interior.js` owns only the southern collapse remnants.
 
 **Acceptance:** no duplicate coincident piers/walls, no gaps caused by removing a legitimate complementary segment, and continuous load paths across north/south transitions.
 
@@ -120,14 +120,15 @@ The following ownership map was checked against the active scene assembly in `th
 
 ### Phase 1 — duplicate northern builder removal
 
-**Status: implemented; preview validation pending.**
+**Status: implementation corrected; fresh preview validation pending.**
 
 - Changed: `threejs/src/southern-interior.js`.
 - Removed the northern-sector bay helper and its calls to `addLoadBearingPiers()` and `addBrokenAnnularWall()`.
 - Retained all southern collapse-sector pier, footing, wall and fractured-crown generation.
 - The intact north now has one owner: `inner-structure.js`.
 - No edits were made to `primary-facade.js`, `arena-system.js`, cavea geometry, radial vault geometry or user controls.
-- Expected result: remove duplicate coincident northern annular wall/pier meshes without creating a gap in the northern arcade.
+- Follow-up correction: `inner-structure.js` still excluded the northern 15°–165° sector from its annular bearing wall because it assumed `southern-interior.js` supplied that sector. After Phase 1 removed the duplicate northern geometry, this became a missing-wall gap. The stale exclusion and cut were removed; the intact northern annular wall is now owned entirely by `inner-structure.js`.
+- Expected result: one northern wall/pier owner, plus southern collapse fragments from `southern-interior.js`, with no northern gap.
 - Validation still required: fresh Actions build and visual captures, then manual inspection of north/south structure, ring-wall continuity, section view and the radial-vault junctions.
 
 ## Implementation sequence
