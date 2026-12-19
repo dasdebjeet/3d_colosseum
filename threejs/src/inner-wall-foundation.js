@@ -313,7 +313,7 @@ function buildFirstStoreyArches(group, materials, rx, ry) {
     // masonry shoulder on both sides of the clear stair throat.
     const openingWidth = span * 0.52;
     makeOpenArchPanel(
-      group, materials.tufa, materials.brick, rx, ry, angle, span, openingWidth,
+      group, materials.tufa, materials.brick, materials.pale, rx, ry, angle, span, openingWidth,
       ENTRANCE_SPRING, ENTRANCE_RISE,
       `Inner wall base | first storey | enlarged cardinal entrance arch ${entrance.index + 1}`,
       true
