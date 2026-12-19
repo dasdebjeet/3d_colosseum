@@ -30,67 +30,63 @@ function ellipseRing(group,name,outerRx,outerRz,innerRx,innerRz,y,depth,material
   mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);return mesh;
 }
 function ellipseRingWithRadialPassages(group,name,outerRx,outerRz,innerRx,innerRz,y,depth,material,passageXs,passageHalfWidth){
-  // Keep the foundation collar continuous everywhere except the actual
-  // north/south service routes. The cuts span both elliptical boundaries,
-  // so the lateral passages are not capped by a hidden concrete ring.
-  const blocked=[];
-  for(const x of passageXs){
-    for(const side of [-1,1]){
-      const edgeAngles=[];
-      for(const [rx,rz] of [[outerRx,outerRz],[innerRx,innerRz]]){
-        for(const edgeX of [x-passageHalfWidth,x+passageHalfWidth]){
-          const ratio=edgeX/rx;
-          if(Math.abs(ratio)>=1)continue;
-          let angle=Math.atan2(side*Math.sqrt(1-ratio*ratio),ratio);
-          if(angle<0)angle+=Math.PI*2;
-          edgeAngles.push(angle);
-        }
-      }
-      if(edgeAngles.length!==4)continue;
-      blocked.push([Math.max(0,Math.min(...edgeAngles)-.002),
-        Math.min(Math.PI*2,Math.max(...edgeAngles)+.002)]);
-    }
-  }
-  blocked.sort((a,b)=>a[0]-b[0]);
-  const merged=[];
-  for(const interval of blocked){
-    const last=merged[merged.length-1];
-    if(last&&interval[0]<=last[1]+1e-5)last[1]=Math.max(last[1],interval[1]);
-    else merged.push([...interval]);
-  }
-  const visible=[];let cursor=0;
-  for(const [lo,hi] of merged){
+  // Split the collar into upper/lower annular strips at each x interval.
+  // The omitted x bands run straight through the full collar thickness and
+  // exactly match the north/south lateral passage axes.
+  const blocked=passageXs.map(x=>[x-passageHalfWidth,x+passageHalfWidth]).sort((a,b)=>a[0]-b[0]);
+  const visible=[];let cursor=-outerRx;
+  for(const [lo,hi] of blocked){
     if(lo>cursor+1e-5)visible.push([cursor,lo]);
     cursor=Math.max(cursor,hi);
   }
-  if(cursor<Math.PI*2-1e-5)visible.push([cursor,Math.PI*2]);
+  if(cursor<outerRx-1e-5)visible.push([cursor,outerRx]);
 
-  const collar=new THREE.Group();
-  collar.name=name;
-  group.add(collar);
-  visible.forEach(([startAngle,endAngle],index)=>{
-    const steps=Math.max(2,Math.ceil((endAngle-startAngle)*192/(Math.PI*2)));
+  const collar=new THREE.Group();collar.name=name;group.add(collar);
+  const outerZ=x=>outerRz*Math.sqrt(Math.max(0,1-(x/outerRx)**2));
+  const innerZ=x=>innerRz*Math.sqrt(Math.max(0,1-(x/innerRx)**2));
+  let segmentIndex=0;
+  const addSegment=points=>{
+    if(points.length<4)return;
     const shape=new THREE.Shape();
-    for(let i=0;i<=steps;i++){
-      const a=startAngle+(endAngle-startAngle)*i/steps;
-      const x=outerRx*Math.cos(a),z=outerRz*Math.sin(a);
-      if(i===0)shape.moveTo(x,z);else shape.lineTo(x,z);
-    }
-    for(let i=steps;i>=0;i--){
-      const a=startAngle+(endAngle-startAngle)*i/steps;
-      shape.lineTo(innerRx*Math.cos(a),innerRz*Math.sin(a));
-    }
+    shape.moveTo(points[0][0],points[0][1]);
+    for(let i=1;i<points.length;i++)shape.lineTo(points[i][0],points[i][1]);
     shape.closePath();
-    const geometry=new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:false,curveSegments:steps});
+    const geometry=new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:false,curveSegments:32});
     geometry.rotateX(-Math.PI/2);
-    const segment=new THREE.Mesh(geometry,material);
-    segment.name=name+" | bearing segment "+(index+1);
-    segment.position.y=y;segment.castShadow=true;segment.receiveShadow=true;
-    collar.add(segment);
-  });
+    const mesh=new THREE.Mesh(geometry,material);
+    mesh.name=name+" | bearing segment "+(++segmentIndex);
+    mesh.position.y=y;mesh.castShadow=true;mesh.receiveShadow=true;
+    collar.add(mesh);
+  };
+  const sampleXs=(x0,x1)=>{
+    const count=Math.max(8,Math.ceil((x1-x0)/.24));
+    return Array.from({length:count+1},(_,i)=>x0+(x1-x0)*i/count);
+  };
+  for(const [start,end] of visible){
+    const cuts=[start,end,...[-innerRx,innerRx].filter(x=>x>start+1e-5&&x<end-1e-5)].sort((a,b)=>a-b);
+    for(let part=0;part<cuts.length-1;part++){
+      const x0=cuts[part],x1=cuts[part+1],mid=(x0+x1)/2,xs=sampleXs(x0,x1);
+      if(Math.abs(mid)<innerRx-1e-5){
+        const upper=[];
+        for(const x of xs)upper.push([x,outerZ(x)]);
+        for(let i=xs.length-1;i>=0;i--)upper.push([xs[i],innerZ(xs[i])]);
+        addSegment(upper);
+        const lower=[];
+        for(const x of xs)lower.push([x,-outerZ(x)]);
+        for(let i=xs.length-1;i>=0;i--)lower.push([xs[i],-innerZ(xs[i])]);
+        addSegment(lower);
+      }else{
+        const cap=[];
+        for(const x of xs)cap.push([x,outerZ(x)]);
+        for(let i=xs.length-1;i>=0;i--)cap.push([xs[i],-outerZ(xs[i])]);
+        addSegment(cap);
+      }
+    }
+  }
   collar.userData={outerEllipse:[outerRx,outerRz],innerEllipse:[innerRx,innerRz],
     northSouthPassageCount:passageXs.length*2,passageHalfWidth,
-    openingCount:merged.length,segmentedAroundServicePassages:true};
+    passageOpenings:passageXs.length*2,segmentedAroundServicePassages:true,
+    segmentCount:segmentIndex};
   return collar;
 }
 function ellipticalWallArcGeometry(ring,bottom,top,thickness,startAngle,endAngle,steps){
