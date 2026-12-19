@@ -229,6 +229,19 @@ function buildArcadeStory(group,level,offsetY,mats){
   // meets the radial passage at its actual height rather than the lower
   // foundation datum of the arcade piers.
   const corridorY=galleryZ+.26;
+  // Fill the southern bay between radial partitions 2 and 4 on every
+  // raised storey. The ground/lower storey is deliberately excluded; its
+  // collapsed opening remains as-is. Because this function is also used for
+  // the stacked upper arcades, the same bounded infill is placed at each
+  // corresponding upper elevation and can be removed selectively later.
+  if(level>1){
+    const [partition2Rx,partition2Ry]=ringRadii(24);
+    const [partition4Rx,partition4Ry]=ringRadii(36);
+    annularFloor(group,`South | L${level} | register 3 floor between radial partitions 2 and 4`,
+      partition2Rx+BEARING+1.4,partition2Ry+BEARING+1.4,
+      partition4Rx+BEARING-1.4,partition4Ry+BEARING-1.4,
+      corridorY,.52,mats.pale,Math.max(960,BAYS*12),false,null,SOUTHERN_COLLAPSE);
+  }
   // Distinct inner and outer ambulatory routes: continuous 3.0 m wide,
   // 520 mm deep masonry walking slabs, with a small overlap into the
   // central bearing floor and no infill across the arcade openings.
@@ -236,17 +249,6 @@ function buildArcadeStory(group,level,offsetY,mats){
     rx+BEARING-4.4,ry+BEARING-4.4,rx+BEARING-1.4,ry+BEARING-1.4,
     corridorY,.52,mats.pale,Math.max(640,BAYS*8),false,openSector);
   if(level===3){
-    // Fill the southern register-3 bay between radial partitions 2 and 4
-    // with one continuous pale-stone deck. Its radial edges stop at the
-    // facing sides of the two bearing walls, so it cannot project outside
-    // partition 4 or overlap the brown bearing course. Keep the existing
-    // Level 3 circulation-floor elevation and use a single finish here.
-    const [partition2Rx,partition2Ry]=ringRadii(24);
-    const [partition4Rx,partition4Ry]=ringRadii(36);
-    annularFloor(group,"South | register 3 | continuous pale floor between radial partitions 2 and 4",
-      partition2Rx+BEARING+1.4,partition2Ry+BEARING+1.4,
-      partition4Rx+BEARING-1.4,partition4Ry+BEARING-1.4,
-      corridorY,.52,mats.pale,Math.max(960,BAYS*12),false,null,SOUTHERN_COLLAPSE);
 
     // The outermost ring's ambulatory is the final annular passage between
     // the third concentric bearing wall and the inner face of the primary
