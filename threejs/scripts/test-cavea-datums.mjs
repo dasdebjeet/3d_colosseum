@@ -42,21 +42,27 @@ const arenaRoot=new THREE.Group();
 const material=()=>new THREE.MeshStandardMaterial();
 const arenaMaterials={wood:material(),concrete:material(),pale:material(),tufa:material(),dark:material()};
 const arena=buildArenaSystem(arenaRoot,arenaMaterials);
-const collar=arena.hypogeum.getObjectByName("Arena foundation | elliptical bearing collar with service openings");
-assert.ok(collar,"active arena foundation collar exists");
-assert.equal(collar.userData.northSouthPassageCount,16,"eight lift-aligned routes open north and south");
-assert.equal(collar.userData.passageOpenings,16,"all sixteen lateral passages have foundation openings");
-assert.equal(collar.userData.segmentedAroundServicePassages,true,"collar is segmented around service routes");
-assert.equal(collar.children.length,collar.userData.segmentCount,"all collar bearing segments are present");
 const passageXs=[-28,-20,-12,-4,4,12,20,28];
-for(const segment of collar.children){
-  segment.geometry.computeBoundingBox();
-  const minX=segment.geometry.boundingBox.min.x;
-  const maxX=segment.geometry.boundingBox.max.x;
-  for(const x of passageXs){
-    const openingMin=x-1.28,openingMax=x+1.28;
-    assert.ok(maxX<=openingMin+1e-4||minX>=openingMax-1e-4,
-      `foundation segment ${segment.name} must not cross passage opening at x=${x}`);
+const passageRings=[
+  ["Arena foundation | elliptical bearing collar with service openings","foundation collar"],
+  ["Hypogeum | perimeter service ambulatory floor with lateral passage openings","perimeter service floor"]
+];
+for(const [name,label] of passageRings){
+  const ring=arena.hypogeum.getObjectByName(name);
+  assert.ok(ring,`active ${label} exists`);
+  assert.equal(ring.userData.northSouthPassageCount,16,`${label}: eight lift-aligned routes open north and south`);
+  assert.equal(ring.userData.passageOpenings,16,`${label}: all sixteen lateral passages have openings`);
+  assert.equal(ring.userData.segmentedAroundServicePassages,true,`${label}: geometry is segmented around service routes`);
+  assert.equal(ring.children.length,ring.userData.segmentCount,`${label}: all bearing/floor segments are present`);
+  for(const segment of ring.children){
+    segment.geometry.computeBoundingBox();
+    const minX=segment.geometry.boundingBox.min.x;
+    const maxX=segment.geometry.boundingBox.max.x;
+    for(const x of passageXs){
+      const openingMin=x-1.28,openingMax=x+1.28;
+      assert.ok(maxX<=openingMin+1e-4||minX>=openingMax-1e-4,
+        `${label} segment ${segment.name} must not cross passage opening at x=${x}`);
+    }
   }
 }
-console.log("Arena foundation checks passed: all 16 north/south service passages remain open through the bearing collar.");
+console.log("Arena service-route checks passed: all 16 north/south passages remain open through the foundation collar and perimeter floor.");
