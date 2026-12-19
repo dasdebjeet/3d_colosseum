@@ -24,10 +24,26 @@ async function openPreview(page) {
   // The capture API is exposed before all heavy scene geometry is built.
   // Wait for the actual loading overlay to be removed, otherwise screenshots
   // can silently capture only the "Building the Colosseum geometry" screen.
-  await page.waitForFunction(() => !document.querySelector("#loading") &&
-    !/Initialising renderer|Building the Colosseum geometry/i.test(
-      document.querySelector("#model-status")?.textContent || ""
-    ), null, { timeout: 120000 });
+  try {
+    await page.waitForFunction(() => !document.querySelector("#loading") &&
+      !/Initialising renderer|Building the Colosseum geometry/i.test(
+        document.querySelector("#model-status")?.textContent || ""
+      ), null, { timeout: 120000 });
+  } catch (error) {
+    const diagnostic = await page.evaluate(() => ({
+      title: document.title,
+      status: document.querySelector("#model-status")?.textContent || null,
+      loadingText: document.querySelector("#loading")?.textContent || null,
+      canvasCount: document.querySelectorAll("#viewport canvas").length,
+      captureApi: Boolean(window.__colosseumVisualCapture?.camera && window.__colosseumVisualCapture?.controls),
+      bodyText: document.body.innerText.slice(0, 4000)
+    }));
+    await page.screenshot({ path: `${out}/capture-startup-failure.png`, fullPage: false }).catch(() => {});
+    await writeFile(`${out}/capture-startup-diagnostic.json`, JSON.stringify({
+      ...diagnostic, pageErrors: errors
+    }, null, 2));
+    throw new Error(`Preview startup did not finish: ${JSON.stringify({ ...diagnostic, pageErrors: errors })}; ${error.message}`);
+  }
   await page.waitForTimeout(700);
 }
 
