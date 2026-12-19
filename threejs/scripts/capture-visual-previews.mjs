@@ -418,8 +418,17 @@ try {
   // through the passage rather than down onto the annular bearing slab.
   await desktop.evaluate(() => {
     const v=window.__colosseumVisualCapture;
-    v.seating.visible=true;v.caveaCourses.visible=false;v.caveaAisles.visible=true;
+    v.seating.visible=true;v.caveaCourses.visible=true;v.caveaAisles.visible=false;
     v.structural.visible=true;v.architecture.visible=false;
+    // Keep only the first-register small vomitorium shell and its matching
+    // receiving floor extension; remove unrelated cavea stairs and ring bays
+    // from this close diagnostic so the actual junction can be inspected.
+    v.caveaCourses.traverse(o=>{
+      if(o.isMesh)o.visible=/small vomitoria doorway 1 \| register 1/i.test(o.name);
+    });
+    v.structural.traverse(o=>{
+      if(o.isMesh)o.visible=/radial floor extension for small vomitorium 1/i.test(o.name);
+    });
     const a=.62,rx=47.875,ry=31.875;
     const nx=Math.cos(a)/rx,nz=Math.sin(a)/ry,nl=Math.hypot(nx,nz);
     const inward={x:-nx/nl,z:-nz/nl};
