@@ -295,29 +295,7 @@ export function buildPrimaryFacade(group, mats) {
     annularFloorSector(group,`L${level+1} | projecting fascia`,ex+.12,ez+.12,ex+1.43,ez+1.43,y1-.56,.28,start,end,mats.pale,240);
   }
 
-  // The lost southern ambulatories terminate at two substantial nineteenth-
-  // century masonry buttresses. Keep them as separate interventions at the
-  // ends of the open southern sector; they are not a replacement outer ring.
-  for (const [name, angleDeg, height, width, depth] of [
-    ["Valadier", 195, 29.5, 10.8, 10.2],
-    ["Stern", 345, 31.0, 11.4, 10.8]
-  ]) {
-    const angle=THREE.MathUtils.degToRad(angleDeg);
-    const p=ellipse(rx,rz,angle);
-    const tangent=new THREE.Vector3(-rx*Math.sin(angle),0,rz*Math.cos(angle)).normalize();
-    const normal=new THREE.Vector3(Math.cos(angle)/rx,0,Math.sin(angle)/rz).normalize();
-    const base=p.clone().addScaledVector(normal,2.8);
-    base.y=.95;
-    orientedBlock(group,`Southern ${name} buttress | battered stone plinth`,
-      base,tangent,normal,width*1.24,depth*1.22,1.9,mats.pale);
-    const lower=base.clone();lower.y=1.9+(height-4.2)*.43;
-    orientedBlock(group,`Southern ${name} buttress | massive lower masonry core`,
-      lower,tangent,normal,width,depth,height-4.2,mats.brick);
-    const upper=base.clone().addScaledVector(normal,-.55);upper.y=height-1.4;
-    orientedBlock(group,`Southern ${name} buttress | upper battered return`,
-      upper,tangent,normal,width*.78,depth*.82,2.8,mats.brick);
-    const cap=base.clone();cap.y=height+.25;
-    orientedBlock(group,`Southern ${name} buttress | weathered cap course`,
-      cap,tangent,normal,width*.92,depth*.94,.8,mats.pale);
-  }
+  // The two large brick buttress masses at the southern outer wall have
+  // been removed so the surviving perimeter reads without oversized red
+  // vertical blocks. The open southern sector remains intentionally exposed.
 }
