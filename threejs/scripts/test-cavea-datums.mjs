@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import {
   CAVEA_RADIAL_SPAN,
   CAVEA_SEAT_ROW_DEPTH,
+  CAVEA_AISLE_DEPTH,
   caveaRowStartT,
   caveaRowEndT,
   caveaRegisterBoundaryT
@@ -19,8 +20,12 @@ for(const row of [0,12,24,36]){
 for(let row=0;row<48;row++){
   close(caveaRowEndT(row)-caveaRowStartT(row),.75/45,`row ${row} radial width`);
 }
-for(const [row,expected] of [[11,9/45],[12,12/45],[23,21/45],[24,24/45],[35,33/45],[36,36/45]]){
+for(const [row,expected] of [[11,8.25/45],[12,12/45],[23,20.25/45],[24,24/45],[35,32.25/45],[36,36/45]]){
   close(caveaRowStartT(row),expected,`row ${row} start`);
+}
+for(const [lastRow,nextRow,gap] of [[11,12,3],[23,24,3],[35,36,3]]){
+  close(caveaRowEndT(lastRow), (CAVEA_SEAT_ROW_DEPTH*(lastRow+1)+CAVEA_AISLE_DEPTH*Math.floor(lastRow/12))/CAVEA_RADIAL_SPAN, `row ${lastRow} end`);
+  close(caveaRowStartT(nextRow)-caveaRowEndT(lastRow),gap/CAVEA_RADIAL_SPAN,`praecinctio after row ${lastRow}`);
 }
 for(const row of [-1,48,1.5]){
   assert.throws(()=>caveaRowStartT(row),RangeError);
