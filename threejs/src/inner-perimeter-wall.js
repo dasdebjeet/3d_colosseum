@@ -52,31 +52,46 @@ function subtractCuts(a, b) {
   return pieces.filter(([x, y]) => y - x > 0.002);
 }
 
-function addCurvedSegment(group, name, a0, a1, material) {
+function addArchedSegment(group, name, a0, a1, material) {
   const { baseY, topY } = OUTER_RECEIVING_DATUM;
-  const depth = WALL_REGISTER.wallDepth, steps = Math.max(2, Math.ceil((a1 - a0) * BAYS * 5));
-  const vertices = [], indices = [], stride = steps + 1;
-  for (const [offset, y] of [[-depth / 2, baseY], [depth / 2, baseY], [-depth / 2, topY], [depth / 2, topY]]) {
-    for (let i = 0; i <= steps; i++) {
-      const p = point(a0 + (a1 - a0) * i / steps, offset);
-      vertices.push(p.x, y, p.z);
-    }
-  }
-  const q = (a, b, c, d) => indices.push(a, b, c, a, c, d);
-  for (let i = 0; i < steps; i++) {
-    const j = i + 1;
-    q(i, j, stride + j, stride + i);
-    q(2 * stride + i, 3 * stride + i, 3 * stride + j, 2 * stride + j);
-    q(i, 2 * stride + i, 2 * stride + j, j);
-    q(stride + j, 3 * stride + j, 3 * stride + i, stride + i);
-  }
-  q(0, stride, 3 * stride, 2 * stride);
-  q(steps, 2 * stride + steps, 3 * stride + steps, stride + steps);
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
-  geometry.setIndex(indices); geometry.computeVertexNormals(); geometry.computeBoundingSphere();
+  const mid = (a0 + a1) / 2;
+  const span = 2 * tangentRadius(mid) * Math.sin((a1 - a0) / 2);
+  const pierBearing = WALL_REGISTER.partitionDepth + 0.35;
+  const outerHalf = span / 2 + 0.10;
+  const innerHalf = Math.max(0.8, outerHalf - pierBearing / 2 - 0.08);
+  const springY = baseY + Math.min(2.15, (topY - baseY) * 0.42);
+  const crownY = topY + 0.08;
+
+  // Open below the arch crown: the void is a real passage, not a dark inset.
+  // The arch ring keys onto the radial-partition end piers at both ends.
+  const shape = new THREE.Shape();
+  shape.moveTo(-outerHalf, baseY);
+  shape.lineTo(-outerHalf, topY);
+  shape.lineTo(outerHalf, topY);
+  shape.lineTo(outerHalf, baseY);
+  shape.closePath();
+
+  const opening = new THREE.Path();
+  opening.moveTo(-innerHalf, baseY - 0.08);
+  opening.lineTo(-innerHalf, springY);
+  opening.quadraticCurveTo(0, crownY, innerHalf, springY);
+  opening.lineTo(innerHalf, baseY - 0.08);
+  opening.closePath();
+  shape.holes.push(opening);
+
+  const depth = WALL_REGISTER.wallDepth;
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth, bevelEnabled: false, curveSegments: 28
+  });
+  geometry.translate(0, 0, -depth / 2);
   const mesh = new THREE.Mesh(geometry, material);
-  mesh.name = name; mesh.castShadow = true; mesh.receiveShadow = true; group.add(mesh);
+  const p = point(mid);
+  mesh.name = name;
+  mesh.position.set(p.x, 0, p.z);
+  mesh.rotation.y = yaw(mid);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  group.add(mesh);
 }
 
 function addPierAndFooting(group, angle, bay, mats) {
@@ -127,14 +142,17 @@ export function buildInnerPerimeterWall(group, mats) {
   wall.name = "Wall A | inner receiving wall | row-derived radial register 4";
   group.add(wall);
 
+  // Radial partition ends are the repeated supports. Place one pier at
+  // each partition centre, then span the bays between adjacent piers with
+  // open arches. This produces genuine see-through circulation openings.
+  const pierAngles = Array.from({ length: BAYS }, (_, bay) => (bay + 0.5) * STEP);
+  pierAngles.forEach((angle, bay) => addPierAndFooting(wall, angle, bay, mats));
+
   for (let bay = 0; bay < BAYS; bay++) {
-    const center = (bay + 0.5) * STEP;
-    // Wall A is a continuous inner receiving enclosure. The southern loss
-    // applies to the outer ambulatory fabric, not to this inner wall.
-    addPierAndFooting(wall, center, bay, mats);
-    const a0 = bay * STEP + 0.0018, a1 = (bay + 1) * STEP - 0.0018;
+    const a0 = pierAngles[bay] + 0.0018;
+    const a1 = (bay === BAYS - 1 ? pierAngles[0] + Math.PI * 2 : pierAngles[bay + 1]) - 0.0018;
     subtractCuts(a0, a1).forEach(([lo, hi], part) =>
-      addCurvedSegment(wall, `Wall A | curved masonry span | bay ${bay + 1} | segment ${part + 1}`, lo, hi, mats.tufa)
+      addArchedSegment(wall, `Wall A | open radial-bay arch | bay ${bay + 1} | segment ${part + 1}`, lo, hi, mats.tufa)
     );
   }
 
