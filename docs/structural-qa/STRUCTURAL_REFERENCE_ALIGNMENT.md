@@ -154,14 +154,15 @@ The capture filter is corrected in `threejs/scripts/capture-visual-previews.mjs`
 
 ## Phase 4 — secondary vomitorium landing datum correction
 
-**Status: source correction committed; fresh workflow and visual review pending.**
+**Status: accepted for this structural pass; further per-vomitorium camera iteration closed.**
 
 - Compared the eight secondary vomitorium descending-stair receivers in `main.js` with the shared register boundaries used by `inner-structure.js` and `radial-supports.js`.
 - Found a stale coordinate formula: the receiving floor still used `targetRow / 48` with legacy ±1.25 m offsets. That formula no longer matched the active 45 m cavea envelope with three 3 m praecinctiones.
 - Changed the receiver radii to use `caveaRegisterBoundaryT(targetRow)` for the actual row-12, row-24 and row-36 gallery boundaries. Removed the obsolete offsets; the existing four-register route selection and geometry remain unchanged.
 - Commit: `1f9cd22` — `Align vomitorium stair landings to shared gallery datums`.
+- The shared-datum test passed and the production scene/capture ran without browser errors in workflow `50463459480`. The overhead diagnostic of the first-register stair showed no obvious gap between the final tread and receiving-floor extension. This is a practical acceptance for the current pass, not a claim of exhaustive transformed-mesh contact proof across all eight routes.
+- Decision: do not spend more time on dedicated camera variants or alter the vomitorium geometry without a concrete defect visible in the full model. The later side-elevation experiment was a poor isolated diagnostic and was removed from the acceptance capture set.
 - No perimeter wall files, radial-vault geometry, cardinal stair count or user controls were changed.
-- Required validation: the shared-datum tests and production capture workflow must pass; inspect the small-vomitorium landing against its receiving gallery floor in a fresh preview. This source alignment alone does not establish final visual acceptance.
 
 ## Implementation sequence
 
