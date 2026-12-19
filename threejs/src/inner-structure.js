@@ -279,26 +279,9 @@ function buildArcadeStory(group,level,offsetY,mats){
     // The uppermost ring must not project outward on unsupported hanging
     // relieving arches. Lower gallery decks retain their radial relieving arches.
     if(offsetY<STACK_OFFSETS.ring3-.01){
-      const passageAngles=[0,Math.PI/2,Math.PI,3*Math.PI/2,...SMALL_VOMITORIA_ANGLES];
-      const springY=corridorY-1.65;
-      for(let i=0;i<BAYS;i++){
-        const a=2*Math.PI*(i+.5)/BAYS;
-        if(openSector&&a>=openSector[0]&&a<=openSector[1])continue;
-        const blocked=passageAngles.some(angle=>
-          Math.abs(Math.atan2(Math.sin(a-angle),Math.cos(a-angle)))<.065);
-        if(blocked)continue;
-        const inner=ellipse(ambulatoryInnerRx,ambulatoryInnerRy,a);
-        const outer=ellipse(facadeInnerRx,facadeInnerRy,a);
-        const spanVector=outer.clone().sub(inner);
-        const span=spanVector.length();
-        const radialAxis=spanVector.normalize();
-        const circumferential=tangentAt(rx,ry,a);
-        const center=inner.clone().add(outer).multiplyScalar(.5);
-        // Keep the relieving arch exactly between its two boundary faces;
-        // the arch profile no longer widens beyond either end.
-        archRing(group,`Outer ambulatory L${level} | radial relieving arch ${i+1}`,
-          center,radialAxis,circumferential,span-.18,.42,springY,2.25,mats.concrete,20);
-      }
+      // Radial relieving arches between the outer ambulatory and façade
+      // are intentionally omitted: they appeared as exposed spokes below
+      // the gallery floor and projected from the ring-wall edges.
     }
   }else{
     // Complete the Level 2 outer ambulatory between radial partition
@@ -394,36 +377,10 @@ function buildVaultTier(group,tier,mats){
   const galleryDatum=1.8+lower*RISE+.04;
   const spring=galleryDatum-1.10;
   const meanRibRise=.20;
-  for(let i=0;i<BAYS;i++){
-    const a0=2*Math.PI*(i+.5)/BAYS,a1=2*Math.PI*(i+1.5)/BAYS;
-    const bayCenter=(a0+a1)/2;
-    if(isSouthernCollapseAngle(bayCenter))continue;
-    // The secondary vomitoria pass radially through these vault bays.
-    // Leave the complete bay clear: a continuous vault web or a voussoir rib
-    // across this axis would cap the passage even where the bearing wall is cut.
-    const passageAxes=[0,Math.PI/2,Math.PI,3*Math.PI/2,...SMALL_VOMITORIA_ANGLES];
-    // A single skipped bay leaves its boundary ribs projecting into the
-    // stair throat. Size the opening from the actual inner-ring tangent
-    // radius and the 2.2 m rib depth, then clear every rib that intersects it.
-    const passageHalfAngle=(a)=>Math.asin(Math.min(.99,4.20/
-      Math.hypot(rx0*Math.sin(a),ry0*Math.cos(a))));
-    const ribAngle=a0;
-    const ribBlocked=passageAxes.some(a=>
-      Math.abs(Math.atan2(Math.sin(ribAngle-a),Math.cos(ribAngle-a)))<passageHalfAngle(a));
-    if(ribBlocked)continue;
-    // Ribs sit on the shared bay boundaries, not through the middle of a web.
-    // This makes both adjacent web edges land on the same voussoir rib.
-    const p0=bearing(rx0,ry0,ribAngle),p1=bearing(rx1,ry1,ribAngle);
-    const chord=new THREE.Vector3(p1.x-p0.x,0,p1.z-p0.z);
-    const span=chord.length(),axis=chord.normalize();
-    const depthAxis=new THREE.Vector3(-axis.z,0,axis.x);
-    const center=p0.clone().add(p1).multiplyScalar(.5);
-    // Preserve the full bearing-to-bearing span; archRing now keeps both
-    // intrados and extrados ends on the same boundary plane.
-    const meshWidth=span;
-    archRing(group,`Radial vault T${tier} | bay ${i+1} | keyed voussoir rib`,
-      center,axis,depthAxis,meshWidth,meanRibRise,spring,2.2,mats.concrete,24);
-  }
+  // Radial voussoir ribs are intentionally omitted. They created exposed
+  // spoke-like arch members at the inner/outer edges and directly beneath
+  // the annular gallery floors. The continuous double-curved vault webs below
+  // remain, supported by the inner and outer annular springing courses.
   // Double-curved intrados panels close each bay between neighbouring ribs.
   // Their edge profile is sampled from the same mean rib curve so the webs
   // merge into the voussoir ribs instead of ending as independent sheets.
