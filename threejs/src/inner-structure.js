@@ -261,9 +261,14 @@ function buildArcadeStory(group,level,offsetY,mats){
       }
     }
   }else{
+    // Complete the Level 2 outer ambulatory between radial partition
+    // registers 3 and 4 as a single 360-degree circulation circuit.
+    // This is the existing 3 m walking floor, at its original corridor
+    // datum and thickness; do not fill the neighbouring collapsed rings.
+    const outerGalleryOpenSector=(level===2&&offsetY<.01)?null:openSector;
     annularFloor(group,`Ambulacrum L${level} | outer annular corridor walking floor`,
       rx+BEARING+1.4,ry+BEARING+1.4,rx+BEARING+4.4,ry+BEARING+4.4,
-      corridorY,.52,mats.pale,Math.max(640,BAYS*8),false,openSector);
+      corridorY,.52,mats.pale,Math.max(640,BAYS*8),false,outerGalleryOpenSector);
   }
   // The annular bearing ring starts just above the arch extrados, not midway
   // through the arch crown. This gives the crown a positive masonry overlap
