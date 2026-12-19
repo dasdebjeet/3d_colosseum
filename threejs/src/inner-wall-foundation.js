@@ -204,7 +204,7 @@ export function buildInnerWallFoundation(parent, materials) {
     enlargedEntrances: 4,
     entranceBayWidth: 3,
     panelJointOverlap: 0.10,
-    cardinalEntranceGeometry: "curved to match continuous elliptical wall";
+    cardinalEntranceGeometry: "curved to match continuous elliptical wall",
     entranceAxesDegrees: [0, 90, 180, 270],
     openings: "fully open through-arches; radial partitions remain visible behind them",
     upperWallStories: "not built"
