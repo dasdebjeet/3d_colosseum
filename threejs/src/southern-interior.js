@@ -68,9 +68,9 @@ function sectorBay(i, level, start, end) {
 function northernBay(i, level) { return sectorBay(i, level, NORTH_START, NORTH_END); }
 
 
-function addContinuousWhiteBearingBase(group, mats, level, row, baseY) {
-  // One uninterrupted southern bearing course beneath each stacked arcade
-  // level. Match the radial width of the existing white pier footings.
+function addContinuousWhiteBearingBase(group, mats, level, row, baseY, start, end, label) {
+  // One uninterrupted bearing course beneath each stacked arcade level.
+  // Match the radial width of the existing white pier footings on either side.
   const [rx, rz] = ringRadii(row);
   const innerOffset = BEARING - 3.45 / 2;
   const outerOffset = BEARING + 3.45 / 2;
@@ -90,7 +90,7 @@ function addContinuousWhiteBearingBase(group, mats, level, row, baseY) {
   for (const y of [baseY - thickness, baseY]) {
     for (const offset of [innerOffset, outerOffset]) {
       for (let i = 0; i <= steps; i++) {
-        vertices.push(...point(offset, SOUTH_START + (SOUTH_END - SOUTH_START) * i / steps, y));
+        vertices.push(...point(offset, start + (end - start) * i / steps, y));
       }
     }
   }
@@ -106,7 +106,7 @@ function addContinuousWhiteBearingBase(group, mats, level, row, baseY) {
     quad(rail(0, 0, i), rail(1, 0, i), rail(1, 0, j), rail(0, 0, j));
     quad(rail(0, 1, j), rail(1, 1, j), rail(1, 1, i), rail(0, 1, i));
   }
-  // Close both ends of the southern arc.
+  // Close both ends of this uninterrupted arc.
   quad(rail(0, 0, 0), rail(0, 1, 0), rail(1, 1, 0), rail(1, 0, 0));
   quad(rail(0, 1, steps), rail(0, 0, steps), rail(1, 0, steps), rail(1, 1, steps));
   const geometry = new THREE.BufferGeometry();
@@ -115,7 +115,7 @@ function addContinuousWhiteBearingBase(group, mats, level, row, baseY) {
   geometry.computeVertexNormals();
   geometry.computeBoundingSphere();
   const base = new THREE.Mesh(geometry, mats.pale);
-  base.name = `South interior | Level ${level} | continuous white bearing base | 3.45 m wide`;
+  base.name = `${label} interior | Level ${level} | continuous white bearing base | 3.45 m wide`;
   base.castShadow = true;
   base.receiveShadow = true;
   group.add(base);
@@ -204,7 +204,8 @@ export function buildSouthernInterior(group, mats) {
     { level: 3, row: 36, bottom: 19.24, top: 19.98 }
   ];
   for (const item of levels) {
-    addContinuousWhiteBearingBase(group, mats, item.level, item.row, item.bottom);
+    addContinuousWhiteBearingBase(group, mats, item.level, item.row, item.bottom, NORTH_START, NORTH_END, "North");
+    addContinuousWhiteBearingBase(group, mats, item.level, item.row, item.bottom, SOUTH_START, SOUTH_END, "South");
     // Mirror the southern bearing system into the intact north on the same
     // 80-bay register, with matching walls, supports and grade-connected feet.
     addLoadBearingPiers(group, mats, item.level, item.row, item.bottom, northernBay, "North");
