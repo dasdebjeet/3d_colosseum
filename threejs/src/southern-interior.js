@@ -205,7 +205,6 @@ export function buildSouthernInterior(group, mats) {
   ];
   for (const item of levels) {
     addContinuousWhiteBearingBase(group, mats, item.level, item.row, item.bottom, NORTH_START, NORTH_END, "North");
-    addContinuousWhiteBearingBase(group, mats, item.level, item.row, item.bottom, SOUTH_START, SOUTH_END, "South");
     // Mirror the southern bearing system into the intact north on the same
     // 80-bay register, with matching walls, supports and grade-connected feet.
     addLoadBearingPiers(group, mats, item.level, item.row, item.bottom, northernBay, "North");
