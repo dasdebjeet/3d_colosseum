@@ -276,13 +276,8 @@ function buildArcadeStory(group,level,offsetY,mats){
       ambulatoryInnerRx,ambulatoryInnerRy,facadeInnerRx,facadeInnerRy,
       corridorY,.52,mats.pale,Math.max(960,BAYS*12),false,openSector,null,[],northSeatingEdge,[northSeatOuterRx,northSeatOuterRy]);
 
-    // The uppermost ring must not project outward on unsupported hanging
-    // relieving arches. Lower gallery decks retain their radial relieving arches.
-    if(offsetY<STACK_OFFSETS.ring3-.01){
-      // Radial relieving arches between the outer ambulatory and façade
-      // are intentionally omitted: they appeared as exposed spokes below
-      // the gallery floor and projected from the ring-wall edges.
-    }
+    // No radial relieving arches are added between the outer ambulatory
+    // and façade; the gallery floor remains clear beneath its ring-wall edge.
   }else{
     // Complete the Level 2 outer ambulatory between radial partition
     // registers 3 and 4 as a single 360-degree circulation circuit.
@@ -373,7 +368,7 @@ function buildVaultTier(group,tier,mats){
   const [rx0,ry0]=ringRadii(lower),[rx1,ry1]=ringRadii(upper);
   const bearing=(rx,ry,a)=>ellipse(rx,ry,a).addScaledVector(normalAt(rx,ry,a),BEARING);
   // The three ambulacra share a normalized first-storey bearing datum.
-  // Radial ribs span horizontally between their concentric bearing rings.
+  // The radial vault webs span between their concentric bearing rings.
   const galleryDatum=1.8+lower*RISE+.04;
   const spring=galleryDatum-1.10;
   const meanRibRise=.20;
@@ -381,9 +376,7 @@ function buildVaultTier(group,tier,mats){
   // spoke-like arch members at the inner/outer edges and directly beneath
   // the annular gallery floors. The continuous double-curved vault webs below
   // remain, supported by the inner and outer annular springing courses.
-  // Double-curved intrados panels close each bay between neighbouring ribs.
-  // Their edge profile is sampled from the same mean rib curve so the webs
-  // merge into the voussoir ribs instead of ending as independent sheets.
+  // Double-curved intrados panels form the continuous vault surface.
   const angularSteps=16,radialSteps=24;
   const layerSize=(angularSteps+1)*(radialSteps+1);
   for(let i=0;i<BAYS;i++){
