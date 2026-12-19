@@ -48,7 +48,7 @@ async function openPreview(page) {
 }
 
 async function capture(page, name, description) {
-  const viewportOnly = /^(02-section-cut|03-section-oblique|36-south-interior-structure|39-south-structural-inspection|40-north-structure-only|41-south-structure-only|07-cavea-tiers|08-radial-vaults-circulation|09-seating-substructure-detail|12-reference14-annular-circulation|13-reference14-seating-load|14-reference12-northern-vomitorium-seating|15-secondary-vomitoria-seating-exit|16-secondary-vomitoria-gallery-junction|17-secondary-vomitorium-inward-stair|18-secondary-vomitorium-gallery-connection|42-secondary-vomitorium-side-elevation|10-plan-reference20|11-elevation-reference20|19-top-cardinal-stairs-both-layers|20-top-cardinal-stairs-seating-only|21-top-cardinal-stairs-structure-only|22-top-cardinal-stairs-both-hidden|23-cardinal-east-stair-junction|24-cardinal-north-stair-junction|25-cardinal-west-stair-junction|26-cardinal-south-stair-junction|27-hypogeum-plan|28-hypogeum-side-section|29-hypogeum-oblique|30-arena-hypogeum-section|31-arena-interior-view)$/.test(name);
+  const viewportOnly = /^(02-section-cut|03-section-oblique|36-south-interior-structure|39-south-structural-inspection|40-north-structure-only|41-south-structure-only|07-cavea-tiers|08-radial-vaults-circulation|09-seating-substructure-detail|12-reference14-annular-circulation|13-reference14-seating-load|14-reference12-northern-vomitorium-seating|15-secondary-vomitoria-seating-exit|16-secondary-vomitoria-gallery-junction|17-secondary-vomitorium-inward-stair|18-secondary-vomitorium-gallery-connection|10-plan-reference20|11-elevation-reference20|19-top-cardinal-stairs-both-layers|20-top-cardinal-stairs-seating-only|21-top-cardinal-stairs-structure-only|22-top-cardinal-stairs-both-hidden|23-cardinal-east-stair-junction|24-cardinal-north-stair-junction|25-cardinal-west-stair-junction|26-cardinal-south-stair-junction|27-hypogeum-plan|28-hypogeum-side-section|29-hypogeum-oblique|30-arena-hypogeum-section|31-arena-interior-view)$/.test(name);
   if (viewportOnly) {
     await page.locator("#viewport").screenshot({
       path: `${out}/${name}.png`,
@@ -453,37 +453,6 @@ try {
   await capture(desktop,"18-secondary-vomitorium-gallery-connection",
     "Diagnostic view with seating courses hidden but secondary stair and structural annular landing visible");
 
-  // Side-elevation cutaway of the same first-register stair/landing junction.
-  // Preserve screenshot 18's overhead proof; this view exposes the vertical
-  // profile and final tread elevation without changing architectural meshes.
-  await desktop.evaluate(() => {
-    const v=window.__colosseumVisualCapture;
-    v.seating.visible=true;v.caveaCourses.visible=true;v.caveaAisles.visible=true;
-    v.structural.visible=true;v.architecture.visible=false;
-    v.caveaCourses.traverse(o=>{if(o.isMesh)o.visible=false;});
-    v.caveaAisles.traverse(o=>{
-      if(o.isMesh)o.visible=/Small vomitorium 1 \\| descending ring-wall stair tread|Small vomitorium 1 \\| descending stair cheek.*right|Vomitoria network \\| annular gallery to branch connector 1/i.test(o.name);
-      else if(o.isGroup && /^Small vomitorium /.test(o.name))o.visible=o.name.startsWith("Small vomitorium 1 |");
-    });
-    v.structural.traverse(o=>{
-      if(o.isMesh)o.visible=/radial floor extension for small vomitorium 1/i.test(o.name);
-    });
-    const a=.62,rx=47.875,ry=31.875;
-    const nx=Math.cos(a)/rx,nz=Math.sin(a)/ry,nl=Math.hypot(nx,nz);
-    const inward={x:-nx/nl,z:-nz/nl};
-    const tangent={x:-inward.z,z:inward.x};
-    const center={x:rx*Math.cos(a),z:ry*Math.sin(a)};
-    const focus={x:center.x+inward.x*3.7,z:center.z+inward.z*3.7};
-    const target={x:focus.x,y:2.2,z:focus.z};
-    v.camera.up.set(0,1,0);v.camera.fov=42;
-    v.camera.position.set(focus.x+tangent.x*9,5.8,focus.z+tangent.z*9);
-    v.controls.target.set(target.x,target.y,target.z);
-    v.controls.update();v.camera.lookAt(target.x,target.y,target.z);
-    v.camera.updateProjectionMatrix();
-  });
-  await desktop.waitForTimeout(500);
-  await capture(desktop,"42-secondary-vomitorium-side-elevation",
-    "Side-elevation cutaway of the first-register secondary vomitorium stair, final tread, receiving floor extension and annular connector");
 
   // Cardinal-stair acceptance: reproduce the user's exact layer test from
   // a true top-down view. Capture all four Seating/Structure combinations so
