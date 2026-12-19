@@ -208,10 +208,11 @@ function buildArcadeStory(group,level,offsetY,mats){
   const storeyBase=(level-1)*12*RISE+offsetY;
   const galleryZ=1.8+row*RISE+.04+offsetY;
   const spring=galleryZ-3, floorTop=1.84+storeyBase;
-  // Complete the brown Level 2 central bearing base through the same
-  // southern gap, joining the two radial-partition boundaries into a
-  // continuous 360-degree annular base. Other levels retain the collapse cut.
-  const centralBearingOpenSector=(level===2&&offsetY<.01)?null:openSector;
+  // Complete the brown Level 2 and Level 3 central bearing bases through
+  // the southern gaps. Level 3 is the missing base between radial partition
+  // registers 3 and 4; Level 2 remains continuous from the earlier repair.
+  // Stacked upper stories retain their archaeological collapse cut.
+  const centralBearingOpenSector=((level===2||level===3)&&offsetY<.01)?null:openSector;
   annularFloor(group,`Ambulacrum L${level} | central annular bearing floor`,
     rx+BEARING-1.55,ry+BEARING-1.55,rx+BEARING+1.55,ry+BEARING+1.55,
     floorTop,1.06,mats.tufa,Math.max(640,BAYS*8),false,centralBearingOpenSector);
