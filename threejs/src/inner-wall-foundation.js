@@ -6,10 +6,14 @@ import { OUTER_RECEIVING_DATUM, WALL_REGISTER } from "./wall-geometry-register.j
 // fourth radial-register elevation.
 const BASE_Y = -0.2;
 const FOOTING_TOP = 0.55;
-const ARCH_HEIGHT_SCALE = 3;
 const PANEL_BOTTOM = FOOTING_TOP - 0.12;
-const ORIGINAL_STORY_TOP = 7.30;
-const STORY_TOP = PANEL_BOTTOM + (ORIGINAL_STORY_TOP - PANEL_BOTTOM) * ARCH_HEIGHT_SCALE;
+// Keep this as one real storey. Later storeys will be added as separate
+// bearing levels rather than stretching this arcade to the cavea height.
+const STORY_TOP = 8.30;
+const STANDARD_SPRING = 3.90;
+const STANDARD_RISE = 2.60;
+const ENTRANCE_SPRING = 4.10;
+const ENTRANCE_RISE = 3.10;
 const WALL_DEPTH = 3.0;
 const BAY_ANGLE = Math.PI * 2 / WALL_REGISTER.bays;
 const ENTRANCE_AXES = [0, Math.PI / 2, Math.PI, Math.PI * 1.5];
@@ -36,7 +40,7 @@ function orientOnEllipse(mesh, frame, radialDepth) {
 function buildBearingPads(group, material, rx, ry) {
   const geometry = new THREE.BoxGeometry(1.72, FOOTING_TOP - BASE_Y, WALL_DEPTH + 0.8);
   for (let i = 0; i < WALL_REGISTER.bays; i++) {
-    const angle = i * BAY_ANGLE;
+    const angle = (i + 0.5) * BAY_ANGLE;
     const frame = ellipseFrame(rx, ry, angle);
     const pad = new THREE.Mesh(geometry, material);
     pad.name = `Inner wall base | footing pier pad ${i + 1} | first-storey bay junction`;
@@ -112,13 +116,13 @@ function buildFirstStoreyArches(group, material, rx, ry) {
 
   for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
     if (entranceBayPairs.has(bay)) continue;
-    const angle = (bay + 0.5) * BAY_ANGLE;
+    const angle = bay * BAY_ANGLE;
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
     const span = tangentRadius * BAY_ANGLE - 0.12;
-    const openingWidth = span * 0.70;
+    const openingWidth = span * 0.68;
     makeOpenArchPanel(
       group, material, rx, ry, angle, span, openingWidth,
-      0.92 * ARCH_HEIGHT_SCALE, 4.15 * ARCH_HEIGHT_SCALE,
+      STANDARD_SPRING, STANDARD_RISE,
       `Inner wall base | first storey | standard open arch | bay ${bay + 1}`
     );
   }
@@ -129,10 +133,10 @@ function buildFirstStoreyArches(group, material, rx, ry) {
     const span = tangentRadius * BAY_ANGLE * 2 - 0.16;
     // The entrance opening is more than twice the standard clear width and
     // taller, while remaining within the same first-storey bearing course.
-    const openingWidth = span * 0.76;
+    const openingWidth = span * 0.72;
     makeOpenArchPanel(
       group, material, rx, ry, angle, span, openingWidth,
-      0.82 * ARCH_HEIGHT_SCALE, 5.70 * ARCH_HEIGHT_SCALE,
+      ENTRANCE_SPRING, ENTRANCE_RISE,
       `Inner wall base | first storey | enlarged cardinal entrance arch ${entrance.index + 1}`
     );
   }
@@ -152,7 +156,12 @@ export function buildInnerWallFoundation(parent, materials) {
 
   foundation.userData = {
     phase: "inner wall first storey",
-    archHeightScale: ARCH_HEIGHT_SCALE,
+    storeyHeight: STORY_TOP - PANEL_BOTTOM,
+    standardArchSpring: STANDARD_SPRING,
+    standardArchRise: STANDARD_RISE,
+    entranceArchSpring: ENTRANCE_SPRING,
+    entranceArchRise: ENTRANCE_RISE,
+    pierAlignment: "radial partition axes at half-bay centres",
     construction: "new independent ground-up geometry",
     planDatum: "outside end of radial partition register 4, with 1.5 m receiving overlap",
     baseY: BASE_Y,
