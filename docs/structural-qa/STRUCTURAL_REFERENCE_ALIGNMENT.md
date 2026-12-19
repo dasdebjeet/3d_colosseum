@@ -147,6 +147,7 @@ The capture filter is corrected in `threejs/scripts/capture-visual-previews.mjs`
 - Found that both annular builders used `row / 48` plus ±1.25 m offsets, while the active cavea and radial partitions use a 45 m envelope with three 3 m praecinctiones and 0.75 m seat-row depth.
 - The old annular/vault boundary centre-lines missed the radial partition boundaries by 2.00 m at row 12, 1.50 m at row 24 and 1.00 m at row 36.
 - Updated both annular builders to use the same register-boundary formula as the seating and radial-support builders. The southern fragments now share those same datums.
+- Centralized the formula in `threejs/src/cavea-datums.js`; all four builders now import the same row-start/row-end/register-boundary helpers. Added `npm test` checks for all 48 tread widths, aisle gaps, register boundaries and invalid indices; the preview workflow runs these before building.
 - Preserved continuous vault webs and springing courses; did not reintroduce exposed radial ribs or edge projections.
 - Detailed calculations and implementation record: [Phase 2 radial-vault bearing alignment](phase-2-radial-vault-bearing-alignment.md).
 - Remaining acceptance: fresh preview build, manual plan/section/oblique inspection, and transformed mesh-contact checks. Source-coordinate coincidence is not a substitute for 3D contact validation.
