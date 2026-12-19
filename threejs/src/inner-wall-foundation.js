@@ -1,153 +1,168 @@
 import * as THREE from "three";
 import { OUTER_RECEIVING_DATUM, WALL_REGISTER } from "./wall-geometry-register.js";
 
-// Independent first-stage foundation for the inner receiving wall.
-// The top face is registered exactly to the fourth radial partition register;
-// the wall itself is intentionally not generated in this module.
-function addEllipticalFooting(group, material, innerOffset, outerOffset, bottomY, topY) {
-  const { rx, ry } = OUTER_RECEIVING_DATUM;
-  const segments = WALL_REGISTER.bays * 8;
-  const vertices = [];
-  const indices = [];
-  const loops = [
-    [innerOffset, bottomY],
-    [outerOffset, bottomY],
-    [innerOffset, topY],
-    [outerOffset, topY]
-  ];
-  for (const [offset, y] of loops) {
-    for (let i = 0; i <= segments; i++) {
-      const a = (i / segments) * Math.PI * 2;
-      const nx = Math.cos(a) / rx;
-      const nz = Math.sin(a) / ry;
-      const length = Math.hypot(nx, nz);
-      vertices.push(
-        rx * Math.cos(a) + (nx / length) * offset,
-        y,
-        ry * Math.sin(a) + (nz / length) * offset
-      );
-    }
-  }
-  const stride = segments + 1;
-  const quad = (a, b, c, d) => indices.push(a, b, c, a, c, d);
-  for (let i = 0; i < segments; i++) {
-    const j = i + 1;
-    quad(i, j, stride + j, stride + i);
-    quad(2 * stride + i, 2 * stride + j, 3 * stride + j, 3 * stride + i);
-    quad(i, 2 * stride + i, 2 * stride + j, j);
-    quad(stride + j, 3 * stride + j, 3 * stride + i, stride + i);
-  }
-  quad(0, stride, 3 * stride, 2 * stride);
-  const end = segments;
-  quad(end, 2 * stride + end, 3 * stride + end, stride + end);
+// First-storey inner receiving wall, built independently from the dormant
+// legacy wall generators. The datum is deliberately ground level, not the
+// fourth radial-register elevation.
+const BASE_Y = -0.2;
+const FOOTING_TOP = 0.55;
+const STORY_TOP = 7.30;
+const WALL_DEPTH = 3.0;
+const BAY_ANGLE = Math.PI * 2 / WALL_REGISTER.bays;
+const ENTRANCE_AXES = [0, Math.PI / 2, Math.PI, Math.PI * 1.5];
 
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
-  geometry.setIndex(indices);
-  geometry.computeVertexNormals();
-  geometry.computeBoundingSphere();
-  const footing = new THREE.Mesh(geometry, material);
-  footing.name = "Inner wall foundation | continuous elliptical footing";
-  footing.castShadow = true;
-  footing.receiveShadow = true;
-  footing.userData = {
-    type: "continuous elliptical structural footing",
-    innerOffset,
-    outerOffset,
-    bottomY,
-    topY,
-    radialRegister: 4,
-    circumferenceBays: WALL_REGISTER.bays
-  };
-  group.add(footing);
-  return footing;
+function ellipseFrame(rx, ry, angle) {
+  const point = new THREE.Vector3(rx * Math.cos(angle), 0, ry * Math.sin(angle));
+  const normal = new THREE.Vector3(Math.cos(angle) / rx, 0, Math.sin(angle) / ry).normalize();
+  const tangent = new THREE.Vector3(-rx * Math.sin(angle), 0, ry * Math.cos(angle)).normalize();
+  const inward = tangent.clone().cross(new THREE.Vector3(0, 1, 0)).normalize();
+  // At angle zero, tangent x up points toward the ellipse interior.
+  return { point, normal, tangent, inward };
 }
 
-function addBearingPads(group, material) {
-  const { rx, ry } = OUTER_RECEIVING_DATUM;
-  const count = WALL_REGISTER.bays;
-  const vertices = [];
-  const indices = [];
-  const tangentialHalf = 1.42;
-  const radialHalf = 1.85;
-  const bottomY = OUTER_RECEIVING_DATUM.baseY - 1.35;
-  const topY = OUTER_RECEIVING_DATUM.baseY + 0.02;
+function orientOnEllipse(mesh, frame, radialDepth) {
+  const basis = new THREE.Matrix4().makeBasis(
+    frame.tangent,
+    new THREE.Vector3(0, 1, 0),
+    frame.inward
+  );
+  mesh.quaternion.setFromRotationMatrix(basis);
+  mesh.position.copy(frame.point).addScaledVector(frame.normal, radialDepth / 2);
+}
 
-  for (let bay = 0; bay < count; bay++) {
-    const a = (bay + 0.5) * Math.PI * 2 / count;
-    const nx = Math.cos(a) / rx;
-    const nz = Math.sin(a) / ry;
-    const nl = Math.hypot(nx, nz);
-    const normal = new THREE.Vector3(nx / nl, 0, nz / nl);
-    const tangent = new THREE.Vector3(-rx * Math.sin(a), 0, ry * Math.cos(a)).normalize();
-    const center = new THREE.Vector3(rx * Math.cos(a), 0, ry * Math.sin(a));
-    const corners = [];
-    for (const y of [bottomY, topY]) {
-      for (const [t, n] of [
-        [-tangentialHalf, -radialHalf],
-        [ tangentialHalf, -radialHalf],
-        [ tangentialHalf,  radialHalf],
-        [-tangentialHalf,  radialHalf]
-      ]) {
-        const p = center.clone().addScaledVector(tangent, t).addScaledVector(normal, n);
-        corners.push([p.x, y, p.z]);
-      }
-    }
-    const offset = vertices.length / 3;
-    for (const p of corners) vertices.push(...p);
-    const faces = [
-      [0, 1, 2, 3], [4, 7, 6, 5],
-      [0, 4, 5, 1], [1, 5, 6, 2],
-      [2, 6, 7, 3], [3, 7, 4, 0]
-    ];
-    for (const face of faces) {
-      for (let i = 1; i < face.length - 1; i++) {
-        indices.push(offset + face[0], offset + face[i], offset + face[i + 1]);
-      }
-    }
+function buildBearingPads(group, material, rx, ry) {
+  const geometry = new THREE.BoxGeometry(1.72, FOOTING_TOP - BASE_Y, WALL_DEPTH + 0.8);
+  for (let i = 0; i < WALL_REGISTER.bays; i++) {
+    const angle = i * BAY_ANGLE;
+    const frame = ellipseFrame(rx, ry, angle);
+    const pad = new THREE.Mesh(geometry, material);
+    pad.name = `Inner wall base | footing pier pad ${i + 1} | first-storey bay junction`;
+    pad.position.set(frame.point.x, (BASE_Y + FOOTING_TOP) / 2, frame.point.z);
+    orientOnEllipse(pad, frame, WALL_DEPTH + 0.8);
+    pad.castShadow = true;
+    pad.receiveShadow = true;
+    pad.userData = { type: "discrete pier footing", baseY: BASE_Y, topY: FOOTING_TOP };
+    group.add(pad);
+  }
+}
+
+function makeOpenArchPanel(group, material, rx, ry, angle, span, openingWidth, springY, rise, label) {
+  const panelBottom = FOOTING_TOP - 0.12;
+  const panelTop = STORY_TOP;
+  const shape = new THREE.Shape();
+  shape.moveTo(-span / 2, 0);
+  shape.lineTo(span / 2, 0);
+  shape.lineTo(span / 2, panelTop - panelBottom);
+  shape.lineTo(-span / 2, panelTop - panelBottom);
+  shape.closePath();
+
+  // The lower ends of this hole extend below the panel and site datum. This
+  // makes the arch a true through-opening, not a recessed niche or low sill.
+  const opening = new THREE.Path();
+  const half = openingWidth / 2;
+  opening.moveTo(-half, -1.0);
+  opening.lineTo(-half, springY);
+  opening.quadraticCurveTo(0, springY + rise, half, springY);
+  opening.lineTo(half, -1.0);
+  opening.closePath();
+  shape.holes.push(opening);
+
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: WALL_DEPTH,
+    bevelEnabled: false,
+    curveSegments: 28,
+    steps: 1
+  });
+  geometry.computeVertexNormals();
+
+  const panel = new THREE.Mesh(geometry, material);
+  panel.name = label;
+  const frame = ellipseFrame(rx, ry, angle);
+  orientOnEllipse(panel, frame, WALL_DEPTH);
+  panel.position.y = panelBottom;
+  panel.castShadow = true;
+  panel.receiveShadow = true;
+  panel.userData = {
+    type: "first-storey open arcade panel",
+    openingWidth,
+    springY: panelBottom + springY,
+    archRise: rise,
+    openingTopY: panelBottom + springY + rise,
+    baseY: panelBottom,
+    topY: panelTop,
+    radialPartitionsVisibleThroughOpening: true
+  };
+  group.add(panel);
+  return panel;
+}
+
+function buildFirstStoreyArches(group, material, rx, ry) {
+  // Each cardinal entrance consumes two adjacent standard bays and is rebuilt
+  // as one larger arch centred exactly on the stair/entrance axis.
+  const entranceBayPairs = new Set();
+  const entranceSpecs = ENTRANCE_AXES.map((axis, index) => {
+    const centreBay = Math.round(axis / BAY_ANGLE) % WALL_REGISTER.bays;
+    const leftBay = (centreBay - 1 + WALL_REGISTER.bays) % WALL_REGISTER.bays;
+    const rightBay = centreBay;
+    entranceBayPairs.add(leftBay);
+    entranceBayPairs.add(rightBay);
+    return { axis, index, leftBay, rightBay };
+  });
+
+  for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
+    if (entranceBayPairs.has(bay)) continue;
+    const angle = (bay + 0.5) * BAY_ANGLE;
+    const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
+    const span = tangentRadius * BAY_ANGLE - 0.12;
+    const openingWidth = span * 0.70;
+    makeOpenArchPanel(
+      group, material, rx, ry, angle, span, openingWidth,
+      0.92, 4.15,
+      `Inner wall base | first storey | standard open arch | bay ${bay + 1}`
+    );
   }
 
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
-  geometry.setIndex(indices);
-  geometry.computeVertexNormals();
-  geometry.computeBoundingSphere();
-  const pads = new THREE.Mesh(geometry, material);
-  pads.name = "Inner wall foundation | radial-register bearing pads";
-  pads.castShadow = true;
-  pads.receiveShadow = true;
-  pads.userData = {
-    type: "radial partition bearing pads",
-    count,
-    tangentialWidth: tangentialHalf * 2,
-    radialDepth: radialHalf * 2,
-    bottomY,
-    topY,
-    alignedTo: "80-bay radial register"
-  };
-  group.add(pads);
-  return pads;
+  for (const entrance of entranceSpecs) {
+    const angle = entrance.axis;
+    const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
+    const span = tangentRadius * BAY_ANGLE * 2 - 0.16;
+    // The entrance opening is more than twice the standard clear width and
+    // taller, while remaining within the same first-storey bearing course.
+    const openingWidth = span * 0.76;
+    makeOpenArchPanel(
+      group, material, rx, ry, angle, span, openingWidth,
+      0.82, 5.70,
+      `Inner wall base | first storey | enlarged cardinal entrance arch ${entrance.index + 1}`
+    );
+  }
 }
 
 export function buildInnerWallFoundation(parent, materials) {
   const foundation = new THREE.Group();
-  foundation.name = "Inner wall foundation | new independent construction";
-  const datum = OUTER_RECEIVING_DATUM;
-  // The register's stepped underside varies by row. Its lowest edge is the
-  // bearing datum for this first foundation pass; the 20 mm overlap avoids
-  // a daylight seam at the masonry-to-footing junction.
-  const topY = datum.baseY + 0.02;
-  const bottomY = topY - 1.35;
+  foundation.name = "Inner wall | ground-level first-storey base and open arches";
 
-  addEllipticalFooting(foundation, materials.concrete, -2.35, 2.35, bottomY, topY);
-  addBearingPads(foundation, materials.tufa);
+  // Register 4 supplies the plan location only. Its elevated Y datum is
+  // intentionally ignored: the new wall begins at the actual site base.
+  const rx = OUTER_RECEIVING_DATUM.rx + 1.5;
+  const ry = OUTER_RECEIVING_DATUM.ry + 1.5;
+
+  buildBearingPads(foundation, materials.concrete, rx, ry);
+  buildFirstStoreyArches(foundation, materials.tufa, rx, ry);
+
   foundation.userData = {
-    phase: "foundation only",
-    wallAbove: false,
-    radialRegister: 4,
-    datum: { rx: datum.rx, ry: datum.ry, topY, bottomY },
-    southernSector: "continuous inner-wall foundation; does not restore either outer perimeter wall"
+    phase: "inner wall first storey",
+    construction: "new independent ground-up geometry",
+    planDatum: "outside end of radial partition register 4, with 1.5 m receiving overlap",
+    baseY: BASE_Y,
+    footingTopY: FOOTING_TOP,
+    firstStoreyTopY: STORY_TOP,
+    standardArches: WALL_REGISTER.bays - 8,
+    enlargedEntrances: 4,
+    entranceAxesDegrees: [0, 90, 180, 270],
+    openings: "fully open through-arches; radial partitions remain visible behind them",
+    upperWallStories: "not built"
   };
+
   parent.add(foundation);
   return foundation;
 }
