@@ -283,17 +283,17 @@ function buildArcadeStory(group,level,offsetY,mats){
       rx+BEARING+1.4,ry+BEARING+1.4,rx+BEARING+4.4,ry+BEARING+4.4,
       corridorY,.52,mats.pale,Math.max(640,BAYS*8),false,outerGalleryOpenSector);
 
-    // Northern-only continuation of the same Level 2 circulation deck.
+    // Southern-only continuation of the same Level 2 circulation deck.
     // Extend its outer edge radially until it meets the outermost (4th)
     // radial-partition bearing line; keep the original corridor elevation
-    // and slab depth, and leave the southern collapse untouched.
+    // and slab depth, and leave the northern side unchanged.
     if(level===2&&offsetY<.01){
       const [outerRx,outerRy]=ringRadii(47);
-      annularFloor(group,"Ambulacrum L2 | north-only extension to fourth radial partition",
+      annularFloor(group,"Ambulacrum L2 | south-only extension to fourth radial partition",
         rx+BEARING+4.4,ry+BEARING+4.4,
         outerRx+BEARING,outerRy+BEARING,
         corridorY,.52,mats.pale,Math.max(960,BAYS*12),false,null,
-        [THREE.MathUtils.degToRad(15),THREE.MathUtils.degToRad(165)]);
+        [THREE.MathUtils.degToRad(195),THREE.MathUtils.degToRad(345)]);
     }
   }
   // The annular bearing ring starts just above the arch extrados, not midway
