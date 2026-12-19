@@ -97,6 +97,37 @@ jobs:
           set -euo pipefail
           mkdir -p site/threejs
           cp -a threejs/dist/. site/threejs/
+          cat > site/index.html <<'HTML'
+          <!doctype html>
+          <html lang="en">
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <meta name="theme-color" content="#101820">
+            <title>3D Colosseum — Project Home</title>
+            <style>
+              :root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#101820;color:#edf2f5}
+              *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px}
+              main{width:min(760px,100%);padding:clamp(28px,6vw,56px);border:1px solid #344550;border-radius:22px;background:linear-gradient(145deg,#1b2a34,#111a21)}
+              .eyebrow{color:#70c5c0;letter-spacing:.14em;text-transform:uppercase;font-size:.76rem;font-weight:700}
+              h1{font-size:clamp(2.2rem,7vw,4.2rem);line-height:1.02;margin:16px 0}
+              p{color:#b9c7ce;line-height:1.7;max-width:58ch}
+              a{display:inline-flex;margin-top:20px;padding:14px 20px;border-radius:10px;background:#70c5c0;color:#102027;text-decoration:none;font-weight:750}
+              a:focus-visible{outline:3px solid white;outline-offset:4px}
+              .note{font-size:.88rem;margin-top:28px;color:#84969f}
+            </style>
+          </head>
+          <body>
+            <main>
+              <div class="eyebrow">Architectural reconstruction</div>
+              <h1>3D Colosseum</h1>
+              <p>An interactive reconstruction of the Flavian Amphitheatre, with a focus on its architecture, structural systems, arena and hypogeum.</p>
+              <a href="./threejs/">Open the interactive Three.js viewer ↗</a>
+              <p class="note">Development preview · Feature branch</p>
+            </main>
+          </body>
+          </html>
+          HTML
           cat > site/threejs/build-info.json <<JSON
           {"branch":"${GITHUB_REF_NAME}","commit":"${GITHUB_SHA}","engine":"Three.js","blender_runtime_required":false}
           JSON
