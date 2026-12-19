@@ -204,8 +204,9 @@ export function buildRadialSupports(group,mats){
       a,side,piers[i],piers[i+1],mats.concrete);
     }
    }
-   // The existing connecting shoe is the ground-level tie between these piers.
-   structuralBand(group,`Radial stair support | lane ${lane+1} | ${side<0?"left":"right"} | continuous foundation shoe`,a,side,1.12,-.2,.3,mats.concrete);
+   // Keep the radial support piers independent at grade. The former
+   // transverse foundation shoe crossed the inner arcade wall and appeared
+   // as detached stone fragments beneath its arch legs.
    // Discrete capstones bear directly over the piers instead of a
    // continuous sloping strip that reads as a detached slab.
    for(let i=0;i<piers.length;i++){
