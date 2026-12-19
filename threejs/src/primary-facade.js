@@ -189,6 +189,11 @@ export function buildPrimaryFacade(group, mats) {
     const end=Math.PI-0.035-THREE.MathUtils.degToRad([2,6,12,8][level]);
     sectorWall(group,`L${level+1} | surviving north spandrel`,ex-1,ez-1,2.2,y0+h*.90,y1,start,end,mats.travertine,240);
     annularFloorSector(group,`L${level+1} | surviving north gallery`,ex-4,ez-4,ex+1.2,ez+1.2,y0+h*.18,.62,start,end,mats.pale,240);
+    // One continuous, uniform-width footing course beneath the entire
+    // surviving northern outer façade. Individual pier plinths created
+    // visible gaps and a scalloped/inconsistent outer edge in plan view.
+    annularFloorSector(group,`L${level+1} | continuous north outer façade base`,
+      ex-2.9,ez-2.9,ex+2.9,ez+2.9,y0+.92,1.08,start,end,mats.pale,640);
     const southBearingPoints=new Map();
     for(let i=0;i<bays;i++){
       const angle=2*Math.PI*(i+.5)/bays, deg=THREE.MathUtils.radToDeg(angle);
@@ -232,8 +237,7 @@ export function buildPrimaryFacade(group, mats) {
             tangent,normal,pierW*1.58,7.2,.78,mats.pale);
         }
         if(!south){
-          const base=center.clone();base.y=y0+.38;
-          orientedBlock(group,`L${level+1} bay ${i+1} | base`,base,tangent,normal,pierW*1.42,5.8,1.08,mats.pale);
+          // Pier bases are carried by the continuous annular footing above.
           const cap=center.clone();cap.y=y0+h*.87;
           orientedBlock(group,`L${level+1} bay ${i+1} | capital`,cap,tangent,normal,pierW*1.48,5.9,1.12,mats.pale);
           const columnCenter=center.clone();
