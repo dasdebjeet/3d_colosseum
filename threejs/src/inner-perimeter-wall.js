@@ -94,6 +94,37 @@ function addArchedSegment(group, name, a0, a1, material) {
   group.add(mesh);
 }
 
+function addContinuousFoundation(group, mats) {
+  const { rx, ry } = OUTER_RECEIVING_DATUM;
+  const foundationTop = 0.05;
+  const foundationBottom = -1.25;
+  const outerOffset = 2.35;
+  const innerOffset = 2.35;
+
+  // Continuous elliptical foundation course beneath the full receiving wall.
+  // Its top overlaps the bottom of every Wall A pier, replacing isolated pads
+  // with one connected bearing base while remaining below the ground datum.
+  const shape = new THREE.Shape();
+  shape.absellipse(0, 0, rx + outerOffset, ry + outerOffset, 0, Math.PI * 2, false, 0);
+  const opening = new THREE.Path();
+  opening.absellipse(0, 0, rx - innerOffset, ry - innerOffset, 0, Math.PI * 2, true, 0);
+  shape.holes.push(opening);
+
+  const height = foundationTop - foundationBottom;
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: height, bevelEnabled: false, curveSegments: 12, steps: 1
+  });
+  // Extrude in the vertical direction so the elliptical ring forms a buried
+  // annular footing, not an upright wall.
+  geometry.rotateX(-Math.PI / 2);
+  const foundation = new THREE.Mesh(geometry, mats.concrete);
+  foundation.name = "Wall A | continuous elliptical foundation ring | full circumference";
+  foundation.position.y = foundationBottom;
+  foundation.castShadow = true;
+  foundation.receiveShadow = true;
+  group.add(foundation);
+}
+
 function addPierAndFooting(group, angle, bay, mats) {
   const p = point(angle), { topY } = OUTER_RECEIVING_DATUM;
   const foundationY = -0.20;
@@ -118,13 +149,6 @@ function addPierAndFooting(group, angle, bay, mats) {
 
   // A broad footing overlaps the pier at the foundation datum and bears
   // directly on the site base; no footing remains at the upper cavea level.
-  const footing = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.72, 3.8), mats.concrete);
-  footing.name = `Wall A | ground-foundation footing | bay ${bay + 1}`;
-  footing.position.set(p.x, foundationY - 0.18, p.z);
-  footing.rotation.y = yaw(angle);
-  footing.castShadow = true;
-  footing.receiveShadow = true;
-  group.add(footing);
 }
 
 function addPortal(group, angle, width, material, label) {
@@ -163,6 +187,7 @@ export function buildInnerPerimeterWall(group, mats) {
   // Radial partition ends are the repeated supports. Place one pier at
   // each partition centre, then span the bays between adjacent piers with
   // open arches. This produces genuine see-through circulation openings.
+  addContinuousFoundation(wall, mats);
   const pierAngles = Array.from({ length: BAYS }, (_, bay) => (bay + 0.5) * STEP);
   pierAngles.forEach((angle, bay) => addPierAndFooting(wall, angle, bay, mats));
 
