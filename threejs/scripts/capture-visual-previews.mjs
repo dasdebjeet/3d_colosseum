@@ -412,13 +412,13 @@ try {
   await capture(desktop,"17-secondary-vomitorium-inward-stair",
     "Acceptance view with Seating and Structure enabled, Architecture hidden, checking whether the stair remains exposed and visible");
 
-  // Wider junction proof: retain the actual stair/structure layers and
-  // frame the same passage centreline as the successful inward-stair view.
-  // The previous radial target was placed at radius 68, far outside the
-  // vomitorium (whose centreline is radius ~48), so the camera looked across
-  // the seating slab instead of at the gallery threshold.
+  // Diagnostic junction proof: hide the Seating layer so its broad course
+  // slabs cannot mask the stair landing. Keep Structure visible to inspect
+  // the passage, threshold and annular gallery bearing independently.
+  // Screenshot 17 above remains the combined Seating + Structure acceptance view.
   await desktop.evaluate(() => {
     const v=window.__colosseumVisualCapture;
+    v.seating.visible=false;v.structural.visible=true;v.architecture.visible=false;
     const a=.62,rx=47.875,ry=31.875;
     const nx=Math.cos(a)/rx,nz=Math.sin(a)/ry,nl=Math.hypot(nx,nz);
     const inward={x:-nx/nl,z:-nz/nl};
@@ -434,7 +434,7 @@ try {
   });
   await desktop.waitForTimeout(500);
   await capture(desktop,"18-secondary-vomitorium-gallery-connection",
-    "Wider passage-centred view showing the secondary vomitorium stair, lower portal, level threshold and annular gallery connection");
+    "Structure-only diagnostic view exposing the secondary vomitorium stair, lower portal, level threshold and annular gallery connection");
 
   // Cardinal-stair acceptance: reproduce the user's exact layer test from
   // a true top-down view. Capture all four Seating/Structure combinations so
