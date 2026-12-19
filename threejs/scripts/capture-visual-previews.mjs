@@ -412,37 +412,29 @@ try {
   await capture(desktop,"17-secondary-vomitorium-inward-stair",
     "Acceptance view with Seating and Structure enabled, Architecture hidden, checking whether the stair remains exposed and visible");
 
-  // Wider junction proof: keep the same two layers visible but pull the
-  // camera back to include the portal, level threshold and annular floor.
+  // Wider junction proof: retain the actual stair/structure layers and
+  // frame the same passage centreline as the successful inward-stair view.
+  // The previous radial target was placed at radius 68, far outside the
+  // vomitorium (whose centreline is radius ~48), so the camera looked across
+  // the seating slab instead of at the gallery threshold.
   await desktop.evaluate(() => {
     const v=window.__colosseumVisualCapture;
     const a=.62,rx=47.875,ry=31.875;
     const nx=Math.cos(a)/rx,nz=Math.sin(a)/ry,nl=Math.hypot(nx,nz);
     const inward={x:-nx/nl,z:-nz/nl};
     const center={x:rx*Math.cos(a),z:ry*Math.sin(a)};
-    // Use a radial centreline cut to remove the near half of the seating
-    // bowl from this inspection view. This is capture-only clipping: it does
-    // not alter or save any model geometry.
-    const radial={x:nx/nl,z:nz/nl};
-    const tangent={x:-radial.z,z:radial.x};
-    const localCut=v.sectionPlane.clone();
-    localCut.normal.set(tangent.x,0,tangent.z);
-    localCut.constant=0;
-    v.allMaterials.forEach(material=>{material.clippingPlanes=[localCut];material.clipShadows=true;});
-    const target={x:radial.x*68,z:radial.z*68};
-    const cameraPoint={x:radial.x*52+tangent.x*26,z:radial.z*52+tangent.z*26};
-    v.camera.position.set(cameraPoint.x,24,cameraPoint.z);
-    v.controls.target.set(target.x,9,target.z);
-    v.controls.update();v.camera.lookAt(target.x,9,target.z);
+    const cameraPoint={x:center.x-inward.x*18,z:center.z-inward.z*18};
+    const target={x:center.x-inward.x*1.0,z:center.z-inward.z*1.0};
+    v.allMaterials.forEach(material=>{material.clippingPlanes=[];material.clipShadows=false;});
+    v.camera.up.set(0,1,0);v.camera.fov=38;
+    v.camera.position.set(cameraPoint.x,8.2,cameraPoint.z);
+    v.controls.target.set(target.x,2.0,target.z);
+    v.controls.update();v.camera.lookAt(target.x,2.0,target.z);
     v.camera.updateProjectionMatrix();
   });
   await desktop.waitForTimeout(500);
   await capture(desktop,"18-secondary-vomitorium-gallery-connection",
-    "Radial centreline cutaway showing the secondary vomitorium stair, landing and annular gallery connection");
-  await desktop.evaluate(() => {
-    const v=window.__colosseumVisualCapture;
-    v.allMaterials.forEach(material=>{material.clippingPlanes=[];material.clipShadows=false;});
-  });
+    "Wider passage-centred view showing the secondary vomitorium stair, lower portal, level threshold and annular gallery connection");
 
   // Cardinal-stair acceptance: reproduce the user's exact layer test from
   // a true top-down view. Capture all four Seating/Structure combinations so
