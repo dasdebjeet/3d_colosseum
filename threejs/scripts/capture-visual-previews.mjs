@@ -123,6 +123,44 @@ try {
   await desktop.waitForTimeout(400);
   await capture(desktop, "31-arena-interior-view",
     "Inside arena button active; close inspection of the exposed hypogeum and all eight lift mechanisms");
+
+  // Inspect the new inner-wall first storey from the arena side. Keep the
+  // structural layer ON (it contains the wall and radial partitions), while
+  // hiding seating, wireframe and section overlays through their real UI controls.
+  for (const selector of ["#toggle-wireframe", "#toggle-seating", "#toggle-section"]) {
+    const pressed = await desktop.locator(selector).getAttribute("aria-pressed");
+    if (pressed === "true") await desktop.locator(selector).click();
+  }
+  const structurePressed = await desktop.locator("#toggle-structure").getAttribute("aria-pressed");
+  if (structurePressed !== "true") await desktop.locator("#toggle-structure").click();
+  await desktop.evaluate(() => {
+    const v=window.__colosseumVisualCapture;
+    v.controls.enabled=false;
+    v.camera.fov=36;
+    // Low, nearly level side-on view through the arena toward the inner wall.
+    v.camera.position.set(0,8.5,202);
+    v.controls.target.set(0,3.2,0);
+    v.controls.update();
+    v.camera.lookAt(0,3.2,0);
+    v.camera.updateProjectionMatrix();
+    v.controls.dispatchEvent({type:"change"});
+  });
+  await desktop.waitForTimeout(450);
+  const innerWallState = await desktop.evaluate(() => ({
+    interior: document.querySelector("#view-arena-interior").getAttribute("aria-pressed"),
+    wireframe: document.querySelector("#toggle-wireframe").getAttribute("aria-pressed"),
+    seating: document.querySelector("#toggle-seating").getAttribute("aria-pressed"),
+    structure: document.querySelector("#toggle-structure").getAttribute("aria-pressed"),
+    section: document.querySelector("#toggle-section").getAttribute("aria-pressed"),
+    wall: window.__colosseumVisualCapture.structural.getObjectByName("Inner wall | ground-level first-storey base and open arches")?.visible
+  }));
+  if (innerWallState.interior !== "true" || innerWallState.wireframe !== "false" ||
+      innerWallState.seating !== "false" || innerWallState.structure !== "true" ||
+      innerWallState.section !== "false") {
+    errors.push({type:"inner-wall-arena-side-view",message:"Incorrect toolbar state for inner-wall inspection",state:innerWallState});
+  }
+  await capture(desktop, "43-inner-wall-first-storey-arena-side",
+    "Inside arena active; Structure on; seating, wireframe and section off; low side view of the new ground-up inner-wall first storey and radial partitions");
   // Restore the normal layer state before exiting so the following capture
   // stages and camera-restoration assertions are independent of this test.
   for (const selector of ["#toggle-seating", "#toggle-structure"]) {
