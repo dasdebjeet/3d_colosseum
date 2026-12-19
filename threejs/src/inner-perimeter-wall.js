@@ -129,7 +129,8 @@ export function buildInnerPerimeterWall(group, mats) {
 
   for (let bay = 0; bay < BAYS; bay++) {
     const center = (bay + 0.5) * STEP;
-    if (southLoss(center)) continue;
+    // Wall A is a continuous inner receiving enclosure. The southern loss
+    // applies to the outer ambulatory fabric, not to this inner wall.
     addPierAndFooting(wall, center, bay, mats);
     const a0 = bay * STEP + 0.0018, a1 = (bay + 1) * STEP - 0.0018;
     subtractCuts(a0, a1).forEach(([lo, hi], part) =>
