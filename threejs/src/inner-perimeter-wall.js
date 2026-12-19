@@ -35,7 +35,7 @@ function point(angle, offset = 0) {
   };
 }
 
-function isInSouthLoss(angle) {
+function tangentYaw(angle) {\n  return Math.atan2(-RY * Math.cos(angle), -RX * Math.sin(angle));\n}\n\nfunction tangentOffsetPoint(angle, distance) {\n  const p = point(angle);\n  const tx = -RX * Math.sin(angle);\n  const tz = RY * Math.cos(angle);\n  const length = Math.hypot(tx, tz);\n  return { x: p.x + distance * tx / length, z: p.z + distance * tz / length };\n}\n\nfunction isInSouthLoss(angle) {
   return angle > SOUTH_START && angle < SOUTH_END;
 }
 
@@ -71,19 +71,19 @@ function addPortalArch(group, angle, clearWidth, material, label) {
   const p = point(angle);
   arch.name = label;
   arch.position.set(p.x, springY, p.z);
-  arch.rotation.y = -angle;
+  arch.rotation.y = tangentYaw(angle);
   arch.castShadow = true;
   arch.receiveShadow = true;
   group.add(arch);
 }
 
 function addPortalPier(group, angle, side, material, label) {
-  const p = point(angle, side * (MAIN_CLEAR_WIDTH * 0.5 + 0.55));
+  const p = tangentOffsetPoint(angle, side * (MAIN_CLEAR_WIDTH * 0.5 + 0.55));
   const geometry = new THREE.BoxGeometry(1.35, WALL_TOP - WALL_BASE, WALL_DEPTH + 0.35);
   const pier = new THREE.Mesh(geometry, material);
   pier.name = label;
   pier.position.set(p.x, (WALL_TOP + WALL_BASE) * 0.5, p.z);
-  pier.rotation.y = -angle;
+  pier.rotation.y = tangentYaw(angle);
   pier.castShadow = true;
   pier.receiveShadow = true;
   group.add(pier);
@@ -109,7 +109,7 @@ export function buildInnerPerimeterWall(group, mats) {
     );
     panel.name = `Wall A | receiving masonry panel | bay ${bay + 1}`;
     panel.position.set(p.x, (WALL_TOP + WALL_BASE) * 0.5, p.z);
-    panel.rotation.y = -angle;
+    panel.rotation.y = tangentYaw(angle);
     panel.castShadow = true;
     panel.receiveShadow = true;
     wall.add(panel);
@@ -147,7 +147,7 @@ export function buildInnerPerimeterWall(group, mats) {
     );
     footing.name = `Wall A | footing | bay ${bay + 1}`;
     footing.position.set(p.x, WALL_BASE + 0.36, p.z);
-    footing.rotation.y = -angle;
+    footing.rotation.y = tangentYaw(angle);
     footing.castShadow = true;
     footing.receiveShadow = true;
     wall.add(footing);
