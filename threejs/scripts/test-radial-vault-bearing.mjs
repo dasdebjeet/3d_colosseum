@@ -32,18 +32,22 @@ root.traverse(web=>{
     [0,[rx0,ry0],inner],
     [radialSteps,[rx1,ry1],outer]
   ]){
-    const bottom=course.geometry.boundingBox.min.y;
+    const bottom=course.localToWorld(new THREE.Vector3(0,course.geometry.boundingBox.min.y,0)).y;
+    web.updateWorldMatrix(true,false);
+    course.updateWorldMatrix(true,false);
     for(let ai=2;ai<angularSteps-1;ai+=2){
       const upperIndex=ai*(radialSteps+1)+edge;
       const lowerIndex=layerSize+upperIndex;
-      const upperY=position.getY(upperIndex);
-      const lowerY=position.getY(lowerIndex);
+      const upperPoint=web.localToWorld(new THREE.Vector3().fromBufferAttribute(position,upperIndex));
+      const lowerPoint=web.localToWorld(new THREE.Vector3().fromBufferAttribute(position,lowerIndex));
+      const upperY=upperPoint.y;
+      const lowerY=lowerPoint.y;
       assert.ok(upperY>=bottom-1e-4,
         `${web.name}: upper shell must reach into its ${edge===0?"inner":"outer"} springing course (upper=${upperY}, course bottom=${bottom})`);
       assert.ok(lowerY<=bottom+1e-4,
         `${web.name}: lower shell must reach below the springing-course bearing plane (lower=${lowerY}, course bottom=${bottom})`);
-      for(const index of [upperIndex,lowerIndex]){
-        const x=position.getX(index),z=position.getZ(index);
+      for(const point of [upperPoint,lowerPoint]){
+        const x=point.x,z=point.z;
         const angle=Math.atan2(z/base[1],x/base[0]);
         const radius=Math.hypot(x,z);
         const innerRadius=rayRadius(base[0]-1.1,base[1]-1.1,angle);
