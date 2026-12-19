@@ -67,6 +67,60 @@ function sectorBay(i, level, start, end) {
 }
 function northernBay(i, level) { return sectorBay(i, level, NORTH_START, NORTH_END); }
 
+
+function addContinuousWhiteBearingBase(group, mats, level, row, baseY) {
+  // One uninterrupted southern bearing course beneath each stacked arcade
+  // level. Match the radial width of the existing white pier footings.
+  const [rx, rz] = ringRadii(row);
+  const innerOffset = BEARING - 3.45 / 2;
+  const outerOffset = BEARING + 3.45 / 2;
+  const thickness = .48;
+  const steps = 240;
+  const vertices = [];
+  const indices = [];
+  const point = (offset, angle, y) => {
+    const normal = normalAt(rx, rz, angle);
+    return [
+      (rx * Math.cos(angle) + normal.x * offset),
+      y,
+      (rz * Math.sin(angle) + normal.z * offset)
+    ];
+  };
+  // Four perimeter rails: inner/outer edges at bottom/top.
+  for (const y of [baseY - thickness, baseY]) {
+    for (const offset of [innerOffset, outerOffset]) {
+      for (let i = 0; i <= steps; i++) {
+        vertices.push(...point(offset, SOUTH_START + (SOUTH_END - SOUTH_START) * i / steps, y));
+      }
+    }
+  }
+  const stride = steps + 1;
+  const rail = (layer, edge, i) => layer * 2 * stride + edge * stride + i;
+  const quad = (a, b, c, d) => indices.push(a, b, c, a, c, d);
+  for (let i = 0; i < steps; i++) {
+    const j = i + 1;
+    // Top and underside.
+    quad(rail(1, 0, i), rail(1, 0, j), rail(1, 1, j), rail(1, 1, i));
+    quad(rail(0, 0, j), rail(0, 0, i), rail(0, 1, i), rail(0, 1, j));
+    // Inner and outer curved faces.
+    quad(rail(0, 0, i), rail(1, 0, i), rail(1, 0, j), rail(0, 0, j));
+    quad(rail(0, 1, j), rail(1, 1, j), rail(1, 1, i), rail(0, 1, i));
+  }
+  // Close both ends of the southern arc.
+  quad(rail(0, 0, 0), rail(0, 1, 0), rail(1, 1, 0), rail(1, 0, 0));
+  quad(rail(0, 1, steps), rail(0, 0, steps), rail(1, 0, steps), rail(1, 1, steps));
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  geometry.computeBoundingSphere();
+  const base = new THREE.Mesh(geometry, mats.pale);
+  base.name = `South interior | Level ${level} | continuous white bearing base | 3.45 m wide`;
+  base.castShadow = true;
+  base.receiveShadow = true;
+  group.add(base);
+}
+
 function addLoadBearingPiers(group, mats, level, row, yBottom, bayForIndex = southernBay, label = "South") {
   const [rx, rz] = ringRadii(row);
   for (let i = 0; i < RADIAL_BAYS; i++) {
@@ -150,6 +204,7 @@ export function buildSouthernInterior(group, mats) {
     { level: 3, row: 36, bottom: 19.24, top: 19.98 }
   ];
   for (const item of levels) {
+    addContinuousWhiteBearingBase(group, mats, item.level, item.row, item.bottom);
     // Mirror the southern bearing system into the intact north on the same
     // 80-bay register, with matching walls, supports and grade-connected feet.
     addLoadBearingPiers(group, mats, item.level, item.row, item.bottom, northernBay, "North");
