@@ -3,7 +3,7 @@
 **Branch:** `fix/structural-reference-alignment`  
 **Baseline branch:** `feature/threejs-colosseum`  
 **Baseline commit:** `dd56e407e4a16df7e3178c04deb6b59f363df4f1`  
-**Status:** Phase 0 audit complete; Phase 1 ownership correction implemented; fresh preview validation pending.
+**Status:** Phase 0 audit complete; Phase 1 ownership correction and Phase 2 register-datum alignment implemented; fresh preview validation pending.
 
 ## Purpose
 
@@ -130,6 +130,18 @@ The following ownership map was checked against the active scene assembly in `th
 - Follow-up correction: `inner-structure.js` still excluded the northern 15°–165° sector from its annular bearing wall because it assumed `southern-interior.js` supplied that sector. After Phase 1 removed the duplicate northern geometry, this became a missing-wall gap. The stale exclusion and cut were removed; the intact northern annular wall is now owned entirely by `inner-structure.js`.
 - Expected result: one northern wall/pier owner, plus southern collapse fragments from `southern-interior.js`, with no northern gap.
 - Validation still required: fresh Actions build and visual captures, then manual inspection of north/south structure, ring-wall continuity, section view and the radial-vault junctions.
+
+## Phase 2 — radial partition and vault-bearing datum alignment
+
+**Status: source-coordinate correction implemented; fresh preview and transformed-mesh validation pending.**
+
+- Compared the register boundaries in `main.js`, `radial-supports.js`, `inner-structure.js` and `southern-interior.js`.
+- Found that both annular builders used `row / 48` plus ±1.25 m offsets, while the active cavea and radial partitions use a 45 m envelope with three 3 m praecinctiones and 0.75 m seat-row depth.
+- The old annular/vault boundary centre-lines missed the radial partition boundaries by 2.00 m at row 12, 1.50 m at row 24 and 1.00 m at row 36.
+- Updated both annular builders to use the same register-boundary formula as the seating and radial-support builders. The southern fragments now share those same datums.
+- Preserved continuous vault webs and springing courses; did not reintroduce exposed radial ribs or edge projections.
+- Detailed calculations and implementation record: [Phase 2 radial-vault bearing alignment](phase-2-radial-vault-bearing-alignment.md).
+- Remaining acceptance: fresh preview build, manual plan/section/oblique inspection, and transformed mesh-contact checks. Source-coordinate coincidence is not a substitute for 3D contact validation.
 
 ## Implementation sequence
 
