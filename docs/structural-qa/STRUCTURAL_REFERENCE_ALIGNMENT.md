@@ -3,7 +3,7 @@
 **Branch:** `fix/structural-reference-alignment`  
 **Baseline branch:** `feature/threejs-colosseum`  
 **Baseline commit:** `dd56e407e4a16df7e3178c04deb6b59f363df4f1`  
-**Status:** Phase 0 audit complete; Phase 1 ownership correction and Phase 2 register-datum alignment implemented; fresh preview validation pending.
+**Status:** Phases 0–2 and 4–6 implemented and automated preview-validated; Phase 7 radial-support regression also passed. Consolidated manual visual acceptance and remaining architectural refinement are still open.
 
 ## Purpose
 
@@ -120,7 +120,7 @@ The following ownership map was checked against the active scene assembly in `th
 
 ### Phase 1 — duplicate northern builder removal
 
-**Status: implementation corrected; fresh preview validation pending.**
+**Status: implemented and preview-validated.**
 
 - Changed: `threejs/src/southern-interior.js`.
 - Removed the northern-sector bay helper and its calls to `addLoadBearingPiers()` and `addBrokenAnnularWall()`.
@@ -141,7 +141,7 @@ The capture filter is corrected in `threejs/scripts/capture-visual-previews.mjs`
 
 ## Phase 2 — radial partition and vault-bearing datum alignment
 
-**Status: source-coordinate correction implemented; fresh preview and transformed-mesh validation pending.**
+**Status: implemented and validated by transformed-mesh regression and fresh preview.**
 
 - Compared the register boundaries in `main.js`, `radial-supports.js`, `inner-structure.js` and `southern-interior.js`.
 - Found that both annular builders used `row / 48` plus ±1.25 m offsets, while the active cavea and radial partitions use a 45 m envelope with three 3 m praecinctiones and 0.75 m seat-row depth.
@@ -166,7 +166,7 @@ The capture filter is corrected in `threejs/scripts/capture-visual-previews.mjs`
 
 ## Phase 5 — hypogeum foundation and service-passage continuity
 
-**Status: two passage interfaces corrected and preview-validated; broader arena/podium acceptance remains open.**
+**Status: passage interfaces and four axial ramp elevations corrected and preview-validated; broader arena/podium architectural acceptance remains open.**
 
 - Audited the active `arena-system.js` route network against the foundation collar and perimeter service ambulatory floor.
 - Found that both horizontal annular elements were solid across the sixteen north/south lateral passage crossings, even though the concentric hypogeum wall arcs already had passage openings.
@@ -185,13 +185,14 @@ The capture filter is corrected in `threejs/scripts/capture-visual-previews.mjs`
 - Detailed dimensions, exact checks and remaining visual/engineering limits: [Phase 6 upper-register portico support stack](phase-6-upper-register-support-stack.md).
 - Status: automated contact check complete; dedicated close-up visual acceptance and complete north/south transition review remain open. No portico geometry was changed.
 
-### Phase 6 continuation — radial stair-support continuity audit
+### Phase 7 — radial stair-support continuity audit
 
 - Added `threejs/scripts/test-radial-support-continuity.mjs` to the shared `npm test` command.
-- The regression builds the active radial-support system and checks the expected 32 piers, 32 capstones, 8 foundation shoes, 24 gallery cross-heads and 18 intact-lane relieving arches.
-- It checks transformed bounding-box intersections for pier/capstone, pier/foundation-shoe, cross-head/pier and relieving-arch/adjacent-pier interfaces.
+- The regression builds the active radial-support system and checks 32 piers, 32 capstones, 8 foundation shoes, 24 gallery cross-heads and 18 intact-lane relieving arches.
+- It checks transformed bounding-box intersections for pier/capstone, pier/foundation-shoe and relieving-arch/adjacent-pier interfaces; cross-heads are checked against their actual gallery and radial-web world-space datums, not incorrectly required to overlap discrete piers.
+- Workflow 50498929895 passed the complete test suite, production build, 41-view capture, production verification, artifact upload and isolated Pages deployment. The audit note was updated in commit d094d44.
 - Detailed scope and limitations: [Radial stair-support continuity audit](radial-stair-support-continuity-audit.md).
-- Status: regression added; execution in a fresh branch workflow and manual visual review remain pending. No radial-support geometry was changed.
+- Status: automated regression passed. No radial-support geometry was changed. The cardinal stair screenshots still require architectural/manual acceptance; see the remaining work below.
 ## Implementation sequence
 
 | Phase | Work | Required evidence |
@@ -206,6 +207,34 @@ The capture filter is corrected in `threejs/scripts/capture-visual-previews.mjs`
 | 7 | Final regression and human visual acceptance | Fresh complete preview set compared with references |
 
 Do not start a later phase while a prior phase has an unresolved structural dependency, unless the dependency is explicitly isolated and documented.
+
+## Consolidated status and remaining work — 19 December 2026
+
+### Verified implementation and preview status
+
+The following structural work has implementation and automated preview evidence:
+- Builder ownership correction for intact north vs southern collapse fragments.
+- Shared 48-row / four-register cavea datums and annular/vault boundary alignment.
+- Transformed world-space radial-vault bearing checks (192 web edges / 2,688 shell vertices).
+- Secondary vomitorium receiving-floor datum correction (focused review accepted; not exhaustive contact proof for all eight).
+- Six Level 5 portico support chains checked by transformed bounds.
+- Hypogeum foundation/service-passage openings and four arena threshold ramp elevation checks.
+- Radial stair-support counts and transformed support-contact / cross-head datum checks.
+
+Latest complete geometry workflow: https://github.com/dasdebjeet/3d_colosseum/actions/runs/50498929895 (commit 2c3fce7). It passed tests, production build, 41-view capture, production verification, artifact upload and isolated Pages deployment. Documentation-only follow-up commit: d094d44.
+
+### Remaining work — prioritize by visible architectural impact
+
+1. **Cardinal stair continuity and presentation (high priority).** Review the four local stair junctions and top-down stair plan against the architectural references. The current capture set shows stair runs segmented at register/gallery transitions; confirm each segment connects through the intended landings and that the top-down plan represents the four cardinal routes cleanly. Do not change geometry until the full route and landing datums are traced.
+2. **Consolidated north/south structural visual acceptance (high priority).** Inspect the deployed model in full context: annular wall continuity, radial support transitions, surviving southern fragments, footing contact, and vault-to-gallery interfaces. The 41-view capture is diagnostic evidence, not a substitute for this acceptance.
+3. **Cavea and seating acceptance (high priority).** Confirm the full seating profile, three praecinctiones, four registers, support beneath each register, and clearance around circulation openings against the references.
+4. **Arena/podium/hypogeum architectural refinement (medium priority).** Passage openings and ramp datums are checked; chamber arrangement, lift machinery relationships, route legibility and support clearances still need reference-led visual acceptance.
+5. **Upper-register visual acceptance (medium priority).** The six Level 5 support chains pass automated bounds checks, but close-up review and north/south transitions remain.
+6. **Perimeter walls (separate future workstream).** Inner and outer perimeter walls remain explicitly out of scope; primary-facade.js must remain untouched in this branch.
+
+### Manual preview inspection notes
+
+Artifact from run 50498929895 contains all 41 captures and reports capture_complete: true with no capture errors. Initial manual inspection confirms the broad cavea, annular/vault, southern-fragment and hypogeum assemblies are present. The cardinal-stair diagnostic views deserve the next focused review: isolated local cutaways show distinct stair flights and cheek/support masses, while the top-down view shows separated flight segments at gallery/register transitions. These may be intended landings, but must be traced against the full route before acceptance. No geometry changes are authorized by the screenshots alone.
 
 ## Required per-fix documentation
 
