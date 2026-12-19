@@ -72,9 +72,10 @@ assert.equal(axialRamps.length,4,"four axial arena-to-ambulatory thresholds exis
 for(const ramp of axialRamps){
   ramp.updateMatrix();
   const positions=ramp.geometry.attributes.position;
+  const normals=ramp.geometry.attributes.normal;
   const topYs=[];
   for(let i=0;i<positions.count;i++){
-    if(positions.getY(i)>.109){
+    if(normals.getY(i)>.999){
       const vertex=new THREE.Vector3().fromBufferAttribute(positions,i).applyMatrix4(ramp.matrix);
       topYs.push(vertex.y);
     }
