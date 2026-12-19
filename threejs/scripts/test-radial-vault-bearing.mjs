@@ -1,0 +1,61 @@
+import assert from "node:assert/strict";
+import * as THREE from "three";
+import { buildInnerStructure } from "../src/inner-structure.js";
+import { caveaRegisterBoundaryT } from "../src/cavea-datums.js";
+
+const material=()=>new THREE.MeshStandardMaterial();
+const mats={wood:material(),concrete:material(),pale:material(),tufa:material(),dark:material()};
+const root=new THREE.Group();
+buildInnerStructure(root,mats);
+root.updateMatrixWorld(true);
+
+const angularSteps=16,radialSteps=24,layerSize=(angularSteps+1)*(radialSteps+1);
+const baseRx=46,baseRy=30,outerRx=91,outerRy=75;
+const rayRadius=(rx,ry,a)=>1/Math.sqrt((Math.cos(a)/rx)**2+(Math.sin(a)/ry)**2);
+let checkedEdges=0,checkedVertices=0;
+
+root.traverse(web=>{
+  const match=web.name.match(/^Radial vault T(\d+) \| bay \d+ \| double-curved masonry web$/);
+  if(!match)return;
+  const tier=Number(match[1]),lower=tier*12,upper=(tier+1)*12;
+  const t0=caveaRegisterBoundaryT(lower),t1=caveaRegisterBoundaryT(upper);
+  const rx0=baseRx+(outerRx-baseRx)*t0,ry0=baseRy+(outerRy-baseRy)*t0;
+  const rx1=baseRx+(outerRx-baseRx)*t1,ry1=baseRy+(outerRy-baseRy)*t1;
+  const parent=web.parent;
+  const inner=parent.children.find(o=>o.isMesh&&o.name===`Radial vault T${tier} | inner annular springing course`);
+  const outer=parent.children.find(o=>o.isMesh&&o.name===`Radial vault T${tier} | outer annular springing course`);
+  assert.ok(inner&&outer,`T${tier}: both annular springing courses exist beside each vault web`);
+  for(const course of [inner,outer])course.geometry.computeBoundingBox();
+  const position=web.geometry.attributes.position;
+  assert.equal(position.count,layerSize*2,`${web.name}: expected two complete curved-shell layers`);
+  for(const [edge,base,course] of [
+    [0,[rx0,ry0],inner],
+    [radialSteps,[rx1,ry1],outer]
+  ]){
+    const bottom=course.geometry.boundingBox.min.y;
+    for(let ai=2;ai<angularSteps-1;ai+=2){
+      const upperIndex=ai*(radialSteps+1)+edge;
+      const lowerIndex=layerSize+upperIndex;
+      const upperY=position.getY(upperIndex);
+      const lowerY=position.getY(lowerIndex);
+      assert.ok(upperY>=bottom-1e-4,
+        `${web.name}: upper shell must reach into its ${edge===0?"inner":"outer"} springing course (upper=${upperY}, course bottom=${bottom})`);
+      assert.ok(lowerY<=bottom+1e-4,
+        `${web.name}: lower shell must reach below the springing-course bearing plane (lower=${lowerY}, course bottom=${bottom})`);
+      for(const index of [upperIndex,lowerIndex]){
+        const x=position.getX(index),z=position.getZ(index);
+        const angle=Math.atan2(z/base[1],x/base[0]);
+        const radius=Math.hypot(x,z);
+        const innerRadius=rayRadius(base[0]-1.1,base[1]-1.1,angle);
+        const outerRadius=rayRadius(base[0]+1.1,base[1]+1.1,angle);
+        assert.ok(radius>=innerRadius-.04&&radius<=outerRadius+.04,
+          `${web.name}: springing vertex must lie within the annular bearing-course footprint`);
+        checkedVertices++;
+      }
+    }
+    checkedEdges++;
+  }
+});
+
+assert.ok(checkedEdges>=100,`expected many validated vault-to-course interfaces, received ${checkedEdges}`);
+console.log(`Radial vault bearing checks passed: ${checkedEdges} web edges and ${checkedVertices} transformed shell vertices intersect their inner/outer annular springing courses.`);
