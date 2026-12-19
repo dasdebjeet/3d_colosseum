@@ -81,12 +81,13 @@ try {
   await openPreview(desktop);
   // Preserve the built scene's authored visibility before diagnostic captures
   // selectively hide individual meshes. Restore it for later acceptance views.
-  const authoredVisibility = new Map();
-  for (const root of [
-    window.__colosseumVisualCapture.architecture,
-    window.__colosseumVisualCapture.seating,
-    window.__colosseumVisualCapture.structural
-  ]) root.traverse(object => authoredVisibility.set(object, object.visible));
+  await desktop.evaluate(() => {
+    const v = window.__colosseumVisualCapture;
+    window.__colosseumAuthoredVisibility = new Map();
+    for (const root of [v.architecture, v.seating, v.structural]) {
+      root.traverse(object => window.__colosseumAuthoredVisibility.set(object, object.visible));
+    }
+  });
   await capture(desktop, "01-exterior-front", "Full-HD viewport exterior camera, desktop");
 
   // Dedicated arena-interior visibility control: verify it exposes the
@@ -465,7 +466,13 @@ try {
   // Cardinal-stair acceptance: restore authored mesh visibility first.
   // The preceding secondary-vomitorium diagnostic filters individual meshes;
   // without this reset it silently hides the cardinal landing decks too.
-  for (const [object, visible] of authoredVisibility) object.visible = visible;
+  await desktop.evaluate(() => {
+    for (const [object, visible] of window.__colosseumAuthoredVisibility || []) {
+      object.visible = visible;
+    }
+    delete window.__colosseumAuthoredVisibility;
+    window.__colosseumVisualCapture.controls.dispatchEvent({ type: "change" });
+  });
 
   // Reproduce the user's exact layer test from a true top-down view. Capture
   // all four Seating/Structure combinations so floor continuity and wall-edge
