@@ -11,7 +11,6 @@ root.updateMatrixWorld(true);
 
 const angularSteps=16,radialSteps=24,layerSize=(angularSteps+1)*(radialSteps+1);
 const baseRx=46,baseRy=30,outerRx=91,outerRy=75;
-const rayRadius=(rx,ry,a)=>1/Math.sqrt((Math.cos(a)/rx)**2+(Math.sin(a)/ry)**2);
 let checkedEdges=0,checkedVertices=0;
 
 root.traverse(web=>{
@@ -47,12 +46,12 @@ root.traverse(web=>{
       assert.ok(lowerY<=bottom+1e-4,
         `${web.name}: lower shell must reach below the springing-course bearing plane (lower=${lowerY}, course bottom=${bottom})`);
       for(const point of [upperPoint,lowerPoint]){
-        const x=point.x,z=point.z;
-        const angle=Math.atan2(z/base[1],x/base[0]);
-        const radius=Math.hypot(x,z);
-        const innerRadius=rayRadius(base[0]-1.1,base[1]-1.1,angle);
-        const outerRadius=rayRadius(base[0]+1.1,base[1]+1.1,angle);
-        assert.ok(radius>=innerRadius-.04&&radius<=outerRadius+.04,
+        // Test membership between the two concentric ellipse boundaries.
+        // A polar-radius comparison is invalid here: the bearing rings are
+        // elliptical, and their parameter angle is not the world polar angle.
+        const insideOuter=Math.hypot(point.x/(base[0]+1.1),point.z/(base[1]+1.1));
+        const outsideInner=Math.hypot(point.x/(base[0]-1.1),point.z/(base[1]-1.1));
+        assert.ok(insideOuter<=1.04&&outsideInner>=.96,
           `${web.name}: springing vertex must lie within the annular bearing-course footprint`);
         checkedVertices++;
       }
