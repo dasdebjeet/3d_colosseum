@@ -41,7 +41,7 @@ function buildCaveaRadialMasonry(group,material){
  const seatBottom=row=>1.84+(24.66-.26-1.84)*row/(ROWS-1);
  const rowT0=row=>(seatRowDepth*row+aisleDepth*Math.floor(row/12))/seatRadialSpan;
  const rowT1=row=>(seatRowDepth*(row+1)+aisleDepth*Math.floor(row/12))/seatRadialSpan;
- const wallAngles=80,depth=1.55;
+ const wallAngles=80,depth=1.90;
  for(let register=0;register<4;register++){
   const firstRow=register*12,lastRow=firstRow+11;
   const t0=rowT0(firstRow),t1=rowT1(lastRow);
