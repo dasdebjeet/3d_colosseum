@@ -43,7 +43,7 @@ function addBlock(group,name,center,tangent,normal,w,d,h,material){
   o.position.copy(center);o.rotation.y=Math.atan2(-tangent.z,tangent.x);
   o.castShadow=true;o.receiveShadow=true;group.add(o);return o;
 }
-function annularFloor(group,name,rx0,ry0,rx1,ry1,y,thickness,material,segments=640,radialThroat=false,openSector=null,includeSector=null){
+function annularFloor(group,name,rx0,ry0,rx1,ry1,y,thickness,material,segments=640,radialThroat=false,openSector=null,includeSector=null,excludeSectors=[]){
   const v=[],idx=[],stride=segments+1;
   for(const yy of [y-thickness,y]){
     for(const [rx,ry] of [[rx0,ry0],[rx1,ry1]]){
@@ -62,7 +62,8 @@ function annularFloor(group,name,rx0,ry0,rx1,ry1,y,thickness,material,segments=6
     const a=(i+.5)/segments*Math.PI*2;
     const inOpenSector=openSector&&a>=openSector[0]&&a<=openSector[1];
     const outsideIncludedSector=includeSector&&(a<includeSector[0]||a>includeSector[1]);
-    if(inOpenSector||outsideIncludedSector)continue;
+    const inExcludedSector=excludeSectors.some(([start,end])=>a>=start&&a<=end);
+    if(inOpenSector||outsideIncludedSector||inExcludedSector)continue;
     const blocked=radialThroat&&cardinalAxes.some(axis=>{
       const delta=Math.atan2(Math.sin(a-axis),Math.cos(a-axis));
       const half=(axis===0||axis===Math.PI)?throatHalfEW:throatHalfNS;
@@ -258,9 +259,14 @@ function buildArcadeStory(group,level,offsetY,mats){
     const facadeInnerRy=83*facadeScale-3.2;
     const ambulatoryInnerRx=rx+BEARING+1.4;
     const ambulatoryInnerRy=ry+BEARING+1.4;
+    // The northern outer gallery terminates at the hanging-edge line of the
+    // radial partitions. Do not continue its walking slab outward into the
+    // unsupported bay between those edges and the façade; retain the supported
+    // south/east/west runs and all radial partitions and bearing masonry.
+    const northHangingEdgeCut=[THREE.MathUtils.degToRad(15),THREE.MathUtils.degToRad(165)];
     annularFloor(group,`Ambulacrum L${level} | outer ambulatory floor to façade inner face`,
       ambulatoryInnerRx,ambulatoryInnerRy,facadeInnerRx,facadeInnerRy,
-      corridorY,.52,mats.pale,Math.max(960,BAYS*12),false,openSector);
+      corridorY,.52,mats.pale,Math.max(960,BAYS*12),false,openSector,null,[northHangingEdgeCut]);
 
     // The uppermost ring must not project outward on unsupported hanging
     // relieving arches. Lower gallery decks retain their radial relieving arches.
