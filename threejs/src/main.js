@@ -937,8 +937,24 @@ let savedInteriorCameraPosition = null;
 let savedInteriorCameraTarget = null;
 let interiorViewActive = false;
 const interiorButton = document.querySelector("#view-arena-interior");
-// Used only by the explicit Reset and Section controls; the Inside arena
-// visibility toggle itself never changes the camera.
+// Used by Exit, Reset and Section transitions so every route out of the
+// interior view restores the exact layer visibility captured on entry.
+function restoreInteriorLayers() {
+  if (groundMesh) groundMesh.visible = savedInteriorGroundVisibility;
+  if (arenaMesh) arenaMesh.visible = savedInteriorArenaVisibility;
+  const foundation = hypogeum?.getObjectByName("Arena foundation | continuous elliptical bearing collar");
+  if (foundation) foundation.visible = savedInteriorFoundationVisibility;
+  savedInteriorCameraPosition = null;
+  savedInteriorCameraTarget = null;
+  savedInteriorGroundVisibility = true;
+  savedInteriorArenaVisibility = true;
+  savedInteriorFoundationVisibility = true;
+  interiorViewActive = false;
+  interiorButton.setAttribute("aria-pressed", "false");
+  interiorButton.textContent = "Inside arena";
+}
+// Used only by explicit view transitions; the Inside arena visibility
+// toggle itself never changes the camera.
 function applyCameraPose(position, target) {
   const wasDamping = controls.enableDamping;
   controls.enableDamping = false;
@@ -965,21 +981,10 @@ function setInteriorView(active) {
     interiorButton.setAttribute("aria-pressed", "true");
     interiorButton.textContent = "Exit arena view";
   } else {
-    if (groundMesh) groundMesh.visible = savedInteriorGroundVisibility;
-    if (arenaMesh) arenaMesh.visible = savedInteriorArenaVisibility;
-    const foundation = hypogeum?.getObjectByName("Arena foundation | continuous elliptical bearing collar");
-    if (foundation) foundation.visible = savedInteriorFoundationVisibility;
+    restoreInteriorLayers();
     if (savedInteriorCameraPosition && savedInteriorCameraTarget) {
       applyCameraPose(savedInteriorCameraPosition, savedInteriorCameraTarget);
     }
-    savedInteriorCameraPosition = null;
-    savedInteriorCameraTarget = null;
-    savedInteriorGroundVisibility = true;
-    savedInteriorArenaVisibility = true;
-    savedInteriorFoundationVisibility = true;
-    interiorViewActive = false;
-    interiorButton.setAttribute("aria-pressed", "false");
-    interiorButton.textContent = "Inside arena";
   }
   if (visualCapture) renderer.render(scene, camera);
 }
@@ -1003,13 +1008,9 @@ document.querySelector("#toggle-section").addEventListener("click",e=>{
   e.currentTarget.setAttribute("aria-pressed",String(active));
   if(active){
     if(interiorViewActive){
-      // Section view takes over without inheriting the arena visibility
-      // override. Restore the arena deck; the section cut keeps the ground off.
-      if(arenaMesh)arenaMesh.visible=savedInteriorArenaVisibility;
-      savedInteriorArenaVisibility=true;
-      savedInteriorGroundVisibility=true;
-      interiorViewActive=false;
-      interiorButton.setAttribute("aria-pressed","false");interiorButton.textContent="Inside arena";
+      // Section view takes over without inheriting the interior layer
+      // overrides. Restore ground, deck and foundation before applying the cut.
+      restoreInteriorLayers();
     }
     savedSectionView={position:camera.position.clone(),target:controls.target.clone()};
     allMaterials.forEach(m=>{m.clippingPlanes=[sectionPlane];m.clipShadows=true;});
@@ -1039,11 +1040,7 @@ document.querySelector("#zoom-in").addEventListener("click",()=>zoomBy(.72));
 document.querySelector("#zoom-out").addEventListener("click",()=>zoomBy(1.38));
 document.querySelector("#reset-view").addEventListener("click",()=>{
   if(interiorViewActive){
-    if(groundMesh)groundMesh.visible=savedInteriorGroundVisibility;
-    if(arenaMesh)arenaMesh.visible=savedInteriorArenaVisibility;
-    savedInteriorGroundVisibility=true;savedInteriorArenaVisibility=true;
-    interiorViewActive=false;
-    interiorButton.setAttribute("aria-pressed","false");interiorButton.textContent="Inside arena";
+    restoreInteriorLayers();
   }
   const sectionActive=document.querySelector("#toggle-section").getAttribute("aria-pressed")==="true";
   if(sectionActive){const view=sectionView();applyCameraPose(view.position,view.target);}
