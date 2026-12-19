@@ -5,7 +5,7 @@ import { buildInnerStructure } from "./inner-structure.js";
 import { buildRadialSupports } from "./radial-supports.js";
 import { buildSouthernInterior } from "./southern-interior.js";
 import { buildArenaSystem } from "./arena-system.js";
-import { caveaRowStartT, caveaRowEndT, caveaRegisterBoundaryT } from "./cavea-datums.js";
+import { caveaRowStartT, caveaRowEndT, caveaRegisterBoundaryT, cardinalStairLandingYaw } from "./cavea-datums.js";
 
 // Three.js expects every BufferGeometry to expose a morphAttributes map.
 // Some procedural geometry paths supply null; these meshes have no morph
@@ -777,7 +777,7 @@ function cavea() {
         landingTop - .26,
         landingRy * Math.sin(angle)
       );
-      landing.rotation.y = -angle;
+      landing.rotation.y = cardinalStairLandingYaw(lane);
       landing.castShadow = true;
       landing.receiveShadow = true;
       landing.userData = {
