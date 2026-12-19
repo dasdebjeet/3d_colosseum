@@ -60,6 +60,17 @@ The existing 48-row cavea datum, aisle-gap and register-boundary checks remain i
 
 This is visual and mesh-bounds validation of the openings, not a structural engineering calculation. The interrupted bearing collar's load transfer around each passage has not been modelled as a dedicated arch or lintel system; that remains a separate structural-design question if the references or later full-model review show it is needed.
 
+## Arena-to-ambulatory threshold correction
+
+The same Phase 5 pass checked the four axial ramps between the arena deck and the podium ambulatory.
+
+- The deck walking surface is at 1.80 m; the annular ambulatory walking surface is at 2.10 m.
+- Each ramp is a 0.22 m-thick box on a 3.0 m run. Its upper face sits 0.11 m above the mesh origin.
+- The previous origin height of 1.95 m therefore placed the ramp's upper face above both target walking datums, despite the ramp centre being at the midpoint elevation.
+- Moved only the ramp origin to 1.84 m. The ramp plan positions, widths, lengths and slopes are unchanged.
+- Extended the arena regression test to inspect the four upward-facing top-face corners of every ramp after applying its transform. Each ramp now meets the 1.80 m and 2.10 m datums within a 2 mm tolerance.
+- Workflow **50465444553** passed the expanded tests, production build, full visual capture and Pages deployment. The visual report had no browser errors and `capture_complete: true`.
+
 ## Remaining Phase 5 work
 
 Continue with the arena/podium threshold, inner ambulatory and radial-support interfaces. Do not treat this passage-opening correction as full acceptance of the entire arena/hypogeum assembly.
