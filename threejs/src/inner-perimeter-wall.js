@@ -95,18 +95,36 @@ function addArchedSegment(group, name, a0, a1, material) {
 }
 
 function addPierAndFooting(group, angle, bay, mats) {
-  const p = point(angle), { baseY, topY } = OUTER_RECEIVING_DATUM;
+  const p = point(angle), { topY } = OUTER_RECEIVING_DATUM;
+  const foundationY = -0.20;
+  // The receiving-wall supports continue down to the same site-foundation
+  // datum as the ground-storey bearing piers. The register-4 partition keys
+  // into this continuous pier at its upper bearing elevation; it must not
+  // terminate on a small isolated pad halfway up the structure.
   const pier = new THREE.Mesh(
-    new THREE.BoxGeometry(WALL_REGISTER.partitionDepth + 0.35, topY - baseY, WALL_REGISTER.wallDepth + 0.35),
+    new THREE.BoxGeometry(
+      WALL_REGISTER.partitionDepth + 0.35,
+      topY - foundationY,
+      WALL_REGISTER.wallDepth + 0.35
+    ),
     mats.tufa
   );
-  pier.name = `Wall A | radial register 4 keyed end pier | bay ${bay + 1}`;
-  pier.position.set(p.x, (baseY + topY) / 2, p.z); pier.rotation.y = yaw(angle);
-  pier.castShadow = true; pier.receiveShadow = true; group.add(pier);
-  const footing = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.72, 3.6), mats.concrete);
-  footing.name = `Wall A | register 4 footing | bay ${bay + 1}`;
-  footing.position.set(p.x, baseY - 0.36, p.z); footing.rotation.y = yaw(angle);
-  footing.castShadow = true; footing.receiveShadow = true; group.add(footing);
+  pier.name = `Wall A | foundation-to-register-4 bearing pier | bay ${bay + 1}`;
+  pier.position.set(p.x, (foundationY + topY) / 2, p.z);
+  pier.rotation.y = yaw(angle);
+  pier.castShadow = true;
+  pier.receiveShadow = true;
+  group.add(pier);
+
+  // A broad footing overlaps the pier at the foundation datum and bears
+  // directly on the site base; no footing remains at the upper cavea level.
+  const footing = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.72, 3.8), mats.concrete);
+  footing.name = `Wall A | ground-foundation footing | bay ${bay + 1}`;
+  footing.position.set(p.x, foundationY - 0.18, p.z);
+  footing.rotation.y = yaw(angle);
+  footing.castShadow = true;
+  footing.receiveShadow = true;
+  group.add(footing);
 }
 
 function addPortal(group, angle, width, material, label) {
