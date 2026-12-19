@@ -6,7 +6,10 @@ import { OUTER_RECEIVING_DATUM, WALL_REGISTER } from "./wall-geometry-register.j
 // fourth radial-register elevation.
 const BASE_Y = -0.2;
 const FOOTING_TOP = 0.55;
-const STORY_TOP = 7.30;
+const ARCH_HEIGHT_SCALE = 3;
+const PANEL_BOTTOM = FOOTING_TOP - 0.12;
+const ORIGINAL_STORY_TOP = 7.30;
+const STORY_TOP = PANEL_BOTTOM + (ORIGINAL_STORY_TOP - PANEL_BOTTOM) * ARCH_HEIGHT_SCALE;
 const WALL_DEPTH = 3.0;
 const BAY_ANGLE = Math.PI * 2 / WALL_REGISTER.bays;
 const ENTRANCE_AXES = [0, Math.PI / 2, Math.PI, Math.PI * 1.5];
@@ -48,7 +51,7 @@ function buildBearingPads(group, material, rx, ry) {
 }
 
 function makeOpenArchPanel(group, material, rx, ry, angle, span, openingWidth, springY, rise, label) {
-  const panelBottom = FOOTING_TOP - 0.12;
+  const panelBottom = PANEL_BOTTOM;
   const panelTop = STORY_TOP;
   // Trace one continuous concave masonry profile around the open portal.
   // The opening is part of the outer boundary, so it remains open to ground
@@ -115,7 +118,7 @@ function buildFirstStoreyArches(group, material, rx, ry) {
     const openingWidth = span * 0.70;
     makeOpenArchPanel(
       group, material, rx, ry, angle, span, openingWidth,
-      0.92, 4.15,
+      0.92 * ARCH_HEIGHT_SCALE, 4.15 * ARCH_HEIGHT_SCALE,
       `Inner wall base | first storey | standard open arch | bay ${bay + 1}`
     );
   }
@@ -129,7 +132,7 @@ function buildFirstStoreyArches(group, material, rx, ry) {
     const openingWidth = span * 0.76;
     makeOpenArchPanel(
       group, material, rx, ry, angle, span, openingWidth,
-      0.82, 5.70,
+      0.82 * ARCH_HEIGHT_SCALE, 5.70 * ARCH_HEIGHT_SCALE,
       `Inner wall base | first storey | enlarged cardinal entrance arch ${entrance.index + 1}`
     );
   }
@@ -149,6 +152,7 @@ export function buildInnerWallFoundation(parent, materials) {
 
   foundation.userData = {
     phase: "inner wall first storey",
+    archHeightScale: ARCH_HEIGHT_SCALE,
     construction: "new independent ground-up geometry",
     planDatum: "outside end of radial partition register 4, with 1.5 m receiving overlap",
     baseY: BASE_Y,
