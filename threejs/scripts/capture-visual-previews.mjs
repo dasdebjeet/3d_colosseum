@@ -438,12 +438,13 @@ try {
     const nx=Math.cos(a)/rx,nz=Math.sin(a)/ry,nl=Math.hypot(nx,nz);
     const inward={x:-nx/nl,z:-nz/nl};
     const center={x:rx*Math.cos(a),z:ry*Math.sin(a)};
-    // Elevated near-plan view: look down across the stair foot and
-    // annular landing so the foreground bearing slab cannot mask the junction.
-    const target={x:center.x+inward.x*1.0,z:center.z+inward.z*1.0};
+    // Oblique approach from the outer side, aligned with the descending
+    // stair run; retain enough elevation to see the receiving floor beyond it.
+    const cameraPoint={x:center.x-inward.x*12,z:center.z-inward.z*12};
+    const target={x:center.x-inward.x*2.0,z:center.z-inward.z*2.0};
     v.allMaterials.forEach(material=>{material.clippingPlanes=[];material.clipShadows=false;});
-    v.camera.up.set(0,0,-1);v.camera.fov=42;
-    v.camera.position.set(target.x,32,target.z);
+    v.camera.up.set(0,1,0);v.camera.fov=52;
+    v.camera.position.set(cameraPoint.x,18,cameraPoint.z);
     v.controls.target.set(target.x,1.0,target.z);
     v.controls.update();v.camera.lookAt(target.x,1.0,target.z);
     v.camera.updateProjectionMatrix();
