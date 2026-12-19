@@ -45,7 +45,12 @@ function buildCaveaRadialMasonry(group,material){
  for(let register=0;register<4;register++){
   const firstRow=register*12,lastRow=firstRow+11;
   const t0=rowT0(firstRow),t1=rowT1(lastRow);
-  const baseY=seatBottom(firstRow)-5.30;
+  // The first radial register meets the visible site/foundation datum.
+  // Dropping it to the generic soffit offset left buried masonry projecting
+  // below grade; with the ground hidden in inspection views those ends read
+  // as detached fragments beneath the inner arcade legs. Upper registers
+  // retain their original deep bearing drop.
+  const baseY=register===0?-.2:seatBottom(firstRow)-5.30;
   const rxA=rx0+(rx1-rx0)*t0,ryA=ry0+(ry1-ry0)*t0;
   const rxB=rx0+(rx1-rx0)*t1,ryB=ry0+(ry1-ry0)*t1;
   for(let i=0;i<wallAngles;i++){
