@@ -418,13 +418,18 @@ try {
   // through the passage rather than down onto the annular bearing slab.
   await desktop.evaluate(() => {
     const v=window.__colosseumVisualCapture;
-    v.seating.visible=true;v.caveaCourses.visible=true;v.caveaAisles.visible=false;
+    v.seating.visible=true;v.caveaCourses.visible=true;v.caveaAisles.visible=true;
     v.structural.visible=true;v.architecture.visible=false;
-    // Keep only the first-register small vomitorium shell and its matching
-    // receiving floor extension; remove unrelated cavea stairs and ring bays
-    // from this close diagnostic so the actual junction can be inspected.
+    // Keep only the first-register branch shell, its own descending stair,
+    // its annular connector and the matching receiving floor extension.
+    // These components are split between Cavea Courses, Cavea Aisles and
+    // Structure, so each owner is filtered independently.
     v.caveaCourses.traverse(o=>{
       if(o.isMesh)o.visible=/small vomitoria doorway 1 \| register 1/i.test(o.name);
+    });
+    v.caveaAisles.traverse(o=>{
+      if(o.isMesh)o.visible=/Small vomitorium 1 \| descending ring-wall stair tread|Small vomitorium 1 \| descending stair cheek|Vomitoria network \| annular gallery to branch connector 1/i.test(o.name);
+      else if(o.isGroup && /^Small vomitorium /.test(o.name))o.visible=o.name.startsWith("Small vomitorium 1 |");
     });
     v.structural.traverse(o=>{
       if(o.isMesh)o.visible=/radial floor extension for small vomitorium 1/i.test(o.name);
