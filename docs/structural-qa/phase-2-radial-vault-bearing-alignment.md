@@ -36,10 +36,23 @@ These offsets placed the annular springing boundaries and radial vault web ends 
 
 The repeated register formula has now been centralized in `threejs/src/cavea-datums.js`. Seating rows in `main.js`, radial masonry in `radial-supports.js`, annular/vault boundaries in `inner-structure.js`, and southern fragments in `southern-interior.js` all consume the same helpers. `threejs/scripts/test-cavea-datums.mjs` checks the 48 row widths, three 3 m aisle gaps, all four register boundaries and invalid row inputs. The preview workflow runs `npm test` before the production build.
 
-## Validation still required
+## Transformed-mesh bearing validation
 
-The source-coordinate correction makes the radial boundaries coincident by construction. It does not, by itself, prove that the transformed meshes have adequate volumetric intersection or that the full load path is visually convincing. The fresh Actions build/capture must pass, then the vault plan, section and oblique interface views must be inspected. No claim of completed 3D bearing validation is made until that review is done.
+Added `threejs/scripts/test-radial-vault-bearing.mjs` to the shared `npm test` command. The test builds the active inner structure, traverses the actual double-curved vault meshes, transforms their shell vertices into world space (including the upper-tier parent transform), and checks both inner and outer springing edges against their matching annular courses.
+
+The test verifies that:
+- The upper and lower shell surfaces straddle the annular course's lower bearing plane, proving a positive shell/course intersection rather than merely coincident source coordinates.
+- Sampled shell vertices lie within the corresponding elliptical annular course footprint. The footprint check uses normalized elliptical coordinates; a polar-radius test was rejected because the ellipse parameter is not the world polar angle.
+- Both springing edges are checked across the generated vault panels.
+
+**Latest validation result (19 December 2026):** `Radial vault bearing checks passed: 192 web edges and 2688 transformed shell vertices intersect their inner/outer annular springing courses.` The same workflow also passed the 48-row cavea datum checks, all 16 north/south foundation-collar service-route checks, all four arena threshold checks, production build, visual capture (41 screenshots, no capture errors), production-build verification and GitHub Pages deployment. Workflow run: `50467664355`, commit `43b916d9`.
+
+## Visual review and remaining limits
+
+The latest capture report is complete (`capture_complete: true`, `errors: []`). I manually inspected the radial-vault circulation and seating-substructure overview screenshots. They show the intended annular galleries and stepped support fabric without an obvious floating vault edge or reintroduced radial rib. These are broad overview views, not a close-up of every springing contact. The automated test validates shell/course intersection at the sampled vertices; it does not prove every transformed mesh contact, every radial partition connection, or the complete historical load path.
+
+A dedicated close-up view of each springing interface and final visual acceptance remain open. Do not treat this phase as proof that all vault-to-partition interfaces are visually accepted.
 
 ## Status
 
-Implemented on `fix/structural-reference-alignment`; build and visual validation pending.
+**Source alignment and sampled transformed-mesh bearing validation complete** on `fix/structural-reference-alignment`. Broad preview inspection is complete; exhaustive interface review and final visual acceptance remain open.
