@@ -9,11 +9,15 @@ const OUTER = [99, 83];
 const ARENA = [43, 27];
 
 function ringRadii(row) {
-  const t = row / ROWS;
-  const offset = row === 12 ? -1.25 : row === 24 ? 0 : 1.25;
+  // Keep surviving southern fragments on the same register boundaries as
+  // main.js seating and radial-supports.js partitions.
+  const aisleDepth = 3;
+  const seatRowDepth = (45 - 3 * aisleDepth) / ROWS;
+  const register = Math.floor(row / 12);
+  const t = (seatRowDepth * row + aisleDepth * register) / 45;
   return [
-    ARENA[0] + 3 + (OUTER[0] - 8 - (ARENA[0] + 3)) * t + offset,
-    ARENA[1] + 3 + (OUTER[1] - 8 - (ARENA[1] + 3)) * t + offset
+    ARENA[0] + 3 + (OUTER[0] - 8 - (ARENA[0] + 3)) * t,
+    ARENA[1] + 3 + (OUTER[1] - 8 - (ARENA[1] + 3)) * t
   ];
 }
 function normalAt(rx, rz, a) {
