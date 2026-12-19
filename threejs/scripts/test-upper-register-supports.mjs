@@ -22,12 +22,17 @@ const matched=new Set();
 for(const plinth of plinths){
   const bottom=plinth.localToWorld(new THREE.Vector3(0,-.19,0));
   assert.ok(Math.abs(bottom.y-porticoY)<1e-4,plinth.name+": plinth underside must meet the Level 5 bearing-wall head");
-  const nearest=buttresses.map(b=>{
-    const p=b.getWorldPosition(new THREE.Vector3());
-    return {b,distance:Math.hypot(p.x-bottom.x,p.z-bottom.z)};
-  }).sort((a,b)=>a.distance-b.distance)[0];
-  assert.ok(nearest&&nearest.distance<1e-4,plinth.name+": column plinth must be centred over an existing Level 3 radial buttress");
-  matched.add(nearest.b.uuid);
+  const candidates=buttresses.map(b=>{
+    b.geometry.computeBoundingBox();
+    const top=b.localToWorld(new THREE.Vector3(0,b.geometry.boundingBox.max.y,0));
+    const center=b.getWorldPosition(new THREE.Vector3());
+    return {b,topY:top.y,distance:Math.hypot(center.x-bottom.x,center.z-bottom.z)};
+  }).filter(candidate=>Math.abs(candidate.topY-bottom.y)<1e-4)
+    .sort((a,b)=>a.distance-b.distance);
+  const bearing=candidates[0];
+  assert.ok(bearing&&bearing.distance<1e-4,
+    plinth.name+": plinth underside must meet the top of a vertically coincident Level 3 radial buttress");
+  matched.add(bearing.b.uuid);
 }
 assert.equal(matched.size,plinths.length,"each Level 5 column must have its own distinct aligned radial buttress");
-console.log("Upper-register support checks passed: "+plinths.length+" Level 5 plinths bear on distinct Level 3 radial buttresses at the exact wall-head datum.");
+console.log("Upper-register support checks passed: "+plinths.length+" Level 5 plinths meet distinct Level 3 radial buttress heads at the same world-space elevation.");
