@@ -7,7 +7,8 @@ import {
   CAVEA_AISLE_DEPTH,
   caveaRowStartT,
   caveaRowEndT,
-  caveaRegisterBoundaryT
+  caveaRegisterBoundaryT,
+  cardinalStairLandingYaw
 } from "../src/cavea-datums.js";
 
 const close=(actual,expected,label)=>{
@@ -37,6 +38,21 @@ for(const row of [1,11,13,47]){
   assert.throws(()=>caveaRegisterBoundaryT(row),RangeError);
 }
 console.log("Cavea datum checks passed: 48 treads, three 3 m praecinctiones, four register boundaries.");
+
+for(let lane=0;lane<4;lane++){
+  const angle=lane*Math.PI/2;
+  const yaw=cardinalStairLandingYaw(lane);
+  const transverse=new THREE.Vector3(1,0,0).applyAxisAngle(new THREE.Vector3(0,1,0),yaw);
+  const radialDepth=new THREE.Vector3(0,0,1).applyAxisAngle(new THREE.Vector3(0,1,0),yaw);
+  const tangent=new THREE.Vector3(-Math.sin(angle),0,Math.cos(angle));
+  const radial=new THREE.Vector3(Math.cos(angle),0,Math.sin(angle));
+  close(transverse.dot(tangent),1,`lane ${lane+1} landing transverse axis`);
+  close(Math.abs(radialDepth.dot(radial)),1,`lane ${lane+1} landing radial depth axis`);
+}
+assert.throws(()=>cardinalStairLandingYaw(-1),RangeError);
+assert.throws(()=>cardinalStairLandingYaw(4),RangeError);
+console.log("Cardinal stair landing checks passed: all four landing decks are transverse to their stair routes.");
+
 
 const arenaRoot=new THREE.Group();
 const material=()=>new THREE.MeshStandardMaterial();
