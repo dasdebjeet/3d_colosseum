@@ -291,8 +291,11 @@ function buildArcadeStory(group,level,offsetY,mats){
         const radialAxis=spanVector.normalize();
         const circumferential=tangentAt(rx,ry,a);
         const center=inner.clone().add(outer).multiplyScalar(.5);
+        // Trim the intrados span to account for archRing's 820 mm
+        // extrados overhang at each end; no voussoir may project beyond
+        // either the ambulatory inner edge or the façade-side boundary.
         archRing(group,`Outer ambulatory L${level} | radial relieving arch ${i+1}`,
-          center,radialAxis,circumferential,span-.18,.42,springY,2.25,mats.concrete,20);
+          center,radialAxis,circumferential,Math.max(.25,span-1.64),.42,springY,2.25,mats.concrete,20);
       }
     }
   }else{
@@ -388,7 +391,7 @@ function buildVaultTier(group,tier,mats){
   // Radial ribs span horizontally between their concentric bearing rings.
   const galleryDatum=1.8+lower*RISE+.04;
   const spring=galleryDatum-1.10;
-  const meanRibRise=.20,junctionOverlap=.95;
+  const meanRibRise=.20;
   for(let i=0;i<BAYS;i++){
     const a0=2*Math.PI*(i+.5)/BAYS,a1=2*Math.PI*(i+1.5)/BAYS;
     const bayCenter=(a0+a1)/2;
@@ -413,7 +416,10 @@ function buildVaultTier(group,tier,mats){
     const span=chord.length(),axis=chord.normalize();
     const depthAxis=new THREE.Vector3(-axis.z,0,axis.x);
     const center=p0.clone().add(p1).multiplyScalar(.5);
-    const meshWidth=span+2*junctionOverlap;
+    // archRing adds 820 mm to each end at the extrados. Shorten its
+    // intrados width by that amount on both sides so the outer voussoir
+    // profile terminates exactly at the annular bearing-ring boundary.
+    const meshWidth=Math.max(.25,span-1.64);
     archRing(group,`Radial vault T${tier} | bay ${i+1} | keyed voussoir rib`,
       center,axis,depthAxis,meshWidth,meanRibRise,spring,2.2,mats.concrete,24);
   }
