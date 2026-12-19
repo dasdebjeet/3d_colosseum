@@ -47,12 +47,12 @@ const byIndex=(objects,pattern)=>{
 const shafts=[],capitals=[],architraves=[];
 root.traverse(object=>{
   if(!object.isMesh)return;
-  if(/^Level 5 portico \\| upper colonnade shaft \\d+ \\| over existing buttress$/.test(object.name))shafts.push(object);
-  if(/^Level 5 portico \\| column capital \\d+$/.test(object.name))capitals.push(object);
-  if(/^Level 5 portico \\| curved architrave span \\d+ \\| voussoir \\d+$/.test(object.name))architraves.push(object);
+  if(/^Level 5 portico \| upper colonnade shaft \d+ \| over existing buttress$/.test(object.name))shafts.push(object);
+  if(/^Level 5 portico \| column capital \d+$/.test(object.name))capitals.push(object);
+  if(/^Level 5 portico \| curved architrave span \d+ \| voussoir \d+$/.test(object.name))architraves.push(object);
 });
-const shaftByIndex=byIndex(shafts,/upper colonnade shaft (\\d+)/);
-const capitalByIndex=byIndex(capitals,/column capital (\\d+)/);
+const shaftByIndex=byIndex(shafts,/upper colonnade shaft (\d+)/);
+const capitalByIndex=byIndex(capitals,/column capital (\d+)/);
 const bounds=object=>{
   object.geometry.computeBoundingBox();
   return {
@@ -64,7 +64,7 @@ assert.equal(shafts.length,plinths.length,"every portico plinth must carry one c
 assert.equal(capitals.length,plinths.length,"every portico shaft must carry one capital");
 assert.ok(architraves.length>0,"the upper colonnade must have a continuous architrave run");
 for(const plinth of plinths){
-  const index=Number(plinth.name.match(/plinth (\\d+)/)[1]);
+  const index=Number(plinth.name.match(/plinth (\d+)/)[1]);
   const shaft=shaftByIndex.get(index),capital=capitalByIndex.get(index);
   assert.ok(shaft&&capital,plinth.name+": missing shaft or capital");
   const pb=bounds(plinth),sb=bounds(shaft),cb=bounds(capital);
