@@ -37,6 +37,45 @@ function orientOnEllipse(mesh, frame, radialDepth) {
 }
 
 
+
+function buildFlushTravertinePiers(group, material, rx, ry) {
+  // The inner radiating walls used occasional travertine strengthening piers
+  // set flush into the tufa masonry. Keep these as full-height, full-depth
+  // inserts rather than projecting pilasters or decorative columns.
+  const pierWidth = 0.92;
+  const pierHeight = STORY_TOP - PANEL_BOTTOM;
+  const pierDepth = WALL_DEPTH;
+  const bearingCount = 16;
+
+  for (let i = 0; i < bearingCount; i++) {
+    const angle = i * Math.PI * 2 / bearingCount;
+    // The four cardinal openings remain clear; the nearest piers are beyond
+    // the three-bay entrance shoulders.
+    if (ENTRANCE_AXES.some(axis => {
+      const delta = Math.atan2(Math.sin(angle - axis), Math.cos(angle - axis));
+      return Math.abs(delta) < BAY_ANGLE * 1.6;
+    })) continue;
+
+    const frame = ellipseFrame(rx, ry, angle);
+    const pier = new THREE.Mesh(
+      new THREE.BoxGeometry(pierWidth, pierHeight, pierDepth),
+      material
+    );
+    pier.name = `Inner wall | flush travertine strengthening pier ${i + 1}`;
+    orientOnEllipse(pier, frame, pierDepth);
+    pier.position.y = PANEL_BOTTOM + pierHeight / 2;
+    pier.castShadow = true;
+    pier.receiveShadow = true;
+    pier.userData = {
+      type: "flush travertine strengthening pier",
+      baseY: PANEL_BOTTOM,
+      topY: STORY_TOP,
+      construction: "full-depth insert, flush with tufa wall faces"
+    };
+    group.add(pier);
+  }
+}
+
 function makeOpenArchPanel(group, material, rx, ry, angle, span, openingWidth, springY, rise, label, followEllipse = false) {
   const panelBottom = PANEL_BOTTOM;
   const panelTop = STORY_TOP;
@@ -170,6 +209,7 @@ export function buildInnerWallFoundation(parent, materials) {
   // The arch panels themselves form continuous bearing legs down to the
   // foundation datum; no isolated pads or blocks remain beneath the arcade.
   buildFirstStoreyArches(foundation, materials.tufa, rx, ry);
+  buildFlushTravertinePiers(foundation, materials.pale, rx, ry);
 
   foundation.userData = {
     phase: "inner wall first storey",
@@ -185,6 +225,7 @@ export function buildInnerWallFoundation(parent, materials) {
     firstStoreyTopY: STORY_TOP,
     standardArches: WALL_REGISTER.bays - 12,
     enlargedEntrances: 4,
+    flushTravertineStrengtheningPiers: 12,
     entranceBayWidth: 3,
     panelJointOverlap: 0.10,
     cardinalEntranceGeometry: "curved to match continuous elliptical wall",
