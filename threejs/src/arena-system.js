@@ -234,8 +234,8 @@ function buildUnderstructure(parent,mats){
   // annular structure. It replaces the isolated oversized basement raft.
   ellipseRingWithRadialPassages(group,"Arena foundation | elliptical bearing collar with service openings",
     45.5,29.5,39.8,23.8,-5.72,.82,mats.concrete,PASSAGE_XS,1.28);
-  ellipseRing(group,"Hypogeum | perimeter service ambulatory floor",
-    39.6,23.6,36.6,20.6,-5.18,.16,mats.pale);
+  ellipseRingWithRadialPassages(group,"Hypogeum | perimeter service ambulatory floor with lateral passage openings",
+    39.6,23.6,36.6,20.6,-5.18,.16,mats.pale,PASSAGE_XS,1.28);
   buildConcentricHypogeumWalls(group,mats);
 
   // The central service spine is the primary distribution route. Its side
