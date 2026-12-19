@@ -131,6 +131,14 @@ The following ownership map was checked against the active scene assembly in `th
 - Expected result: one northern wall/pier owner, plus southern collapse fragments from `southern-interior.js`, with no northern gap.
 - Validation still required: fresh Actions build and visual captures, then manual inspection of north/south structure, ring-wall continuity, section view and the radial-vault junctions.
 
+## Preview inspection — Phase 2 datum-alignment build
+
+The successful preview from run `50445414007` (commit `48d2200`) was downloaded and manually inspected. The production build and both Pages deployment jobs passed, and the capture report contains 41 screenshots with no reported browser errors.
+
+The broad oblique and section captures show the cavea, annular galleries and vault tiers in the scene. However, the north-only structural screenshot (`40-north-structure-only.png`) is entirely blank. This was a capture-script selection bug: it filtered for a `North interior |` mesh-name prefix, while intact northern annular structure is owned by `inner-structure.js` and uses `Ambulacrum ...` names. The geometry was therefore hidden by the diagnostic rather than absent from the model.
+
+The capture filter is corrected in `threejs/scripts/capture-visual-previews.mjs`: the north-facing inspection now retains all structural meshes except explicitly named southern-collapse fragments. A new build is required to inspect this view. The blank image is not treated as evidence of a geometry defect, and no geometric acceptance is claimed from it.
+
 ## Phase 2 — radial partition and vault-bearing datum alignment
 
 **Status: source-coordinate correction implemented; fresh preview and transformed-mesh validation pending.**
