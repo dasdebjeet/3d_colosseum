@@ -1,6 +1,5 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { buildPrimaryFacade } from "./primary-facade.js";
 import { buildInnerStructure } from "./inner-structure.js";
 import { buildRadialSupports } from "./radial-supports.js";
 import { buildSouthernInterior } from "./southern-interior.js";
@@ -838,7 +837,6 @@ function site() {
   groundMesh=new THREE.Mesh(new THREE.CircleGeometry(132,160),mats.ground);
   groundMesh.name="Site | ground plane";
   groundMesh.rotation.x=-Math.PI/2; groundMesh.position.y=-.2; groundMesh.receiveShadow=true; architecture.add(groundMesh);
-  buildPrimaryFacade(outerFacade, mats);
   buildInnerStructure(structural, mats); buildRadialSupports(structural, mats);
   buildSouthernInterior(structural, mats);
   cavea();
@@ -905,13 +903,6 @@ document.querySelector("#toggle-wireframe").addEventListener("click",e=>{
 document.querySelector("#toggle-seating").addEventListener("click",e=>{
   const active=e.currentTarget.getAttribute("aria-pressed")!=="true";
   e.currentTarget.setAttribute("aria-pressed",String(active)); seating.visible=active; if(visualCapture)renderer.render(scene,camera);
-});
-document.querySelector("#toggle-outer-wall").addEventListener("click",e=>{
-  const active=e.currentTarget.getAttribute("aria-pressed")!=="true";
-  e.currentTarget.setAttribute("aria-pressed",String(active));
-  outerFacade.visible=active;
-  e.currentTarget.textContent=active?"Outer wall":"Show outer wall";
-  if(visualCapture)renderer.render(scene,camera);
 });
 document.querySelector("#toggle-structure").addEventListener("click",e=>{
   const active=e.currentTarget.getAttribute("aria-pressed")!=="true";
