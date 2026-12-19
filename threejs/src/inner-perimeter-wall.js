@@ -35,7 +35,19 @@ function point(angle, offset = 0) {
   };
 }
 
-function tangentYaw(angle) {\n  return Math.atan2(-RY * Math.cos(angle), -RX * Math.sin(angle));\n}\n\nfunction tangentOffsetPoint(angle, distance) {\n  const p = point(angle);\n  const tx = -RX * Math.sin(angle);\n  const tz = RY * Math.cos(angle);\n  const length = Math.hypot(tx, tz);\n  return { x: p.x + distance * tx / length, z: p.z + distance * tz / length };\n}\n\nfunction isInSouthLoss(angle) {
+function tangentYaw(angle) {
+  return Math.atan2(-RY * Math.cos(angle), -RX * Math.sin(angle));
+}
+
+function tangentOffsetPoint(angle, distance) {
+  const p = point(angle);
+  const tx = -RX * Math.sin(angle);
+  const tz = RY * Math.cos(angle);
+  const length = Math.hypot(tx, tz);
+  return { x: p.x + distance * tx / length, z: p.z + distance * tz / length };
+}
+
+function isInSouthLoss(angle) {
   return angle > SOUTH_START && angle < SOUTH_END;
 }
 
@@ -119,7 +131,6 @@ export function buildInnerPerimeterWall(group, mats) {
   // The 8.4 m clear opening deliberately exceeds the stair throat, leaving
   // generous shoulders and preventing the new wall from pinching circulation.
   MAIN_STAIRS.forEach((angle, index) => {
-    if (isInSouthLoss(angle)) return;
     addPortalPier(wall, angle, -1, mats.pale,
       `Wall A | main stair entrance ${index + 1} | left jamb`);
     addPortalPier(wall, angle, 1, mats.pale,
