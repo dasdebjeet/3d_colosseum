@@ -4,6 +4,7 @@ const DEG = THREE.MathUtils.degToRad;
 const SOUTH_START = DEG(195);
 const SOUTH_END = DEG(345);
 const BEARING = .72;
+const BEARING_BASE_WIDTH = 3.45;
 const ROWS = 48;
 const OUTER = [99, 83];
 const ARENA = [43, 27];
@@ -52,6 +53,10 @@ function southernBay(i, level) {
 
 const NORTH_START = DEG(15);
 const NORTH_END = DEG(165);
+// Bearing bases run continuously across the full intact northern half.
+// Keep this separate from the narrower restored-wall sector above.
+const NORTH_BASE_START = DEG(0);
+const NORTH_BASE_END = DEG(180);
 
 
 function sectorBay(i, level, start, end) {
@@ -72,10 +77,12 @@ function addContinuousWhiteBearingBase(group, mats, level, row, baseY, start, en
   // One uninterrupted bearing course beneath each stacked arcade level.
   // Match the radial width of the existing white pier footings on either side.
   const [rx, rz] = ringRadii(row);
-  const innerOffset = BEARING - 3.45 / 2;
-  const outerOffset = BEARING + 3.45 / 2;
+  const innerOffset = BEARING - BEARING_BASE_WIDTH / 2;
+  const outerOffset = BEARING + BEARING_BASE_WIDTH / 2;
   const thickness = .48;
-  const steps = 240;
+  // A single closed annular-sector solid: no bay gaps, omitted end bays,
+  // or per-pier blocks interrupt the bearing course.
+  const steps = 360;
   const vertices = [];
   const indices = [];
   const point = (offset, angle, y) => {
@@ -115,7 +122,7 @@ function addContinuousWhiteBearingBase(group, mats, level, row, baseY, start, en
   geometry.computeVertexNormals();
   geometry.computeBoundingSphere();
   const base = new THREE.Mesh(geometry, mats.pale);
-  base.name = `${label} interior | Level ${level} | continuous white bearing base | 3.45 m wide`;
+  base.name = `${label} interior | Level ${level} | continuous white bearing base | ${BEARING_BASE_WIDTH.toFixed(2)} m wide`;
   base.castShadow = true;
   base.receiveShadow = true;
   group.add(base);
@@ -144,7 +151,7 @@ function addLoadBearingPiers(group, mats, level, row, yBottom, bayForIndex = sou
     group.add(pier);
 
     const footing = new THREE.Mesh(
-      new THREE.BoxGeometry(2.65, .48, 3.45),
+      new THREE.BoxGeometry(2.65, .48, BEARING_BASE_WIDTH),
       mats.pale
     );
     footing.name = `${label} interior | Level ${level} | bearing pier footing | bay ${i + 1}`;
@@ -204,7 +211,7 @@ export function buildSouthernInterior(group, mats) {
     { level: 3, row: 36, bottom: 19.24, top: 19.98 }
   ];
   for (const item of levels) {
-    addContinuousWhiteBearingBase(group, mats, item.level, item.row, item.bottom, NORTH_START, NORTH_END, "North");
+    addContinuousWhiteBearingBase(group, mats, item.level, item.row, item.bottom, NORTH_BASE_START, NORTH_BASE_END, "North");
     // Mirror the southern bearing system into the intact north on the same
     // 80-bay register, with matching walls, supports and grade-connected feet.
     addLoadBearingPiers(group, mats, item.level, item.row, item.bottom, northernBay, "North");
