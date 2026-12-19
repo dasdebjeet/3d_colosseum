@@ -208,9 +208,13 @@ function buildArcadeStory(group,level,offsetY,mats){
   const storeyBase=(level-1)*12*RISE+offsetY;
   const galleryZ=1.8+row*RISE+.04+offsetY;
   const spring=galleryZ-3, floorTop=1.84+storeyBase;
+  // Complete the brown Level 2 central bearing base through the same
+  // southern gap, joining the two radial-partition boundaries into a
+  // continuous 360-degree annular base. Other levels retain the collapse cut.
+  const centralBearingOpenSector=(level===2&&offsetY<.01)?null:openSector;
   annularFloor(group,`Ambulacrum L${level} | central annular bearing floor`,
     rx+BEARING-1.55,ry+BEARING-1.55,rx+BEARING+1.55,ry+BEARING+1.55,
-    floorTop,1.06,mats.tufa,Math.max(640,BAYS*8),false,openSector);
+    floorTop,1.06,mats.tufa,Math.max(640,BAYS*8),false,centralBearingOpenSector);
   // The radial vomitoria rise with the cavea. Set each annular walking
   // surface from the same radial/elevation profile so the corridor junction
   // meets the radial passage at its actual height rather than the lower
