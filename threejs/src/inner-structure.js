@@ -43,11 +43,16 @@ function addBlock(group,name,center,tangent,normal,w,d,h,material){
   o.position.copy(center);o.rotation.y=Math.atan2(-tangent.z,tangent.x);
   o.castShadow=true;o.receiveShadow=true;group.add(o);return o;
 }
-function annularFloor(group,name,rx0,ry0,rx1,ry1,y,thickness,material,segments=640,radialThroat=false,openSector=null,includeSector=null,excludeSectors=[]){
+function annularFloor(group,name,rx0,ry0,rx1,ry1,y,thickness,material,segments=640,radialThroat=false,openSector=null,includeSector=null,excludeSectors=[],clipSector=null,clippedOuterRadii=null){
   const v=[],idx=[],stride=segments+1;
   for(const yy of [y-thickness,y]){
-    for(const [rx,ry] of [[rx0,ry0],[rx1,ry1]]){
-      for(let i=0;i<=segments;i++){const a=i/segments*Math.PI*2;v.push(rx*Math.cos(a),yy,ry*Math.sin(a));}
+    for(const [ri,[rx,ry]] of [[rx0,ry0],[rx1,ry1]].entries()){
+      for(let i=0;i<=segments;i++){
+        const a=i/segments*Math.PI*2;
+        const clipped=ri===1&&clipSector&&clippedOuterRadii&&a>=clipSector[0]&&a<=clipSector[1];
+        const drawRx=clipped?clippedOuterRadii[0]:rx,drawRy=clipped?clippedOuterRadii[1]:ry;
+        v.push(drawRx*Math.cos(a),yy,drawRy*Math.sin(a));
+      }
     }
   }
   const f=(a,b,c,d)=>idx.push(a,b,c,a,c,d);
@@ -259,14 +264,14 @@ function buildArcadeStory(group,level,offsetY,mats){
     const facadeInnerRy=83*facadeScale-3.2;
     const ambulatoryInnerRx=rx+BEARING+1.4;
     const ambulatoryInnerRy=ry+BEARING+1.4;
-    // The northern outer gallery terminates at the hanging-edge line of the
-    // radial partitions. Do not continue its walking slab outward into the
-    // unsupported bay between those edges and the façade; retain the supported
-    // south/east/west runs and all radial partitions and bearing masonry.
-    const northHangingEdgeCut=[THREE.MathUtils.degToRad(15),THREE.MathUtils.degToRad(165)];
+    // In the north, keep the outer ambulatory deck only as far as the
+    // outside edge of the seating/cavea. The unsupported strip beyond that
+    // boundary is removed, while the floor inside the seating edge remains.
+    const northSeatingEdge=[THREE.MathUtils.degToRad(15),THREE.MathUtils.degToRad(165)];
+    const [northSeatOuterRx,northSeatOuterRy]=ringRadii(48);
     annularFloor(group,`Ambulacrum L${level} | outer ambulatory floor to façade inner face`,
       ambulatoryInnerRx,ambulatoryInnerRy,facadeInnerRx,facadeInnerRy,
-      corridorY,.52,mats.pale,Math.max(960,BAYS*12),false,openSector,null,[northHangingEdgeCut]);
+      corridorY,.52,mats.pale,Math.max(960,BAYS*12),false,openSector,null,[],northSeatingEdge,[northSeatOuterRx,northSeatOuterRy]);
 
     // The uppermost ring must not project outward on unsupported hanging
     // relieving arches. Lower gallery decks retain their radial relieving arches.
