@@ -5,8 +5,7 @@ import { OUTER_RECEIVING_DATUM, WALL_REGISTER } from "./wall-geometry-register.j
 // legacy wall generators. The datum is deliberately ground level, not the
 // fourth radial-register elevation.
 const BASE_Y = -0.2;
-const FOOTING_TOP = 0.55;
-const PANEL_BOTTOM = FOOTING_TOP - 0.12;
+const PANEL_BOTTOM = BASE_Y;
 // Keep this as one real storey. Later storeys will be added as separate
 // bearing levels rather than stretching this arcade to the cavea height.
 const STORY_TOP = 10.50;
@@ -37,22 +36,6 @@ function orientOnEllipse(mesh, frame, radialDepth) {
   mesh.position.copy(frame.point).addScaledVector(frame.normal, radialDepth / 2);
 }
 
-function buildBearingPads(group, material, rx, ry) {
-  const geometry = new THREE.BoxGeometry(1.72, FOOTING_TOP - BASE_Y, WALL_DEPTH + 0.8);
-  for (let i = 0; i < WALL_REGISTER.bays; i++) {
-    const angle = (i + 0.5) * BAY_ANGLE;
-    const frame = ellipseFrame(rx, ry, angle);
-    const pad = new THREE.Mesh(geometry, material);
-    pad.name = `Inner wall base | footing pier pad ${i + 1} | first-storey bay junction`;
-    pad.position.set(frame.point.x, (BASE_Y + FOOTING_TOP) / 2, frame.point.z);
-    orientOnEllipse(pad, frame, WALL_DEPTH + 0.8);
-    pad.position.y = (BASE_Y + FOOTING_TOP) / 2;
-    pad.castShadow = true;
-    pad.receiveShadow = true;
-    pad.userData = { type: "discrete pier footing", baseY: BASE_Y, topY: FOOTING_TOP };
-    group.add(pad);
-  }
-}
 
 function makeOpenArchPanel(group, material, rx, ry, angle, span, openingWidth, springY, rise, label, followEllipse = false) {
   const panelBottom = PANEL_BOTTOM;
@@ -184,7 +167,8 @@ export function buildInnerWallFoundation(parent, materials) {
   const rx = OUTER_RECEIVING_DATUM.rx + 1.5;
   const ry = OUTER_RECEIVING_DATUM.ry + 1.5;
 
-  buildBearingPads(foundation, materials.concrete, rx, ry);
+  // The arch panels themselves form continuous bearing legs down to the
+  // foundation datum; no isolated pads or blocks remain beneath the arcade.
   buildFirstStoreyArches(foundation, materials.tufa, rx, ry);
 
   foundation.userData = {
@@ -195,10 +179,9 @@ export function buildInnerWallFoundation(parent, materials) {
     entranceArchSpring: ENTRANCE_SPRING,
     entranceArchRise: ENTRANCE_RISE,
     pierAlignment: "radial partition axes at half-bay centres",
-    construction: "new independent ground-up geometry",
+    construction: "continuous first-storey masonry legs integrated to the ground foundation datum",
     planDatum: "outside end of radial partition register 4, with 1.5 m receiving overlap",
     baseY: BASE_Y,
-    footingTopY: FOOTING_TOP,
     firstStoreyTopY: STORY_TOP,
     standardArches: WALL_REGISTER.bays - 12,
     enlargedEntrances: 4,
@@ -206,7 +189,7 @@ export function buildInnerWallFoundation(parent, materials) {
     panelJointOverlap: 0.10,
     cardinalEntranceGeometry: "curved to match continuous elliptical wall",
     entranceAxesDegrees: [0, 90, 180, 270],
-    openings: "fully open through-arches; radial partitions remain visible behind them",
+    openings: "fully open through-arches; arch legs continue uninterrupted to the foundation datum; radial partitions remain visible behind them",
     upperWallStories: "not built"
   };
 
