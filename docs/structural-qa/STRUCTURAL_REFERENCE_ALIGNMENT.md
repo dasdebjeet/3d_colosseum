@@ -164,6 +164,18 @@ The capture filter is corrected in `threejs/scripts/capture-visual-previews.mjs`
 - Decision: do not spend more time on dedicated camera variants or alter the vomitorium geometry without a concrete defect visible in the full model. The later side-elevation experiment was a poor isolated diagnostic and was removed from the acceptance capture set.
 - No perimeter wall files, radial-vault geometry, cardinal stair count or user controls were changed.
 
+## Phase 5 — hypogeum foundation and service-passage continuity
+
+**Status: two passage interfaces corrected and preview-validated; broader arena/podium acceptance remains open.**
+
+- Audited the active `arena-system.js` route network against the foundation collar and perimeter service ambulatory floor.
+- Found that both horizontal annular elements were solid across the sixteen north/south lateral passage crossings, even though the concentric hypogeum wall arcs already had passage openings.
+- Replaced the solid collar and service floor with segmented annular geometry. Both retain their original ellipse dimensions, elevations and thicknesses; each now has sixteen 2.56 m openings aligned to the eight lift x-coordinates and both passage directions.
+- Extended `threejs/scripts/test-cavea-datums.mjs` to build the active arena system and assert that no generated segment's x bounds intrude into any of the sixteen passage bands on either ring.
+- Workflow `50464904753` passed the expanded regression test, production build, complete visual capture and Pages deployment. The capture report had `capture_complete: true` and no browser errors. Manually inspected `27-hypogeum-plan.png`, `28-hypogeum-side-section.png` and `30-arena-hypogeum-section.png`; the route crossings remain visibly open.
+- Detailed dimensions, reference basis, test and limitations: [Phase 5 hypogeum foundation and service-passage continuity](phase-5-hypogeum-foundation-and-service-passage-continuity.md).
+- Limitation: this confirms geometric clearance, not structural load transfer around the interrupted collar. No dedicated arch/lintel system or engineering calculation has been added. The rest of the arena/podium acceptance remains open.
+
 ## Implementation sequence
 
 | Phase | Work | Required evidence |
