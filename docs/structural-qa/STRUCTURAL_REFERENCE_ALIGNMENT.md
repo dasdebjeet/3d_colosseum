@@ -185,6 +185,13 @@ The capture filter is corrected in `threejs/scripts/capture-visual-previews.mjs`
 - Detailed dimensions, exact checks and remaining visual/engineering limits: [Phase 6 upper-register portico support stack](phase-6-upper-register-support-stack.md).
 - Status: automated contact check complete; dedicated close-up visual acceptance and complete north/south transition review remain open. No portico geometry was changed.
 
+### Phase 6 continuation — radial stair-support continuity audit
+
+- Added `threejs/scripts/test-radial-support-continuity.mjs` to the shared `npm test` command.
+- The regression builds the active radial-support system and checks the expected 32 piers, 32 capstones, 8 foundation shoes, 24 gallery cross-heads and 18 intact-lane relieving arches.
+- It checks transformed bounding-box intersections for pier/capstone, pier/foundation-shoe, cross-head/pier and relieving-arch/adjacent-pier interfaces.
+- Detailed scope and limitations: [Radial stair-support continuity audit](radial-stair-support-continuity-audit.md).
+- Status: regression added; execution in a fresh branch workflow and manual visual review remain pending. No radial-support geometry was changed.
 ## Implementation sequence
 
 | Phase | Work | Required evidence |
