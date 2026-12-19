@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { caveaRegisterBoundaryT } from "./cavea-datums.js";
 
 const DEG = THREE.MathUtils.degToRad;
 const SOUTH_START = DEG(195);
@@ -9,12 +10,8 @@ const OUTER = [99, 83];
 const ARENA = [43, 27];
 
 function ringRadii(row) {
-  // Keep surviving southern fragments on the same register boundaries as
-  // main.js seating and radial-supports.js partitions.
-  const aisleDepth = 3;
-  const seatRowDepth = (45 - 3 * aisleDepth) / ROWS;
-  const register = Math.floor(row / 12);
-  const t = (seatRowDepth * row + aisleDepth * register) / 45;
+  // Keep southern fragments on the shared seating/partition register datum.
+  const t = caveaRegisterBoundaryT(row);
   return [
     ARENA[0] + 3 + (OUTER[0] - 8 - (ARENA[0] + 3)) * t,
     ARENA[1] + 3 + (OUTER[1] - 8 - (ARENA[1] + 3)) * t
