@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import * as THREE from "three";
+import { buildArenaSystem } from "../src/arena-system.js";
 import {
   CAVEA_RADIAL_SPAN,
   CAVEA_SEAT_ROW_DEPTH,
@@ -35,3 +37,26 @@ for(const row of [1,11,13,47]){
   assert.throws(()=>caveaRegisterBoundaryT(row),RangeError);
 }
 console.log("Cavea datum checks passed: 48 treads, three 3 m praecinctiones, four register boundaries.");
+
+const arenaRoot=new THREE.Group();
+const material=()=>new THREE.MeshStandardMaterial();
+const arenaMaterials={wood:material(),concrete:material(),pale:material(),tufa:material(),dark:material()};
+const arena=buildArenaSystem(arenaRoot,arenaMaterials);
+const collar=arena.hypogeum.getObjectByName("Arena foundation | elliptical bearing collar with service openings");
+assert.ok(collar,"active arena foundation collar exists");
+assert.equal(collar.userData.northSouthPassageCount,16,"eight lift-aligned routes open north and south");
+assert.equal(collar.userData.passageOpenings,16,"all sixteen lateral passages have foundation openings");
+assert.equal(collar.userData.segmentedAroundServicePassages,true,"collar is segmented around service routes");
+assert.equal(collar.children.length,collar.userData.segmentCount,"all collar bearing segments are present");
+const passageXs=[-28,-20,-12,-4,4,12,20,28];
+for(const segment of collar.children){
+  segment.geometry.computeBoundingBox();
+  const minX=segment.geometry.boundingBox.min.x;
+  const maxX=segment.geometry.boundingBox.max.x;
+  for(const x of passageXs){
+    const openingMin=x-1.28,openingMax=x+1.28;
+    assert.ok(maxX<=openingMin+1e-4||minX>=openingMax-1e-4,
+      `foundation segment ${segment.name} must not cross passage opening at x=${x}`);
+  }
+}
+console.log("Arena foundation checks passed: all 16 north/south service passages remain open through the bearing collar.");
