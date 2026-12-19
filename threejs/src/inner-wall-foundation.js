@@ -81,67 +81,97 @@ function buildFlushTravertinePiers(group, material, rx, ry) {
 }
 
 function addBrickArchRing(group, material, rx, ry, angle, openingWidth, springY, rise, label, followEllipse = false) {
-  // A shallow brick-faced archivolt follows the intrados of the load-bearing
-  // opening. It is a masonry ring, not a separate decorative arch or column.
+  // Build the archivolt as individual wedge-shaped Roman brick voussoirs.
+  // Small mortar joints separate the radial blocks while the ring remains
+  // structurally continuous in silhouette and follows the curved wall face.
   const half = openingWidth / 2;
   const band = 0.34;
-  const shape = new THREE.Shape();
-  shape.moveTo(-half - band, springY);
-  shape.quadraticCurveTo(0, springY + rise + band, half + band, springY);
-  shape.lineTo(half, springY);
-  shape.quadraticCurveTo(0, springY + rise, -half, springY);
-  shape.closePath();
-
-  const geometry = new THREE.ExtrudeGeometry(shape, {
-    depth: 0.14,
-    bevelEnabled: false,
-    curveSegments: 20,
-    steps: 1
-  });
+  const segments = 18;
+  const angularGap = 0.012;
   const frame = ellipseFrame(rx, ry, angle);
-  if (followEllipse) {
-    const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
-    const positions = geometry.attributes.position;
-    const point = new THREE.Vector3();
-    const normal = new THREE.Vector3();
-    for (let i = 0; i < positions.count; i++) {
-      const localX = positions.getX(i);
-      const localY = positions.getY(i);
-      const depth = positions.getZ(i);
-      const vertexAngle = angle + localX / tangentRadius;
-      point.set(rx * Math.cos(vertexAngle), 0, ry * Math.sin(vertexAngle));
-      normal.set(Math.cos(vertexAngle) / rx, 0, Math.sin(vertexAngle) / ry).normalize();
-      positions.setXYZ(i,
-        point.x + normal.x * (WALL_DEPTH / 2 + 0.025 - depth),
-        localY,
-        point.z + normal.z * (WALL_DEPTH / 2 + 0.025 - depth)
-      );
-    }
-    positions.needsUpdate = true;
-    geometry.computeVertexNormals();
-    geometry.computeBoundingBox();
-    geometry.computeBoundingSphere();
-  } else {
-    geometry.computeVertexNormals();
-  }
+  const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
 
-  const ring = new THREE.Mesh(geometry, material);
-  ring.name = label + " | brick archivolt";
-  if (!followEllipse) {
-    const basis = new THREE.Matrix4().makeBasis(
-      frame.tangent, new THREE.Vector3(0, 1, 0), frame.inward
-    );
-    ring.quaternion.setFromRotationMatrix(basis);
-    ring.position.copy(frame.point).addScaledVector(frame.normal, WALL_DEPTH / 2 + 0.025);
+  const archPoint = (theta, offset) => new THREE.Vector2(
+    (half + offset) * Math.cos(theta),
+    springY + (rise + offset) * Math.sin(theta)
+  );
+
+  for (let i = 0; i < segments; i++) {
+    const step = Math.PI / segments;
+    const thetaA = Math.PI - i * step - angularGap / 2;
+    const thetaB = Math.PI - (i + 1) * step + angularGap / 2;
+    if (thetaA <= thetaB) continue;
+    const shape = new THREE.Shape();
+    const outerSteps = 3;
+    const innerSteps = 3;
+    const firstOuter = archPoint(thetaA, band);
+    shape.moveTo(firstOuter.x, firstOuter.y);
+    for (let j = 1; j <= outerSteps; j++) {
+      const t = THREE.MathUtils.lerp(thetaA, thetaB, j / outerSteps);
+      const p = archPoint(t, band);
+      shape.lineTo(p.x, p.y);
+    }
+    const lastInner = archPoint(thetaB, 0);
+    shape.lineTo(lastInner.x, lastInner.y);
+    for (let j = 1; j <= innerSteps; j++) {
+      const t = THREE.MathUtils.lerp(thetaB, thetaA, j / innerSteps);
+      const p = archPoint(t, 0);
+      shape.lineTo(p.x, p.y);
+    }
+    shape.closePath();
+
+    const geometry = new THREE.ExtrudeGeometry(shape, {
+      depth: 0.18,
+      bevelEnabled: false,
+      curveSegments: 4,
+      steps: 1
+    });
+
+    if (followEllipse) {
+      const positions = geometry.attributes.position;
+      const point = new THREE.Vector3();
+      const normal = new THREE.Vector3();
+      for (let vertex = 0; vertex < positions.count; vertex++) {
+        const localX = positions.getX(vertex);
+        const localY = positions.getY(vertex);
+        const depth = positions.getZ(vertex);
+        const vertexAngle = angle + localX / tangentRadius;
+        point.set(rx * Math.cos(vertexAngle), 0, ry * Math.sin(vertexAngle));
+        normal.set(Math.cos(vertexAngle) / rx, 0, Math.sin(vertexAngle) / ry).normalize();
+        positions.setXYZ(vertex,
+          point.x + normal.x * (WALL_DEPTH / 2 + 0.025 - depth),
+          localY,
+          point.z + normal.z * (WALL_DEPTH / 2 + 0.025 - depth)
+        );
+      }
+      positions.needsUpdate = true;
+      geometry.computeVertexNormals();
+      geometry.computeBoundingBox();
+      geometry.computeBoundingSphere();
+    } else {
+      geometry.computeVertexNormals();
+    }
+
+    const voussoir = new THREE.Mesh(geometry, material);
+    voussoir.name = label + ` | brick voussoir ${i + 1}`;
+    if (!followEllipse) {
+      const basis = new THREE.Matrix4().makeBasis(
+        frame.tangent, new THREE.Vector3(0, 1, 0), frame.inward
+      );
+      voussoir.quaternion.setFromRotationMatrix(basis);
+      voussoir.position.copy(frame.point).addScaledVector(frame.normal, WALL_DEPTH / 2 + 0.025);
+    }
+    voussoir.position.y = PANEL_BOTTOM;
+    voussoir.castShadow = true;
+    voussoir.receiveShadow = true;
+    voussoir.userData = {
+      type: "radial brick arch voussoir",
+      construction: "individual wedge-shaped brick block in load-bearing archivolt",
+      segment: i + 1,
+      segmentCount: segments
+    };
+    group.add(voussoir);
   }
-  ring.position.y = PANEL_BOTTOM;
-  ring.castShadow = true;
-  ring.receiveShadow = true;
-  ring.userData = {
-    type: "brick-faced structural arch ring",
-    construction: "thin brick archivolt integrated against the tufa arch face"
-  };
-  group.add(ring);
 }
 
 function addTravertineImposts(group, material, rx, ry, angle, openingWidth, springY, label) {
