@@ -78,7 +78,7 @@ function addPortalArch(group, angle, clearWidth, material, label) {
 }
 
 function addPortalPier(group, angle, side, material, label) {
-  const p = tangentOffsetPoint(angle, side * (MAIN_CLEAR_WIDTH * 0.5 + 0.55));
+  const p = tangentOffsetPoint(angle, side * (MAIN_CLEAR_WIDTH * 0.5 + 0.675));
   const geometry = new THREE.BoxGeometry(1.35, WALL_TOP - WALL_BASE, WALL_DEPTH + 0.35);
   const pier = new THREE.Mesh(geometry, material);
   pier.name = label;
