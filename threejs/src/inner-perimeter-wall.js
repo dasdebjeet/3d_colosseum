@@ -75,9 +75,9 @@ function addArchedSegment(group, name, a0, a1, material, y0, y1, windowLevel = f
     const sill = y0 + height * 0.25;
     const head = y0 + height * 0.76;
     opening.moveTo(-winHalf, sill);
-    opening.lineTo(-winHalf, head);
-    opening.lineTo(winHalf, head);
     opening.lineTo(winHalf, sill);
+    opening.lineTo(winHalf, head);
+    opening.lineTo(-winHalf, head);
   } else {
     opening.moveTo(-innerHalf, y0 - 0.08);
     opening.lineTo(innerHalf, y0 - 0.08);
