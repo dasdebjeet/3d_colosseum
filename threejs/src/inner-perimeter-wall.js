@@ -75,10 +75,14 @@ function addArchedSegment(group, name, a0, a1, material) {
   shape.closePath();
 
   const opening = new THREE.Path();
+  // Hole contours must run opposite to the outer profile. Reversing this
+  // path is essential: with matching winding Three.js may triangulate the
+  // opening as solid material, which is why the previous "arches" read as
+  // flat lintels in the structural captures.
   opening.moveTo(-innerHalf, baseY - 0.08);
-  opening.lineTo(-innerHalf, springY);
-  opening.quadraticCurveTo(0, crownY, innerHalf, springY);
   opening.lineTo(innerHalf, baseY - 0.08);
+  opening.lineTo(innerHalf, springY);
+  opening.quadraticCurveTo(0, crownY, -innerHalf, springY);
   opening.closePath();
   shape.holes.push(opening);
 
@@ -170,8 +174,11 @@ function addPortal(group, angle, width, material, label) {
   const shape = new THREE.Shape();
   shape.moveTo(-outerHalf, 0); shape.quadraticCurveTo(0, outerRise * 1.95, outerHalf, 0); shape.lineTo(-outerHalf, 0);
   const hole = new THREE.Path();
-  hole.moveTo(-innerHalf, -0.03); hole.lineTo(-innerHalf, 0);
-  hole.quadraticCurveTo(0, innerRise * 1.95, innerHalf, 0); hole.lineTo(innerHalf, -0.03); hole.closePath();
+  // Opposite winding to the outer arch contour keeps the stair portal
+  // genuinely open after ExtrudeGeometry triangulation.
+  hole.moveTo(innerHalf, -0.03); hole.lineTo(innerHalf, 0);
+  hole.quadraticCurveTo(0, innerRise * 1.95, -innerHalf, 0);
+  hole.lineTo(-innerHalf, -0.03); hole.closePath();
   shape.holes.push(hole);
   const depth = WALL_REGISTER.wallDepth + 0.5;
   const geometry = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 28 });
