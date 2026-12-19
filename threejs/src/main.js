@@ -481,7 +481,7 @@ function cavea() {
         if(row<door.rowStart||row>=door.rowStart+5)continue;
         const rowCenterRx=(innerRx+outerRx)*.5,rowCenterRy=(innerRy+outerRy)*.5;
         const doorMidRow=door.rowStart+2.5,doorRegister=Math.floor(door.rowStart/12);
-        const doorMidT=(seatRowDepth*doorMidRow+aisleDepth*doorRegister)/P.seatRadialSpan;
+        const doorMidT=(seatRowDepth*doorMidRow+3.0*doorRegister)/P.seatRadialSpan;
         const doorMidRx=rx0+(rx1-rx0)*doorMidT,doorMidRy=ry0+(ry1-ry0)*doorMidT;
         const {tangent:doorTangent}=smallVomitoriumBasis(doorMidRx,doorMidRy,door.angle);
         const [halfDoorNegative,halfDoorPositive]=ellipseAngleBoundsForTangentWidth(rowCenterRx,rowCenterRy,door.angle,1.15,doorTangent);
@@ -503,7 +503,7 @@ function cavea() {
         if(row<door.rowStart+4||row>=door.rowStart+12)continue;
         const rowCenterRx=(innerRx+outerRx)*.5,rowCenterRy=(innerRy+outerRy)*.5;
         const doorMidRow=door.rowStart+2.5,doorRegister=Math.floor(door.rowStart/12);
-        const doorMidT=(seatRowDepth*doorMidRow+aisleDepth*doorRegister)/P.seatRadialSpan;
+        const doorMidT=(seatRowDepth*doorMidRow+3.0*doorRegister)/P.seatRadialSpan;
         const doorMidRx=rx0+(rx1-rx0)*doorMidT,doorMidRy=ry0+(ry1-ry0)*doorMidT;
         const {tangent:doorTangent}=smallVomitoriumBasis(doorMidRx,doorMidRy,door.angle);
         const [halfAisleNegative,halfAislePositive]=ellipseAngleBoundsForTangentWidth(rowCenterRx,rowCenterRy,door.angle,1.15,doorTangent);
