@@ -173,13 +173,17 @@ export function buildRadialSupports(group,mats){
  // intact north/east/west lanes, its paired pier lines are joined by sloped
  // masonry ties that remain visible through the collapsed outer perimeter.
  const lanes=[0,Math.PI/2,Math.PI,Math.PI*1.5],segments=72,thickness=1.35,halfWidth=8.2;
+ // Put the three principal stair-support columns directly beneath the three
+ // annular bearing courses (rows 12, 24 and 36). The former quarter-span
+ // positions sat between those courses, leaving the columns disconnected
+ // from the ring bases and relying on nearby cross-heads to bridge the gap.
+ const bearingRows=[12,24,36];
  for(let lane=0;lane<lanes.length;lane++){
-  const a=lanes[lane],lift=lane===1?-.30:0,tangent=[-Math.sin(a),Math.cos(a)];
+  const a=lanes[lane],lift=0,tangent=[-Math.sin(a),Math.cos(a)];
   for(const side of [-1,1]){
-   const supportCount=4,firstT=.10,lastT=.90;
    const piers=[];
-   for(let i=0;i<supportCount;i++){
-    const t=firstT+(lastT-firstT)*(i+.5)/supportCount;
+   for(let i=0;i<bearingRows.length;i++){
+    const t=bearingRows[i]/ROWS;
     piers.push(radialPier(group,
      `Radial stair support | lane ${lane+1} | ${side<0?"left":"right"} | masonry pier ${i+1}`,
      a,t,rx0,ry0,rx1,ry1,side,lift,mats.tufa));
