@@ -1,0 +1,146 @@
+name: Structural reference-alignment preview
+
+on:
+  push:
+    branches: [fix/structural-reference-alignment]
+    paths:
+      - "threejs/**"
+      - "docs/structural-qa/**"
+      - ".github/workflows/structural-reference-preview.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: colosseum-pages-development
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and capture structural-fix preview
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Check out structural-fix branch
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        working-directory: threejs
+        run: npm install
+
+      - name: Build production app
+        working-directory: threejs
+        run: npm run build
+
+      - name: Install headless browser for visual captures
+        working-directory: threejs
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install chromium
+
+      - name: Capture visual review set
+        working-directory: threejs
+        timeout-minutes: 7
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/threejs-preview.log 2>&1 &
+          PREVIEW_PID=$!
+          trap 'kill "$PREVIEW_PID" 2>/dev/null || true' EXIT
+          for attempt in {1..25}; do
+            if curl --silent --fail http://127.0.0.1:4173/ > /dev/null; then break; fi
+            sleep 1
+          done
+          curl --silent --fail http://127.0.0.1:4173/ > /dev/null
+          PREVIEW_URL=http://127.0.0.1:4173/?visual-capture=1 node scripts/capture-visual-previews.mjs
+
+      - name: Verify production build
+        working-directory: threejs
+        run: |
+          test -s dist/index.html
+          find dist/assets -maxdepth 1 -type f -name '*.js' -size +0c | grep -q .
+          find dist/assets -maxdepth 1 -type f -name '*.css' -size +0c | grep -q .
+          echo "Structural-fix Three.js build validated."
+
+      - name: Upload screenshots for manual review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: structural-fix-visual-previews-${{ github.sha }}
+          path: threejs/visual-previews/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload standalone app artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: structural-fix-threejs-${{ github.sha }}
+          path: threejs/dist/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Preserve existing Pages content and add isolated fix preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p site
+          set +e
+          wget --mirror --level=3 --no-parent --no-host-directories --cut-dirs=1 \
+            --directory-prefix=site --adjust-extension --convert-links \
+            --domains=dasdebjeet.github.io \
+            --reject-regex '/threejs(/|$)|/structural-fix(/|$)' \
+            https://dasdebjeet.github.io/3d_colosseum/
+          wget_status=$?
+          set -e
+          if [[ "$wget_status" -ne 0 && "$wget_status" -ne 8 ]]; then
+            echo "Failed to mirror the existing Pages site (wget exit $wget_status)."
+            exit "$wget_status"
+          fi
+          test -s site/index.html
+          mkdir -p site/structural-fix/threejs
+          cp -a threejs/dist/. site/structural-fix/threejs/
+          cat > site/structural-fix/build-info.json <<JSON
+          {"branch":"${GITHUB_REF_NAME}","commit":"${GITHUB_SHA}","scope":"interior-structural-reference-alignment","outer_perimeter_walls":"deferred"}
+          JSON
+          cat > site/structural-fix/index.html <<'HTML'
+          <!doctype html>
+          <html lang="en">
+          <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Colosseum structural-fix preview</title>
+          <style>body{font:16px system-ui;background:#171916;color:#eee;max-width:760px;margin:12vh auto;padding:24px;line-height:1.6}a{color:#8ed8d0}h1{line-height:1.15}code{color:#ddd}</style></head>
+          <body><p>3D COLOSSEUM / ISOLATED DEVELOPMENT PREVIEW</p><h1>Structural reference-alignment branch</h1>
+          <p>This preview is built from <code>fix/structural-reference-alignment</code>. The source feature branch is not modified.</p>
+          <p><a href="./threejs/">Open the interactive Three.js model →</a></p>
+          <p><a href="https://github.com/dasdebjeet/3d_colosseum/tree/fix/structural-reference-alignment/docs/structural-qa">Structural-fix documentation</a></p>
+          <p>Inner and outer perimeter walls are deliberately deferred from this workstream.</p></body></html>
+          HTML
+
+      - name: Upload complete Pages site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./site
+
+  deploy:
+    name: Deploy isolated structural-fix preview
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages-development
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Deploy structural-fix preview
+        id: deployment
+        uses: actions/deploy-pages@v4
