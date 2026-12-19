@@ -889,7 +889,25 @@ themeToggle.addEventListener("click", () => applyTheme(activeTheme === "dark" ? 
 applyTheme("dark");
 
 const allMaterials=[];
-scene.traverse(o=>{if(o.isMesh){const ms=Array.isArray(o.material)?o.material:[o.material];allMaterials.push(...ms);}});
+scene.traverse(o=>{
+  if(!o.isMesh)return;
+  const ms=Array.isArray(o.material)?o.material:[o.material];
+  for(const material of ms){
+    if(material && typeof material==="object" && "wireframe" in material) allMaterials.push(material);
+  }
+});
+const invalidGeometry=[];
+scene.traverse(o=>{
+  if(!o.isMesh)return;
+  const position=o.geometry?.getAttribute?.("position");
+  if(!position)return;
+  let invalid=0;
+  for(let i=0;i<position.count;i++){
+    if(!Number.isFinite(position.getX(i)) || !Number.isFinite(position.getY(i)) || !Number.isFinite(position.getZ(i))) invalid++;
+  }
+  if(invalid) invalidGeometry.push({name:o.name || "(unnamed mesh)",invalidVertices:invalid,vertexCount:position.count});
+});
+if(invalidGeometry.length) console.error("NON_FINITE_GEOMETRY",JSON.stringify(invalidGeometry));
 const defaults=allMaterials.map(m=>m.wireframe);
 const sectionPlane = new THREE.Plane(new THREE.Vector3(1, 0, 0), 0);
 let savedSectionView = null;
