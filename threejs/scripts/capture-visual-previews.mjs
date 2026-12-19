@@ -90,17 +90,17 @@ try {
   // matching the intended user workflow: only "Inside arena" remains active.
   // Keep the scene layers visible in their normal state until after entering,
   // then use the actual toolbar controls rather than mutating scene groups.
-  for (const selector of ["#toggle-wireframe", "#toggle-seating", "#toggle-structure", "#toggle-outer-wall", "#toggle-section"]) {
+  for (const selector of ["#toggle-wireframe", "#toggle-seating", "#toggle-structure", "#toggle-section"]) {
     const pressed = await desktop.locator(selector).getAttribute("aria-pressed");
     if (pressed === "true") await desktop.locator(selector).click();
   }
   await desktop.waitForTimeout(350);
   const isolatedToolbarState = await desktop.evaluate(() => Object.fromEntries(
-    ["#toggle-wireframe", "#toggle-seating", "#toggle-structure", "#toggle-outer-wall", "#toggle-section", "#view-arena-interior"]
+    ["#toggle-wireframe", "#toggle-seating", "#toggle-structure", "#toggle-section", "#view-arena-interior"]
       .map(selector => [selector, document.querySelector(selector).getAttribute("aria-pressed")])
   ));
   if (isolatedToolbarState["#view-arena-interior"] !== "true" ||
-      ["#toggle-wireframe", "#toggle-seating", "#toggle-structure", "#toggle-outer-wall", "#toggle-section"]
+      ["#toggle-wireframe", "#toggle-seating", "#toggle-structure", "#toggle-section"]
         .some(selector => isolatedToolbarState[selector] !== "false")) {
     errors.push({type:"arena-interior-toolbar-state",message:"Only Inside arena should remain active for the isolated interior inspection",state:isolatedToolbarState});
   }
@@ -125,7 +125,7 @@ try {
     "Inside arena button active; close inspection of the exposed hypogeum and all eight lift mechanisms");
   // Restore the normal layer state before exiting so the following capture
   // stages and camera-restoration assertions are independent of this test.
-  for (const selector of ["#toggle-seating", "#toggle-structure", "#toggle-outer-wall"]) {
+  for (const selector of ["#toggle-seating", "#toggle-structure"]) {
     const pressed = await desktop.locator(selector).getAttribute("aria-pressed");
     if (pressed === "false") await desktop.locator(selector).click();
   }
@@ -842,12 +842,12 @@ try {
 
   // Paired north/south structural-only checks with the actual Structure
   // toolbar button as the sole active view toggle.
-  for (const selector of ["#toggle-wireframe", "#toggle-seating", "#toggle-outer-wall", "#toggle-section"]) {
+  for (const selector of ["#toggle-wireframe", "#toggle-seating", "#toggle-section"]) {
     if (await desktop.locator(selector).getAttribute("aria-pressed") === "true") await desktop.locator(selector).click();
   }
   if (await desktop.locator("#toggle-structure").getAttribute("aria-pressed") !== "true") await desktop.locator("#toggle-structure").click();
   const state = await desktop.evaluate(() => Object.fromEntries(
-    ["#toggle-wireframe", "#toggle-seating", "#toggle-structure", "#toggle-outer-wall", "#toggle-section"]
+    ["#toggle-wireframe", "#toggle-seating", "#toggle-structure", "#toggle-section"]
       .map(s => [s, document.querySelector(s).getAttribute("aria-pressed")])
   ));
   if (Object.entries(state).some(([s,v]) => s === "#toggle-structure" ? v !== "true" : v !== "false"))
