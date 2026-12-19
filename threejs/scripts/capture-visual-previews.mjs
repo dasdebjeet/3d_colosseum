@@ -557,19 +557,22 @@ try {
         material.clipShadows = true;
       });
       const targetRadius = 68;
-      const cameraRadius = 52;
+      // Stand outside the seating envelope and look inward across the stair
+      // run. The previous camera stood inside the cavea and captured the
+      // underside of the north/south seating courses instead of the landing.
+      const cameraRadius = 112;
       const target = {
         x: radial.x * targetRadius,
         z: radial.z * targetRadius
       };
       const cameraPoint = {
-        x: radial.x * cameraRadius + tangent.x * 26,
-        z: radial.z * cameraRadius + tangent.z * 26
+        x: radial.x * cameraRadius + tangent.x * 24,
+        z: radial.z * cameraRadius + tangent.z * 24
       };
-      v.camera.position.set(cameraPoint.x, 24, cameraPoint.z);
-      v.controls.target.set(target.x, 9, target.z);
+      v.camera.position.set(cameraPoint.x, 34, cameraPoint.z);
+      v.controls.target.set(target.x, 12, target.z);
       v.controls.update();
-      v.camera.lookAt(target.x, 9, target.z);
+      v.camera.lookAt(target.x, 12, target.z);
       v.camera.updateProjectionMatrix();
       v.controls.dispatchEvent({ type: "change" });
     }, { angle: view.angle });
