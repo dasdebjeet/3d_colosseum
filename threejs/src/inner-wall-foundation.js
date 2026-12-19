@@ -80,7 +80,71 @@ function buildFlushTravertinePiers(group, material, rx, ry) {
   }
 }
 
-function makeOpenArchPanel(group, material, rx, ry, angle, span, openingWidth, springY, rise, label, followEllipse = false) {
+function addBrickArchRing(group, material, rx, ry, angle, openingWidth, springY, rise, label, followEllipse = false) {
+  // A shallow brick-faced archivolt follows the intrados of the load-bearing
+  // opening. It is a masonry ring, not a separate decorative arch or column.
+  const half = openingWidth / 2;
+  const band = 0.34;
+  const shape = new THREE.Shape();
+  shape.moveTo(-half - band, springY);
+  shape.quadraticCurveTo(0, springY + rise + band, half + band, springY);
+  shape.lineTo(half, springY);
+  shape.quadraticCurveTo(0, springY + rise, -half, springY);
+  shape.closePath();
+
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: 0.14,
+    bevelEnabled: false,
+    curveSegments: 20,
+    steps: 1
+  });
+  const frame = ellipseFrame(rx, ry, angle);
+  if (followEllipse) {
+    const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
+    const positions = geometry.attributes.position;
+    const point = new THREE.Vector3();
+    const normal = new THREE.Vector3();
+    for (let i = 0; i < positions.count; i++) {
+      const localX = positions.getX(i);
+      const localY = positions.getY(i);
+      const depth = positions.getZ(i);
+      const vertexAngle = angle + localX / tangentRadius;
+      point.set(rx * Math.cos(vertexAngle), 0, ry * Math.sin(vertexAngle));
+      normal.set(Math.cos(vertexAngle) / rx, 0, Math.sin(vertexAngle) / ry).normalize();
+      positions.setXYZ(i,
+        point.x + normal.x * (WALL_DEPTH / 2 + 0.025 - depth),
+        localY,
+        point.z + normal.z * (WALL_DEPTH / 2 + 0.025 - depth)
+      );
+    }
+    positions.needsUpdate = true;
+    geometry.computeVertexNormals();
+    geometry.computeBoundingBox();
+    geometry.computeBoundingSphere();
+  } else {
+    geometry.computeVertexNormals();
+  }
+
+  const ring = new THREE.Mesh(geometry, material);
+  ring.name = label + " | brick archivolt";
+  if (!followEllipse) {
+    const basis = new THREE.Matrix4().makeBasis(
+      frame.tangent, new THREE.Vector3(0, 1, 0), frame.inward
+    );
+    ring.quaternion.setFromRotationMatrix(basis);
+    ring.position.copy(frame.point).addScaledVector(frame.normal, WALL_DEPTH / 2 + 0.025);
+  }
+  ring.position.y = PANEL_BOTTOM;
+  ring.castShadow = true;
+  ring.receiveShadow = true;
+  ring.userData = {
+    type: "brick-faced structural arch ring",
+    construction: "thin brick archivolt integrated against the tufa arch face"
+  };
+  group.add(ring);
+}
+
+function makeOpenArchPanel(group, material, brickMaterial, rx, ry, angle, span, openingWidth, springY, rise, label, followEllipse = false) {
   const panelBottom = PANEL_BOTTOM;
   const panelTop = STORY_TOP;
   // Trace one continuous concave masonry profile around the open portal.
@@ -152,10 +216,11 @@ function makeOpenArchPanel(group, material, rx, ry, angle, span, openingWidth, s
     radialPartitionsVisibleThroughOpening: true
   };
   group.add(panel);
+  addBrickArchRing(group, brickMaterial, rx, ry, angle, openingWidth, springY, rise, label, followEllipse);
   return panel;
 }
 
-function buildFirstStoreyArches(group, material, rx, ry) {
+function buildFirstStoreyArches(group, materials, rx, ry) {
   // Cardinal axes fall on bay centres. A three-bay portal is therefore
   // required to keep its centre on the stair axis and its two outer piers
   // on the half-bay radial-partition axes.
@@ -178,7 +243,7 @@ function buildFirstStoreyArches(group, material, rx, ry) {
     const span = tangentRadius * BAY_ANGLE + 0.10;
     const openingWidth = span * 0.74;
     makeOpenArchPanel(
-      group, material, rx, ry, angle, span, openingWidth,
+      group, materials.tufa, materials.brick, rx, ry, angle, span, openingWidth,
       STANDARD_SPRING, STANDARD_RISE,
       `Inner wall base | first storey | standard open arch | bay ${bay + 1}`
     );
@@ -193,7 +258,7 @@ function buildFirstStoreyArches(group, material, rx, ry) {
     // masonry shoulder on both sides of the clear stair throat.
     const openingWidth = span * 0.52;
     makeOpenArchPanel(
-      group, material, rx, ry, angle, span, openingWidth,
+      group, materials.tufa, materials.brick, rx, ry, angle, span, openingWidth,
       ENTRANCE_SPRING, ENTRANCE_RISE,
       `Inner wall base | first storey | enlarged cardinal entrance arch ${entrance.index + 1}`,
       true
@@ -212,7 +277,7 @@ export function buildInnerWallFoundation(parent, materials) {
 
   // The arch panels themselves form continuous bearing legs down to the
   // foundation datum; no isolated pads or blocks remain beneath the arcade.
-  buildFirstStoreyArches(foundation, materials.tufa, rx, ry);
+  buildFirstStoreyArches(foundation, materials, rx, ry);
   buildFlushTravertinePiers(foundation, materials.pale, rx, ry);
 
   foundation.userData = {
