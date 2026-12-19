@@ -95,6 +95,41 @@ The current system includes an elliptical arena deck, eight lift openings, a cen
 
 Review upper arcade/gallery levels, seating interfaces, surviving northern structure and southern interior transitions against the relevant plans, sections and current-condition photographs. Keep the present-day damaged silhouette distinct from hypothetical complete ancient reconstruction.
 
+## Phase 0 — source ownership inventory (completed)
+
+The following ownership map was checked against the active scene assembly in `threejs/src/main.js` and the builder implementations at baseline commit `dd56e407`.
+
+| System | Active owner | Generated responsibilities | Boundary / overlap notes |
+|---|---|---|---|
+| Arcade stories, annular bearing walls, galleries and vault webs | `inner-structure.js` / `buildInnerStructure()` | Three lower arcade levels; stacked upper arcade levels; annular floors, walls, piers, arches, buttresses, vault tiers, upper timber cavea and Level 5 portico | Owns intact northern annular structure. Southern collapse sector is intentionally omitted in its arcade geometry. |
+| Southern surviving annular fragments | `southern-interior.js` / `buildSouthernInterior()` | Broken southern bearing piers, footings, annular wall segments and fractured crowns at rows 12, 24 and 36 | Must only complement the southern collapse sector; must not mirror intact northern structure. |
+| Cavea radial masonry and cardinal stair support | `radial-supports.js` / `buildRadialSupports()` | Four register-wide radial partition systems, relief openings, cardinal stair piers, foundation shoes, cross-heads and selected relieving bridges | Distinct from annular arcade piers. Passage cut-outs must match main.js seating and circulation openings. |
+| Seating courses, cardinal stairs, secondary vomitoria and retaining walls | `main.js` / `cavea()` and local builders | 48 seating rows, three praecinctiones, four cardinal stair routes, eight secondary vomitoria and their passage geometry | This file currently owns both scene assembly and substantial geometry generation; datum drift with the other builders is a continuing risk. |
+| Arena deck, podium ambulatory and hypogeum | `arena-system.js` / `buildArenaSystem()` | Timber deck, eight lift openings, concentric hypogeum walls, central spine, 16 lateral routes, lift shafts and machinery, inner ambulatory and thresholds | Active hypogeum implementation. `hypogeum.js` is legacy and is not imported by main.js. |
+| Lower ambulatory / axial circulation alternative | `circulation.js` / `buildCirculation()` | 3 m lower annular floor and four axial threshold ramps | Not imported by main.js; do not enable alongside arena-system's podium ambulatory without reconciling duplicate floor/threshold geometry. |
+| Outer perimeter façade | `primary-facade.js` / `buildPrimaryFacade()` | Existing outer façade | Explicitly excluded from this workstream. Do not edit. |
+
+### Phase 0 geometry findings
+
+1. **Confirmed duplicate northern annular geometry.** `main.js` calls `buildInnerStructure()` and then `buildSouthernInterior()`. In `inner-structure.js`, `buildArcadeStory()` builds the northern portions of annular bearing walls and arcade piers while skipping the southern collapse sector. However, `southern-interior.js` also generated northern-sector bearing piers and annular wall segments at rows 12, 24 and 36. The northern wall fragments occupy the same ring radii and near-identical vertical bands as the intact arcade walls; the extra northern piers overlap the arcade pier system. This is not a complementary sector.
+2. **Confirmed southern ownership is complementary.** The active arcade builder omits the southern collapse sector for the relevant wall/pier geometry. `southern-interior.js` supplies the broken southern surviving fragments in that omitted sector. Those southern calls are retained.
+3. **Cavea parameter reconciliation.** Active `main.js` uses 48 rows, a 45 m radial envelope and three 3 m praecinctiones. That leaves 36 m for 48 seat treads, or 0.75 m per tread. The active seating top rises from 2.10 m to 24.66 m, a 22.56 m total rise over 47 row-to-row intervals (0.48 m each). The resulting within-register tread/riser rake is approximately `atan(0.48 / 0.75) = 32.6°`. This supersedes the older 24-row / 11.25 m / 37° QA description for this active Three.js geometry; it does not claim a universal historical Colosseum dimension.
+4. **Arena and ambulatory duplication risk.** `arena-system.js` creates the active podium ambulatory and four threshold ramps. `circulation.js` independently defines a similar 3 m annular floor and axial ramps but is not imported. Keep it inactive until a deliberate merge/reconciliation.
+5. **Legacy hypogeum risk.** `hypogeum.js` is not imported by the active scene. Treat `arena-system.js` as the only active hypogeum owner.
+6. **Vault acceptance remains open.** `inner-structure.js` builds the lower and upper vault tiers as continuous webs with annular springing courses. The previous cleanup removed exposed radial ribs/edge projections. This inventory does not establish that the web-to-partition bearing interfaces are structurally resolved; that remains Phase 2 work.
+
+### Phase 1 — duplicate northern builder removal
+
+**Status: implemented; preview validation pending.**
+
+- Changed: `threejs/src/southern-interior.js`.
+- Removed the northern-sector bay helper and its calls to `addLoadBearingPiers()` and `addBrokenAnnularWall()`.
+- Retained all southern collapse-sector pier, footing, wall and fractured-crown generation.
+- The intact north now has one owner: `inner-structure.js`.
+- No edits were made to `primary-facade.js`, `arena-system.js`, cavea geometry, radial vault geometry or user controls.
+- Expected result: remove duplicate coincident northern annular wall/pier meshes without creating a gap in the northern arcade.
+- Validation still required: fresh Actions build and visual captures, then manual inspection of north/south structure, ring-wall continuity, section view and the radial-vault junctions.
+
 ## Implementation sequence
 
 | Phase | Work | Required evidence |
