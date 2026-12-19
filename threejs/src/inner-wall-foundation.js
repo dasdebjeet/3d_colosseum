@@ -42,13 +42,17 @@ function buildFlushTravertinePiers(group, material, rx, ry) {
   // The inner radiating walls used occasional travertine strengthening piers
   // set flush into the tufa masonry. Keep these as full-height, full-depth
   // inserts rather than projecting pilasters or decorative columns.
-  const pierWidth = 0.92;
+  // Keep the pale insert narrow enough to sit on the masonry leg between
+  // adjacent arch openings; a broad block here intrudes into the clear arch.
+  const pierWidth = 0.34;
   const pierHeight = STORY_TOP - PANEL_BOTTOM;
   const pierDepth = WALL_DEPTH;
   const bearingCount = 16;
 
   for (let i = 0; i < bearingCount; i++) {
-    const angle = i * Math.PI * 2 / bearingCount;
+    // The arch openings are centred on bay axes. Place strengthening piers
+    // half a bay off-axis, directly over the solid leg between openings.
+    const angle = i * Math.PI * 2 / bearingCount + BAY_ANGLE / 2;
     // The four cardinal openings remain clear; the nearest piers are beyond
     // the three-bay entrance shoulders.
     if (ENTRANCE_AXES.some(axis => {
