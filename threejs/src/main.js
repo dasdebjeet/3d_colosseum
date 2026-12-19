@@ -5,6 +5,7 @@ import { buildInnerStructure } from "./inner-structure.js";
 import { buildRadialSupports } from "./radial-supports.js";
 import { buildSouthernInterior } from "./southern-interior.js";
 import { buildArenaSystem } from "./arena-system.js";
+import { caveaRowStartT, caveaRowEndT } from "./cavea-datums.js";
 
 // Three.js expects every BufferGeometry to expose a morphAttributes map.
 // Some procedural geometry paths supply null; these meshes have no morph
@@ -436,10 +437,8 @@ function cavea() {
     // Four distinct cavea registers: twelve rows per seating block,
     // separated by full 3.0 m praecinctiones. The row depth is compressed
     // slightly so all four blocks and all three aisles fit the same envelope.
-    const aisleDepth=3.0,seatRowDepth=(P.seatRadialSpan-3*aisleDepth)/rows;
-    const register=Math.floor(seatIndex/12);
-    const t0=(seatRowDepth*seatIndex+aisleDepth*register)/P.seatRadialSpan;
-    const t1=(seatRowDepth*(seatIndex+1)+aisleDepth*register)/P.seatRadialSpan;
+    const t0=caveaRowStartT(seatIndex);
+    const t1=caveaRowEndT(seatIndex);
     const innerRx=rx0+(rx1-rx0)*t0,innerRy=ry0+(ry1-ry0)*t0;
     const outerRx=rx0+(rx1-rx0)*t1,outerRy=ry0+(ry1-ry0)*t1;
     const topStart=P.seatStartSoffit+.26;
