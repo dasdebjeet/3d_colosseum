@@ -36,6 +36,10 @@ jobs:
         working-directory: threejs
         run: npm install
 
+      - name: Verify shared cavea radial datums
+        working-directory: threejs
+        run: npm test
+
       - name: Build production app
         working-directory: threejs
         run: npm run build
