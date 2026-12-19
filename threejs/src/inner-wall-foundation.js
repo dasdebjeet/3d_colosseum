@@ -102,23 +102,26 @@ function makeOpenArchPanel(group, material, rx, ry, angle, span, openingWidth, s
 }
 
 function buildFirstStoreyArches(group, material, rx, ry) {
-  // Each cardinal entrance consumes two adjacent standard bays and is rebuilt
-  // as one larger arch centred exactly on the stair/entrance axis.
-  const entranceBayPairs = new Set();
+  // Cardinal axes fall on bay centres. A three-bay portal is therefore
+  // required to keep its centre on the stair axis and its two outer piers
+  // on the half-bay radial-partition axes.
+  const entranceBaySet = new Set();
   const entranceSpecs = ENTRANCE_AXES.map((axis, index) => {
     const centreBay = Math.round(axis / BAY_ANGLE) % WALL_REGISTER.bays;
-    const leftBay = (centreBay - 1 + WALL_REGISTER.bays) % WALL_REGISTER.bays;
-    const rightBay = centreBay;
-    entranceBayPairs.add(leftBay);
-    entranceBayPairs.add(rightBay);
-    return { axis, index, leftBay, rightBay };
+    const coveredBays = [-1, 0, 1].map(offset =>
+      (centreBay + offset + WALL_REGISTER.bays) % WALL_REGISTER.bays
+    );
+    coveredBays.forEach(bay => entranceBaySet.add(bay));
+    return { axis, index, coveredBays };
   });
 
   for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
-    if (entranceBayPairs.has(bay)) continue;
+    if (entranceBaySet.has(bay)) continue;
     const angle = bay * BAY_ANGLE;
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
-    const span = tangentRadius * BAY_ANGLE - 0.12;
+    // A small positive overlap closes seams caused by tangent-oriented
+    // panels following an ellipse rather than a perfect circle.
+    const span = tangentRadius * BAY_ANGLE + 0.10;
     const openingWidth = span * 0.74;
     makeOpenArchPanel(
       group, material, rx, ry, angle, span, openingWidth,
@@ -130,10 +133,11 @@ function buildFirstStoreyArches(group, material, rx, ry) {
   for (const entrance of entranceSpecs) {
     const angle = entrance.axis;
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
-    const span = tangentRadius * BAY_ANGLE * 2 - 0.16;
-    // The entrance opening is more than twice the standard clear width and
-    // taller, while remaining within the same first-storey bearing course.
-    const openingWidth = span * 0.78;
+    const span = tangentRadius * BAY_ANGLE * 3 + 0.10;
+    // The three-bay portal preserves the stair-axis centre and gives the
+    // adjacent standard panels a clean shared boundary. Keep a generous
+    // masonry shoulder on both sides of the clear stair throat.
+    const openingWidth = span * 0.52;
     makeOpenArchPanel(
       group, material, rx, ry, angle, span, openingWidth,
       ENTRANCE_SPRING, ENTRANCE_RISE,
@@ -167,8 +171,10 @@ export function buildInnerWallFoundation(parent, materials) {
     baseY: BASE_Y,
     footingTopY: FOOTING_TOP,
     firstStoreyTopY: STORY_TOP,
-    standardArches: WALL_REGISTER.bays - 8,
+    standardArches: WALL_REGISTER.bays - 12,
     enlargedEntrances: 4,
+    entranceBayWidth: 3,
+    panelJointOverlap: 0.10,
     entranceAxesDegrees: [0, 90, 180, 270],
     openings: "fully open through-arches; radial partitions remain visible behind them",
     upperWallStories: "not built"
