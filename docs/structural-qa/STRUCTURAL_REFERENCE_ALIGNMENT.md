@@ -177,6 +177,14 @@ The capture filter is corrected in `threejs/scripts/capture-visual-previews.mjs`
 - Detailed dimensions, reference basis, tests and limitations: [Phase 5 hypogeum foundation and service-passage continuity](phase-5-hypogeum-foundation-and-service-passage-continuity.md).
 - Limitation: this confirms geometric clearance, not structural load transfer around the interrupted collar. No dedicated arch/lintel system or engineering calculation has been added. The rest of the arena/podium acceptance remains open.
 
+## Phase 6 — Upper-register portico support chain
+
+- Added a transformed-mesh regression for the six surviving Level 5 portico support chains: Level 3 radial buttress head → plinth → shaft → capital → curved architrave.
+- The first draft matched only plan coordinates and was corrected to require the buttress head and plinth underside to coincide in world-space elevation; stacked arcade stories share plan coordinates.
+- Workflow `50468609168` passed the complete test suite, production build, 41-view capture, production verification and isolated Pages deployment.
+- Detailed dimensions, exact checks and remaining visual/engineering limits: [Phase 6 upper-register portico support stack](phase-6-upper-register-support-stack.md).
+- Status: automated contact check complete; dedicated close-up visual acceptance and complete north/south transition review remain open. No portico geometry was changed.
+
 ## Implementation sequence
 
 | Phase | Work | Required evidence |
