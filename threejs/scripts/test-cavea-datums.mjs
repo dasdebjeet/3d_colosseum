@@ -66,3 +66,23 @@ for(const [name,label] of passageRings){
   }
 }
 console.log("Arena service-route checks passed: all 16 north/south passages remain open through the foundation collar and perimeter floor.");
+
+const axialRamps=arena.podium.children.filter(mesh=>mesh.name.includes("axial threshold"));
+assert.equal(axialRamps.length,4,"four axial arena-to-ambulatory thresholds exist");
+for(const ramp of axialRamps){
+  ramp.updateMatrix();
+  const positions=ramp.geometry.attributes.position;
+  const topYs=[];
+  for(let i=0;i<positions.count;i++){
+    if(positions.getY(i)>.109){
+      const vertex=new THREE.Vector3().fromBufferAttribute(positions,i).applyMatrix4(ramp.matrix);
+      topYs.push(vertex.y);
+    }
+  }
+  assert.equal(topYs.length,4,`${ramp.name}: four upper-face corners are present`);
+  const low=Math.min(...topYs),high=Math.max(...topYs);
+  assert.ok(Math.abs(low-1.80)<.002,`${ramp.name}: low end must meet the 1.80 m deck, received ${low}`);
+  assert.ok(Math.abs(high-2.10)<.002,`${ramp.name}: high end must meet the 2.10 m ambulatory, received ${high}`);
+}
+console.log("Arena threshold checks passed: all four ramp upper faces meet the deck and ambulatory walking datums.");
+
