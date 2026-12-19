@@ -8,12 +8,10 @@ const root=new THREE.Group();
 buildRadialSupports(root,mats);
 root.updateMatrixWorld(true);
 
-const named=prefix=>{
-  const found=[];
-  root.traverse(object=>{if(object.isMesh&&object.name.startsWith(prefix))found.push(object);});
-  return found;
-};
-const all=named("Radial stair support | ");
+const all=[];
+root.traverse(object=>{
+  if(object.isMesh&&object.name.startsWith("Radial stair support | "))all.push(object);
+});
 const radialPiers=all.filter(o=>/masonry pier \d+$/.test(o.name));
 const caps=all.filter(o=>/bearing capstone$/.test(o.name));
 const shoes=all.filter(o=>/continuous foundation shoe$/.test(o.name));
@@ -38,19 +36,45 @@ const index=name=>{
   assert.ok(match,"expected indexed support member in "+name);
   return Number(match[1]);
 };
-const byLaneSide=objects=>new Map(objects.map(o=>[key(o.name),objects.filter(p=>key(p.name)===key(o.name))]));
-const pierGroups=byLaneSide(radialPiers);
-const shoeGroups=byLaneSide(shoes);
-const capByKey=new Map(caps.map(o=>[key(o.name)+"|"+index(o.name),o]));
+const groups=objects=>{
+  const result=new Map();
+  for(const object of objects){
+    const k=key(object.name);
+    if(!result.has(k))result.set(k,[]);
+    result.get(k).push(object);
+  }
+  return result;
+};
+const pierGroups=groups(radialPiers);
+const shoeGroups=groups(shoes);
+const capGroups=new Map();
+for(const cap of caps){
+  const match=cap.name.match(/lane (\d+) \| pier (\d+) \| bearing capstone$/);
+  assert.ok(match,"expected lane and pier index in capstone name: "+cap.name);
+  const k=match[1]+"|"+match[2];
+  if(!capGroups.has(k))capGroups.set(k,[]);
+  capGroups.get(k).push(cap);
+}
 
+// Capstone names intentionally omit left/right. Pair each capstone to the
+// nearest still-unmatched pier with the same lane and pier index instead of
+// inventing a side label that the active geometry builder does not emit.
+const center=object=>bounds(object).getCenter(new THREE.Vector3());
+const usedCaps=new Set();
 for(const pier of radialPiers){
-  const laneSide=key(pier.name),i=index(pier.name);
-  const cap=capByKey.get(laneSide+"|"+i);
-  assert.ok(cap,pier.name+": missing matching capstone");
+  const laneSide=key(pier.name),lane=laneSide.split("|")[0],i=index(pier.name);
+  const candidates=capGroups.get(lane+"|"+i)||[];
+  const available=candidates.filter(cap=>!usedCaps.has(cap));
+  assert.ok(available.length>0,pier.name+": missing unmatched capstone for this lane/pier index");
+  const pc=center(pier);
+  available.sort((a,b)=>center(a).distanceToSquared(pc)-center(b).distanceToSquared(pc));
+  const cap=available[0];
+  usedCaps.add(cap);
   assert.ok(overlaps(pier,cap),pier.name+": capstone must physically overlap the pier head");
   const shoe=shoeGroups.get(laneSide)?.[0];
   assert.ok(shoe&&overlaps(pier,shoe),pier.name+": pier footing must meet its continuous foundation shoe");
 }
+assert.equal(usedCaps.size,32,"all capstones must be paired to exactly one pier");
 
 for(const crosshead of crossheads){
   const candidates=pierGroups.get(key(crosshead.name))||[];
