@@ -50,23 +50,20 @@ function buildBearingPads(group, material, rx, ry) {
 function makeOpenArchPanel(group, material, rx, ry, angle, span, openingWidth, springY, rise, label) {
   const panelBottom = FOOTING_TOP - 0.12;
   const panelTop = STORY_TOP;
+  // Trace one continuous concave masonry profile around the open portal.
+  // The opening is part of the outer boundary, so it remains open to ground
+  // level without relying on a hole that touches/crosses the panel boundary.
   const shape = new THREE.Shape();
-  shape.moveTo(-span / 2, 0);
-  shape.lineTo(span / 2, 0);
-  shape.lineTo(span / 2, panelTop - panelBottom);
-  shape.lineTo(-span / 2, panelTop - panelBottom);
-  shape.closePath();
-
-  // The lower ends of this hole extend below the panel and site datum. This
-  // makes the arch a true through-opening, not a recessed niche or low sill.
-  const opening = new THREE.Path();
   const half = openingWidth / 2;
-  opening.moveTo(-half, -1.0);
-  opening.lineTo(-half, springY);
-  opening.quadraticCurveTo(0, springY + rise, half, springY);
-  opening.lineTo(half, -1.0);
-  opening.closePath();
-  shape.holes.push(opening);
+  shape.moveTo(-span / 2, 0);
+  shape.lineTo(-span / 2, panelTop - panelBottom);
+  shape.lineTo(span / 2, panelTop - panelBottom);
+  shape.lineTo(span / 2, 0);
+  shape.lineTo(half, 0);
+  shape.lineTo(half, springY);
+  shape.quadraticCurveTo(0, springY + rise, -half, springY);
+  shape.lineTo(-half, 0);
+  shape.closePath();
 
   const geometry = new THREE.ExtrudeGeometry(shape, {
     depth: WALL_DEPTH,
