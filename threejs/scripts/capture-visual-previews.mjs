@@ -400,12 +400,12 @@ try {
     // The descending ring-wall flight is on the outward side of the
     // seating portal (local passage -Z). Approach from that side and look
     // inward so the ten descending treads are actually in the camera frustum.
-    const cameraPoint={x:center.x-inward.x*13,z:center.z-inward.z*13};
-    const target={x:center.x-inward.x*4.4,z:center.z-inward.z*4.4};
+    const cameraPoint={x:center.x-inward.x*12,z:center.z-inward.z*12};
+    const target={x:center.x+inward.x*2,z:center.z+inward.z*2};
     v.camera.up.set(0,1,0);v.camera.fov=38;
-    v.camera.position.set(cameraPoint.x,5.6,cameraPoint.z);
-    v.controls.target.set(target.x,1.45,target.z);
-    v.controls.update();v.camera.lookAt(target.x,1.45,target.z);
+    v.camera.position.set(cameraPoint.x,12.5,cameraPoint.z);
+    v.controls.target.set(target.x,2.0,target.z);
+    v.controls.update();v.camera.lookAt(target.x,2.0,target.z);
     v.camera.updateProjectionMatrix();
   });
   await desktop.waitForTimeout(500);
