@@ -5,7 +5,7 @@ import { buildInnerStructure } from "./inner-structure.js";
 import { buildRadialSupports } from "./radial-supports.js";
 import { buildSouthernInterior } from "./southern-interior.js";
 import { buildArenaSystem } from "./arena-system.js";
-import { caveaRowStartT, caveaRowEndT } from "./cavea-datums.js";
+import { caveaRowStartT, caveaRowEndT, caveaRegisterBoundaryT } from "./cavea-datums.js";
 
 // Three.js expects every BufferGeometry to expose a morphAttributes map.
 // Some procedural geometry paths supply null; these meshes have no morph
@@ -619,10 +619,13 @@ function cavea() {
     // The uppermost vomitoria connect back to the row-36 floor, not to a
     // fictitious row-48 floor beyond the outer edge of the cavea.
     const targetRow=door.rowStart>=36?36:door.rowStart+12;
-    const targetT=targetRow/P.caveaRows;
-    const ringOffset=targetRow===12?-1.25:targetRow===36?1.25:0;
-    const ringRx=P.arenaRx+3+(P.outerRx-8-(P.arenaRx+3))*targetT+ringOffset;
-    const ringRy=P.arenaRy+3+(P.outerRy-8-(P.arenaRy+3))*targetT+ringOffset;
+    // Receive the stair on the same compressed register boundary used by
+    // the annular bearing walls and radial partitions. The former row/48
+    // plus/minus 1.25 m offsets predated the shared cavea datum and displaced
+    // these landings from the actual gallery floors.
+    const targetT=caveaRegisterBoundaryT(targetRow);
+    const ringRx=P.arenaRx+3+(P.outerRx-8-(P.arenaRx+3))*targetT;
+    const ringRy=P.arenaRy+3+(P.outerRy-8-(P.arenaRy+3))*targetT;
     const floorInnerRx=ringRx+.72-1.55;
     const floorInnerRy=ringRy+.72-1.55;
     const floorEdge=new THREE.Vector3(floorInnerRx*Math.cos(door.angle),floorTop,
