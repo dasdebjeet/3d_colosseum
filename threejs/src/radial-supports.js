@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { caveaRowStartT, caveaRowEndT } from "./cavea-datums.js";
 
 const OUTER=[99,83],ARENA=[43,27],ROWS=48,RISE=.48;
 function addClosedMesh(group,name,vertices,faces,material){
@@ -37,10 +38,9 @@ function buildCaveaRadialMasonry(group,material){
  // Each row has a flat underside, so the bearing profile is stepped rather
  // than a straight slope. The 3 m praecinctiones remain clear between blocks.
  const rx0=ARENA[0]+3,ry0=ARENA[1]+3,rx1=OUTER[0]-8,ry1=OUTER[1]-8;
- const seatRadialSpan=45,aisleDepth=3,seatRowDepth=(seatRadialSpan-3*aisleDepth)/ROWS;
  const seatBottom=row=>1.84+(24.66-.26-1.84)*row/(ROWS-1);
- const rowT0=row=>(seatRowDepth*row+aisleDepth*Math.floor(row/12))/seatRadialSpan;
- const rowT1=row=>(seatRowDepth*(row+1)+aisleDepth*Math.floor(row/12))/seatRadialSpan;
+ const rowT0=caveaRowStartT;
+ const rowT1=caveaRowEndT;
  const wallAngles=80,depth=1.55;
  for(let register=0;register<4;register++){
   const firstRow=register*12,lastRow=firstRow+11;
