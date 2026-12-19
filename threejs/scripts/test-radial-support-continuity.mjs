@@ -77,7 +77,7 @@ for(const pier of radialPiers){
 assert.equal(usedCaps.size,32,"all capstones must be paired to exactly one pier");
 
 for(const crosshead of crossheads){
-  const match=crosshead.name.match(/lane (\\d+) \\| (left|right) \\| integrated gallery cross-head row (12|24|36)$/);
+  const match=crosshead.name.match(/lane (\d+) \| (left|right) \| integrated gallery cross-head row (12|24|36)$/);
   assert.ok(match,"expected gallery cross-head lane, side and row: "+crosshead.name);
   const lane=Number(match[1]),row=Number(match[3]);
   const lift=lane===2?-.30:0;
