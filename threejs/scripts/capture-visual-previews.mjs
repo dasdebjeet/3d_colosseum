@@ -893,7 +893,7 @@ try {
   await desktop.evaluate(() => {
     const v=window.__colosseumVisualCapture;
     v.architecture.visible=false; v.seating.visible=false; v.structural.visible=true; v.groundMesh.visible=false;
-    v.structural.traverse(o=>{if(o.isMesh)o.visible=o.name.startsWith("North interior |");});
+    v.structural.traverse(o=>{if(o.isMesh)o.visible=typeof o.name === "string" && o.name.startsWith("North interior |");});
     v.camera.up.set(0,1,0);v.camera.fov=34;v.camera.position.set(0,34,116);v.controls.target.set(0,10,48);
     v.controls.update();v.camera.lookAt(0,10,48);v.camera.updateProjectionMatrix();v.controls.dispatchEvent({type:"change"});
   });
@@ -901,7 +901,7 @@ try {
   await capture(desktop,"40-north-structure-only","North annular walls, foundation-connected piers and footings; only Structure toolbar button active");
   await desktop.evaluate(() => {
     const v=window.__colosseumVisualCapture;
-    v.structural.traverse(o=>{if(o.isMesh)o.visible=o.name.startsWith("South interior |");});
+    v.structural.traverse(o=>{if(o.isMesh)o.visible=typeof o.name === "string" && o.name.startsWith("South interior |");});
     v.camera.position.set(0,34,-116);v.controls.target.set(0,10,-48);v.controls.update();
     v.camera.lookAt(0,10,-48);v.camera.updateProjectionMatrix();v.controls.dispatchEvent({type:"change"});
   });
