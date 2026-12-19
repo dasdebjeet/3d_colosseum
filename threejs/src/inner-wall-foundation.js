@@ -39,6 +39,7 @@ function buildBearingPads(group, material, rx, ry) {
     pad.name = `Inner wall base | footing pier pad ${i + 1} | first-storey bay junction`;
     pad.position.set(frame.point.x, (BASE_Y + FOOTING_TOP) / 2, frame.point.z);
     orientOnEllipse(pad, frame, WALL_DEPTH + 0.8);
+    pad.position.y = (BASE_Y + FOOTING_TOP) / 2;
     pad.castShadow = true;
     pad.receiveShadow = true;
     pad.userData = { type: "discrete pier footing", baseY: BASE_Y, topY: FOOTING_TOP };
