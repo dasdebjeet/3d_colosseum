@@ -29,22 +29,22 @@ Status: Phase 2 Wall A implementation — first row-derived receiving-wall pass 
 2. Radial partitions do not all terminate on one identical ellipse. Each of four registers uses row-derived start/end radii; the outermost approaches (91, 75) m, while inner registers end progressively inward.
 3. Three bearing courses are independent annular systems. Their passage cuts include four cardinal routes and secondary vomitoria. New wall geometry must preserve those openings.
 4. Four cardinal stair-support lanes are offset laterally by 8.2 m from stair axes. They are not a proxy for the endpoints of the 80-bay radial partitions.
-5. Southern bearing fragments share the northern bearing radii/elevations, but the southern outer ambulatory loss must remain open. Do not generate a continuous receiving wall through 195°–345°.
+5. Southern bearing fragments share the northern bearing radii/elevations. The southern outer ambulatory loss remains open, but Wall A is a distinct inner receiving enclosure and continues through the southern sector.
 6. The former façade module remains in the repository as inactive source. Do not re-enable it during the inner-wall phase.
 
 ## Two-wall ownership and construction sequence
 
 ### Wall A — inner receiving/perimeter wall (first)
 
-A distinct receiving structure at the outer side of the radial substructure, not a replacement for the three existing internal annular rings. Its exact centreline must be resolved against radial partition end faces and surviving northern perimeter evidence before geometry is committed.
+A distinct continuous receiving structure at the outer side of the radial substructure, not a replacement for the three existing internal annular rings. It spans the full circumference, including the southern sector, and is registered against the radial partition end faces.
 
-Implemented in the first Wall A pass:
+Implemented in the current Wall A pass:
 - shared endpoint calculations in `threejs/src/wall-geometry-register.js`, mirroring the row-depth and seat-soffit equations in `radial-supports.js`;
 - outer receiving datum derived from register 4, rows 36–47, ending at the exact (91, 75) m envelope;
 - receiving wall base and top elevations derived from the register 4 partition profile, rather than the old ground-level -0.2 to 6.4 m range;
 - curved annular masonry spans with exact normal offsets, bay-aligned end piers and footings;
 - 8.4 m cardinal stair openings and 3.8 m secondary passage openings, with all four cardinal gateway arches retained;
-- southern 195°–345° perimeter loss preserved, with the south cardinal gateway retained as a freestanding entrance.
+- continuous Wall A spans all 80 bays, including the southern 195°–345° sector; the outer ambulatory loss remains separate and is not filled by Wall A.
 
 Still required before acceptance:
 - inspect the new build from all capture angles and verify the radial web-to-pier overlap in section;
