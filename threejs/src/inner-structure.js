@@ -149,7 +149,10 @@ function archRing(group,name,center,tangent,normal,width,rise,spring,depth,mater
   for(const side of [-1,1])for(const r of [0,1]){
     // A deep voussoir ring: the extrados grows outward from the intrados,
     // while the separate depth below gives the arch a real masonry barrel.
-    const hw=half+r*.82,h=rise+r*.82;
+    // Keep the extrados within the same span as the intrados. The former
+    // 820 mm widening at each end created short radial beam-like projections
+    // beyond the annular boundary in the northern top view.
+    const hw=half,h=rise+r*.82;
     for(let i=0;i<=steps;i++){
       const a=Math.PI*i/steps,u=hw*Math.cos(a),z=spring+h*Math.sin(a);
       v.push(center.x+tangent.x*u+normal.x*side*depth/2,z,center.z+tangent.z*u+normal.z*side*depth/2);
@@ -291,11 +294,10 @@ function buildArcadeStory(group,level,offsetY,mats){
         const radialAxis=spanVector.normalize();
         const circumferential=tangentAt(rx,ry,a);
         const center=inner.clone().add(outer).multiplyScalar(.5);
-        // Trim the intrados span to account for archRing's 820 mm
-        // extrados overhang at each end; no voussoir may project beyond
-        // either the ambulatory inner edge or the façade-side boundary.
+        // Keep the relieving arch exactly between its two boundary faces;
+        // the arch profile no longer widens beyond either end.
         archRing(group,`Outer ambulatory L${level} | radial relieving arch ${i+1}`,
-          center,radialAxis,circumferential,Math.max(.25,span-1.64),.42,springY,2.25,mats.concrete,20);
+          center,radialAxis,circumferential,span-.18,.42,springY,2.25,mats.concrete,20);
       }
     }
   }else{
@@ -416,10 +418,9 @@ function buildVaultTier(group,tier,mats){
     const span=chord.length(),axis=chord.normalize();
     const depthAxis=new THREE.Vector3(-axis.z,0,axis.x);
     const center=p0.clone().add(p1).multiplyScalar(.5);
-    // archRing adds 820 mm to each end at the extrados. Shorten its
-    // intrados width by that amount on both sides so the outer voussoir
-    // profile terminates exactly at the annular bearing-ring boundary.
-    const meshWidth=Math.max(.25,span-1.64);
+    // Preserve the full bearing-to-bearing span; archRing now keeps both
+    // intrados and extrados ends on the same boundary plane.
+    const meshWidth=span;
     archRing(group,`Radial vault T${tier} | bay ${i+1} | keyed voussoir rib`,
       center,axis,depthAxis,meshWidth,meanRibRise,spring,2.2,mats.concrete,24);
   }
