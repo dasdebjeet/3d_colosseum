@@ -32,6 +32,10 @@ These offsets placed the annular springing boundaries and radial vault web ends 
 - Did not reintroduce exposed radial arch ribs or edge projections.
 - Did not alter the outer façade, either deferred perimeter wall, arena, seating courses, circulation openings or UI controls.
 
+## Shared datum implementation
+
+The repeated register formula has now been centralized in `threejs/src/cavea-datums.js`. Seating rows in `main.js`, radial masonry in `radial-supports.js`, annular/vault boundaries in `inner-structure.js`, and southern fragments in `southern-interior.js` all consume the same helpers. `threejs/scripts/test-cavea-datums.mjs` checks the 48 row widths, three 3 m aisle gaps, all four register boundaries and invalid row inputs. The preview workflow runs `npm test` before the production build.
+
 ## Validation still required
 
 The source-coordinate correction makes the radial boundaries coincident by construction. It does not, by itself, prove that the transformed meshes have adequate volumetric intersection or that the full load path is visually convincing. The fresh Actions build/capture must pass, then the vault plan, section and oblique interface views must be inspected. No claim of completed 3D bearing validation is made until that review is done.
