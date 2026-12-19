@@ -412,29 +412,30 @@ try {
   await capture(desktop,"17-secondary-vomitorium-inward-stair",
     "Acceptance view with Seating and Structure enabled, Architecture hidden, checking whether the stair remains exposed and visible");
 
-  // Diagnostic junction proof: hide the Seating layer so its broad course
-  // slabs cannot mask the stair landing. Keep Structure visible to inspect
-  // the passage, threshold and annular gallery bearing independently.
-  // Screenshot 17 above remains the combined Seating + Structure acceptance view.
+  // Diagnostic junction proof: hide only the seating courses, not the
+  // Cavea Aisles group that owns the secondary stair flights. Reuse the
+  // successful inward approach camera from screenshot 17 so the view looks
+  // through the passage rather than down onto the annular bearing slab.
   await desktop.evaluate(() => {
     const v=window.__colosseumVisualCapture;
-    v.seating.visible=false;v.structural.visible=true;v.architecture.visible=false;
+    v.seating.visible=true;v.caveaCourses.visible=false;v.caveaAisles.visible=true;
+    v.structural.visible=true;v.architecture.visible=false;
     const a=.62,rx=47.875,ry=31.875;
     const nx=Math.cos(a)/rx,nz=Math.sin(a)/ry,nl=Math.hypot(nx,nz);
     const inward={x:-nx/nl,z:-nz/nl};
     const center={x:rx*Math.cos(a),z:ry*Math.sin(a)};
-    const cameraPoint={x:center.x-inward.x*18,z:center.z-inward.z*18};
-    const target={x:center.x-inward.x*1.0,z:center.z-inward.z*1.0};
+    const cameraPoint={x:center.x-inward.x*13,z:center.z-inward.z*13};
+    const target={x:center.x-inward.x*4.4,z:center.z-inward.z*4.4};
     v.allMaterials.forEach(material=>{material.clippingPlanes=[];material.clipShadows=false;});
     v.camera.up.set(0,1,0);v.camera.fov=38;
-    v.camera.position.set(cameraPoint.x,8.2,cameraPoint.z);
-    v.controls.target.set(target.x,2.0,target.z);
-    v.controls.update();v.camera.lookAt(target.x,2.0,target.z);
+    v.camera.position.set(cameraPoint.x,5.6,cameraPoint.z);
+    v.controls.target.set(target.x,1.45,target.z);
+    v.controls.update();v.camera.lookAt(target.x,1.45,target.z);
     v.camera.updateProjectionMatrix();
   });
   await desktop.waitForTimeout(500);
   await capture(desktop,"18-secondary-vomitorium-gallery-connection",
-    "Structure-only diagnostic view exposing the secondary vomitorium stair, lower portal, level threshold and annular gallery connection");
+    "Diagnostic view with seating courses hidden but secondary stair and structural annular landing visible");
 
   // Cardinal-stair acceptance: reproduce the user's exact layer test from
   // a true top-down view. Capture all four Seating/Structure combinations so
