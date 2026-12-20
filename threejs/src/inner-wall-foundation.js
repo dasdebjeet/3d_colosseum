@@ -536,6 +536,8 @@ const ATTIC_LEVEL_TWO_BOTTOM = ATTIC_LEVEL_SPLIT + ATTIC_BAND_HEIGHT / 2;
 const ATTIC_BODY_TOP = ATTIC_WALL_BOTTOM + ATTIC_HEIGHT - ATTIC_BAND_HEIGHT;
 const ATTIC_WINDOW_WIDTH = 1.12;
 const ATTIC_WINDOW_HEIGHT = 1.58;
+const ATTIC_LEVEL_TWO_WINDOW_WIDTH = 0.46;
+const ATTIC_LEVEL_TWO_WINDOW_HEIGHT = 0.58;
 const ATTIC_LEVEL_ONE_BODY_HEIGHT = ATTIC_LEVEL_ONE_TOP - ATTIC_BODY_BOTTOM;
 const ATTIC_WINDOW_BOTTOM = ATTIC_BODY_BOTTOM + (ATTIC_LEVEL_ONE_BODY_HEIGHT - ATTIC_WINDOW_HEIGHT) / 2;
 const ATTIC_WINDOW_GROUP_SIZE = 4;
@@ -585,6 +587,9 @@ function buildAtticLevelBay(group, materials, rx, ry, bay, options = {}) {
   const top = options.top;
   const wallHeight = top - bottom;
   const hasWindow = options.hasWindow === true;
+  const windowWidth = options.windowWidth ?? ATTIC_WINDOW_WIDTH;
+  const windowHeight = options.windowHeight ?? ATTIC_WINDOW_HEIGHT;
+  const windowBottom = options.windowBottom ?? (bottom + (wallHeight - windowHeight) / 2);
   const halfWidth = span / 2;
 
   const shape = new THREE.Shape();
@@ -595,10 +600,9 @@ function buildAtticLevelBay(group, materials, rx, ry, bay, options = {}) {
   shape.closePath();
 
   if (hasWindow) {
-    const windowLeft = -ATTIC_WINDOW_WIDTH / 2;
-    const windowRight = ATTIC_WINDOW_WIDTH / 2;
-    const windowBottom = ATTIC_WINDOW_BOTTOM - bottom;
-    const windowTop = windowBottom + ATTIC_WINDOW_HEIGHT;
+    const windowLeft = -windowWidth / 2;
+    const windowRight = windowWidth / 2;
+    const windowTop = windowBottom - bottom + windowHeight;
     const opening = new THREE.Path();
     opening.moveTo(windowLeft, windowBottom);
     opening.lineTo(windowRight, windowBottom);
@@ -628,8 +632,8 @@ function buildAtticLevelBay(group, materials, rx, ry, bay, options = {}) {
     type: hasWindow ? "full-depth brick panel with rectangular through-window" : "full-depth solid brick masonry panel",
     level: options.level,
     window: hasWindow ? "rectangular through-opening with exposed masonry reveals" : "none",
-    windowWidth: hasWindow ? ATTIC_WINDOW_WIDTH : undefined,
-    windowHeight: hasWindow ? ATTIC_WINDOW_HEIGHT : undefined,
+    windowWidth: hasWindow ? windowWidth : undefined,
+    windowHeight: hasWindow ? windowHeight : undefined,
     construction: "continuous brick panel with full-depth masonry between adjacent bays"
   };
   group.add(panel);
@@ -637,11 +641,11 @@ function buildAtticLevelBay(group, materials, rx, ry, bay, options = {}) {
   if (hasWindow) {
     // Deep stone sill and lintel make the opening legible from either face.
     for (const [label, y] of [
-      ["window sill", ATTIC_WINDOW_BOTTOM + 0.09],
-      ["window lintel", ATTIC_WINDOW_BOTTOM + ATTIC_WINDOW_HEIGHT - 0.09]
+      ["window sill", windowBottom + 0.09],
+      ["window lintel", windowBottom + windowHeight - 0.09]
     ]) {
       const trim = new THREE.Mesh(
-        new THREE.BoxGeometry(ATTIC_WINDOW_WIDTH + 0.22, 0.18, WALL_DEPTH + 0.18),
+        new THREE.BoxGeometry(windowWidth + 0.22, 0.18, WALL_DEPTH + 0.18),
         materials.pale
       );
       const basis = new THREE.Matrix4().makeBasis(
@@ -688,12 +692,14 @@ function buildInnerWallAttic(group, materials, rx, ry) {
     "inter-level binding course"
   );
 
-  // Level 2: a separate solid brick masonry tier above the grouped windows.
+  // Level 2: a continuous row of small punched windows, one in every bay.
   for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
     buildAtticLevelBay(group, materials, rx, ry, bay, {
       bottom: ATTIC_LEVEL_TWO_BOTTOM,
       top: ATTIC_BODY_TOP,
-      hasWindow: false,
+      hasWindow: true,
+      windowWidth: ATTIC_LEVEL_TWO_WINDOW_WIDTH,
+      windowHeight: ATTIC_LEVEL_TWO_WINDOW_HEIGHT,
       level: 2
     });
   }
@@ -784,7 +790,10 @@ export function buildInnerWallFoundation(parent, materials) {
         construction: "full-depth brick panels with rectangular through-windows in groups of four, separated by four solid bays"
       },
       levelTwo: {
-        construction: "separate continuous full-depth solid brick masonry tier above the grouped-window level"
+        windowBays: WALL_REGISTER.bays,
+        windowWidth: ATTIC_LEVEL_TWO_WINDOW_WIDTH,
+        windowHeight: ATTIC_LEVEL_TWO_WINDOW_HEIGHT,
+        construction: "full-depth brick masonry with one small rectangular through-window in every bay, continuously around the wall"
       },
       construction: "two distinct brick masonry levels tied together by full-depth travertine bearing courses and capped by a continuous cornice"
     },
