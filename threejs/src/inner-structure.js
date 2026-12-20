@@ -222,10 +222,7 @@ function buildArcadeStory(group,level,offsetY,mats){
   const openSector=SOUTHERN_COLLAPSE;
   // Each arcade storey is tied to its own 12-row structural datum.
   // Keep the independent stacked-story offset separate and apply it once.
-  // The bearing floor, radial partitions and gallery deck share one row-derived
-  // elevation. The previous (level - 1) offset placed each bearing floor one
-  // complete 12-row storey below its wall and circulation level.
-  const storeyBase=row*RISE+offsetY;
+  const storeyBase=(level-1)*12*RISE+offsetY;
   const galleryZ=1.8+row*RISE+.04+offsetY;
   const spring=galleryZ-3, floorTop=1.84+storeyBase;
   // Complete the brown Level 2 and Level 3 central bearing bases through
@@ -297,8 +294,6 @@ function buildArcadeStory(group,level,offsetY,mats){
   // The annular bearing ring starts just above the arch extrados, not midway
   // through the arch crown. This gives the crown a positive masonry overlap
   // while preserving the open arcade below it.
-  // Seat the annular bearing wall into the top of its matching bearing
-  // floor. The old +0.12 m start left a visible air gap above the slab.
   const wallBottom=galleryZ+.12;
   const wallTop=galleryZ+.86;
   // A substantial 2.1 m annular parapet/bearing wall. It remains above the
@@ -306,59 +301,42 @@ function buildArcadeStory(group,level,offsetY,mats){
   annularWall(group,`Ambulacrum L${level} | 2.8 m thick annular bearing wall`,rx,ry,BEARING-1.4,BEARING+1.4,
     wallBottom,wallTop,mats.tufa,Math.max(640,BAYS*8),openSector);
   const passageAngles=[0,Math.PI/2,Math.PI,3*Math.PI/2,...SMALL_VOMITORIA_ANGLES];
-  const bayAngle=2*Math.PI/BAYS;
   const throatHalfAngleAt=(angle)=>{
     const tangentRadius=Math.hypot(rx*Math.sin(angle),ry*Math.cos(angle));
     return Math.asin(Math.min(.99,3.10/tangentRadius));
   };
-  const isPierAllowed=(angle)=>{
-    const normalized=(angle%(Math.PI*2)+Math.PI*2)%(Math.PI*2);
-    if(openSector&&normalized>=openSector[0]&&normalized<=openSector[1])return false;
-    return !passageAngles.some(passage=>{
-      const delta=Math.atan2(Math.sin(normalized-passage),Math.cos(normalized-passage));
-      return Math.abs(delta)<throatHalfAngleAt(passage)+.035;
+  for(let i=0;i<BAYS;i++){
+    const a=2*Math.PI*i/BAYS;
+    if(openSector&&a>=openSector[0]&&a<=openSector[1])continue;
+    const pierBlocked=passageAngles.some(angle=>{
+      const delta=Math.atan2(Math.sin(a-angle),Math.cos(a-angle));
+      return Math.abs(delta)<throatHalfAngleAt(angle)+.035;
     });
-  };
-  // Build all bearing piers first. Every arch below is checked against both
-  // of its actual end supports, so a passage cut can never leave a free arch foot.
-  for(let i=0;i<BAYS;i++){
-    const a=i*bayAngle;
-    if(!isPierAllowed(a))continue;
-    const t=tangentAt(rx,ry,a),n=normalAt(rx,ry,a),p=ellipse(rx,ry,a).addScaledVector(n,BEARING);
-    const pierTop=spring+.15,pierBase=level===1?-.2:floorTop-12*RISE-.36;
-    const pierHeight=pierTop-pierBase;
-    const pierCenter=new THREE.Vector3(p.x,(pierTop+pierBase)/2,p.z);
-    addBlock(group,`Ambulacrum L${level} | full-depth bearing pier ${i+1}`,
-      pierCenter,t,n,2.35,2.85,pierHeight,mats.tufa);
-    const footingCenter=pierCenter.clone();
-    footingCenter.y=pierBase+.18;
-    addBlock(group,`Ambulacrum L${level} | bearing pier ${i+1} | spread footing course`,
-      footingCenter,t,n,2.72,3.18,.36,mats.pale);
-    const impostCenter=pierCenter.clone();
-    impostCenter.y=pierTop-.12;
-    addBlock(group,`Ambulacrum L${level} | bearing pier ${i+1} | arch impost course`,
-      impostCenter,t,n,2.72,3.18,.40,mats.pale);
-  }
-  // Each arch spans between consecutive pier centre-lines and overlaps both
-  // imposts. If either end pier is removed for a vomitorium/collapse opening,
-  // omit that arch rather than leaving an unsupported half-span in mid-air.
-  for(let i=0;i<BAYS;i++){
-    const a=i*bayAngle,aa=a+bayAngle/2,next=a+bayAngle;
-    if(!isPierAllowed(a)||!isPierAllowed(next))continue;
+    if(!pierBlocked){
+      const t=tangentAt(rx,ry,a),n=normalAt(rx,ry,a),p=ellipse(rx,ry,a).addScaledVector(n,BEARING);
+      // Continue the existing lowest-ring arcade piers—not a new solid
+      // annular wall—through the ground-level bearing slab into the foundation.
+      // Upper ring piers remain supported by their existing radial vaults and
+      // annular bearing courses; only the ground-storey piers reach site datum.
+      const pierTop=spring+.15,pierBase=level===1?-.2:floorTop-.30;
+      const pierCenter=new THREE.Vector3(p.x,(pierTop+pierBase)/2,p.z);
+      addBlock(group,`Ambulacrum L${level} | full-depth bearing pier ${i+1}`,pierCenter,t,n,2.0,2.55,pierTop-pierBase,mats.tufa);
+    }
+    const aa=2*Math.PI*(i+.5)/BAYS;
+    if(openSector&&aa>=openSector[0]&&aa<=openSector[1])continue;
     const archBlocked=passageAngles.some(angle=>{
       const delta=Math.atan2(Math.sin(aa-angle),Math.cos(aa-angle));
       return Math.abs(delta)<throatHalfAngleAt(angle)+.055;
     });
-    if(openSector&&aa>=openSector[0]&&aa<=openSector[1])continue;
     if(archBlocked)continue;
     const tt=tangentAt(rx,ry,aa),nn=normalAt(rx,ry,aa),c=ellipse(rx,ry,aa).addScaledVector(nn,BEARING);
-    const spacing=bayAngle*Math.hypot(rx*Math.sin(aa),ry*Math.cos(aa));
-    // Positive plan overlap at both ends; the full-depth extrados also lands
-    // on pier heads raised to its springing elevation.
-    const width=spacing+1.10;
+    const spacing=2*Math.PI/BAYS*Math.hypot(rx*Math.sin(aa),ry*Math.cos(aa));
+    const gap=Math.min(.95,Math.max(.35,spacing-1.35)),width=spacing-gap;
     archRing(group,`Ambulacrum L${level} | bay ${i+1} | 2.6 m deep voussoir arch`,c,tt,nn,width,2.15,spring,2.6,mats.concrete,24);
-    // The annular bearing wall already closes the spandrel above the crown.
-    // Do not insert separate rectangular brick infill into the arch profile.
+    const crown=spring+2.15+.82;
+    const sb=crown-.08,st=wallBottom+.10;
+    const blockCenter=c.clone();blockCenter.y=(sb+st)/2;
+    addBlock(group,`Ambulacrum L${level} | bay ${i+1} | keyed spandrel masonry`,blockCenter,tt,nn,spacing-.35,2.65,st-sb,mats.tufa);
   }
   // Sixteen heavy radial buttresses continue the annular wall down to the
   // bearing floor. They are deliberately aligned with arcade piers, so the
