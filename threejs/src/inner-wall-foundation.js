@@ -158,7 +158,10 @@ function addBrickArchRing(group, material, keystoneMaterial, rx, ry, angle, open
       geometry.computeVertexNormals();
     }
 
-    // A single pale travertine crown voussoir marks the crown of the arch,\n    // while the surrounding ring remains individual Roman brick voussoirs.\n    const voussoirMaterial = i === Math.floor(segments / 2) ? keystoneMaterial : material;\n    const voussoir = new THREE.Mesh(geometry, voussoirMaterial);
+    // A single pale travertine crown voussoir marks the crown of the arch,
+    // while the surrounding ring remains individual Roman brick voussoirs.
+    const voussoirMaterial = i === Math.floor(segments / 2) ? keystoneMaterial : material;
+    const voussoir = new THREE.Mesh(geometry, voussoirMaterial);
     voussoir.name = label + ` | brick voussoir ${i + 1}`;
     if (!followEllipse) {
       const basis = new THREE.Matrix4().makeBasis(
