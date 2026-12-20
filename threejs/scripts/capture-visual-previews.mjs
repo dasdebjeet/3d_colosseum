@@ -172,6 +172,22 @@ try {
   }
   await capture(desktop, "43-inner-wall-first-storey-arena-side",
     "Inside arena active; Structure on; seating, wireframe and section off; low side view of the new ground-up inner-wall first storey and radial partitions");
+  // Reference-style close-up: elevated oblique view from inside the arena,
+  // framing a short arc of the inner wall so masonry bonding, arch rings,
+  // piers and the connection to the upper structure can be judged at detail scale.
+  await desktop.evaluate(() => {
+    const v=window.__colosseumVisualCapture;
+    v.camera.fov=42;
+    v.camera.position.set(104,34,142);
+    v.controls.target.set(0,10,0);
+    v.controls.update();
+    v.camera.lookAt(0,10,0);
+    v.camera.updateProjectionMatrix();
+    v.controls.dispatchEvent({type:"change"});
+  });
+  await desktop.waitForTimeout(450);
+  await capture(desktop, "44-inner-wall-reference-closeup",
+    "Elevated oblique close-up from inside the arena, matching the supplied reference framing for inner-wall masonry, arches and bearing structure");
   // Restore the normal layer state before exiting so the following capture
   // stages and camera-restoration assertions are independent of this test.
   for (const selector of ["#toggle-seating", "#toggle-structure"]) {
