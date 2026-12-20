@@ -287,14 +287,44 @@ function buildProjectingTravertinePiers(group, material, rx, ry) {
   };
   group.add(capital);
 
-  // Engaged half-depth columns give each arcade pier a distinct Roman order
-  // instead of leaving the projecting supports as featureless rectangular blocks.
-  // The shafts sit on both faces of the pier and remain keyed into its masonry.
+  // Engaged Roman-order columns give each arcade pier a legible profile.
+  // Their fluted shafts project from both wall faces while remaining embedded
+  // in the structural pier, so they read as attached columns rather than props.
   const columnFaces = supports.flatMap(({ frame }) => [-1, 1].map(side => ({ frame, side })));
   const columnHeight = pierHeight - 1.60;
-  const columnDepth = pierDepth / 2 + 0.10;
+  const columnRadius = 0.43;
+  const columnDepth = pierDepth / 2 + 0.04;
+  const columnMaterial = material.clone();
+  columnMaterial.color.multiplyScalar(1.10);
+  columnMaterial.roughness = 0.88;
+
+  const flutedColumnGeometry = new THREE.CylinderGeometry(
+    columnRadius * 0.94,
+    columnRadius,
+    columnHeight,
+    48,
+    12,
+    false
+  );
+  // Cut twelve shallow longitudinal channels into the shaft. This modifies
+  // actual geometry (not a painted stripe), so the flutes catch directional light.
+  const columnPositions = flutedColumnGeometry.attributes.position;
+  for (let vertex = 0; vertex < columnPositions.count; vertex++) {
+    const x = columnPositions.getX(vertex);
+    const z = columnPositions.getZ(vertex);
+    const angle = Math.atan2(z, x);
+    const radius = Math.hypot(x, z);
+    const flute = 1 - 0.055 * (0.5 + 0.5 * Math.cos(angle * 12));
+    const scale = (radius * flute) / Math.max(radius, 1e-6);
+    columnPositions.setXYZ(vertex, x * scale, columnPositions.getY(vertex), z * scale);
+  }
+  columnPositions.needsUpdate = true;
+  flutedColumnGeometry.computeVertexNormals();
+  flutedColumnGeometry.computeBoundingBox();
+  flutedColumnGeometry.computeBoundingSphere();
+
   const makeColumnInstances = (name, geometry, y, count = columnFaces.length) => {
-    const mesh = new THREE.InstancedMesh(geometry, material, count);
+    const mesh = new THREE.InstancedMesh(geometry, columnMaterial, count);
     mesh.name = name;
     columnFaces.forEach(({ frame, side }, slot) => {
       dummy.position.copy(frame.point)
@@ -308,28 +338,34 @@ function buildProjectingTravertinePiers(group, material, rx, ry) {
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     mesh.userData = {
-      type: "engaged travertine column component",
+      type: "engaged Roman-order travertine column component",
       count,
-      construction: "paired face-mounted stone order keyed into the arcade's load-bearing piers"
+      construction: "twelve-flute stone shaft, keyed into the projecting arcade pier on both faces"
     };
     group.add(mesh);
   };
 
   makeColumnInstances(
-    "Inner wall | engaged column shafts",
-    new THREE.CylinderGeometry(0.34, 0.39, columnHeight, 16, 1, false),
+    "Inner wall | twelve-flute engaged column shafts",
+    flutedColumnGeometry,
     PANEL_BOTTOM + 0.80 + columnHeight / 2
   );
   makeColumnInstances(
     "Inner wall | engaged column bases",
-    new THREE.CylinderGeometry(0.50, 0.54, 0.30, 16, 1, false),
+    new THREE.CylinderGeometry(0.54, 0.58, 0.34, 48, 1, false),
     PANEL_BOTTOM + 0.65
   );
   makeColumnInstances(
+    "Inner wall | engaged column neck rings",
+    new THREE.CylinderGeometry(0.49, 0.49, 0.12, 48, 1, false),
+    PANEL_BOTTOM + 0.94
+  );
+  makeColumnInstances(
     "Inner wall | engaged column capitals",
-    new THREE.CylinderGeometry(0.54, 0.48, 0.34, 16, 1, false),
+    new THREE.CylinderGeometry(0.58, 0.50, 0.42, 48, 1, false),
     STORY_TOP - 0.63
   );
+
 }
 
 function addBrickArchRing(group, material, keystoneMaterial, rx, ry, angle, openingWidth, springY, rise, label, followEllipse = false) {
