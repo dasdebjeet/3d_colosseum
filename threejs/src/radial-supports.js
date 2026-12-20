@@ -145,10 +145,38 @@ function radialPier(group,name,angle,t,rx0,ry0,rx1,ry1,side,lift,material){
  const cx=x+ux*side*8.2,cz=z+uz*side*8.2;
  // Continue each existing stair-support pier to the actual site footing.
  const bottom=-.2,top=1.8+t*(ROWS*RISE)+lift-.02;
- const geometry=new THREE.BoxGeometry(2.2,top-bottom,1.65);
- const pier=new THREE.Mesh(geometry,material);
- pier.name=name;pier.position.set(cx,(bottom+top)/2,cz);pier.rotation.y=-angle;
- pier.castShadow=true;pier.receiveShadow=true;group.add(pier);
+ // Build the shaft as full-depth ashlar courses rather than one featureless
+ // slab. The small joints and restrained tone changes describe Roman masonry
+ // without turning a load-bearing pier into a decorative classical column.
+ const footingHeight=.34,footingMaterial=material.clone();
+ if(footingMaterial.color)footingMaterial.color.multiplyScalar(1.055);
+ const footing=new THREE.Mesh(
+  new THREE.BoxGeometry(2.48,footingHeight,1.92),footingMaterial
+ );
+ footing.name=name+" | travertine footing course";
+ footing.position.set(cx,bottom+footingHeight/2,cz);
+ footing.rotation.y=-angle;footing.castShadow=true;footing.receiveShadow=true;
+ footing.userData={type:"load-bearing pier footing",construction:"slightly enlarged travertine bearing plinth"};
+ group.add(footing);
+
+ const shaftBottom=bottom+footingHeight,shaftHeight=top-shaftBottom;
+ const courseCount=8,courseGap=.028,courseHeight=shaftHeight/courseCount;
+ for(let courseIndex=0;courseIndex<courseCount;courseIndex++){
+  const courseMaterial=material.clone();
+  if(courseMaterial.color)courseMaterial.color.multiplyScalar(courseIndex%2===0?.975:1.025);
+  const course=new THREE.Mesh(
+   new THREE.BoxGeometry(2.2,courseHeight-courseGap,1.65),courseMaterial
+  );
+  course.name=name+` | ashlar shaft course ${courseIndex+1}`;
+  course.position.set(cx,shaftBottom+courseIndex*courseHeight+courseHeight/2,cz);
+  course.rotation.y=-angle;course.castShadow=true;course.receiveShadow=true;
+  course.userData={
+   type:"radial structural pier ashlar course",
+   construction:"individual full-depth masonry block with narrow mortar joint",
+   course:courseIndex+1,courseCount
+  };
+  group.add(course);
+ }
  return {x:cx,z:cz,top,t};
 }
 function radialArchBridge(group,name,angle,side,left,right,material){
