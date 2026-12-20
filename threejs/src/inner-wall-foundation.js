@@ -809,11 +809,10 @@ export function buildInnerWallFoundation(parent, materials) {
       height: ATTIC_HEIGHT,
       levels: 2,
       levelOne: {
-        windowBays: Math.ceil(WALL_REGISTER.bays / 4),
-        solidBayGap: 3,
-        windowShape: "arched, slightly narrower than half the width of a standard first- or second-storey arcade arch",
+        windowBays: Math.ceil(WALL_REGISTER.bays / 2),
         solidBayGap: 1,
-      construction: "one arched through-window followed by one solid full-depth masonry bay, repeated continuously without groups"
+        windowShape: "arched, slightly narrower than half the width of a standard first- or second-storey arcade arch",
+        construction: "one arched through-window followed by one solid full-depth masonry bay, repeated continuously without groups"
       },
       levelTwo: {
         windowBays: WALL_REGISTER.bays,
