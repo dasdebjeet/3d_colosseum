@@ -204,8 +204,11 @@ function addTravertineImposts(group, material, rx, ry, angle, openingWidth, spri
       frame.tangent, new THREE.Vector3(0, 1, 0), frame.inward
     );
     block.quaternion.setFromRotationMatrix(basis);
+    // Keep the inner edge of each impost just outside the clear intrados.
+    // The previous half + 0.34 m centre offset let this 0.86 m block overlap
+    // the enlarged opening by 90 mm.
     block.position.copy(frame.point)
-      .addScaledVector(frame.tangent, side * (half + 0.34))
+      .addScaledVector(frame.tangent, side * (half + 0.48))
       .addScaledVector(frame.normal, WALL_DEPTH / 2 + 0.055);
     block.position.y = PANEL_BOTTOM + springY - 0.18;
     block.name = label + (side < 0 ? " | left travertine impost" : " | right travertine impost");
@@ -225,15 +228,18 @@ function buildUpperStringcourse(group, material, rx, ry) {
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
     const span = tangentRadius * BAY_ANGLE + 0.12;
     const frame = ellipseFrame(rx, ry, angle);
+    // The crown is a genuine full-depth bearing course, not a thin outer-face
+    // cornice. It ties the arcade panels and piers together before the next
+    // storey rises from this level.
     const course = new THREE.Mesh(
-      new THREE.BoxGeometry(span, 0.42, 0.48),
+      new THREE.BoxGeometry(span, 0.42, WALL_DEPTH + 0.18),
       material
     );
     const basis = new THREE.Matrix4().makeBasis(
       frame.tangent, new THREE.Vector3(0, 1, 0), frame.inward
     );
     course.quaternion.setFromRotationMatrix(basis);
-    course.position.copy(frame.point).addScaledVector(frame.normal, WALL_DEPTH / 2 + 0.12);
+    course.position.copy(frame.point);
     course.position.y = PANEL_BOTTOM + STORY_TOP - 0.17;
     course.name = `Inner wall | first-storey travertine crown course | bay ${bay + 1}`;
     course.castShadow = true;
