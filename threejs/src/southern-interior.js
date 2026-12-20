@@ -189,7 +189,7 @@ function addLoadBearingPiers(group, mats, level, row, yBottom, bayForIndex = sou
       );
       footing.name = `${label} interior | Level ${level} | bearing pier footing | bay ${i + 1}`;
       footing.position.set(center.x, yBottom + .24, center.z);
-      footing.rotation.y = pier.rotation.y;
+      footing.rotation.y = pierRotation;
       footing.castShadow = true;
       footing.receiveShadow = true;
       group.add(footing);
