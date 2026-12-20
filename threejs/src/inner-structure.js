@@ -1,8 +1,16 @@
 import * as THREE from "three";
+import { OUTER_RECEIVING_DATUM, WALL_REGISTER } from "./wall-geometry-register.js";
 
 const BAYS=80, ROWS=48, OUTER=[99,83], ARENA=[43,27];
 const SPACING=1.25, BEARING=.72, RISE=.48;
 const BASE_Z=1.84;
+// Every annular floor must stop at the inside face of the separately-built
+// inner receiving wall. Keep this datum tied to that wall's own register and
+// 1.5 m centreline offset so no gallery slab projects through its masonry.
+const INNER_WALL_CENTER_RX=OUTER_RECEIVING_DATUM.rx+1.5;
+const INNER_WALL_CENTER_RY=OUTER_RECEIVING_DATUM.ry+1.5;
+const INNER_WALL_INNER_RX=INNER_WALL_CENTER_RX-WALL_REGISTER.wallDepth/2;
+const INNER_WALL_INNER_RY=INNER_WALL_CENTER_RY-WALL_REGISTER.wallDepth/2;
 // Secondary seating vomitoria share the annular circulation system with the four main radial routes.
 const SMALL_VOMITORIA_ANGLES=[.62,2.50];
 // Upper-storey elevations follow the actual bearing datums:
@@ -50,7 +58,13 @@ function annularFloor(group,name,rx0,ry0,rx1,ry1,y,thickness,material,segments=6
       for(let i=0;i<=segments;i++){
         const a=i/segments*Math.PI*2;
         const clipped=ri===1&&clipSector&&clippedOuterRadii&&a>=clipSector[0]&&a<=clipSector[1];
-        const drawRx=clipped?clippedOuterRadii[0]:rx,drawRy=clipped?clippedOuterRadii[1]:ry;
+        const sourceRx=clipped?clippedOuterRadii[0]:rx;
+        const sourceRy=clipped?clippedOuterRadii[1]:ry;
+        // Bound both edges, not just the outer loop: a floor that already
+        // reaches the wall line must collapse cleanly rather than reverse
+        // its triangles or pass through the receiving wall.
+        const drawRx=Math.min(sourceRx,INNER_WALL_INNER_RX);
+        const drawRy=Math.min(sourceRy,INNER_WALL_INNER_RY);
         v.push(drawRx*Math.cos(a),yy,drawRy*Math.sin(a));
       }
     }
