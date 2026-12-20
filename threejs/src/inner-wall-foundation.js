@@ -4,15 +4,14 @@ import { OUTER_RECEIVING_DATUM, WALL_REGISTER } from "./wall-geometry-register.j
 // First-storey inner receiving wall, built independently from the dormant
 // legacy wall generators. It is carried by one continuous elliptical base
 // ring and deliberately starts above the fourth radial-register elevation.
-// Wall A is the receiving structure for radial register 4. Its footing and
-// crown are derived from the actual row-36..47 partition endpoints; it is not
-// a ground-level, multi-storey replica of the outer façade.
+const RING_BASE_BOTTOM = -0.2;
 const RING_BASE_HEIGHT = 1.2;
-const BASE_Y = OUTER_RECEIVING_DATUM.baseY;
-const RING_BASE_BOTTOM = BASE_Y - RING_BASE_HEIGHT;
+const BASE_Y = RING_BASE_BOTTOM + RING_BASE_HEIGHT;
 const PANEL_BOTTOM = BASE_Y;
-const STORY_TOP = OUTER_RECEIVING_DATUM.topY;
-const STOREY_HEIGHT = STORY_TOP - PANEL_BOTTOM;
+// Keep this as one real storey. Later storeys will be added as separate
+// bearing levels rather than stretching this arcade to the cavea height.
+const STOREY_HEIGHT = 12;
+const STORY_TOP = PANEL_BOTTOM + STOREY_HEIGHT;
 const CROWN_COURSE_HEIGHT = 0.84;
 const SECOND_STOREY_PADDING_HEIGHT = 1.5;
 const STANDARD_SPRING = 4.26;
@@ -524,7 +523,7 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
     // The three-bay portal preserves the stair-axis centre and gives the
     // adjacent standard panels a clean shared boundary. Keep a generous
     // masonry shoulder on both sides of the clear stair throat.
-    const openingWidth = 8.4;
+    const openingWidth = span * 0.52 + ARCH_OPENING_EXPANSION * 2;
     makeOpenArchPanel(
       group, materials.tufa, materials.brick, materials.pale, rx, ry, angle, span, openingWidth,
       ENTRANCE_SPRING, ENTRANCE_RISE + ARCH_OPENING_EXPANSION,
@@ -748,51 +747,108 @@ function buildInnerWallAttic(group, materials, rx, ry) {
 
 export function buildInnerWallFoundation(parent, materials) {
   const foundation = new THREE.Group();
-  foundation.name = "Inner wall | Wall A row-registered receiving structure";
+  foundation.name = "Inner wall | raised first-storey base and open arches";
 
-  // Register 4 ends at this exact ellipse and elevation. The receiving wall
-  // is continuous through the southern sector and keys into those partition
-  // ends; it remains separate from the three internal annular ring systems.
+  // Register 4 supplies the plan location only. Its elevated Y datum is
+  // intentionally ignored: the new wall begins at the actual site base.
   const rx = OUTER_RECEIVING_DATUM.rx + 1.5;
   const ry = OUTER_RECEIVING_DATUM.ry + 1.5;
 
   buildContinuousRingBase(foundation, materials.pale, rx, ry);
-  buildFirstStoreyArches(foundation, materials, rx, ry, {
-    storeyLabel: "Wall A receiving arcade"
-  });
+
+  // The arch panels themselves form continuous bearing legs down to the
+  // raised ring datum; no isolated pads or blocks remain beneath the arcade.
+  buildFirstStoreyArches(foundation, materials, rx, ry);
   buildFlushTravertinePiers(foundation, materials.pale, rx, ry);
+  const atticMaterials = {
+    ...materials,
+    attic: materials.brick.clone()
+  };
+  atticMaterials.attic.color.set(0xb7b0a2);
+
+  // Repeat the first-storey assembly as a second storey, with a taller top
+  // bearing course to lift the attic above it.
+  const secondStorey = new THREE.Group();
+  secondStorey.name = "Inner wall | second storey";
+  secondStorey.position.y = STOREY_HEIGHT;
+  // The second storey keeps the same overall three-bay entrance spans,
+  // but replaces each enlarged single portal with three regular arches.
+  // Each opening therefore matches the standard arch width and height;
+  // the first storey remains unchanged.
+  buildFirstStoreyArches(secondStorey, materials, rx, ry, {
+    useStandardArchesAtEntrances: true,
+    upperCourseHeight: SECOND_STOREY_COMBINED_PADDING_HEIGHT,
+    upperCourseMaterial: atticMaterials.attic,
+    upperCourseOnTop: true,
+    storeyLabel: "second-storey"
+  });
+  buildFlushTravertinePiers(secondStorey, materials.pale, rx, ry);
+  foundation.add(secondStorey);
+
+  // A shorter brick attic rises from the second arcade's full-depth crown.
+  // It uses real rectangular through-windows and continuous binding courses,
+  // rather than repeating a third arcade or adding another row of large arches.
+  const attic = new THREE.Group();
+  attic.name = "Inner wall | neutral-stone third storey with lower arches and upper rectangular windows";
+  buildInnerWallAttic(attic, atticMaterials, rx, ry);
+  foundation.add(attic);
 
   foundation.userData = {
-    phase: "Wall A | row-registered inner receiving wall",
-    radialRegister: OUTER_RECEIVING_DATUM.register,
-    firstRow: OUTER_RECEIVING_DATUM.firstRow,
-    lastRow: OUTER_RECEIVING_DATUM.lastRow,
+    phase: "inner wall ring base, two arcades and brick attic storey",
     ringBaseBottomY: RING_BASE_BOTTOM,
     ringBaseTopY: BASE_Y,
     ringBaseHeight: RING_BASE_HEIGHT,
-    baseY: PANEL_BOTTOM,
-    topY: STORY_TOP,
-    height: STOREY_HEIGHT,
+    storeyHeight: STOREY_HEIGHT,
     standardArchSpring: STANDARD_SPRING,
     standardArchRise: STANDARD_RISE,
     entranceArchSpring: ENTRANCE_SPRING,
     entranceArchRise: ENTRANCE_RISE,
-    pierAlignment: "radial partition end-face axes at half-bay centres",
-    construction: "full-depth open masonry arcade on a continuous annular bearing course, with flush travertine strengthening piers",
-    planDatum: "register 4 row-derived endpoint, offset outward 1.5 m for receiving overlap",
+    pierAlignment: "radial partition axes at half-bay centres",
+    construction: "continuous first-storey masonry legs integrated to the continuous raised elliptical ring base",
+    planDatum: "outside end of radial partition register 4, with 1.5 m receiving overlap",
+    baseY: BASE_Y,
+    firstStoreyTopY: STORY_TOP,
     standardArches: WALL_REGISTER.bays - 12,
     enlargedEntrances: 4,
-    cardinalEntranceClearWidth: 8.4,
     flushTravertineStrengtheningPiers: 12,
     entranceBayWidth: 3,
     panelJointOverlap: 0.10,
     archOpeningExpansion: ARCH_OPENING_EXPANSION,
     brickArchivoltBand: ARCH_RING_BAND,
-    cardinalEntranceGeometry: "curved to match the continuous elliptical receiving wall",
+    archOuterProfile: "preserved while the clear intrados expands toward the red-brick boundary",
+    cardinalEntranceGeometry: "curved to match continuous elliptical wall",
     entranceAxesDegrees: [0, 90, 180, 270],
-    southernContinuity: "Wall A remains continuous through the southern sector; only the separate outer ambulatory rings are absent",
-    openings: "true full-depth open arches; radial partition ends key into the receiving wall without blocking cardinal circulation",
-    upperStoreys: "none; Wall A terminates at the row-derived register-4 partition crown and is not a duplicate outer façade"
+    openings: "fully open through-arches; arch legs continue uninterrupted to the foundation datum; radial partitions remain visible behind them",
+    secondStorey: {
+      baseY: PANEL_BOTTOM + STOREY_HEIGHT,
+      topY: PANEL_BOTTOM + STOREY_HEIGHT * 2,
+      paddingHeight: SECOND_STOREY_COMBINED_PADDING_HEIGHT,
+      construction: "translated copy of the first-storey arches, brick archivolts, travertine imposts and flush ashlar piers, capped by a taller travertine bearing course",
+      cardinalEntrances: "four matching open three-bay portals aligned directly above the lower entrances"
+    },
+    attic: {
+      baseY: ATTIC_WALL_BOTTOM,
+      topY: ATTIC_WALL_BOTTOM + ATTIC_HEIGHT,
+      height: ATTIC_HEIGHT,
+      raisedBySecondStoreyPadding: SECOND_STOREY_COMBINED_PADDING_HEIGHT,
+      levels: 2,
+      levelOne: {
+        windowBays: Math.ceil(WALL_REGISTER.bays / 2),
+        solidBayGap: 1,
+        windowShape: "arched, slightly narrower than half the width of a standard first- or second-storey arcade arch",
+        construction: "one arched through-window followed by one solid full-depth masonry bay, repeated continuously without groups"
+      },
+      levelTwo: {
+        windowBays: WALL_REGISTER.bays,
+        windowWidth: ATTIC_LEVEL_TWO_WINDOW_WIDTH,
+        windowHeight: ATTIC_LEVEL_TWO_WINDOW_HEIGHT,
+        windowShape: "enlarged portrait rectangular through-openings",
+        construction: "one portrait rectangular through-window in every wall bay, continuously around the wall"
+      },
+      wallFinish: "neutral warm-grey stone; reddish brick finish removed from the third storey",
+      construction: "two distinct neutral-stone masonry levels tied together by a full-depth travertine inter-level bearing course"
+    },
+    upperWallStories: "two open arcade storeys with one additional brick storey divided into two distinct upper levels; no third arcade"
   };
 
   parent.add(foundation);
