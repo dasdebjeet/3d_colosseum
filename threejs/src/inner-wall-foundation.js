@@ -120,15 +120,15 @@ function buildProjectingTravertinePiers(group, material, rx, ry) {
   // The pier is a real projecting masonry mass on both faces, not a flush
   // strip hidden inside the receiving-wall thickness. The four stair portals
   // retain their full three-bay clear width; only their two jamb piers remain.
-  const pierWidth = 1.12;
+  const pierWidth = 1.02;
   const pierDepth = WALL_DEPTH + 1.20;
   const pierHeight = STORY_TOP - PANEL_BOTTOM;
   const courseCount = 8;
   const courseGap = 0.035;
   const courseHeight = pierHeight / courseCount;
-  const boundaryCount = WALL_REGISTER.bays;
+  const supports = [];
 
-  for (let i = 0; i < boundaryCount; i++) {
+  for (let i = 0; i < WALL_REGISTER.bays; i++) {
     const angle = (i + 0.5) * BAY_ANGLE;
     // The cardinal stair portal spans three bays. Omit the two internal
     // half-bay supports within each portal, but keep both outer jamb piers.
@@ -136,67 +136,95 @@ function buildProjectingTravertinePiers(group, material, rx, ry) {
       const delta = Math.atan2(Math.sin(angle - axis), Math.cos(angle - axis));
       return Math.abs(delta) < BAY_ANGLE * 1.5 - 1e-5;
     });
-    if (insideStairPortal) continue;
-
-    const frame = ellipseFrame(rx, ry, angle);
-    // A wider foot and cap visibly articulate the load path from the
-    // continuous foundation through the pier into the arch springing.
-    const foot = new THREE.Mesh(
-      new THREE.BoxGeometry(pierWidth + 0.34, 0.82, pierDepth + 0.28),
-      material
-    );
-    orientCenteredOnEllipse(foot, frame);
-    foot.position.y = PANEL_BOTTOM + 0.41;
-    foot.name = `Inner wall | projecting travertine pier ${i + 1} | base plinth`;
-    foot.castShadow = true;
-    foot.receiveShadow = true;
-    foot.userData = {
-      type: "projecting travertine pier plinth",
-      construction: "stepped ashlar base keyed into the continuous annular bearing ring"
-    };
-    group.add(foot);
-
-    for (let courseIndex = 0; courseIndex < courseCount; courseIndex++) {
-      const blockHeight = courseHeight - courseGap;
-      const courseMaterial = material.clone();
-      if (courseMaterial.color) {
-        courseMaterial.color.multiplyScalar(courseIndex % 2 === 0 ? 0.94 : 1.025);
-      }
-      const block = new THREE.Mesh(
-        new THREE.BoxGeometry(pierWidth, blockHeight, pierDepth),
-        courseMaterial
-      );
-      orientCenteredOnEllipse(block, frame);
-      block.position.y = PANEL_BOTTOM + courseIndex * courseHeight + courseHeight / 2;
-      block.name = `Inner wall | projecting travertine pier ${i + 1} | ashlar course ${courseIndex + 1}`;
-      block.castShadow = true;
-      block.receiveShadow = true;
-      block.userData = {
-        type: "projecting travertine structural pier ashlar",
-        finish: "alternating dressed travertine block courses with visible recessed joints",
-        pier: i + 1,
-        course: courseIndex + 1,
-        courseCount,
-        construction: "full-height load-bearing pier projecting 0.60 m beyond both wall faces"
-      };
-      group.add(block);
-    }
-
-    const capital = new THREE.Mesh(
-      new THREE.BoxGeometry(pierWidth + 0.30, 0.72, pierDepth + 0.24),
-      material
-    );
-    orientCenteredOnEllipse(capital, frame);
-    capital.position.y = PANEL_BOTTOM + STANDARD_SPRING - 0.12;
-    capital.name = `Inner wall | projecting travertine pier ${i + 1} | impost capital`;
-    capital.castShadow = true;
-    capital.receiveShadow = true;
-    capital.userData = {
-      type: "travertine pier impost capital",
-      construction: "stepped load-transfer capital beneath the brick archivolt springing"
-    };
-    group.add(capital);
+    if (!insideStairPortal) supports.push({ index: i + 1, frame: ellipseFrame(rx, ry, angle) });
   }
+
+  // Use instancing for the repeated stonework: the 72 structural piers remain
+  // detailed without adding more than three draw calls per arcade storey.
+  const dummy = new THREE.Object3D();
+  const basisFor = frame => new THREE.Matrix4().makeBasis(
+    frame.tangent,
+    new THREE.Vector3(0, 1, 0),
+    frame.inward
+  );
+  const setInstance = (mesh, slot, frame, y) => {
+    dummy.position.copy(frame.point);
+    dummy.position.y = y;
+    dummy.quaternion.setFromRotationMatrix(basisFor(frame));
+    dummy.updateMatrix();
+    mesh.setMatrixAt(slot, dummy.matrix);
+  };
+
+  const foot = new THREE.InstancedMesh(
+    new THREE.BoxGeometry(pierWidth + 0.20, 0.82, pierDepth + 0.28),
+    material,
+    supports.length
+  );
+  foot.name = "Inner wall | projecting travertine pier base plinths";
+  supports.forEach(({ frame }, slot) => setInstance(foot, slot, frame, PANEL_BOTTOM + 0.41));
+  foot.instanceMatrix.needsUpdate = true;
+  foot.castShadow = true;
+  foot.receiveShadow = true;
+  foot.userData = {
+    type: "projecting travertine pier plinths",
+    count: supports.length,
+    construction: "stepped ashlar bases keyed into the continuous annular bearing ring"
+  };
+  group.add(foot);
+
+  const shaft = new THREE.InstancedMesh(
+    new THREE.BoxGeometry(pierWidth, courseHeight - courseGap, pierDepth),
+    material,
+    supports.length * courseCount
+  );
+  shaft.name = "Inner wall | projecting travertine pier ashlar shafts";
+  let shaftSlot = 0;
+  for (const support of supports) {
+    for (let courseIndex = 0; courseIndex < courseCount; courseIndex++) {
+      setInstance(
+        shaft,
+        shaftSlot,
+        support.frame,
+        PANEL_BOTTOM + courseIndex * courseHeight + courseHeight / 2
+      );
+      shaft.setColorAt(
+        shaftSlot,
+        new THREE.Color().setScalar(courseIndex % 2 === 0 ? 0.94 : 1.025)
+      );
+      shaftSlot++;
+    }
+  }
+  shaft.instanceMatrix.needsUpdate = true;
+  if (shaft.instanceColor) shaft.instanceColor.needsUpdate = true;
+  shaft.castShadow = true;
+  shaft.receiveShadow = true;
+  shaft.userData = {
+    type: "projecting travertine structural pier ashlar",
+    finish: "eight alternating dressed travertine block courses with recessed joints",
+    count: supports.length,
+    courseCount,
+    construction: "full-height load-bearing piers projecting 0.60 m beyond both wall faces"
+  };
+  group.add(shaft);
+
+  const capital = new THREE.InstancedMesh(
+    new THREE.BoxGeometry(pierWidth + 0.14, 0.72, pierDepth + 0.24),
+    material,
+    supports.length
+  );
+  capital.name = "Inner wall | projecting travertine pier impost capitals";
+  supports.forEach(({ frame }, slot) =>
+    setInstance(capital, slot, frame, PANEL_BOTTOM + STANDARD_SPRING - 0.12)
+  );
+  capital.instanceMatrix.needsUpdate = true;
+  capital.castShadow = true;
+  capital.receiveShadow = true;
+  capital.userData = {
+    type: "travertine pier impost capitals",
+    count: supports.length,
+    construction: "stepped load-transfer capitals beneath the brick archivolt springing"
+  };
+  group.add(capital);
 }
 
 function addBrickArchRing(group, material, keystoneMaterial, rx, ry, angle, openingWidth, springY, rise, label, followEllipse = false) {
