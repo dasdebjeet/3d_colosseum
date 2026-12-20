@@ -302,9 +302,13 @@ function buildArcadeStory(group,level,offsetY,mats){
     // This clip belongs only to the outer ambulatory walking deck.
     // Keep it independent of the three 3.45 m bearing-base courses.
     const northSeatOuterRx=OUTER[0]-6,northSeatOuterRy=OUTER[1]-6;
-    annularFloor(group,`Ambulacrum L${level} | outer ambulatory floor to façade inner face`,
-      ambulatoryInnerRx,ambulatoryInnerRy,facadeInnerRx,facadeInnerRy,
-      corridorY,.52,mats.pale,Math.max(960,BAYS*12),false,openSector,null,[],northSeatingEdge,[northSeatOuterRx,northSeatOuterRy]);
+    // The ground-level Ring Wall 3 outer-side base directly below the seating
+    // is intentionally omitted. Keep the upper Ring 3 ambulatory decks intact.
+    if(!(level===3&&offsetY<.01)){
+      annularFloor(group,`Ambulacrum L${level} | outer ambulatory floor to façade inner face`,
+        ambulatoryInnerRx,ambulatoryInnerRy,facadeInnerRx,facadeInnerRy,
+        corridorY,.52,mats.pale,Math.max(960,BAYS*12),false,openSector,null,[],northSeatingEdge,[northSeatOuterRx,northSeatOuterRy]);
+    }
 
     // No radial relieving arches are added between the outer ambulatory
     // and façade; the gallery floor remains clear beneath its ring-wall edge.
