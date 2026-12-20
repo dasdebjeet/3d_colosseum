@@ -564,6 +564,104 @@ function isAtticLowerArchBay(bay) {
   return bay % 2 === 0;
 }
 
+// Attic masonry finish: shallow, staggered ashlar joints are laid on both
+// faces of each full-depth panel. Courses terminate at the true window profile,
+ // preserving the through-openings and their exposed reveals. The treatment
+// follows the masonry legibility in the repository's interior/cutaway and
+// structural-section references without changing the established wall geometry.
+function addAtticAshlarJoints(group, rx, ry, bay, options) {
+  const frame = ellipseFrame(rx, ry, bay * BAY_ANGLE);
+  const span = options.span;
+  const bottom = options.bottom;
+  const wallHeight = options.top - bottom;
+  const windowWidth = options.hasWindow ? options.windowWidth : 0;
+  const windowHeight = options.hasWindow ? options.windowHeight : 0;
+  const windowBottom = options.hasWindow ? options.windowBottom : 0;
+  const localBottom = windowBottom - bottom;
+  const localTop = localBottom + windowHeight;
+  const radius = windowWidth / 2;
+  const archSpring = localTop - radius;
+  const archTop = options.archTop === true;
+  const courseCount = 5;
+  const courseHeight = wallHeight / courseCount;
+  const halfSpan = span / 2;
+  const seamWidth = 0.032;
+  const faceMaterial = new THREE.MeshStandardMaterial({
+    color: 0x716456,
+    roughness: 1,
+    side: THREE.DoubleSide
+  });
+
+  const openingHalfAtY = y => {
+    if (!options.hasWindow || y < localBottom || y > localTop) return 0;
+    if (!archTop || y <= archSpring) return radius;
+    const t = THREE.MathUtils.clamp((y - archSpring) / radius, 0, 1);
+    return radius * Math.sqrt(Math.max(0, 1 - t * t));
+  };
+  const openingTopAtX = x => {
+    if (!options.hasWindow || Math.abs(x) > radius) return 0;
+    if (!archTop) return localTop;
+    return archSpring + Math.sqrt(Math.max(0, radius * radius - x * x));
+  };
+
+  for (const side of [-1, 1]) {
+    const z = side > 0 ? 0.035 : WALL_DEPTH - 0.035;
+    const vertices = [];
+    const quad = (x0, x1, y0, y1) => {
+      if (x1 - x0 < 0.06 || y1 - y0 < 0.012) return;
+      vertices.push(
+        x0,y0,z, x1,y0,z, x1,y1,z,
+        x0,y0,z, x1,y1,z, x0,y1,z
+      );
+    };
+
+    // Horizontal bed joints form broad masonry courses but break around
+    // window jambs and follow the semicircular crown of arched lower lights.
+    for (let course = 1; course < courseCount; course++) {
+      const y = course * courseHeight;
+      const openingHalf = openingHalfAtY(y);
+      const y0 = y - seamWidth / 2;
+      const y1 = y + seamWidth / 2;
+      quad(-halfSpan, -openingHalf, y0, y1);
+      quad(openingHalf, halfSpan, y0, y1);
+    }
+
+    // Vertical perpends are staggered by course. Where a joint aligns with
+    // a window, it resumes only above that opening's actual crown or lintel.
+    for (let course = 0; course < courseCount; course++) {
+      const y0 = course * courseHeight + 0.045;
+      const y1 = (course + 1) * courseHeight - 0.045;
+      const offset = course % 2 ? 0.82 : 0;
+      for (let x = -halfSpan + 0.95 + offset; x < halfSpan - 0.35; x += 1.9) {
+        const start = Math.max(y0, openingTopAtX(x) + 0.035);
+        quad(x - seamWidth / 2, x + seamWidth / 2, start, y1);
+      }
+    }
+
+    if (!vertices.length) continue;
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
+    geometry.computeVertexNormals();
+    const joints = new THREE.Mesh(geometry, faceMaterial);
+    const basis = new THREE.Matrix4().makeBasis(
+      frame.tangent, new THREE.Vector3(0, 1, 0), frame.inward
+    );
+    joints.quaternion.setFromRotationMatrix(basis);
+    joints.position.copy(frame.point).addScaledVector(frame.normal, WALL_DEPTH / 2);
+    joints.position.y = bottom;
+    joints.name = `Inner wall | attic ashlar mortar courses | bay ${bay + 1} | ${side > 0 ? "outer" : "inner"} face`;
+    joints.userData = {
+      type: "staggered attic ashlar mortar joints",
+      construction: "shallow face joints in five masonry courses, interrupted at genuine through-window openings",
+      face: side,
+      courseCount
+    };
+    joints.castShadow = false;
+    joints.receiveShadow = true;
+    group.add(joints);
+  }
+}
+
 function buildAtticLevelBay(group, materials, rx, ry, bay, options = {}) {
   const angle = bay * BAY_ANGLE;
   const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
@@ -634,7 +732,13 @@ function buildAtticLevelBay(group, materials, rx, ry, bay, options = {}) {
     curveSegments: options.archTop === true ? 18 : 2,
     steps: 1
   });
-  const panel = new THREE.Mesh(geometry, materials.attic ?? materials.brick);
+  // Subtle deterministic block-to-block tone variation gives the neutral
+  // stone attic the irregularity of dressed masonry without changing its form.
+  const panelMaterial = (materials.attic ?? materials.brick).clone();
+  const tone = 0.965 + ((bay * 17 + (options.level === 2 ? 3 : 0)) % 8) * 0.009;
+  if (panelMaterial.color) panelMaterial.color.multiplyScalar(tone);
+  panelMaterial.roughness = 0.94;
+  const panel = new THREE.Mesh(geometry, panelMaterial);
   orientOnEllipse(panel, frame, WALL_DEPTH);
   panel.position.y = bottom;
   panel.name = options.triangleSide
@@ -654,6 +758,19 @@ function buildAtticLevelBay(group, materials, rx, ry, bay, options = {}) {
     construction: "continuous brick panel with full-depth masonry between adjacent bays"
   };
   group.add(panel);
+
+  if (!options.triangleSide) {
+    addAtticAshlarJoints(group, rx, ry, bay, {
+      span,
+      bottom,
+      top,
+      hasWindow,
+      windowWidth,
+      windowHeight,
+      windowBottom,
+      archTop: options.archTop === true
+    });
+  }
 
   if (hasWindow) {
     // All openings receive a stone sill. Rectangular windows also receive
