@@ -182,7 +182,7 @@ function buildProjectingTravertinePiers(group, material, rx, ry) {
   // strip hidden inside the receiving-wall thickness. The four stair portals
   // retain their full three-bay clear width; only their two jamb piers remain.
   const pierWidth = 1.02;
-  const pierDepth = WALL_DEPTH + 1.20;
+  const pierDepth = WALL_DEPTH + 0.60; // half the former projection; keep the pier keyed into the wall core
   const pierHeight = STORY_TOP - PANEL_BOTTOM;
   const courseCount = 8;
   const courseGap = 0.035;
@@ -293,7 +293,7 @@ function buildProjectingTravertinePiers(group, material, rx, ry) {
   const columnFaces = supports.flatMap(({ frame }) => [-1, 1].map(side => ({ frame, side })));
   const columnHeight = pierHeight - 1.60;
   const columnRadius = 0.74;
-  const columnDepth = pierDepth / 2 + 0.18;
+  const columnDepth = pierDepth / 2 - columnRadius * 0.45; // seat the engaged shaft halfway into the pier face
   const columnMaterial = material.clone();
   columnMaterial.color.multiplyScalar(1.22);
   columnMaterial.roughness = 0.88;
