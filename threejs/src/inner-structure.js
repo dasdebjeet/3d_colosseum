@@ -147,12 +147,10 @@ function annularWall(group,name,rx,ry,innerOffset,outerOffset,z0,z1,material,seg
 function archRing(group,name,center,tangent,normal,width,rise,spring,depth,material,steps=16){
   const v=[],idx=[],half=width/2;
   for(const side of [-1,1])for(const r of [0,1]){
-    // A deep voussoir ring: the extrados grows outward from the intrados,
-    // while the separate depth below gives the arch a real masonry barrel.
-    // Keep the extrados within the same span as the intrados. The former
-    // 820 mm widening at each end created short radial beam-like projections
-    // beyond the annular boundary in the northern top view.
-    const hw=half,h=rise+r*.82;
+    // A deep voussoir ring with a full 820 mm crown-to-springing thickness.
+    // The extrados is vertically offset from the intrados, including at both
+    // feet, so the ring bears on the pier heads instead of tapering to zero.
+    const hw=half,h=rise*Math.sin(a)+r*.82;
     for(let i=0;i<=steps;i++){
       const a=Math.PI*i/steps,u=hw*Math.cos(a),z=spring+h*Math.sin(a);
       v.push(center.x+tangent.x*u+normal.x*side*depth/2,z,center.z+tangent.z*u+normal.z*side*depth/2);
@@ -325,7 +323,7 @@ function buildArcadeStory(group,level,offsetY,mats){
     const a=i*bayAngle;
     if(!isPierAllowed(a))continue;
     const t=tangentAt(rx,ry,a),n=normalAt(rx,ry,a),p=ellipse(rx,ry,a).addScaledVector(n,BEARING);
-    const pierTop=spring+.20,pierBase=level===1?-.2:floorTop-.36;
+    const pierTop=spring+.90,pierBase=level===1?-.2:floorTop-.36;
     const pierHeight=pierTop-pierBase;
     const pierCenter=new THREE.Vector3(p.x,(pierTop+pierBase)/2,p.z);
     addBlock(group,`Ambulacrum L${level} | full-depth bearing pier ${i+1}`,
@@ -353,7 +351,8 @@ function buildArcadeStory(group,level,offsetY,mats){
     if(archBlocked)continue;
     const tt=tangentAt(rx,ry,aa),nn=normalAt(rx,ry,aa),c=ellipse(rx,ry,aa).addScaledVector(nn,BEARING);
     const spacing=bayAngle*Math.hypot(rx*Math.sin(aa),ry*Math.cos(aa));
-    // Positive bearing overlap at both ends; no arch ends stop short of piers.
+    // Positive plan overlap at both ends; the full-depth extrados also lands
+    // on pier heads raised to its springing elevation.
     const width=spacing+1.10;
     archRing(group,`Ambulacrum L${level} | bay ${i+1} | 2.6 m deep voussoir arch`,c,tt,nn,width,2.15,spring,2.6,mats.concrete,24);
     // The annular bearing wall already closes the spandrel above the crown.
