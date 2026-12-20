@@ -476,7 +476,8 @@ function makeOpenArchPanel(group, material, brickMaterial, impostMaterial, rx, r
   return panel;
 }
 
-function buildFirstStoreyArches(group, materials, rx, ry) {
+function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
+  const useStandardArchesAtEntrances = options.useStandardArchesAtEntrances === true;
   // Cardinal axes fall on bay centres. A three-bay portal is therefore
   // required to keep its centre on the stair axis and its two outer piers
   // on the half-bay radial-partition axes.
@@ -491,7 +492,7 @@ function buildFirstStoreyArches(group, materials, rx, ry) {
   });
 
   for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
-    if (entranceBaySet.has(bay)) continue;
+    if (!useStandardArchesAtEntrances && entranceBaySet.has(bay)) continue;
     const angle = bay * BAY_ANGLE;
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
     // A small positive overlap closes seams caused by tangent-oriented
@@ -505,7 +506,7 @@ function buildFirstStoreyArches(group, materials, rx, ry) {
     );
   }
 
-  for (const entrance of entranceSpecs) {
+  if (!useStandardArchesAtEntrances) for (const entrance of entranceSpecs) {
     const angle = entrance.axis;
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
     const span = tangentRadius * BAY_ANGLE * 3 + 0.10;
@@ -802,7 +803,13 @@ export function buildInnerWallFoundation(parent, materials) {
   const secondStorey = new THREE.Group();
   secondStorey.name = "Inner wall | second storey | exact first-storey copy";
   secondStorey.position.y = STOREY_HEIGHT;
-  buildFirstStoreyArches(secondStorey, materials, rx, ry);
+  // The second storey keeps the same overall three-bay entrance spans,
+  // but replaces each enlarged single portal with three regular arches.
+  // Each opening therefore matches the standard arch width and height;
+  // the first storey remains unchanged.
+  buildFirstStoreyArches(secondStorey, materials, rx, ry, {
+    useStandardArchesAtEntrances: true
+  });
   buildFlushTravertinePiers(secondStorey, materials.pale, rx, ry);
   foundation.add(secondStorey);
 
