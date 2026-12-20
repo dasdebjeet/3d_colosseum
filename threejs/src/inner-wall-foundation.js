@@ -182,7 +182,7 @@ function buildProjectingTravertinePiers(group, material, rx, ry) {
   // strip hidden inside the receiving-wall thickness. The four stair portals
   // retain their full three-bay clear width; only their two jamb piers remain.
   const pierWidth = 1.02;
-  const pierDepth = WALL_DEPTH + 0.60; // half the former projection; keep the pier keyed into the wall core
+  const pierDepth = WALL_DEPTH + 0.30; // recess most of the pier into the wall core; only 0.15 m remains proud on each face
   const pierHeight = STORY_TOP - PANEL_BOTTOM;
   const courseCount = 8;
   const courseGap = 0.035;
@@ -217,7 +217,7 @@ function buildProjectingTravertinePiers(group, material, rx, ry) {
   };
 
   const foot = new THREE.InstancedMesh(
-    new THREE.BoxGeometry(pierWidth + 0.20, 0.82, pierDepth + 0.28),
+    new THREE.BoxGeometry(pierWidth + 0.12, 0.82, pierDepth + 0.12),
     material,
     supports.length
   );
@@ -264,12 +264,12 @@ function buildProjectingTravertinePiers(group, material, rx, ry) {
     finish: "eight alternating dressed travertine block courses with recessed joints",
     count: supports.length,
     courseCount,
-    construction: "full-height load-bearing piers projecting 0.60 m beyond both wall faces"
+    construction: "full-height load-bearing piers keyed into the receiving wall, with only 0.15 m projection beyond each wall face"
   };
   group.add(shaft);
 
   const capital = new THREE.InstancedMesh(
-    new THREE.BoxGeometry(pierWidth + 0.14, 0.72, pierDepth + 0.24),
+    new THREE.BoxGeometry(pierWidth + 0.10, 0.72, pierDepth + 0.10),
     material,
     supports.length
   );
@@ -293,7 +293,7 @@ function buildProjectingTravertinePiers(group, material, rx, ry) {
   const columnFaces = supports.flatMap(({ frame }) => [-1, 1].map(side => ({ frame, side })));
   const columnHeight = pierHeight - 1.60;
   const columnRadius = 0.74;
-  const columnDepth = pierDepth / 2 - columnRadius * 0.45; // seat the engaged shaft halfway into the pier face
+  const columnDepth = pierDepth / 2 - columnRadius * 0.5; // embed half the engaged shaft into the reduced pier projection
   const columnMaterial = material.clone();
   columnMaterial.color.multiplyScalar(1.22);
   columnMaterial.roughness = 0.88;
