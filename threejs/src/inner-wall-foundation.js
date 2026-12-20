@@ -13,6 +13,7 @@ const PANEL_BOTTOM = BASE_Y;
 const STOREY_HEIGHT = 12;
 const STORY_TOP = PANEL_BOTTOM + STOREY_HEIGHT;
 const CROWN_COURSE_HEIGHT = 0.84;
+const SECOND_STOREY_PADDING_HEIGHT = 1.5;
 const STANDARD_SPRING = 4.26;
 const STANDARD_RISE = 2.50;
 const ENTRANCE_SPRING = 4.26;
@@ -277,7 +278,15 @@ function addTravertineImposts(group, material, rx, ry, angle, openingWidth, spri
   }
 }
 
-function buildUpperStringcourse(group, material, rx, ry) {
+function buildUpperStringcourse(
+  group,
+  material,
+  rx,
+  ry,
+  height = CROWN_COURSE_HEIGHT,
+  onTop = false,
+  storeyLabel = "first-storey"
+) {
   // A restrained segmented travertine cornice caps the first-storey wall.
   // Short overlapping tangent blocks follow the ellipse without a faceted
   // oversized ring or a projecting ornamental balcony.
@@ -290,7 +299,7 @@ function buildUpperStringcourse(group, material, rx, ry) {
     // cornice. It ties the arcade panels and piers together before the next
     // storey rises from this level.
     const course = new THREE.Mesh(
-      new THREE.BoxGeometry(span, CROWN_COURSE_HEIGHT, WALL_DEPTH + 0.18),
+      new THREE.BoxGeometry(span, height, WALL_DEPTH + 0.18),
       material
     );
     const basis = new THREE.Matrix4().makeBasis(
@@ -298,14 +307,14 @@ function buildUpperStringcourse(group, material, rx, ry) {
     );
     course.quaternion.setFromRotationMatrix(basis);
     course.position.copy(frame.point);
-    course.position.y = PANEL_BOTTOM + STOREY_HEIGHT - CROWN_COURSE_HEIGHT / 2;
-    course.name = `Inner wall | first-storey travertine crown course | bay ${bay + 1}`;
+    course.position.y = PANEL_BOTTOM + STOREY_HEIGHT + (onTop ? height / 2 : -height / 2);
+    course.name = `Inner wall | ${storeyLabel} travertine crown course | bay ${bay + 1}`;
     course.castShadow = true;
     course.receiveShadow = true;
     course.userData = {
       type: "segmented travertine crown course",
-      height: CROWN_COURSE_HEIGHT,
-      construction: "taller continuous ring course between the first and second storeys"
+      height,
+      construction: "continuous travertine ring course over the arcade"
     };
     group.add(course);
   }
@@ -522,19 +531,28 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
     );
   }
 
-  buildUpperStringcourse(group, materials.pale, rx, ry);
+  buildUpperStringcourse(
+    group,
+    materials.pale,
+    rx,
+    ry,
+    options.upperCourseHeight ?? CROWN_COURSE_HEIGHT,
+    options.upperCourseOnTop === true,
+    options.storeyLabel ?? "first-storey"
+  );
 }
 
 
 
 const ATTIC_HEIGHT = 7.8;
 const ATTIC_BAND_HEIGHT = 0.58;
-const ATTIC_WALL_BOTTOM = PANEL_BOTTOM + STOREY_HEIGHT * 2;
+const SECOND_STOREY_COMBINED_PADDING_HEIGHT = SECOND_STOREY_PADDING_HEIGHT + ATTIC_BAND_HEIGHT;
+const ATTIC_WALL_BOTTOM = PANEL_BOTTOM + STOREY_HEIGHT * 2 + SECOND_STOREY_COMBINED_PADDING_HEIGHT;
 const ATTIC_LEVEL_SPLIT = ATTIC_WALL_BOTTOM + ATTIC_HEIGHT * 0.52;
-const ATTIC_BODY_BOTTOM = ATTIC_WALL_BOTTOM + ATTIC_BAND_HEIGHT;
+const ATTIC_BODY_BOTTOM = ATTIC_WALL_BOTTOM;
 const ATTIC_LEVEL_ONE_TOP = ATTIC_LEVEL_SPLIT - ATTIC_BAND_HEIGHT / 2;
 const ATTIC_LEVEL_TWO_BOTTOM = ATTIC_LEVEL_SPLIT + ATTIC_BAND_HEIGHT / 2;
-const ATTIC_BODY_TOP = ATTIC_WALL_BOTTOM + ATTIC_HEIGHT - ATTIC_BAND_HEIGHT;
+const ATTIC_BODY_TOP = ATTIC_WALL_BOTTOM + ATTIC_HEIGHT;
 const ATTIC_LEVEL_ONE_WINDOW_HEIGHT = 2.7;
 const ATTIC_LEVEL_TWO_WINDOW_SIZE = 0.82;
 
@@ -708,14 +726,6 @@ function buildInnerWallAttic(group, materials, rx, ry) {
     [southernLeftOmissionStart + southernLeftOmissionCount, "opening-left"]
   ]);
 
-  buildAtticBearingCourse(
-    group, materials.pale, rx, ry,
-    ATTIC_WALL_BOTTOM + ATTIC_BAND_HEIGHT / 2,
-    ATTIC_BAND_HEIGHT,
-    "lower binding course",
-    omittedSouthernLeftBays
-  );
-
   // Lower attic level: openings are slightly smaller than half the width of
   // a standard arcade arch, with one solid bay between successive openings.
   for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
@@ -773,13 +783,6 @@ function buildInnerWallAttic(group, materials, rx, ry) {
     });
   }
 
-  buildAtticBearingCourse(
-    group, materials.pale, rx, ry,
-    ATTIC_BODY_TOP + ATTIC_BAND_HEIGHT / 2,
-    ATTIC_BAND_HEIGHT,
-    "upper cornice",
-    new Set([...omittedSouthernLeftBays, ...southernOpeningBoundaryWalls.keys()])
-  );
 }
 
 export function buildInnerWallFoundation(parent, materials) {
@@ -797,18 +800,20 @@ export function buildInnerWallFoundation(parent, materials) {
   // raised ring datum; no isolated pads or blocks remain beneath the arcade.
   buildFirstStoreyArches(foundation, materials, rx, ry);
   buildFlushTravertinePiers(foundation, materials.pale, rx, ry);
-  // Repeat the exact first-storey assembly as a second storey. Keeping it in
-  // its own translated group makes every arch, entrance, pier, impost and
-  // bearing course identical to the lower wall rather than using a redesigned variant.
+  // Repeat the first-storey assembly as a second storey, with a taller top
+  // bearing course to lift the attic above it.
   const secondStorey = new THREE.Group();
-  secondStorey.name = "Inner wall | second storey | exact first-storey copy";
+  secondStorey.name = "Inner wall | second storey";
   secondStorey.position.y = STOREY_HEIGHT;
   // The second storey keeps the same overall three-bay entrance spans,
   // but replaces each enlarged single portal with three regular arches.
   // Each opening therefore matches the standard arch width and height;
   // the first storey remains unchanged.
   buildFirstStoreyArches(secondStorey, materials, rx, ry, {
-    useStandardArchesAtEntrances: true
+    useStandardArchesAtEntrances: true,
+    upperCourseHeight: SECOND_STOREY_COMBINED_PADDING_HEIGHT,
+    upperCourseOnTop: true,
+    storeyLabel: "second-storey"
   });
   buildFlushTravertinePiers(secondStorey, materials.pale, rx, ry);
   foundation.add(secondStorey);
@@ -857,13 +862,15 @@ export function buildInnerWallFoundation(parent, materials) {
     secondStorey: {
       baseY: PANEL_BOTTOM + STOREY_HEIGHT,
       topY: PANEL_BOTTOM + STOREY_HEIGHT * 2,
-      construction: "exact translated copy of the complete first-storey wall assembly, including matching arch proportions, brick archivolts, travertine imposts, flush ashlar piers and bearing course",
+      paddingHeight: SECOND_STOREY_COMBINED_PADDING_HEIGHT,
+      construction: "translated copy of the first-storey arches, brick archivolts, travertine imposts and flush ashlar piers, capped by a taller travertine bearing course",
       cardinalEntrances: "four matching open three-bay portals aligned directly above the lower entrances"
     },
     attic: {
       baseY: ATTIC_WALL_BOTTOM,
       topY: ATTIC_WALL_BOTTOM + ATTIC_HEIGHT,
       height: ATTIC_HEIGHT,
+      raisedBySecondStoreyPadding: SECOND_STOREY_COMBINED_PADDING_HEIGHT,
       levels: 2,
       levelOne: {
         windowBays: Math.ceil(WALL_REGISTER.bays / 2),
@@ -879,7 +886,7 @@ export function buildInnerWallFoundation(parent, materials) {
         construction: "one small square through-window in every wall bay, continuously around the wall"
       },
       wallFinish: "neutral warm-grey stone; reddish brick finish removed from the third storey",
-      construction: "two distinct neutral-stone masonry levels tied together by full-depth travertine bearing courses and capped by a continuous cornice"
+      construction: "two distinct neutral-stone masonry levels tied together by a full-depth travertine inter-level bearing course"
     },
     upperWallStories: "two open arcade storeys with one additional brick storey divided into two distinct upper levels; no third arcade"
   };
