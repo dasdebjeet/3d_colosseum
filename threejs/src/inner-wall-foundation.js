@@ -525,154 +525,6 @@ function buildFirstStoreyArches(group, materials, rx, ry) {
 }
 
 
-
-function addUpperWindowPanel(group, rx, ry, angle, span, baseY, height, topProfile, label, materials, withWindow=true) {
-  const shape = new THREE.Shape();
-  shape.moveTo(-span / 2, 0);
-  shape.lineTo(span / 2, 0);
-  // The northern attic remains level. Southern fragments use an irregular,
-  // stepped crown so the surviving wall ends read as fractured masonry.
-  for (const [x, y] of [...topProfile].reverse()) shape.lineTo(x, y);
-  shape.closePath();
-
-  let windowBase = 3.35;
-  const windowWidth = Math.min(1.18, span * 0.24);
-  const windowHeight = 1.72;
-  const canFitWindow = withWindow && height > windowBase + windowHeight + 1.15;
-  if (canFitWindow) {
-    const opening = new THREE.Path();
-    const half = windowWidth / 2;
-    opening.moveTo(-half, windowBase);
-    opening.lineTo(-half, windowBase + windowHeight);
-    opening.lineTo(half, windowBase + windowHeight);
-    opening.lineTo(half, windowBase);
-    opening.closePath();
-    shape.holes.push(opening);
-  }
-
-  const geometry = new THREE.ExtrudeGeometry(shape, {
-    depth: WALL_DEPTH,
-    bevelEnabled: false,
-    curveSegments: 2,
-    steps: 1
-  });
-  const frame = ellipseFrame(rx, ry, angle);
-  const panel = new THREE.Mesh(geometry, materials.tufa);
-  panel.name = label;
-  orientOnEllipse(panel, frame, WALL_DEPTH);
-  panel.position.y = baseY;
-  panel.castShadow = true;
-  panel.receiveShadow = true;
-  panel.userData = {
-    type: "upper inner-wall attic masonry",
-    opening: canFitWindow ? "small rectangular through-window" : "solid surviving masonry fragment",
-    windowWidth: canFitWindow ? windowWidth : 0,
-    windowHeight: canFitWindow ? windowHeight : 0,
-    brokenCrown: topProfile.some((point, index) => index > 0 && Math.abs(point[1] - topProfile[0][1]) > 0.12)
-  };
-  group.add(panel);
-
-  if (canFitWindow) {
-    // A shallow projecting sill and lintel articulate the small opening;
-    // neither crosses the clear through-aperture.
-    for (const [name, y, blockHeight] of [
-      ["stone window sill", windowBase - 0.08, 0.16],
-      ["stone window lintel", windowBase + windowHeight + 0.08, 0.16]
-    ]) {
-      const trim = new THREE.Mesh(
-        new THREE.BoxGeometry(windowWidth + 0.34, blockHeight, WALL_DEPTH + 0.16),
-        materials.pale
-      );
-      trim.name = label + " | " + name;
-      orientOnEllipse(trim, frame, WALL_DEPTH + 0.16);
-      trim.position.y = baseY + y;
-      trim.castShadow = true;
-      trim.receiveShadow = true;
-      group.add(trim);
-    }
-  }
-  return panel;
-}
-
-function buildUpperWindowStorey(group, materials, rx, ry) {
-  const baseY = PANEL_BOTTOM + STOREY_HEIGHT * 2;
-  const height = STOREY_HEIGHT;
-  const topY = baseY + height;
-  const southStart = THREE.MathUtils.degToRad(195);
-  const southEnd = THREE.MathUtils.degToRad(345);
-  // Surviving southern bays occur in broken clusters; intervening bays remain
-  // open, preserving the visibly unfinished/collapsed southern profile.
-  const southernSurvivors = new Set([
-    44,45,46,47,48,49,50,
-    57,58,59,60,61,62,63,64,
-    69,70,71,72,73,74,75
-  ]);
-  const brokenHeights = new Map([
-    [44,7.4],[45,9.1],[46,6.0],[47,8.3],[48,10.2],[49,5.6],[50,7.0],
-    [57,5.2],[58,8.8],[59,10.8],[60,7.2],[61,9.4],[62,5.8],[63,8.0],[64,6.3],
-    [69,7.8],[70,10.5],[71,6.1],[72,8.7],[73,5.4],[74,7.1],[75,4.9]
-  ]);
-
-  for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
-    const angle = bay * BAY_ANGLE;
-    const inSouthLoss = angle >= southStart && angle <= southEnd;
-    if (inSouthLoss && !southernSurvivors.has(bay)) continue;
-
-    const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
-    const span = tangentRadius * BAY_ANGLE + 0.12;
-    const fragmentHeight = inSouthLoss ? brokenHeights.get(bay) : height;
-    const jagged = inSouthLoss;
-    const topProfile = jagged
-      ? [
-          [-span / 2, fragmentHeight * (0.82 + ((bay * 3) % 5) * 0.025)],
-          [-span * 0.18, fragmentHeight],
-          [span * 0.12, fragmentHeight * (0.88 + ((bay * 7) % 4) * 0.035)],
-          [span / 2, fragmentHeight * (0.76 + ((bay * 5) % 6) * 0.035)]
-        ]
-      : [
-          [-span / 2, height],
-          [span / 2, height]
-        ];
-    addUpperWindowPanel(
-      group, rx, ry, angle, span, baseY, fragmentHeight, topProfile,
-      `Inner wall | upper window storey | bay ${bay + 1}`,
-      materials, !inSouthLoss || fragmentHeight >= 7.4
-    );
-  }
-
-  // A continuous projecting travertine cornice caps the intact northern
-  // window storey. In the southern loss sector it survives only in short
-  // fragments aligned with the standing wall clusters.
-  for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
-    const angle = bay * BAY_ANGLE;
-    const inSouthLoss = angle >= southStart && angle <= southEnd;
-    if (inSouthLoss && !southernSurvivors.has(bay)) continue;
-    const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
-    const span = tangentRadius * BAY_ANGLE + 0.16;
-    const frame = ellipseFrame(rx, ry, angle);
-    const fragmentHeight = inSouthLoss ? brokenHeights.get(bay) : height;
-    const course = new THREE.Mesh(
-      new THREE.BoxGeometry(span, 0.58, WALL_DEPTH + 0.62),
-      materials.pale
-    );
-    course.name = `Inner wall | upper storey ${inSouthLoss ? "broken crown fragment" : "continuous cornice"} | bay ${bay + 1}`;
-    orientOnEllipse(course, frame, WALL_DEPTH + 0.62);
-    course.position.y = baseY + fragmentHeight - 0.29;
-    course.castShadow = true;
-    course.receiveShadow = true;
-    group.add(course);
-  }
-
-  return {
-    baseY,
-    topY,
-    fullHeight: height,
-    intactNorthernBays: 47,
-    survivingSouthernBays: southernSurvivors.size,
-    southernLoss: "stepped broken upper wall with irregular surviving fragments and open gaps"
-  };
-}
-
 export function buildInnerWallFoundation(parent, materials) {
   const foundation = new THREE.Group();
   foundation.name = "Inner wall | raised first-storey base and open arches";
@@ -698,16 +550,8 @@ export function buildInnerWallFoundation(parent, materials) {
   buildFlushTravertinePiers(secondStorey, materials.pale, rx, ry);
   foundation.add(secondStorey);
 
-  // Third level: a restrained attic/window storey above the two open arcades.
-  // The full-depth bearing course above the second arcade is the divider;
-  // small rectangular openings belong to the masonry panels above that band.
-  const upperStorey = new THREE.Group();
-  upperStorey.name = "Inner wall | third storey | small-window attic";
-  buildUpperWindowStorey(upperStorey, materials, rx, ry);
-  foundation.add(upperStorey);
-
   foundation.userData = {
-    phase: "inner wall ring base, two arched storeys and upper window storey",
+    phase: "inner wall ring base and first storey",
     ringBaseBottomY: RING_BASE_BOTTOM,
     ringBaseTopY: BASE_Y,
     ringBaseHeight: RING_BASE_HEIGHT,
@@ -732,18 +576,13 @@ export function buildInnerWallFoundation(parent, materials) {
     cardinalEntranceGeometry: "curved to match continuous elliptical wall",
     entranceAxesDegrees: [0, 90, 180, 270],
     openings: "fully open through-arches; arch legs continue uninterrupted to the foundation datum; radial partitions remain visible behind them",
-    thirdStorey: {
-      construction: "small rectangular through-windows above the second-storey travertine bearing/divider course",
-      southernTreatment: "stepped, irregular surviving masonry fragments with open missing bays and interrupted cornice",
-      windowType: "small rectangular openings with stone sill and lintel"
-    },
     secondStorey: {
       baseY: PANEL_BOTTOM + STOREY_HEIGHT,
       topY: PANEL_BOTTOM + STOREY_HEIGHT * 2,
       construction: "exact translated copy of the complete first-storey wall assembly, including matching arch proportions, brick archivolts, travertine imposts, flush ashlar piers and bearing course",
       cardinalEntrances: "four matching open three-bay portals aligned directly above the lower entrances"
     },
-    upperWallStories: "two open arcade storeys plus one small-window attic storey; southern attic deliberately incomplete"
+    upperWallStories: "two identical wall storeys built; upper stories not built"
   };
 
   parent.add(foundation);
