@@ -371,7 +371,7 @@ function addAshlarFaceJoints(group, rx, ry, angle, span, openingWidth, springY, 
         const t = (y - springY) / rise;
         openingHalf = half * Math.sqrt(Math.max(0, 1 - t * t));
       }
-      const seam = 0.055;
+      const seam = 0.040;
       strip(-span/2, -openingHalf, y-seam/2, y+seam/2, side, "bed course " + course + " left");
       strip(openingHalf, span/2, y-seam/2, y+seam/2, side, "bed course " + course + " right");
     }
@@ -477,7 +477,7 @@ function makeOpenArchPanel(group, material, brickMaterial, impostMaterial, rx, r
   };
   group.add(panel);
   const mortar = material.clone();
-  if (mortar.color) mortar.color.set(0x382b20);
+  if (mortar.color) mortar.color.set(0x665846);
   mortar.roughness = 1;
   mortar.side = THREE.DoubleSide;
   addAshlarFaceJoints(group, rx, ry, angle, span, openingWidth, springY, rise, label, followEllipse, mortar);
@@ -587,9 +587,12 @@ function addAtticAshlarJoints(group, rx, ry, bay, options) {
   const halfSpan = span / 2;
   const seamWidth = 0.032;
   const faceMaterial = new THREE.MeshStandardMaterial({
-    color: 0x716456,
+    color: 0x625747,
     roughness: 1,
-    side: THREE.DoubleSide
+    side: THREE.DoubleSide,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -1
   });
 
   const openingHalfAtY = y => {
@@ -605,7 +608,9 @@ function addAtticAshlarJoints(group, rx, ry, bay, options) {
   };
 
   for (const side of [-1, 1]) {
-    const z = side > 0 ? 0.035 : WALL_DEPTH - 0.035;
+    // Offset outside the panel faces: placing these planes inside the
+    // extrusion makes the masonry surface occlude every joint.
+    const z = side > 0 ? -0.035 : WALL_DEPTH + 0.035;
     const vertices = [];
     const quad = (x0, x1, y0, y1) => {
       if (x1 - x0 < 0.06 || y1 - y0 < 0.012) return;
