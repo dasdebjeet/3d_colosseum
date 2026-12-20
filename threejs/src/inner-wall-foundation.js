@@ -102,52 +102,87 @@ function orientOnEllipse(mesh, frame, radialDepth) {
 
 
 
-function buildFlushTravertinePiers(group, material, rx, ry) {
-  // Roman strengthening piers are built as restrained ashlar courses,
-  // not as projecting classical columns. Every block remains flush with
-  // the tufa wall and the full radial depth remains structurally continuous.
-  const pierWidth = 1.05;
+function buildProjectingTravertinePiers(group, material, rx, ry) {
+  // Every arcade opening is carried by a substantial radial-axis pier.
+  // The pier is a real projecting masonry mass on both faces, not a flush
+  // strip hidden inside the receiving-wall thickness. The four stair portals
+  // retain their full three-bay clear width; only their two jamb piers remain.
+  const pierWidth = 1.12;
+  const pierDepth = WALL_DEPTH + 1.20;
   const pierHeight = STORY_TOP - PANEL_BOTTOM;
-  // const pierDepth = WALL_DEPTH - 1.25;
-  const pierDepth = WALL_DEPTH - 2;
-  const bearingCount = 16;
-  const courseCount = 9;
-  const courseGap = 0.025;
+  const courseCount = 8;
+  const courseGap = 0.035;
   const courseHeight = pierHeight / courseCount;
+  const boundaryCount = WALL_REGISTER.bays;
 
-  for (let i = 0; i < bearingCount; i++) {
-    const angle = i * Math.PI * 2 / bearingCount + BAY_ANGLE / 2;
-    if (ENTRANCE_AXES.some(axis => {
+  for (let i = 0; i < boundaryCount; i++) {
+    const angle = (i + 0.5) * BAY_ANGLE;
+    // The cardinal stair portal spans three bays. Omit the two internal
+    // half-bay supports within each portal, but keep both outer jamb piers.
+    const insideStairPortal = ENTRANCE_AXES.some(axis => {
       const delta = Math.atan2(Math.sin(angle - axis), Math.cos(angle - axis));
-      return Math.abs(delta) < BAY_ANGLE * 1.6;
-    })) continue;
+      return Math.abs(delta) < BAY_ANGLE * 1.5 - 1e-5;
+    });
+    if (insideStairPortal) continue;
 
     const frame = ellipseFrame(rx, ry, angle);
+    // A wider foot and cap visibly articulate the load path from the
+    // continuous foundation through the pier into the arch springing.
+    const foot = new THREE.Mesh(
+      new THREE.BoxGeometry(pierWidth + 0.34, 0.82, pierDepth + 0.28),
+      material
+    );
+    orientOnEllipse(foot, frame, pierDepth + 0.28);
+    foot.position.y = PANEL_BOTTOM + 0.41;
+    foot.name = `Inner wall | projecting travertine pier ${i + 1} | base plinth`;
+    foot.castShadow = true;
+    foot.receiveShadow = true;
+    foot.userData = {
+      type: "projecting travertine pier plinth",
+      construction: "stepped ashlar base keyed into the continuous annular bearing ring"
+    };
+    group.add(foot);
+
     for (let courseIndex = 0; courseIndex < courseCount; courseIndex++) {
       const blockHeight = courseHeight - courseGap;
       const courseMaterial = material.clone();
       if (courseMaterial.color) {
-        courseMaterial.color.multiplyScalar(courseIndex % 2 === 0 ? 0.97 : 1.035);
+        courseMaterial.color.multiplyScalar(courseIndex % 2 === 0 ? 0.94 : 1.025);
       }
       const block = new THREE.Mesh(
         new THREE.BoxGeometry(pierWidth, blockHeight, pierDepth),
         courseMaterial
       );
-      block.name = `Inner wall | flush travertine ashlar pier ${i + 1} | course ${courseIndex + 1}`;
       orientOnEllipse(block, frame, pierDepth);
       block.position.y = PANEL_BOTTOM + courseIndex * courseHeight + courseHeight / 2;
+      block.name = `Inner wall | projecting travertine pier ${i + 1} | ashlar course ${courseIndex + 1}`;
       block.castShadow = true;
       block.receiveShadow = true;
       block.userData = {
-        type: "flush travertine ashlar strengthening course",
-        finish: "alternating subtly toned Roman travertine ashlar",
+        type: "projecting travertine structural pier ashlar",
+        finish: "alternating dressed travertine block courses with visible recessed joints",
         pier: i + 1,
         course: courseIndex + 1,
         courseCount,
-        construction: "individual full-depth ashlar block, flush with tufa wall faces"
+        construction: "full-height load-bearing pier projecting 0.60 m beyond both wall faces"
       };
       group.add(block);
     }
+
+    const capital = new THREE.Mesh(
+      new THREE.BoxGeometry(pierWidth + 0.30, 0.72, pierDepth + 0.24),
+      material
+    );
+    orientOnEllipse(capital, frame, pierDepth + 0.24);
+    capital.position.y = PANEL_BOTTOM + STANDARD_SPRING - 0.12;
+    capital.name = `Inner wall | projecting travertine pier ${i + 1} | impost capital`;
+    capital.castShadow = true;
+    capital.receiveShadow = true;
+    capital.userData = {
+      type: "travertine pier impost capital",
+      construction: "stepped load-transfer capital beneath the brick archivolt springing"
+    };
+    group.add(capital);
   }
 }
 
@@ -895,7 +930,7 @@ export function buildInnerWallFoundation(parent, materials) {
   // The arch panels themselves form continuous bearing legs down to the
   // raised ring datum; no isolated pads or blocks remain beneath the arcade.
   buildFirstStoreyArches(foundation, materials, rx, ry);
-  buildFlushTravertinePiers(foundation, materials.pale, rx, ry);
+  buildProjectingTravertinePiers(foundation, materials.pale, rx, ry);
   const atticMaterials = {
     ...materials,
     attic: materials.brick.clone()
@@ -918,7 +953,7 @@ export function buildInnerWallFoundation(parent, materials) {
     upperCourseOnTop: true,
     storeyLabel: "second-storey"
   });
-  buildFlushTravertinePiers(secondStorey, materials.pale, rx, ry);
+  buildProjectingTravertinePiers(secondStorey, materials.pale, rx, ry);
   foundation.add(secondStorey);
 
   // A shorter brick attic rises from the second arcade's full-depth crown.
@@ -946,7 +981,7 @@ export function buildInnerWallFoundation(parent, materials) {
     firstStoreyTopY: STORY_TOP,
     standardArches: WALL_REGISTER.bays - 12,
     enlargedEntrances: 4,
-    flushTravertineStrengtheningPiers: 12,
+    projectingTravertineStructuralPiers: WALL_REGISTER.bays - 8,
     entranceBayWidth: 3,
     panelJointOverlap: 0.10,
     archOpeningExpansion: ARCH_OPENING_EXPANSION,
