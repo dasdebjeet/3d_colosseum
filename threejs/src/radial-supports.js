@@ -179,25 +179,42 @@ function radialPier(group,name,angle,t,rx0,ry0,rx1,ry1,side,lift,material){
  }
  return {x:cx,z:cz,top,t};
 }
-function radialArchBridge(group,name,angle,side,left,right,material){
+function radialArchBridge(group,name,angle,side,left,right,material,keystoneMaterial){
  const half=Math.max(1.15,Math.hypot(right.x-left.x,right.z-left.z)/2+.12);
  const inner=half-.38,outer=half+.08;
  // The relieving arch must start inside the pier heads. A 0.72 m
  // downward offset left a clear daylight gap between each arch and pier.
  const spring=Math.min(left.top,right.top)-.18;
- const shape=new THREE.Shape();
- shape.moveTo(-outer,0);
- shape.quadraticCurveTo(0,outer*.95,outer,0);
- shape.lineTo(inner,0);
- shape.quadraticCurveTo(0,inner*.95,-inner,0);
- shape.closePath();
- const geometry=new THREE.ExtrudeGeometry(shape,{depth:1.35,bevelEnabled:false,curveSegments:20});
- geometry.translate(0,0,-.675);
- const arch=new THREE.Mesh(geometry,material);
- arch.name=name;
- arch.position.set((left.x+right.x)/2,spring,(left.z+right.z)/2);
- arch.rotation.y=-angle;
- arch.castShadow=true;arch.receiveShadow=true;group.add(arch);
+ // Individual wedge voussoirs make the load path legible. Keep the original
+ // parabolic intrados/extrados and bearing position; only divide the ring
+ // into fitted masonry blocks with narrow mortar joints.
+ const segments=14,joint=.012;
+ const archHeight=(radius,u)=>radius*.475*(1-u*u);
+ for(let i=0;i<segments;i++){
+  const step=2/segments;
+  const u0=-1+i*step+joint/2;
+  const u1=-1+(i+1)*step-joint/2;
+  const shape=new THREE.Shape();
+  shape.moveTo(outer*u0,archHeight(outer,u0));
+  shape.lineTo(outer*u1,archHeight(outer,u1));
+  shape.lineTo(inner*u1,archHeight(inner,u1));
+  shape.lineTo(inner*u0,archHeight(inner,u0));
+  shape.closePath();
+  const geometry=new THREE.ExtrudeGeometry(shape,{depth:1.35,bevelEnabled:false,curveSegments:2});
+  geometry.translate(0,0,-.675);
+  const materialForBlock=i===Math.floor(segments/2)?keystoneMaterial:material;
+  const voussoir=new THREE.Mesh(geometry,materialForBlock);
+  voussoir.name=name+` | voussoir ${i+1}`;
+  voussoir.position.set((left.x+right.x)/2,spring,(left.z+right.z)/2);
+  voussoir.rotation.y=-angle;
+  voussoir.castShadow=true;voussoir.receiveShadow=true;
+  voussoir.userData={
+   type:"radial relieving arch voussoir",
+   construction:"individual fitted wedge block in a continuous load-bearing arch ring",
+   segment:i+1,segmentCount:segments
+  };
+  group.add(voussoir);
+ }
 }
 export function buildRadialSupports(group,mats){
  const rx0=ARENA[0]+3,ry0=ARENA[1]+3,rx1=OUTER[0]-8,ry1=OUTER[1]-8;
@@ -234,7 +251,7 @@ export function buildRadialSupports(group,mats){
     }else{
      radialArchBridge(group,
       `Radial stair support | lane ${lane+1} | ${side<0?"left":"right"} | relieving arch ${i+1}`,
-      a,side,piers[i],piers[i+1],mats.concrete);
+      a,side,piers[i],piers[i+1],mats.concrete,mats.pale);
     }
    }
    // Keep the radial support piers independent at grade. The former
