@@ -27,6 +27,67 @@ const ARCH_RING_BAND = 0.42;
 const BAY_ANGLE = Math.PI * 2 / WALL_REGISTER.bays;
 const ENTRANCE_AXES = [0, Math.PI / 2, Math.PI, Math.PI * 1.5];
 
+function createMasonrySurfaceMap(seed) {
+  // Deterministic fine-grain stone variation. The color map supplies subtle
+  // travertine/tufa grain; a linear copy drives shallow physical bump relief.
+  const size = 128;
+  const data = new Uint8Array(size * size * 4);
+  const hash = (x, y, offset) => {
+    const value = Math.sin(x * 127.1 + y * 311.7 + (seed + offset) * 74.7) * 43758.5453;
+    return value - Math.floor(value);
+  };
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const broad = hash(Math.floor(x / 16), Math.floor(y / 16), 0);
+      const middle = hash(Math.floor(x / 4), Math.floor(y / 4), 1);
+      const fine = hash(x, y, 2);
+      const grain = THREE.MathUtils.clamp(
+        226 + (broad - 0.5) * 18 + (middle - 0.5) * 14 + (fine - 0.5) * 18,
+        176,
+        250
+      );
+      const index = (y * size + x) * 4;
+      data[index] = grain;
+      data[index + 1] = grain;
+      data[index + 2] = grain;
+      data[index + 3] = 255;
+    }
+  }
+  const colorData = data.slice();
+  const colorMap = new THREE.DataTexture(colorData, size, size, THREE.RGBAFormat);
+  colorMap.colorSpace = THREE.SRGBColorSpace;
+  const bumpMap = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  bumpMap.colorSpace = THREE.NoColorSpace;
+  for (const texture of [colorMap, bumpMap]) {
+    texture.wrapS = THREE.RepeatWrapping;
+    texture.wrapT = THREE.RepeatWrapping;
+    texture.minFilter = THREE.LinearMipmapLinearFilter;
+    texture.magFilter = THREE.LinearFilter;
+    texture.generateMipmaps = true;
+    texture.needsUpdate = true;
+  }
+  return { colorMap, bumpMap };
+}
+
+function createInnerWallMaterials(materials) {
+  const wallMaterials = { ...materials };
+  for (const [key, seed, bumpScale] of [
+    ["pale", 13, 0.035],
+    ["tufa", 29, 0.050],
+    ["brick", 47, 0.042]
+  ]) {
+    const material = materials[key].clone();
+    const maps = createMasonrySurfaceMap(seed);
+    material.map = maps.colorMap;
+    material.bumpMap = maps.bumpMap;
+    material.bumpScale = bumpScale;
+    material.roughness = 0.97;
+    material.needsUpdate = true;
+    wallMaterials[key] = material;
+  }
+  return wallMaterials;
+}
+
 function ellipseFrame(rx, ry, angle) {
   const point = new THREE.Vector3(rx * Math.cos(angle), 0, ry * Math.sin(angle));
   const normal = new THREE.Vector3(Math.cos(angle) / rx, 0, Math.sin(angle) / ry).normalize();
@@ -960,21 +1021,22 @@ function buildInnerWallAttic(group, materials, rx, ry) {
 export function buildInnerWallFoundation(parent, materials) {
   const foundation = new THREE.Group();
   foundation.name = "Inner wall | raised first-storey base and open arches";
+  const wallMaterials = createInnerWallMaterials(materials);
 
   // Register 4 supplies the plan location only. Its elevated Y datum is
   // intentionally ignored: the new wall begins at the actual site base.
   const rx = OUTER_RECEIVING_DATUM.rx + 1.5;
   const ry = OUTER_RECEIVING_DATUM.ry + 1.5;
 
-  buildContinuousRingBase(foundation, materials.pale, rx, ry);
+  buildContinuousRingBase(foundation, wallMaterials.pale, rx, ry);
 
   // The arch panels themselves form continuous bearing legs down to the
   // raised ring datum; no isolated pads or blocks remain beneath the arcade.
-  buildFirstStoreyArches(foundation, materials, rx, ry);
-  buildProjectingTravertinePiers(foundation, materials.pale, rx, ry);
+  buildFirstStoreyArches(foundation, wallMaterials, rx, ry);
+  buildProjectingTravertinePiers(foundation, wallMaterials.pale, rx, ry);
   const atticMaterials = {
-    ...materials,
-    attic: materials.brick.clone()
+    ...wallMaterials,
+    attic: wallMaterials.brick.clone()
   };
   atticMaterials.attic.color.set(0xb7b0a2);
 
@@ -987,14 +1049,14 @@ export function buildInnerWallFoundation(parent, materials) {
   // but replaces each enlarged single portal with three regular arches.
   // Each opening therefore matches the standard arch width and height;
   // the first storey remains unchanged.
-  buildFirstStoreyArches(secondStorey, materials, rx, ry, {
+  buildFirstStoreyArches(secondStorey, wallMaterials, rx, ry, {
     useStandardArchesAtEntrances: true,
     upperCourseHeight: SECOND_STOREY_COMBINED_PADDING_HEIGHT,
     upperCourseMaterial: atticMaterials.attic,
     upperCourseOnTop: true,
     storeyLabel: "second-storey"
   });
-  buildProjectingTravertinePiers(secondStorey, materials.pale, rx, ry);
+  buildProjectingTravertinePiers(secondStorey, wallMaterials.pale, rx, ry);
   foundation.add(secondStorey);
 
   // A shorter brick attic rises from the second arcade's full-depth crown.
