@@ -145,49 +145,16 @@ function addLoadBearingPiers(group, mats, level, row, yBottom, bayForIndex = sou
     const arcLength = (a1 - a0) * Math.hypot(rx * Math.sin(a), rz * Math.cos(a));
     const center = new THREE.Vector3(rx * Math.cos(a), yBottom * .5, rz * Math.sin(a));
     center.addScaledVector(normal, BEARING);
-    const pierWidth = Math.max(2.35, arcLength * .58);
-    const pierHeight = yBottom + .22;
-    const pierDepth = 3.05;
-    const pierRotation = Math.atan2(-tangent.z, tangent.x);
-    const pierName = `${label} interior | Level ${level} | foundation-connected bearing pier | bay ${i + 1}`;
-    if (label === "North") {
-      // Keep the intact northern reference geometry unchanged in this phase.
-      const pier = new THREE.Mesh(new THREE.BoxGeometry(pierWidth, pierHeight, pierDepth), mats.tufa);
-      pier.name = pierName;
-      pier.position.copy(center);
-      pier.rotation.y = pierRotation;
-      pier.castShadow = true;
-      pier.receiveShadow = true;
-      group.add(pier);
-    } else {
-      // Southern remnants use individual horizontal ashlar courses to show
-      // the Roman masonry assembly without changing the original pier envelope.
-      const courseCount = 7;
-      const courseGap = .028;
-      const courseHeight = pierHeight / courseCount;
-      for (let courseIndex = 0; courseIndex < courseCount; courseIndex++) {
-        const courseMaterial = mats.tufa.clone();
-        if (courseMaterial.color) {
-          courseMaterial.color.multiplyScalar(courseIndex % 2 === 0 ? .975 : 1.025);
-        }
-        const course = new THREE.Mesh(
-          new THREE.BoxGeometry(pierWidth, courseHeight - courseGap, pierDepth),
-          courseMaterial
-        );
-        course.name = pierName + ` | ashlar course ${courseIndex + 1}`;
-        course.position.copy(center);
-        course.position.y = courseIndex * courseHeight + courseHeight / 2 - .11;
-        course.rotation.y = pierRotation;
-        course.castShadow = true;
-        course.receiveShadow = true;
-        course.userData = {
-          type: "southern annular bearing pier ashlar course",
-          construction: "individual full-depth tufa masonry block with narrow mortar joint",
-          level, bay: i + 1, course: courseIndex + 1, courseCount
-        };
-        group.add(course);
-      }
-    }
+    const pier = new THREE.Mesh(
+      new THREE.BoxGeometry(Math.max(2.35, arcLength * .58), yBottom + .22, 3.05),
+      mats.tufa
+    );
+    pier.name = `${label} interior | Level ${level} | foundation-connected bearing pier | bay ${i + 1}`;
+    pier.position.copy(center);
+    pier.rotation.y = Math.atan2(-tangent.z, tangent.x);
+    pier.castShadow = true;
+    pier.receiveShadow = true;
+    group.add(pier);
 
     // The north has one uninterrupted annular base per ring level, so
     // do not overlay it with isolated rectangular pads. Southern remnants
@@ -199,7 +166,7 @@ function addLoadBearingPiers(group, mats, level, row, yBottom, bayForIndex = sou
       );
       footing.name = `${label} interior | Level ${level} | bearing pier footing | bay ${i + 1}`;
       footing.position.set(center.x, yBottom + .24, center.z);
-      footing.rotation.y = pierRotation;
+      footing.rotation.y = pier.rotation.y;
       footing.castShadow = true;
       footing.receiveShadow = true;
       group.add(footing);
