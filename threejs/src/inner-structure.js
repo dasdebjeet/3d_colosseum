@@ -23,6 +23,14 @@ const mat=(m)=>m;
 // Keep the innermost ring as the surviving inner structure; outer rings, vaults,
 // galleries and upper cavea are clipped to the same documented open sector.
 const SOUTHERN_COLLAPSE=[THREE.MathUtils.degToRad(195),THREE.MathUtils.degToRad(345)];
+// The two continuous attic end triangles are at inner-wall bays 24 and 32.
+// Remove only the intervening Ring 3 arcade span (bays 25–31), leaving
+// both triangular end walls and every neighbouring ring bay intact.
+const SOUTHERN_TRIANGLE_OPENING=[THREE.MathUtils.degToRad(112.5),THREE.MathUtils.degToRad(139.5)];
+function isAngleInSector(angle,sector){
+  const a=(angle%(Math.PI*2)+Math.PI*2)%(Math.PI*2);
+  return a>=sector[0]&&a<=sector[1];
+}
 function isSouthernCollapseAngle(angle){
   const degrees=(THREE.MathUtils.radToDeg(angle)%360+360)%360;
   return degrees>=195&&degrees<=345;
@@ -103,7 +111,7 @@ function annularFloor(group,name,rx0,ry0,rx1,ry1,y,thickness,material,segments=6
   }
   return mesh(group,name,v,idx,material);
 }
-function annularWall(group,name,rx,ry,innerOffset,outerOffset,z0,z1,material,segments=640,openSector=null){
+function annularWall(group,name,rx,ry,innerOffset,outerOffset,z0,z1,material,segments=640,openSector=null,additionalOpenSectors=[]){
   // Build the annular bearing wall as individual curved masonry bays.
   // Each segment follows the same 80-bay register as the radial partitions,
   // while passage throats and the southern collapse remain fully open.
@@ -122,7 +130,8 @@ function annularWall(group,name,rx,ry,innerOffset,outerOffset,z0,z1,material,seg
     const bayStart=bay*bayAngle+.0018;
     const bayEnd=(bay+1)*bayAngle-.0018;
     const bayMid=(bayStart+bayEnd)/2;
-    if((openSector&&bayMid>=openSector[0]&&bayMid<=openSector[1])||
+    if((openSector&&isAngleInSector(bayMid,openSector))||
+       additionalOpenSectors.some(sector=>isAngleInSector(bayMid,sector))||
        (bayMid>=northSector[0]&&bayMid<=northSector[1]))continue;
     let pieces=[[bayStart,bayEnd]];
     const allCuts=[...cuts,northSector,...(openSector?[openSector]:[])];
@@ -183,7 +192,7 @@ function archRing(group,name,center,tangent,normal,width,rise,spring,depth,mater
   f(ix(0,0,steps),ix(1,0,steps),ix(1,1,steps),ix(0,1,steps));
   return mesh(group,name,v,idx,material);
 }
-function buildAnnularGalleryEdge(group,name,rx,ry,offset,y,mats,openSector=null){
+function buildAnnularGalleryEdge(group,name,rx,ry,offset,y,mats,openSector=null,additionalOpenSectors=[]){
   // Low masonry parapets define the annular walking galleries. Their gaps
   // are cut around the exact radial-passage centre-lines, not approximated
   // by omitting whichever 80-bay block happens to be nearest a cardinal axis.
@@ -198,7 +207,8 @@ function buildAnnularGalleryEdge(group,name,rx,ry,offset,y,mats,openSector=null)
   for(let i=0;i<BAYS;i++){
     const bayStart=i*bayAngle+.0018,bayEnd=(i+1)*bayAngle-.0018;
     const bayMid=(bayStart+bayEnd)/2;
-    if(openSector&&bayMid>=openSector[0]&&bayMid<=openSector[1])continue;
+    if((openSector&&isAngleInSector(bayMid,openSector))||
+       additionalOpenSectors.some(sector=>isAngleInSector(bayMid,sector)))continue;
     let pieces=[[bayStart,bayEnd]];
     for(const angle of passageAngles){
       const half=openingHalfAngle(angle);
@@ -234,6 +244,7 @@ function buildArcadeStory(group,level,offsetY,mats){
   const row=level*12, [rx,ry]=ringRadii(row);
   // Clear every annular level across the southern sector for a clean rebuild.
   const openSector=SOUTHERN_COLLAPSE;
+  const removeRing3FrontSpan=level===3&&offsetY<.01?[SOUTHERN_TRIANGLE_OPENING]:[];
   // Each arcade storey is tied to its own 12-row structural datum.
   // Keep the independent stacked-story offset separate and apply it once.
   const storeyBase=(level-1)*12*RISE+offsetY;
@@ -313,7 +324,7 @@ function buildArcadeStory(group,level,offsetY,mats){
   // A substantial 2.1 m annular parapet/bearing wall. It remains above the
   // arcade crown so the arch openings stay visibly open through the gallery.
   annularWall(group,`Ambulacrum L${level} | 2.8 m thick annular bearing wall`,rx,ry,BEARING-1.4,BEARING+1.4,
-    wallBottom,wallTop,mats.tufa,Math.max(640,BAYS*8),openSector);
+    wallBottom,wallTop,mats.tufa,Math.max(640,BAYS*8),openSector,removeRing3FrontSpan);
   const passageAngles=[0,Math.PI/2,Math.PI,3*Math.PI/2,...SMALL_VOMITORIA_ANGLES];
   const throatHalfAngleAt=(angle)=>{
     const tangentRadius=Math.hypot(rx*Math.sin(angle),ry*Math.cos(angle));
@@ -321,7 +332,7 @@ function buildArcadeStory(group,level,offsetY,mats){
   };
   for(let i=0;i<BAYS;i++){
     const a=2*Math.PI*i/BAYS;
-    if(openSector&&a>=openSector[0]&&a<=openSector[1])continue;
+    if(isAngleInSector(a,openSector)||removeRing3FrontSpan.some(sector=>isAngleInSector(a,sector)))continue;
     const pierBlocked=passageAngles.some(angle=>{
       const delta=Math.atan2(Math.sin(a-angle),Math.cos(a-angle));
       return Math.abs(delta)<throatHalfAngleAt(angle)+.035;
@@ -337,7 +348,7 @@ function buildArcadeStory(group,level,offsetY,mats){
       addBlock(group,`Ambulacrum L${level} | full-depth bearing pier ${i+1}`,pierCenter,t,n,2.0,2.55,pierTop-pierBase,mats.tufa);
     }
     const aa=2*Math.PI*(i+.5)/BAYS;
-    if(openSector&&aa>=openSector[0]&&aa<=openSector[1])continue;
+    if(isAngleInSector(aa,openSector)||removeRing3FrontSpan.some(sector=>isAngleInSector(aa,sector)))continue;
     const archBlocked=passageAngles.some(angle=>{
       const delta=Math.atan2(Math.sin(aa-angle),Math.cos(aa-angle));
       return Math.abs(delta)<throatHalfAngleAt(angle)+.055;
@@ -357,7 +368,7 @@ function buildArcadeStory(group,level,offsetY,mats){
   // upper ring cannot read as a detached floating band.
   for(let i=0;i<16;i++){
     const bay=i*(BAYS/16),a=2*Math.PI*bay/BAYS;
-    if(openSector&&a>=openSector[0]&&a<=openSector[1])continue;
+    if(isAngleInSector(a,openSector)||removeRing3FrontSpan.some(sector=>isAngleInSector(a,sector)))continue;
     const blocked=passageAngles.some(angle=>{
       const delta=Math.atan2(Math.sin(a-angle),Math.cos(a-angle));
       return Math.abs(delta)<throatHalfAngleAt(angle)+.05;
@@ -373,10 +384,10 @@ function buildArcadeStory(group,level,offsetY,mats){
   // The central bearing wall divides the paired galleries; these outer edges
   // complete their enclosure while retaining four radial-vomitorium openings.
   buildAnnularGalleryEdge(group,`Ambulacrum L${level} | inner gallery parapet`,
-    rx,ry,BEARING-4.4,corridorY,mats,openSector);
+    rx,ry,BEARING-4.4,corridorY,mats,openSector,removeRing3FrontSpan);
   if(level!==3){
     buildAnnularGalleryEdge(group,`Ambulacrum L${level} | outer gallery parapet`,
-      rx,ry,BEARING+4.4,corridorY,mats,openSector);
+      rx,ry,BEARING+4.4,corridorY,mats,openSector,removeRing3FrontSpan);
   }
 }
 function buildVaultTier(group,tier,mats){
