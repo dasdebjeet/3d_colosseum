@@ -108,7 +108,8 @@ function buildFlushTravertinePiers(group, material, rx, ry) {
   // the tufa wall and the full radial depth remains structurally continuous.
   const pierWidth = 1.05;
   const pierHeight = STORY_TOP - PANEL_BOTTOM;
-  const pierDepth = WALL_DEPTH;
+  // const pierDepth = WALL_DEPTH - 1.25;
+  const pierDepth = WALL_DEPTH - 2;
   const bearingCount = 16;
   const courseCount = 9;
   const courseGap = 0.025;
@@ -544,8 +545,8 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
 
 
 
-const ATTIC_HEIGHT = 7.8;
-const SECOND_STOREY_TOP_COURSE_EXTRA_HEIGHT = 0.58;
+const ATTIC_HEIGHT = 12;
+const SECOND_STOREY_TOP_COURSE_EXTRA_HEIGHT = 0.8;
 const SECOND_STOREY_COMBINED_PADDING_HEIGHT = SECOND_STOREY_PADDING_HEIGHT + SECOND_STOREY_TOP_COURSE_EXTRA_HEIGHT;
 const ATTIC_WALL_BOTTOM = PANEL_BOTTOM + STOREY_HEIGHT * 2 + SECOND_STOREY_COMBINED_PADDING_HEIGHT;
 const ATTIC_LEVEL_SPLIT = ATTIC_WALL_BOTTOM + ATTIC_HEIGHT * 0.52;
