@@ -323,9 +323,23 @@ function buildArcadeStory(group,level,offsetY,mats){
       // annular wall—through the ground-level bearing slab into the foundation.
       // Upper ring piers remain supported by their existing radial vaults and
       // annular bearing courses; only the ground-storey piers reach site datum.
-      const pierTop=spring+.15,pierBase=level===1?-.2:floorTop-.30;
+      const pierTop=spring+.20,pierBase=level===1?-.2:floorTop-.36;
+      const pierHeight=pierTop-pierBase;
       const pierCenter=new THREE.Vector3(p.x,(pierTop+pierBase)/2,p.z);
-      addBlock(group,`Ambulacrum L${level} | full-depth bearing pier ${i+1}`,pierCenter,t,n,2.0,2.55,pierTop-pierBase,mats.tufa);
+      // Restore the substantial legs of the inner arcade arches as explicit
+      // load-bearing masonry piers. The shaft is continuous from the bearing
+      // floor to the arch springing; enlarged foot and impost courses make
+      // the load path visible in section and overlap both adjoining elements.
+      addBlock(group,`Ambulacrum L${level} | full-depth bearing pier ${i+1}`,
+        pierCenter,t,n,2.35,2.85,pierHeight,mats.tufa);
+      const footingCenter=pierCenter.clone();
+      footingCenter.y=pierBase+.18;
+      addBlock(group,`Ambulacrum L${level} | bearing pier ${i+1} | spread footing course`,
+        footingCenter,t,n,2.72,3.18,.36,mats.pale);
+      const impostCenter=pierCenter.clone();
+      impostCenter.y=pierTop-.12;
+      addBlock(group,`Ambulacrum L${level} | bearing pier ${i+1} | arch impost course`,
+        impostCenter,t,n,2.72,3.18,.40,mats.pale);
     }
     const aa=2*Math.PI*(i+.5)/BAYS;
     if(openSector&&aa>=openSector[0]&&aa<=openSector[1])continue;
