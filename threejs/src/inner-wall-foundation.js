@@ -723,12 +723,11 @@ function buildInnerWallAttic(group, materials, rx, ry) {
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
     const baySpan = tangentRadius * BAY_ANGLE + 0.14;
     const halfArcWidth = (baySpan * 0.74 + ARCH_OPENING_EXPANSION * 2) * 0.5 * 0.9;
-    const triangleSide = southernOpeningBoundaryWalls.get(bay);
+    if (southernOpeningBoundaryWalls.has(bay)) continue;
     buildAtticLevelBay(group, materials, rx, ry, bay, {
       bottom: ATTIC_BODY_BOTTOM,
       top: ATTIC_LEVEL_ONE_TOP,
-      triangleSide,
-      hasWindow: !triangleSide && isAtticLowerArchBay(bay),
+      hasWindow: isAtticLowerArchBay(bay),
       windowWidth: halfArcWidth,
       windowHeight: ATTIC_LEVEL_ONE_WINDOW_HEIGHT,
       archTop: true,
@@ -742,22 +741,34 @@ function buildInnerWallAttic(group, materials, rx, ry) {
     ATTIC_LEVEL_SPLIT,
     ATTIC_BAND_HEIGHT,
     "inter-level binding course",
-    omittedSouthernLeftBays
+    new Set([...omittedSouthernLeftBays, ...southernOpeningBoundaryWalls.keys()])
   );
 
   // Upper attic level: a continuous row of small square windows, one in
   // every wall bay with no grouping or intervening solid bays.
   for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
     if (omittedSouthernLeftBays.has(bay)) continue;
-    const triangleSide = southernOpeningBoundaryWalls.get(bay);
+    if (southernOpeningBoundaryWalls.has(bay)) continue;
     buildAtticLevelBay(group, materials, rx, ry, bay, {
       bottom: ATTIC_LEVEL_TWO_BOTTOM,
       top: ATTIC_BODY_TOP,
-      triangleSide,
-      hasWindow: !triangleSide,
+      hasWindow: true,
       windowWidth: ATTIC_LEVEL_TWO_WINDOW_SIZE,
       windowHeight: ATTIC_LEVEL_TWO_WINDOW_SIZE,
       level: 2
+    });
+  }
+
+  // Each broken-opening boundary is one uninterrupted triangular wall
+  // spanning both attic levels. The inter-level course is omitted at these
+  // two bays so the hypotenuse reads as one continuous edge.
+  for (const [bay, triangleSide] of southernOpeningBoundaryWalls) {
+    buildAtticLevelBay(group, materials, rx, ry, bay, {
+      bottom: ATTIC_BODY_BOTTOM,
+      top: ATTIC_BODY_TOP,
+      triangleSide,
+      hasWindow: false,
+      level: "1+2"
     });
   }
 
