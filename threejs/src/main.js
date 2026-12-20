@@ -147,7 +147,9 @@ function ellipseAngleBoundsForTangentWidth(rx, ry, angle, halfWidth, referenceTa
   return [solve(-1), solve(1)];
 }
 
-const SMALL_VOMITORIA_DOORWAYS = [0, 12, 24, 36].flatMap(rowStart =>
+// The two uppermost small vomitoria (row 36) and their descending stairs
+// are omitted with the removed Ring Wall 3 Level 1 outer base.
+const SMALL_VOMITORIA_DOORWAYS = [0, 12, 24].flatMap(rowStart =>
   [.62, 2.50].map(angle => ({ angle, rowStart }))
 );
 function addMesh(group, geometry, material, name, position) {
