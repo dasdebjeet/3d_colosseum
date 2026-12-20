@@ -371,7 +371,7 @@ function addAshlarFaceJoints(group, rx, ry, angle, span, openingWidth, springY, 
         const t = (y - springY) / rise;
         openingHalf = half * Math.sqrt(Math.max(0, 1 - t * t));
       }
-      const seam = 0.040;
+      const seam = 0.026;
       strip(-span/2, -openingHalf, y-seam/2, y+seam/2, side, "bed course " + course + " left");
       strip(openingHalf, span/2, y-seam/2, y+seam/2, side, "bed course " + course + " right");
     }
@@ -390,7 +390,7 @@ function addAshlarFaceJoints(group, rx, ry, angle, span, openingWidth, springY, 
           openingTop = springY + rise * Math.sqrt(Math.max(0, 1 - ratio * ratio));
         }
         const start = Math.max(y0, openingTop + 0.045);
-        strip(x-0.028, x+0.028, start, y1, side, "staggered vertical joint " + course + " " + x.toFixed(2));
+        strip(x-0.020, x+0.020, start, y1, side, "staggered vertical joint " + course + " " + x.toFixed(2));
       }
     }
   }
@@ -477,7 +477,7 @@ function makeOpenArchPanel(group, material, brickMaterial, impostMaterial, rx, r
   };
   group.add(panel);
   const mortar = material.clone();
-  if (mortar.color) mortar.color.set(0x665846);
+  if (mortar.color) mortar.color.set(0x827563);
   mortar.roughness = 1;
   mortar.side = THREE.DoubleSide;
   addAshlarFaceJoints(group, rx, ry, angle, span, openingWidth, springY, rise, label, followEllipse, mortar);
@@ -585,11 +585,14 @@ function addAtticAshlarJoints(group, rx, ry, bay, options) {
   const courseCount = 5;
   const courseHeight = wallHeight / courseCount;
   const halfSpan = span / 2;
-  const seamWidth = 0.032;
+  const seamWidth = 0.024;
   const faceMaterial = new THREE.MeshStandardMaterial({
-    color: 0x625747,
+    color: 0x8f8576,
     roughness: 1,
     side: THREE.DoubleSide,
+    transparent: true,
+    opacity: 0.72,
+    depthWrite: false,
     polygonOffset: true,
     polygonOffsetFactor: -1,
     polygonOffsetUnits: -1
