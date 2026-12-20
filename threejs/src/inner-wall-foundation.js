@@ -525,6 +525,165 @@ function buildFirstStoreyArches(group, materials, rx, ry) {
 }
 
 
+
+const ATTIC_HEIGHT = 7.8;
+const ATTIC_BAND_HEIGHT = 0.58;
+const ATTIC_WALL_BOTTOM = PANEL_BOTTOM + STOREY_HEIGHT * 2;
+const ATTIC_BODY_BOTTOM = ATTIC_WALL_BOTTOM + ATTIC_BAND_HEIGHT;
+const ATTIC_BODY_TOP = ATTIC_WALL_BOTTOM + ATTIC_HEIGHT - ATTIC_BAND_HEIGHT;
+const ATTIC_WINDOW_WIDTH = 1.12;
+const ATTIC_WINDOW_HEIGHT = 1.58;
+const ATTIC_WINDOW_BOTTOM = ATTIC_BODY_BOTTOM + 2.22;
+
+function buildAtticBearingCourse(group, material, rx, ry, y, height, label) {
+  // Full-depth segmented masonry courses bind the attic to the arcade below
+  // and provide a continuous bearing/cornice line around the elliptical plan.
+  for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
+    const angle = bay * BAY_ANGLE;
+    const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
+    const span = tangentRadius * BAY_ANGLE + 0.16;
+    const frame = ellipseFrame(rx, ry, angle);
+    const course = new THREE.Mesh(
+      new THREE.BoxGeometry(span, height, WALL_DEPTH + 0.22),
+      material
+    );
+    const basis = new THREE.Matrix4().makeBasis(
+      frame.tangent, new THREE.Vector3(0, 1, 0), frame.inward
+    );
+    course.quaternion.setFromRotationMatrix(basis);
+    course.position.copy(frame.point);
+    course.position.y = y;
+    course.name = `Inner wall | attic ${label} | bay ${bay + 1}`;
+    course.castShadow = true;
+    course.receiveShadow = true;
+    course.userData = {
+      type: "full-depth attic masonry bearing course",
+      construction: "overlapping segmented elliptical ring course, structurally tied to the arcade"
+    };
+    group.add(course);
+  }
+}
+
+function buildAtticWindowBay(group, materials, rx, ry, bay) {
+  const angle = bay * BAY_ANGLE;
+  const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
+  const span = tangentRadius * BAY_ANGLE + 0.14;
+  const frame = ellipseFrame(rx, ry, angle);
+  const wallHeight = ATTIC_BODY_TOP - ATTIC_BODY_BOTTOM;
+  const halfWidth = span / 2;
+  const windowLeft = -ATTIC_WINDOW_WIDTH / 2;
+  const windowRight = ATTIC_WINDOW_WIDTH / 2;
+  const windowBottom = ATTIC_WINDOW_BOTTOM - ATTIC_BODY_BOTTOM;
+  const windowTop = windowBottom + ATTIC_WINDOW_HEIGHT;
+
+  // The rectangular opening is a real hole through the full-depth brick panel,
+  // not a dark decal. Its four reveals remain visible from either side.
+  const shape = new THREE.Shape();
+  shape.moveTo(-halfWidth, 0);
+  shape.lineTo(-halfWidth, wallHeight);
+  shape.lineTo(halfWidth, wallHeight);
+  shape.lineTo(halfWidth, 0);
+  shape.closePath();
+
+  const opening = new THREE.Path();
+  opening.moveTo(windowLeft, windowBottom);
+  opening.lineTo(windowRight, windowBottom);
+  opening.lineTo(windowRight, windowTop);
+  opening.lineTo(windowLeft, windowTop);
+  opening.closePath();
+  shape.holes.push(opening);
+
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: WALL_DEPTH,
+    bevelEnabled: false,
+    curveSegments: 2,
+    steps: 1
+  });
+  const panel = new THREE.Mesh(geometry, materials.brick);
+  orientOnEllipse(panel, frame, WALL_DEPTH);
+  panel.position.y = ATTIC_BODY_BOTTOM;
+  panel.name = `Inner wall | brick attic window bay ${bay + 1}`;
+  panel.castShadow = true;
+  panel.receiveShadow = true;
+  panel.userData = {
+    type: "full-depth brick attic wall panel with through-window",
+    window: "rectangular through-opening with exposed masonry reveals",
+    windowWidth: ATTIC_WINDOW_WIDTH,
+    windowHeight: ATTIC_WINDOW_HEIGHT,
+    construction: "continuous brick panel between full-depth masonry divisions"
+  };
+  group.add(panel);
+
+  // Substantial brick divisions at each bay edge continue the pier rhythm
+  // above the arcade without placing columns inside the window openings.
+  for (const side of [-1, 1]) {
+    const division = new THREE.Mesh(
+      new THREE.BoxGeometry(0.34, wallHeight, WALL_DEPTH + 0.12),
+      materials.brick
+    );
+    const basis = new THREE.Matrix4().makeBasis(
+      frame.tangent, new THREE.Vector3(0, 1, 0), frame.inward
+    );
+    division.quaternion.setFromRotationMatrix(basis);
+    division.position.copy(frame.point)
+      .addScaledVector(frame.tangent, side * (halfWidth - 0.17));
+    division.position.y = ATTIC_BODY_BOTTOM + wallHeight / 2;
+    division.name = `Inner wall | attic brick vertical division | bay ${bay + 1} | ${side < 0 ? "left" : "right"}`;
+    division.castShadow = true;
+    division.receiveShadow = true;
+    division.userData = {
+      type: "attic brick pier division",
+      construction: "full-height masonry division aligned with the arcade bay rhythm"
+    };
+    group.add(division);
+  }
+
+  // Shallow pale-stone sill and lintel emphasize the depth of the opening.
+  for (const [label, y] of [
+    ["window sill", ATTIC_WINDOW_BOTTOM + 0.09],
+    ["window lintel", ATTIC_WINDOW_BOTTOM + ATTIC_WINDOW_HEIGHT - 0.09]
+  ]) {
+    const trim = new THREE.Mesh(
+      new THREE.BoxGeometry(ATTIC_WINDOW_WIDTH + 0.22, 0.18, WALL_DEPTH + 0.18),
+      materials.pale
+    );
+    const basis = new THREE.Matrix4().makeBasis(
+      frame.tangent, new THREE.Vector3(0, 1, 0), frame.inward
+    );
+    trim.quaternion.setFromRotationMatrix(basis);
+    trim.position.copy(frame.point);
+    trim.position.y = y;
+    trim.name = `Inner wall | attic ${label} | bay ${bay + 1}`;
+    trim.castShadow = true;
+    trim.receiveShadow = true;
+    trim.userData = {
+      type: "travertine attic window reveal",
+      construction: "stone sill/lintel spanning the through-opening"
+    };
+    group.add(trim);
+  }
+}
+
+function buildInnerWallAttic(group, materials, rx, ry) {
+  buildAtticBearingCourse(
+    group, materials.pale, rx, ry,
+    ATTIC_WALL_BOTTOM + ATTIC_BAND_HEIGHT / 2,
+    ATTIC_BAND_HEIGHT,
+    "lower binding course"
+  );
+
+  for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
+    buildAtticWindowBay(group, materials, rx, ry, bay);
+  }
+
+  buildAtticBearingCourse(
+    group, materials.pale, rx, ry,
+    ATTIC_BODY_TOP + ATTIC_BAND_HEIGHT / 2,
+    ATTIC_BAND_HEIGHT,
+    "upper cornice"
+  );
+}
+
 export function buildInnerWallFoundation(parent, materials) {
   const foundation = new THREE.Group();
   foundation.name = "Inner wall | raised first-storey base and open arches";
@@ -550,8 +709,16 @@ export function buildInnerWallFoundation(parent, materials) {
   buildFlushTravertinePiers(secondStorey, materials.pale, rx, ry);
   foundation.add(secondStorey);
 
+  // A shorter brick attic rises from the second arcade's full-depth crown.
+  // It uses real rectangular through-windows and continuous binding courses,
+  // rather than repeating a third arcade or adding another row of large arches.
+  const attic = new THREE.Group();
+  attic.name = "Inner wall | brick attic storey with rectangular through-windows";
+  buildInnerWallAttic(attic, materials, rx, ry);
+  foundation.add(attic);
+
   foundation.userData = {
-    phase: "inner wall ring base and first storey",
+    phase: "inner wall ring base, two arcades and brick attic storey",
     ringBaseBottomY: RING_BASE_BOTTOM,
     ringBaseTopY: BASE_Y,
     ringBaseHeight: RING_BASE_HEIGHT,
@@ -582,7 +749,7 @@ export function buildInnerWallFoundation(parent, materials) {
       construction: "exact translated copy of the complete first-storey wall assembly, including matching arch proportions, brick archivolts, travertine imposts, flush ashlar piers and bearing course",
       cardinalEntrances: "four matching open three-bay portals aligned directly above the lower entrances"
     },
-    upperWallStories: "two identical wall storeys built; upper stories not built"
+    attic: {\n      baseY: ATTIC_WALL_BOTTOM,\n      topY: ATTIC_WALL_BOTTOM + ATTIC_HEIGHT,\n      height: ATTIC_HEIGHT,\n      bays: WALL_REGISTER.bays,\n      windows: WALL_REGISTER.bays,\n      windowOpening: "rectangular full-depth opening with stone sill and lintel",\n      construction: "continuous red-brown brick attic panels with full-height bay divisions and full-depth travertine binding/cornice courses"\n    },\n    upperWallStories: "two open arcade storeys with one shorter brick attic storey; no third arcade"
   };
 
   parent.add(foundation);
