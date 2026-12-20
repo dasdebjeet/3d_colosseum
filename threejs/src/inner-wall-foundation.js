@@ -249,12 +249,12 @@ function addAshlarFaceJoints(group, rx, ry, angle, span, openingWidth, springY, 
   const mapPoint = (x, y, side) => {
     const a = followEllipse ? angle + x / tangentRadius : angle;
     const localX = followEllipse ? 0 : x;
-    const point = new THREE.Vector3(rx * Math.cos(a), y, ry * Math.sin(a));
+    const point = new THREE.Vector3(rx * Math.cos(a), PANEL_BOTTOM + y, ry * Math.sin(a));
     const normal = new THREE.Vector3(Math.cos(a) / rx, 0, Math.sin(a) / ry).normalize();
-    if (followEllipse) point.addScaledVector(normal, side * (WALL_DEPTH / 2 + 0.045));
+    if (followEllipse) point.addScaledVector(normal, side * (WALL_DEPTH / 2 + 0.075));
     else {
       const frame = ellipseFrame(rx, ry, angle);
-      point.addScaledVector(frame.tangent, localX).addScaledVector(normal, side * (WALL_DEPTH / 2 + 0.045));
+      point.addScaledVector(frame.tangent, localX).addScaledVector(normal, side * (WALL_DEPTH / 2 + 0.075));
     }
     return point;
   };
@@ -287,7 +287,7 @@ function addAshlarFaceJoints(group, rx, ry, angle, span, openingWidth, springY, 
         const t = (y - springY) / rise;
         openingHalf = half * Math.sqrt(Math.max(0, 1 - t * t));
       }
-      const seam = 0.032;
+      const seam = 0.075;
       strip(-span/2, -openingHalf, y-seam/2, y+seam/2, side, "bed course " + course + " left");
       strip(openingHalf, span/2, y-seam/2, y+seam/2, side, "bed course " + course + " right");
     }
@@ -306,7 +306,7 @@ function addAshlarFaceJoints(group, rx, ry, angle, span, openingWidth, springY, 
           openingTop = springY + rise * Math.sqrt(Math.max(0, 1 - ratio * ratio));
         }
         const start = Math.max(y0, openingTop + 0.045);
-        strip(x-0.018, x+0.018, start, y1, side, "staggered vertical joint " + course + " " + x.toFixed(2));
+        strip(x-0.032, x+0.032, start, y1, side, "staggered vertical joint " + course + " " + x.toFixed(2));
       }
     }
   }
@@ -385,8 +385,9 @@ function makeOpenArchPanel(group, material, brickMaterial, impostMaterial, rx, r
   };
   group.add(panel);
   const mortar = material.clone();
-  if (mortar.color) mortar.color.set(0x4f4030);
+  if (mortar.color) mortar.color.set(0x382b20);
   mortar.roughness = 1;
+  mortar.side = THREE.DoubleSide;
   addAshlarFaceJoints(group, rx, ry, angle, span, openingWidth, springY, rise, label, followEllipse, mortar);
   addBrickArchRing(group, brickMaterial, impostMaterial, rx, ry, angle, openingWidth, springY, rise, label, followEllipse);
   addTravertineImposts(group, impostMaterial, rx, ry, angle, openingWidth, springY, label);
