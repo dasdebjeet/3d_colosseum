@@ -24,21 +24,10 @@ async function openPreview(page) {
   // The capture API is exposed before all heavy scene geometry is built.
   // Wait for the actual loading overlay to be removed, otherwise screenshots
   // can silently capture only the "Building the Colosseum geometry" screen.
-  try {
-    await page.waitForFunction(() => !document.querySelector("#loading") &&
-      !/Initialising renderer|Building the Colosseum geometry/i.test(
-        document.querySelector("#model-status")?.textContent || ""
-      ), null, { timeout: 180000 });
-  } catch (error) {
-    const state = await page.evaluate(() => ({
-      readyState: document.readyState,
-      loadingPresent: Boolean(document.querySelector("#loading")),
-      status: document.querySelector("#model-status")?.textContent || null,
-      canvas: Boolean(document.querySelector("#viewport canvas")),
-      captureApi: Boolean(window.__colosseumVisualCapture?.camera && window.__colosseumVisualCapture?.controls)
-    })).catch(e => ({ diagnosticError: e.message }));
-    throw new Error(`Preview did not finish scene initialization: ${JSON.stringify(state)}; browser errors: ${JSON.stringify(errors)}; ${error.message}`);
-  }
+  await page.waitForFunction(() => !document.querySelector("#loading") &&
+    !/Initialising renderer|Building the Colosseum geometry/i.test(
+      document.querySelector("#model-status")?.textContent || ""
+    ), null, { timeout: 120000 });
   await page.waitForTimeout(700);
 }
 
@@ -134,62 +123,6 @@ try {
   await desktop.waitForTimeout(400);
   await capture(desktop, "31-arena-interior-view",
     "Inside arena button active; close inspection of the exposed hypogeum and all eight lift mechanisms");
-
-  // Inspect the new inner-wall first storey from the arena side. Keep the
-  // structural layer ON (it contains the wall and radial partitions), while
-  // hiding seating, wireframe and section overlays through their real UI controls.
-  for (const selector of ["#toggle-wireframe", "#toggle-seating", "#toggle-section"]) {
-    const pressed = await desktop.locator(selector).getAttribute("aria-pressed");
-    if (pressed === "true") await desktop.locator(selector).click();
-  }
-  const structurePressed = await desktop.locator("#toggle-structure").getAttribute("aria-pressed");
-  if (structurePressed !== "true") await desktop.locator("#toggle-structure").click();
-  await desktop.evaluate(() => {
-    const v=window.__colosseumVisualCapture;
-    v.controls.enabled=false;
-    v.camera.fov=36;
-    // Low, nearly level side-on view through the arena toward the inner wall.
-    v.camera.position.set(0,8.5,202);
-    v.controls.target.set(0,3.2,0);
-    v.controls.update();
-    v.camera.lookAt(0,3.2,0);
-    v.camera.updateProjectionMatrix();
-    v.controls.dispatchEvent({type:"change"});
-  });
-  await desktop.waitForTimeout(450);
-  const innerWallState = await desktop.evaluate(() => ({
-    interior: document.querySelector("#view-arena-interior").getAttribute("aria-pressed"),
-    wireframe: document.querySelector("#toggle-wireframe").getAttribute("aria-pressed"),
-    seating: document.querySelector("#toggle-seating").getAttribute("aria-pressed"),
-    structure: document.querySelector("#toggle-structure").getAttribute("aria-pressed"),
-    section: document.querySelector("#toggle-section").getAttribute("aria-pressed"),
-    wall: window.__colosseumVisualCapture.structural.getObjectByName("Inner wall | ground-level first-storey base and open arches")?.visible
-  }));
-  if (innerWallState.interior !== "true" || innerWallState.wireframe !== "false" ||
-      innerWallState.seating !== "false" || innerWallState.structure !== "true" ||
-      innerWallState.section !== "false") {
-    errors.push({type:"inner-wall-arena-side-view",message:"Incorrect toolbar state for inner-wall inspection",state:innerWallState});
-  }
-  await capture(desktop, "43-inner-wall-first-storey-arena-side",
-    "Inside arena active; Structure on; seating, wireframe and section off; low side view of the new ground-up inner-wall first storey and radial partitions");
-  // Reference-style close-up: elevated oblique view from inside the arena,
-  // framing a short arc of the inner wall so masonry bonding, arch rings,
-  // piers and the connection to the upper structure can be judged at detail scale.
-  await desktop.evaluate(() => {
-    const v=window.__colosseumVisualCapture;
-    v.camera.fov=38;
-    // Stand just inside the southern inner wall and aim across a short arc,
-    // rather than centering the whole amphitheatre in the frame.
-    v.camera.position.set(58,30,110);
-    v.controls.target.set(0,12,48);
-    v.controls.update();
-    v.camera.lookAt(0,12,48);
-    v.camera.updateProjectionMatrix();
-    v.controls.dispatchEvent({type:"change"});
-  });
-  await desktop.waitForTimeout(450);
-  await capture(desktop, "44-inner-wall-reference-closeup",
-    "Elevated oblique close-up from inside the arena, matching the supplied reference framing for inner-wall masonry, arches and bearing structure");
   // Restore the normal layer state before exiting so the following capture
   // stages and camera-restoration assertions are independent of this test.
   for (const selector of ["#toggle-seating", "#toggle-structure"]) {
@@ -826,7 +759,7 @@ try {
     v.groundMesh.visible = false;
     v.allMaterials.forEach(material => { material.clippingPlanes = []; material.clipShadows = false; });
     v.structural.traverse(object => {
-      if (object.isMesh) object.visible = typeof object.name === "string" && object.name.startsWith("South interior |");
+      if (object.isMesh) object.visible = object.name.startsWith("South interior |");
     });
     v.camera.up.set(0, 1, 0);
     v.camera.fov = 34;
@@ -922,7 +855,7 @@ try {
   await desktop.evaluate(() => {
     const v=window.__colosseumVisualCapture;
     v.architecture.visible=false; v.seating.visible=false; v.structural.visible=true; v.groundMesh.visible=false;
-    v.structural.traverse(o=>{if(o.isMesh)o.visible=typeof o.name === "string" && o.name.startsWith("North interior |");});
+    v.structural.traverse(o=>{if(o.isMesh)o.visible=o.name.startsWith("North interior |");});
     v.camera.up.set(0,1,0);v.camera.fov=34;v.camera.position.set(0,34,116);v.controls.target.set(0,10,48);
     v.controls.update();v.camera.lookAt(0,10,48);v.camera.updateProjectionMatrix();v.controls.dispatchEvent({type:"change"});
   });
@@ -930,7 +863,7 @@ try {
   await capture(desktop,"40-north-structure-only","North annular walls, foundation-connected piers and footings; only Structure toolbar button active");
   await desktop.evaluate(() => {
     const v=window.__colosseumVisualCapture;
-    v.structural.traverse(o=>{if(o.isMesh)o.visible=typeof o.name === "string" && o.name.startsWith("South interior |");});
+    v.structural.traverse(o=>{if(o.isMesh)o.visible=o.name.startsWith("South interior |");});
     v.camera.position.set(0,34,-116);v.controls.target.set(0,10,-48);v.controls.update();
     v.camera.lookAt(0,10,-48);v.camera.updateProjectionMatrix();v.controls.dispatchEvent({type:"change"});
   });
@@ -956,7 +889,7 @@ try {
     capturedAt: new Date().toISOString(),
     screenshots: results,
     errors,
-    capture_complete: results.length >= 43 && !errors.some(e => e.type.endsWith("pageerror")),
+    capture_complete: results.length === 42 && !errors.some(e => e.type.endsWith("pageerror")),
     visual_acceptance: "manual screenshot inspection required"
   };
   await writeFile(`${out}/visual-report.json`, JSON.stringify(report, null, 2));
