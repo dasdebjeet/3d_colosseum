@@ -27,7 +27,7 @@ async function openPreview(page) {
   await page.waitForFunction(() => !document.querySelector("#loading") &&
     !/Initialising renderer|Building the Colosseum geometry/i.test(
       document.querySelector("#model-status")?.textContent || ""
-    ), null, { timeout: 120000 });
+    ), null, { timeout: 300000 });
   await page.waitForTimeout(700);
 }
 
