@@ -182,23 +182,24 @@ function radialPier(group,name,angle,t,rx0,ry0,rx1,ry1,side,lift,material){
 function radialArchBridge(group,name,angle,side,left,right,material,keystoneMaterial){
  const half=Math.max(1.15,Math.hypot(right.x-left.x,right.z-left.z)/2+.12);
  const inner=half-.62,outer=half+.10;
- // The relieving arch must start inside the pier heads. A 0.72 m
- // downward offset left a clear daylight gap between each arch and pier.
- const spring=Math.min(left.top,right.top)-.18;
- // Individual wedge voussoirs make the load path legible. Keep the original
- // parabolic intrados/extrados and bearing position; only divide the ring
- // into fitted masonry blocks with narrow mortar joints.
+ // The radial piers rise with the seating profile, so their heads are not
+ // level. Give the arch a matching sloped springing line between both heads
+ // instead of using the lower pier's elevation for both ends (which left the
+ // upper foot embedded in the side of its pier rather than seated on its cap).
+ const springAt=(u)=>THREE.MathUtils.lerp(left.top+.30,right.top+.30,(u+1)/2);
  const segments=14,joint=.012;
  const archHeight=(radius,u)=>radius*.475*(1-u*u);
+ const intrados=(radius,u)=>springAt(u)+archHeight(radius,u);
+ const extrados=(radius,u)=>springAt(u)+archHeight(radius,u)+.62;
  for(let i=0;i<segments;i++){
   const step=2/segments;
   const u0=-1+i*step+joint/2;
   const u1=-1+(i+1)*step-joint/2;
   const shape=new THREE.Shape();
-  shape.moveTo(outer*u0,archHeight(outer,u0));
-  shape.lineTo(outer*u1,archHeight(outer,u1));
-  shape.lineTo(inner*u1,archHeight(inner,u1));
-  shape.lineTo(inner*u0,archHeight(inner,u0));
+  shape.moveTo(outer*u0,extrados(outer,u0));
+  shape.lineTo(outer*u1,extrados(outer,u1));
+  shape.lineTo(inner*u1,intrados(inner,u1));
+  shape.lineTo(inner*u0,intrados(inner,u0));
   shape.closePath();
   const archDepth=1.72;
   const geometry=new THREE.ExtrudeGeometry(shape,{depth:archDepth,bevelEnabled:false,curveSegments:2});
@@ -211,7 +212,7 @@ function radialArchBridge(group,name,angle,side,left,right,material,keystoneMate
   voussoir.castShadow=true;voussoir.receiveShadow=true;
   voussoir.userData={
    type:"radial relieving arch voussoir",
-   construction:"individual fitted wedge block in a deep full-width load-bearing arch ring, keyed into both masonry pier heads",
+   construction:"individual fitted wedge block in a deep full-width load-bearing arch ring, seated on both sloped masonry pier-cap springings",
    segment:i+1,segmentCount:segments
   };
   group.add(voussoir);
