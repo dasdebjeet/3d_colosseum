@@ -736,7 +736,8 @@ export function buildInnerWallFoundation(parent, materials) {
       construction: "small rectangular through-windows above the second-storey travertine bearing/divider course",
       southernTreatment: "stepped, irregular surviving masonry fragments with open missing bays and interrupted cornice",
       windowType: "small rectangular openings with stone sill and lintel"
-    },\n    secondStorey: {
+    },
+    secondStorey: {
       baseY: PANEL_BOTTOM + STOREY_HEIGHT,
       topY: PANEL_BOTTOM + STOREY_HEIGHT * 2,
       construction: "exact translated copy of the complete first-storey wall assembly, including matching arch proportions, brick archivolts, travertine imposts, flush ashlar piers and bearing course",
