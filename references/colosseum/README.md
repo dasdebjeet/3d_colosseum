@@ -364,39 +364,57 @@ Each preview below opens the original full-resolution PNG in the repository.
 
 ### Wall reference 1 — Screenshot 2026-12-20 193627
 
-[Open original full-resolution PNG](./Screenshot%202026-12-20%20193627.png)
+[![Wall reference 1: Street-level context for the southern flank; compare the surviving upper masonry with the lower arcade and the adjacent buttress mass.](./Screenshot%202026-12-20%20193627.png)](./Screenshot%202026-12-20%20193627.png)
+
+*Street-level context for the southern flank; compare the surviving upper masonry with the lower arcade and the adjacent buttress mass.*
 
 ### Wall reference 2 — Screenshot 2026-12-20 193747
 
-[Open original full-resolution PNG](./Screenshot%202026-12-20%20193747.png)
+[![Wall reference 2: Second angle on the southern flank; use it to check how the surviving wall runs along the perimeter rather than assuming a uniform ring.](./Screenshot%202026-12-20%20193747.png)](./Screenshot%202026-12-20%20193747.png)
+
+*Second angle on the southern flank; use it to check how the surviving wall runs along the perimeter rather than assuming a uniform ring.*
 
 ### Wall reference 3 — Screenshot 2026-12-20 193834
 
-[Open original full-resolution PNG](./Screenshot%202026-12-20%20193834.png)
+[![Wall reference 3: Additional oblique context for the southern wall; inspect the relationship between the arcade bays, upper brickwork and the broken edge.](./Screenshot%202026-12-20%20193834.png)](./Screenshot%202026-12-20%20193834.png)
+
+*Additional oblique context for the southern wall; inspect the relationship between the arcade bays, upper brickwork and the broken edge.*
 
 ### Wall reference 4 — Screenshot 2026-12-20 193849
 
-[Open original full-resolution PNG](./Screenshot%202026-12-20%20193849.png)
+[![Wall reference 4: Closer architectural comparison of the intact arcade order, substantial piers, deep openings and horizontal courses.](./Screenshot%202026-12-20%20193849.png)](./Screenshot%202026-12-20%20193849.png)
+
+*Closer architectural comparison of the intact arcade order, substantial piers, deep openings and horizontal courses.*
 
 ### Wall reference 5 — Screenshot 2026-12-20 193856
 
-[Open original full-resolution PNG](./Screenshot%202026-12-20%20193856.png)
+[![Wall reference 5: Another view of the surviving arcade and attic zone; compare the small upper openings and continuous masonry between them.](./Screenshot%202026-12-20%20193856.png)](./Screenshot%202026-12-20%20193856.png)
+
+*Another view of the surviving arcade and attic zone; compare the small upper openings and continuous masonry between them.*
 
 ### Wall reference 6 — Screenshot 2026-12-20 193912
 
-[Open original full-resolution PNG](./Screenshot%202026-12-20%20193912.png)
+[![Wall reference 6: Supporting view of the wall's repeated bay rhythm, material transition and depth at the openings.](./Screenshot%202026-12-20%20193912.png)](./Screenshot%202026-12-20%20193912.png)
+
+*Supporting view of the wall's repeated bay rhythm, material transition and depth at the openings.*
 
 ### Wall reference 7 — Screenshot 2026-12-20 194004
 
-[Open original full-resolution PNG](./Screenshot%202026-12-20%20194004.png)
+[![Wall reference 7: Broken southern transition: inspect the irregular surviving upper-wall height and the exposed structural mass.](./Screenshot%202026-12-20%20194004.png)](./Screenshot%202026-12-20%20194004.png)
+
+*Broken southern transition: inspect the irregular surviving upper-wall height and the exposed structural mass.*
 
 ### Wall reference 8 — Screenshot 2026-12-20 194104
 
-[Open original full-resolution PNG](./Screenshot%202026-12-20%20194104.png)
+[![Wall reference 8: Further view of the transition from surviving wall to damaged perimeter; preserve the stepped, non-uniform silhouette.](./Screenshot%202026-12-20%20194104.png)](./Screenshot%202026-12-20%20194104.png)
+
+*Further view of the transition from surviving wall to damaged perimeter; preserve the stepped, non-uniform silhouette.*
 
 ### Wall reference 9 — Screenshot 2026-12-20 194118
 
-[Open original full-resolution PNG](./Screenshot%202026-12-20%20194118.png)
+[![Wall reference 9: Final angle for cross-checking the buttress, broken edge and adjacent surviving shell as one connected structural composition.](./Screenshot%202026-12-20%20194118.png)](./Screenshot%202026-12-20%20194118.png)
+
+*Final angle for cross-checking the buttress, broken edge and adjacent surviving shell as one connected structural composition.*
 
 ### Architectural observations from this set
 
