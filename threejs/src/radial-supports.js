@@ -45,12 +45,7 @@ function buildCaveaRadialMasonry(group,material){
  for(let register=0;register<4;register++){
   const firstRow=register*12,lastRow=firstRow+11;
   const t0=rowT0(firstRow),t1=rowT1(lastRow);
-  // The first radial register meets the visible site/foundation datum.
-  // Dropping it to the generic soffit offset left buried masonry projecting
-  // below grade; with the ground hidden in inspection views those ends read
-  // as detached fragments beneath the inner arcade legs. Upper registers
-  // retain their original deep bearing drop.
-  const baseY=register===0?-.2:seatBottom(firstRow)-5.30;
+  const baseY=seatBottom(firstRow)-5.30;
   const rxA=rx0+(rx1-rx0)*t0,ryA=ry0+(ry1-ry0)*t0;
   const rxB=rx0+(rx1-rx0)*t1,ryB=ry0+(ry1-ry0)*t1;
   for(let i=0;i<wallAngles;i++){
@@ -145,38 +140,10 @@ function radialPier(group,name,angle,t,rx0,ry0,rx1,ry1,side,lift,material){
  const cx=x+ux*side*8.2,cz=z+uz*side*8.2;
  // Continue each existing stair-support pier to the actual site footing.
  const bottom=-.2,top=1.8+t*(ROWS*RISE)+lift-.02;
- // Build the shaft as full-depth ashlar courses rather than one featureless
- // slab. The small joints and restrained tone changes describe Roman masonry
- // without turning a load-bearing pier into a decorative classical column.
- const footingHeight=.34,footingMaterial=material.clone();
- if(footingMaterial.color)footingMaterial.color.multiplyScalar(1.055);
- const footing=new THREE.Mesh(
-  new THREE.BoxGeometry(2.48,footingHeight,1.92),footingMaterial
- );
- footing.name=name+" | travertine footing course";
- footing.position.set(cx,bottom+footingHeight/2,cz);
- footing.rotation.y=-angle;footing.castShadow=true;footing.receiveShadow=true;
- footing.userData={type:"load-bearing pier footing",construction:"slightly enlarged travertine bearing plinth"};
- group.add(footing);
-
- const shaftBottom=bottom+footingHeight,shaftHeight=top-shaftBottom;
- const courseCount=8,courseGap=.028,courseHeight=shaftHeight/courseCount;
- for(let courseIndex=0;courseIndex<courseCount;courseIndex++){
-  const courseMaterial=material.clone();
-  if(courseMaterial.color)courseMaterial.color.multiplyScalar(courseIndex%2===0?.975:1.025);
-  const course=new THREE.Mesh(
-   new THREE.BoxGeometry(2.2,courseHeight-courseGap,1.65),courseMaterial
-  );
-  course.name=name+` | ashlar shaft course ${courseIndex+1}`;
-  course.position.set(cx,shaftBottom+courseIndex*courseHeight+courseHeight/2,cz);
-  course.rotation.y=-angle;course.castShadow=true;course.receiveShadow=true;
-  course.userData={
-   type:"radial structural pier ashlar course",
-   construction:"individual full-depth masonry block with narrow mortar joint",
-   course:courseIndex+1,courseCount
-  };
-  group.add(course);
- }
+ const geometry=new THREE.BoxGeometry(2.2,top-bottom,1.65);
+ const pier=new THREE.Mesh(geometry,material);
+ pier.name=name;pier.position.set(cx,(bottom+top)/2,cz);pier.rotation.y=-angle;
+ pier.castShadow=true;pier.receiveShadow=true;group.add(pier);
  return {x:cx,z:cz,top,t};
 }
 function radialArchBridge(group,name,angle,side,left,right,material){
@@ -226,18 +193,19 @@ export function buildRadialSupports(group,mats){
      // The southern collapse is represented by the connected radial masonry
      // panels built in southern-interior.js. Do not add a separate row of
      // narrow sloping tie beams across this lane.
+    }else if(lane===1){
+     // North: keep the full-height radial piers and their bearing capstones,
+     // but omit the secondary relieving arches between them. Those arches
+     // intersect the northern radial-partition arch profiles; the primary
+     // bottom-up supports remain continuous and the partition arches stay.
     }else{
-     // North, east and west retain the same deep relieving-arch treatment.
-     // The northern bridge geometry is now full-depth and fitted to the pier
-     // heads, so it no longer needs the previous omission.
      radialArchBridge(group,
       `Radial stair support | lane ${lane+1} | ${side<0?"left":"right"} | relieving arch ${i+1}`,
-      a,side,piers[i],piers[i+1],mats.concrete,mats.pale);
+      a,side,piers[i],piers[i+1],mats.concrete);
     }
    }
-   // Keep the radial support piers independent at grade. The former
-   // transverse foundation shoe crossed the inner arcade wall and appeared
-   // as detached stone fragments beneath its arch legs.
+   // The existing connecting shoe is the ground-level tie between these piers.
+   structuralBand(group,`Radial stair support | lane ${lane+1} | ${side<0?"left":"right"} | continuous foundation shoe`,a,side,1.12,-.2,.3,mats.concrete);
    // Discrete capstones bear directly over the piers instead of a
    // continuous sloping strip that reads as a detached slab.
    for(let i=0;i<piers.length;i++){
