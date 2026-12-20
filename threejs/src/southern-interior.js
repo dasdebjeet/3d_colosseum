@@ -136,8 +136,6 @@ function addContinuousWhiteBearingBase(group, mats, level, row, baseY, start, en
 
 function addLoadBearingPiers(group, mats, level, row, yBottom, bayForIndex = southernBay, label = "South") {
   const [rx, rz] = ringRadii(row);
-  const lightAshlar = mats.tufa.clone();
-  if (lightAshlar.color) lightAshlar.color.multiplyScalar(1.045);
   for (let i = 0; i < RADIAL_BAYS; i++) {
     const bay = bayForIndex(i, level);
     if (!bay) continue;
@@ -147,50 +145,16 @@ function addLoadBearingPiers(group, mats, level, row, yBottom, bayForIndex = sou
     const arcLength = (a1 - a0) * Math.hypot(rx * Math.sin(a), rz * Math.cos(a));
     const center = new THREE.Vector3(rx * Math.cos(a), yBottom * .5, rz * Math.sin(a));
     center.addScaledVector(normal, BEARING);
-    const pierWidth = Math.max(2.35, arcLength * .58);
-    const pierHeight = yBottom + .22;
-    const pierDepth = 3.05;
-    const rotation = Math.atan2(-tangent.z, tangent.x);
-    if (label === "North") {
-      // Keep the intact northern structure unchanged.
-      const pier = new THREE.Mesh(new THREE.BoxGeometry(pierWidth, pierHeight, pierDepth), mats.tufa);
-      pier.name = `${label} interior | Level ${level} | foundation-connected bearing pier | bay ${i + 1}`;
-      pier.position.copy(center);
-      pier.rotation.y = rotation;
-      pier.castShadow = true;
-      pier.receiveShadow = true;
-      group.add(pier);
-    } else {
-      // Full-depth individual ashlar units form the southern bearing pier.
-      // Alternating two-block courses create a running bond while retaining
-      // the original foundation contact and bearing footprint.
-      const courseCount = 9;
-      const courseHeight = pierHeight / courseCount;
-      const gap = .045;
-      for (let course = 0; course < courseCount; course++) {
-        const blockCount = 2;
-        const usableWidth = pierWidth - gap * (blockCount + 1);
-        const firstShare = course % 2 === 0 ? .5 : .38;
-        const widths = [usableWidth * firstShare, usableWidth * (1 - firstShare)];
-        let cursor = -pierWidth / 2 + gap;
-        for (let blockIndex = 0; blockIndex < blockCount; blockIndex++) {
-          const blockWidth = widths[blockIndex];
-          const localX = cursor + blockWidth / 2;
-          cursor += blockWidth + gap;
-          const stoneMaterial = (course + blockIndex + i) % 9 === 0 ? lightAshlar : mats.tufa;
-          const block = new THREE.Mesh(new THREE.BoxGeometry(blockWidth, courseHeight - .045, pierDepth), stoneMaterial);
-          block.name = `${label} interior | Level ${level} | bonded ashlar bearing pier | bay ${i + 1} | course ${course + 1} | block ${blockIndex + 1}`;
-          block.position.copy(center);
-          block.position.addScaledVector(tangent, localX);
-          block.position.y = course * courseHeight + courseHeight / 2;
-          block.rotation.y = rotation;
-          block.castShadow = true;
-          block.receiveShadow = true;
-          block.userData = { type: "full-depth ashlar bearing-pier block", construction: "individual stagger-bonded masonry unit in foundation-connected pier", level, bay: i + 1, course: course + 1, block: blockIndex + 1 };
-          group.add(block);
-        }
-      }
-    }
+    const pier = new THREE.Mesh(
+      new THREE.BoxGeometry(Math.max(2.35, arcLength * .58), yBottom + .22, 3.05),
+      mats.tufa
+    );
+    pier.name = `${label} interior | Level ${level} | foundation-connected bearing pier | bay ${i + 1}`;
+    pier.position.copy(center);
+    pier.rotation.y = Math.atan2(-tangent.z, tangent.x);
+    pier.castShadow = true;
+    pier.receiveShadow = true;
+    group.add(pier);
 
     // The north has one uninterrupted annular base per ring level, so
     // do not overlay it with isolated rectangular pads. Southern remnants
@@ -202,7 +166,7 @@ function addLoadBearingPiers(group, mats, level, row, yBottom, bayForIndex = sou
       );
       footing.name = `${label} interior | Level ${level} | bearing pier footing | bay ${i + 1}`;
       footing.position.set(center.x, yBottom + .24, center.z);
-      footing.rotation.y = rotation;
+      footing.rotation.y = pier.rotation.y;
       footing.castShadow = true;
       footing.receiveShadow = true;
       group.add(footing);
@@ -215,72 +179,33 @@ function addBrokenAnnularWall(group, mats, level, row, yBottom, yTop, bayForInde
     const bay = bayForIndex(i, level);
     if (!bay) continue;
     const { n, a0, a1, a: mid } = bay;
-    const normal = normalAt(rx, rz, mid);
+    const center = new THREE.Vector3(rx * Math.cos(mid), (yBottom + yTop) * .5, rz * Math.sin(mid));
+    center.addScaledVector(normalAt(rx, rz, mid), BEARING);
     const tangent = tangentAt(rx, rz, mid);
-    const arcLength = (a1 - a0) * Math.hypot(rx * Math.sin(mid), rz * Math.cos(mid));
-    // Let adjacent tangent masonry panels overlap slightly at their ends.
-    // The radial wall is a bonded annular fabric between the bearing piers,
-    // not a row of detached blocks separated by daylight-sized bay seams.
-    // The overlap is small enough to preserve the irregular southern breaks.
-    const bondedSpan = arcLength + 0.42;
-    // The surviving annular fabric must read as a wall carried between
-    // radial piers, not a thin parapet. Vary its height by bay to preserve
-    // the broken southern skyline and leave the mapped passages untouched.
-    const height = 2.15 + 1.15 * n;
     const thickness = 2.8;
-    const courseCount = Math.max(3, Math.min(6, Math.round(height / 0.62)));
-    const courseHeight = height / courseCount;
-    const center = new THREE.Vector3(rx * Math.cos(mid), 0, rz * Math.sin(mid));
-    center.addScaledVector(normal, BEARING);
-    const rotation = Math.atan2(-tangent.z, tangent.x);
+    const arcLength = (a1 - a0) * Math.hypot(rx * Math.sin(mid), rz * Math.cos(mid));
+    // Taller surviving masonry makes the annular fragments read as walls
+    // that bridge adjacent radial supports, not as thin caps on isolated piers.
+    const height = 1.02 + .48 * noise(i, level, 4);
+    center.y = yBottom + height * .5;
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(arcLength, height, thickness),
+      i % 5 === 0 ? mats.pale : mats.tufa);
+    wall.name = `${label} interior | Level ${level} | restored annular bearing wall | bay ${i + 1}`;
+    wall.position.copy(center);
+    wall.rotation.y = Math.atan2(-tangent.z, tangent.x);
+    wall.castShadow = true;
+    wall.receiveShadow = true;
+    group.add(wall);
 
-    // Individual full-depth ashlar units form the actual wall body. Courses
-    // alternate between two- and three-block bonds, with open mortar joints
-    // and slightly varied stone tones; no flat seam texture is painted over
-    // a monolithic slab.
-    for (let course = 0; course < courseCount; course++) {
-      const blocks = course % 2 === 0 ? 2 : 3;
-      const usable = bondedSpan - 0.12 * (blocks + 1);
-      const blockWidth = usable / blocks;
-      for (let blockIndex = 0; blockIndex < blocks; blockIndex++) {
-        const x = -bondedSpan / 2 + 0.06 + blockWidth / 2 +
-          blockIndex * (blockWidth + 0.12);
-        const blockHeight = courseHeight - 0.055;
-        const block = new THREE.Mesh(
-          new THREE.BoxGeometry(blockWidth, blockHeight, thickness),
-          (course + blockIndex + i) % 5 === 0 ? mats.pale : mats.tufa
-        );
-        block.name = `${label} interior | Level ${level} | bonded annular ashlar | bay ${i + 1} | course ${course + 1} | block ${blockIndex + 1}`;
-        block.position.copy(center);
-        block.position.addScaledVector(tangent, x);
-        block.position.y = yBottom + course * courseHeight + courseHeight / 2;
-        block.rotation.y = rotation;
-        block.castShadow = true;
-        block.receiveShadow = true;
-        block.userData = {
-          type: "full-depth annular ashlar wall block",
-          construction: "individual stagger-bonded masonry unit spanning the radial wall thickness",
-          level, bay: i + 1, course: course + 1, block: blockIndex + 1
-        };
-        group.add(block);
-      }
-    }
-
-    // A broken, uneven crown is retained on selected bays. The cap stones
-    // are separate units, not a continuous cornice, and never bridge a gap.
-    if (fracturedCrowns && n > 0.70 && arcLength > 2.2) {
-      const capWidth = Math.min(arcLength * 0.42, 2.35);
-      const cap = new THREE.Mesh(
-        new THREE.BoxGeometry(capWidth, 0.34 + 0.34 * n, thickness * 1.04),
-        mats.pale
-      );
-      cap.name = `${label} interior | Level ${level} | fractured ashlar crown | bay ${i + 1}`;
-      cap.position.copy(center);
-      cap.position.addScaledVector(tangent, (noise(i, level, 5) - 0.5) * arcLength * 0.28);
-      cap.position.y = yBottom + height + cap.geometry.parameters.height * 0.5 - 0.08;
-      cap.rotation.y = rotation;
-      cap.castShadow = true;
-      cap.receiveShadow = true;
+    // Raised, short crown fragments create an irregular surviving masonry edge.
+    if (fracturedCrowns && n > .70) {
+      const cap = wall.clone();
+      cap.name = `${label} interior | Level ${level} | fractured wall crown | bay ${i + 1}`;
+      cap.geometry = new THREE.BoxGeometry(arcLength * (.30 + .25 * n), .42 + .45 * n, thickness * 1.05);
+      cap.position.y = yBottom + height + cap.geometry.parameters.height * .5 - .08;
+      cap.position.x += normalAt(rx, rz, mid).x * .04;
+      cap.position.z += normalAt(rx, rz, mid).z * .04;
+      cap.material = mats.pale;
       group.add(cap);
     }
   }
