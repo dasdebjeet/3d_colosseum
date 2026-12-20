@@ -207,7 +207,7 @@ function radialArchBridge(group,name,angle,side,left,right,material,keystoneMate
   const materialForBlock=i===Math.floor(segments/2)?keystoneMaterial:material;
   const voussoir=new THREE.Mesh(geometry,materialForBlock);
   voussoir.name=name+` | voussoir ${i+1}`;
-  voussoir.position.set((left.x+right.x)/2,spring,(left.z+right.z)/2);
+  voussoir.position.set((left.x+right.x)/2,0,(left.z+right.z)/2);
   voussoir.rotation.y=-angle;
   voussoir.castShadow=true;voussoir.receiveShadow=true;
   voussoir.userData={
