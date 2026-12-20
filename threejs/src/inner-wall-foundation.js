@@ -543,9 +543,9 @@ function addUpperWindowPanel(group, rx, ry, angle, span, baseY, height, topProfi
     const opening = new THREE.Path();
     const half = windowWidth / 2;
     opening.moveTo(-half, windowBase);
-    opening.lineTo(half, windowBase);
-    opening.lineTo(half, windowBase + windowHeight);
     opening.lineTo(-half, windowBase + windowHeight);
+    opening.lineTo(half, windowBase + windowHeight);
+    opening.lineTo(half, windowBase);
     opening.closePath();
     shape.holes.push(opening);
   }
