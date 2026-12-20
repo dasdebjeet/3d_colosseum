@@ -60,9 +60,13 @@ function buildFlushTravertinePiers(group, material, rx, ry) {
     const frame = ellipseFrame(rx, ry, angle);
     for (let courseIndex = 0; courseIndex < courseCount; courseIndex++) {
       const blockHeight = courseHeight - courseGap;
+      const courseMaterial = material.clone();
+      if (courseMaterial.color) {
+        courseMaterial.color.multiplyScalar(courseIndex % 2 === 0 ? 0.97 : 1.035);
+      }
       const block = new THREE.Mesh(
         new THREE.BoxGeometry(pierWidth, blockHeight, pierDepth),
-        material
+        courseMaterial
       );
       block.name = `Inner wall | flush travertine ashlar pier ${i + 1} | course ${courseIndex + 1}`;
       orientOnEllipse(block, frame, pierDepth);
@@ -71,6 +75,7 @@ function buildFlushTravertinePiers(group, material, rx, ry) {
       block.receiveShadow = true;
       block.userData = {
         type: "flush travertine ashlar strengthening course",
+        finish: "alternating subtly toned Roman travertine ashlar",
         pier: i + 1,
         course: courseIndex + 1,
         courseCount,
@@ -81,12 +86,12 @@ function buildFlushTravertinePiers(group, material, rx, ry) {
   }
 }
 
-function addBrickArchRing(group, material, rx, ry, angle, openingWidth, springY, rise, label, followEllipse = false) {
+function addBrickArchRing(group, material, keystoneMaterial, rx, ry, angle, openingWidth, springY, rise, label, followEllipse = false) {
   // Build the archivolt as individual wedge-shaped Roman brick voussoirs.
   // Small mortar joints separate the radial blocks while the ring remains
   // structurally continuous in silhouette and follows the curved wall face.
   const half = openingWidth / 2;
-  const band = 0.34;
+  const band = 0.40;
   const segments = 18;
   const angularGap = 0.012;
   const frame = ellipseFrame(rx, ry, angle);
@@ -153,7 +158,7 @@ function addBrickArchRing(group, material, rx, ry, angle, openingWidth, springY,
       geometry.computeVertexNormals();
     }
 
-    const voussoir = new THREE.Mesh(geometry, material);
+    // A single pale travertine crown voussoir marks the crown of the arch,\n    // while the surrounding ring remains individual Roman brick voussoirs.\n    const voussoirMaterial = i === Math.floor(segments / 2) ? keystoneMaterial : material;\n    const voussoir = new THREE.Mesh(geometry, voussoirMaterial);
     voussoir.name = label + ` | brick voussoir ${i + 1}`;
     if (!followEllipse) {
       const basis = new THREE.Matrix4().makeBasis(
@@ -301,7 +306,7 @@ function makeOpenArchPanel(group, material, brickMaterial, impostMaterial, rx, r
     radialPartitionsVisibleThroughOpening: true
   };
   group.add(panel);
-  addBrickArchRing(group, brickMaterial, rx, ry, angle, openingWidth, springY, rise, label, followEllipse);
+  addBrickArchRing(group, brickMaterial, impostMaterial, rx, ry, angle, openingWidth, springY, rise, label, followEllipse);
   addTravertineImposts(group, impostMaterial, rx, ry, angle, openingWidth, springY, label);
   return panel;
 }
