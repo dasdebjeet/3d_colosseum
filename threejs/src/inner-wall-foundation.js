@@ -672,7 +672,7 @@ function buildAtticLevelBay(group, materials, rx, ry, bay, options = {}) {
   orientOnEllipse(panel, frame, WALL_DEPTH);
   panel.position.y = bottom;
   panel.name = options.triangleSide
-    ? `Inner wall | southern broken-opening triangular end wall | bay ${bay + 1} | level ${options.level}`
+    ? `Inner wall | northern broken-opening triangular end wall | bay ${bay + 1} | level ${options.level}`
     : hasWindow
       ? `Inner wall | lower attic arched window bay ${bay + 1}`
       : `Inner wall | attic solid masonry bay ${bay + 1} | level ${options.level}`;
@@ -680,7 +680,7 @@ function buildAtticLevelBay(group, materials, rx, ry, bay, options = {}) {
   panel.receiveShadow = true;
   panel.userData = {
     type: options.triangleSide ? "full-depth right-triangle masonry end wall" : hasWindow ? (options.archTop ? "full-depth brick panel with small arched through-window" : "full-depth brick panel with rectangular through-window") : "full-depth solid brick masonry panel",
-    hypotenuseFacing: options.triangleSide === "opening-right" ? "southern broken opening, toward increasing bay angle" : options.triangleSide === "opening-left" ? "southern broken opening, toward decreasing bay angle" : undefined,
+    hypotenuseFacing: options.triangleSide === "opening-right" ? "northern broken opening, toward increasing bay angle" : options.triangleSide === "opening-left" ? "northern broken opening, toward decreasing bay angle" : undefined,
     level: options.level,
     window: hasWindow ? (options.archTop ? "small arched through-opening with straight jambs and semicircular crown" : "rectangular through-opening with exposed masonry reveals") : "none",
     windowWidth: hasWindow ? windowWidth : undefined,
@@ -718,29 +718,27 @@ function buildAtticLevelBay(group, materials, rx, ry, bay, options = {}) {
 }
 
 function buildInnerWallAttic(group, materials, rx, ry) {
-  // The southern entrance is centred on bay 20 (90 degrees). Looking inward
-  // from the south, its left side follows increasing bay angles. Keep the
-  // first three wall bays beyond the entrance intact, then leave seven bays
-  // completely open through both attic levels and their binding courses.
-  const southernLeftOmissionStart = 25;
-  const southernLeftOmissionCount = 7;
-  const omittedSouthernLeftBays = new Set(
-    Array.from({ length: southernLeftOmissionCount }, (_, index) => southernLeftOmissionStart + index)
+  // Move the seven-bay third-storey break 180 degrees from its former
+  // southern position, keeping both attic levels open on the north side.
+  const northernOpeningStart = 65;
+  const northernOpeningBayCount = 7;
+  const omittedNorthernOpeningBays = new Set(
+    Array.from({ length: northernOpeningBayCount }, (_, index) => northernOpeningStart + index)
   );
-  const southernOpeningBoundaryWalls = new Map([
-    [southernLeftOmissionStart - 1, "opening-right"],
-    [southernLeftOmissionStart + southernLeftOmissionCount, "opening-left"]
+  const openingBoundaryWalls = new Map([
+    [northernOpeningStart - 1, "opening-right"],
+    [northernOpeningStart + northernOpeningBayCount, "opening-left"]
   ]);
 
   // Lower attic level: openings are slightly smaller than half the width of
   // a standard arcade arch, with one solid bay between successive openings.
   for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
-    if (omittedSouthernLeftBays.has(bay)) continue;
+    if (omittedNorthernOpeningBays.has(bay)) continue;
     const angle = bay * BAY_ANGLE;
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
     const baySpan = tangentRadius * BAY_ANGLE + 0.14;
     const halfArcWidth = (baySpan * 0.74 + ARCH_OPENING_EXPANSION * 2) * 0.5 * 0.9;
-    if (southernOpeningBoundaryWalls.has(bay)) continue;
+    if (openingBoundaryWalls.has(bay)) continue;
     buildAtticLevelBay(group, materials, rx, ry, bay, {
       bottom: ATTIC_BODY_BOTTOM,
       top: ATTIC_LEVEL_ONE_TOP,
@@ -758,14 +756,14 @@ function buildInnerWallAttic(group, materials, rx, ry) {
     ATTIC_LEVEL_SPLIT,
     ATTIC_BAND_HEIGHT,
     "inter-level binding course",
-    new Set([...omittedSouthernLeftBays, ...southernOpeningBoundaryWalls.keys()])
+    new Set([...omittedNorthernOpeningBays, ...openingBoundaryWalls.keys()])
   );
 
   // Upper attic level: a continuous row of small square windows, one in
   // every wall bay with no grouping or intervening solid bays.
   for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
-    if (omittedSouthernLeftBays.has(bay)) continue;
-    if (southernOpeningBoundaryWalls.has(bay)) continue;
+    if (omittedNorthernOpeningBays.has(bay)) continue;
+    if (openingBoundaryWalls.has(bay)) continue;
     buildAtticLevelBay(group, materials, rx, ry, bay, {
       bottom: ATTIC_LEVEL_TWO_BOTTOM,
       top: ATTIC_BODY_TOP,
@@ -779,7 +777,7 @@ function buildInnerWallAttic(group, materials, rx, ry) {
   // Each broken-opening boundary is one uninterrupted triangular wall
   // spanning both attic levels. The inter-level course is omitted at these
   // two bays so the hypotenuse reads as one continuous edge.
-  for (const [bay, triangleSide] of southernOpeningBoundaryWalls) {
+  for (const [bay, triangleSide] of openingBoundaryWalls) {
     buildAtticLevelBay(group, materials, rx, ry, bay, {
       bottom: ATTIC_BODY_BOTTOM,
       top: ATTIC_BODY_TOP,
