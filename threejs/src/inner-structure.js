@@ -297,7 +297,9 @@ function buildArcadeStory(group,level,offsetY,mats){
   // The annular bearing ring starts just above the arch extrados, not midway
   // through the arch crown. This gives the crown a positive masonry overlap
   // while preserving the open arcade below it.
-  const wallBottom=galleryZ+.12;
+  // Seat the annular bearing wall into the top of its matching bearing
+  // floor. The old +0.12 m start left a visible air gap above the slab.
+  const wallBottom=floorTop-.12;
   const wallTop=galleryZ+.86;
   // A substantial 2.1 m annular parapet/bearing wall. It remains above the
   // arcade crown so the arch openings stay visibly open through the gallery.
