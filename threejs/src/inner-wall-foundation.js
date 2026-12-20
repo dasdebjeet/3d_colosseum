@@ -13,7 +13,7 @@ const STANDARD_SPRING = 5.40;
 const STANDARD_RISE = 3.00;
 const ENTRANCE_SPRING = 5.60;
 const ENTRANCE_RISE = 3.40;
-const WALL_DEPTH = 3.0;
+const WALL_DEPTH = WALL_REGISTER.wallDepth;
 const BAY_ANGLE = Math.PI * 2 / WALL_REGISTER.bays;
 const ENTRANCE_AXES = [0, Math.PI / 2, Math.PI, Math.PI * 1.5];
 
@@ -42,7 +42,7 @@ function buildFlushTravertinePiers(group, material, rx, ry) {
   // Roman strengthening piers are built as restrained ashlar courses,
   // not as projecting classical columns. Every block remains flush with
   // the tufa wall and the full radial depth remains structurally continuous.
-  const pierWidth = 0.34;
+  const pierWidth = 0.78;
   const pierHeight = STORY_TOP - PANEL_BOTTOM;
   const pierDepth = WALL_DEPTH;
   const bearingCount = 16;
@@ -191,7 +191,7 @@ function addTravertineImposts(group, material, rx, ry, angle, openingWidth, spri
   const half = openingWidth / 2;
   for (const side of [-1, 1]) {
     const block = new THREE.Mesh(
-      new THREE.BoxGeometry(0.72, 0.42, 0.18),
+      new THREE.BoxGeometry(0.86, 0.56, 0.24),
       material
     );
     const basis = new THREE.Matrix4().makeBasis(
@@ -220,14 +220,14 @@ function buildUpperStringcourse(group, material, rx, ry) {
     const span = tangentRadius * BAY_ANGLE + 0.12;
     const frame = ellipseFrame(rx, ry, angle);
     const course = new THREE.Mesh(
-      new THREE.BoxGeometry(span, 0.34, 0.28),
+      new THREE.BoxGeometry(span, 0.42, 0.48),
       material
     );
     const basis = new THREE.Matrix4().makeBasis(
       frame.tangent, new THREE.Vector3(0, 1, 0), frame.inward
     );
     course.quaternion.setFromRotationMatrix(basis);
-    course.position.copy(frame.point).addScaledVector(frame.normal, WALL_DEPTH / 2 + 0.08);
+    course.position.copy(frame.point).addScaledVector(frame.normal, WALL_DEPTH / 2 + 0.12);
     course.position.y = PANEL_BOTTOM + STORY_TOP - 0.17;
     course.name = `Inner wall | first-storey travertine crown course | bay ${bay + 1}`;
     course.castShadow = true;
@@ -244,7 +244,7 @@ function addAshlarFaceJoints(group, rx, ry, angle, span, openingWidth, springY, 
   const panelHeight = STORY_TOP - PANEL_BOTTOM;
   const half = openingWidth / 2;
   const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
-  const courses = 12;
+  const courses = 8;
   const courseHeight = panelHeight / courses;
   const mapPoint = (x, y, side) => {
     const a = followEllipse ? angle + x / tangentRadius : angle;
@@ -287,7 +287,7 @@ function addAshlarFaceJoints(group, rx, ry, angle, span, openingWidth, springY, 
         const t = (y - springY) / rise;
         openingHalf = half * Math.sqrt(Math.max(0, 1 - t * t));
       }
-      const seam = 0.075;
+      const seam = 0.055;
       strip(-span/2, -openingHalf, y-seam/2, y+seam/2, side, "bed course " + course + " left");
       strip(openingHalf, span/2, y-seam/2, y+seam/2, side, "bed course " + course + " right");
     }
@@ -297,8 +297,8 @@ function addAshlarFaceJoints(group, rx, ry, angle, span, openingWidth, springY, 
     for (let course = 0; course < courses; course++) {
       const y0 = course * courseHeight + 0.035;
       const y1 = (course + 1) * courseHeight - 0.035;
-      const offset = course % 2 ? 0.48 : 0;
-      for (let x = -span/2 + 1.05 + offset; x < span/2 - 0.25; x += 2.1) {
+      const offset = course % 2 ? 1.30 : 0;
+      for (let x = -span/2 + 1.05 + offset; x < span/2 - 0.25; x += 2.6) {
         const ax = Math.abs(x);
         let openingTop = 0;
         if (ax < half) {
@@ -306,7 +306,7 @@ function addAshlarFaceJoints(group, rx, ry, angle, span, openingWidth, springY, 
           openingTop = springY + rise * Math.sqrt(Math.max(0, 1 - ratio * ratio));
         }
         const start = Math.max(y0, openingTop + 0.045);
-        strip(x-0.032, x+0.032, start, y1, side, "staggered vertical joint " + course + " " + x.toFixed(2));
+        strip(x-0.028, x+0.028, start, y1, side, "staggered vertical joint " + course + " " + x.toFixed(2));
       }
     }
   }
