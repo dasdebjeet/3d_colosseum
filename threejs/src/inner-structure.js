@@ -150,9 +150,9 @@ function archRing(group,name,center,tangent,normal,width,rise,spring,depth,mater
     // A deep voussoir ring with a full 820 mm crown-to-springing thickness.
     // The extrados is vertically offset from the intrados, including at both
     // feet, so the ring bears on the pier heads instead of tapering to zero.
-    const hw=half,h=rise*Math.sin(a)+r*.82;
+    const hw=half;
     for(let i=0;i<=steps;i++){
-      const a=Math.PI*i/steps,u=hw*Math.cos(a),z=spring+h*Math.sin(a);
+      const a=Math.PI*i/steps,u=hw*Math.cos(a),z=spring+rise*Math.sin(a)+r*.82;
       v.push(center.x+tangent.x*u+normal.x*side*depth/2,z,center.z+tangent.z*u+normal.z*side*depth/2);
     }
   }
