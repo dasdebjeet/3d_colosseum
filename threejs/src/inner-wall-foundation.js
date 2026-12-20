@@ -588,10 +588,22 @@ function buildAtticLevelBay(group, materials, rx, ry, bay, options = {}) {
   const halfWidth = span / 2;
 
   const shape = new THREE.Shape();
-  shape.moveTo(-halfWidth, 0);
-  shape.lineTo(-halfWidth, wallHeight);
-  shape.lineTo(halfWidth, wallHeight);
-  shape.lineTo(halfWidth, 0);
+  if (options.triangleSide === "opening-right") {
+    // Left boundary wedge: its diagonal hypotenuse slopes down toward the gap.
+    shape.moveTo(-halfWidth, 0);
+    shape.lineTo(-halfWidth, wallHeight);
+    shape.lineTo(halfWidth, 0);
+  } else if (options.triangleSide === "opening-left") {
+    // Right boundary wedge mirrors the left and presents its hypotenuse to the gap.
+    shape.moveTo(halfWidth, 0);
+    shape.lineTo(halfWidth, wallHeight);
+    shape.lineTo(-halfWidth, 0);
+  } else {
+    shape.moveTo(-halfWidth, 0);
+    shape.lineTo(-halfWidth, wallHeight);
+    shape.lineTo(halfWidth, wallHeight);
+    shape.lineTo(halfWidth, 0);
+  }
   shape.closePath();
 
   if (hasWindow) {
@@ -634,13 +646,16 @@ function buildAtticLevelBay(group, materials, rx, ry, bay, options = {}) {
   const panel = new THREE.Mesh(geometry, materials.attic ?? materials.brick);
   orientOnEllipse(panel, frame, WALL_DEPTH);
   panel.position.y = bottom;
-  panel.name = hasWindow
-    ? `Inner wall | lower attic arched window bay ${bay + 1}`
-    : `Inner wall | attic solid masonry bay ${bay + 1} | level ${options.level}`;
+  panel.name = options.triangleSide
+    ? `Inner wall | southern broken-opening triangular end wall | bay ${bay + 1} | level ${options.level}`
+    : hasWindow
+      ? `Inner wall | lower attic arched window bay ${bay + 1}`
+      : `Inner wall | attic solid masonry bay ${bay + 1} | level ${options.level}`;
   panel.castShadow = true;
   panel.receiveShadow = true;
   panel.userData = {
-    type: hasWindow ? (options.archTop ? "full-depth brick panel with small arched through-window" : "full-depth brick panel with rectangular through-window") : "full-depth solid brick masonry panel",
+    type: options.triangleSide ? "full-depth right-triangle masonry end wall" : hasWindow ? (options.archTop ? "full-depth brick panel with small arched through-window" : "full-depth brick panel with rectangular through-window") : "full-depth solid brick masonry panel",
+    hypotenuseFacing: options.triangleSide === "opening-right" ? "southern broken opening, toward increasing bay angle" : options.triangleSide === "opening-left" ? "southern broken opening, toward decreasing bay angle" : undefined,
     level: options.level,
     window: hasWindow ? (options.archTop ? "small arched through-opening with straight jambs and semicircular crown" : "rectangular through-opening with exposed masonry reveals") : "none",
     windowWidth: hasWindow ? windowWidth : undefined,
@@ -687,6 +702,10 @@ function buildInnerWallAttic(group, materials, rx, ry) {
   const omittedSouthernLeftBays = new Set(
     Array.from({ length: southernLeftOmissionCount }, (_, index) => southernLeftOmissionStart + index)
   );
+  const southernOpeningBoundaryWalls = new Map([
+    [southernLeftOmissionStart - 1, "opening-right"],
+    [southernLeftOmissionStart + southernLeftOmissionCount, "opening-left"]
+  ]);
 
   buildAtticBearingCourse(
     group, materials.pale, rx, ry,
@@ -704,10 +723,12 @@ function buildInnerWallAttic(group, materials, rx, ry) {
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
     const baySpan = tangentRadius * BAY_ANGLE + 0.14;
     const halfArcWidth = (baySpan * 0.74 + ARCH_OPENING_EXPANSION * 2) * 0.5 * 0.9;
+    const triangleSide = southernOpeningBoundaryWalls.get(bay);
     buildAtticLevelBay(group, materials, rx, ry, bay, {
       bottom: ATTIC_BODY_BOTTOM,
       top: ATTIC_LEVEL_ONE_TOP,
-      hasWindow: isAtticLowerArchBay(bay),
+      triangleSide,
+      hasWindow: !triangleSide && isAtticLowerArchBay(bay),
       windowWidth: halfArcWidth,
       windowHeight: ATTIC_LEVEL_ONE_WINDOW_HEIGHT,
       archTop: true,
@@ -728,10 +749,12 @@ function buildInnerWallAttic(group, materials, rx, ry) {
   // every wall bay with no grouping or intervening solid bays.
   for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
     if (omittedSouthernLeftBays.has(bay)) continue;
+    const triangleSide = southernOpeningBoundaryWalls.get(bay);
     buildAtticLevelBay(group, materials, rx, ry, bay, {
       bottom: ATTIC_LEVEL_TWO_BOTTOM,
       top: ATTIC_BODY_TOP,
-      hasWindow: true,
+      triangleSide,
+      hasWindow: !triangleSide,
       windowWidth: ATTIC_LEVEL_TWO_WINDOW_SIZE,
       windowHeight: ATTIC_LEVEL_TWO_WINDOW_SIZE,
       level: 2
