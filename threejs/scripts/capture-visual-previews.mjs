@@ -24,10 +24,21 @@ async function openPreview(page) {
   // The capture API is exposed before all heavy scene geometry is built.
   // Wait for the actual loading overlay to be removed, otherwise screenshots
   // can silently capture only the "Building the Colosseum geometry" screen.
-  await page.waitForFunction(() => !document.querySelector("#loading") &&
-    !/Initialising renderer|Building the Colosseum geometry/i.test(
-      document.querySelector("#model-status")?.textContent || ""
-    ), null, { timeout: 120000 });
+  try {
+    await page.waitForFunction(() => !document.querySelector("#loading") &&
+      !/Initialising renderer|Building the Colosseum geometry/i.test(
+        document.querySelector("#model-status")?.textContent || ""
+      ), null, { timeout: 180000 });
+  } catch (error) {
+    const state = await page.evaluate(() => ({
+      readyState: document.readyState,
+      loadingPresent: Boolean(document.querySelector("#loading")),
+      status: document.querySelector("#model-status")?.textContent || null,
+      canvas: Boolean(document.querySelector("#viewport canvas")),
+      captureApi: Boolean(window.__colosseumVisualCapture?.camera && window.__colosseumVisualCapture?.controls)
+    })).catch(e => ({ diagnosticError: e.message }));
+    throw new Error(`Preview did not finish scene initialization: ${JSON.stringify(state)}; browser errors: ${JSON.stringify(errors)}; ${error.message}`);
+  }
   await page.waitForTimeout(700);
 }
 
