@@ -102,6 +102,19 @@ function orientOnEllipse(mesh, frame, radialDepth) {
 
 
 
+function orientCenteredOnEllipse(mesh, frame) {
+  const basis = new THREE.Matrix4().makeBasis(
+    frame.tangent,
+    new THREE.Vector3(0, 1, 0),
+    frame.inward
+  );
+  mesh.quaternion.setFromRotationMatrix(basis);
+  // BoxGeometry is centred around its origin; unlike ExtrudeGeometry it
+  // must sit on the ellipse centreline so its depth projects equally inward
+  // and outward from the receiving-wall core.
+  mesh.position.copy(frame.point);
+}
+
 function buildProjectingTravertinePiers(group, material, rx, ry) {
   // Every arcade opening is carried by a substantial radial-axis pier.
   // The pier is a real projecting masonry mass on both faces, not a flush
@@ -132,7 +145,7 @@ function buildProjectingTravertinePiers(group, material, rx, ry) {
       new THREE.BoxGeometry(pierWidth + 0.34, 0.82, pierDepth + 0.28),
       material
     );
-    orientOnEllipse(foot, frame, pierDepth + 0.28);
+    orientCenteredOnEllipse(foot, frame);
     foot.position.y = PANEL_BOTTOM + 0.41;
     foot.name = `Inner wall | projecting travertine pier ${i + 1} | base plinth`;
     foot.castShadow = true;
@@ -153,7 +166,7 @@ function buildProjectingTravertinePiers(group, material, rx, ry) {
         new THREE.BoxGeometry(pierWidth, blockHeight, pierDepth),
         courseMaterial
       );
-      orientOnEllipse(block, frame, pierDepth);
+      orientCenteredOnEllipse(block, frame);
       block.position.y = PANEL_BOTTOM + courseIndex * courseHeight + courseHeight / 2;
       block.name = `Inner wall | projecting travertine pier ${i + 1} | ashlar course ${courseIndex + 1}`;
       block.castShadow = true;
@@ -173,7 +186,7 @@ function buildProjectingTravertinePiers(group, material, rx, ry) {
       new THREE.BoxGeometry(pierWidth + 0.30, 0.72, pierDepth + 0.24),
       material
     );
-    orientOnEllipse(capital, frame, pierDepth + 0.24);
+    orientCenteredOnEllipse(capital, frame);
     capital.position.y = PANEL_BOTTOM + STANDARD_SPRING - 0.12;
     capital.name = `Inner wall | projecting travertine pier ${i + 1} | impost capital`;
     capital.castShadow = true;
