@@ -165,23 +165,25 @@ function addLoadBearingPiers(group, mats, level, row, yBottom, bayForIndex = sou
       if (jointMaterial.color) jointMaterial.color.multiplyScalar(.76);
       const jointCount = 6;
       for (let jointIndex = 1; jointIndex < jointCount; jointIndex++) {
-        const joint = new THREE.Mesh(
-          new THREE.BoxGeometry(pierWidth - .12, .045, .035),
-          jointMaterial
-        );
-        joint.name = label + " interior | Level " + level + " | bearing pier | horizontal ashlar joint " + jointIndex;
-        joint.position.copy(center);
-        joint.position.y = -0.11 + (yBottom + .22) * jointIndex / jointCount;
-        joint.position.z += 1.535;
-        joint.rotation.y = pier.rotation.y;
-        joint.castShadow = false;
-        joint.receiveShadow = true;
-        joint.userData = {
-          type: "masonry joint detail",
-          construction: "shallow dark mortar seam on continuous tufa bearing pier",
-          level, bay: i + 1, joint: jointIndex
-        };
-        group.add(joint);
+        for (const faceSide of [-1, 1]) {
+          const joint = new THREE.Mesh(
+            new THREE.BoxGeometry(pierWidth - .12, .045, .035),
+            jointMaterial
+          );
+          joint.name = label + " interior | Level " + level + " | bearing pier | face " + faceSide + " | horizontal ashlar joint " + jointIndex;
+          joint.position.copy(center);
+          joint.position.y = -0.11 + (yBottom + .22) * jointIndex / jointCount;
+          joint.position.z += faceSide * 1.535;
+          joint.rotation.y = pier.rotation.y;
+          joint.castShadow = false;
+          joint.receiveShadow = true;
+          joint.userData = {
+            type: "masonry joint detail",
+            construction: "shallow dark mortar seam on continuous tufa bearing pier",
+            level, bay: i + 1, joint: jointIndex, faceSide
+          };
+          group.add(joint);
+        }
       }
     }
 
