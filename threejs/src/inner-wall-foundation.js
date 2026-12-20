@@ -585,13 +585,13 @@ function addAtticAshlarJoints(group, rx, ry, bay, options) {
   const courseCount = 5;
   const courseHeight = wallHeight / courseCount;
   const halfSpan = span / 2;
-  const seamWidth = 0.024;
+  const seamWidth = 0.030;
   const faceMaterial = new THREE.MeshStandardMaterial({
-    color: 0x8f8576,
+    color: 0x7c7062,
     roughness: 1,
     side: THREE.DoubleSide,
     transparent: true,
-    opacity: 0.72,
+    opacity: 0.82,
     depthWrite: false,
     polygonOffset: true,
     polygonOffsetFactor: -1,
@@ -639,8 +639,8 @@ function addAtticAshlarJoints(group, rx, ry, bay, options) {
     for (let course = 0; course < courseCount; course++) {
       const y0 = course * courseHeight + 0.045;
       const y1 = (course + 1) * courseHeight - 0.045;
-      const offset = course % 2 ? 0.82 : 0;
-      for (let x = -halfSpan + 0.95 + offset; x < halfSpan - 0.35; x += 1.9) {
+      const offset = course % 2 ? 0.78 : 0;
+      for (let x = -halfSpan + 0.95 + offset; x < halfSpan - 0.35; x += 1.65) {
         const start = Math.max(y0, openingTopAtX(x) + 0.035);
         quad(x - seamWidth / 2, x + seamWidth / 2, start, y1);
       }
