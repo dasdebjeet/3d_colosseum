@@ -8,11 +8,11 @@ const BASE_Y = -0.2;
 const PANEL_BOTTOM = BASE_Y;
 // Keep this as one real storey. Later storeys will be added as separate
 // bearing levels rather than stretching this arcade to the cavea height.
-const STORY_TOP = 10.50;
-const STANDARD_SPRING = 5.40;
-const STANDARD_RISE = 3.00;
-const ENTRANCE_SPRING = 5.60;
-const ENTRANCE_RISE = 3.40;
+const STORY_TOP = 11.25;
+const STANDARD_SPRING = 4.86;
+const STANDARD_RISE = 2.70;
+const ENTRANCE_SPRING = 4.86;
+const ENTRANCE_RISE = 4.41;
 const WALL_DEPTH = WALL_REGISTER.wallDepth;
 const BAY_ANGLE = Math.PI * 2 / WALL_REGISTER.bays;
 const ENTRANCE_AXES = [0, Math.PI / 2, Math.PI, Math.PI * 1.5];
@@ -158,9 +158,10 @@ function addBrickArchRing(group, material, keystoneMaterial, rx, ry, angle, open
       geometry.computeVertexNormals();
     }
 
-    // A single pale travertine crown voussoir marks the crown of the arch,
+    // A centered pair of pale travertine crown voussoirs marks the arch crown,
     // while the surrounding ring remains individual Roman brick voussoirs.
-    const voussoirMaterial = i === Math.floor(segments / 2) ? keystoneMaterial : material;
+    const firstCrownIndex = segments / 2 - 1;
+    const voussoirMaterial = i === firstCrownIndex || i === firstCrownIndex + 1 ? keystoneMaterial : material;
     const voussoir = new THREE.Mesh(geometry, voussoirMaterial);
     voussoir.name = label + ` | brick voussoir ${i + 1}`;
     if (!followEllipse) {
@@ -326,7 +327,15 @@ function makeOpenArchPanel(group, material, brickMaterial, impostMaterial, rx, r
   shape.lineTo(span / 2, 0);
   shape.lineTo(half, 0);
   shape.lineTo(half, springY);
-  shape.quadraticCurveTo(0, springY + rise, -half, springY);
+  // Match the opening intrados to the elliptical inner edge of the brick arch.
+  const archCurveSegments = 28;
+  for (let segment = 1; segment <= archCurveSegments; segment++) {
+    const theta = Math.PI * segment / archCurveSegments;
+    shape.lineTo(
+      half * Math.cos(theta),
+      springY + rise * Math.sin(theta)
+    );
+  }
   shape.lineTo(-half, 0);
   shape.closePath();
 
