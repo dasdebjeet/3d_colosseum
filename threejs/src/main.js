@@ -4,7 +4,6 @@ import { buildInnerStructure } from "./inner-structure.js";
 import { buildRadialSupports } from "./radial-supports.js";
 import { buildSouthernInterior } from "./southern-interior.js";
 import { buildArenaSystem } from "./arena-system.js";
-import { buildInnerWallFoundation } from "./inner-wall-foundation.js";
 
 // Three.js expects every BufferGeometry to expose a morphAttributes map.
 // Some procedural geometry paths supply null; these meshes have no morph
@@ -840,7 +839,6 @@ function site() {
   groundMesh.rotation.x=-Math.PI/2; groundMesh.position.y=-.2; groundMesh.receiveShadow=true; architecture.add(groundMesh);
   buildInnerStructure(structural, mats); buildRadialSupports(structural, mats);
   buildSouthernInterior(structural, mats);
-  buildInnerWallFoundation(structural, mats);
   cavea();
   const arenaSystem=buildArenaSystem(architecture,mats);
   hypogeum=arenaSystem.hypogeum;
@@ -889,25 +887,7 @@ themeToggle.addEventListener("click", () => applyTheme(activeTheme === "dark" ? 
 applyTheme("dark");
 
 const allMaterials=[];
-scene.traverse(o=>{
-  if(!o.isMesh)return;
-  const ms=Array.isArray(o.material)?o.material:[o.material];
-  for(const material of ms){
-    if(material && typeof material==="object" && "wireframe" in material) allMaterials.push(material);
-  }
-});
-const invalidGeometry=[];
-scene.traverse(o=>{
-  if(!o.isMesh)return;
-  const position=o.geometry?.getAttribute?.("position");
-  if(!position)return;
-  let invalid=0;
-  for(let i=0;i<position.count;i++){
-    if(!Number.isFinite(position.getX(i)) || !Number.isFinite(position.getY(i)) || !Number.isFinite(position.getZ(i))) invalid++;
-  }
-  if(invalid) invalidGeometry.push({name:o.name || "(unnamed mesh)",invalidVertices:invalid,vertexCount:position.count});
-});
-if(invalidGeometry.length) console.error("NON_FINITE_GEOMETRY",JSON.stringify(invalidGeometry));
+scene.traverse(o=>{if(o.isMesh){const ms=Array.isArray(o.material)?o.material:[o.material];allMaterials.push(...ms);}});
 const defaults=allMaterials.map(m=>m.wireframe);
 const sectionPlane = new THREE.Plane(new THREE.Vector3(1, 0, 0), 0);
 let savedSectionView = null;
