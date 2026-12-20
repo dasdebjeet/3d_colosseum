@@ -91,7 +91,7 @@ function addBrickArchRing(group, material, keystoneMaterial, rx, ry, angle, open
   // Small mortar joints separate the radial blocks while the ring remains
   // structurally continuous in silhouette and follows the curved wall face.
   const half = openingWidth / 2;
-  const band = 0.40;
+  const band = 0.52;
   const segments = 18;
   const angularGap = 0.012;
   const frame = ellipseFrame(rx, ry, angle);
@@ -127,7 +127,7 @@ function addBrickArchRing(group, material, keystoneMaterial, rx, ry, angle, open
     shape.closePath();
 
     const geometry = new THREE.ExtrudeGeometry(shape, {
-      depth: 0.18,
+      depth: 0.24,
       bevelEnabled: false,
       curveSegments: 4,
       steps: 1
