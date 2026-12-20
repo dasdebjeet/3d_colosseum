@@ -14,6 +14,11 @@ const STANDARD_RISE = 2.70;
 const ENTRANCE_SPRING = 4.86;
 const ENTRANCE_RISE = 4.41;
 const WALL_DEPTH = WALL_REGISTER.wallDepth;
+// Expand the clear intrados toward the red-brick boundary while keeping the
+// archivolt outer silhouette fixed. The brick ring becomes correspondingly
+// slimmer instead of pushing the whole arch farther into the surrounding wall.
+const ARCH_OPENING_EXPANSION = 0.24;
+const ARCH_RING_BAND = 0.28;
 const BAY_ANGLE = Math.PI * 2 / WALL_REGISTER.bays;
 const ENTRANCE_AXES = [0, Math.PI / 2, Math.PI, Math.PI * 1.5];
 
@@ -91,7 +96,7 @@ function addBrickArchRing(group, material, keystoneMaterial, rx, ry, angle, open
   // Small mortar joints separate the radial blocks while the ring remains
   // structurally continuous in silhouette and follows the curved wall face.
   const half = openingWidth / 2;
-  const band = 0.52;
+  const band = ARCH_RING_BAND;
   const segments = 18;
   const angularGap = 0.012;
   const frame = ellipseFrame(rx, ry, angle);
@@ -424,10 +429,10 @@ function buildFirstStoreyArches(group, materials, rx, ry) {
     // A small positive overlap closes seams caused by tangent-oriented
     // panels following an ellipse rather than a perfect circle.
     const span = tangentRadius * BAY_ANGLE + 0.10;
-    const openingWidth = span * 0.74;
+    const openingWidth = span * 0.74 + ARCH_OPENING_EXPANSION * 2;
     makeOpenArchPanel(
       group, materials.tufa, materials.brick, materials.pale, rx, ry, angle, span, openingWidth,
-      STANDARD_SPRING, STANDARD_RISE,
+      STANDARD_SPRING, STANDARD_RISE + ARCH_OPENING_EXPANSION,
       `Inner wall base | first storey | standard open arch | bay ${bay + 1}`
     );
   }
@@ -439,10 +444,10 @@ function buildFirstStoreyArches(group, materials, rx, ry) {
     // The three-bay portal preserves the stair-axis centre and gives the
     // adjacent standard panels a clean shared boundary. Keep a generous
     // masonry shoulder on both sides of the clear stair throat.
-    const openingWidth = span * 0.52;
+    const openingWidth = span * 0.52 + ARCH_OPENING_EXPANSION * 2;
     makeOpenArchPanel(
       group, materials.tufa, materials.brick, materials.pale, rx, ry, angle, span, openingWidth,
-      ENTRANCE_SPRING, ENTRANCE_RISE,
+      ENTRANCE_SPRING, ENTRANCE_RISE + ARCH_OPENING_EXPANSION,
       `Inner wall base | first storey | enlarged cardinal entrance arch ${entrance.index + 1}`,
       true
     );
@@ -482,6 +487,9 @@ export function buildInnerWallFoundation(parent, materials) {
     flushTravertineStrengtheningPiers: 12,
     entranceBayWidth: 3,
     panelJointOverlap: 0.10,
+    archOpeningExpansion: ARCH_OPENING_EXPANSION,
+    brickArchivoltBand: ARCH_RING_BAND,
+    archOuterProfile: "preserved while the clear intrados expands toward the red-brick boundary",
     cardinalEntranceGeometry: "curved to match continuous elliptical wall",
     entranceAxesDegrees: [0, 90, 180, 270],
     openings: "fully open through-arches; arch legs continue uninterrupted to the foundation datum; radial partitions remain visible behind them",
