@@ -18,7 +18,7 @@ const WALL_DEPTH = WALL_REGISTER.wallDepth;
 // archivolt outer silhouette fixed. The brick ring becomes correspondingly
 // slimmer instead of pushing the whole arch farther into the surrounding wall.
 const ARCH_OPENING_EXPANSION = 0.24;
-const ARCH_RING_BAND = 0.28;
+const ARCH_RING_BAND = 0.42;
 const BAY_ANGLE = Math.PI * 2 / WALL_REGISTER.bays;
 const ENTRANCE_AXES = [0, Math.PI / 2, Math.PI, Math.PI * 1.5];
 
@@ -47,7 +47,7 @@ function buildFlushTravertinePiers(group, material, rx, ry) {
   // Roman strengthening piers are built as restrained ashlar courses,
   // not as projecting classical columns. Every block remains flush with
   // the tufa wall and the full radial depth remains structurally continuous.
-  const pierWidth = 0.78;
+  const pierWidth = 1.05;
   const pierHeight = STORY_TOP - PANEL_BOTTOM;
   const pierDepth = WALL_DEPTH;
   const bearingCount = 16;
@@ -132,7 +132,7 @@ function addBrickArchRing(group, material, keystoneMaterial, rx, ry, angle, open
     shape.closePath();
 
     const geometry = new THREE.ExtrudeGeometry(shape, {
-      depth: 0.24,
+      depth: WALL_DEPTH + 0.12,
       bevelEnabled: false,
       curveSegments: 4,
       steps: 1
@@ -181,7 +181,7 @@ function addBrickArchRing(group, material, keystoneMaterial, rx, ry, angle, open
     voussoir.receiveShadow = true;
     voussoir.userData = {
       type: "radial brick arch voussoir",
-      construction: "individual wedge-shaped brick block in load-bearing archivolt",
+      construction: "individual wedge-shaped brick block in full-depth load-bearing archivolt spanning the inner receiving wall",
       segment: i + 1,
       segmentCount: segments
     };
@@ -197,7 +197,7 @@ function addTravertineImposts(group, material, rx, ry, angle, openingWidth, spri
   const half = openingWidth / 2;
   for (const side of [-1, 1]) {
     const block = new THREE.Mesh(
-      new THREE.BoxGeometry(0.86, 0.56, 0.24),
+      new THREE.BoxGeometry(1.00, 0.56, WALL_DEPTH + 0.12),
       material
     );
     const basis = new THREE.Matrix4().makeBasis(
@@ -209,12 +209,12 @@ function addTravertineImposts(group, material, rx, ry, angle, openingWidth, spri
     // the enlarged opening by 90 mm.
     block.position.copy(frame.point)
       .addScaledVector(frame.tangent, side * (half + 0.48))
-      .addScaledVector(frame.normal, WALL_DEPTH / 2 + 0.055);
+      .addScaledVector(frame.normal, 0.055);
     block.position.y = PANEL_BOTTOM + springY - 0.18;
     block.name = label + (side < 0 ? " | left travertine impost" : " | right travertine impost");
     block.castShadow = true;
     block.receiveShadow = true;
-    block.userData = { type: "travertine arch springer", construction: "flush-faced impost block at arch spring" };
+    block.userData = { type: "travertine arch springer", construction: "full-depth travertine springer/impost block spanning the receiving wall thickness" };
     group.add(block);
   }
 }
