@@ -323,7 +323,7 @@ function buildArcadeStory(group,level,offsetY,mats){
     const a=i*bayAngle;
     if(!isPierAllowed(a))continue;
     const t=tangentAt(rx,ry,a),n=normalAt(rx,ry,a),p=ellipse(rx,ry,a).addScaledVector(n,BEARING);
-    const pierTop=spring+.90,pierBase=level===1?-.2:floorTop-.36;
+    const pierTop=spring+.90,pierBase=level===1?-.2:floorTop-12*RISE-.36;
     const pierHeight=pierTop-pierBase;
     const pierCenter=new THREE.Vector3(p.x,(pierTop+pierBase)/2,p.z);
     addBlock(group,`Ambulacrum L${level} | full-depth bearing pier ${i+1}`,
