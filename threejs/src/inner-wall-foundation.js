@@ -569,7 +569,13 @@ function buildAtticBearingCourse(group, material, rx, ry, y, height, label, omit
     if (omittedBays.has(bay)) continue;
     const angle = bay * BAY_ANGLE;
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
-    const span = tangentRadius * BAY_ANGLE + 0.16;
+    const previousBay = (bay - 1 + WALL_REGISTER.bays) % WALL_REGISTER.bays;
+    const nextBay = (bay + 1) % WALL_REGISTER.bays;
+    // Clear both the course overlap and the small overhang of triangular end walls.
+    const trimPrevious = omittedBays.has(previousBay) ? 0.16 : 0;
+    const trimNext = omittedBays.has(nextBay) ? 0.16 : 0;
+    const span = tangentRadius * BAY_ANGLE + 0.16 - trimPrevious - trimNext;
+    const tangentOffset = (trimPrevious - trimNext) / 2;
     const frame = ellipseFrame(rx, ry, angle);
     const course = new THREE.Mesh(
       new THREE.BoxGeometry(span, height, WALL_DEPTH + 0.22),
@@ -579,7 +585,7 @@ function buildAtticBearingCourse(group, material, rx, ry, y, height, label, omit
       frame.tangent, new THREE.Vector3(0, 1, 0), frame.inward
     );
     course.quaternion.setFromRotationMatrix(basis);
-    course.position.copy(frame.point);
+    course.position.copy(frame.point).addScaledVector(frame.tangent, tangentOffset);
     course.position.y = y;
     course.name = `Inner wall | attic ${label} | bay ${bay + 1}`;
     course.castShadow = true;
