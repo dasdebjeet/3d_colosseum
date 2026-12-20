@@ -749,7 +749,16 @@ export function buildInnerWallFoundation(parent, materials) {
       construction: "exact translated copy of the complete first-storey wall assembly, including matching arch proportions, brick archivolts, travertine imposts, flush ashlar piers and bearing course",
       cardinalEntrances: "four matching open three-bay portals aligned directly above the lower entrances"
     },
-    attic: {\n      baseY: ATTIC_WALL_BOTTOM,\n      topY: ATTIC_WALL_BOTTOM + ATTIC_HEIGHT,\n      height: ATTIC_HEIGHT,\n      bays: WALL_REGISTER.bays,\n      windows: WALL_REGISTER.bays,\n      windowOpening: "rectangular full-depth opening with stone sill and lintel",\n      construction: "continuous red-brown brick attic panels with full-height bay divisions and full-depth travertine binding/cornice courses"\n    },\n    upperWallStories: "two open arcade storeys with one shorter brick attic storey; no third arcade"
+    attic: {
+      baseY: ATTIC_WALL_BOTTOM,
+      topY: ATTIC_WALL_BOTTOM + ATTIC_HEIGHT,
+      height: ATTIC_HEIGHT,
+      bays: WALL_REGISTER.bays,
+      windows: WALL_REGISTER.bays,
+      windowOpening: "rectangular full-depth opening with stone sill and lintel",
+      construction: "continuous red-brown brick attic panels with full-height bay divisions and full-depth travertine binding/cornice courses"
+    },
+    upperWallStories: "two open arcade storeys with one shorter brick attic storey; no third arcade"
   };
 
   parent.add(foundation);
