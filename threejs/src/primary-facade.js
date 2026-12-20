@@ -99,52 +99,6 @@ function orientedBlock(group,name,center,tangent,normal,width,depth,height,mater
   return mesh;
 }
 
-function addPierAshlarJoints(group, name, center, tangent, normal, width, depth, height, material) {
-  if (height < 1.6) return;
-  const courseCount = Math.max(2, Math.round(height / 1.05));
-  const courseHeight = height / courseCount;
-  const vertices = [];
-  const indices = [];
-  const addQuad = points => {
-    const base = vertices.length / 3;
-    for (const p of points) vertices.push(p.x, p.y, p.z);
-    indices.push(base, base+1, base+2, base, base+2, base+3);
-  };
-  const point = (x, y, side) => center.clone()
-    .addScaledVector(tangent, x)
-    .add(new THREE.Vector3(0, y, 0))
-    .addScaledVector(normal, side * (depth / 2 + 0.035));
-  for (const side of [-1, 1]) {
-    for (let course = 1; course < courseCount; course++) {
-      const y = -height / 2 + course * courseHeight;
-      const halfJoint = 0.032;
-      addQuad([
-        point(-width/2+0.055,y-halfJoint,side),
-        point(width/2-0.055,y-halfJoint,side),
-        point(width/2-0.055,y+halfJoint,side),
-        point(-width/2+0.055,y+halfJoint,side)
-      ]);
-    }
-    // Alternating vertical head joints give the pier a true ashlar bond
-    // instead of a stack of uninterrupted horizontal stripes.
-    for (let course = 0; course < courseCount; course++) {
-      const y0 = -height/2 + course*courseHeight + 0.055;
-      const y1 = -height/2 + (course+1)*courseHeight - 0.055;
-      const x = course % 2 === 0 ? -0.12 : 0.12;
-      addQuad([
-        point(x-0.032,y0,side), point(x+0.032,y0,side),
-        point(x+0.032,y1,side), point(x-0.032,y1,side)
-      ]);
-    }
-  }
-  const joints = addMesh(group, name + " | staggered ashlar joints on both faces", vertices, indices, material);
-  joints.userData = {
-    type: "pier ashlar joint network",
-    construction: "staggered horizontal bed joints and vertical head joints on both exposed faces",
-    courseCount
-  };
-}
-
 function archRing(group,name,center,tangent,normal,width,rise,springY,depth,material,steps=20,angleStart=0,angleEnd=Math.PI){
   const vertices=[],indices=[];
   const outerWidth=width/2+0.55, innerWidth=width/2;
@@ -271,10 +225,6 @@ export function buildPrimaryFacade(group, mats) {
         const center=p.clone().addScaledVector(tangent,side*spacing*.43);
         center.y=south?y0+remnantH*.5:y0+h*.48;
         orientedBlock(group,`L${level+1} bay ${i+1} | pier`,center,tangent,normal,pierW,6.4,remnantH,mats.travertine);
-        const pierJointMaterial = mats.dark.clone();
-        pierJointMaterial.color.set(0x514334);
-        pierJointMaterial.side = THREE.DoubleSide;
-        addPierAshlarJoints(group, `L${level+1} bay ${i+1} | pier`, center, tangent, normal, pierW, 6.4, remnantH, pierJointMaterial);
         if(south)southBearingPoints.set(`${i}:${side}`,{center:center.clone(),top:y0+remnantH});
         if(south&&hasArch){
           const bearing=center.clone();bearing.y=y0+remnantH-.28;
