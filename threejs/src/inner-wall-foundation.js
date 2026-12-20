@@ -772,8 +772,8 @@ function addAtticAshlarJoints(group, rx, ry, bay, options) {
     for (let course = 1; course < courseCount; course++) {
       const y = course * courseHeight;
       const openingHalf = openingHalfAtY(y);
-      const y0 = y - seamWidth / 2;
-      const y1 = y + seamWidth / 2;
+      const y0 = y - bedSeamWidth / 2;
+      const y1 = y + bedSeamWidth / 2;
       quad(bedVertices, -halfSpan, -openingHalf, y0, y1);
       quad(bedVertices, openingHalf, halfSpan, y0, y1);
     }
