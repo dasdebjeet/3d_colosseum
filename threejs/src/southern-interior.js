@@ -169,7 +169,7 @@ function addLoadBearingPiers(group, mats, level, row, yBottom, bayForIndex = sou
           new THREE.BoxGeometry(pierWidth - .12, .045, .035),
           jointMaterial
         );
-        joint.name = `${label} interior | Level `${level} | bearing pier | horizontal ashlar joint `${jointIndex}`;
+        joint.name = label + " interior | Level " + level + " | bearing pier | horizontal ashlar joint " + jointIndex;
         joint.position.copy(center);
         joint.position.y = -0.11 + (yBottom + .22) * jointIndex / jointCount;
         joint.position.z += 1.535;
