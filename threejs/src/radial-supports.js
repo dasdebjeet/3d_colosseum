@@ -181,7 +181,7 @@ function radialPier(group,name,angle,t,rx0,ry0,rx1,ry1,side,lift,material){
 }
 function radialArchBridge(group,name,angle,side,left,right,material,keystoneMaterial){
  const half=Math.max(1.15,Math.hypot(right.x-left.x,right.z-left.z)/2+.12);
- const inner=half-.62,outer=half+.10;
+ const inner=half-1.00,outer=half+.10;
  // The radial piers rise with the seating profile, so their heads are not
  // level. Give the arch a matching sloped springing line between both heads
  // instead of using the lower pier's elevation for both ends (which left the
@@ -190,7 +190,7 @@ function radialArchBridge(group,name,angle,side,left,right,material,keystoneMate
  const segments=14,joint=.012;
  const archHeight=(radius,u)=>radius*.475*(1-u*u);
  const intrados=(radius,u)=>springAt(u)+archHeight(radius,u);
- const extrados=(radius,u)=>springAt(u)+archHeight(radius,u)+.62;
+ const extrados=(radius,u)=>springAt(u)+archHeight(radius,u)+1.00;
  for(let i=0;i<segments;i++){
   const step=2/segments;
   const u0=-1+i*step+joint/2;
@@ -201,7 +201,7 @@ function radialArchBridge(group,name,angle,side,left,right,material,keystoneMate
   shape.lineTo(inner*u1,intrados(inner,u1));
   shape.lineTo(inner*u0,intrados(inner,u0));
   shape.closePath();
-  const archDepth=1.72;
+  const archDepth=2.20;
   const geometry=new THREE.ExtrudeGeometry(shape,{depth:archDepth,bevelEnabled:false,curveSegments:2});
   geometry.translate(0,0,-archDepth/2);
   const materialForBlock=i===Math.floor(segments/2)?keystoneMaterial:material;
@@ -212,7 +212,7 @@ function radialArchBridge(group,name,angle,side,left,right,material,keystoneMate
   voussoir.castShadow=true;voussoir.receiveShadow=true;
   voussoir.userData={
    type:"radial relieving arch voussoir",
-   construction:"individual fitted wedge block in a deep full-width load-bearing arch ring, seated on both sloped masonry pier-cap springings",
+   construction:"individual fitted wedge block in a 1 m thick, 2.2 m deep load-bearing arch ring, seated on both sloped masonry pier-cap springings",
    segment:i+1,segmentCount:segments
   };
   group.add(voussoir);
