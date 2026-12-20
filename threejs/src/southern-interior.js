@@ -156,6 +156,35 @@ function addLoadBearingPiers(group, mats, level, row, yBottom, bayForIndex = sou
     pier.receiveShadow = true;
     group.add(pier);
 
+    if (label !== "North") {
+      // Shallow recessed-looking mortar joints articulate the exposed face
+      // while the original continuous pier remains the actual load-bearing
+      // core. This avoids changing its footprint, foundation contact or height.
+      const pierWidth = Math.max(2.35, arcLength * .58);
+      const jointMaterial = mats.tufa.clone();
+      if (jointMaterial.color) jointMaterial.color.multiplyScalar(.76);
+      const jointCount = 6;
+      for (let jointIndex = 1; jointIndex < jointCount; jointIndex++) {
+        const joint = new THREE.Mesh(
+          new THREE.BoxGeometry(pierWidth - .12, .045, .035),
+          jointMaterial
+        );
+        joint.name = `${label} interior | Level `${level} | bearing pier | horizontal ashlar joint `${jointIndex}`;
+        joint.position.copy(center);
+        joint.position.y = -0.11 + (yBottom + .22) * jointIndex / jointCount;
+        joint.position.z += 1.535;
+        joint.rotation.y = pier.rotation.y;
+        joint.castShadow = false;
+        joint.receiveShadow = true;
+        joint.userData = {
+          type: "masonry joint detail",
+          construction: "shallow dark mortar seam on continuous tufa bearing pier",
+          level, bay: i + 1, joint: jointIndex
+        };
+        group.add(joint);
+      }
+    }
+
     // The north has one uninterrupted annular base per ring level, so
     // do not overlay it with isolated rectangular pads. Southern remnants
     // retain individual footings at the correct level datum.
