@@ -175,11 +175,11 @@ function archRing(group,name,center,tangent,normal,width,rise,spring,depth,mater
   geometry.translate(center.x,0,center.z);
   geometry.computeVertexNormals();
   geometry.computeBoundingSphere();
-  const arch=mesh(group,name,geometry.attributes.position.array,
-    geometry.index.array,material);
-  // Keep the solid extruded geometry and its material opaque from every view.
-  arch.geometry=geometry;
-  arch.material=material;
+  const arch=new THREE.Mesh(geometry,material);
+  arch.name=name;
+  arch.castShadow=true;
+  arch.receiveShadow=true;
+  group.add(arch);
   arch.userData={type:"solid annular voussoir arch",construction:"closed 1.35 m thick extruded masonry ring",depth};
   return arch;
 }
