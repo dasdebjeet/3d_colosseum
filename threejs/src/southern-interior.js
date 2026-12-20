@@ -210,33 +210,67 @@ function addBrokenAnnularWall(group, mats, level, row, yBottom, yTop, bayForInde
     const bay = bayForIndex(i, level);
     if (!bay) continue;
     const { n, a0, a1, a: mid } = bay;
-    const center = new THREE.Vector3(rx * Math.cos(mid), (yBottom + yTop) * .5, rz * Math.sin(mid));
-    center.addScaledVector(normalAt(rx, rz, mid), BEARING);
+    const normal = normalAt(rx, rz, mid);
     const tangent = tangentAt(rx, rz, mid);
-    const thickness = 2.8;
     const arcLength = (a1 - a0) * Math.hypot(rx * Math.sin(mid), rz * Math.cos(mid));
-    // Taller surviving masonry makes the annular fragments read as walls
-    // that bridge adjacent radial supports, not as thin caps on isolated piers.
-    const height = 1.02 + .48 * noise(i, level, 4);
-    center.y = yBottom + height * .5;
-    const wall = new THREE.Mesh(new THREE.BoxGeometry(arcLength, height, thickness),
-      i % 5 === 0 ? mats.pale : mats.tufa);
-    wall.name = `${label} interior | Level ${level} | restored annular bearing wall | bay ${i + 1}`;
-    wall.position.copy(center);
-    wall.rotation.y = Math.atan2(-tangent.z, tangent.x);
-    wall.castShadow = true;
-    wall.receiveShadow = true;
-    group.add(wall);
+    // The surviving annular fabric must read as a wall carried between
+    // radial piers, not a thin parapet. Vary its height by bay to preserve
+    // the broken southern skyline and leave the mapped passages untouched.
+    const height = 2.15 + 1.15 * n;
+    const thickness = 2.8;
+    const courseCount = Math.max(3, Math.min(6, Math.round(height / 0.62)));
+    const courseHeight = height / courseCount;
+    const center = new THREE.Vector3(rx * Math.cos(mid), 0, rz * Math.sin(mid));
+    center.addScaledVector(normal, BEARING);
+    const rotation = Math.atan2(-tangent.z, tangent.x);
 
-    // Raised, short crown fragments create an irregular surviving masonry edge.
-    if (fracturedCrowns && n > .70) {
-      const cap = wall.clone();
-      cap.name = `${label} interior | Level ${level} | fractured wall crown | bay ${i + 1}`;
-      cap.geometry = new THREE.BoxGeometry(arcLength * (.30 + .25 * n), .42 + .45 * n, thickness * 1.05);
-      cap.position.y = yBottom + height + cap.geometry.parameters.height * .5 - .08;
-      cap.position.x += normalAt(rx, rz, mid).x * .04;
-      cap.position.z += normalAt(rx, rz, mid).z * .04;
-      cap.material = mats.pale;
+    // Individual full-depth ashlar units form the actual wall body. Courses
+    // alternate between two- and three-block bonds, with open mortar joints
+    // and slightly varied stone tones; no flat seam texture is painted over
+    // a monolithic slab.
+    for (let course = 0; course < courseCount; course++) {
+      const blocks = course % 2 === 0 ? 2 : 3;
+      const usable = arcLength - 0.12 * (blocks + 1);
+      const blockWidth = usable / blocks;
+      for (let blockIndex = 0; blockIndex < blocks; blockIndex++) {
+        const x = -arcLength / 2 + 0.06 + blockWidth / 2 +
+          blockIndex * (blockWidth + 0.12);
+        const blockHeight = courseHeight - 0.055;
+        const block = new THREE.Mesh(
+          new THREE.BoxGeometry(blockWidth, blockHeight, thickness),
+          (course + blockIndex + i) % 5 === 0 ? mats.pale : mats.tufa
+        );
+        block.name = `${label} interior | Level ${level} | bonded annular ashlar | bay ${i + 1} | course ${course + 1} | block ${blockIndex + 1}`;
+        block.position.copy(center);
+        block.position.addScaledVector(tangent, x);
+        block.position.y = yBottom + course * courseHeight + courseHeight / 2;
+        block.rotation.y = rotation;
+        block.castShadow = true;
+        block.receiveShadow = true;
+        block.userData = {
+          type: "full-depth annular ashlar wall block",
+          construction: "individual stagger-bonded masonry unit spanning the radial wall thickness",
+          level, bay: i + 1, course: course + 1, block: blockIndex + 1
+        };
+        group.add(block);
+      }
+    }
+
+    // A broken, uneven crown is retained on selected bays. The cap stones
+    // are separate units, not a continuous cornice, and never bridge a gap.
+    if (fracturedCrowns && n > 0.70 && arcLength > 2.2) {
+      const capWidth = Math.min(arcLength * 0.42, 2.35);
+      const cap = new THREE.Mesh(
+        new THREE.BoxGeometry(capWidth, 0.34 + 0.34 * n, thickness * 1.04),
+        mats.pale
+      );
+      cap.name = `${label} interior | Level ${level} | fractured ashlar crown | bay ${i + 1}`;
+      cap.position.copy(center);
+      cap.position.addScaledVector(tangent, (noise(i, level, 5) - 0.5) * arcLength * 0.28);
+      cap.position.y = yBottom + height + cap.geometry.parameters.height * 0.5 - 0.08;
+      cap.rotation.y = rotation;
+      cap.castShadow = true;
+      cap.receiveShadow = true;
       group.add(cap);
     }
   }
