@@ -169,7 +169,7 @@ function archRing(group,name,center,tangent,normal,width,rise,spring,depth,mater
   const basis=new THREE.Matrix4().makeBasis(
     tangent.clone().normalize(),
     new THREE.Vector3(0,1,0),
-    normal.clone().normalize()
+    normal.clone().negate().normalize()
   );
   geometry.applyMatrix4(basis);
   geometry.translate(center.x,0,center.z);
