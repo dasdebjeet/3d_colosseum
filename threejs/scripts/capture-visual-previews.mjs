@@ -896,7 +896,7 @@ try {
   await capture(desktop,"44-inner-wall-interior-oblique","Isolated view from inside the arena toward the inner wall, checking arch reveals, piers and masonry depth");
   await desktop.evaluate(() => {
     const v=window.__colosseumVisualCapture;
-    v.camera.up.set(0,0,-1); v.camera.fov=32; v.camera.position.set(0,180,0.01);
+    v.camera.up.set(0,0,-1); v.camera.fov=32; v.camera.position.set(0,360,0.01);
     v.controls.target.set(0,0,0); v.controls.update(); v.camera.lookAt(0,0,0);
     v.camera.updateProjectionMatrix(); v.controls.dispatchEvent({type:"change"});
   });
