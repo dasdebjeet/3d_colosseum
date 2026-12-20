@@ -145,44 +145,42 @@ function addLoadBearingPiers(group, mats, level, row, yBottom, bayForIndex = sou
     const arcLength = (a1 - a0) * Math.hypot(rx * Math.sin(a), rz * Math.cos(a));
     const center = new THREE.Vector3(rx * Math.cos(a), yBottom * .5, rz * Math.sin(a));
     center.addScaledVector(normal, BEARING);
-    const pier = new THREE.Mesh(
-      new THREE.BoxGeometry(Math.max(2.35, arcLength * .58), yBottom + .22, 3.05),
-      mats.tufa
-    );
-    pier.name = `${label} interior | Level ${level} | foundation-connected bearing pier | bay ${i + 1}`;
-    pier.position.copy(center);
-    pier.rotation.y = Math.atan2(-tangent.z, tangent.x);
-    pier.castShadow = true;
-    pier.receiveShadow = true;
-    group.add(pier);
-
-    if (label !== "North") {
-      // Shallow recessed-looking mortar joints articulate the exposed face
-      // while the original continuous pier remains the actual load-bearing
-      // core. This avoids changing its footprint, foundation contact or height.
-      const pierWidth = Math.max(2.35, arcLength * .58);
-      const jointMaterial = mats.tufa.clone();
-      if (jointMaterial.color) jointMaterial.color.multiplyScalar(.76);
-      const jointCount = 6;
-      for (let jointIndex = 1; jointIndex < jointCount; jointIndex++) {
-        for (const faceSide of [-1, 1]) {
-          const joint = new THREE.Mesh(
-            new THREE.BoxGeometry(pierWidth - .12, .045, .035),
-            jointMaterial
-          );
-          joint.name = label + " interior | Level " + level + " | bearing pier | face " + faceSide + " | horizontal ashlar joint " + jointIndex;
-          joint.position.copy(center);
-          joint.position.y = -0.11 + (yBottom + .22) * jointIndex / jointCount;
-          joint.position.z += faceSide * 1.535;
-          joint.rotation.y = pier.rotation.y;
-          joint.castShadow = false;
-          joint.receiveShadow = true;
-          joint.userData = {
-            type: "masonry joint detail",
-            construction: "shallow dark mortar seam on continuous tufa bearing pier",
-            level, bay: i + 1, joint: jointIndex, faceSide
-          };
-          group.add(joint);
+    const pierWidth = Math.max(2.35, arcLength * .58);
+    const pierHeight = yBottom + .22;
+    const pierDepth = 3.05;
+    const rotation = Math.atan2(-tangent.z, tangent.x);
+    if (label === "North") {
+      // Keep the intact northern structure unchanged.
+      const pier = new THREE.Mesh(new THREE.BoxGeometry(pierWidth, pierHeight, pierDepth), mats.tufa);
+      pier.name = `${label} interior | Level ${level} | foundation-connected bearing pier | bay ${i + 1}`;
+      pier.position.copy(center);
+      pier.rotation.y = rotation;
+      pier.castShadow = true;
+      pier.receiveShadow = true;
+      group.add(pier);
+    } else {
+      // Full-depth individual ashlar units form the southern bearing pier.
+      // Alternating two-block courses create a running bond while retaining
+      // the original foundation contact and bearing footprint.
+      const courseCount = 9;
+      const courseHeight = pierHeight / courseCount;
+      const gap = .045;
+      for (let course = 0; course < courseCount; course++) {
+        const blockCount = 2;
+        const blockWidth = (pierWidth - gap * (blockCount + 1)) / blockCount;
+        for (let blockIndex = 0; blockIndex < blockCount; blockIndex++) {
+          const localX = -pierWidth / 2 + gap + blockWidth / 2 + blockIndex * (blockWidth + gap) + (course % 2 ? (blockWidth + gap) * .18 : 0);
+          const block = new THREE.Mesh(new THREE.BoxGeometry(blockWidth, courseHeight - .045, pierDepth),
+            course % 4 === 0 && blockIndex === 1 ? mats.pale : mats.tufa);
+          block.name = `${label} interior | Level ${level} | bonded ashlar bearing pier | bay ${i + 1} | course ${course + 1} | block ${blockIndex + 1}`;
+          block.position.copy(center);
+          block.position.addScaledVector(tangent, localX);
+          block.position.y = course * courseHeight + courseHeight / 2;
+          block.rotation.y = rotation;
+          block.castShadow = true;
+          block.receiveShadow = true;
+          block.userData = { type: "full-depth ashlar bearing-pier block", construction: "individual stagger-bonded masonry unit in foundation-connected pier", level, bay: i + 1, course: course + 1, block: blockIndex + 1 };
+          group.add(block);
         }
       }
     }
