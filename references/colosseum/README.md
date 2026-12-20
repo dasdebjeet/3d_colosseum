@@ -360,7 +360,7 @@ Each preview below opens the original full-resolution PNG in the repository.
 
 ## Primary wall-design references — 20 December 2026
 
-**New user-supplied wall reference set.** These nine original screenshots were added on 20 December 2026. Treat this set as the governing visual target for the inner receiving wall design; retain the December 18 southern-side images as separate contextual references. Do not infer exact dimensions from screenshots alone—use them to establish wall profile, storey transitions, opening rhythm, piers, caps/cornices and material treatment, then reconcile with the structural plans and existing coordinate system.
+**New user-supplied wall reference set.** These nine original Google Street View screenshots were added on 20 December 2026. They document the southern perimeter from several street-level positions and dates. Use them as the primary visual guide for the wall's exterior profile and its transition between intact and damaged masonry; retain the December 18 aerial screenshots as complementary plan/context references. Do not infer exact dimensions from screenshots alone.
 
 ### Wall reference 1 — Screenshot 2026-12-20 193627
 
@@ -397,5 +397,23 @@ Each preview below opens the original full-resolution PNG in the repository.
 ### Wall reference 9 — Screenshot 2026-12-20 194118
 
 [Open original full-resolution PNG](./Screenshot%202026-12-20%20194118.png)
+
+### Architectural observations from this set
+
+- **Upper attic wall:** above the upper arcade is a substantial continuous masonry band, not another row of large arches. It contains small, widely spaced rectangular/square openings, with vertical masonry divisions/pilaster-like strips and a strong projecting cornice at its top and base.
+- **Three arcade levels:** where the exterior survives intact, the lower three levels retain repeated arched bays. Their openings are tall and deep, separated by substantial piers; horizontal string courses/cornices clearly separate the levels.
+- **Southern damage:** the southern flank is not a clean half-cut. The upper brick wall survives in irregular stretches and at changing heights; some openings are broken or absent, while adjacent arcade bays remain. The silhouette steps and drops rather than ending in a uniform flat line.
+- **Buttress transition:** the large brick/stone buttress mass at the end of the missing southern perimeter is distinct from the lighter travertine arcade fabric. It is a massive planar support, not a thin decorative wall panel.
+- **Material reading:** pale travertine/stone arcade piers and arches contrast with warmer red-brown brick upper masonry and repaired/collapsed zones. Keep these materials and construction phases legible rather than applying one uniform stone material.
+- **Depth:** openings are real deep voids with visible reveals and inner shadows; the upper windows are small punched openings through thick masonry, not dark decals on a flat surface.
+
+### How to apply these references
+
+1. Establish the intended wall's location first: these photographs show the **outer southern perimeter/façade**, not a measured drawing of the inner receiving wall. Do not transfer the outer façade's exact bay count or dimensions to the inner wall without checking the plan/section references.
+2. Reuse the existing arcade/piers/arch construction logic. Build any upper wall as a thick continuous masonry body with true window voids, stone/brick reveals, bearing courses and cornices.
+3. For the southern ruin, preserve connected surviving runs and vary the upper wall's height and completeness by bay. Keep the major buttress as a separate structural mass; do not create a continuous outer ring across the collapsed southern gap.
+4. Keep intact northern façade geometry unchanged during southern work. Match its architectural language only where the southern evidence shows surviving fabric.
+
+**Reference grouping:** Wall references 1–3 show the southern flank and the surviving upper wall/buttress relationship; 4–6 show the intact arcade-and-attic order and its masonry details; 7–9 show the broken southern transition, buttress and surviving adjacent shell. The Street View capture dates visible in the screenshots differ from the date the files were added to the repository.
 
 The preview workflow also generates resized JPEGs and a contact sheet for this complete set. Inspect the originals for fine architectural detail; use previews for side-by-side comparison.
