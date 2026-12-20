@@ -177,11 +177,13 @@ try {
   // piers and the connection to the upper structure can be judged at detail scale.
   await desktop.evaluate(() => {
     const v=window.__colosseumVisualCapture;
-    v.camera.fov=42;
-    v.camera.position.set(104,34,142);
-    v.controls.target.set(0,10,0);
+    v.camera.fov=38;
+    // Stand just inside the southern inner wall and aim across a short arc,
+    // rather than centering the whole amphitheatre in the frame.
+    v.camera.position.set(58,30,110);
+    v.controls.target.set(0,12,48);
     v.controls.update();
-    v.camera.lookAt(0,10,0);
+    v.camera.lookAt(0,12,48);
     v.camera.updateProjectionMatrix();
     v.controls.dispatchEvent({type:"change"});
   });
