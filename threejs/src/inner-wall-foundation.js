@@ -533,7 +533,7 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
 
   buildUpperStringcourse(
     group,
-    materials.pale,
+    options.upperCourseMaterial ?? materials.pale,
     rx,
     ry,
     options.upperCourseHeight ?? CROWN_COURSE_HEIGHT,
@@ -545,13 +545,13 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
 
 
 const ATTIC_HEIGHT = 7.8;
-const ATTIC_BAND_HEIGHT = 0.58;
-const SECOND_STOREY_COMBINED_PADDING_HEIGHT = SECOND_STOREY_PADDING_HEIGHT + ATTIC_BAND_HEIGHT;
+const SECOND_STOREY_TOP_COURSE_EXTRA_HEIGHT = 0.58;
+const SECOND_STOREY_COMBINED_PADDING_HEIGHT = SECOND_STOREY_PADDING_HEIGHT + SECOND_STOREY_TOP_COURSE_EXTRA_HEIGHT;
 const ATTIC_WALL_BOTTOM = PANEL_BOTTOM + STOREY_HEIGHT * 2 + SECOND_STOREY_COMBINED_PADDING_HEIGHT;
 const ATTIC_LEVEL_SPLIT = ATTIC_WALL_BOTTOM + ATTIC_HEIGHT * 0.52;
 const ATTIC_BODY_BOTTOM = ATTIC_WALL_BOTTOM;
-const ATTIC_LEVEL_ONE_TOP = ATTIC_LEVEL_SPLIT - ATTIC_BAND_HEIGHT / 2;
-const ATTIC_LEVEL_TWO_BOTTOM = ATTIC_LEVEL_SPLIT + ATTIC_BAND_HEIGHT / 2;
+const ATTIC_LEVEL_ONE_TOP = ATTIC_LEVEL_SPLIT;
+const ATTIC_LEVEL_TWO_BOTTOM = ATTIC_LEVEL_SPLIT;
 const ATTIC_BODY_TOP = ATTIC_WALL_BOTTOM + ATTIC_HEIGHT;
 const ATTIC_LEVEL_ONE_WINDOW_HEIGHT = 2.7;
 const ATTIC_LEVEL_TWO_WINDOW_WIDTH = 1;
@@ -561,42 +561,6 @@ const ATTIC_LEVEL_TWO_WINDOW_HEIGHT = 2.5;
 // This is a repeating one-plus-one rhythm, not a grouped window pattern.
 function isAtticLowerArchBay(bay) {
   return bay % 2 === 0;
-}
-
-function buildAtticBearingCourse(group, material, rx, ry, y, height, label, omittedBays = new Set()) {
-  // Full-depth segmented elliptical courses tie both attic levels into
-  // one load-bearing wall and clearly mark the level transition.
-  for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
-    if (omittedBays.has(bay)) continue;
-    const angle = bay * BAY_ANGLE;
-    const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
-    const previousBay = (bay - 1 + WALL_REGISTER.bays) % WALL_REGISTER.bays;
-    const nextBay = (bay + 1) % WALL_REGISTER.bays;
-    // Clear both the course overlap and the small overhang of triangular end walls.
-    const trimPrevious = omittedBays.has(previousBay) ? 0.16 : 0;
-    const trimNext = omittedBays.has(nextBay) ? 0.16 : 0;
-    const span = tangentRadius * BAY_ANGLE + 0.16 - trimPrevious - trimNext;
-    const tangentOffset = (trimPrevious - trimNext) / 2;
-    const frame = ellipseFrame(rx, ry, angle);
-    const course = new THREE.Mesh(
-      new THREE.BoxGeometry(span, height, WALL_DEPTH + 0.22),
-      material
-    );
-    const basis = new THREE.Matrix4().makeBasis(
-      frame.tangent, new THREE.Vector3(0, 1, 0), frame.inward
-    );
-    course.quaternion.setFromRotationMatrix(basis);
-    course.position.copy(frame.point).addScaledVector(frame.tangent, tangentOffset);
-    course.position.y = y;
-    course.name = `Inner wall | attic ${label} | bay ${bay + 1}`;
-    course.castShadow = true;
-    course.receiveShadow = true;
-    course.userData = {
-      type: "full-depth attic masonry bearing course",
-      construction: "overlapping segmented elliptical ring course, structurally tied to the arcade"
-    };
-    group.add(course);
-  }
 }
 
 function buildAtticLevelBay(group, materials, rx, ry, bay, options = {}) {
@@ -751,15 +715,6 @@ function buildInnerWallAttic(group, materials, rx, ry) {
     });
   }
 
-  // A continuous full-depth course separates the two distinct upper levels.
-  buildAtticBearingCourse(
-    group, materials.pale, rx, ry,
-    ATTIC_LEVEL_SPLIT,
-    ATTIC_BAND_HEIGHT,
-    "inter-level binding course",
-    new Set([...omittedNorthernOpeningBays, ...openingBoundaryWalls.keys()])
-  );
-
   // Upper attic level: a continuous row of small portrait windows, one in
   // every wall bay with no grouping or intervening solid bays.
   for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
@@ -776,8 +731,7 @@ function buildInnerWallAttic(group, materials, rx, ry) {
   }
 
   // Each broken-opening boundary is one uninterrupted triangular wall
-  // spanning both attic levels. The inter-level course is omitted at these
-  // two bays so the hypotenuse reads as one continuous edge.
+  // spanning both attic levels, keeping its hypotenuse continuous.
   for (const [bay, triangleSide] of openingBoundaryWalls) {
     buildAtticLevelBay(group, materials, rx, ry, bay, {
       bottom: ATTIC_BODY_BOTTOM,
@@ -805,6 +759,12 @@ export function buildInnerWallFoundation(parent, materials) {
   // raised ring datum; no isolated pads or blocks remain beneath the arcade.
   buildFirstStoreyArches(foundation, materials, rx, ry);
   buildFlushTravertinePiers(foundation, materials.pale, rx, ry);
+  const atticMaterials = {
+    ...materials,
+    attic: materials.brick.clone()
+  };
+  atticMaterials.attic.color.set(0xb7b0a2);
+
   // Repeat the first-storey assembly as a second storey, with a taller top
   // bearing course to lift the attic above it.
   const secondStorey = new THREE.Group();
@@ -817,6 +777,7 @@ export function buildInnerWallFoundation(parent, materials) {
   buildFirstStoreyArches(secondStorey, materials, rx, ry, {
     useStandardArchesAtEntrances: true,
     upperCourseHeight: SECOND_STOREY_COMBINED_PADDING_HEIGHT,
+    upperCourseMaterial: atticMaterials.attic,
     upperCourseOnTop: true,
     storeyLabel: "second-storey"
   });
@@ -828,13 +789,6 @@ export function buildInnerWallFoundation(parent, materials) {
   // rather than repeating a third arcade or adding another row of large arches.
   const attic = new THREE.Group();
   attic.name = "Inner wall | neutral-stone third storey with lower arches and upper rectangular windows";
-  const atticMaterials = {
-    ...materials,
-    // The third-storey wall is neutral stone rather than the reddish brick
-    // used in the two arcade storeys below.
-    attic: materials.brick.clone()
-  };
-  atticMaterials.attic.color.set(0xb7b0a2);
   buildInnerWallAttic(attic, atticMaterials, rx, ry);
   foundation.add(attic);
 

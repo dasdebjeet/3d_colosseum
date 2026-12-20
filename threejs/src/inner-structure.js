@@ -250,14 +250,17 @@ function buildArcadeStory(group,level,offsetY,mats){
   const storeyBase=(level-1)*12*RISE+offsetY;
   const galleryZ=1.8+row*RISE+.04+offsetY;
   const spring=galleryZ-3, floorTop=1.84+storeyBase;
-  // Keep the Level 2 central bearing base continuous, but remove only the
-  // ground-stack Level 3 base across the southern broken-wall sector. This
-  // exposes the collapse in front of Ring Wall 3 without cutting other rings.
-  // Stacked upper stories retain their existing archaeological collapse cut.
-  const centralBearingOpenSector=(level===2&&offsetY<.01)?null:openSector;
-  annularFloor(group,`Ambulacrum L${level} | central annular bearing floor`,
-    rx+BEARING-1.55,ry+BEARING-1.55,rx+BEARING+1.55,ry+BEARING+1.55,
-    floorTop,1.06,mats.tufa,Math.max(640,BAYS*8),false,centralBearingOpenSector);
+  // Extend the ground-level Ring Wall 3 base across the southern span and
+  // out to the inner face of the inner wall, at the level-one storey break.
+  const ring3LevelOneBase=level===3&&offsetY<.01;
+  const centralBearingOpenSector=(level===2&&offsetY<.01)||ring3LevelOneBase?null:openSector;
+  const centralBearingOuterRx=ring3LevelOneBase?INNER_WALL_INNER_RX:rx+BEARING+1.55;
+  const centralBearingOuterRy=ring3LevelOneBase?INNER_WALL_INNER_RY:ry+BEARING+1.55;
+  annularFloor(group,ring3LevelOneBase
+    ? "Ring Wall 3 | level 1 pale base to inner-wall inner face"
+    : `Ambulacrum L${level} | central annular bearing floor`,
+    rx+BEARING-1.55,ry+BEARING-1.55,centralBearingOuterRx,centralBearingOuterRy,
+    floorTop,1.06,ring3LevelOneBase?mats.pale:mats.tufa,Math.max(640,BAYS*8),false,centralBearingOpenSector);
   // The radial vomitoria rise with the cavea. Set each annular walking
   // surface from the same radial/elevation profile so the corridor junction
   // meets the radial passage at its actual height rather than the lower
