@@ -144,30 +144,44 @@ function annularWall(group,name,rx,ry,innerOffset,outerOffset,z0,z1,material,seg
     }
   }
 }
-function archRing(group,name,center,tangent,normal,width,rise,spring,depth,material,steps=16){
-  const v=[],idx=[],half=width/2;
-  for(const side of [-1,1])for(const r of [0,1]){
-    // A substantial voussoir ring with a full 1.08 m crown-to-springing thickness.
-    // The extrados is vertically offset from the intrados, including at both
-    // feet, so the ring bears on the pier heads instead of tapering to zero.
-    const hw=half;
-    for(let i=0;i<=steps;i++){
-      const a=Math.PI*i/steps,u=hw*Math.cos(a),z=spring+rise*Math.sin(a)+r*1.08;
-      v.push(center.x+tangent.x*u+normal.x*side*depth/2,z,center.z+tangent.z*u+normal.z*side*depth/2);
-    }
+function archRing(group,name,center,tangent,normal,width,rise,spring,depth,material,steps=32){
+  // Build a genuinely solid voussoir ring. The former hand-indexed surface
+  // shell left the curved crown without a reliably closed, triangulated
+  // section; at grazing angles it could read as a paper-thin/transparent cap.
+  // A closed 2D arch-ring profile extruded through the full gallery depth
+  // gives the intrados, extrados, both cheeks and both springing faces volume.
+  const half=width/2,thickness=1.35;
+  const profile=new THREE.Shape();
+  for(let i=0;i<=steps;i++){
+    const a=Math.PI-i*Math.PI/steps;
+    const x=half*Math.cos(a),y=spring+rise*Math.sin(a)+thickness;
+    if(i===0)profile.moveTo(x,y);else profile.lineTo(x,y);
   }
-  const n=steps+1,L=2*n,ix=(side,r,i)=>side*L+r*n+i,f=(a,b,c,d)=>idx.push(a,b,c,a,c,d);
-  for(let i=0;i<steps;i++){
-    f(ix(0,0,i),ix(0,0,i+1),ix(0,1,i+1),ix(0,1,i));
-    f(ix(1,0,i+1),ix(1,0,i),ix(1,1,i),ix(1,1,i+1));
-    f(ix(0,0,i),ix(1,0,i),ix(1,0,i+1),ix(0,0,i+1));
-    f(ix(0,1,i+1),ix(1,1,i+1),ix(1,1,i),ix(0,1,i));
+  for(let i=steps;i>=0;i--){
+    const a=Math.PI*i/steps;
+    profile.lineTo(half*Math.cos(a),spring+rise*Math.sin(a));
   }
-  f(ix(0,0,0),ix(0,1,0),ix(1,1,0),ix(1,0,0));
-  f(ix(0,0,steps),ix(1,0,steps),ix(1,1,steps),ix(0,1,steps));
-  const archMaterial=material.clone();
-  archMaterial.side=THREE.DoubleSide;
-  return mesh(group,name,v,idx,archMaterial);
+  profile.closePath();
+  const geometry=new THREE.ExtrudeGeometry(profile,{
+    depth,bevelEnabled:false,curveSegments:steps,steps:1
+  });
+  geometry.translate(0,0,-depth/2);
+  const basis=new THREE.Matrix4().makeBasis(
+    tangent.clone().normalize(),
+    new THREE.Vector3(0,1,0),
+    normal.clone().normalize()
+  );
+  geometry.applyMatrix4(basis);
+  geometry.translate(center.x,0,center.z);
+  geometry.computeVertexNormals();
+  geometry.computeBoundingSphere();
+  const arch=mesh(group,name,geometry.attributes.position.array,
+    geometry.index.array,material);
+  // Keep the solid extruded geometry and its material opaque from every view.
+  arch.geometry=geometry;
+  arch.material=material;
+  arch.userData={type:"solid annular voussoir arch",construction:"closed 1.35 m thick extruded masonry ring",depth};
+  return arch;
 }
 function buildAnnularGalleryEdge(group,name,rx,ry,offset,y,mats,openSector=null){
   // Low masonry parapets define the annular walking galleries. Their gaps
@@ -299,7 +313,7 @@ function buildArcadeStory(group,level,offsetY,mats){
   // while preserving the open arcade below it.
   // Seat the annular bearing wall into the top of its matching bearing
   // floor. The old +0.12 m start left a visible air gap above the slab.
-  const wallBottom=spring+2.15+1.08-.08;
+  const wallBottom=spring+2.15+1.35-.08;
   const wallTop=galleryZ+.86;
   // A substantial 2.1 m annular parapet/bearing wall. It remains above the
   // arcade crown so the arch openings stay visibly open through the gallery.
@@ -325,7 +339,7 @@ function buildArcadeStory(group,level,offsetY,mats){
     const a=i*bayAngle;
     if(!isPierAllowed(a))continue;
     const t=tangentAt(rx,ry,a),n=normalAt(rx,ry,a),p=ellipse(rx,ry,a).addScaledVector(n,BEARING);
-    const pierTop=spring+1.16,pierBase=level===1?-.2:floorTop-12*RISE-.36;
+    const pierTop=spring+1.43,pierBase=level===1?-.2:floorTop-12*RISE-.36;
     const pierHeight=pierTop-pierBase;
     const pierCenter=new THREE.Vector3(p.x,(pierTop+pierBase)/2,p.z);
     addBlock(group,`Ambulacrum L${level} | full-depth bearing pier ${i+1}`,
