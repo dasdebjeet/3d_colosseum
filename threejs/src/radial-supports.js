@@ -244,12 +244,10 @@ export function buildRadialSupports(group,mats){
      // The southern collapse is represented by the connected radial masonry
      // panels built in southern-interior.js. Do not add a separate row of
      // narrow sloping tie beams across this lane.
-    }else if(lane===1){
-     // North: keep the full-height radial piers and their bearing capstones,
-     // but omit the secondary relieving arches between them. Those arches
-     // intersect the northern radial-partition arch profiles; the primary
-     // bottom-up supports remain continuous and the partition arches stay.
     }else{
+     // North, east and west retain the same deep relieving-arch treatment.
+     // The northern bridge geometry is now full-depth and fitted to the pier
+     // heads, so it no longer needs the previous omission.
      radialArchBridge(group,
       `Radial stair support | lane ${lane+1} | ${side<0?"left":"right"} | relieving arch ${i+1}`,
       a,side,piers[i],piers[i+1],mats.concrete,mats.pale);
