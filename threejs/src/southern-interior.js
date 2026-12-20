@@ -218,6 +218,11 @@ function addBrokenAnnularWall(group, mats, level, row, yBottom, yTop, bayForInde
     const normal = normalAt(rx, rz, mid);
     const tangent = tangentAt(rx, rz, mid);
     const arcLength = (a1 - a0) * Math.hypot(rx * Math.sin(mid), rz * Math.cos(mid));
+    // Let adjacent tangent masonry panels overlap slightly at their ends.
+    // The radial wall is a bonded annular fabric between the bearing piers,
+    // not a row of detached blocks separated by daylight-sized bay seams.
+    // The overlap is small enough to preserve the irregular southern breaks.
+    const bondedSpan = arcLength + 0.42;
     // The surviving annular fabric must read as a wall carried between
     // radial piers, not a thin parapet. Vary its height by bay to preserve
     // the broken southern skyline and leave the mapped passages untouched.
@@ -235,10 +240,10 @@ function addBrokenAnnularWall(group, mats, level, row, yBottom, yTop, bayForInde
     // a monolithic slab.
     for (let course = 0; course < courseCount; course++) {
       const blocks = course % 2 === 0 ? 2 : 3;
-      const usable = arcLength - 0.12 * (blocks + 1);
+      const usable = bondedSpan - 0.12 * (blocks + 1);
       const blockWidth = usable / blocks;
       for (let blockIndex = 0; blockIndex < blocks; blockIndex++) {
-        const x = -arcLength / 2 + 0.06 + blockWidth / 2 +
+        const x = -bondedSpan / 2 + 0.06 + blockWidth / 2 +
           blockIndex * (blockWidth + 0.12);
         const blockHeight = courseHeight - 0.055;
         const block = new THREE.Mesh(
