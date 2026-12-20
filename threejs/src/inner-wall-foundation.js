@@ -462,6 +462,178 @@ function buildFirstStoreyArches(group, materials, rx, ry) {
   buildUpperStringcourse(group, materials.pale, rx, ry);
 }
 
+
+const SECOND_STOREY_BASE = PANEL_BOTTOM + STORY_TOP;
+const SECOND_STOREY_HEIGHT = 6.9;
+const SECOND_STOREY_SPRING = 3.55;
+const SECOND_STOREY_RISE = 2.35;
+
+function addSecondStoreyArch(group, materials, rx, ry, angle, span, openingWidth, label, curved = false) {
+  const baseY = SECOND_STOREY_BASE;
+  const panelTop = SECOND_STOREY_HEIGHT;
+  const half = openingWidth / 2;
+  const shape = new THREE.Shape();
+  shape.moveTo(-span / 2, 0);
+  shape.lineTo(-span / 2, panelTop);
+  shape.lineTo(span / 2, panelTop);
+  shape.lineTo(span / 2, 0);
+  shape.lineTo(half, 0);
+  shape.lineTo(half, SECOND_STOREY_SPRING);
+  for (let i = 1; i <= 28; i++) {
+    const theta = Math.PI * i / 28;
+    shape.lineTo(half * Math.cos(theta), SECOND_STOREY_SPRING + SECOND_STOREY_RISE * Math.sin(theta));
+  }
+  shape.lineTo(-half, 0);
+  shape.closePath();
+
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: WALL_DEPTH, bevelEnabled: false, curveSegments: 28, steps: 1
+  });
+  const frame = ellipseFrame(rx, ry, angle);
+  if (curved) {
+    const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
+    const positions = geometry.attributes.position;
+    const point = new THREE.Vector3();
+    const normal = new THREE.Vector3();
+    for (let i = 0; i < positions.count; i++) {
+      const x = positions.getX(i), y = positions.getY(i), depth = positions.getZ(i);
+      const a = angle + x / tangentRadius;
+      point.set(rx * Math.cos(a), 0, ry * Math.sin(a));
+      normal.set(Math.cos(a) / rx, 0, Math.sin(a) / ry).normalize();
+      positions.setXYZ(i,
+        point.x + normal.x * (WALL_DEPTH / 2 - depth),
+        y,
+        point.z + normal.z * (WALL_DEPTH / 2 - depth)
+      );
+    }
+    positions.needsUpdate = true;
+    geometry.computeVertexNormals();
+    geometry.computeBoundingBox();
+    geometry.computeBoundingSphere();
+  } else {
+    geometry.computeVertexNormals();
+  }
+  const panel = new THREE.Mesh(geometry, materials.tufa);
+  panel.name = label;
+  if (!curved) {
+    const basis = new THREE.Matrix4().makeBasis(frame.tangent, new THREE.Vector3(0, 1, 0), frame.inward);
+    panel.quaternion.setFromRotationMatrix(basis);
+    panel.position.copy(frame.point);
+  }
+  panel.position.y = baseY;
+  panel.castShadow = true;
+  panel.receiveShadow = true;
+  panel.userData = {
+    type: "second-storey open arcade panel",
+    openingWidth,
+    springY: baseY + SECOND_STOREY_SPRING,
+    archRise: SECOND_STOREY_RISE,
+    topY: baseY + SECOND_STOREY_HEIGHT,
+    fullDepthLoadBearingMasonry: true
+  };
+  group.add(panel);
+
+  // Individual red-brick voussoirs form a continuous archivolt around the
+  // clear opening; the outer silhouette remains within the masonry panel.
+  const segments = 18, band = 0.32, step = Math.PI / segments;
+  const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
+  for (let i = 0; i < segments; i++) {
+    const a0 = Math.PI - i * step - 0.006;
+    const a1 = Math.PI - (i + 1) * step + 0.006;
+    if (a0 <= a1) continue;
+    const pointAt = (a, offset) => new THREE.Vector2(
+      (half + offset) * Math.cos(a),
+      SECOND_STOREY_SPRING + (SECOND_STOREY_RISE + offset) * Math.sin(a)
+    );
+    const arch = new THREE.Shape();
+    let p = pointAt(a0, band); arch.moveTo(p.x, p.y);
+    for (let j = 1; j <= 3; j++) { p = pointAt(THREE.MathUtils.lerp(a0, a1, j / 3), band); arch.lineTo(p.x, p.y); }
+    p = pointAt(a1, 0); arch.lineTo(p.x, p.y);
+    for (let j = 1; j <= 3; j++) { p = pointAt(THREE.MathUtils.lerp(a1, a0, j / 3), 0); arch.lineTo(p.x, p.y); }
+    arch.closePath();
+    const voussoirGeometry = new THREE.ExtrudeGeometry(arch, { depth: 0.24, bevelEnabled: false, curveSegments: 3 });
+    const voussoir = new THREE.Mesh(voussoirGeometry,
+      i === 8 || i === 9 ? materials.pale : materials.brick);
+    voussoir.name = label + " | brick archivolt voussoir " + (i + 1);
+    const basis = new THREE.Matrix4().makeBasis(frame.tangent, new THREE.Vector3(0, 1, 0), frame.inward);
+    if (curved) {
+      const positions = voussoirGeometry.attributes.position;
+      const point = new THREE.Vector3(), normal = new THREE.Vector3();
+      for (let v = 0; v < positions.count; v++) {
+        const x = positions.getX(v), y = positions.getY(v), depth = positions.getZ(v);
+        const a = angle + x / tangentRadius;
+        point.set(rx * Math.cos(a), 0, ry * Math.sin(a));
+        normal.set(Math.cos(a) / rx, 0, Math.sin(a) / ry).normalize();
+        positions.setXYZ(v, point.x + normal.x * (WALL_DEPTH / 2 + 0.025 - depth), y,
+          point.z + normal.z * (WALL_DEPTH / 2 + 0.025 - depth));
+      }
+      positions.needsUpdate = true; voussoirGeometry.computeVertexNormals();
+      voussoirGeometry.computeBoundingSphere();
+    } else {
+      voussoir.quaternion.setFromRotationMatrix(basis);
+      voussoir.position.copy(frame.point).addScaledVector(frame.normal, WALL_DEPTH / 2 + 0.025);
+    }
+    voussoir.position.y = baseY;
+    voussoir.castShadow = true; voussoir.receiveShadow = true;
+    group.add(voussoir);
+  }
+
+  // Travertine imposts sit outside the clear intrados and transfer the arch
+  // thrust into the full-depth masonry legs.
+  for (const side of [-1, 1]) {
+    const impost = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.46, 0.24), materials.pale);
+    const basis = new THREE.Matrix4().makeBasis(frame.tangent, new THREE.Vector3(0, 1, 0), frame.inward);
+    impost.quaternion.setFromRotationMatrix(basis);
+    impost.position.copy(frame.point)
+      .addScaledVector(frame.tangent, side * (half + 0.43))
+      .addScaledVector(frame.normal, WALL_DEPTH / 2 + 0.055);
+    impost.position.y = baseY + SECOND_STOREY_SPRING - 0.15;
+    impost.name = label + (side < 0 ? " | left travertine impost" : " | right travertine impost");
+    impost.castShadow = true; impost.receiveShadow = true; group.add(impost);
+  }
+}
+
+function buildSecondStorey(group, materials, rx, ry) {
+  const entranceBays = new Set();
+  const entrances = ENTRANCE_AXES.map((axis, index) => {
+    const centre = Math.round(axis / BAY_ANGLE) % WALL_REGISTER.bays;
+    const bays = [-1, 0, 1].map(delta => (centre + delta + WALL_REGISTER.bays) % WALL_REGISTER.bays);
+    bays.forEach(bay => entranceBays.add(bay));
+    return { axis, index };
+  });
+  for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
+    if (entranceBays.has(bay)) continue;
+    const angle = bay * BAY_ANGLE;
+    const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
+    const span = tangentRadius * BAY_ANGLE + 0.10;
+    addSecondStoreyArch(group, materials, rx, ry, angle, span, span * 0.70,
+      "Inner wall | second storey | standard open arch | bay " + (bay + 1));
+  }
+  for (const entrance of entrances) {
+    const tangentRadius = Math.hypot(rx * Math.sin(entrance.axis), ry * Math.cos(entrance.axis));
+    const span = tangentRadius * BAY_ANGLE * 3 + 0.10;
+    addSecondStoreyArch(group, materials, rx, ry, entrance.axis, span, span * 0.48,
+      "Inner wall | second storey | cardinal entrance " + (entrance.index + 1), true);
+  }
+
+  // A full-depth segmented travertine head course receives the next level.
+  for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
+    const angle = bay * BAY_ANGLE;
+    const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
+    const span = tangentRadius * BAY_ANGLE + 0.12;
+    const frame = ellipseFrame(rx, ry, angle);
+    const course = new THREE.Mesh(
+      new THREE.BoxGeometry(span, 0.42, WALL_DEPTH + 0.18), materials.pale
+    );
+    const basis = new THREE.Matrix4().makeBasis(frame.tangent, new THREE.Vector3(0, 1, 0), frame.inward);
+    course.quaternion.setFromRotationMatrix(basis);
+    course.position.copy(frame.point);
+    course.position.y = SECOND_STOREY_BASE + SECOND_STOREY_HEIGHT - 0.17;
+    course.name = "Inner wall | second-storey full-depth travertine bearing course | bay " + (bay + 1);
+    course.castShadow = true; course.receiveShadow = true; group.add(course);
+  }
+}
+
 export function buildInnerWallFoundation(parent, materials) {
   const foundation = new THREE.Group();
   foundation.name = "Inner wall | ground-level first-storey base and open arches";
@@ -475,6 +647,7 @@ export function buildInnerWallFoundation(parent, materials) {
   // foundation datum; no isolated pads or blocks remain beneath the arcade.
   buildFirstStoreyArches(foundation, materials, rx, ry);
   buildFlushTravertinePiers(foundation, materials.pale, rx, ry);
+  buildSecondStorey(foundation, materials, rx, ry);
 
   foundation.userData = {
     phase: "inner wall first storey",
@@ -499,7 +672,15 @@ export function buildInnerWallFoundation(parent, materials) {
     cardinalEntranceGeometry: "curved to match continuous elliptical wall",
     entranceAxesDegrees: [0, 90, 180, 270],
     openings: "fully open through-arches; arch legs continue uninterrupted to the foundation datum; radial partitions remain visible behind them",
-    upperWallStories: "not built"
+    secondStorey: {
+      baseY: SECOND_STOREY_BASE,
+      topY: SECOND_STOREY_BASE + SECOND_STOREY_HEIGHT,
+      standardArchSpring: SECOND_STOREY_SPRING,
+      standardArchRise: SECOND_STOREY_RISE,
+      construction: "full-depth tufa arcade panels with red-brick voussoirs, travertine imposts and a continuous segmented bearing course",
+      cardinalEntrances: "four aligned open three-bay portals"
+    },
+    upperWallStories: "second storey built; upper stories not built"
   };
 
   parent.add(foundation);
