@@ -10,6 +10,15 @@ on:
       - "references/colosseum/Screenshot 2026-12-18 195629.png"
       - "references/colosseum/Screenshot 2026-12-18 195646.png"
       - ".github/workflows/southern-reference-previews.yml"
+      - "references/colosseum/Screenshot 2026-12-20 193627.png"
+      - "references/colosseum/Screenshot 2026-12-20 193747.png"
+      - "references/colosseum/Screenshot 2026-12-20 193834.png"
+      - "references/colosseum/Screenshot 2026-12-20 193849.png"
+      - "references/colosseum/Screenshot 2026-12-20 193856.png"
+      - "references/colosseum/Screenshot 2026-12-20 193912.png"
+      - "references/colosseum/Screenshot 2026-12-20 194004.png"
+      - "references/colosseum/Screenshot 2026-12-20 194104.png"
+      - "references/colosseum/Screenshot 2026-12-20 194118.png"
   workflow_dispatch:
 
 permissions:
@@ -45,6 +54,15 @@ jobs:
               "Screenshot 2026-12-18 195622.png",
               "Screenshot 2026-12-18 195629.png",
               "Screenshot 2026-12-18 195646.png",
+              "Screenshot 2026-12-20 193627.png",
+              "Screenshot 2026-12-20 193747.png",
+              "Screenshot 2026-12-20 193834.png",
+              "Screenshot 2026-12-20 193849.png",
+              "Screenshot 2026-12-20 193856.png",
+              "Screenshot 2026-12-20 193912.png",
+              "Screenshot 2026-12-20 194004.png",
+              "Screenshot 2026-12-20 194104.png",
+              "Screenshot 2026-12-20 194118.png",
           ]
           tiles = []
           for index, name in enumerate(names, 1):
