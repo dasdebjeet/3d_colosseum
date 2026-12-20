@@ -286,6 +286,50 @@ function buildProjectingTravertinePiers(group, material, rx, ry) {
     construction: "stepped load-transfer capitals beneath the brick archivolt springing"
   };
   group.add(capital);
+
+  // Engaged half-depth columns give each arcade pier a distinct Roman order
+  // instead of leaving the projecting supports as featureless rectangular blocks.
+  // The shafts sit on both faces of the pier and remain keyed into its masonry.
+  const columnFaces = supports.flatMap(({ frame }) => [-1, 1].map(side => ({ frame, side })));
+  const columnHeight = pierHeight - 1.60;
+  const columnDepth = pierDepth / 2 + 0.10;
+  const makeColumnInstances = (name, geometry, y, count = columnFaces.length) => {
+    const mesh = new THREE.InstancedMesh(geometry, material, count);
+    mesh.name = name;
+    columnFaces.forEach(({ frame, side }, slot) => {
+      dummy.position.copy(frame.point)
+        .addScaledVector(frame.normal, side * columnDepth);
+      dummy.position.y = y;
+      dummy.quaternion.identity();
+      dummy.updateMatrix();
+      mesh.setMatrixAt(slot, dummy.matrix);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    mesh.userData = {
+      type: "engaged travertine column component",
+      count,
+      construction: "paired face-mounted stone order keyed into the arcade's load-bearing piers"
+    };
+    group.add(mesh);
+  };
+
+  makeColumnInstances(
+    "Inner wall | engaged column shafts",
+    new THREE.CylinderGeometry(0.34, 0.39, columnHeight, 16, 1, false),
+    PANEL_BOTTOM + 0.80 + columnHeight / 2
+  );
+  makeColumnInstances(
+    "Inner wall | engaged column bases",
+    new THREE.CylinderGeometry(0.50, 0.54, 0.30, 16, 1, false),
+    PANEL_BOTTOM + 0.65
+  );
+  makeColumnInstances(
+    "Inner wall | engaged column capitals",
+    new THREE.CylinderGeometry(0.54, 0.48, 0.34, 16, 1, false),
+    STORY_TOP - 0.63
+  );
 }
 
 function addBrickArchRing(group, material, keystoneMaterial, rx, ry, angle, openingWidth, springY, rise, label, followEllipse = false) {
