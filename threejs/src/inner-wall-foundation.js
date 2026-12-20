@@ -585,18 +585,24 @@ function addAtticAshlarJoints(group, rx, ry, bay, options) {
   const courseCount = 5;
   const courseHeight = wallHeight / courseCount;
   const halfSpan = span / 2;
-  const seamWidth = 0.042;
-  const faceMaterial = new THREE.MeshStandardMaterial({
-    color: 0x75695b,
+  // Bed joints run across the full bay and therefore read strongly even
+  // when fine; keep them softer. Vertical perpends are shorter and need a
+  // slightly broader, darker cut to remain legible at normal viewing distance.
+  const bedSeamWidth = 0.030;
+  const perpendSeamWidth = 0.068;
+  const makeJointMaterial = (color, opacity) => new THREE.MeshStandardMaterial({
+    color,
     roughness: 1,
     side: THREE.DoubleSide,
     transparent: true,
-    opacity: 0.84,
+    opacity,
     depthWrite: false,
     polygonOffset: true,
     polygonOffsetFactor: -1,
     polygonOffsetUnits: -1
   });
+  const bedMaterial = makeJointMaterial(0x817667, 0.70);
+  const perpendMaterial = makeJointMaterial(0x62584c, 0.90);
 
   const openingHalfAtY = y => {
     if (!options.hasWindow || y < localBottom || y > localTop) return 0;
@@ -614,8 +620,9 @@ function addAtticAshlarJoints(group, rx, ry, bay, options) {
     // Offset outside the panel faces: placing these planes inside the
     // extrusion makes the masonry surface occlude every joint.
     const z = side > 0 ? -0.035 : WALL_DEPTH + 0.035;
-    const vertices = [];
-    const quad = (x0, x1, y0, y1) => {
+    const bedVertices = [];
+    const perpendVertices = [];
+    const quad = (vertices, x0, x1, y0, y1) => {
       if (x1 - x0 < 0.06 || y1 - y0 < 0.012) return;
       vertices.push(
         x0,y0,z, x1,y0,z, x1,y1,z,
@@ -630,8 +637,8 @@ function addAtticAshlarJoints(group, rx, ry, bay, options) {
       const openingHalf = openingHalfAtY(y);
       const y0 = y - seamWidth / 2;
       const y1 = y + seamWidth / 2;
-      quad(-halfSpan, -openingHalf, y0, y1);
-      quad(openingHalf, halfSpan, y0, y1);
+      quad(bedVertices, -halfSpan, -openingHalf, y0, y1);
+      quad(bedVertices, openingHalf, halfSpan, y0, y1);
     }
 
     // Vertical perpends are staggered by course. Where a joint aligns with
@@ -642,31 +649,35 @@ function addAtticAshlarJoints(group, rx, ry, bay, options) {
       const offset = course % 2 ? 0.78 : 0;
       for (let x = -halfSpan + 0.95 + offset; x < halfSpan - 0.35; x += 1.45) {
         const start = Math.max(y0, openingTopAtX(x) + 0.035);
-        quad(x - seamWidth / 2, x + seamWidth / 2, start, y1);
+        quad(perpendVertices, x - perpendSeamWidth / 2, x + perpendSeamWidth / 2, start, y1);
       }
     }
 
-    if (!vertices.length) continue;
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
-    geometry.computeVertexNormals();
-    const joints = new THREE.Mesh(geometry, faceMaterial);
     const basis = new THREE.Matrix4().makeBasis(
       frame.tangent, new THREE.Vector3(0, 1, 0), frame.inward
     );
-    joints.quaternion.setFromRotationMatrix(basis);
-    joints.position.copy(frame.point).addScaledVector(frame.normal, WALL_DEPTH / 2);
-    joints.position.y = bottom;
-    joints.name = `Inner wall | attic ashlar mortar courses | bay ${bay + 1} | ${side > 0 ? "outer" : "inner"} face`;
-    joints.userData = {
-      type: "staggered attic ashlar mortar joints",
-      construction: "shallow face joints in five masonry courses, interrupted at genuine through-window openings",
-      face: side,
-      courseCount
+    const addJointMesh = (vertices, material, kind) => {
+      if (!vertices.length) return;
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
+      geometry.computeVertexNormals();
+      const joints = new THREE.Mesh(geometry, material);
+      joints.quaternion.setFromRotationMatrix(basis);
+      joints.position.copy(frame.point).addScaledVector(frame.normal, WALL_DEPTH / 2);
+      joints.position.y = bottom;
+      joints.name = `Inner wall | attic ashlar ${kind} joints | bay ${bay + 1} | ${side > 0 ? "outer" : "inner"} face`;
+      joints.userData = {
+        type: `staggered attic ashlar ${kind} joints`,
+        construction: "shallow face joints in five masonry courses, interrupted at genuine through-window openings",
+        face: side,
+        courseCount
+      };
+      joints.castShadow = false;
+      joints.receiveShadow = true;
+      group.add(joints);
     };
-    joints.castShadow = false;
-    joints.receiveShadow = true;
-    group.add(joints);
+    addJointMesh(bedVertices, bedMaterial, "bed");
+    addJointMesh(perpendVertices, perpendMaterial, "perpend");
   }
 }
 
