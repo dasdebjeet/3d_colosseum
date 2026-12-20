@@ -24,10 +24,36 @@ async function openPreview(page) {
   // The capture API is exposed before all heavy scene geometry is built.
   // Wait for the actual loading overlay to be removed, otherwise screenshots
   // can silently capture only the "Building the Colosseum geometry" screen.
-  await page.waitForFunction(() => !document.querySelector("#loading") &&
-    !/Initialising renderer|Building the Colosseum geometry/i.test(
-      document.querySelector("#model-status")?.textContent || ""
-    ), null, { timeout: 300000 });
+  try {
+    await page.waitForFunction(() => !document.querySelector("#loading") &&
+      !/Initialising renderer|Building the Colosseum geometry/i.test(
+        document.querySelector("#model-status")?.textContent || ""
+      ), null, { timeout: 300000 });
+  } catch (error) {
+    const diagnostics = await page.evaluate(() => ({
+      title: document.title,
+      status: document.querySelector("#model-status")?.textContent || null,
+      loadingVisible: Boolean(document.querySelector("#loading")),
+      loadingText: document.querySelector("#loading")?.textContent || null,
+      canvas: [...document.querySelectorAll("#viewport canvas")].map(canvas => ({
+        width: canvas.width, height: canvas.height,
+        clientWidth: canvas.clientWidth, clientHeight: canvas.clientHeight
+      })),
+      captureApi: Boolean(window.__colosseumVisualCapture?.camera &&
+        window.__colosseumVisualCapture?.controls),
+      userAgent: navigator.userAgent
+    }));
+    await page.screenshot({ path: `${out}/capture-initialization-failure.png`, fullPage: false }).catch(() => {});
+    await writeFile(`${out}/capture-initialization-diagnostics.json`, JSON.stringify({
+      ...diagnostics,
+      error: error.message,
+      pageErrors: errors
+    }, null, 2));
+    console.error("VISUAL CAPTURE INITIALIZATION DIAGNOSTICS", JSON.stringify({
+      ...diagnostics, error: error.message, pageErrors: errors
+    }));
+    throw error;
+  }
   await page.waitForTimeout(700);
 }
 
