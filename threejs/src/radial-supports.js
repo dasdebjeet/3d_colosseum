@@ -181,7 +181,7 @@ function radialPier(group,name,angle,t,rx0,ry0,rx1,ry1,side,lift,material){
 }
 function radialArchBridge(group,name,angle,side,left,right,material,keystoneMaterial){
  const half=Math.max(1.15,Math.hypot(right.x-left.x,right.z-left.z)/2+.12);
- const inner=half-.38,outer=half+.08;
+ const inner=half-.62,outer=half+.10;
  // The relieving arch must start inside the pier heads. A 0.72 m
  // downward offset left a clear daylight gap between each arch and pier.
  const spring=Math.min(left.top,right.top)-.18;
@@ -200,8 +200,9 @@ function radialArchBridge(group,name,angle,side,left,right,material,keystoneMate
   shape.lineTo(inner*u1,archHeight(inner,u1));
   shape.lineTo(inner*u0,archHeight(inner,u0));
   shape.closePath();
-  const geometry=new THREE.ExtrudeGeometry(shape,{depth:1.35,bevelEnabled:false,curveSegments:2});
-  geometry.translate(0,0,-.675);
+  const archDepth=1.72;
+  const geometry=new THREE.ExtrudeGeometry(shape,{depth:archDepth,bevelEnabled:false,curveSegments:2});
+  geometry.translate(0,0,-archDepth/2);
   const materialForBlock=i===Math.floor(segments/2)?keystoneMaterial:material;
   const voussoir=new THREE.Mesh(geometry,materialForBlock);
   voussoir.name=name+` | voussoir ${i+1}`;
@@ -210,7 +211,7 @@ function radialArchBridge(group,name,angle,side,left,right,material,keystoneMate
   voussoir.castShadow=true;voussoir.receiveShadow=true;
   voussoir.userData={
    type:"radial relieving arch voussoir",
-   construction:"individual fitted wedge block in a continuous load-bearing arch ring",
+   construction:"individual fitted wedge block in a deep full-width load-bearing arch ring, keyed into both masonry pier heads",
    segment:i+1,segmentCount:segments
   };
   group.add(voussoir);
