@@ -292,10 +292,10 @@ function buildProjectingTravertinePiers(group, material, rx, ry) {
   // in the structural pier, so they read as attached columns rather than props.
   const columnFaces = supports.flatMap(({ frame }) => [-1, 1].map(side => ({ frame, side })));
   const columnHeight = pierHeight - 1.60;
-  const columnRadius = 0.43;
-  const columnDepth = pierDepth / 2 + 0.04;
+  const columnRadius = 0.58;
+  const columnDepth = pierDepth / 2 + 0.18;
   const columnMaterial = material.clone();
-  columnMaterial.color.multiplyScalar(1.10);
+  columnMaterial.color.multiplyScalar(1.22);
   columnMaterial.roughness = 0.88;
 
   const flutedColumnGeometry = new THREE.CylinderGeometry(
@@ -314,7 +314,7 @@ function buildProjectingTravertinePiers(group, material, rx, ry) {
     const z = columnPositions.getZ(vertex);
     const angle = Math.atan2(z, x);
     const radius = Math.hypot(x, z);
-    const flute = 1 - 0.055 * (0.5 + 0.5 * Math.cos(angle * 12));
+    const flute = 1 - 0.10 * (0.5 + 0.5 * Math.cos(angle * 16));
     const scale = (radius * flute) / Math.max(radius, 1e-6);
     columnPositions.setXYZ(vertex, x * scale, columnPositions.getY(vertex), z * scale);
   }
@@ -352,17 +352,17 @@ function buildProjectingTravertinePiers(group, material, rx, ry) {
   );
   makeColumnInstances(
     "Inner wall | engaged column bases",
-    new THREE.CylinderGeometry(0.54, 0.58, 0.34, 48, 1, false),
+    new THREE.CylinderGeometry(0.70, 0.76, 0.42, 48, 1, false),
     PANEL_BOTTOM + 0.65
   );
   makeColumnInstances(
     "Inner wall | engaged column neck rings",
-    new THREE.CylinderGeometry(0.49, 0.49, 0.12, 48, 1, false),
+    new THREE.CylinderGeometry(0.64, 0.64, 0.16, 48, 1, false),
     PANEL_BOTTOM + 0.94
   );
   makeColumnInstances(
     "Inner wall | engaged column capitals",
-    new THREE.CylinderGeometry(0.58, 0.50, 0.42, 48, 1, false),
+    new THREE.CylinderGeometry(0.76, 0.64, 0.52, 48, 1, false),
     STORY_TOP - 0.63
   );
 
