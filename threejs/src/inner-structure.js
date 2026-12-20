@@ -157,7 +157,9 @@ function archRing(group,name,center,tangent,normal,width,rise,spring,depth,mater
     const x=half*Math.cos(a),y=spring+rise*Math.sin(a)+thickness;
     if(i===0)profile.moveTo(x,y);else profile.lineTo(x,y);
   }
-  for(let i=steps;i>=0;i--){
+  // Return along the intrados from the right springing to the left;
+  // reversing this order prevents a self-crossing diagonal across the crown.
+  for(let i=0;i<=steps;i++){
     const a=Math.PI*i/steps;
     profile.lineTo(half*Math.cos(a),spring+rise*Math.sin(a));
   }
