@@ -66,14 +66,16 @@ seating.add(caveaCourses, caveaAisles);
 caveaCourses.visible = true;
 const structural = new THREE.Group(); structural.name = "Structural system";
 const outerFacade = new THREE.Group(); outerFacade.name = "Outer main façade";
+const innerWall = new THREE.Group(); innerWall.name = "Inner receiving wall";
 architecture.add(outerFacade);
+scene.add(innerWall);
 let groundMesh, hypogeum, arenaMesh, podiumMesh;
 scene.add(architecture, seating, structural);
 // Publish capture handles before the expensive procedural geometry build.
 // The groups are populated in-place by site(), so references remain valid.
 if (visualCapture) {
   window.__colosseumVisualCapture = {
-    camera, controls, renderer, architecture, seating, caveaCourses, caveaAisles, structural, outerFacade,
+    camera, controls, renderer, architecture, seating, caveaCourses, caveaAisles, structural, outerFacade, innerWall,
     get groundMesh() { return groundMesh; },
     get hypogeum() { return hypogeum; },
     get arena() { return arenaMesh; },
@@ -840,7 +842,7 @@ function site() {
   groundMesh.rotation.x=-Math.PI/2; groundMesh.position.y=-.2; groundMesh.receiveShadow=true; architecture.add(groundMesh);
   buildInnerStructure(structural, mats); buildRadialSupports(structural, mats);
   buildSouthernInterior(structural, mats);
-  buildInnerWallFoundation(structural, mats);
+  buildInnerWallFoundation(innerWall, mats);
   cavea();
   const arenaSystem=buildArenaSystem(architecture,mats);
   hypogeum=arenaSystem.hypogeum;
@@ -909,6 +911,10 @@ document.querySelector("#toggle-seating").addEventListener("click",e=>{
 document.querySelector("#toggle-structure").addEventListener("click",e=>{
   const active=e.currentTarget.getAttribute("aria-pressed")!=="true";
   e.currentTarget.setAttribute("aria-pressed",String(active)); structural.visible=active; if(visualCapture)renderer.render(scene,camera);
+});
+document.querySelector("#toggle-inner-wall").addEventListener("click",e=>{
+  const active=e.currentTarget.getAttribute("aria-pressed")!=="true";
+  e.currentTarget.setAttribute("aria-pressed",String(active)); innerWall.visible=active; if(visualCapture)renderer.render(scene,camera);
 });
 const narrowViewport = () => viewport.clientWidth < 700;
 const exteriorView = () => narrowViewport()
