@@ -604,11 +604,26 @@ function buildAtticLevelBay(group, materials, rx, ry, bay, options = {}) {
     const windowRight = windowWidth / 2;
     const windowTop = windowBottom - bottom + windowHeight;
     const opening = new THREE.Path();
-    opening.moveTo(windowLeft, windowBottom);
-    opening.lineTo(windowRight, windowBottom);
-    opening.lineTo(windowRight, windowTop);
-    opening.lineTo(windowLeft, windowTop);
-    opening.closePath();
+    const localBottom = windowBottom - bottom;
+    const localTop = localBottom + windowHeight;
+    if (options.archTop === true) {
+      // Narrow arched lights: straight jambs rise to the spring line,
+      // then a shallow semicircular crown closes the opening.
+      const radius = windowWidth / 2;
+      const springY = localTop - radius;
+      opening.moveTo(windowLeft, localBottom);
+      opening.lineTo(windowRight, localBottom);
+      opening.lineTo(windowRight, springY);
+      opening.absarc(0, springY, radius, 0, Math.PI, false);
+      opening.lineTo(windowLeft, localBottom);
+      opening.closePath();
+    } else {
+      opening.moveTo(windowLeft, localBottom);
+      opening.lineTo(windowRight, localBottom);
+      opening.lineTo(windowRight, localTop);
+      opening.lineTo(windowLeft, localTop);
+      opening.closePath();
+    }
     shape.holes.push(opening);
   }
 
@@ -629,9 +644,9 @@ function buildAtticLevelBay(group, materials, rx, ry, bay, options = {}) {
   panel.castShadow = true;
   panel.receiveShadow = true;
   panel.userData = {
-    type: hasWindow ? "full-depth brick panel with rectangular through-window" : "full-depth solid brick masonry panel",
+    type: hasWindow ? (options.archTop ? "full-depth brick panel with small arched through-window" : "full-depth brick panel with rectangular through-window") : "full-depth solid brick masonry panel",
     level: options.level,
-    window: hasWindow ? "rectangular through-opening with exposed masonry reveals" : "none",
+    window: hasWindow ? (options.archTop ? "small arched through-opening with straight jambs and semicircular crown" : "rectangular through-opening with exposed masonry reveals") : "none",
     windowWidth: hasWindow ? windowWidth : undefined,
     windowHeight: hasWindow ? windowHeight : undefined,
     construction: "continuous brick panel with full-depth masonry between adjacent bays"
@@ -639,11 +654,11 @@ function buildAtticLevelBay(group, materials, rx, ry, bay, options = {}) {
   group.add(panel);
 
   if (hasWindow) {
-    // Deep stone sill and lintel make the opening legible from either face.
-    for (const [label, y] of [
-      ["window sill", windowBottom + 0.09],
-      ["window lintel", windowBottom + windowHeight - 0.09]
-    ]) {
+    // All openings receive a stone sill. Rectangular windows also receive
+    // a lintel; arched windows keep their curved brick crown unobstructed.
+    const trims = [["window sill", windowBottom + 0.09]];
+    if (options.archTop !== true) trims.push(["window lintel", windowBottom + windowHeight - 0.09]);
+    for (const [label, y] of trims) {
       const trim = new THREE.Mesh(
         new THREE.BoxGeometry(windowWidth + 0.22, 0.18, WALL_DEPTH + 0.18),
         materials.pale
@@ -700,6 +715,7 @@ function buildInnerWallAttic(group, materials, rx, ry) {
       hasWindow: true,
       windowWidth: ATTIC_LEVEL_TWO_WINDOW_WIDTH,
       windowHeight: ATTIC_LEVEL_TWO_WINDOW_HEIGHT,
+      archTop: true,
       level: 2
     });
   }
@@ -793,7 +809,8 @@ export function buildInnerWallFoundation(parent, materials) {
         windowBays: WALL_REGISTER.bays,
         windowWidth: ATTIC_LEVEL_TWO_WINDOW_WIDTH,
         windowHeight: ATTIC_LEVEL_TWO_WINDOW_HEIGHT,
-        construction: "full-depth brick masonry with one small rectangular through-window in every bay, continuously around the wall"
+        windowShape: "small semicircular-arched openings, much smaller than the first- and second-storey arcade arches",
+        construction: "full-depth brick masonry with one small arched through-window in every bay, continuously around the wall"
       },
       construction: "two distinct brick masonry levels tied together by full-depth travertine bearing courses and capped by a continuous cornice"
     },
