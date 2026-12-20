@@ -777,7 +777,7 @@ function buildInnerWallAttic(group, materials, rx, ry) {
     ATTIC_BODY_TOP + ATTIC_BAND_HEIGHT / 2,
     ATTIC_BAND_HEIGHT,
     "upper cornice",
-    omittedSouthernLeftBays
+    new Set([...omittedSouthernLeftBays, ...southernOpeningBoundaryWalls.keys()])
   );
 }
 
