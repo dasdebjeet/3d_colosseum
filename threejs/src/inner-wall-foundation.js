@@ -534,13 +534,13 @@ const ATTIC_BODY_BOTTOM = ATTIC_WALL_BOTTOM + ATTIC_BAND_HEIGHT;
 const ATTIC_LEVEL_ONE_TOP = ATTIC_LEVEL_SPLIT - ATTIC_BAND_HEIGHT / 2;
 const ATTIC_LEVEL_TWO_BOTTOM = ATTIC_LEVEL_SPLIT + ATTIC_BAND_HEIGHT / 2;
 const ATTIC_BODY_TOP = ATTIC_WALL_BOTTOM + ATTIC_HEIGHT - ATTIC_BAND_HEIGHT;
-const ATTIC_LEVEL_ONE_WINDOW_HEIGHT = 3.0;
-const ATTIC_LEVEL_TWO_WINDOW_SIZE = 0.58;
+const ATTIC_LEVEL_ONE_WINDOW_HEIGHT = 2.7;
+const ATTIC_LEVEL_TWO_WINDOW_SIZE = 0.82;
 
-// One arched opening, followed by three uninterrupted masonry bays.
-// This is a repeating one-plus-three rhythm, not a grouped window pattern.
+// One arched opening, followed by one uninterrupted masonry bay.
+// This is a repeating one-plus-one rhythm, not a grouped window pattern.
 function isAtticLowerArchBay(bay) {
-  return bay % 4 === 0;
+  return bay % 2 === 0;
 }
 
 function buildAtticBearingCourse(group, material, rx, ry, y, height, label) {
@@ -626,7 +626,8 @@ function buildAtticLevelBay(group, materials, rx, ry, bay, options = {}) {
   const geometry = new THREE.ExtrudeGeometry(shape, {
     depth: WALL_DEPTH,
     bevelEnabled: false,
-    curveSegments: 2,
+    // More curve subdivisions keep the small semicircular window crowns smooth.
+    curveSegments: options.archTop === true ? 18 : 2,
     steps: 1
   });
   const panel = new THREE.Mesh(geometry, materials.attic ?? materials.brick);
@@ -683,13 +684,13 @@ function buildInnerWallAttic(group, materials, rx, ry) {
     "lower binding course"
   );
 
-  // Lower attic level: each opening is half the width of a standard arcade
-  // arch, with a proportionally compact crown. Three solid bays follow it.
+  // Lower attic level: openings are slightly smaller than half the width of
+  // a standard arcade arch, with one solid bay between successive openings.
   for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
     const angle = bay * BAY_ANGLE;
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
     const baySpan = tangentRadius * BAY_ANGLE + 0.14;
-    const halfArcWidth = (baySpan * 0.74 + ARCH_OPENING_EXPANSION * 2) * 0.5;
+    const halfArcWidth = (baySpan * 0.74 + ARCH_OPENING_EXPANSION * 2) * 0.5 * 0.9;
     buildAtticLevelBay(group, materials, rx, ry, bay, {
       bottom: ATTIC_BODY_BOTTOM,
       top: ATTIC_LEVEL_ONE_TOP,
@@ -810,14 +811,15 @@ export function buildInnerWallFoundation(parent, materials) {
       levelOne: {
         windowBays: Math.ceil(WALL_REGISTER.bays / 4),
         solidBayGap: 3,
-        windowShape: "arched, with each opening half the width of a standard first- or second-storey arcade arch",
-        construction: "one arched through-window followed by three solid full-depth masonry bays, repeated continuously without groups"
+        windowShape: "arched, slightly narrower than half the width of a standard first- or second-storey arcade arch",
+        solidBayGap: 1,
+      construction: "one arched through-window followed by one solid full-depth masonry bay, repeated continuously without groups"
       },
       levelTwo: {
         windowBays: WALL_REGISTER.bays,
         windowWidth: ATTIC_LEVEL_TWO_WINDOW_SIZE,
         windowHeight: ATTIC_LEVEL_TWO_WINDOW_SIZE,
-        windowShape: "small square through-openings",
+        windowShape: "enlarged small square through-openings",
         construction: "one small square through-window in every wall bay, continuously around the wall"
       },
       wallFinish: "neutral warm-grey stone; reddish brick finish removed from the third storey",
