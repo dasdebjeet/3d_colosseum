@@ -136,6 +136,8 @@ function addContinuousWhiteBearingBase(group, mats, level, row, baseY, start, en
 
 function addLoadBearingPiers(group, mats, level, row, yBottom, bayForIndex = southernBay, label = "South") {
   const [rx, rz] = ringRadii(row);
+  const lightAshlar = mats.tufa.clone();
+  if (lightAshlar.color) lightAshlar.color.multiplyScalar(1.045);
   for (let i = 0; i < RADIAL_BAYS; i++) {
     const bay = bayForIndex(i, level);
     if (!bay) continue;
@@ -167,11 +169,16 @@ function addLoadBearingPiers(group, mats, level, row, yBottom, bayForIndex = sou
       const gap = .045;
       for (let course = 0; course < courseCount; course++) {
         const blockCount = 2;
-        const blockWidth = (pierWidth - gap * (blockCount + 1)) / blockCount;
+        const usableWidth = pierWidth - gap * (blockCount + 1);
+        const firstShare = course % 2 === 0 ? .5 : .38;
+        const widths = [usableWidth * firstShare, usableWidth * (1 - firstShare)];
+        let cursor = -pierWidth / 2 + gap;
         for (let blockIndex = 0; blockIndex < blockCount; blockIndex++) {
-          const localX = -pierWidth / 2 + gap + blockWidth / 2 + blockIndex * (blockWidth + gap) + (course % 2 ? (blockWidth + gap) * .18 : 0);
-          const block = new THREE.Mesh(new THREE.BoxGeometry(blockWidth, courseHeight - .045, pierDepth),
-            course % 4 === 0 && blockIndex === 1 ? mats.pale : mats.tufa);
+          const blockWidth = widths[blockIndex];
+          const localX = cursor + blockWidth / 2;
+          cursor += blockWidth + gap;
+          const stoneMaterial = (course + blockIndex + i) % 9 === 0 ? lightAshlar : mats.tufa;
+          const block = new THREE.Mesh(new THREE.BoxGeometry(blockWidth, courseHeight - .045, pierDepth), stoneMaterial);
           block.name = `${label} interior | Level ${level} | bonded ashlar bearing pier | bay ${i + 1} | course ${course + 1} | block ${blockIndex + 1}`;
           block.position.copy(center);
           block.position.addScaledVector(tangent, localX);
