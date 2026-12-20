@@ -554,7 +554,8 @@ const ATTIC_LEVEL_ONE_TOP = ATTIC_LEVEL_SPLIT - ATTIC_BAND_HEIGHT / 2;
 const ATTIC_LEVEL_TWO_BOTTOM = ATTIC_LEVEL_SPLIT + ATTIC_BAND_HEIGHT / 2;
 const ATTIC_BODY_TOP = ATTIC_WALL_BOTTOM + ATTIC_HEIGHT;
 const ATTIC_LEVEL_ONE_WINDOW_HEIGHT = 2.7;
-const ATTIC_LEVEL_TWO_WINDOW_SIZE = 0.82;
+const ATTIC_LEVEL_TWO_WINDOW_WIDTH = 1;
+const ATTIC_LEVEL_TWO_WINDOW_HEIGHT = 2.5;
 
 // One arched opening, followed by one uninterrupted masonry bay.
 // This is a repeating one-plus-one rhythm, not a grouped window pattern.
@@ -607,8 +608,8 @@ function buildAtticLevelBay(group, materials, rx, ry, bay, options = {}) {
   const top = options.top;
   const wallHeight = top - bottom;
   const hasWindow = options.hasWindow === true;
-  const windowWidth = options.windowWidth ?? ATTIC_LEVEL_TWO_WINDOW_SIZE;
-  const windowHeight = options.windowHeight ?? ATTIC_LEVEL_TWO_WINDOW_SIZE;
+  const windowWidth = options.windowWidth ?? ATTIC_LEVEL_TWO_WINDOW_WIDTH;
+  const windowHeight = options.windowHeight ?? ATTIC_LEVEL_TWO_WINDOW_HEIGHT;
   const windowBottom = options.windowBottom ?? (bottom + (wallHeight - windowHeight) / 2);
   const halfWidth = span / 2;
 
@@ -759,7 +760,7 @@ function buildInnerWallAttic(group, materials, rx, ry) {
     new Set([...omittedNorthernOpeningBays, ...openingBoundaryWalls.keys()])
   );
 
-  // Upper attic level: a continuous row of small square windows, one in
+  // Upper attic level: a continuous row of small portrait windows, one in
   // every wall bay with no grouping or intervening solid bays.
   for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
     if (omittedNorthernOpeningBays.has(bay)) continue;
@@ -768,8 +769,8 @@ function buildInnerWallAttic(group, materials, rx, ry) {
       bottom: ATTIC_LEVEL_TWO_BOTTOM,
       top: ATTIC_BODY_TOP,
       hasWindow: true,
-      windowWidth: ATTIC_LEVEL_TWO_WINDOW_SIZE,
-      windowHeight: ATTIC_LEVEL_TWO_WINDOW_SIZE,
+      windowWidth: ATTIC_LEVEL_TWO_WINDOW_WIDTH,
+      windowHeight: ATTIC_LEVEL_TWO_WINDOW_HEIGHT,
       level: 2
     });
   }
@@ -826,7 +827,7 @@ export function buildInnerWallFoundation(parent, materials) {
   // It uses real rectangular through-windows and continuous binding courses,
   // rather than repeating a third arcade or adding another row of large arches.
   const attic = new THREE.Group();
-  attic.name = "Inner wall | neutral-stone third storey with lower arches and upper square windows";
+  attic.name = "Inner wall | neutral-stone third storey with lower arches and upper rectangular windows";
   const atticMaterials = {
     ...materials,
     // The third-storey wall is neutral stone rather than the reddish brick
@@ -884,10 +885,10 @@ export function buildInnerWallFoundation(parent, materials) {
       },
       levelTwo: {
         windowBays: WALL_REGISTER.bays,
-        windowWidth: ATTIC_LEVEL_TWO_WINDOW_SIZE,
-        windowHeight: ATTIC_LEVEL_TWO_WINDOW_SIZE,
-        windowShape: "enlarged small square through-openings",
-        construction: "one small square through-window in every wall bay, continuously around the wall"
+        windowWidth: ATTIC_LEVEL_TWO_WINDOW_WIDTH,
+        windowHeight: ATTIC_LEVEL_TWO_WINDOW_HEIGHT,
+        windowShape: "enlarged portrait rectangular through-openings",
+        construction: "one portrait rectangular through-window in every wall bay, continuously around the wall"
       },
       wallFinish: "neutral warm-grey stone; reddish brick finish removed from the third storey",
       construction: "two distinct neutral-stone masonry levels tied together by a full-depth travertine inter-level bearing course"
