@@ -237,6 +237,81 @@ function buildUpperStringcourse(group, material, rx, ry) {
   }
 }
 
+function addAshlarFaceJoints(group, rx, ry, angle, span, openingWidth, springY, rise, label, followEllipse, material) {
+  // Fine, recessed mortar joints divide the otherwise monolithic wall panels
+  // into large Roman ashlar blocks. The joints are generated on both faces
+  // and follow the same ellipse as wide cardinal portals.
+  const panelHeight = STORY_TOP - PANEL_BOTTOM;
+  const half = openingWidth / 2;
+  const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
+  const courses = 12;
+  const courseHeight = panelHeight / courses;
+  const mapPoint = (x, y, side) => {
+    const a = followEllipse ? angle + x / tangentRadius : angle;
+    const localX = followEllipse ? 0 : x;
+    const point = new THREE.Vector3(rx * Math.cos(a), y, ry * Math.sin(a));
+    const normal = new THREE.Vector3(Math.cos(a) / rx, 0, Math.sin(a) / ry).normalize();
+    if (followEllipse) point.addScaledVector(normal, side * (WALL_DEPTH / 2 + 0.045));
+    else {
+      const frame = ellipseFrame(rx, ry, angle);
+      point.addScaledVector(frame.tangent, localX).addScaledVector(normal, side * (WALL_DEPTH / 2 + 0.045));
+    }
+    return point;
+  };
+  const strip = (x0, x1, y0, y1, side, name) => {
+    if (x1 - x0 < 0.10 || y1 - y0 < 0.012) return;
+    const points = [
+      mapPoint(x0, y0, side), mapPoint(x1, y0, side),
+      mapPoint(x1, y1, side), mapPoint(x0, y1, side)
+    ];
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(points.flatMap(p => [p.x,p.y,p.z]), 3));
+    geometry.setIndex([0,1,2,0,2,3]);
+    geometry.computeVertexNormals();
+    const joint = new THREE.Mesh(geometry, material);
+    joint.name = label + " | ashlar mortar joint | " + name + " | " + (side > 0 ? "outer face" : "inner face");
+    joint.userData = { type: "ashlar mortar joint", construction: "shallow recessed-looking joint on continuous load-bearing wall", face: side };
+    joint.castShadow = false;
+    joint.receiveShadow = true;
+    group.add(joint);
+  };
+
+  for (const side of [-1, 1]) {
+    // Horizontal bed joints stop at the actual arched opening instead of
+    // crossing the void. The arch profile is the same curve as the portal.
+    for (let course = 1; course < courses; course++) {
+      const y = course * courseHeight;
+      let openingHalf = 0;
+      if (y < springY) openingHalf = half;
+      else if (y < springY + rise) {
+        const t = (y - springY) / rise;
+        openingHalf = half * Math.sqrt(Math.max(0, 1 - t * t));
+      }
+      const seam = 0.032;
+      strip(-span/2, -openingHalf, y-seam/2, y+seam/2, side, "bed course " + course + " left");
+      strip(openingHalf, span/2, y-seam/2, y+seam/2, side, "bed course " + course + " right");
+    }
+
+    // Staggered vertical joints create long rectangular ashlar blocks.
+    // Each joint begins above the portal intrados at its own x coordinate.
+    for (let course = 0; course < courses; course++) {
+      const y0 = course * courseHeight + 0.035;
+      const y1 = (course + 1) * courseHeight - 0.035;
+      const offset = course % 2 ? 0.48 : 0;
+      for (let x = -span/2 + 1.05 + offset; x < span/2 - 0.25; x += 2.1) {
+        const ax = Math.abs(x);
+        let openingTop = 0;
+        if (ax < half) {
+          const ratio = ax / half;
+          openingTop = springY + rise * Math.sqrt(Math.max(0, 1 - ratio * ratio));
+        }
+        const start = Math.max(y0, openingTop + 0.045);
+        strip(x-0.018, x+0.018, start, y1, side, "staggered vertical joint " + course + " " + x.toFixed(2));
+      }
+    }
+  }
+}
+
 function makeOpenArchPanel(group, material, brickMaterial, impostMaterial, rx, ry, angle, span, openingWidth, springY, rise, label, followEllipse = false) {
   const panelBottom = PANEL_BOTTOM;
   const panelTop = STORY_TOP;
@@ -309,6 +384,10 @@ function makeOpenArchPanel(group, material, brickMaterial, impostMaterial, rx, r
     radialPartitionsVisibleThroughOpening: true
   };
   group.add(panel);
+  const mortar = material.clone();
+  if (mortar.color) mortar.color.set(0x4f4030);
+  mortar.roughness = 1;
+  addAshlarFaceJoints(group, rx, ry, angle, span, openingWidth, springY, rise, label, followEllipse, mortar);
   addBrickArchRing(group, brickMaterial, impostMaterial, rx, ry, angle, openingWidth, springY, rise, label, followEllipse);
   addTravertineImposts(group, impostMaterial, rx, ry, angle, openingWidth, springY, label);
   return panel;
