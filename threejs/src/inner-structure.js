@@ -350,7 +350,11 @@ function buildArcadeStory(group,level,offsetY,mats){
     if(archBlocked)continue;
     const tt=tangentAt(rx,ry,aa),nn=normalAt(rx,ry,aa),c=ellipse(rx,ry,aa).addScaledVector(nn,BEARING);
     const spacing=2*Math.PI/BAYS*Math.hypot(rx*Math.sin(aa),ry*Math.cos(aa));
-    const gap=Math.min(.95,Math.max(.35,spacing-1.35)),width=spacing-gap;
+    // Span from pier centre to pier centre and overlap the arch springings
+    // onto the full-width pier heads. The old spacing-gap calculation pulled
+    // both arch feet inward, leaving a visible gap above each supporting leg.
+    // A further 0.45 m at each end gives a positive masonry bearing overlap.
+    const width=spacing+0.90;
     archRing(group,`Ambulacrum L${level} | bay ${i+1} | 2.6 m deep voussoir arch`,c,tt,nn,width,2.15,spring,2.6,mats.concrete,24);
     const crown=spring+2.15+.82;
     const sb=crown-.08,st=wallBottom+.10;
