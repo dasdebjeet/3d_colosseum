@@ -2,17 +2,21 @@ import * as THREE from "three";
 import { OUTER_RECEIVING_DATUM, WALL_REGISTER } from "./wall-geometry-register.js";
 
 // First-storey inner receiving wall, built independently from the dormant
-// legacy wall generators. The datum is deliberately ground level, not the
-// fourth radial-register elevation.
-const BASE_Y = -0.2;
+// legacy wall generators. It is carried by one continuous elliptical base
+// ring and deliberately starts above the fourth radial-register elevation.
+const RING_BASE_BOTTOM = -0.2;
+const RING_BASE_HEIGHT = 1.2;
+const BASE_Y = RING_BASE_BOTTOM + RING_BASE_HEIGHT;
 const PANEL_BOTTOM = BASE_Y;
 // Keep this as one real storey. Later storeys will be added as separate
 // bearing levels rather than stretching this arcade to the cavea height.
-const STORY_TOP = 11.25;
-const STANDARD_SPRING = 4.86;
-const STANDARD_RISE = 2.70;
-const ENTRANCE_SPRING = 4.86;
-const ENTRANCE_RISE = 4.41;
+const STOREY_HEIGHT = 12;
+const STORY_TOP = PANEL_BOTTOM + STOREY_HEIGHT;
+const CROWN_COURSE_HEIGHT = 0.84;
+const STANDARD_SPRING = 4.26;
+const STANDARD_RISE = 2.50;
+const ENTRANCE_SPRING = 4.26;
+const ENTRANCE_RISE = 4.21;
 const WALL_DEPTH = WALL_REGISTER.wallDepth;
 // Expand the clear intrados toward the red-brick boundary while keeping the
 // archivolt outer silhouette fixed. The brick ring becomes correspondingly
@@ -29,6 +33,60 @@ function ellipseFrame(rx, ry, angle) {
   const inward = tangent.clone().cross(new THREE.Vector3(0, 1, 0)).normalize();
   // At angle zero, tangent x up points toward the ellipse interior.
   return { point, normal, tangent, inward };
+}
+
+function buildContinuousRingBase(group, material, rx, ry) {
+  // A complete annular bearing ring replaces the detached wall footing and
+  // raises every arch, pier and bearing course above the site datum together.
+  const shape = new THREE.Shape();
+  const outerRx = rx + WALL_DEPTH / 2 + 0.10;
+  const outerRy = ry + WALL_DEPTH / 2 + 0.10;
+  const innerRx = rx - WALL_DEPTH / 2 - 0.10;
+  const innerRy = ry - WALL_DEPTH / 2 - 0.10;
+  const segments = 192;
+
+  for (let i = 0; i <= segments; i++) {
+    const angle = i / segments * Math.PI * 2;
+    const x = outerRx * Math.cos(angle);
+    const z = outerRy * Math.sin(angle);
+    if (i === 0) shape.moveTo(x, z);
+    else shape.lineTo(x, z);
+  }
+  shape.closePath();
+
+  const opening = new THREE.Path();
+  for (let i = segments; i >= 0; i--) {
+    const angle = i / segments * Math.PI * 2;
+    const x = innerRx * Math.cos(angle);
+    const z = innerRy * Math.sin(angle);
+    if (i === segments) opening.moveTo(x, z);
+    else opening.lineTo(x, z);
+  }
+  opening.closePath();
+  shape.holes.push(opening);
+
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: RING_BASE_HEIGHT,
+    bevelEnabled: false,
+    curveSegments: segments,
+    steps: 1
+  });
+  geometry.rotateX(-Math.PI / 2);
+
+  const ring = new THREE.Mesh(geometry, material);
+  ring.name = "Inner wall | continuous elliptical ring base";
+  ring.position.y = RING_BASE_BOTTOM;
+  ring.castShadow = true;
+  ring.receiveShadow = true;
+  ring.userData = {
+    type: "continuous elliptical inner-wall ring base",
+    baseY: RING_BASE_BOTTOM,
+    topY: BASE_Y,
+    height: RING_BASE_HEIGHT,
+    outerWidth: outerRx - innerRx,
+    construction: "single full-depth annular bearing course beneath every first-storey wall component"
+  };
+  group.add(ring);
 }
 
 function orientOnEllipse(mesh, frame, radialDepth) {
@@ -232,7 +290,7 @@ function buildUpperStringcourse(group, material, rx, ry) {
     // cornice. It ties the arcade panels and piers together before the next
     // storey rises from this level.
     const course = new THREE.Mesh(
-      new THREE.BoxGeometry(span, 0.42, WALL_DEPTH + 0.18),
+      new THREE.BoxGeometry(span, CROWN_COURSE_HEIGHT, WALL_DEPTH + 0.18),
       material
     );
     const basis = new THREE.Matrix4().makeBasis(
@@ -240,11 +298,15 @@ function buildUpperStringcourse(group, material, rx, ry) {
     );
     course.quaternion.setFromRotationMatrix(basis);
     course.position.copy(frame.point);
-    course.position.y = PANEL_BOTTOM + STORY_TOP - 0.17;
+    course.position.y = PANEL_BOTTOM + STOREY_HEIGHT - CROWN_COURSE_HEIGHT / 2;
     course.name = `Inner wall | first-storey travertine crown course | bay ${bay + 1}`;
     course.castShadow = true;
     course.receiveShadow = true;
-    course.userData = { type: "segmented travertine crown course", construction: "continuous ring course over the tufa arcade" };
+    course.userData = {
+      type: "segmented travertine crown course",
+      height: CROWN_COURSE_HEIGHT,
+      construction: "taller continuous ring course between the first and second storeys"
+    };
     group.add(course);
   }
 }
@@ -465,15 +527,17 @@ function buildFirstStoreyArches(group, materials, rx, ry) {
 
 export function buildInnerWallFoundation(parent, materials) {
   const foundation = new THREE.Group();
-  foundation.name = "Inner wall | ground-level first-storey base and open arches";
+  foundation.name = "Inner wall | raised first-storey base and open arches";
 
   // Register 4 supplies the plan location only. Its elevated Y datum is
   // intentionally ignored: the new wall begins at the actual site base.
   const rx = OUTER_RECEIVING_DATUM.rx + 1.5;
   const ry = OUTER_RECEIVING_DATUM.ry + 1.5;
 
+  buildContinuousRingBase(foundation, materials.pale, rx, ry);
+
   // The arch panels themselves form continuous bearing legs down to the
-  // foundation datum; no isolated pads or blocks remain beneath the arcade.
+  // raised ring datum; no isolated pads or blocks remain beneath the arcade.
   buildFirstStoreyArches(foundation, materials, rx, ry);
   buildFlushTravertinePiers(foundation, materials.pale, rx, ry);
   // Repeat the exact first-storey assembly as a second storey. Keeping it in
@@ -481,20 +545,23 @@ export function buildInnerWallFoundation(parent, materials) {
   // bearing course identical to the lower wall rather than using a redesigned variant.
   const secondStorey = new THREE.Group();
   secondStorey.name = "Inner wall | second storey | exact first-storey copy";
-  secondStorey.position.y = STORY_TOP;
+  secondStorey.position.y = STOREY_HEIGHT;
   buildFirstStoreyArches(secondStorey, materials, rx, ry);
   buildFlushTravertinePiers(secondStorey, materials.pale, rx, ry);
   foundation.add(secondStorey);
 
   foundation.userData = {
-    phase: "inner wall first storey",
-    storeyHeight: STORY_TOP - PANEL_BOTTOM,
+    phase: "inner wall ring base and first storey",
+    ringBaseBottomY: RING_BASE_BOTTOM,
+    ringBaseTopY: BASE_Y,
+    ringBaseHeight: RING_BASE_HEIGHT,
+    storeyHeight: STOREY_HEIGHT,
     standardArchSpring: STANDARD_SPRING,
     standardArchRise: STANDARD_RISE,
     entranceArchSpring: ENTRANCE_SPRING,
     entranceArchRise: ENTRANCE_RISE,
     pierAlignment: "radial partition axes at half-bay centres",
-    construction: "continuous first-storey masonry legs integrated to the ground foundation datum",
+    construction: "continuous first-storey masonry legs integrated to the continuous raised elliptical ring base",
     planDatum: "outside end of radial partition register 4, with 1.5 m receiving overlap",
     baseY: BASE_Y,
     firstStoreyTopY: STORY_TOP,
@@ -510,8 +577,8 @@ export function buildInnerWallFoundation(parent, materials) {
     entranceAxesDegrees: [0, 90, 180, 270],
     openings: "fully open through-arches; arch legs continue uninterrupted to the foundation datum; radial partitions remain visible behind them",
     secondStorey: {
-      baseY: PANEL_BOTTOM + STORY_TOP,
-      topY: PANEL_BOTTOM + STORY_TOP + (STORY_TOP - PANEL_BOTTOM),
+      baseY: PANEL_BOTTOM + STOREY_HEIGHT,
+      topY: PANEL_BOTTOM + STOREY_HEIGHT * 2,
       construction: "exact translated copy of the complete first-storey wall assembly, including matching arch proportions, brick archivolts, travertine imposts, flush ashlar piers and bearing course",
       cardinalEntrances: "four matching open three-bay portals aligned directly above the lower entrances"
     },
