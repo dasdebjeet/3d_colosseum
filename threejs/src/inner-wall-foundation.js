@@ -39,44 +39,45 @@ function orientOnEllipse(mesh, frame, radialDepth) {
 
 
 function buildFlushTravertinePiers(group, material, rx, ry) {
-  // The inner radiating walls used occasional travertine strengthening piers
-  // set flush into the tufa masonry. Keep these as full-height, full-depth
-  // inserts rather than projecting pilasters or decorative columns.
-  // Keep the pale insert narrow enough to sit on the masonry leg between
-  // adjacent arch openings; a broad block here intrudes into the clear arch.
+  // Roman strengthening piers are built as restrained ashlar courses,
+  // not as projecting classical columns. Every block remains flush with
+  // the tufa wall and the full radial depth remains structurally continuous.
   const pierWidth = 0.34;
   const pierHeight = STORY_TOP - PANEL_BOTTOM;
   const pierDepth = WALL_DEPTH;
   const bearingCount = 16;
+  const courseCount = 9;
+  const courseGap = 0.025;
+  const courseHeight = pierHeight / courseCount;
 
   for (let i = 0; i < bearingCount; i++) {
-    // The arch openings are centred on bay axes. Place strengthening piers
-    // half a bay off-axis, directly over the solid leg between openings.
     const angle = i * Math.PI * 2 / bearingCount + BAY_ANGLE / 2;
-    // The four cardinal openings remain clear; the nearest piers are beyond
-    // the three-bay entrance shoulders.
     if (ENTRANCE_AXES.some(axis => {
       const delta = Math.atan2(Math.sin(angle - axis), Math.cos(angle - axis));
       return Math.abs(delta) < BAY_ANGLE * 1.6;
     })) continue;
 
     const frame = ellipseFrame(rx, ry, angle);
-    const pier = new THREE.Mesh(
-      new THREE.BoxGeometry(pierWidth, pierHeight, pierDepth),
-      material
-    );
-    pier.name = `Inner wall | flush travertine strengthening pier ${i + 1}`;
-    orientOnEllipse(pier, frame, pierDepth);
-    pier.position.y = PANEL_BOTTOM + pierHeight / 2;
-    pier.castShadow = true;
-    pier.receiveShadow = true;
-    pier.userData = {
-      type: "flush travertine strengthening pier",
-      baseY: PANEL_BOTTOM,
-      topY: STORY_TOP,
-      construction: "full-depth insert, flush with tufa wall faces"
-    };
-    group.add(pier);
+    for (let courseIndex = 0; courseIndex < courseCount; courseIndex++) {
+      const blockHeight = courseHeight - courseGap;
+      const block = new THREE.Mesh(
+        new THREE.BoxGeometry(pierWidth, blockHeight, pierDepth),
+        material
+      );
+      block.name = `Inner wall | flush travertine ashlar pier ${i + 1} | course ${courseIndex + 1}`;
+      orientOnEllipse(block, frame, pierDepth);
+      block.position.y = PANEL_BOTTOM + courseIndex * courseHeight + courseHeight / 2;
+      block.castShadow = true;
+      block.receiveShadow = true;
+      block.userData = {
+        type: "flush travertine ashlar strengthening course",
+        pier: i + 1,
+        course: courseIndex + 1,
+        courseCount,
+        construction: "individual full-depth ashlar block, flush with tufa wall faces"
+      };
+      group.add(block);
+    }
   }
 }
 
