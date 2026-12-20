@@ -144,46 +144,30 @@ function annularWall(group,name,rx,ry,innerOffset,outerOffset,z0,z1,material,seg
     }
   }
 }
-function archRing(group,name,center,tangent,normal,width,rise,spring,depth,material,steps=32){
-  // Build a genuinely solid voussoir ring. The former hand-indexed surface
-  // shell left the curved crown without a reliably closed, triangulated
-  // section; at grazing angles it could read as a paper-thin/transparent cap.
-  // A closed 2D arch-ring profile extruded through the full gallery depth
-  // gives the intrados, extrados, both cheeks and both springing faces volume.
-  const half=width/2,thickness=1.65;
-  const profile=new THREE.Shape();
-  for(let i=0;i<=steps;i++){
-    const a=Math.PI-i*Math.PI/steps;
-    const x=half*Math.cos(a),y=spring+rise*Math.sin(a)+thickness;
-    if(i===0)profile.moveTo(x,y);else profile.lineTo(x,y);
+function archRing(group,name,center,tangent,normal,width,rise,spring,depth,material,steps=16){
+  const v=[],idx=[],half=width/2;
+  for(const side of [-1,1])for(const r of [0,1]){
+    // A deep voussoir ring: the extrados grows outward from the intrados,
+    // while the separate depth below gives the arch a real masonry barrel.
+    // Keep the extrados within the same span as the intrados. The former
+    // 820 mm widening at each end created short radial beam-like projections
+    // beyond the annular boundary in the northern top view.
+    const hw=half,h=rise+r*.82;
+    for(let i=0;i<=steps;i++){
+      const a=Math.PI*i/steps,u=hw*Math.cos(a),z=spring+h*Math.sin(a);
+      v.push(center.x+tangent.x*u+normal.x*side*depth/2,z,center.z+tangent.z*u+normal.z*side*depth/2);
+    }
   }
-  // Return along the intrados from the right springing to the left;
-  // reversing this order prevents a self-crossing diagonal across the crown.
-  for(let i=0;i<=steps;i++){
-    const a=Math.PI*i/steps;
-    profile.lineTo(half*Math.cos(a),spring+rise*Math.sin(a));
+  const n=steps+1,L=2*n,ix=(side,r,i)=>side*L+r*n+i,f=(a,b,c,d)=>idx.push(a,b,c,a,c,d);
+  for(let i=0;i<steps;i++){
+    f(ix(0,0,i),ix(0,0,i+1),ix(0,1,i+1),ix(0,1,i));
+    f(ix(1,0,i+1),ix(1,0,i),ix(1,1,i),ix(1,1,i+1));
+    f(ix(0,0,i),ix(1,0,i),ix(1,0,i+1),ix(0,0,i+1));
+    f(ix(0,1,i+1),ix(1,1,i+1),ix(1,1,i),ix(0,1,i));
   }
-  profile.closePath();
-  const geometry=new THREE.ExtrudeGeometry(profile,{
-    depth,bevelEnabled:false,curveSegments:steps,steps:1
-  });
-  geometry.translate(0,0,-depth/2);
-  const basis=new THREE.Matrix4().makeBasis(
-    tangent.clone().normalize(),
-    new THREE.Vector3(0,1,0),
-    normal.clone().negate().normalize()
-  );
-  geometry.applyMatrix4(basis);
-  geometry.translate(center.x,0,center.z);
-  geometry.computeVertexNormals();
-  geometry.computeBoundingSphere();
-  const arch=new THREE.Mesh(geometry,material);
-  arch.name=name;
-  arch.castShadow=true;
-  arch.receiveShadow=true;
-  group.add(arch);
-  arch.userData={type:"solid annular voussoir arch",construction:"closed 1.65 m thick extruded masonry ring",depth};
-  return arch;
+  f(ix(0,0,0),ix(0,1,0),ix(1,1,0),ix(1,0,0));
+  f(ix(0,0,steps),ix(1,0,steps),ix(1,1,steps),ix(0,1,steps));
+  return mesh(group,name,v,idx,material);
 }
 function buildAnnularGalleryEdge(group,name,rx,ry,offset,y,mats,openSector=null){
   // Low masonry parapets define the annular walking galleries. Their gaps
@@ -315,7 +299,7 @@ function buildArcadeStory(group,level,offsetY,mats){
   // while preserving the open arcade below it.
   // Seat the annular bearing wall into the top of its matching bearing
   // floor. The old +0.12 m start left a visible air gap above the slab.
-  const wallBottom=spring+2.15+1.65-.08;
+  const wallBottom=galleryZ+.12;
   const wallTop=galleryZ+.86;
   // A substantial 2.1 m annular parapet/bearing wall. It remains above the
   // arcade crown so the arch openings stay visibly open through the gallery.
@@ -341,7 +325,7 @@ function buildArcadeStory(group,level,offsetY,mats){
     const a=i*bayAngle;
     if(!isPierAllowed(a))continue;
     const t=tangentAt(rx,ry,a),n=normalAt(rx,ry,a),p=ellipse(rx,ry,a).addScaledVector(n,BEARING);
-    const pierTop=spring+1.73,pierBase=level===1?-.2:floorTop-12*RISE-.36;
+    const pierTop=spring+.15,pierBase=level===1?-.2:floorTop-12*RISE-.36;
     const pierHeight=pierTop-pierBase;
     const pierCenter=new THREE.Vector3(p.x,(pierTop+pierBase)/2,p.z);
     addBlock(group,`Ambulacrum L${level} | full-depth bearing pier ${i+1}`,
@@ -372,7 +356,7 @@ function buildArcadeStory(group,level,offsetY,mats){
     // Positive plan overlap at both ends; the full-depth extrados also lands
     // on pier heads raised to its springing elevation.
     const width=spacing+1.10;
-    archRing(group,`Ambulacrum L${level} | bay ${i+1} | 3.4 m deep voussoir arch`,c,tt,nn,width,2.15,spring,3.4,mats.concrete,32);
+    archRing(group,`Ambulacrum L${level} | bay ${i+1} | 2.6 m deep voussoir arch`,c,tt,nn,width,2.15,spring,2.6,mats.concrete,24);
     // The annular bearing wall already closes the spandrel above the crown.
     // Do not insert separate rectangular brick infill into the arch profile.
   }
