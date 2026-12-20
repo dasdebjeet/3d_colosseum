@@ -543,10 +543,11 @@ function isAtticLowerArchBay(bay) {
   return bay % 2 === 0;
 }
 
-function buildAtticBearingCourse(group, material, rx, ry, y, height, label) {
+function buildAtticBearingCourse(group, material, rx, ry, y, height, label, omittedBays = new Set()) {
   // Full-depth segmented elliptical courses tie both attic levels into
   // one load-bearing wall and clearly mark the level transition.
   for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
+    if (omittedBays.has(bay)) continue;
     const angle = bay * BAY_ANGLE;
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
     const span = tangentRadius * BAY_ANGLE + 0.16;
@@ -677,16 +678,28 @@ function buildAtticLevelBay(group, materials, rx, ry, bay, options = {}) {
 }
 
 function buildInnerWallAttic(group, materials, rx, ry) {
+  // The southern entrance is centred on bay 20 (90 degrees). Looking inward
+  // from the south, its left side follows increasing bay angles. Keep the
+  // first three wall bays beyond the entrance intact, then leave seven bays
+  // completely open through both attic levels and their binding courses.
+  const southernLeftOmissionStart = 25;
+  const southernLeftOmissionCount = 7;
+  const omittedSouthernLeftBays = new Set(
+    Array.from({ length: southernLeftOmissionCount }, (_, index) => southernLeftOmissionStart + index)
+  );
+
   buildAtticBearingCourse(
     group, materials.pale, rx, ry,
     ATTIC_WALL_BOTTOM + ATTIC_BAND_HEIGHT / 2,
     ATTIC_BAND_HEIGHT,
-    "lower binding course"
+    "lower binding course",
+    omittedSouthernLeftBays
   );
 
   // Lower attic level: openings are slightly smaller than half the width of
   // a standard arcade arch, with one solid bay between successive openings.
   for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
+    if (omittedSouthernLeftBays.has(bay)) continue;
     const angle = bay * BAY_ANGLE;
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
     const baySpan = tangentRadius * BAY_ANGLE + 0.14;
@@ -707,12 +720,14 @@ function buildInnerWallAttic(group, materials, rx, ry) {
     group, materials.pale, rx, ry,
     ATTIC_LEVEL_SPLIT,
     ATTIC_BAND_HEIGHT,
-    "inter-level binding course"
+    "inter-level binding course",
+    omittedSouthernLeftBays
   );
 
   // Upper attic level: a continuous row of small square windows, one in
   // every wall bay with no grouping or intervening solid bays.
   for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
+    if (omittedSouthernLeftBays.has(bay)) continue;
     buildAtticLevelBay(group, materials, rx, ry, bay, {
       bottom: ATTIC_LEVEL_TWO_BOTTOM,
       top: ATTIC_BODY_TOP,
@@ -727,7 +742,8 @@ function buildInnerWallAttic(group, materials, rx, ry) {
     group, materials.pale, rx, ry,
     ATTIC_BODY_TOP + ATTIC_BAND_HEIGHT / 2,
     ATTIC_BAND_HEIGHT,
-    "upper cornice"
+    "upper cornice",
+    omittedSouthernLeftBays
   );
 }
 
