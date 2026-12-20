@@ -356,3 +356,46 @@ Each preview below opens the original full-resolution PNG in the repository.
 [![Primary southern-side reference 5](./Screenshot%202026-12-18%20195646.png)](./Screenshot%202026-12-18%20195646.png)
 
 **Inspection workflow:** the `Prepare southern reference image previews` GitHub Actions workflow creates resized JPEG copies and a contact sheet as a downloadable artifact. The source PNGs remain unchanged. Use the resized artifact previews for visual inspection when direct repository image rendering is unavailable.
+
+
+## Primary wall-design references — 20 December 2026
+
+**New user-supplied wall reference set.** These nine original screenshots were added on 20 December 2026. Treat this set as the governing visual target for the inner receiving wall design; retain the December 18 southern-side images as separate contextual references. Do not infer exact dimensions from screenshots alone—use them to establish wall profile, storey transitions, opening rhythm, piers, caps/cornices and material treatment, then reconcile with the structural plans and existing coordinate system.
+
+### Wall reference 1 — Screenshot 2026-12-20 193627
+
+[Open original full-resolution PNG](./Screenshot%202026-12-20%20193627.png)
+
+### Wall reference 2 — Screenshot 2026-12-20 193747
+
+[Open original full-resolution PNG](./Screenshot%202026-12-20%20193747.png)
+
+### Wall reference 3 — Screenshot 2026-12-20 193834
+
+[Open original full-resolution PNG](./Screenshot%202026-12-20%20193834.png)
+
+### Wall reference 4 — Screenshot 2026-12-20 193849
+
+[Open original full-resolution PNG](./Screenshot%202026-12-20%20193849.png)
+
+### Wall reference 5 — Screenshot 2026-12-20 193856
+
+[Open original full-resolution PNG](./Screenshot%202026-12-20%20193856.png)
+
+### Wall reference 6 — Screenshot 2026-12-20 193912
+
+[Open original full-resolution PNG](./Screenshot%202026-12-20%20193912.png)
+
+### Wall reference 7 — Screenshot 2026-12-20 194004
+
+[Open original full-resolution PNG](./Screenshot%202026-12-20%20194004.png)
+
+### Wall reference 8 — Screenshot 2026-12-20 194104
+
+[Open original full-resolution PNG](./Screenshot%202026-12-20%20194104.png)
+
+### Wall reference 9 — Screenshot 2026-12-20 194118
+
+[Open original full-resolution PNG](./Screenshot%202026-12-20%20194118.png)
+
+The preview workflow also generates resized JPEGs and a contact sheet for this complete set. Inspect the originals for fine architectural detail; use previews for side-by-side comparison.
