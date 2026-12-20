@@ -222,7 +222,10 @@ function buildArcadeStory(group,level,offsetY,mats){
   const openSector=SOUTHERN_COLLAPSE;
   // Each arcade storey is tied to its own 12-row structural datum.
   // Keep the independent stacked-story offset separate and apply it once.
-  const storeyBase=(level-1)*12*RISE+offsetY;
+  // The bearing floor, radial partitions and gallery deck share one row-derived
+  // elevation. The previous (level - 1) offset placed each bearing floor one
+  // complete 12-row storey below its wall and circulation level.
+  const storeyBase=row*RISE+offsetY;
   const galleryZ=1.8+row*RISE+.04+offsetY;
   const spring=galleryZ-3, floorTop=1.84+storeyBase;
   // Complete the brown Level 2 and Level 3 central bearing bases through
