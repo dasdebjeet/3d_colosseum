@@ -97,6 +97,21 @@ jobs:
               threejs/src/intermediate-arcade.js)
                 groups[inner-wall]=1
                 groups[outer-wall]=1 ;;
+              threejs/src/outer-facade.js)
+                groups[outer-wall]=1 ;;
+              threejs/src/main.js)
+                # main.js is a composition root; classify its changed builder
+                # calls/imports rather than forcing every focused wall edit to full.
+                main_diff="$(git diff -U0 "$base" "$GITHUB_SHA" -- "$file")"
+                if grep -Eq 'buildOuterFacadeFirstStorey|buildOuterWallBase|buildIntermediateArcade' <<< "$main_diff"; then
+                  groups[outer-wall]=1
+                elif grep -Eq 'buildInnerWallFoundation|buildInnerStructure|buildSouthernInterior' <<< "$main_diff"; then
+                  groups[inner-wall]=1
+                elif grep -Eq 'buildArenaSystem|buildHypogeum' <<< "$main_diff"; then
+                  groups[arena]=1
+                else
+                  force_full=true
+                fi ;;
               .github/workflows/threejs-preview.yml|threejs/scripts/capture-visual-previews.mjs)
                 groups[outer-wall]=1 ;;
               *) force_full=true ;;
