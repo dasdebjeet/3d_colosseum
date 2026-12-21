@@ -117,8 +117,8 @@ function buildRadialGalleryWebs(
   const rise = 2.50;
   const floorEmbed = 0.28;
   const floorTop = 1.0;
-  const wallTopLocal = 12.0 - 0.84 + floorEmbed;
-  const webPositionY = floorTop - floorEmbed;
+  const wallTopLocal = 12.0 - 0.84;
+  const webPositionY = floorTop;
   const keyDepth = 0.24;
   const routeAxes = [0, Math.PI / 2, Math.PI, Math.PI * 1.5];
   const secondaryVomitoria = [0.62, 2.50];
@@ -251,7 +251,7 @@ function buildRadialGalleryWebs(
       clearSpringHeight: spring,
       clearArchRise: rise,
       bottomY: floorTop - floorEmbed,
-      topY: floorTop - floorEmbed + wallTopLocal,
+      topY: floorTop + wallTopLocal,
       bearingTopY: 12.16,
       keyedIntoAdjacentWalls: 0.12,
       separateCopingCourse: false,
