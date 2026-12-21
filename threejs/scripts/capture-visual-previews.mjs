@@ -31,7 +31,11 @@ const captureGroups = {
     "21-top-cardinal-stairs-structure-only", "22-top-cardinal-stairs-both-hidden",
     "23-cardinal-east-stair-junction", "24-cardinal-north-stair-junction",
     "25-cardinal-west-stair-junction", "26-cardinal-south-stair-junction"],
-  "exterior": ["04-exterior-oblique", "37-south-exterior", "38-south-forecourt-oblique"]
+  "exterior": ["04-exterior-oblique", "37-south-exterior", "38-south-forecourt-oblique"],
+  "outer-wall": ["46-outer-wall-north", "47-outer-wall-north-east", "48-outer-wall-east",
+    "49-outer-wall-south-east", "50-outer-wall-south", "51-outer-wall-south-west",
+    "52-outer-wall-west", "53-outer-wall-north-west", "54-outer-wall-aerial",
+    "55-outer-wall-low", "56-outer-wall-top"]
 };
 const fullCapture = requestedGroups.includes("full");
 const expectedCaptureNames = fullCapture ? null : [...new Set([
@@ -124,7 +128,57 @@ desktop.on("requestfailed", request => {
 
 try {
   await openPreview(desktop);
-  await capture(desktop, "01-exterior-front", "Full-HD viewport exterior camera, desktop");
+  if (requestedGroups.includes("outer-wall")) {
+    // Match the viewer's dedicated Outer wall capture mode: show only the
+    // outer façade group and site ground, hiding all inner architectural systems.
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.architecture.visible = true;
+      v.seating.visible = false;
+      v.structural.visible = false;
+      v.innerWall.visible = false;
+      v.arena.visible = false;
+      v.podium.visible = false;
+      v.hypogeum.visible = false;
+      v.groundMesh.visible = true;
+      for (const child of v.architecture.children) child.visible = child === v.outerFacade || child === v.groundMesh;
+      v.outerFacade.visible = true;
+      v.controls.enabled = false;
+      v.camera.up.set(0, 1, 0);
+      v.camera.fov = 38;
+      v.camera.updateProjectionMatrix();
+    });
+    const views = [
+      ["north", [0, -1], 258, 92, 18],
+      ["north-east", [0.707, -0.707], 258, 92, 18],
+      ["east", [1, 0], 258, 92, 18],
+      ["south-east", [0.707, 0.707], 258, 92, 18],
+      ["south", [0, 1], 258, 92, 18],
+      ["south-west", [-0.707, 0.707], 258, 92, 18],
+      ["west", [-1, 0], 258, 92, 18],
+      ["north-west", [-0.707, -0.707], 258, 92, 18],
+      ["aerial", [0.35, -0.45], 245, 190, 10],
+      ["low", [0, -1], 255, 28, 18],
+      ["top", [0.001, -0.001], 12, 390, 0]
+    ];
+    for (const [name, direction, radius, height, targetY] of views) {
+      await desktop.evaluate(({ direction, radius, height, targetY }) => {
+        const v = window.__colosseumVisualCapture;
+        v.controls.target.set(0, targetY, 0);
+        v.camera.position.set(direction[0] * radius, targetY + height, direction[1] * radius);
+        v.camera.lookAt(0, targetY, 0);
+        v.controls.update();
+        v.camera.updateProjectionMatrix();
+        v.controls.dispatchEvent({ type: "change" });
+      }, { direction, radius, height, targetY });
+      await desktop.waitForTimeout(300);
+      const fileName = "outer-wall-" + name;
+      await capture(desktop, ` ${String(46 + views.findIndex(view => view[0] === name)).padStart(2, "0")}-${fileName}`.trim(),
+        `Isolated outer wall capture · ${name.replaceAll("-", " ")} view`);
+    }
+  } else {
+    await capture(desktop, "01-exterior-front", "Full-HD viewport exterior camera, desktop");
+  }
 
   // Dedicated arena-interior visibility control: verify it exposes the
   // hypogeum without changing the current camera viewpoint.
