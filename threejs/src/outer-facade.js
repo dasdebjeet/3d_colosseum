@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { WALL_BAY_ANGLE, WALL_PIER_OFFSET_BAYS, isInSouthernLossSector, survivingWallArcs } from "./wall-geometry-register.js";
+import { WALL_BAY_ANGLE, WALL_PIER_OFFSET_BAYS, DOORWAY_AXES, isInSouthernLossSector, survivingWallArcs } from "./wall-geometry-register.js";
 
 const BAY_COUNT = 80;
 const BAY_ANGLE = WALL_BAY_ANGLE;
@@ -11,6 +11,8 @@ const PIER_WIDTH = 1.72;
 const ARCH_SPRING = 5.10;
 const ARCH_RISE = 4.20;
 const ARCH_BAND = 0.42;
+const MAIN_PORTAL_CLEAR_WIDTH = 12.0;
+const MAIN_PORTAL_JAMB_WIDTH = 2.2;
 
 function ellipseFrame(rx, ry, angle) {
   const point = new THREE.Vector3(rx * Math.cos(angle), 0, ry * Math.sin(angle));
@@ -38,22 +40,42 @@ function orientOnEllipse(mesh, frame, depth) {
   mesh.position.copy(frame.point).addScaledVector(frame.normal, depth / 2);
 }
 
-function annularCourse(group, name, rx, ry, depth, y0, y1, material, segments = 640) {
-  // Build only the surviving 210-degree arc. The missing 150-degree sector
-  // remains genuinely open instead of being bridged by a hidden full ring.
-  const [start, end] = survivingWallArcs()[0];
+function annularCourse(group, name, rx, ry, depth, y0, y1, material, segments = 640, continuousFoundation = false) {
   const shape = new THREE.Shape();
-  for (let i = 0; i <= segments; i++) {
-    const a = start + (end - start) * i / segments;
-    const x = (rx + depth / 2) * Math.cos(a);
-    const z = (ry + depth / 2) * Math.sin(a);
-    if (i === 0) shape.moveTo(x, z); else shape.lineTo(x, z);
+  if (continuousFoundation) {
+    // The buried bearing course follows the inner wall datum around the full
+    // ellipse. The collapse is expressed above this foundation level.
+    for (let i = 0; i <= segments; i++) {
+      const a = i / segments * Math.PI * 2;
+      const x = (rx + depth / 2) * Math.cos(a);
+      const z = (ry + depth / 2) * Math.sin(a);
+      if (i === 0) shape.moveTo(x, z); else shape.lineTo(x, z);
+    }
+    shape.closePath();
+    const hole = new THREE.Path();
+    for (let i = segments; i >= 0; i--) {
+      const a = i / segments * Math.PI * 2;
+      const x = (rx - depth / 2) * Math.cos(a);
+      const z = (ry - depth / 2) * Math.sin(a);
+      if (i === segments) hole.moveTo(x, z); else hole.lineTo(x, z);
+    }
+    hole.closePath();
+    shape.holes.push(hole);
+  } else {
+    // Upper masonry stops at the two collapse faces; no wall spans the ruin.
+    const [start, end] = survivingWallArcs()[0];
+    for (let i = 0; i <= segments; i++) {
+      const a = start + (end - start) * i / segments;
+      const x = (rx + depth / 2) * Math.cos(a);
+      const z = (ry + depth / 2) * Math.sin(a);
+      if (i === 0) shape.moveTo(x, z); else shape.lineTo(x, z);
+    }
+    for (let i = segments; i >= 0; i--) {
+      const a = start + (end - start) * i / segments;
+      shape.lineTo((rx - depth / 2) * Math.cos(a), (ry - depth / 2) * Math.sin(a));
+    }
+    shape.closePath();
   }
-  for (let i = segments; i >= 0; i--) {
-    const a = start + (end - start) * i / segments;
-    shape.lineTo((rx - depth / 2) * Math.cos(a), (ry - depth / 2) * Math.sin(a));
-  }
-  shape.closePath();
   const geometry = new THREE.ExtrudeGeometry(shape, {
     depth: y1 - y0,
     bevelEnabled: false,
@@ -114,10 +136,20 @@ function archBand(group, name, frame, clearWidth, material, steps = 32) {
   return addMesh(group, geometry, material, name);
 }
 
+function angularDistance(a, b) {
+  return Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+}
+
+function isMainPortalBay(angle, rx, ry) {
+  const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
+  const portalHalfAngle = Math.asin(Math.min(0.99, (MAIN_PORTAL_CLEAR_WIDTH / 2 + WALL_DEPTH / 2) / tangentRadius));
+  return DOORWAY_AXES.some(axis => angularDistance(angle, axis) < portalHalfAngle + BAY_ANGLE / 2);
+}
+
 function buildArchedBay(group, materials, rx, ry, bay) {
-  // Doorway centre follows the same integer-bay axis as the inner and intermediate walls.
+  // Reserve a three-bay-wide structural portal at each main stair axis.
   const angle = bay * BAY_ANGLE;
-  if (isInSouthernLossSector(angle)) return;
+  if (isInSouthernLossSector(angle) || isMainPortalBay(angle, rx, ry)) return;
   const frame = ellipseFrame(rx, ry, angle);
   const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
   const baySpan = tangentRadius * BAY_ANGLE + 0.12;
@@ -191,6 +223,47 @@ function buildArchedBay(group, materials, rx, ry, bay) {
   }
 }
 
+function buildMainStairPortals(group, materials, rx, ry) {
+  for (const [index, angle] of DOORWAY_AXES.entries()) {
+    const frame = ellipseFrame(rx, ry, angle);
+    const isRuinedSouth = isInSouthernLossSector(angle);
+    const jambHeight = isRuinedSouth ? 2.15 : ARCH_SPRING - BASE_Y;
+    const jambOffset = MAIN_PORTAL_CLEAR_WIDTH / 2 + MAIN_PORTAL_JAMB_WIDTH / 2;
+    const basis = new THREE.Matrix4().makeBasis(
+      frame.tangent, new THREE.Vector3(0, 1, 0), frame.normal
+    );
+    for (const side of [-1, 1]) {
+      const jamb = new THREE.Mesh(
+        new THREE.BoxGeometry(MAIN_PORTAL_JAMB_WIDTH, jambHeight, WALL_DEPTH + 0.24),
+        materials.travertine
+      );
+      jamb.name = `Outer façade | main stair portal ${index + 1} | ${isRuinedSouth ? "broken lower jamb" : "full-height bearing jamb"} | ${side < 0 ? "left" : "right"}`;
+      jamb.quaternion.setFromRotationMatrix(basis);
+      jamb.position.copy(frame.point).addScaledVector(frame.tangent, side * jambOffset);
+      jamb.position.y = BASE_Y + jambHeight / 2;
+      jamb.castShadow = true;
+      jamb.receiveShadow = true;
+      jamb.userData = {
+        type: "full-depth structural portal jamb",
+        foundationDatum: { bottomY: BASE_Y, footingBottomY: -0.2, footingTopY: BASE_Y },
+        clearPortalWidth: MAIN_PORTAL_CLEAR_WIDTH,
+        alignedWithInnerWallStair: true
+      };
+      group.add(jamb);
+    }
+    if (!isRuinedSouth) {
+      archBand(
+        group,
+        `Outer façade | main stair portal ${index + 1} | enlarged structural archivolt`,
+        frame,
+        MAIN_PORTAL_CLEAR_WIDTH,
+        materials.pale,
+        48
+      );
+    }
+  }
+}
+
 function buildEngagedColumns(group, materials, rx, ry) {
   const columnHeight = 8.35;
   const columnBottom = 2.05;
@@ -201,7 +274,7 @@ function buildEngagedColumns(group, materials, rx, ry) {
   for (let bay = 0; bay < BAY_COUNT; bay++) {
     // Engaged columns sit on half-bay axes, between aligned doorway centres.
     const angle = (bay + WALL_PIER_OFFSET_BAYS) * BAY_ANGLE;
-    if (isInSouthernLossSector(angle)) continue;
+    if (isInSouthernLossSector(angle) || isMainPortalBay(angle, rx, ry)) continue;
     const frame = ellipseFrame(rx, ry, angle);
     const basis = new THREE.Matrix4().makeBasis(
       frame.tangent, new THREE.Vector3(0, 1, 0), frame.normal
@@ -255,13 +328,14 @@ export function buildOuterFacadeFirstStorey(parent, materials, receivingDatum) {
   annularCourse(
     group,
     "Outer façade | first-storey lower plinth course",
-    rx, ry, WALL_DEPTH + 0.28, BASE_Y, BASE_Y + 0.62, materials.pale
+    rx, ry, WALL_DEPTH + 0.28, BASE_Y, BASE_Y + 0.62, materials.pale, 640, true
   );
 
   for (let bay = 0; bay < BAY_COUNT; bay++) {
     buildArchedBay(group, materials, rx, ry, bay);
   }
 
+  buildMainStairPortals(group, materials, rx, ry);
   buildEngagedColumns(group, materials, rx, ry);
 
   annularCourse(
@@ -284,8 +358,9 @@ export function buildOuterFacadeFirstStorey(parent, materials, receivingDatum) {
       rise: ARCH_RISE,
       archivoltBand: ARCH_BAND
     },
-    doorwayRegistration: "surviving arched openings are centred on shared integer-bay axes; engaged columns are on half-bay axes and do not obstruct the four cardinal sightlines",
-    southernDamage: "150-degree collapsed sector (195–345 degrees) is open through the plinth, arches, columns and bearing cornice; the remaining 210-degree façade arc is retained",
+    doorwayRegistration: "four 12 m clear stair portals share the inner wall cardinal axes and its -0.2 m to +1.0 m foundation datum; regular arches and half-bay columns are kept outside their clear spans",
+    mainStairPortals: "three surviving portals have full-height bearing jambs and enlarged archivolts; the southern portal retains its clear route and foundation with only broken lower jamb remnants and no reconstructed arch",
+    southernDamage: "150-degree upper-wall collapse (195–345 degrees) is open through the upper arches, columns and bearing cornice; the buried lower bearing course remains continuous like the inner wall foundation",
     engagedColumns: "80 semicircular Tuscan-order columns with stone bases and capitals",
     nextStages: ["second arched storey", "third arched storey", "attic with rectangular windows"]
   };
