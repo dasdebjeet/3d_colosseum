@@ -40,7 +40,7 @@ const captureGroups = {
     "60-middle-wall-south-east", "61-middle-wall-south", "62-middle-wall-south-west",
     "63-middle-wall-west", "64-middle-wall-north-west", "65-middle-wall-aerial",
     "66-middle-wall-low", "67-middle-wall-top", "68-middle-wall-circulation",
-    "69-outer-middle-wall-junction", "70-outer-middle-wall-passage"]
+    "69-outer-middle-wall-junction", "70-outer-middle-wall-passage", "71-outer-middle-wall-oblique"]
 };
 const fullCapture = requestedGroups.includes("full");
 const expectedCaptureNames = fullCapture ? null : [...new Set([
@@ -102,7 +102,7 @@ async function openPreview(page) {
 
 async function capture(page, name, description) {
   if (!shouldCapture(name)) return;
-  const viewportOnly = /^(02-section-cut|03-section-oblique|36-south-interior-structure|39-south-structural-inspection|40-north-structure-only|41-south-structure-only|07-cavea-tiers|08-radial-vaults-circulation|09-seating-substructure-detail|12-reference14-annular-circulation|13-reference14-seating-load|14-reference12-northern-vomitorium-seating|15-secondary-vomitoria-seating-exit|16-secondary-vomitoria-gallery-junction|17-secondary-vomitorium-inward-stair|10-plan-reference20|11-elevation-reference20|19-top-cardinal-stairs-both-layers|20-top-cardinal-stairs-seating-only|21-top-cardinal-stairs-structure-only|22-top-cardinal-stairs-both-hidden|23-cardinal-east-stair-junction|24-cardinal-north-stair-junction|25-cardinal-west-stair-junction|26-cardinal-south-stair-junction|27-hypogeum-plan|42-top-ring-base-junctions-structure-only|28-hypogeum-side-section|29-hypogeum-oblique|30-arena-hypogeum-section|31-arena-interior-view|43-inner-wall-north-elevation|44-inner-wall-interior-oblique|45-inner-wall-plan|69-outer-middle-wall-junction|70-outer-middle-wall-passage)$/.test(name);
+  const viewportOnly = /^(02-section-cut|03-section-oblique|36-south-interior-structure|39-south-structural-inspection|40-north-structure-only|41-south-structure-only|07-cavea-tiers|08-radial-vaults-circulation|09-seating-substructure-detail|12-reference14-annular-circulation|13-reference14-seating-load|14-reference12-northern-vomitorium-seating|15-secondary-vomitoria-seating-exit|16-secondary-vomitoria-gallery-junction|17-secondary-vomitorium-inward-stair|10-plan-reference20|11-elevation-reference20|19-top-cardinal-stairs-both-layers|20-top-cardinal-stairs-seating-only|21-top-cardinal-stairs-structure-only|22-top-cardinal-stairs-both-hidden|23-cardinal-east-stair-junction|24-cardinal-north-stair-junction|25-cardinal-west-stair-junction|26-cardinal-south-stair-junction|27-hypogeum-plan|42-top-ring-base-junctions-structure-only|28-hypogeum-side-section|29-hypogeum-oblique|30-arena-hypogeum-section|31-arena-interior-view|43-inner-wall-north-elevation|44-inner-wall-interior-oblique|45-inner-wall-plan|69-outer-middle-wall-junction|70-outer-middle-wall-passage|71-outer-middle-wall-oblique)$/.test(name);
   if (viewportOnly) {
     await page.locator("#viewport").screenshot({
       path: `${out}/${name}.png`,
@@ -328,6 +328,24 @@ try {
     await desktop.waitForTimeout(350);
     await capture(desktop, "70-outer-middle-wall-passage",
       "Lower close view through both first-storey arcades showing radial passage arches and continuous annular paving");
+    // Oblique inspection from the south-east: the offset camera exposes the
+    // depth of the two concentric arcades and the radial passage walls between
+    // them. Unlike the axial view, it makes the paving width and arch returns
+    // readable along the curved corridor rather than hiding them behind the
+    // near arcade piers.
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.camera.fov = 42;
+      v.camera.position.set(78, 28, 132);
+      v.controls.target.set(0, 5, 92);
+      v.controls.update();
+      v.camera.lookAt(0, 5, 92);
+      v.camera.updateProjectionMatrix();
+      v.controls.dispatchEvent({ type: "change" });
+    });
+    await desktop.waitForTimeout(400);
+    await capture(desktop, "71-outer-middle-wall-oblique",
+      "South-east oblique close inspection of both first-storey arcades, annular paving and radial passage arches");
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;
       v.outerWall.visible = false;
