@@ -40,7 +40,9 @@ const captureGroups = {
     "60-middle-wall-south-east", "61-middle-wall-south", "62-middle-wall-south-west",
     "63-middle-wall-west", "64-middle-wall-north-west", "65-middle-wall-aerial",
     "66-middle-wall-low", "67-middle-wall-top", "68-middle-wall-circulation",
-    "69-outer-middle-wall-junction", "70-outer-middle-wall-passage", "71-outer-middle-wall-oblique"]
+    "69-outer-middle-wall-junction", "70-outer-middle-wall-passage", "71-outer-middle-wall-oblique",
+    "72-middle-wall-pier-bases-north", "73-middle-wall-pier-bases-east",
+    "74-middle-wall-pier-bases-south", "75-middle-wall-pier-bases-west"]
 };
 const fullCapture = requestedGroups.includes("full");
 const expectedCaptureNames = fullCapture ? null : [...new Set([
@@ -346,6 +348,46 @@ try {
     await desktop.waitForTimeout(400);
     await capture(desktop, "71-outer-middle-wall-oblique",
       "South-east oblique close inspection of both first-storey arcades, annular paving and radial passage arches");
+    // Dedicated close inspection of the middle-wall pier feet. Four
+    // cardinal views isolate the middle arcade and aim below the impost line
+    // so projecting toe blocks cannot hide in a distant elevation.
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.outerFacade.visible = true;
+      for (const child of v.outerFacade.children) child.visible = child === v.middleWall;
+      v.middleWall.visible = true;
+      v.groundMesh.visible = false;
+      for (const child of v.middleWall.children) {
+        if (child.name.includes("annular corridor")) child.visible = true;
+        if (child.name.includes("radial corridor partition")) child.visible = false;
+      }
+      v.camera.fov = 30;
+      v.camera.up.set(0, 1, 0);
+      v.controls.enabled = false;
+      v.camera.updateProjectionMatrix();
+    });
+    const pierBaseViews = [
+      ["north", [0, 1], 132, 8],
+      ["east", [1, 0], 145, 8],
+      ["south", [0, -1], 132, 8],
+      ["west", [-1, 0], 145, 8]
+    ];
+    for (const [side, direction, radius, cameraY] of pierBaseViews) {
+      await desktop.evaluate(({ direction, radius, cameraY }) => {
+        const v = window.__colosseumVisualCapture;
+        const targetX = direction[0] * (radius - 50);
+        const targetZ = direction[1] * (radius - 50);
+        v.controls.target.set(targetX, 2.2, targetZ);
+        v.camera.position.set(direction[0] * radius, cameraY, direction[1] * radius);
+        v.camera.lookAt(targetX, 2.2, targetZ);
+        v.controls.update();
+        v.camera.updateProjectionMatrix();
+        v.controls.dispatchEvent({ type: "change" });
+      }, { direction, radius, cameraY });
+      await desktop.waitForTimeout(350);
+      await capture(desktop, `72-middle-wall-pier-bases-${side}`,
+        `Close ground-level inspection of middle-wall pier bases on the ${side} side; outer wall hidden`);
+    }
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;
       v.outerWall.visible = false;
