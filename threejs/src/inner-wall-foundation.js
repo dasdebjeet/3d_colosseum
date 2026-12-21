@@ -1066,6 +1066,7 @@ function makeOpenArchPanel(group, material, brickMaterial, impostMaterial, rx, r
 
 function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
   const useStandardArchesAtEntrances = options.useStandardArchesAtEntrances === true;
+  const archivoltMaterial = options.archivoltMaterial ?? materials.brick;
   // The shared doorway register keeps cardinal portals centred on the same
   // integer-bay axes used by the intermediate arcade and outer façade. The
   // jamb piers sit on the half-bay axes between adjacent openings.
@@ -1092,7 +1093,7 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
     const bayTone = 0.965 + ((bay * 7 + 2) % 9) * 0.009;
     bayTufa.color.multiplyScalar(bayTone);
     makeOpenArchPanel(
-      group, bayTufa, materials.brick, materials.pale, rx, ry, angle, span, openingWidth,
+      group, bayTufa, archivoltMaterial, materials.pale, rx, ry, angle, span, openingWidth,
       STANDARD_SPRING, STANDARD_RISE + ARCH_OPENING_EXPANSION,
       `Inner wall base | first storey | standard open arch | bay ${bay + 1}`
     );
@@ -1110,7 +1111,7 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
     const entranceTufa = materials.tufa.clone();
     entranceTufa.color.multiplyScalar(0.985 + entrance.index * 0.012);
     makeOpenArchPanel(
-      group, entranceTufa, materials.brick, materials.pale, rx, ry, angle, span, openingWidth,
+      group, entranceTufa, archivoltMaterial, materials.pale, rx, ry, angle, span, openingWidth,
       ENTRANCE_SPRING, ENTRANCE_RISE + ARCH_OPENING_EXPANSION,
       `Inner wall base | first storey | enlarged cardinal entrance arch ${entrance.index + 1}`,
       true
@@ -1526,7 +1527,8 @@ export function buildInnerWallFirstStorey(parent, materials, rx, ry, options = {
   buildFirstStoreyArches(group, wallMaterials, rx, ry, {
     survivingArc: options.survivingArc ?? null,
     storeyLabel: options.storeyLabel ?? "outer-first-storey",
-    upperCourseMaterial: wallMaterials.pale
+    upperCourseMaterial: wallMaterials.pale,
+    archivoltMaterial: options.materialStyle === "outer-facade" ? wallMaterials.pale : wallMaterials.brick
   });
   buildProjectingTravertinePiers(group, wallMaterials.pale, rx, ry, {
     survivingArc: options.survivingArc ?? null,
