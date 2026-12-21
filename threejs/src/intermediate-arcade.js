@@ -158,6 +158,9 @@ function radialCorridorPartitions(group, name, innerRx, innerRy, outerRx, outerR
       (outerRx - innerRx) * Math.cos(angle),
       (outerRy - innerRy) * Math.sin(angle)
     );
+    // Let each partition key 12 cm into both neighbouring concentric walls.
+    // The overlap is buried inside their masonry, avoiding a visible butt seam.
+    const keyedDepth = depth + 0.24;
 
     // Keep the four principal stair axes and both secondary vomitoria clear.
     const routeAngles = [0, Math.PI / 2, Math.PI, Math.PI * 1.5, 0.62, 2.50];
@@ -187,11 +190,11 @@ function radialCorridorPartitions(group, name, innerRx, innerRy, outerRx, outerR
     shape.holes.push(opening);
 
     const geometry = new THREE.ExtrudeGeometry(shape, {
-      depth,
+      depth: keyedDepth,
       bevelEnabled: false,
       curveSegments: 20
     });
-    geometry.translate(0, 0, -depth / 2);
+    geometry.translate(0, 0, -keyedDepth / 2);
 
     const mesh = new THREE.Mesh(geometry, material);
     mesh.name = name + " | radial partition bay " + (bay + 1) + " | arched passage";
@@ -217,7 +220,7 @@ function radialCorridorPartitions(group, name, innerRx, innerRy, outerRx, outerR
         radialX / depth,
         0,
         radialZ / depth
-      ).multiplyScalar(side * (depth / 2 + revealThickness / 2)));
+      ).multiplyScalar(side * (keyedDepth / 2 + revealThickness / 2)));
       reveal.rotation.y = mesh.rotation.y;
       reveal.castShadow = true;
       reveal.receiveShadow = true;
