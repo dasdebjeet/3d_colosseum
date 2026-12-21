@@ -97,6 +97,82 @@ function annularCorridorFloor(group, name, outerRx, outerRy, innerRx, innerRy, m
   return floor;
 }
 
+
+function radialCorridorPartitions(group, name, innerRx, innerRy, outerRx, outerRy, material) {
+  // Radial walls key the middle arcade into the neighbouring concentric wall.
+  // Their half-bay axes sit beneath the existing wall piers; the arched
+  // through-openings preserve movement around the annular corridors.
+  const bayAngle = Math.PI * 2 / 80;
+  const start = THREE.MathUtils.degToRad(SURVIVING_ARC[0]);
+  const end = THREE.MathUtils.degToRad(SURVIVING_ARC[1]);
+  const depth = Math.hypot(outerRx - innerRx, outerRy - innerRy);
+  const wallWidth = 2.65;
+  const wallHeight = 5.6;
+  const openingHalf = 0.92;
+  const spring = 2.55;
+  const rise = 0.92;
+
+  for (let bay = 0; bay < 80; bay++) {
+    const angle = (bay + 0.5) * bayAngle;
+    if (angle < start || angle > end) continue;
+
+    // Keep the four principal stair axes and both secondary vomitoria clear.
+    const routeAngles = [0, Math.PI / 2, Math.PI, Math.PI * 1.5, 0.62, 2.50];
+    const tangentRadius = Math.hypot(
+      (innerRx + outerRx) * 0.5 * Math.sin(angle),
+      (innerRy + outerRy) * 0.5 * Math.cos(angle)
+    );
+    const nearRoute = routeAngles.some(route => {
+      const delta = Math.atan2(Math.sin(angle - route), Math.cos(angle - route));
+      return Math.abs(delta) < Math.asin(Math.min(0.99, 3.35 / tangentRadius)) + bayAngle * 0.5;
+    });
+    if (nearRoute) continue;
+
+    const shape = new THREE.Shape();
+    shape.moveTo(-wallWidth / 2, 0);
+    shape.lineTo(wallWidth / 2, 0);
+    shape.lineTo(wallWidth / 2, wallHeight);
+    shape.lineTo(-wallWidth / 2, wallHeight);
+    shape.closePath();
+
+    const opening = new THREE.Path();
+    opening.moveTo(-openingHalf, -0.04);
+    opening.lineTo(-openingHalf, spring);
+    opening.quadraticCurveTo(0, spring + rise, openingHalf, spring);
+    opening.lineTo(openingHalf, -0.04);
+    opening.closePath();
+    shape.holes.push(opening);
+
+    const geometry = new THREE.ExtrudeGeometry(shape, {
+      depth,
+      bevelEnabled: false,
+      curveSegments: 20
+    });
+    geometry.translate(0, 0, -depth / 2);
+
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.name = name + " | radial partition bay " + (bay + 1) + " | arched passage";
+    mesh.position.set(
+      (innerRx + outerRx) * 0.5 * Math.cos(angle),
+      1.0,
+      (innerRy + outerRy) * 0.5 * Math.sin(angle)
+    );
+    // Local extrusion axis becomes the ellipse's outward radial direction.
+    mesh.rotation.y = Math.PI / 2 - angle;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    mesh.userData = {
+      type: "radial masonry partition",
+      bay: bay + 1,
+      opening: "arched through-passage",
+      bottomY: 1.0,
+      topY: 1.0 + wallHeight,
+      connectsConcentricWalls: true
+    };
+    group.add(mesh);
+  }
+}
+
 export function buildIntermediateArcade(parent, materials, receivingDatum) {
   const group = new THREE.Group();
   group.name = "Middle wall | independent first-storey circulation arcade";
@@ -135,6 +211,29 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
     outerWallRx - halfOuterBearingDepth, outerWallRy - halfOuterBearingDepth,
     rx + halfMiddleDepth, ry + halfMiddleDepth,
     materials.concrete
+  );
+
+
+  // Radial partitions turn the two paved annular strips into real circulation
+  // galleries. Each wall keys into adjacent concentric masonry and retains an
+  // arched through-route; the principal stair and vomitorium axes stay clear.
+  radialCorridorPartitions(
+    group,
+    "Middle wall | inner radial corridor partition",
+    innerWallRx + halfInnerBearingDepth,
+    innerWallRy + halfInnerBearingDepth,
+    rx - halfMiddleDepth,
+    ry - halfMiddleDepth,
+    materials.tufa
+  );
+  radialCorridorPartitions(
+    group,
+    "Middle wall | outer radial corridor partition",
+    rx + halfMiddleDepth,
+    ry + halfMiddleDepth,
+    outerWallRx - halfOuterBearingDepth,
+    outerWallRy - halfOuterBearingDepth,
+    materials.tufa
   );
 
   const wall = buildInnerWallFirstStorey(group, materials, rx, ry, {
