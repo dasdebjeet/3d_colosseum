@@ -147,6 +147,10 @@ try {
       v.groundMesh.visible = true;
       for (const child of v.architecture.children) child.visible = child === v.outerFacade || child === v.groundMesh;
       v.outerFacade.visible = true;
+      // The monumental façade and intermediate arcade are sibling children
+      // inside the shared outerFacade assembly. Hide the middle wall here so
+      // this scope tests only the outer wall and its own bearing base.
+      for (const child of v.outerFacade.children) child.visible = child === v.outerWall;
       v.controls.enabled = false;
       v.camera.up.set(0, 1, 0);
       v.camera.fov = 38;
