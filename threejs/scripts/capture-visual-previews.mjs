@@ -394,12 +394,11 @@ try {
     // the pier shaft, so this view looks diagonally across the floor junction.
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;
-      const target = new THREE.Vector3(71.8, 2.0, 60.5);
-      v.controls.target.copy(target);
+      v.controls.target.set(71.8, 2.0, 60.5);
       v.camera.position.set(91.0, 5.2, 76.5);
       v.camera.up.set(0, 1, 0);
       v.camera.fov = 28;
-      v.camera.lookAt(target);
+      v.camera.lookAt(71.8, 2.0, 60.5);
       v.controls.update();
       v.camera.updateProjectionMatrix();
       v.controls.dispatchEvent({ type: "change" });
