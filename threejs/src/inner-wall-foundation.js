@@ -191,7 +191,7 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
   // The pier is a real projecting masonry mass on both faces, not a flush
   // strip hidden inside the receiving-wall thickness. The four stair portals
   // retain their full three-bay clear width; only their two jamb piers remain.
-  const pierWidth = 1.50;
+  const pierWidth = 2.0;
   const pierDepth = WALL_DEPTH + 0.12; // key the pier deeply into the wall core; only 0.06 m remains proud on each face
   const pierHeight = STORY_TOP - PANEL_BOTTOM;
   const courseCount = 8;
