@@ -176,13 +176,13 @@ function orientCenteredOnEllipse(mesh, frame) {
   mesh.position.copy(frame.point);
 }
 
-function buildProjectingTravertinePiers(group, material, rx, ry) {
+function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
   // Every arcade opening is carried by a substantial radial-axis pier.
   // The pier is a real projecting masonry mass on both faces, not a flush
   // strip hidden inside the receiving-wall thickness. The four stair portals
   // retain their full three-bay clear width; only their two jamb piers remain.
-  const pierWidth = 1.02;
-  const pierDepth = WALL_DEPTH + 0.30; // recess most of the pier into the wall core; only 0.15 m remains proud on each face
+  const pierWidth = 1.20;
+  const pierDepth = WALL_DEPTH + 0.48; // recess most of the pier into the wall core; only 0.15 m remains proud on each face
   const pierHeight = STORY_TOP - PANEL_BOTTOM;
   const courseCount = 8;
   const courseGap = 0.035;
@@ -198,6 +198,25 @@ function buildProjectingTravertinePiers(group, material, rx, ry) {
       return Math.abs(delta) < BAY_ANGLE * 1.5 - 1e-5;
     });
     if (!insideStairPortal) supports.push({ index: i + 1, frame: ellipseFrame(rx, ry, angle) });
+  }
+
+  // The lower arcade keeps each three-bay entrance completely clear. On the
+  // second storey those same spans contain three regular arches, so their two
+  // internal arch junctions need their own bearing piers. Place one at each
+  // half-bay axis, directly over the lower entrance shoulders, without
+  // narrowing or filling any of the four ground-level doorways.
+  if (options.restoreEntranceIntermediatePiers === true) {
+    for (let entranceIndex = 0; entranceIndex < ENTRANCE_AXES.length; entranceIndex++) {
+      const axis = ENTRANCE_AXES[entranceIndex];
+      for (const side of [-1, 1]) {
+        const angle = axis + side * BAY_ANGLE * 0.5;
+        supports.push({
+          index: `entrance ${entranceIndex + 1} inner pier ${side < 0 ? "A" : "B"}`,
+          frame: ellipseFrame(rx, ry, angle),
+          entranceIntermediate: true
+        });
+      }
+    }
   }
 
   // Use instancing for the repeated stonework: the 72 structural piers remain
@@ -264,7 +283,7 @@ function buildProjectingTravertinePiers(group, material, rx, ry) {
     finish: "eight alternating dressed travertine block courses with recessed joints",
     count: supports.length,
     courseCount,
-    construction: "full-height load-bearing piers keyed into the receiving wall, with only 0.15 m projection beyond each wall face"
+    construction: "thickened full-height load-bearing piers keyed into the receiving wall, with 0.24 m projection beyond each wall face; second-storey entrance piers restore the two missing intermediate arch bearings at every cardinal portal"
   };
   group.add(shaft);
 
@@ -1136,7 +1155,7 @@ export function buildInnerWallFoundation(parent, materials) {
     upperCourseOnTop: true,
     storeyLabel: "second-storey"
   });
-  buildProjectingTravertinePiers(secondStorey, wallMaterials.pale, rx, ry);
+  buildProjectingTravertinePiers(secondStorey, wallMaterials.pale, rx, ry, { restoreEntranceIntermediatePiers: true });
   foundation.add(secondStorey);
 
   // A shorter brick attic rises from the second arcade's full-depth crown.
@@ -1178,7 +1197,7 @@ export function buildInnerWallFoundation(parent, materials) {
       topY: PANEL_BOTTOM + STOREY_HEIGHT * 2,
       paddingHeight: SECOND_STOREY_COMBINED_PADDING_HEIGHT,
       construction: "translated copy of the first-storey arches, brick archivolts, travertine imposts and flush ashlar piers, capped by a taller travertine bearing course",
-      cardinalEntrances: "four matching open three-bay portals aligned directly above the lower entrances"
+      cardinalEntrances: "four matching open three-bay portals aligned directly above the lower entrances; each portal has two restored intermediate bearing piers between its three arches"
     },
     attic: {
       baseY: ATTIC_WALL_BOTTOM,
