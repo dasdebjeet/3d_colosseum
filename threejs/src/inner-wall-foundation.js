@@ -1777,6 +1777,11 @@ export function buildInnerWallFirstStorey(parent, materials, rx, ry, options = {
     survivingArc: options.survivingArc ?? null,
     columnOrder: options.columnOrder,
     pierWidth: options.pierWidth,
+    // Forward wall-specific bearing details into the shared pier builder.
+    // The monumental outer façade keeps its compact stepped bases, while the
+    // intermediate circulation arcade stops its shafts at the floor datum.
+    restoreFirstStoreyPierBase: options.restoreFirstStoreyPierBase === true,
+    stopPierShaftAtBearingDatum: options.stopPierShaftAtBearingDatum === true,
     bothColumnFaces: options.bothColumnFaces === true,
     columnLabel: options.columnLabel
   });
