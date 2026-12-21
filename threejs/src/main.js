@@ -5,6 +5,7 @@ import { buildRadialSupports } from "./radial-supports.js";
 import { buildSouthernInterior } from "./southern-interior.js";
 import { buildArenaSystem } from "./arena-system.js";
 import { buildInnerWallFoundation } from "./inner-wall-foundation.js";
+import { OUTER_RECEIVING_DATUM, WALL_REGISTER } from "./wall-geometry-register.js";
 
 // Three.js expects every BufferGeometry to expose a morphAttributes map.
 // Some procedural geometry paths supply null; these meshes have no morph
@@ -182,6 +183,51 @@ function annularWall(group, name, rx, ry, thickness, z0, z1, material, segments=
   const mesh=addMesh(group,geometry,material,name);
   mesh.position.y=z0;
   return mesh;
+}
+function buildOuterWallBase(group, materials) {
+  // Match the existing inner receiving-wall base: 3.0 m radial width,
+  // 1.2 m height, and the same site datum. Keep a full 3.0 m clear gap
+  // between the two continuous elliptical bearing rings.
+  const baseWidth = WALL_REGISTER.wallDepth + 0.20;
+  const clearGap = baseWidth;
+  const innerWallCenterRx = OUTER_RECEIVING_DATUM.rx + 1.5;
+  const innerWallCenterRy = OUTER_RECEIVING_DATUM.ry + 1.5;
+  const innerBaseOuterRx = innerWallCenterRx + baseWidth / 2;
+  const innerBaseOuterRy = innerWallCenterRy + baseWidth / 2;
+  const outerBaseOuterRx = innerBaseOuterRx + clearGap + baseWidth;
+  const outerBaseOuterRy = innerBaseOuterRy + clearGap + baseWidth;
+  const baseBottom = -0.2;
+  const baseTop = 1.0;
+
+  const base = annularWall(
+    group,
+    "Outer wall | continuous elliptical ground-bearing base",
+    outerBaseOuterRx,
+    outerBaseOuterRy,
+    baseWidth,
+    baseBottom,
+    baseTop,
+    materials.pale,
+    640
+  );
+  base.userData = {
+    type: "continuous elliptical outer-wall bearing base",
+    construction: "one uninterrupted annular masonry footing; no detached pads",
+    baseWidth,
+    clearGapToInnerWallBase: clearGap,
+    bottomY: baseBottom,
+    topY: baseTop,
+    innerBoundary: {
+      rx: outerBaseOuterRx - baseWidth,
+      ry: outerBaseOuterRy - baseWidth
+    },
+    outerBoundary: {
+      rx: outerBaseOuterRx,
+      ry: outerBaseOuterRy
+    },
+    alignment: "same ground datum and bearing height as the existing inner-wall ring base"
+  };
+  return base;
 }
 function makeArch(group, name, center, tangent, normal, width, rise, springY, depth, material, steps=24) {
   const verts=[], indices=[];
@@ -845,6 +891,7 @@ function site() {
   buildInnerStructure(structural, mats); buildRadialSupports(structural, mats);
   buildSouthernInterior(structural, mats);
   buildInnerWallFoundation(innerWall, mats);
+  buildOuterWallBase(outerFacade, mats);
   cavea();
   const arenaSystem=buildArenaSystem(architecture,mats);
   hypogeum=arenaSystem.hypogeum;
