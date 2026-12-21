@@ -343,24 +343,31 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
   };
   group.add(shaft);
 
-  const capital = new THREE.InstancedMesh(
-    new THREE.BoxGeometry(pierWidth + 0.10, 0.72, pierDepth + 0.10),
-    material,
-    supports.length
-  );
-  capital.name = "Inner wall | projecting travertine pier impost capitals";
-  supports.forEach(({ frame }, slot) =>
-    setInstance(capital, slot, frame, PANEL_BOTTOM + STANDARD_SPRING - 0.12)
-  );
-  capital.instanceMatrix.needsUpdate = true;
-  capital.castShadow = true;
-  capital.receiveShadow = true;
-  capital.userData = {
-    type: "travertine pier impost capitals",
-    count: supports.length,
-    construction: "stepped load-transfer capitals beneath the brick archivolt springing"
-  };
-  group.add(capital);
+  // Three shallow, stepped travertine courses form a readable impost
+  // profile at each arch springing instead of one oversized plain block.
+  const impostCourses = [
+    { name: "lower neck", width: pierWidth + 0.08, depth: pierDepth + 0.08, height: 0.16, y: PANEL_BOTTOM + STANDARD_SPRING - 0.40 },
+    { name: "projecting echinus", width: pierWidth + 0.30, depth: pierDepth + 0.30, height: 0.28, y: PANEL_BOTTOM + STANDARD_SPRING - 0.18 },
+    { name: "upper abacus", width: pierWidth + 0.46, depth: pierDepth + 0.46, height: 0.16, y: PANEL_BOTTOM + STANDARD_SPRING + 0.04 }
+  ];
+  for (const course of impostCourses) {
+    const impost = new THREE.InstancedMesh(
+      new THREE.BoxGeometry(course.width, course.height, course.depth),
+      material,
+      supports.length
+    );
+    impost.name = "Inner wall | travertine pier impost " + course.name;
+    supports.forEach(({ frame }, slot) => setInstance(impost, slot, frame, course.y));
+    impost.instanceMatrix.needsUpdate = true;
+    impost.castShadow = true;
+    impost.receiveShadow = true;
+    impost.userData = {
+      type: "stepped travertine arch impost course",
+      count: supports.length,
+      construction: "distinct dressed-stone bearing course in a three-step arch springing capital"
+    };
+    group.add(impost);
+  }
 
   // Engaged Roman-order columns give each arcade pier a legible profile.
   // Their fluted shafts project from both wall faces while remaining embedded
@@ -436,9 +443,19 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
     PANEL_BOTTOM + 0.94
   );
   makeColumnInstances(
-    "Inner wall | engaged column capitals",
-    new THREE.CylinderGeometry(0.92, 0.78, 0.34, 48, 1, false),
-    STORY_TOP - 0.54
+    "Inner wall | engaged column necking rings",
+    new THREE.CylinderGeometry(0.80, 0.80, 0.12, 48, 1, false),
+    STORY_TOP - 0.75
+  );
+  makeColumnInstances(
+    "Inner wall | engaged column flared capitals",
+    new THREE.CylinderGeometry(1.00, 0.80, 0.30, 48, 1, false),
+    STORY_TOP - 0.53
+  );
+  makeColumnInstances(
+    "Inner wall | engaged column abaci",
+    new THREE.CylinderGeometry(1.08, 1.00, 0.14, 48, 1, false),
+    STORY_TOP - 0.31
   );
 
 }
