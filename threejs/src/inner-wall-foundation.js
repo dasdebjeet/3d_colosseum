@@ -357,40 +357,9 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
     ? RING_BASE_BOTTOM + pierFootHeight / 2
     : PANEL_BOTTOM + 0.34;
   if (isFirstStorey) {
-    // Raise the moulded base above the ring's top surface. The previous
-    // profile was almost fully buried inside the 1.2 m annular foundation,
-    // leaving only a 0.12 m reveal. This taller four-course plinth is visibly
-    // stepped like the upper cornice and overlaps the pier shaft securely.
-    const baseCourses = [
-      // Keep the first-storey plinth as a compact architectural base rather
-      // than a broad pad. Each lower course projects no more than 5 cm per
-      // side beyond the pier; the upper courses step back into its footprint.
-      { label: "lower spread", width: pierWidth + 0.10, depth: pierDepth + 0.10, height: 0.46 },
-      { label: "lower moulding", width: pierWidth + 0.06, depth: pierDepth + 0.06, height: 0.44 },
-      { label: "upper moulding", width: pierWidth + 0.02, depth: pierDepth + 0.02, height: 0.40 },
-      { label: "shaft transition", width: pierWidth, depth: pierDepth, height: 0.50 }
-    ];
-    let courseBottom = RING_BASE_BOTTOM;
-    for (const course of baseCourses) {
-      const mesh = new THREE.InstancedMesh(
-        new THREE.BoxGeometry(course.width, course.height, course.depth),
-        material,
-        supports.length
-      );
-      mesh.name = `Inner wall | first-storey pier base | ${course.label}`;
-      const centerY = courseBottom + course.height / 2;
-      supports.forEach(({ frame }, slot) => setInstance(mesh, slot, frame, centerY));
-      mesh.instanceMatrix.needsUpdate = true;
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      mesh.userData = {
-        type: "stepped first-storey travertine pier base course",
-        count: supports.length,
-        construction: "four-course projecting moulded base, widening downward; lower courses key through the annular ring and upper courses rise visibly above its top surface into the pier shaft"
-      };
-      group.add(mesh);
-      courseBottom += course.height;
-    }
+    // First-storey pier shafts continue directly through the annular bearing
+    // ring to the foundation datum. Do not add separate projecting plinth or
+    // pad courses at the bottom: the exposed shaft footprint is the base.
   } else {
     const foot = new THREE.InstancedMesh(
       new THREE.BoxGeometry(pierWidth + 0.12, pierFootHeight, pierDepth + 0.12),
