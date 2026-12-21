@@ -163,6 +163,7 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
     standardOpeningRatio: 0.64,
     bothColumnFaces: true,
     profiledBothFaces: true,
+    continuousBearingCourse: true,
     columnLabel: "Middle wall",
     storeyLabel: "middle-circulation-first-storey"
   });
