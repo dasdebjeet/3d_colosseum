@@ -1175,7 +1175,10 @@ function buildUpperStringcourse(
         );
         dummy.position.copy(frame.point)
           .addScaledVector(frame.normal, side * WALL_DEPTH / 2);
-        dummy.position.y = PANEL_BOTTOM + STOREY_HEIGHT - 0.98;
+        // Keep the moulding's upper arris 20 mm below the bearing-course
+        // top. Coplanar faces here caused the visible patchwork/z-fighting
+        // across the crown when viewed from above.
+        dummy.position.y = PANEL_BOTTOM + STOREY_HEIGHT - 1.00;
         dummy.quaternion.setFromRotationMatrix(basis);
         dummy.scale.set(1, 1, span);
         dummy.updateMatrix();
