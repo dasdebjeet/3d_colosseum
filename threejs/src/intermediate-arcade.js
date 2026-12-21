@@ -252,6 +252,29 @@ function radialCorridorPartitions(group, name, innerRx, innerRy, outerRx, outerR
       group.add(reveal);
     }
 
+    // The radial partition's upper edge is exposed in the open annular
+    // span between the two concentric arcades. Finish that edge with a
+    // restrained travertine coping stone; its ends key beneath the arcade
+    // crown courses so no raw tufa top face remains visible.
+    const copingHeight = 0.18;
+    const coping = new THREE.Mesh(
+      new THREE.BoxGeometry(wallWidth + 0.16, copingHeight, keyedDepth),
+      revealMaterial
+    );
+    coping.name = name + " | travertine radial partition coping | bay " + (bay + 1);
+    coping.position.copy(mesh.position);
+    coping.position.y = 1.0 - floorEmbedDepth + wallHeight + copingHeight / 2;
+    coping.rotation.y = mesh.rotation.y;
+    coping.castShadow = true;
+    coping.receiveShadow = true;
+    coping.userData = {
+      type: "radial partition travertine coping",
+      construction: "single restrained cap course, keyed beneath adjoining arcade crown courses",
+      bay: bay + 1,
+      height: copingHeight
+    };
+    group.add(coping);
+
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     mesh.userData = {
