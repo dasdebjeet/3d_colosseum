@@ -180,7 +180,8 @@ try {
     await capture(desktop, "01-exterior-front", "Full-HD viewport exterior camera, desktop");
   }
 
-  if (!requestedGroups.includes("outer-wall")) {
+  const hasNonOuterCaptureGroups = fullCapture || requestedGroups.some(group => group !== "outer-wall");
+  if (hasNonOuterCaptureGroups) {
   // Dedicated arena-interior visibility control: verify it exposes the
   // hypogeum without changing the current camera viewpoint.
   const beforeInteriorState = await desktop.evaluate(() => ({
