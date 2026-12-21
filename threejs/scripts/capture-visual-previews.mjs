@@ -45,7 +45,7 @@ const captureGroups = {
     "74-middle-wall-pier-bases-south", "75-middle-wall-pier-bases-west",
     "76-middle-wall-pier-base-oblique", "77-middle-wall-only-side",
     "78-middle-wall-first-storey-plan", "79-outer-middle-first-storey-web-junction",
-    "80-middle-wall-pier-foot-no-plinths"]
+    "80-middle-wall-pier-foot-no-plinths", "81-outer-middle-first-storey-entablature"]
 };
 const fullCapture = requestedGroups.includes("full");
 const expectedCaptureNames = fullCapture ? null : [...new Set([
@@ -496,6 +496,14 @@ try {
     // and that no separate coping pads project above the crown bearing.
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;
+      v.architecture.visible = true;
+      v.seating.visible = false;
+      v.structural.visible = false;
+      v.innerWall.visible = false;
+      v.arena.visible = false;
+      v.podium.visible = false;
+      v.hypogeum.visible = false;
+      v.outerFacade.visible = true;
       v.outerWall.visible = true;
       v.middleWall.visible = true;
       v.groundMesh.visible = false;
@@ -510,7 +518,7 @@ try {
     });
     await desktop.waitForTimeout(450);
     await capture(desktop, "79-outer-middle-first-storey-web-junction",
-      "Close oblique inspection of both first-storey arcades, open annular corridors, keyed wall junctions and flush top bearing");
+      "Isolated outer and middle first-storey walls with corridor floors; seating and radial structure hidden so wall junctions and crown bearings are visible without duplicated cavea geometry");
 
     // Isolate the middle arcade pier feet from the radial vault ribs. This proves
     // that the middle wall has no separate projecting base plinths while
@@ -536,6 +544,35 @@ try {
     await desktop.waitForTimeout(450);
     await capture(desktop, "80-middle-wall-pier-foot-no-plinths",
       "Close oblique middle-wall pier-foot inspection; verify flush shafts and no projecting base plinths");
+
+    // Inspect the new first-storey entablatures at working height. Only the
+    // two annular wall assemblies and their corridor floors remain visible.
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.architecture.visible = true;
+      v.seating.visible = false;
+      v.structural.visible = false;
+      v.innerWall.visible = false;
+      v.arena.visible = false;
+      v.podium.visible = false;
+      v.hypogeum.visible = false;
+      v.outerFacade.visible = true;
+      v.outerWall.visible = true;
+      v.middleWall.visible = true;
+      v.groundMesh.visible = false;
+      v.camera.up.set(0, 1, 0);
+      v.camera.fov = 30;
+      v.controls.enabled = false;
+      v.controls.target.set(71.8, 11.7, 60.5);
+      v.camera.position.set(96, 25, 88);
+      v.camera.lookAt(71.8, 11.7, 60.5);
+      v.controls.update();
+      v.camera.updateProjectionMatrix();
+      v.controls.dispatchEvent({ type: "change" });
+    });
+    await desktop.waitForTimeout(450);
+    await capture(desktop, "81-outer-middle-first-storey-entablature",
+      "Close upper oblique inspection of the outer-wall and paired middle-wall first-storey entablatures, with other structural layers hidden");
 
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;
