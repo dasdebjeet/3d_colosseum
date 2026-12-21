@@ -263,7 +263,7 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
     // leaving only a 0.12 m reveal. This taller four-course plinth is visibly
     // stepped like the upper cornice and overlaps the pier shaft securely.
     const baseCourses = [
-      { label: "lower spread", width: pierWidth + 0.92, depth: pierDepth + 0.92, height: 0.46 },
+      { label: "lower spread", width: pierWidth + 0.50, depth: pierDepth + 1.00, height: 0.46 },
       { label: "lower moulding", width: pierWidth + 0.68, depth: pierDepth + 0.68, height: 0.34 },
       { label: "upper moulding", width: pierWidth + 0.38, depth: pierDepth + 0.38, height: 0.30 },
       // The lowered cylindrical engaged-column base rings sit within this
