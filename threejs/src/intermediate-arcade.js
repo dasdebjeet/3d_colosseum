@@ -368,6 +368,7 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
     // Keep the middle-gallery pier shafts flush at their feet: the long
     // projecting plinths belong nowhere in this narrow circulation zone.
     suppressFirstStoreyPierBase: true,
+    stopPierShaftAtBearingDatum: true,
     columnOrder: "doric",
     pierWidth: 2.15,
     standardOpeningRatio: 0.64,
