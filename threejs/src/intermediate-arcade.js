@@ -105,7 +105,6 @@ function radialCorridorPartitions(group, name, innerRx, innerRy, outerRx, outerR
   const bayAngle = Math.PI * 2 / 80;
   const start = THREE.MathUtils.degToRad(SURVIVING_ARC[0]);
   const end = THREE.MathUtils.degToRad(SURVIVING_ARC[1]);
-  const depth = Math.hypot(outerRx - innerRx, outerRy - innerRy);
   const wallWidth = 2.65;
   const wallHeight = 5.6;
   const openingHalf = 0.92;
@@ -115,6 +114,10 @@ function radialCorridorPartitions(group, name, innerRx, innerRy, outerRx, outerR
   for (let bay = 0; bay < 80; bay++) {
     const angle = (bay + 0.5) * bayAngle;
     if (angle < start || angle > end) continue;
+    const depth = Math.hypot(
+      (outerRx - innerRx) * Math.cos(angle),
+      (outerRy - innerRy) * Math.sin(angle)
+    );
 
     // Keep the four principal stair axes and both secondary vomitoria clear.
     const routeAngles = [0, Math.PI / 2, Math.PI, Math.PI * 1.5, 0.62, 2.50];
