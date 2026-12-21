@@ -31,7 +31,7 @@ function orientOnEllipse(mesh, frame, depth) {
   const basis = new THREE.Matrix4().makeBasis(
     frame.tangent,
     new THREE.Vector3(0, 1, 0),
-    frame.normal
+    frame.normal.clone().negate()
   );
   mesh.quaternion.setFromRotationMatrix(basis);
   mesh.position.copy(frame.point).addScaledVector(frame.normal, depth / 2);
