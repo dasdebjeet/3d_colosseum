@@ -1199,11 +1199,11 @@ function buildUpperStringcourse(
   }
 }
 
-function addAshlarFaceJoints(group, rx, ry, angle, span, openingWidth, springY, rise, label, followEllipse, material) {
+function addAshlarFaceJoints(group, rx, ry, angle, span, openingWidth, springY, rise, label, followEllipse, material, panelTopY = STORY_TOP) {
   // Fine, recessed mortar joints divide the otherwise monolithic wall panels
   // into large Roman ashlar blocks. The joints are generated on both faces
   // and follow the same ellipse as wide cardinal portals.
-  const panelHeight = STORY_TOP - PANEL_BOTTOM;
+  const panelHeight = panelTopY - PANEL_BOTTOM;
   const half = openingWidth / 2;
   const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
   const courses = 9;
@@ -1358,7 +1358,7 @@ function makeOpenArchPanel(group, material, brickMaterial, impostMaterial, rx, r
   if (mortar.color) mortar.color.set(0x5d6260);
   mortar.roughness = 1;
   mortar.side = THREE.DoubleSide;
-  addAshlarFaceJoints(group, rx, ry, angle, span, openingWidth, springY, rise, label, followEllipse, mortar);
+  addAshlarFaceJoints(group, rx, ry, angle, span, openingWidth, springY, rise, label, followEllipse, mortar, panelTop);
   addBrickArchRing(group, brickMaterial, impostMaterial, rx, ry, angle, openingWidth, springY, rise, label, followEllipse);
   addTravertineImposts(group, impostMaterial, rx, ry, angle, openingWidth, springY, label);
   return panel;
