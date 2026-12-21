@@ -68,7 +68,9 @@ seating.add(caveaCourses, caveaAisles);
 // Restore the seating courses around the dedicated radial vomitoria openings.
 caveaCourses.visible = true;
 const structural = new THREE.Group(); structural.name = "Structural system";
-const outerFacade = new THREE.Group(); outerFacade.name = "Outer main façade";
+const outerFacade = new THREE.Group(); outerFacade.name = "Outer wall assembly";
+const outerWall = new THREE.Group(); outerWall.name = "Monumental outer wall and bearing base";
+outerFacade.add(outerWall);
 const innerWall = new THREE.Group(); innerWall.name = "Inner receiving wall";
 architecture.add(outerFacade);
 scene.add(innerWall);
@@ -78,7 +80,7 @@ scene.add(architecture, seating, structural);
 // The groups are populated in-place by site(), so references remain valid.
 if (visualCapture) {
   window.__colosseumVisualCapture = {
-    camera, controls, renderer, architecture, seating, caveaCourses, caveaAisles, structural, outerFacade, innerWall,
+    camera, controls, renderer, architecture, seating, caveaCourses, caveaAisles, structural, outerFacade, outerWall, innerWall,
     get middleWall() { return middleWall; },
     get groundMesh() { return groundMesh; },
     get hypogeum() { return hypogeum; },
@@ -894,9 +896,9 @@ function site() {
   buildInnerStructure(structural, mats); buildRadialSupports(structural, mats);
   buildSouthernInterior(structural, mats);
   buildInnerWallFoundation(innerWall, mats);
-  buildOuterWallBase(outerFacade, mats);
+  buildOuterWallBase(outerWall, mats);
   middleWall = buildIntermediateArcade(outerFacade, mats, OUTER_RECEIVING_DATUM);
-  buildOuterFacadeFirstStorey(outerFacade, mats, OUTER_RECEIVING_DATUM);
+  buildOuterFacadeFirstStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
   // The outer-wall assembly is authored on the opposite compass side from
   // the site's north-facing reference. Rotate the complete assembly together
   // so the middle arcade, outer façade, radial partitions and corridor floors
@@ -979,6 +981,12 @@ document.querySelector("#toggle-middle-wall").addEventListener("click",e=>{
   const active=e.currentTarget.getAttribute("aria-pressed")!=="true";
   e.currentTarget.setAttribute("aria-pressed",String(active));
   if(middleWall) middleWall.visible=active;
+  if(visualCapture)renderer.render(scene,camera);
+});
+document.querySelector("#toggle-outer-wall").addEventListener("click",e=>{
+  const active=e.currentTarget.getAttribute("aria-pressed")!=="true";
+  e.currentTarget.setAttribute("aria-pressed",String(active));
+  outerWall.visible=active;
   if(visualCapture)renderer.render(scene,camera);
 });
 const narrowViewport = () => viewport.clientWidth < 700;
@@ -1150,7 +1158,7 @@ function enterWallCaptureMode(kind) {
   outerFacade.visible = kind !== "inner";
   if (kind !== "inner") {
     for (const child of outerFacade.children) {
-      child.visible = kind === "middle" ? child === middleWall : child !== middleWall;
+      child.visible = kind === "middle" ? child === middleWall : child === outerWall;
     }
   }
   if (groundMesh) groundMesh.visible = true;
