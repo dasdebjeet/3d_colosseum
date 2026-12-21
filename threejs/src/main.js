@@ -6,8 +6,8 @@ import { buildSouthernInterior } from "./southern-interior.js";
 import { buildArenaSystem } from "./arena-system.js";
 import { buildInnerWallFoundation } from "./inner-wall-foundation.js";
 import { OUTER_RECEIVING_DATUM, WALL_REGISTER } from "./wall-geometry-register.js";
-import { buildIntermediateArcade, buildIntermediateArcadeSecondStorey } from "./intermediate-arcade.js";
-import { buildOuterFacadeFirstStorey, buildOuterFacadeSecondStorey } from "./outer-facade.js";
+import { buildIntermediateArcade } from "./intermediate-arcade.js";
+import { buildOuterFacadeFirstStorey } from "./outer-facade.js";
 
 // Three.js expects every BufferGeometry to expose a morphAttributes map.
 // Some procedural geometry paths supply null; these meshes have no morph
@@ -908,9 +908,7 @@ function site() {
   buildInnerWallFoundation(innerWall, mats);
   buildOuterWallBase(outerWall, mats);
   middleWall = buildIntermediateArcade(outerFacade, mats, OUTER_RECEIVING_DATUM);
-  buildIntermediateArcadeSecondStorey(middleWall, mats, OUTER_RECEIVING_DATUM);
   buildOuterFacadeFirstStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
-  buildOuterFacadeSecondStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
   // The source 210° surviving arc faces -Z. The shared outerFacade parent
   // rotates it 180° so the complete outer and middle walls face project north (+Z).
   cavea();
