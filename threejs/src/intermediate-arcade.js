@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { buildInnerWallFirstStorey, createMiddleWallFootingMaterial, createMiddleWallPartitionMaterial } from "./inner-wall-foundation.js";
+import { buildInnerWallFirstStorey, createMiddleWallFootingMaterial, createMiddleWallPartitionMaterial, createMiddleWallPavingMaterial } from "./inner-wall-foundation.js";
 
 // The middle wall uses the same completed first-storey assembly as the inner
 // receiving wall. Its continuous footing remains at the intermediate bearing
@@ -271,6 +271,7 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
   group.name = "Middle wall | independent first-storey circulation arcade";
   const partitionMaterial = createMiddleWallPartitionMaterial(materials);
   const footingMaterial = createMiddleWallFootingMaterial(materials);
+  const pavingMaterial = createMiddleWallPavingMaterial(materials);
   parent.add(group);
 
   const rx = receivingDatum.rx + 10.5;
@@ -298,14 +299,14 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
     "Middle wall | inner annular corridor | stone paving",
     rx - halfMiddleDepth, ry - halfMiddleDepth,
     innerWallRx + halfInnerBearingDepth, innerWallRy + halfInnerBearingDepth,
-    materials.concrete
+    pavingMaterial
   );
   annularCorridorFloor(
     group,
     "Middle wall | outer annular corridor | stone paving",
     outerWallRx - halfOuterBearingDepth, outerWallRy - halfOuterBearingDepth,
     rx + halfMiddleDepth, ry + halfMiddleDepth,
-    materials.concrete
+    pavingMaterial
   );
 
 
