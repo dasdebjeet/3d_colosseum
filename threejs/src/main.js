@@ -189,7 +189,7 @@ function buildOuterWallBase(group, materials) {
   // 1.2 m height, and the same site datum. Keep a 24.0 m clear gap
   // between the two continuous elliptical bearing rings.
   const baseWidth = WALL_REGISTER.wallDepth + 0.20;
-  const clearGap = baseWidth * 8;
+  const clearGap = baseWidth * 5;
   const innerWallCenterRx = OUTER_RECEIVING_DATUM.rx + 1.5;
   const innerWallCenterRy = OUTER_RECEIVING_DATUM.ry + 1.5;
   const innerBaseOuterRx = innerWallCenterRx + baseWidth / 2;
