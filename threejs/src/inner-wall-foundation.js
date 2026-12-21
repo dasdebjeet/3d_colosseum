@@ -127,6 +127,35 @@ function createOuterFacadeMaterials(materials) {
   return wallMaterials;
 }
 
+function createMiddleWallMaterials(materials) {
+  // The intermediate wall is a load-bearing circulation arcade, not a
+  // second copy of the monumental travertine façade. Give it a warmer,
+  // darker tufa body, restrained pale-stone supports and fired-brick
+  // archivolts so it reads as a separate layer through the outer arches.
+  const wallMaterials = { ...materials };
+  for (const [key, seed, bumpScale] of [
+    ["pale", 109, 0.040],
+    ["tufa", 127, 0.060],
+    ["brick", 149, 0.048]
+  ]) {
+    const material = materials[key].clone();
+    const maps = createMasonrySurfaceMap(seed);
+    material.map = maps.colorMap;
+    material.bumpMap = maps.bumpMap;
+    material.bumpScale = bumpScale;
+    material.roughness = 0.98;
+    material.needsUpdate = true;
+    wallMaterials[key] = material;
+  }
+  wallMaterials.pale.color.copy(materials.tufa.color).lerp(materials.pale.color, 0.42);
+  wallMaterials.tufa.color.copy(materials.tufa.color).multiplyScalar(0.82);
+  wallMaterials.brick.color.copy(materials.brick.color).multiplyScalar(0.88);
+  wallMaterials.pale.roughness = 0.96;
+  wallMaterials.tufa.roughness = 0.99;
+  wallMaterials.brick.roughness = 0.98;
+  return wallMaterials;
+}
+
 function ellipseFrame(rx, ry, angle) {
   const point = new THREE.Vector3(rx * Math.cos(angle), 0, ry * Math.sin(angle));
   const normal = new THREE.Vector3(Math.cos(angle) / rx, 0, Math.sin(angle) / ry).normalize();
@@ -1602,7 +1631,9 @@ export function buildInnerWallFirstStorey(parent, materials, rx, ry, options = {
   group.name = options.name ?? "Outer wall | inner-wall-derived first storey";
   const wallMaterials = options.materialStyle === "outer-facade"
     ? createOuterFacadeMaterials(materials)
-    : createInnerWallMaterials(materials);
+    : options.materialStyle === "middle-wall"
+      ? createMiddleWallMaterials(materials)
+      : createInnerWallMaterials(materials);
   buildFirstStoreyArches(group, wallMaterials, rx, ry, {
     survivingArc: options.survivingArc ?? null,
     storeyLabel: options.storeyLabel ?? "outer-first-storey",
@@ -1619,8 +1650,14 @@ export function buildInnerWallFirstStorey(parent, materials, rx, ry, options = {
   group.userData = {
     source: options.materialStyle === "outer-facade"
       ? "shared first-storey structural geometry with dedicated monumental exterior materials and Tuscan/Doric ground-order capitals"
-      : "finished inner wall first-storey geometry and materials",
-    architecturalStyle: options.materialStyle === "outer-facade" ? "monumental outer façade | first arcade level" : "inner receiving wall",
+      : options.materialStyle === "middle-wall"
+        ? "independent intermediate circulation arcade with its own tufa masonry palette, brick archivolts and restrained structural order"
+        : "finished inner wall first-storey geometry and materials",
+    architecturalStyle: options.materialStyle === "outer-facade"
+      ? "monumental outer façade | first arcade level"
+      : options.materialStyle === "middle-wall"
+        ? "intermediate structural and circulation arcade"
+        : "inner receiving wall",
     columnOrder: options.columnOrder ?? "composite",
     stage: "storey 1 only",
     centreline: { rx, ry },
