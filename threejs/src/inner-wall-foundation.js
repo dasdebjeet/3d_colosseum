@@ -904,11 +904,8 @@ function addTravertineImposts(group, material, rx, ry, angle, openingWidth, spri
   // Three stepped travertine springer courses make the arch-to-pier load
   // transfer legible without introducing a projecting ornamental bracket.
   // Each course is full-depth and remains outside the clear intrados.
-  const frame = ellipseFrame(rx, ry, angle);
   const half = openingWidth / 2;
-  const basis = new THREE.Matrix4().makeBasis(
-    frame.tangent, new THREE.Vector3(0, 1, 0), frame.inward
-  );
+  const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
   const courses = [
     { name: "lower bearing", width: 1.00, height: 0.18, y: springY - 0.37 },
     { name: "projecting springer", width: 1.14, height: 0.20, y: springY - 0.18 },
@@ -917,16 +914,25 @@ function addTravertineImposts(group, material, rx, ry, angle, openingWidth, spri
 
   for (const side of [-1, 1]) {
     for (const course of courses) {
+      // Follow the ellipse at each springer's actual bay position. This is
+      // especially important at the broad cardinal portals: keeping all six
+      // blocks on the arch-centre tangent would leave their faces skewed
+      // against the curved wall and the ellipse-following archivolt.
+      const tangentOffset = side * (half + course.width / 2 + 0.06);
+      const blockAngle = angle + tangentOffset / tangentRadius;
+      const blockFrame = ellipseFrame(rx, ry, blockAngle);
+      const basis = new THREE.Matrix4().makeBasis(
+        blockFrame.tangent, new THREE.Vector3(0, 1, 0), blockFrame.inward
+      );
       const block = new THREE.Mesh(
         new THREE.BoxGeometry(course.width, course.height, WALL_DEPTH + 0.12),
         material
       );
       block.quaternion.setFromRotationMatrix(basis);
       // A 60 mm reveal keeps the innermost edge of even the widest course
-      // clear of the opening; the previous 480 mm offset left a small overlap.
-      block.position.copy(frame.point)
-        .addScaledVector(frame.tangent, side * (half + course.width / 2 + 0.06))
-        .addScaledVector(frame.normal, 0.055);
+      // clear of the opening while each block remains normal to the ellipse.
+      block.position.copy(blockFrame.point)
+        .addScaledVector(blockFrame.normal, 0.055);
       block.position.y = PANEL_BOTTOM + course.y;
       block.name = label + (side < 0 ? " | left " : " | right ") + "travertine impost | " + course.name;
       block.castShadow = true;
