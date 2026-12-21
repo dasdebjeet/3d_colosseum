@@ -28,6 +28,21 @@ export const DOORWAY_AXES = Object.freeze([
 ]);
 export const WALL_PIER_OFFSET_BAYS = 0.5;
 
+// The southern collapse sector is shared by the receiving wall, intermediate
+// arcade and monumental outer façade. Keep the project's established angular
+// convention (195°–345°) rather than re-deriving it independently per layer.
+export function isInSouthernLossSector(angle) {
+  const degrees = (angle * 180 / Math.PI % 360 + 360) % 360;
+  return degrees > WALL_REGISTER.southernLossStartDeg &&
+    degrees < WALL_REGISTER.southernLossEndDeg;
+}
+
+export function survivingWallArcs() {
+  const start = WALL_REGISTER.southernLossEndDeg * Math.PI / 180;
+  const end = (WALL_REGISTER.southernLossStartDeg + 360) * Math.PI / 180;
+  return [[start, end]];
+}
+
 export function seatBottom(row) {
   const r = WALL_REGISTER;
   return r.seatStartY + (r.seatEndY - r.soffitOffset - r.seatStartY) * row / (r.rows - 1);
