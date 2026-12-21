@@ -220,7 +220,7 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
   // The pier is a real projecting masonry mass on both faces, not a flush
   // strip hidden inside the receiving-wall thickness. The four stair portals
   // retain their full three-bay clear width; only their two jamb piers remain.
-  const pierWidth = 2.0;
+  const pierWidth = options.pierWidth ?? 2.0;
   const pierDepth = WALL_DEPTH + 0.12; // key the pier deeply into the wall core; only 0.06 m remains proud on each face
   const pierHeight = STORY_TOP - PANEL_BOTTOM;
   const courseCount = 8;
@@ -1067,6 +1067,7 @@ function makeOpenArchPanel(group, material, brickMaterial, impostMaterial, rx, r
 function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
   const useStandardArchesAtEntrances = options.useStandardArchesAtEntrances === true;
   const archivoltMaterial = options.archivoltMaterial ?? materials.brick;
+  const standardOpeningRatio = options.standardOpeningRatio ?? 0.74;
   // The shared doorway register keeps cardinal portals centred on the same
   // integer-bay axes used by the intermediate arcade and outer façade. The
   // jamb piers sit on the half-bay axes between adjacent openings.
@@ -1088,7 +1089,7 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
     // A small positive overlap closes seams caused by tangent-oriented
     // panels following an ellipse rather than a perfect circle.
     const span = tangentRadius * BAY_ANGLE + 0.10;
-    const openingWidth = span * 0.74 + ARCH_OPENING_EXPANSION * 2;
+    const openingWidth = span * standardOpeningRatio + ARCH_OPENING_EXPANSION * 2;
     const bayTufa = materials.tufa.clone();
     const bayTone = 0.965 + ((bay * 7 + 2) % 9) * 0.009;
     bayTufa.color.multiplyScalar(bayTone);
@@ -1528,11 +1529,13 @@ export function buildInnerWallFirstStorey(parent, materials, rx, ry, options = {
     survivingArc: options.survivingArc ?? null,
     storeyLabel: options.storeyLabel ?? "outer-first-storey",
     upperCourseMaterial: wallMaterials.pale,
-    archivoltMaterial: options.materialStyle === "outer-facade" ? wallMaterials.pale : wallMaterials.brick
+    archivoltMaterial: options.materialStyle === "outer-facade" ? wallMaterials.pale : wallMaterials.brick,
+    standardOpeningRatio: options.standardOpeningRatio
   });
   buildProjectingTravertinePiers(group, wallMaterials.pale, rx, ry, {
     survivingArc: options.survivingArc ?? null,
-    columnOrder: options.columnOrder
+    columnOrder: options.columnOrder,
+    pierWidth: options.pierWidth
   });
   group.userData = {
     source: options.materialStyle === "outer-facade"
