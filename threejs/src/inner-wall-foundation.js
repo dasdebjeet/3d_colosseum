@@ -483,10 +483,17 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
   // Engaged Roman-order columns give each arcade pier a legible profile.
   // Their fluted shafts project from both wall faces while remaining embedded
   // in the structural pier, so they read as attached columns rather than props.
-  // Keep the engaged columns only on the outward-facing side. The inward
-  // face remains a clean, continuous masonry pier integrated into the arch
-  // jambs and spandrel structure, with no cylindrical projection into them.
-  const columnFaces = supports.map(({ frame }) => ({ frame, side: 1 }));
+  // The monumental outer façade and inner receiving wall keep their
+  // established one-sided engaged order. The intermediate arcade is exposed
+  // to circulation on both sides, so it receives paired engaged shafts on
+  // both corridor faces without changing the load-bearing pier core.
+  const columnSides = options.bothColumnFaces === true ? [-1, 1] : [1];
+  const columnFaces = supports.flatMap(({ frame }) =>
+    columnSides.map(side => ({ frame, side }))
+  );
+  const columnLabel = options.columnLabel ?? (
+    options.columnOrder === "doric" ? "Outer wall" : "Inner wall"
+  );
   // Keep the engaged shaft's upper end fixed beneath its existing neck
   // rings and capital, but carry the first-storey shaft down to the top of
   // its stepped pier base. This removes the exposed break above the plinth
@@ -558,34 +565,34 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
   };
 
   makeColumnInstances(
-    options.columnOrder === "doric"
-      ? "Outer wall | smooth Tuscan engaged column shafts"
-      : "Inner wall | twelve-flute engaged column shafts",
+    columnLabel + (options.columnOrder === "doric"
+      ? " | smooth Tuscan engaged column shafts"
+      : " | twelve-flute engaged column shafts"),
     flutedColumnGeometry,
     columnBottomY + columnHeight / 2
   );
   makeColumnInstances(
-    "Inner wall | engaged column bases",
+    columnLabel + " | engaged column bases",
     new THREE.CylinderGeometry(0.86, 0.92, 0.46, 48, 1, false),
     isFirstStorey ? PANEL_BOTTOM + 0.35 : PANEL_BOTTOM + 0.65
   );
   makeColumnInstances(
-    "Inner wall | engaged column neck rings",
+    columnLabel + " | engaged column neck rings",
     new THREE.CylinderGeometry(0.78, 0.78, 0.18, 48, 1, false),
     PANEL_BOTTOM + 0.94
   );
   makeColumnInstances(
-    "Inner wall | engaged column necking rings",
+    columnLabel + " | engaged column necking rings",
     new THREE.CylinderGeometry(0.80, 0.80, 0.12, 48, 1, false),
     STORY_TOP - 0.75
   );
   makeColumnInstances(
-    "Inner wall | engaged column flared capitals",
+    columnLabel + " | engaged column flared capitals",
     new THREE.CylinderGeometry(1.00, 0.80, 0.30, 48, 1, false),
     STORY_TOP - 0.53
   );
   makeColumnInstances(
-    "Inner wall | engaged column abaci",
+    columnLabel + " | engaged column abaci",
     new THREE.CylinderGeometry(1.08, 1.00, 0.14, 48, 1, false),
     STORY_TOP - 0.31
   );
@@ -1645,7 +1652,9 @@ export function buildInnerWallFirstStorey(parent, materials, rx, ry, options = {
   buildProjectingTravertinePiers(group, wallMaterials.pale, rx, ry, {
     survivingArc: options.survivingArc ?? null,
     columnOrder: options.columnOrder,
-    pierWidth: options.pierWidth
+    pierWidth: options.pierWidth,
+    bothColumnFaces: options.bothColumnFaces === true,
+    columnLabel: options.columnLabel
   });
   group.userData = {
     source: options.materialStyle === "outer-facade"
