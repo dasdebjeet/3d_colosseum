@@ -901,32 +901,43 @@ function addBrickArchRing(group, material, keystoneMaterial, rx, ry, angle, open
 }
 
 function addTravertineImposts(group, material, rx, ry, angle, openingWidth, springY, label) {
-  // Squared travertine springer/impost stones mark where each brick arch
-  // transfers its load into the tufa wall legs. They sit on the wall face,
-  // not inside the clear opening.
+  // Three stepped travertine springer courses make the arch-to-pier load
+  // transfer legible without introducing a projecting ornamental bracket.
+  // Each course is full-depth and remains outside the clear intrados.
   const frame = ellipseFrame(rx, ry, angle);
   const half = openingWidth / 2;
+  const basis = new THREE.Matrix4().makeBasis(
+    frame.tangent, new THREE.Vector3(0, 1, 0), frame.inward
+  );
+  const courses = [
+    { name: "lower bearing", width: 1.00, height: 0.18, y: springY - 0.37 },
+    { name: "projecting springer", width: 1.14, height: 0.20, y: springY - 0.18 },
+    { name: "upper transition", width: 1.04, height: 0.16, y: springY - 0.01 }
+  ];
+
   for (const side of [-1, 1]) {
-    const block = new THREE.Mesh(
-      new THREE.BoxGeometry(1.00, 0.56, WALL_DEPTH + 0.12),
-      material
-    );
-    const basis = new THREE.Matrix4().makeBasis(
-      frame.tangent, new THREE.Vector3(0, 1, 0), frame.inward
-    );
-    block.quaternion.setFromRotationMatrix(basis);
-    // Keep the inner edge of each impost just outside the clear intrados.
-    // The previous half + 0.34 m centre offset let this 0.86 m block overlap
-    // the enlarged opening by 90 mm.
-    block.position.copy(frame.point)
-      .addScaledVector(frame.tangent, side * (half + 0.48))
-      .addScaledVector(frame.normal, 0.055);
-    block.position.y = PANEL_BOTTOM + springY - 0.18;
-    block.name = label + (side < 0 ? " | left travertine impost" : " | right travertine impost");
-    block.castShadow = true;
-    block.receiveShadow = true;
-    block.userData = { type: "travertine arch springer", construction: "full-depth travertine springer/impost block spanning the receiving wall thickness" };
-    group.add(block);
+    for (const course of courses) {
+      const block = new THREE.Mesh(
+        new THREE.BoxGeometry(course.width, course.height, WALL_DEPTH + 0.12),
+        material
+      );
+      block.quaternion.setFromRotationMatrix(basis);
+      // A 60 mm reveal keeps the innermost edge of even the widest course
+      // clear of the opening; the previous 480 mm offset left a small overlap.
+      block.position.copy(frame.point)
+        .addScaledVector(frame.tangent, side * (half + course.width / 2 + 0.06))
+        .addScaledVector(frame.normal, 0.055);
+      block.position.y = PANEL_BOTTOM + course.y;
+      block.name = label + (side < 0 ? " | left " : " | right ") + "travertine impost | " + course.name;
+      block.castShadow = true;
+      block.receiveShadow = true;
+      block.userData = {
+        type: "stepped travertine arch springer",
+        course: course.name,
+        construction: "full-depth dressed-stone bearing course, stepped outward from the clear arch intrados into the load-bearing pier"
+      };
+      group.add(block);
+    }
   }
 }
 
