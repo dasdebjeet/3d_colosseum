@@ -262,9 +262,12 @@ try {
           child.visible = true;
         }
       }
-      v.camera.position.set(108, 48, -108);
-      v.controls.target.set(0, 5, 0);
-      v.camera.lookAt(0, 5, 0);
+      // Look down across the northern surviving arc so the paving strips
+      // and radial cross-walls can be inspected together, rather than
+      // looking through the unfinished southern opening at the far wall.
+      v.camera.position.set(0, 72, 150);
+      v.controls.target.set(0, 4, 96);
+      v.camera.lookAt(0, 4, 96);
       v.controls.update();
       v.camera.updateProjectionMatrix();
       v.controls.dispatchEvent({ type: "change" });
@@ -279,6 +282,9 @@ try {
           child.visible = false;
         }
       }
+      // The site ground is hidden only for the corridor evidence frame.
+      // Restore it before the arena-interior visibility assertions below.
+      v.groundMesh.visible = true;
     });
   }
 
