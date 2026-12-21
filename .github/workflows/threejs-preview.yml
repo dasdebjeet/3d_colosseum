@@ -66,7 +66,7 @@ jobs:
                 [[ -n "${allowed[$mode]:-}" ]] || { echo "Unknown capture mode: $mode" >&2; exit 1; }
                 selected["$mode"]=1
               done
-              selected_modes="$(printf '%s\\n' "${!selected[@]}" | sort | paste -sd, -)"
+              selected_modes="$(printf '%s\n' "${!selected[@]}" | sort | paste -sd, -)"
               echo "capture_groups=$selected_modes" >> "$GITHUB_OUTPUT"
               echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
               exit 0
