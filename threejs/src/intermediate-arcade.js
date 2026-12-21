@@ -2,8 +2,9 @@ import * as THREE from "three";
 import { buildInnerWallFirstStorey, createMiddleWallFootingMaterial, createMiddleWallPartitionMaterial } from "./inner-wall-foundation.js";
 
 // The middle wall uses the same completed first-storey assembly as the inner
-// receiving wall. Its own continuous footing remains at the established
-// intermediate bearing ellipse; the southern collapse is kept open above it.
+// receiving wall. Its continuous footing remains at the intermediate bearing
+// ellipse. The shared outerFacade parent rotates this 210° complete arc to
+// project north (+Z), leaving the 150° unfinished sector facing south (-Z).
 const SURVIVING_ARC = Object.freeze([165, 375]);
 
 function annularFooting(group, rx, ry, depth, y0, y1, material) {
@@ -338,6 +339,7 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
   wall.userData.columnTreatment = "paired smooth Tuscan engaged shafts on inner and outer circulation faces";
   group.userData = {
     system: "middle wall",
+    orientationCorrection: "inherits 180-degree outerFacade parent rotation; complete 210-degree arc faces project north (+Z)",
     source: "independent intermediate arcade proportions and masonry finish using shared structural construction helpers",
     centreline: { rx, ry },
     footingTopY: 1.0,
@@ -352,7 +354,7 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
     survivingArcDegrees: SURVIVING_ARC,
     collapsedArcDegrees: 150,
     upperStoreys: "not built",
-    orientationCorrection: "none; shared surviving arc is already north-aligned"
+    orientationCorrection: "shared outerFacade parent rotates the source arc 180 degrees toward project north (+Z)"
   };
   return group;
 }
