@@ -555,8 +555,10 @@ function buildUpperTimberCavea(group,mats){
 }
 function buildLevel5Portico(group,mats){
   // The upper colonnaded portico stands directly on the existing Level 5
-  // annular bearing wall. Each column is centred over one of its sixteen
-  // existing radial buttresses; no new freestanding support line is created.
+  // annular bearing wall. Each half-round pier is centred over an existing
+  // radial buttress. Its curved half faces outward; the flat radial back is
+  // buried into the supporting masonry, plinth and capital rather than
+  // projecting as a complete freestanding circular column.
   const [rx,ry]=ringRadii(36),baseY=1.8+36*RISE+.04+STACK_OFFSETS.upperRing3+.86;
   const passages=[0,Math.PI/2,Math.PI,3*Math.PI/2,...SMALL_VOMITORIA_ANGLES];
   const columns=[];
@@ -577,8 +579,8 @@ function buildLevel5Portico(group,mats){
     plinth.position.set(p.x,baseY+.19,p.z);plinth.rotation.y=-angle;
     plinth.castShadow=true;plinth.receiveShadow=true;group.add(plinth);
     const shaftHeight=2.85;
-    const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.56,.68,shaftHeight,16,1,false),mats.tufa);
-    shaft.name=`Level 5 portico | upper colonnade shaft ${i+1} | over existing buttress`;
+    const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.56,.68,shaftHeight,16,1,false,0,Math.PI),mats.tufa);
+    shaft.name=`Level 5 portico | outward-facing half-round pier ${i+1} | flat back embedded in masonry`;
     shaft.position.set(p.x,baseY+.38+shaftHeight/2,p.z);
     shaft.castShadow=true;shaft.receiveShadow=true;group.add(shaft);
     const capital=new THREE.Mesh(new THREE.BoxGeometry(1.62,.42,1.62),mats.pale);
