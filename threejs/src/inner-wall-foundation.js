@@ -551,13 +551,14 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
   // its stepped pier base. This removes the exposed break above the plinth
   // without moving the imposts, arch springing or capital assembly.
   const firstStoreyPierBaseTop = RING_BASE_BOTTOM + 0.46 + 0.34 + 0.30 + 0.70;
-  // Extend 0.30 m into the plinth instead of stopping exactly at its top.
-  // This positive overlap prevents a hairline gap from appearing between
-  // the engaged shaft and the stepped first-storey pier base.
-  const firstStoreyPierBaseOverlap = 0.30;
-  const columnBottomY = isFirstStorey
-    ? firstStoreyPierBaseTop - firstStoreyPierBaseOverlap
-    : PANEL_BOTTOM + 0.80;
+  // The middle circulation arcade has no projecting pier plinths. Its engaged
+  // columns therefore start directly at the finished floor datum; only walls
+  // with a real first-storey base retain the historical plinth overlap.
+  const columnBottomY = options.stopPierShaftAtBearingDatum === true
+    ? PANEL_BOTTOM
+    : isFirstStorey
+      ? firstStoreyPierBaseTop - 0.30
+      : PANEL_BOTTOM + 0.80;
   const columnTopY = STORY_TOP - 0.80;
   const columnHeight = columnTopY - columnBottomY;
   const columnRadius = 0.92;
@@ -628,11 +629,13 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
     flutedColumnGeometry,
     columnBottomY + columnHeight / 2
   );
-  makeColumnInstances(
-    columnLabel + " | engaged column bases",
-    new THREE.CylinderGeometry(0.86, 0.92, 0.46, 48, 1, false),
-    isFirstStorey ? PANEL_BOTTOM + 0.35 : PANEL_BOTTOM + 0.65
-  );
+  if (options.stopPierShaftAtBearingDatum !== true) {
+    makeColumnInstances(
+      columnLabel + " | engaged column bases",
+      new THREE.CylinderGeometry(0.86, 0.92, 0.46, 48, 1, false),
+      isFirstStorey ? PANEL_BOTTOM + 0.35 : PANEL_BOTTOM + 0.65
+    );
+  }
   makeColumnInstances(
     columnLabel + " | engaged column neck rings",
     new THREE.CylinderGeometry(0.78, 0.78, 0.18, 48, 1, false),
