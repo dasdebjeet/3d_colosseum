@@ -279,7 +279,13 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
   // retain their full three-bay clear width; only their two jamb piers remain.
   const pierWidth = options.pierWidth ?? 2.0;
   const pierDepth = WALL_DEPTH + 0.12; // key the pier deeply into the wall core; only 0.06 m remains proud on each face
-  const pierHeight = STORY_TOP - PANEL_BOTTOM;
+  // When a continuous crown bearing course is present, the pier shafts
+  // terminate at its underside. The course then caps them without coplanar
+  // top faces or z-fighting at the storey datum.
+  const pierTopY = options.continuousBearingCourse === true
+    ? STORY_TOP - CROWN_COURSE_HEIGHT
+    : STORY_TOP;
+  const pierHeight = pierTopY - PANEL_BOTTOM;
   const courseCount = 8;
   const courseGap = 0.035;
   const courseHeight = pierHeight / courseCount;
@@ -1268,9 +1274,9 @@ function addAshlarFaceJoints(group, rx, ry, angle, span, openingWidth, springY, 
   }
 }
 
-function makeOpenArchPanel(group, material, brickMaterial, impostMaterial, rx, ry, angle, span, openingWidth, springY, rise, label, followEllipse = false) {
+function makeOpenArchPanel(group, material, brickMaterial, impostMaterial, rx, ry, angle, span, openingWidth, springY, rise, label, followEllipse = false, panelTopY = STORY_TOP) {
   const panelBottom = PANEL_BOTTOM;
-  const panelTop = STORY_TOP;
+  const panelTop = panelTopY;
   // Trace one continuous concave masonry profile around the open portal.
   // The opening is part of the outer boundary, so it remains open to ground
   // level without relying on a hole that touches/crosses the panel boundary.
@@ -1390,7 +1396,9 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
     makeOpenArchPanel(
       group, bayTufa, archivoltMaterial, materials.pale, rx, ry, angle, span, openingWidth,
       STANDARD_SPRING, STANDARD_RISE + ARCH_OPENING_EXPANSION,
-      `Inner wall base | first storey | standard open arch | bay ${bay + 1}`
+      `Inner wall base | first storey | standard open arch | bay ${bay + 1}`,
+      false,
+      options.continuousBearingCourse === true ? STORY_TOP - CROWN_COURSE_HEIGHT : STORY_TOP
     );
   }
 
@@ -1409,7 +1417,8 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
       group, entranceTufa, archivoltMaterial, materials.pale, rx, ry, angle, span, openingWidth,
       ENTRANCE_SPRING, ENTRANCE_RISE + ARCH_OPENING_EXPANSION,
       `Inner wall base | first storey | enlarged cardinal entrance arch ${entrance.index + 1}`,
-      true
+      true,
+      options.continuousBearingCourse === true ? STORY_TOP - CROWN_COURSE_HEIGHT : STORY_TOP
     );
   }
 
