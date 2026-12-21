@@ -303,7 +303,7 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
     rx - halfMiddleDepth,
     ry - halfMiddleDepth,
     partitionMaterial,
-    materials.pale
+    footingMaterial
   );
   radialCorridorPartitions(
     group,
@@ -313,7 +313,7 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
     outerWallRx - halfOuterBearingDepth,
     outerWallRy - halfOuterBearingDepth,
     partitionMaterial,
-    materials.pale
+    footingMaterial
   );
 
   const wall = buildInnerWallFirstStorey(group, materials, rx, ry, {
