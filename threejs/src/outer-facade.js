@@ -14,6 +14,8 @@ export function buildOuterFacadeFirstStorey(parent, materials, receivingDatum) {
     survivingArc: SURVIVING_ARC,
     materialStyle: "outer-facade",
     columnOrder: "doric",
+    pierWidth: 2.4,
+    standardOpeningRatio: 0.52,
     storeyLabel: "outer-first-storey"
   });
   wall.rotation.y = Math.PI;
