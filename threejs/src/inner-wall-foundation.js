@@ -383,7 +383,7 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
     const z = columnPositions.getZ(vertex);
     const angle = Math.atan2(z, x);
     const radius = Math.hypot(x, z);
-    const flute = 1 - 0.17 * (0.5 + 0.5 * Math.cos(angle * 20));
+    const flute = 1 - 0.17 * (0.5 + 0.5 * Math.cos(angle * 12));
     const scale = (radius * flute) / Math.max(radius, 1e-6);
     columnPositions.setXYZ(vertex, x * scale, columnPositions.getY(vertex), z * scale);
   }
