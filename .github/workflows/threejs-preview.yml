@@ -55,7 +55,7 @@ jobs:
           if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
             requested="${{ inputs.capture_scope }}"
             if [[ "$requested" == "auto" ]]; then
-              base="${{ github.event.before }}"
+              base="$(git rev-parse HEAD^ 2>/dev/null || true)"
             else
               case "$requested" in
                 full) echo "capture_groups=full" >> "$GITHUB_OUTPUT"; echo "capture_mode=full" >> "$GITHUB_OUTPUT"; exit 0 ;;
@@ -101,6 +101,7 @@ jobs:
 
   build:
     name: Build native Three.js preview
+    needs: select-captures
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
