@@ -17,6 +17,17 @@ export const WALL_REGISTER = Object.freeze({
   southernLossEndDeg: 345
 });
 
+// Shared doorway register: every wall layer uses the same 4.5-degree bay grid.
+// Openings sit on integer bay axes; load-bearing piers sit halfway between them.
+export const WALL_BAY_ANGLE = Math.PI * 2 / WALL_REGISTER.bays;
+export const DOORWAY_AXES = Object.freeze([
+  0,
+  Math.PI / 2,
+  Math.PI,
+  Math.PI * 1.5
+]);
+export const WALL_PIER_OFFSET_BAYS = 0.5;
+
 export function seatBottom(row) {
   const r = WALL_REGISTER;
   return r.seatStartY + (r.seatEndY - r.soffitOffset - r.seatStartY) * row / (r.rows - 1);
