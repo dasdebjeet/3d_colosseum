@@ -85,11 +85,15 @@ function createInnerWallMaterials(materials) {
     material.needsUpdate = true;
     wallMaterials[key] = material;
   }
-  // Keep the load-bearing tufa panels visually distinct from the pale
-  // travertine piers: the previous inherited palette rendered these broad
-  // wall fields too dark, flattening the arcade in interior views.
-  wallMaterials.tufa.color.set(0x9b907f);
-  wallMaterials.tufa.roughness = 0.94;
+  // One warm architectural-grey family unifies every inner-wall component.
+  // Subtle value shifts distinguish structural roles without introducing
+  // separate travertine, tufa or red-brick colors.
+  wallMaterials.pale.color.set(0x969995);  // lighter dressed stone: piers, bases and imposts
+  wallMaterials.tufa.color.set(0x898d89);  // mid-value ashlar wall fields
+  wallMaterials.brick.color.set(0x7f8481); // darker archivolts and upper masonry
+  wallMaterials.pale.roughness = 0.94;
+  wallMaterials.tufa.roughness = 0.96;
+  wallMaterials.brick.roughness = 0.97;
   wallMaterials.tufa.bumpScale = 0.058;
   return wallMaterials;
 }
@@ -377,7 +381,7 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
   const columnRadius = 0.74;
   const columnDepth = pierDepth / 2 - columnRadius * 0.5; // embed half the engaged shaft into the reduced pier projection
   const columnMaterial = material.clone();
-  columnMaterial.color.multiplyScalar(1.22);
+  columnMaterial.color.multiplyScalar(1.08);
   columnMaterial.roughness = 0.88;
 
   const flutedColumnGeometry = new THREE.CylinderGeometry(
@@ -786,7 +790,7 @@ function makeOpenArchPanel(group, material, brickMaterial, impostMaterial, rx, r
   };
   group.add(panel);
   const mortar = material.clone();
-  if (mortar.color) mortar.color.set(0x756b5e);
+  if (mortar.color) mortar.color.set(0x5d6260);
   mortar.roughness = 1;
   mortar.side = THREE.DoubleSide;
   addAshlarFaceJoints(group, rx, ry, angle, span, openingWidth, springY, rise, label, followEllipse, mortar);
@@ -1215,7 +1219,7 @@ export function buildInnerWallFoundation(parent, materials) {
     ...wallMaterials,
     attic: wallMaterials.brick.clone()
   };
-  atticMaterials.attic.color.set(0xb7b0a2);
+  atticMaterials.attic.color.set(0x929692);
 
   // Repeat the first-storey assembly as a second storey, with a taller top
   // bearing course to lift the attic above it.
@@ -1245,7 +1249,7 @@ export function buildInnerWallFoundation(parent, materials) {
   foundation.add(attic);
 
   foundation.userData = {
-    phase: "inner wall ring base, two arcades and brick attic storey",
+    phase: "unified grey inner wall ring base, two arcades and upper masonry storey",
     ringBaseBottomY: RING_BASE_BOTTOM,
     ringBaseTopY: BASE_Y,
     ringBaseHeight: RING_BASE_HEIGHT,
@@ -1274,7 +1278,7 @@ export function buildInnerWallFoundation(parent, materials) {
       baseY: PANEL_BOTTOM + STOREY_HEIGHT,
       topY: PANEL_BOTTOM + STOREY_HEIGHT * 2,
       paddingHeight: SECOND_STOREY_COMBINED_PADDING_HEIGHT,
-      construction: "translated copy of the first-storey arches, brick archivolts, travertine imposts and flush ashlar piers, capped by a taller travertine bearing course",
+      construction: "translated copy of the first-storey arches, grey archivolts, stepped stone imposts and flush ashlar piers, capped by a matching grey bearing course",
       cardinalEntrances: "four matching open three-bay portals aligned directly above the lower entrances; each portal has two restored intermediate bearing piers between its three arches"
     },
     attic: {
@@ -1296,8 +1300,8 @@ export function buildInnerWallFoundation(parent, materials) {
         windowShape: "enlarged portrait rectangular through-openings",
         construction: "one portrait rectangular through-window in every wall bay, continuously around the wall"
       },
-      wallFinish: "neutral warm-grey stone; reddish brick finish removed from the third storey",
-      construction: "two distinct neutral-stone masonry levels tied together by a full-depth travertine inter-level bearing course"
+      wallFinish: "unified warm architectural-grey stone palette with subtle tonal variation",
+      construction: "two distinct grey masonry levels tied together by a full-depth matching-grey inter-level bearing course"
     },
     upperWallStories: "two open arcade storeys with one additional brick storey divided into two distinct upper levels; no third arcade"
   };
