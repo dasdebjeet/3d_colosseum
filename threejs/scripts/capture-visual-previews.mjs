@@ -443,11 +443,11 @@ try {
       visibleWallChildren: window.__colosseumVisualCapture.middleWall.children
         .filter(child => child.visible).map(child => child.name),
       radialVaultRibCount: window.__colosseumVisualCapture.middleWall.children
-        .filter(child => child.visible && child.name.includes("radial vault rib")).length,
+        .filter(child => child.visible && child.name.endsWith("| radial vault rib")).length,
       hasProjectingPierPlinths: (() => {
         let found = false;
         window.__colosseumVisualCapture.middleWall.traverse(child => {
-          if (/pier base plinth|first-storey pier base/i.test(child.name)) found = true;
+          if (/pier base|pier plinth|foot plinth/i.test(child.name)) found = true;
         });
         return found;
       })(),
@@ -461,7 +461,7 @@ try {
     }));
     await writeFile(`${out}/77-middle-wall-only-side-state.json`, JSON.stringify(middleOnlyState, null, 2));
     await capture(desktop, "77-middle-wall-only-side",
-      "Exact UI workflow: only the Middle wall toggle is on; all other model layers off; east side elevation at pier-foot height to reveal front/back projections");
+      "Exact UI workflow: only the Middle wall toggle is on; all other model layers off; east side elevation to inspect the first-storey arcade and radial vault ribs");
 
     // Top-down first-storey plan: only the Middle wall is visible, so the
     // rebuilt radial vault rib spacing and the clear stair/vomitorium routes can

@@ -301,9 +301,9 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
   );
 
 
-  // Rebuilt first-storey radial gallery webs. Their arch axes align with
-  // the arcade openings, the side jambs key into adjacent wall piers, and
-  // their upper edges meet the underside of the bearing course without caps.
+  // Rebuilt first-storey radial vault ribs. Each rib bears on the solid
+  // arcade pier axes, spans between the annular walls, and leaves the
+  // circulation passage open below its curved crown.
   const innerVaultSystem = buildRadialVaultRibs(
     group,
     "Middle wall | inner corridor radial vault",
