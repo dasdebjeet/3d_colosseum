@@ -93,7 +93,10 @@ jobs:
                 groups[middle-wall]=1
                 groups[outer-wall]=1 ;;
               threejs/src/intermediate-arcade.js)
-                groups[middle-wall]=1 ;;
+                # The middle-wall partitions and their keyed outer-wall
+                # junctions are one inspection scope; capture both systems.
+                groups[middle-wall]=1
+                groups[outer-wall]=1 ;;
               threejs/src/arena-system.js|threejs/src/hypogeum.js)
                 groups[arena]=1 ;;
               threejs/src/circulation.js|threejs/src/radial-supports.js)
@@ -132,8 +135,13 @@ jobs:
                 # Unclassified composition-root edits get only the three-view
                 # integration set, never an automatic full-scene capture.
                 [[ "$main_classified" == true ]] || groups[integration]=1 ;;
-              .github/workflows/threejs-preview.yml|threejs/scripts/capture-visual-previews.mjs)
-                # Capture orchestration affects both wall scopes.
+              .github/workflows/threejs-preview.yml)
+                # Keep the two concentric outer arcades in the same review
+                # cycle; the inner receiving wall is outside this work scope.
+                groups[middle-wall]=1
+                groups[outer-wall]=1 ;;
+              threejs/scripts/capture-visual-previews.mjs)
+                # Capture orchestration affects all architectural wall scopes.
                 groups[inner-wall]=1
                 groups[middle-wall]=1
                 groups[outer-wall]=1 ;;
