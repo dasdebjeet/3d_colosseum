@@ -103,12 +103,22 @@ jobs:
                 # main.js is a composition root; classify its changed builder
                 # calls/imports rather than forcing every focused wall edit to full.
                 main_diff="$(git diff -U0 "$base" "$GITHUB_SHA" -- "$file")"
-                grep -Eq 'buildOuterFacadeFirstStorey|buildOuterWallBase|buildIntermediateArcade' <<< "$main_diff" && groups[outer-wall]=1 || true
-                grep -Eq 'buildInnerWallFoundation|buildInnerStructure|buildSouthernInterior' <<< "$main_diff" && groups[inner-wall]=1 || true
-                grep -Eq 'buildArenaSystem|buildHypogeum' <<< "$main_diff" && groups[arena]=1 || true
+                main_classified=false
+                if grep -Eq 'buildOuterFacadeFirstStorey|buildOuterWallBase|buildIntermediateArcade' <<< "$main_diff"; then
+                  groups[outer-wall]=1
+                  main_classified=true
+                fi
+                if grep -Eq 'buildInnerWallFoundation|buildInnerStructure|buildSouthernInterior' <<< "$main_diff"; then
+                  groups[inner-wall]=1
+                  main_classified=true
+                fi
+                if grep -Eq 'buildArenaSystem|buildHypogeum' <<< "$main_diff"; then
+                  groups[arena]=1
+                  main_classified=true
+                fi
                 # Unclassified composition-root edits get only the three-view
                 # integration set, never an automatic full-scene capture.
-                [[ -n "${groups[*]:-}" ]] || groups[integration]=1 ;;
+                [[ "$main_classified" == true ]] || groups[integration]=1 ;;
               .github/workflows/threejs-preview.yml|threejs/scripts/capture-visual-previews.mjs)
                 # Capture orchestration affects both wall scopes.
                 groups[inner-wall]=1
