@@ -13,8 +13,8 @@ export const WALL_REGISTER = Object.freeze({
   partitionBaseDrop: 5.30,
   wallDepth: 2.8,
   partitionDepth: 1.90,
-  southernLossStartDeg: 195,
-  southernLossEndDeg: 345
+  southernLossStartDeg: 15,
+  southernLossEndDeg: 165
 });
 
 // Shared doorway register: every wall layer uses the same 4.5-degree bay grid.
@@ -29,8 +29,8 @@ export const DOORWAY_AXES = Object.freeze([
 export const WALL_PIER_OFFSET_BAYS = 0.5;
 
 // The southern collapse sector is shared by the receiving wall, intermediate
-// arcade and monumental outer façade. Keep the project's established angular
-// convention (195°–345°) rather than re-deriving it independently per layer.
+// arcade and monumental outer façade. The south-facing camera looks along +Z, so the southern loss is 15°–165°.
+// All wall layers consume this shared sector rather than guessing independently.
 export function isInSouthernLossSector(angle) {
   const degrees = (angle * 180 / Math.PI % 360 + 360) % 360;
   return degrees > WALL_REGISTER.southernLossStartDeg &&
