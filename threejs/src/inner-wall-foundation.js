@@ -1475,6 +1475,7 @@ function buildInnerWallAttic(group, materials, rx, ry) {
 function isWithinSurvivingArc(angle, arc) {
   const degrees = (angle * 180 / Math.PI % 360 + 360) % 360;
   const [start, end] = arc;
+  if (end > 360) return degrees >= start || degrees <= end - 360;
   return degrees >= start && degrees <= end;
 }
 
