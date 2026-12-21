@@ -114,6 +114,8 @@ jobs:
                   force_full=true
                 fi ;;
               .github/workflows/threejs-preview.yml|threejs/scripts/capture-visual-previews.mjs)
+                # Capture orchestration affects both wall scopes.
+                groups[inner-wall]=1
                 groups[outer-wall]=1 ;;
               *) force_full=true ;;
             esac
