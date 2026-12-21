@@ -98,7 +98,7 @@ function annularCorridorFloor(group, name, outerRx, outerRy, innerRx, innerRy, m
 }
 
 
-function radialCorridorPartitions(group, name, innerRx, innerRy, outerRx, outerRy, material) {
+function radialCorridorPartitions(group, name, innerRx, innerRy, outerRx, outerRy, material, revealMaterial) {
   // Radial walls key the middle arcade into the neighbouring concentric wall.
   // Their half-bay axes sit beneath the existing wall piers; the arched
   // through-openings preserve movement around the annular corridors.
@@ -213,7 +213,7 @@ function radialCorridorPartitions(group, name, innerRx, innerRy, outerRx, outerR
     // Place a matching ring just proud of each exposed face. The extrusion
     // sits wholly outside the partition body, leaving the passage clear.
     for (const side of [-1, 1]) {
-      const reveal = new THREE.Mesh(revealGeometry, materials.pale);
+      const reveal = new THREE.Mesh(revealGeometry, revealMaterial);
       reveal.name = name + " | travertine passage reveal | bay " + (bay + 1) + " | face " + side;
       reveal.position.copy(mesh.position);
       reveal.position.add(new THREE.Vector3(
@@ -302,7 +302,8 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
     innerWallRy + halfInnerBearingDepth,
     rx - halfMiddleDepth,
     ry - halfMiddleDepth,
-    partitionMaterial
+    partitionMaterial,
+    materials.pale
   );
   radialCorridorPartitions(
     group,
@@ -311,7 +312,8 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
     ry + halfMiddleDepth,
     outerWallRx - halfOuterBearingDepth,
     outerWallRy - halfOuterBearingDepth,
-    partitionMaterial
+    partitionMaterial,
+    materials.pale
   );
 
   const wall = buildInnerWallFirstStorey(group, materials, rx, ry, {
