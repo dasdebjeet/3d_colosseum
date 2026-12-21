@@ -411,9 +411,8 @@ try {
     // controls off and inspect a true side elevation at pier-foot height.
     await desktop.evaluate(() => {
       const layerIds = [
-        "#toggle-inner-wall", "#toggle-outer-wall", "#toggle-seating",
-        "#toggle-structural", "#toggle-hypogeum", "#toggle-arena",
-        "#toggle-podium"
+        "#toggle-seating", "#toggle-structure",
+        "#toggle-inner-wall", "#toggle-outer-wall"
       ];
       for (const id of layerIds) {
         const button = document.querySelector(id);
@@ -436,8 +435,7 @@ try {
     await desktop.waitForTimeout(500);
     const middleOnlyState = await desktop.evaluate(() => ({
       middleWall: document.querySelector("#toggle-middle-wall")?.getAttribute("aria-pressed"),
-      otherLayers: ["#toggle-inner-wall", "#toggle-outer-wall", "#toggle-seating",
-        "#toggle-structural", "#toggle-hypogeum", "#toggle-arena", "#toggle-podium"]
+      otherLayers: ["#toggle-seating", "#toggle-structure", "#toggle-inner-wall", "#toggle-outer-wall"]
         .map(id => [id, document.querySelector(id)?.getAttribute("aria-pressed")]),
       visibleWallChildren: window.__colosseumVisualCapture.middleWall.children
         .filter(child => child.visible).map(child => child.name)
