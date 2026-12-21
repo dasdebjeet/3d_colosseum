@@ -375,7 +375,7 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
       group.add(mesh);
       courseBottom += course.height;
     }
-  } else if (!isFirstStorey && options.suppressPierFootPlinths !== true) {
+  } else if (!isFirstStorey) {
     const foot = new THREE.InstancedMesh(
       new THREE.BoxGeometry(pierWidth + 0.12, pierFootHeight, pierDepth + 0.12),
       material,
@@ -1291,7 +1291,6 @@ function makeOpenArchPanel(group, material, brickMaterial, impostMaterial, rx, r
 }
 
 function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
-  const storeyLabel = options.storeyLabel ?? "first-storey";
   const useStandardArchesAtEntrances = options.useStandardArchesAtEntrances === true;
   const archivoltMaterial = options.archivoltMaterial ?? materials.brick;
   const standardOpeningRatio = options.standardOpeningRatio ?? 0.74;
@@ -1323,7 +1322,7 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
     makeOpenArchPanel(
       group, bayTufa, archivoltMaterial, materials.pale, rx, ry, angle, span, openingWidth,
       STANDARD_SPRING, STANDARD_RISE + ARCH_OPENING_EXPANSION,
-      `Wall arcade | ${storeyLabel} | standard open arch | bay ${bay + 1}`
+      `Inner wall base | first storey | standard open arch | bay ${bay + 1}`
     );
   }
 
@@ -1341,7 +1340,7 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
     makeOpenArchPanel(
       group, entranceTufa, archivoltMaterial, materials.pale, rx, ry, angle, span, openingWidth,
       ENTRANCE_SPRING, ENTRANCE_RISE + ARCH_OPENING_EXPANSION,
-      `Wall arcade | ${storeyLabel} | enlarged cardinal entrance arch ${entrance.index + 1}`,
+      `Inner wall base | first storey | enlarged cardinal entrance arch ${entrance.index + 1}`,
       true
     );
   }
@@ -1774,7 +1773,6 @@ export function buildInnerWallFirstStorey(parent, materials, rx, ry, options = {
     // intermediate circulation arcade stops its shafts at the floor datum.
     restoreFirstStoreyPierBase: options.restoreFirstStoreyPierBase === true,
     stopPierShaftAtBearingDatum: options.stopPierShaftAtBearingDatum === true,
-    suppressPierFootPlinths: options.suppressPierFootPlinths === true,
     bothColumnFaces: options.bothColumnFaces === true,
     columnLabel: options.columnLabel
   });
@@ -1796,21 +1794,6 @@ export function buildInnerWallFirstStorey(parent, materials, rx, ry, options = {
     upperStoreys: "not built"
   };
   parent.add(group);
-  return group;
-}
-
-export function buildWallSecondStorey(parent, materials, rx, ry, options = {}) {
-  const group = buildInnerWallFirstStorey(parent, materials, rx, ry, {
-    ...options,
-    restoreEntranceIntermediatePiers: true,
-    storeyLabel: options.storeyLabel ?? "second-storey"
-  });
-  group.position.y = STOREY_HEIGHT;
-  group.name = options.name ?? "Wall | second arcade storey";
-  group.userData.stage = "storey 2";
-  group.userData.baseElevation = PANEL_BOTTOM + STOREY_HEIGHT;
-  group.userData.topElevation = STORY_TOP + STOREY_HEIGHT;
-  group.userData.construction = "independent second-storey arcade aligned to the first-storey 80-bay register, with three-arch cardinal portals and a continuous crown bearing course";
   return group;
 }
 
