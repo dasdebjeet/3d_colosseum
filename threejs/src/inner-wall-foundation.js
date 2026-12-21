@@ -992,7 +992,8 @@ function buildUpperStringcourse(
   onTop = false,
   storeyLabel = "first-storey",
   survivingArc = null,
-  profiledOuterFace = false
+  profiledOuterFace = false,
+  profiledBothFaces = false
 ) {
   // A restrained segmented travertine cornice caps the first-storey wall.
   // Short overlapping tangent blocks follow the ellipse without a faceted
@@ -1004,7 +1005,7 @@ function buildUpperStringcourse(
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
     const span = tangentRadius * BAY_ANGLE + 0.12;
     const frame = ellipseFrame(rx, ry, angle);
-    if (profiledOuterFace) corniceFrames.push({ frame, span });
+    if (profiledOuterFace || profiledBothFaces) corniceFrames.push({ frame, span });
     // The crown is a genuine full-depth bearing course, not a thin outer-face
     // cornice. It ties the arcade panels and piers together before the next
     // storey rises from this level.
@@ -1059,35 +1060,46 @@ function buildUpperStringcourse(
       curveSegments: 8
     });
     profileGeometry.translate(0, 0, -0.5);
+    const faceSides = profiledBothFaces ? [-1, 1] : [1];
     const entablature = new THREE.InstancedMesh(
       profileGeometry,
       material,
-      corniceFrames.length
+      corniceFrames.length * faceSides.length
     );
-    entablature.name = "Outer wall | continuous bay-spanning travertine ground-storey cornice";
+    entablature.name = profiledBothFaces
+      ? "Middle wall | paired continuous moulded travertine entablatures"
+      : "Outer wall | continuous bay-spanning travertine ground-storey cornice";
     const dummy = new THREE.Object3D();
-    corniceFrames.forEach(({ frame, span }, slot) => {
-      const basis = new THREE.Matrix4().makeBasis(
-        frame.normal,
-        new THREE.Vector3(0, 1, 0),
-        frame.tangent
-      );
-      dummy.position.copy(frame.point)
-        .addScaledVector(frame.normal, WALL_DEPTH / 2);
-      dummy.position.y = PANEL_BOTTOM + STOREY_HEIGHT - 0.98;
-      dummy.quaternion.setFromRotationMatrix(basis);
-      dummy.scale.set(1, 1, span);
-      dummy.updateMatrix();
-      entablature.setMatrixAt(slot, dummy.matrix);
-    });
+    let slot = 0;
+    for (const { frame, span } of corniceFrames) {
+      for (const side of faceSides) {
+        const faceNormal = frame.normal.clone().multiplyScalar(side);
+        const faceTangent = frame.tangent.clone().multiplyScalar(side);
+        const basis = new THREE.Matrix4().makeBasis(
+          faceNormal,
+          new THREE.Vector3(0, 1, 0),
+          faceTangent
+        );
+        dummy.position.copy(frame.point)
+          .addScaledVector(frame.normal, side * WALL_DEPTH / 2);
+        dummy.position.y = PANEL_BOTTOM + STOREY_HEIGHT - 0.98;
+        dummy.quaternion.setFromRotationMatrix(basis);
+        dummy.scale.set(1, 1, span);
+        dummy.updateMatrix();
+        entablature.setMatrixAt(slot++, dummy.matrix);
+      }
+    }
     entablature.instanceMatrix.needsUpdate = true;
     entablature.castShadow = true;
     entablature.receiveShadow = true;
     entablature.userData = {
       type: "continuous moulded travertine entablature",
-      count: corniceFrames.length,
-      construction: "overlapping bay-spanning ovolo, fascia, corona and cyma profiles seated on the full-depth travertine bearing course",
+      count: corniceFrames.length * faceSides.length,
+      construction: profiledBothFaces
+        ? "paired overlapping bay-spanning ovolo, fascia, corona and cyma profiles on both exposed circulation faces, seated on the full-depth travertine bearing course"
+        : "overlapping bay-spanning ovolo, fascia, corona and cyma profiles seated on the full-depth travertine bearing course",
       profileHeight: 0.98,
+      faceSides,
       survivingArcDegrees: survivingArc
     };
     group.add(entablature);
@@ -1323,7 +1335,8 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
     options.upperCourseOnTop === true,
     options.storeyLabel ?? "first-storey",
     options.survivingArc ?? null,
-    options.profiledOuterFace === true
+    options.profiledOuterFace === true,
+    options.profiledBothFaces === true
   );
 }
 
@@ -1729,7 +1742,8 @@ export function buildInnerWallFirstStorey(parent, materials, rx, ry, options = {
     upperCourseMaterial: wallMaterials.pale,
     archivoltMaterial: options.materialStyle === "outer-facade" ? wallMaterials.pale : wallMaterials.brick,
     standardOpeningRatio: options.standardOpeningRatio,
-    profiledOuterFace: options.materialStyle === "outer-facade"
+    profiledOuterFace: options.materialStyle === "outer-facade",
+    profiledBothFaces: options.materialStyle === "middle-wall"
   });
   buildProjectingTravertinePiers(group, wallMaterials.pale, rx, ry, {
     survivingArc: options.survivingArc ?? null,
