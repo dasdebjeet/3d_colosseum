@@ -127,6 +127,18 @@ function createOuterFacadeMaterials(materials) {
   return wallMaterials;
 }
 
+export function createMiddleWallPartitionMaterial(materials) {
+  const material = materials.tufa.clone();
+  const maps = createMasonrySurfaceMap(127);
+  material.map = maps.colorMap;
+  material.bumpMap = maps.bumpMap;
+  material.bumpScale = 0.060;
+  material.color.copy(materials.tufa.color).multiplyScalar(0.82);
+  material.roughness = 0.99;
+  material.needsUpdate = true;
+  return material;
+}
+
 function createMiddleWallMaterials(materials) {
   // The intermediate wall is a load-bearing circulation arcade, not a
   // second copy of the monumental travertine façade. Give it a warmer,
