@@ -52,7 +52,7 @@ const expectedCaptureNames = fullCapture ? null : [...new Set([
 if (!fullCapture && requestedGroups.some(group => !captureGroups[group] && group !== "none")) {
   throw new Error(`Unknown CAPTURE_GROUPS value: ${requestedGroups.join(",")}`);
 }
-console.log("Visual capture scope:", fullCapture ? "full (all 45 views)" : requestedGroups.join(", "));
+console.log("Visual capture scope:", fullCapture ? "full (all 49 views)" : requestedGroups.join(", "));
 
 function shouldCapture(name) {
   return fullCapture || expectedCaptureNames.includes(name);
@@ -385,7 +385,7 @@ try {
         v.controls.dispatchEvent({ type: "change" });
       }, { direction, radius, cameraY });
       await desktop.waitForTimeout(350);
-      await capture(desktop, `72-middle-wall-pier-bases-${side}`,
+      await capture(desktop, `${72 + pierBaseViews.findIndex(view => view[0] === side)}-middle-wall-pier-bases-${side}`,
         `Close ground-level inspection of middle-wall pier bases on the ${side} side; outer wall hidden`);
     }
     await desktop.evaluate(() => {
@@ -1280,8 +1280,8 @@ try {
     screenshots: results,
     errors,
     requestedGroups,
-    expectedScreenshots: fullCapture ? 45 : expectedCaptureNames.length,
-    capture_complete: results.length === (fullCapture ? 45 : expectedCaptureNames.length) && !errors.some(e => e.type.endsWith("pageerror")),
+    expectedScreenshots: fullCapture ? 49 : expectedCaptureNames.length,
+    capture_complete: results.length === (fullCapture ? 49 : expectedCaptureNames.length) && !errors.some(e => e.type.endsWith("pageerror")),
     visual_acceptance: "manual screenshot inspection required"
   };
   await writeFile(`${out}/visual-report.json`, JSON.stringify(report, null, 2));
