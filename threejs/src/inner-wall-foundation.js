@@ -356,11 +356,39 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
   const pierFootCenterY = isFirstStorey
     ? RING_BASE_BOTTOM + pierFootHeight / 2
     : PANEL_BOTTOM + 0.34;
-  if (isFirstStorey) {
-    // First-storey pier shafts continue directly through the annular bearing
-    // ring to the foundation datum. Do not add separate projecting plinth or
-    // pad courses at the bottom: the exposed shaft footprint is the base.
-  } else {
+  if (isFirstStorey && options.suppressFirstStoreyPierBase !== true) {
+    // Keep the compact four-course dressed-stone base on the monumental
+    // outer and inner receiving-wall piers. Only the intermediate arcade
+    // suppresses these courses because its long projecting feet clutter the
+    // narrow circulation gallery.
+    const baseCourses = [
+      { label: "lower spread", width: pierWidth + 0.10, depth: pierDepth + 0.10, height: 0.46 },
+      { label: "lower moulding", width: pierWidth + 0.06, depth: pierDepth + 0.06, height: 0.44 },
+      { label: "upper moulding", width: pierWidth + 0.02, depth: pierDepth + 0.02, height: 0.40 },
+      { label: "shaft transition", width: pierWidth, depth: pierDepth, height: 0.50 }
+    ];
+    let courseBottom = RING_BASE_BOTTOM;
+    for (const course of baseCourses) {
+      const mesh = new THREE.InstancedMesh(
+        new THREE.BoxGeometry(course.width, course.height, course.depth),
+        material,
+        supports.length
+      );
+      mesh.name = `Inner wall | first-storey pier base | ${course.label}`;
+      const centerY = courseBottom + course.height / 2;
+      supports.forEach(({ frame }, slot) => setInstance(mesh, slot, frame, centerY));
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      mesh.userData = {
+        type: "stepped first-storey travertine pier base course",
+        count: supports.length,
+        construction: "compact four-course dressed-stone base, with only a restrained 5 cm maximum projection beyond the pier footprint"
+      };
+      group.add(mesh);
+      courseBottom += course.height;
+    }
+  } else if (!isFirstStorey) {
     const foot = new THREE.InstancedMesh(
       new THREE.BoxGeometry(pierWidth + 0.12, pierFootHeight, pierDepth + 0.12),
       material,
