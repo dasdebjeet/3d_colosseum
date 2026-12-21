@@ -213,8 +213,11 @@ function radialCorridorPartitions(group, name, innerRx, innerRy, outerRx, outerR
       const reveal = new THREE.Mesh(revealGeometry, materials.pale);
       reveal.name = name + " | travertine passage reveal | bay " + (bay + 1) + " | face " + side;
       reveal.position.copy(mesh.position);
-      reveal.position.y = mesh.position.y;
-      reveal.position.z = side * (depth / 2 + revealThickness / 2);
+      reveal.position.add(new THREE.Vector3(
+        radialX / depth,
+        0,
+        radialZ / depth
+      ).multiplyScalar(side * (depth / 2 + revealThickness / 2)));
       reveal.rotation.y = mesh.rotation.y;
       reveal.castShadow = true;
       reveal.receiveShadow = true;
