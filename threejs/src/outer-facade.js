@@ -16,6 +16,7 @@ export function buildOuterFacadeFirstStorey(parent, materials, receivingDatum) {
     pierWidth: 2.4,
     restoreFirstStoreyPierBase: true,
     profiledOuterFace: true,
+    continuousBearingCourse: true,
     standardOpeningRatio: 0.52,
     storeyLabel: "outer-first-storey"
   });
