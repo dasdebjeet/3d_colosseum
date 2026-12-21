@@ -197,7 +197,7 @@ try {
 
   if (requestedGroups.includes("middle-wall")) {
     // Isolate the intermediate circulation arcade, including its own footing,
-    // paired corridor faces and radial partitions, without the monumental
+    // paired corridor faces and radial vault ribs, without the monumental
     // outer façade or the inner receiving wall masking its geometry.
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;
@@ -217,7 +217,7 @@ try {
       // the isolated arcade elevations so their radial ends do not mask the
       // paired engaged columns and arch openings being reviewed here.
       for (const child of v.middleWall.children) {
-        if (child.name.includes("annular corridor") || (child.name.includes("radial corridor partition") || child.name.includes("radial gallery"))) {
+        if (child.name.includes("annular corridor") || (child.name.includes("radial corridor partition") || child.name.includes("radial vault rib"))) {
           child.visible = false;
         }
       }
@@ -255,7 +255,7 @@ try {
         `Isolated middle wall capture · ${name.replaceAll("-", " ")} view`);
     }
     // Separate circulation evidence: restore the middle arcade's annular
-    // paving and radial partitions after the clean wall elevations. This
+    // paving and radial vault ribs after the clean wall elevations. This
     // checks that the two corridor faces are tied together without hiding
     // the paired columns or the continuous northern floor runs.
     await desktop.evaluate(() => {
@@ -265,7 +265,7 @@ try {
       // middle-wall assembly and both annular floors visible.
       v.groundMesh.visible = false;
       for (const child of v.middleWall.children) {
-        if (child.name.includes("annular corridor") || (child.name.includes("radial corridor partition") || child.name.includes("radial gallery"))) {
+        if (child.name.includes("annular corridor") || (child.name.includes("radial corridor partition") || child.name.includes("radial vault rib"))) {
           child.visible = true;
         }
       }
@@ -281,11 +281,11 @@ try {
     });
     await desktop.waitForTimeout(350);
     await capture(desktop, "68-middle-wall-circulation",
-      "Middle wall with both annular corridor floors and keyed radial partitions visible, viewed from the south-east");
+      "Middle wall with both annular corridor floors and keyed radial vault ribs visible, viewed from the south-east");
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;
       for (const child of v.middleWall.children) {
-        if (child.name.includes("annular corridor") || (child.name.includes("radial corridor partition") || child.name.includes("radial gallery"))) {
+        if (child.name.includes("annular corridor") || (child.name.includes("radial corridor partition") || child.name.includes("radial vault rib"))) {
           child.visible = false;
         }
       }
@@ -305,7 +305,7 @@ try {
         child.visible = child === v.middleWall || child === v.outerWall;
       }
       for (const child of v.middleWall.children) {
-        if (child.name.includes("annular corridor") || (child.name.includes("radial corridor partition") || child.name.includes("radial gallery"))) {
+        if (child.name.includes("annular corridor") || (child.name.includes("radial corridor partition") || child.name.includes("radial vault rib"))) {
           child.visible = true;
         }
       }
@@ -363,7 +363,7 @@ try {
       v.groundMesh.visible = false;
       for (const child of v.middleWall.children) {
         if (child.name.includes("annular corridor")) child.visible = true;
-        if ((child.name.includes("radial corridor partition") || child.name.includes("radial gallery"))) child.visible = false;
+        if ((child.name.includes("radial corridor partition") || child.name.includes("radial vault rib"))) child.visible = false;
       }
       v.camera.fov = 30;
       v.camera.up.set(0, 1, 0);
@@ -442,8 +442,8 @@ try {
         .map(id => [id, document.querySelector(id)?.getAttribute("aria-pressed")]),
       visibleWallChildren: window.__colosseumVisualCapture.middleWall.children
         .filter(child => child.visible).map(child => child.name),
-      radialWebCount: window.__colosseumVisualCapture.middleWall.children
-        .filter(child => child.visible && child.name.includes("keyed radial web")).length,
+      radialVaultRibCount: window.__colosseumVisualCapture.middleWall.children
+        .filter(child => child.visible && child.name.includes("radial vault rib")).length,
       hasProjectingPierPlinths: (() => {
         let found = false;
         window.__colosseumVisualCapture.middleWall.traverse(child => {
@@ -464,7 +464,7 @@ try {
       "Exact UI workflow: only the Middle wall toggle is on; all other model layers off; east side elevation at pier-foot height to reveal front/back projections");
 
     // Top-down first-storey plan: only the Middle wall is visible, so the
-    // rebuilt radial web spacing and the clear stair/vomitorium routes can
+    // rebuilt radial vault rib spacing and the clear stair/vomitorium routes can
     // be checked without the seating or outer wall masking them.
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;
@@ -483,10 +483,10 @@ try {
     });
     await desktop.waitForTimeout(450);
     await capture(desktop, "78-middle-wall-first-storey-plan",
-      "Top-down isolated first-storey middle wall showing radial web spacing, corridor floors and clear route openings");
+      "Top-down isolated first-storey middle wall showing radial vault rib spacing, corridor floors and clear route openings");
 
     // Combined oblique first-storey junction: both wall rings on, all other
-    // layers off. This view checks that each radial web keys into both rings
+    // layers off. This view checks that each radial vault rib keys into both rings
     // and that no separate coping pads project above the crown bearing.
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;
@@ -504,9 +504,9 @@ try {
     });
     await desktop.waitForTimeout(450);
     await capture(desktop, "79-outer-middle-first-storey-web-junction",
-      "Close oblique inspection of both first-storey arcades, radial web arches, keyed wall junctions and flush top bearing");
+      "Close oblique inspection of both first-storey arcades, radial vault ribs, keyed wall junctions and flush top bearing");
 
-    // Isolate the middle arcade pier feet from the radial webs. This proves
+    // Isolate the middle arcade pier feet from the radial vault ribs. This proves
     // that the middle wall has no separate projecting base plinths while
     // keeping the outer wall hidden and the first storey in focus.
     await desktop.evaluate(() => {
@@ -514,7 +514,7 @@ try {
       v.outerWall.visible = false;
       v.middleWall.visible = true;
       for (const child of v.middleWall.children) {
-        if (child.name.includes("radial gallery")) child.visible = false;
+        if (child.name.includes("radial vault rib")) child.visible = false;
       }
       v.groundMesh.visible = false;
       v.camera.up.set(0, 1, 0);
@@ -529,14 +529,14 @@ try {
     });
     await desktop.waitForTimeout(450);
     await capture(desktop, "80-middle-wall-pier-foot-no-plinths",
-      "Close oblique middle-wall pier-foot inspection with radial webs hidden; verify flush shafts and no projecting base plinths");
+      "Close oblique middle-wall pier-foot inspection with radial vault ribs hidden; verify flush shafts and no projecting base plinths");
 
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;
       v.outerWall.visible = false;
       v.middleWall.visible = true;
       for (const child of v.middleWall.children) {
-        if (child.name.includes("annular corridor") || (child.name.includes("radial corridor partition") || child.name.includes("radial gallery"))) {
+        if (child.name.includes("annular corridor") || (child.name.includes("radial corridor partition") || child.name.includes("radial vault rib"))) {
           child.visible = false;
         }
       }

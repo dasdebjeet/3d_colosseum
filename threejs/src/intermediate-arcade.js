@@ -101,73 +101,31 @@ function annularCorridorFloor(group, name, outerRx, outerRy, innerRx, innerRy, m
 
 
 
-function buildRadialGalleryWebs(
+
+function buildRadialVaultRibs(
   group, name, innerRx, innerRy, outerRx, outerRy, materials
 ) {
-  // Radial gallery walls sit on the same bay axes as the arcade openings.
-  // Their openings therefore line up with the through-arches in both rings,
-  // while the web jambs key into the solid masonry at either side.
+  // The radial structure is a vault rib, not a full-height partition wall.
+  // Each rib spans radially between the annular rings, has a narrow 1.35 m
+  // tangential thickness, and leaves the circulation space open below it.
   const bayCount = WALL_REGISTER.bays;
   const bayAngle = Math.PI * 2 / bayCount;
   const survivingArc = SURVIVING_ARC;
-  const webWidth = 4.6;
-  const webHalf = webWidth / 2;
-  const openingHalf = 1.45;
-  const spring = 4.26;
-  const rise = 2.50;
-  const floorEmbed = 0.28;
-  const floorTop = 1.0;
-  const wallTopLocal = 12.0 - 0.84;
-  const webPositionY = floorTop;
-  const keyDepth = 0.24;
+  const ribDepth = 1.35;
+  const faceDepth = 0.10;
+  const springY = 9.5;
+  const crownY = 12.16;
+  const outerRise = crownY - springY;
+  const innerRise = outerRise - 0.48;
   const routeAxes = [0, Math.PI / 2, Math.PI, Math.PI * 1.5];
-  // These axes are authored in world coordinates by radial-supports.js.
-  // Convert them into this wall group's local coordinates because its parent
-  // is rotated 180 degrees to place the surviving arc on project north.
+  // World-space vomitoria axes transformed into this 180-degree-rotated
+  // wall group's local coordinates.
   const secondaryVomitoria = [0.62 + Math.PI, 2.50 + Math.PI];
 
-  const webMaterial = materials.concrete.clone();
-  webMaterial.color.multiplyScalar(0.88);
-  webMaterial.roughness = 0.98;
-  webMaterial.side = THREE.DoubleSide;
-
-  // A single continuous brick archivolt follows the same elliptical arch
-  // profile as the arcade openings. There are no separate springer pads,
-  // top caps or projecting coping slabs.
-  const outerHalf = openingHalf + 0.18;
-  const outerSpring = spring + 0.12;
-  const outerRise = rise + 0.16;
-  const ringShape = new THREE.Shape();
-  ringShape.moveTo(-outerHalf, 0);
-  ringShape.lineTo(-outerHalf, outerSpring);
-  for (let step = 1; step <= 24; step++) {
-    const theta = Math.PI - Math.PI * step / 24;
-    ringShape.lineTo(
-      outerHalf * Math.cos(theta),
-      outerSpring + outerRise * Math.sin(theta)
-    );
-  }
-  ringShape.lineTo(outerHalf, 0);
-  ringShape.lineTo(openingHalf, 0);
-  ringShape.lineTo(openingHalf, spring);
-  for (let step = 1; step <= 24; step++) {
-    const theta = Math.PI * step / 24;
-    ringShape.lineTo(
-      openingHalf * Math.cos(theta),
-      spring + rise * Math.sin(theta)
-    );
-  }
-  ringShape.lineTo(-openingHalf, 0);
-  ringShape.closePath();
-  const ringDepth = 0.12;
-  const ringGeometry = new THREE.ExtrudeGeometry(ringShape, {
-    depth: ringDepth,
-    bevelEnabled: false,
-    curveSegments: 24,
-    steps: 1
-  });
-  ringGeometry.translate(0, 0, -ringDepth / 2);
-  const ringMaterial = materials.brick;
+  const ribMaterial = materials.tufa.clone();
+  ribMaterial.roughness = 0.98;
+  ribMaterial.side = THREE.DoubleSide;
+  const facingMaterial = materials.brick;
 
   const routeIsClear = (angle, midRx, midRy) => {
     const tangentRadius = Math.hypot(
@@ -176,7 +134,7 @@ function buildRadialGalleryWebs(
     );
     const routeIsNear = axis => {
       const delta = Math.atan2(Math.sin(angle - axis), Math.cos(angle - axis));
-      const halfClear = 3.25 + webHalf;
+      const halfClear = 3.25 + ribDepth / 2;
       const clearance = Math.asin(Math.min(0.99, halfClear / tangentRadius));
       return Math.abs(delta) < clearance + bayAngle * 0.5;
     };
@@ -185,9 +143,10 @@ function buildRadialGalleryWebs(
 
   const midRx = (innerRx + outerRx) / 2;
   const midRy = (innerRy + outerRy) / 2;
-  let webCount = 0;
+  let ribCount = 0;
   for (let bay = 0; bay < bayCount; bay++) {
-    const angle = bay * bayAngle;
+    // Vault ribs bear on the middle of each pair of arcade piers.
+    const angle = (bay + 0.5) * bayAngle;
     const degrees = (THREE.MathUtils.radToDeg(angle) % 360 + 360) % 360;
     const onSurvivingArc = survivingArc[1] > 360
       ? degrees >= survivingArc[0] || degrees <= survivingArc[1] - 360
@@ -202,92 +161,99 @@ function buildRadialGalleryWebs(
     );
     const radial = outerPoint.clone().sub(innerPoint);
     const corridorSpan = radial.length();
-    const keyedDepth = corridorSpan + keyDepth;
-    const direction = radial.clone().normalize();
-    const rotationY = Math.atan2(direction.x, direction.z);
+    const outerHalfSpan = corridorSpan / 2 + 0.12;
+    const innerHalfSpan = corridorSpan / 2 - 0.42;
+    const radialDirection = radial.clone().normalize();
+    const tangentDirection = new THREE.Vector3(
+      -radialDirection.z, 0, radialDirection.x
+    );
+    const rotationY = Math.atan2(-radialDirection.z, radialDirection.x);
+    const center = innerPoint.clone().add(outerPoint).multiplyScalar(0.5);
 
-    // Draw the opening as a concave notch in the web outline, not as a hole
-    // that touches the bottom edge. This keeps the arch genuinely open to
-    // the finished corridor floor and avoids invalid/overlapping hole edges.
-    const webShape = new THREE.Shape();
-    webShape.moveTo(-webHalf, -floorEmbed);
-    webShape.lineTo(-webHalf, wallTopLocal);
-    webShape.lineTo(webHalf, wallTopLocal);
-    webShape.lineTo(webHalf, -floorEmbed);
-    webShape.lineTo(openingHalf, -floorEmbed);
-    webShape.lineTo(openingHalf, spring);
+    // A curved arch-ring section in the radial/vertical plane. Extruding it
+    // only 1.35 m tangentially creates a real radial vault rib, not a broad
+    // rectangular web or a long top coping pad.
+    const shape = new THREE.Shape();
+    shape.moveTo(-outerHalfSpan, springY);
     for (let step = 1; step <= 32; step++) {
-      const theta = Math.PI * step / 32;
-      webShape.lineTo(
-        openingHalf * Math.cos(theta),
-        spring + rise * Math.sin(theta)
+      const theta = Math.PI - Math.PI * step / 32;
+      shape.lineTo(
+        outerHalfSpan * Math.cos(theta),
+        springY + outerRise * Math.sin(theta)
       );
     }
-    webShape.lineTo(-openingHalf, -floorEmbed);
-    webShape.closePath();
+    shape.lineTo(innerHalfSpan, springY);
+    for (let step = 1; step <= 32; step++) {
+      const theta = Math.PI * step / 32;
+      shape.lineTo(
+        innerHalfSpan * Math.cos(theta),
+        springY + innerRise * Math.sin(theta)
+      );
+    }
+    shape.closePath();
 
-    const webGeometry = new THREE.ExtrudeGeometry(webShape, {
-      depth: keyedDepth,
+    const geometry = new THREE.ExtrudeGeometry(shape, {
+      depth: ribDepth,
       bevelEnabled: false,
       curveSegments: 32,
       steps: 1
     });
-    webGeometry.translate(0, 0, -keyedDepth / 2);
-    webGeometry.computeVertexNormals();
+    geometry.translate(0, 0, -ribDepth / 2);
+    geometry.computeVertexNormals();
 
-    const web = new THREE.Mesh(webGeometry, webMaterial);
-    web.name = name + " | bay " + (bay + 1) + " | keyed radial web";
-    web.position.set(
-      (innerPoint.x + outerPoint.x) / 2,
-      webPositionY,
-      (innerPoint.z + outerPoint.z) / 2
-    );
-    web.rotation.y = rotationY;
-    web.castShadow = true;
-    web.receiveShadow = true;
-    web.userData = {
-      type: "first-storey radial gallery web",
+    const rib = new THREE.Mesh(geometry, ribMaterial);
+    rib.name = name + " | bay " + (bay + 1) + " | radial vault rib";
+    rib.position.set(center.x, 0, center.z);
+    rib.rotation.y = rotationY;
+    rib.castShadow = true;
+    rib.receiveShadow = true;
+    rib.userData = {
+      type: "first-storey radial vault rib",
       bay: bay + 1,
-      opening: "elliptical arched through-passage aligned to both neighbouring arcade openings",
-      webWidth,
-      clearOpeningWidth: openingHalf * 2,
-      clearSpringHeight: spring,
-      clearArchRise: rise,
-      bottomY: floorTop - floorEmbed,
-      topY: floorTop + wallTopLocal,
-      bearingTopY: 12.16,
+      radialSpan: corridorSpan + 0.24,
+      tangentialDepth: ribDepth,
+      springY,
+      crownY,
+      archRise: outerRise,
+      innerArchRise: innerRise,
       keyedIntoAdjacentWalls: 0.12,
-      separateCopingCourse: false,
-      separateProjectingFootPlinths: false
+      supportedOnArcadePierAxes: true,
+      openCirculationBelowSpring: true,
+      fullHeightRadialPartition: false,
+      separateTopCopingPad: false,
+      separatePierFootPlinth: false
     };
-    group.add(web);
+    group.add(rib);
 
-    // Place the brick archivolt in the plane of each neighbouring wall face.
-    // The centre plane is the actual face datum, not the end of the keyed web.
-    for (const point of [innerPoint, outerPoint]) {
-      const ring = new THREE.Mesh(ringGeometry, ringMaterial);
-      ring.name = name + " | bay " + (bay + 1) + " | flush brick archivolt";
-      ring.position.set(point.x, floorTop, point.z);
-      ring.rotation.y = rotationY;
-      ring.castShadow = true;
-      ring.receiveShadow = true;
-      ring.userData = {
-        type: "flush radial passage archivolt",
-        bay: bay + 1,
-        radialFaceDatum: point.toArray(),
-        projectionBeyondWallFace: 0,
-        clearOpeningWidth: openingHalf * 2
-      };
-      group.add(ring);
+    // Brick facing sits flush inside the rib's two tangential faces.
+    const faceGeometry = new THREE.ExtrudeGeometry(shape, {
+      depth: faceDepth,
+      bevelEnabled: false,
+      curveSegments: 32,
+      steps: 1
+    });
+    faceGeometry.translate(0, 0, -faceDepth / 2);
+    for (const side of [-1, 1]) {
+      const face = new THREE.Mesh(faceGeometry, facingMaterial);
+      face.name = name + " | bay " + (bay + 1) + " | radial vault rib brick facing";
+      const faceCenter = center.clone().addScaledVector(
+        tangentDirection, side * (ribDepth / 2 - faceDepth / 2)
+      );
+      face.position.set(faceCenter.x, 0, faceCenter.z);
+      face.rotation.y = rotationY;
+      face.castShadow = true;
+      face.receiveShadow = true;
+      group.add(face);
     }
-    webCount++;
+    ribCount++;
   }
   return {
-    count: webCount,
-    webWidth,
-    clearOpeningWidth: openingHalf * 2,
-    topBearingY: 12.16,
-    floorEmbed,
+    count: ribCount,
+    tangentialDepth: ribDepth,
+    springY,
+    crownY,
+    topBearingY: crownY,
+    openCorridorBelowSpring: true,
     excludedRoutes: [...routeAxes, ...secondaryVomitoria]
   };
 }
@@ -338,18 +304,18 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
   // Rebuilt first-storey radial gallery webs. Their arch axes align with
   // the arcade openings, the side jambs key into adjacent wall piers, and
   // their upper edges meet the underside of the bearing course without caps.
-  const innerWebSystem = buildRadialGalleryWebs(
+  const innerVaultSystem = buildRadialVaultRibs(
     group,
-    "Middle wall | inner radial gallery",
+    "Middle wall | inner corridor radial vault",
     innerWallRx + halfInnerBearingDepth,
     innerWallRy + halfInnerBearingDepth,
     rx - halfMiddleDepth,
     ry - halfMiddleDepth,
     materials
   );
-  const outerWebSystem = buildRadialGalleryWebs(
+  const outerVaultSystem = buildRadialVaultRibs(
     group,
-    "Middle wall | outer radial gallery",
+    "Middle wall | outer corridor radial vault",
     rx + halfMiddleDepth,
     ry + halfMiddleDepth,
     outerWallRx - halfOuterBearingDepth,
@@ -397,7 +363,7 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
     },
     survivingArcDegrees: SURVIVING_ARC,
     collapsedArcDegrees: 150,
-    radialGalleryWebs: { inner: innerWebSystem, outer: outerWebSystem },
+    radialVaultRibs: { inner: innerVaultSystem, outer: outerVaultSystem },
     upperStoreys: "not built",
     orientationCorrection: "shared outerFacade parent rotates the source arc 180 degrees toward project north (+Z)"
   };
