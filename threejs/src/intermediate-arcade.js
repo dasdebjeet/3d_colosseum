@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { buildInnerWallFirstStorey, createMiddleWallPartitionMaterial } from "./inner-wall-foundation.js";
+import { buildInnerWallFirstStorey, createMiddleWallFootingMaterial, createMiddleWallPartitionMaterial } from "./inner-wall-foundation.js";
 
 // The middle wall uses the same completed first-storey assembly as the inner
 // receiving wall. Its own continuous footing remains at the established
@@ -189,6 +189,7 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
   const group = new THREE.Group();
   group.name = "Middle wall | independent first-storey circulation arcade";
   const partitionMaterial = createMiddleWallPartitionMaterial(materials);
+  const footingMaterial = createMiddleWallFootingMaterial(materials);
   parent.add(group);
 
   const rx = receivingDatum.rx + 10.5;
@@ -196,7 +197,7 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
   const wallDepth = 2.8;
   annularFooting(
     group, rx + wallDepth / 2, ry + wallDepth / 2,
-    wallDepth, -0.2, 1.0, materials.pale
+    wallDepth, -0.2, 1.0, footingMaterial
   );
 
   // The two annular corridors are real walkable spaces, not empty radial
