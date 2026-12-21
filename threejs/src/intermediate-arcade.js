@@ -220,11 +220,16 @@ function radialCorridorPartitions(group, name, innerRx, innerRy, outerRx, outerR
       const reveal = new THREE.Mesh(revealGeometry, revealMaterial);
       reveal.name = name + " | travertine passage reveal | bay " + (bay + 1) + " | face " + side;
       reveal.position.copy(mesh.position);
+      // The partition extends 12 cm beyond the nominal corridor span
+      // at each keyed end. Place the reveal just outside that actual face:
+      // its inner edge meets the masonry, while the full 12 cm ring projects
+      // into the corridor instead of being buried inside the partition.
+      const revealFaceOffset = keyedDepth / 2 + revealThickness / 2;
       reveal.position.add(new THREE.Vector3(
         radialX / depth,
         0,
         radialZ / depth
-      ).multiplyScalar(side * (depth / 2 + revealThickness / 2)));
+      ).multiplyScalar(side * revealFaceOffset));
       reveal.rotation.y = mesh.rotation.y;
       reveal.castShadow = true;
       reveal.receiveShadow = true;
