@@ -503,7 +503,7 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
   makeColumnInstances(
     "Inner wall | engaged column bases",
     new THREE.CylinderGeometry(0.86, 0.92, 0.46, 48, 1, false),
-    PANEL_BOTTOM + 0.65
+    isFirstStorey ? PANEL_BOTTOM + 0.35 : PANEL_BOTTOM + 0.65
   );
   makeColumnInstances(
     "Inner wall | engaged column neck rings",
