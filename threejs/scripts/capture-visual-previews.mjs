@@ -39,7 +39,7 @@ const captureGroups = {
   "middle-wall": ["57-middle-wall-north", "58-middle-wall-north-east", "59-middle-wall-east",
     "60-middle-wall-south-east", "61-middle-wall-south", "62-middle-wall-south-west",
     "63-middle-wall-west", "64-middle-wall-north-west", "65-middle-wall-aerial",
-    "66-middle-wall-low", "67-middle-wall-top"]
+    "66-middle-wall-low", "67-middle-wall-top", "68-middle-wall-circulation"]
 };
 const fullCapture = requestedGroups.includes("full");
 const expectedCaptureNames = fullCapture ? null : [...new Set([
@@ -157,16 +157,16 @@ try {
       v.camera.updateProjectionMatrix();
     });
     const views = [
-      ["north", [0, 1], 258, 12, 18],
-      ["north-east", [0.707, 0.707], 258, 92, 18],
-      ["east", [1, 0], 258, 92, 18],
-      ["south-east", [0.707, -0.707], 258, 92, 18],
-      ["south", [0, -1], 258, 12, 18],
-      ["south-west", [-0.707, -0.707], 258, 92, 18],
-      ["west", [-1, 0], 258, 92, 18],
-      ["north-west", [-0.707, 0.707], 258, 92, 18],
+      ["north", [0, 1], 190, 12, 18],
+      ["north-east", [0.707, 0.707], 205, 92, 18],
+      ["east", [1, 0], 205, 92, 18],
+      ["south-east", [0.707, -0.707], 205, 92, 18],
+      ["south", [0, -1], 190, 12, 18],
+      ["south-west", [-0.707, -0.707], 205, 92, 18],
+      ["west", [-1, 0], 205, 92, 18],
+      ["north-west", [-0.707, 0.707], 205, 92, 18],
       ["aerial", [0.35, -0.45], 245, 190, 10],
-      ["low", [0, -1], 255, 28, 18],
+      ["low", [0, -1], 190, 28, 18],
       ["top", [0.001, -0.001], 12, 390, 0]
     ];
     for (const [name, direction, radius, height, targetY] of views) {
@@ -220,16 +220,16 @@ try {
       v.camera.updateProjectionMatrix();
     });
     const views = [
-      ["north", [0, 1], 258, 12, 18],
-      ["north-east", [0.707, 0.707], 258, 92, 18],
-      ["east", [1, 0], 258, 92, 18],
-      ["south-east", [0.707, -0.707], 258, 92, 18],
-      ["south", [0, -1], 258, 12, 18],
-      ["south-west", [-0.707, -0.707], 258, 92, 18],
-      ["west", [-1, 0], 258, 92, 18],
-      ["north-west", [-0.707, 0.707], 258, 92, 18],
+      ["north", [0, 1], 190, 12, 18],
+      ["north-east", [0.707, 0.707], 205, 92, 18],
+      ["east", [1, 0], 205, 92, 18],
+      ["south-east", [0.707, -0.707], 205, 92, 18],
+      ["south", [0, -1], 190, 12, 18],
+      ["south-west", [-0.707, -0.707], 205, 92, 18],
+      ["west", [-1, 0], 205, 92, 18],
+      ["north-west", [-0.707, 0.707], 205, 92, 18],
       ["aerial", [0.35, -0.45], 245, 190, 10],
-      ["low", [0, -1], 255, 28, 18],
+      ["low", [0, -1], 190, 28, 18],
       ["top", [0.001, -0.001], 12, 390, 0]
     ];
     for (const [name, direction, radius, height, targetY] of views) {
@@ -247,6 +247,35 @@ try {
       await capture(desktop, `${String(57 + views.findIndex(view => view[0] === name)).padStart(2, "0")}-${fileName}`,
         `Isolated middle wall capture · ${name.replaceAll("-", " ")} view`);
     }
+    // Separate circulation evidence: restore the middle arcade's annular
+    // paving and radial partitions after the clean wall elevations. This
+    // checks that the two corridor faces are tied together without hiding
+    // the paired columns or the continuous northern floor runs.
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      for (const child of v.middleWall.children) {
+        if (child.name.includes("annular corridor") || child.name.includes("radial corridor partition")) {
+          child.visible = true;
+        }
+      }
+      v.camera.position.set(145, 82, -145);
+      v.controls.target.set(0, 7, 0);
+      v.camera.lookAt(0, 7, 0);
+      v.controls.update();
+      v.camera.updateProjectionMatrix();
+      v.controls.dispatchEvent({ type: "change" });
+    });
+    await desktop.waitForTimeout(350);
+    await capture(desktop, "68-middle-wall-circulation",
+      "Middle wall with both annular corridor floors and keyed radial partitions visible, viewed from the south-east");
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      for (const child of v.middleWall.children) {
+        if (child.name.includes("annular corridor") || child.name.includes("radial corridor partition")) {
+          child.visible = false;
+        }
+      }
+    });
   }
 
   const hasNonOuterCaptureGroups = fullCapture || requestedGroups.some(group => group !== "outer-wall");
