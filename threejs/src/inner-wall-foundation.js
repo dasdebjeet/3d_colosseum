@@ -502,9 +502,8 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
         const x = (leaf - 2) * 0.34 + (tier === 1 ? 0.17 : 0);
         const angle = (leaf - 2) * 0.10;
         dummy.position.copy(frame.point)
-          .addScaledVector(frame.normal, side * columnDepth)
-          .addScaledVector(faceTangent, x)
-          .addScaledVector(faceNormal, 0.045);
+          .addScaledVector(frame.normal, side * (columnDepth + columnRadius + 0.045))
+          .addScaledVector(faceTangent, x);
         dummy.position.y = STORY_TOP - 0.96 + tier * 0.34;
         dummy.rotation.set(0, 0, angle);
         dummy.quaternion.copy(faceQuaternion).multiply(
@@ -543,7 +542,7 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
     const quaternion = new THREE.Quaternion().setFromRotationMatrix(basis);
     for (const corner of [-1, 1]) {
       dummy.position.copy(frame.point)
-        .addScaledVector(frame.normal, side * (columnDepth + 0.09))
+        .addScaledVector(frame.normal, side * (columnDepth + columnRadius + 0.09))
         .addScaledVector(faceTangent, corner * 0.49);
       dummy.position.y = STORY_TOP - 0.39;
       dummy.quaternion.copy(quaternion);
