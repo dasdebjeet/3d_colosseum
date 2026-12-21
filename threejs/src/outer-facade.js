@@ -85,7 +85,9 @@ function annularCourse(group, name, rx, ry, depth, y0, y1, material, segments = 
   geometry.rotateX(-Math.PI / 2);
   const course = addMesh(group, geometry, material, name);
   course.position.y = y0;
-  course.userData = { survivingArcDegrees: 210, collapsedArcDegrees: 150 };
+  course.userData = continuousFoundation
+    ? { continuousFoundation: true, foundationBottomY: y0, foundationTopY: y1 }
+    : { survivingArcDegrees: 210, collapsedArcDegrees: 150 };
   return course;
 }
 
@@ -223,6 +225,22 @@ function buildArchedBay(group, materials, rx, ry, bay) {
   }
 }
 
+function buildPortalSpandrel(group, materials, frame) {
+  const half = MAIN_PORTAL_CLEAR_WIDTH / 2 + ARCH_BAND;
+  const shape = new THREE.Shape();
+  shape.moveTo(-half, ARCH_SPRING);
+  shape.lineTo(-half, TOP_Y);
+  shape.lineTo(half, TOP_Y);
+  shape.lineTo(half, ARCH_SPRING);
+  shape.absarc(0, ARCH_SPRING, half, 0, Math.PI, false);
+  shape.closePath();
+  const depth = WALL_DEPTH + 0.12;
+  const geometry = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 48, steps: 1 });
+  const panel = addMesh(group, geometry, materials.travertine, "Outer façade | main stair portal | full-depth masonry spandrel above arch");
+  orientOnEllipse(panel, frame, depth);
+  panel.position.y = 0;
+  panel.userData = { type: "full-depth arch-shaped spandrel masonry", construction: "curved underside bears directly on the outer archivolt and closes to the first-storey upper cornice" };
+}
 function buildMainStairPortals(group, materials, rx, ry) {
   for (const [index, angle] of DOORWAY_AXES.entries()) {
     const frame = ellipseFrame(rx, ry, angle);
@@ -260,6 +278,7 @@ function buildMainStairPortals(group, materials, rx, ry) {
         materials.pale,
         48
       );
+      buildPortalSpandrel(group, materials, frame);
     }
   }
 }
