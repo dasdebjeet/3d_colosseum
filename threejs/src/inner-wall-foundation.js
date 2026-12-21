@@ -583,7 +583,12 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
     mesh.userData = {
       type: "engaged Roman-order travertine column component",
       count,
-      construction: "twelve-flute stone shaft, keyed into the outward-facing side of the projecting arcade pier"
+      construction: (options.columnOrder === "doric"
+        ? "smooth Tuscan/Doric stone shaft"
+        : "twelve-flute enriched stone shaft") +
+        (options.bothColumnFaces === true
+          ? ", keyed into both exposed faces of the projecting arcade pier"
+          : ", keyed into the outward-facing side of the projecting arcade pier")
     };
     group.add(mesh);
   };
