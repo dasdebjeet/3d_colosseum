@@ -428,7 +428,14 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
   // face remains a clean, continuous masonry pier integrated into the arch
   // jambs and spandrel structure, with no cylindrical projection into them.
   const columnFaces = supports.map(({ frame }) => ({ frame, side: 1 }));
-  const columnHeight = pierHeight - 1.60;
+  // Keep the engaged shaft's upper end fixed beneath its existing neck
+  // rings and capital, but carry the first-storey shaft down to the top of
+  // its stepped pier base. This removes the exposed break above the plinth
+  // without moving the imposts, arch springing or capital assembly.
+  const firstStoreyPierBaseTop = RING_BASE_BOTTOM + 0.46 + 0.34 + 0.30 + 0.70;
+  const columnBottomY = isFirstStorey ? firstStoreyPierBaseTop : PANEL_BOTTOM + 0.80;
+  const columnTopY = STORY_TOP - 0.80;
+  const columnHeight = columnTopY - columnBottomY;
   const columnRadius = 0.92;
   const columnDepth = pierDepth / 2 - columnRadius * 0.5; // thicken the engaged pillars while keeping them keyed into the pier faces
   const columnMaterial = material.clone();
@@ -485,7 +492,7 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
   makeColumnInstances(
     "Inner wall | twelve-flute engaged column shafts",
     flutedColumnGeometry,
-    PANEL_BOTTOM + 0.80 + columnHeight / 2
+    columnBottomY + columnHeight / 2
   );
   makeColumnInstances(
     "Inner wall | engaged column bases",
