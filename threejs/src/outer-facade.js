@@ -10,8 +10,11 @@ export function buildOuterFacadeFirstStorey(parent, materials, receivingDatum) {
   const rx = receivingDatum.rx + 19.5;
   const ry = receivingDatum.ry + 19.5;
   const wall = buildInnerWallFirstStorey(parent, materials, rx, ry, {
-    name: "Outer wall | copied inner-wall first storey | north-aligned",
-    survivingArc: SURVIVING_ARC
+    name: "Outer wall | monumental first arcade | north-aligned",
+    survivingArc: SURVIVING_ARC,
+    materialStyle: "outer-facade",
+    columnOrder: "doric",
+    storeyLabel: "outer-first-storey"
   });
   wall.rotation.y = Math.PI;
   wall.userData.orientationCorrection = "180-degree plan rotation to align intact outer wall with northern Colosseum infrastructure";
