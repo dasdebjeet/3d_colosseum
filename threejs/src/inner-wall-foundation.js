@@ -127,6 +127,18 @@ function createOuterFacadeMaterials(materials) {
   return wallMaterials;
 }
 
+export function createMiddleWallFootingMaterial(materials) {
+  const material = materials.pale.clone();
+  const maps = createMasonrySurfaceMap(109);
+  material.map = maps.colorMap;
+  material.bumpMap = maps.bumpMap;
+  material.bumpScale = 0.040;
+  material.color.copy(materials.tufa.color).lerp(materials.pale.color, 0.42);
+  material.roughness = 0.96;
+  material.needsUpdate = true;
+  return material;
+}
+
 export function createMiddleWallPartitionMaterial(materials) {
   const material = materials.tufa.clone();
   const maps = createMasonrySurfaceMap(127);
