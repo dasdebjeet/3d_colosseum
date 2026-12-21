@@ -249,13 +249,17 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
     mesh.setMatrixAt(slot, dummy.matrix);
   };
 
+  // Sink the plinth slightly into the annular base so the first-storey
+  // piers visibly grow out of the foundation instead of appearing perched
+  // on its top surface.
+  const pierFootHeight = 1.08;
   const foot = new THREE.InstancedMesh(
-    new THREE.BoxGeometry(pierWidth + 0.12, 0.82, pierDepth + 0.12),
+    new THREE.BoxGeometry(pierWidth + 0.12, pierFootHeight, pierDepth + 0.12),
     material,
     supports.length
   );
   foot.name = "Inner wall | projecting travertine pier base plinths";
-  supports.forEach(({ frame }, slot) => setInstance(foot, slot, frame, PANEL_BOTTOM + 0.41));
+  supports.forEach(({ frame }, slot) => setInstance(foot, slot, frame, PANEL_BOTTOM + 0.34));
   foot.instanceMatrix.needsUpdate = true;
   foot.castShadow = true;
   foot.receiveShadow = true;
@@ -325,8 +329,19 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
         shaftSlot,
         support.frame,
         PANEL_BOTTOM + courseIndex * courseHeight + courseHeight / 2,
-        terminalCourse ? fullCourseScale : 1
+        courseIndex === 0
+          ? (courseHeight + 0.30) / (courseHeight - courseGap)
+          : terminalCourse ? fullCourseScale : 1
       );
+      if (courseIndex === 0) {
+        // Extend the bottom starter ashlar 0.30 m into the foundation ring.
+        // Its centre shifts down by half that extension, keeping its top
+        // bearing datum unchanged while eliminating the visible base gap.
+        dummy.position.y = PANEL_BOTTOM + courseHeight / 2 - 0.15;
+        dummy.scale.set(1, (courseHeight + 0.30) / (courseHeight - courseGap), 1);
+        dummy.updateMatrix();
+        shaft.setMatrixAt(shaftSlot, dummy.matrix);
+      }
       shaft.setColorAt(
         shaftSlot,
         new THREE.Color().setScalar(courseIndex % 2 === 0 ? 0.94 : 1.025)
@@ -378,8 +393,8 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
   // in the structural pier, so they read as attached columns rather than props.
   const columnFaces = supports.flatMap(({ frame }) => [-1, 1].map(side => ({ frame, side })));
   const columnHeight = pierHeight - 1.60;
-  const columnRadius = 0.74;
-  const columnDepth = pierDepth / 2 - columnRadius * 0.5; // embed half the engaged shaft into the reduced pier projection
+  const columnRadius = 0.92;
+  const columnDepth = pierDepth / 2 - columnRadius * 0.5; // thicken the engaged pillars while keeping them keyed into the pier faces
   const columnMaterial = material.clone();
   columnMaterial.color.multiplyScalar(1.08);
   columnMaterial.roughness = 0.88;
@@ -562,21 +577,21 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
   // crowning cyma silhouette. Each face gets its own mirrored radial basis.
   const corniceWidth = 2.22;
   const corniceProfile = new THREE.Shape();
-  corniceProfile.moveTo(0.04, 0.00);
-  corniceProfile.lineTo(1.10, 0.00);
-  corniceProfile.lineTo(1.18, 0.10);
-  corniceProfile.lineTo(1.18, 0.20);
-  corniceProfile.lineTo(1.08, 0.27);
-  corniceProfile.lineTo(1.02, 0.34);
-  corniceProfile.lineTo(1.02, 0.43);
-  corniceProfile.lineTo(1.13, 0.49);
-  corniceProfile.lineTo(1.13, 0.59);
-  corniceProfile.lineTo(1.02, 0.66);
-  corniceProfile.lineTo(0.96, 0.75);
-  corniceProfile.lineTo(1.08, 0.82);
-  corniceProfile.lineTo(1.08, 0.91);
-  corniceProfile.lineTo(0.92, 0.98);
-  corniceProfile.lineTo(0.04, 0.98);
+  corniceProfile.moveTo(-0.88, 0.00);
+  corniceProfile.lineTo(0.88, 0.00);
+  corniceProfile.lineTo(0.96, 0.10);
+  corniceProfile.lineTo(0.96, 0.20);
+  corniceProfile.lineTo(0.86, 0.27);
+  corniceProfile.lineTo(0.80, 0.34);
+  corniceProfile.lineTo(0.80, 0.43);
+  corniceProfile.lineTo(0.94, 0.49);
+  corniceProfile.lineTo(0.94, 0.59);
+  corniceProfile.lineTo(0.82, 0.66);
+  corniceProfile.lineTo(0.76, 0.75);
+  corniceProfile.lineTo(0.90, 0.82);
+  corniceProfile.lineTo(0.90, 0.91);
+  corniceProfile.lineTo(0.76, 0.98);
+  corniceProfile.lineTo(-0.76, 0.98);
   corniceProfile.closePath();
   const corniceGeometry = new THREE.ExtrudeGeometry(corniceProfile, {
     depth: corniceWidth,
@@ -607,7 +622,7 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
     );
     dummy.position.copy(frame.point)
       .addScaledVector(frame.normal, side * columnDepth);
-    dummy.position.y = STORY_TOP - 0.62;
+    dummy.position.y = STORY_TOP - 0.24;
     dummy.quaternion.setFromRotationMatrix(faceBasis);
     dummy.scale.set(1, 1, 1);
     dummy.updateMatrix();
@@ -618,8 +633,9 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
   cornice.receiveShadow = true;
   cornice.userData = {
     type: "extruded profiled Roman stone cornice",
-    construction: "single continuous moulded section with lower ovolo, recessed fascia, projecting corona and upper cyma; mirrored to the outward normal of each inner-wall face",
+    construction: "single continuous moulded section centred on the engaged pillar axis, with lower ovolo, recessed fascia, projecting corona and upper cyma; mirrored to the outward normal of each inner-wall face",
     width: corniceWidth,
+    radialCentre: 0,
     profileHeight: 0.98
   };
   group.add(cornice);
