@@ -94,7 +94,8 @@ jobs:
                 groups[seating]=1 ;;
               threejs/src/primary-facade.js|threejs/src/southern-exterior.js)
                 groups[exterior]=1 ;;
-              threejs/src/intermediate-arcade.js)
+              threejs/src/wall-geometry-register.js|threejs/src/intermediate-arcade.js)
+                # Shared doorway/register geometry affects both wall sightlines.
                 groups[inner-wall]=1
                 groups[outer-wall]=1 ;;
               threejs/src/outer-facade.js)
