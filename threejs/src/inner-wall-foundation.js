@@ -486,19 +486,22 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
     12,
     false
   );
-  // Cut twelve shallow longitudinal channels into the shaft. This modifies
-  // actual geometry (not a painted stripe), so the flutes catch directional light.
-  const columnPositions = flutedColumnGeometry.attributes.position;
-  for (let vertex = 0; vertex < columnPositions.count; vertex++) {
-    const x = columnPositions.getX(vertex);
-    const z = columnPositions.getZ(vertex);
-    const angle = Math.atan2(z, x);
-    const radius = Math.hypot(x, z);
-    const flute = 1 - 0.17 * (0.5 + 0.5 * Math.cos(angle * 12));
-    const scale = (radius * flute) / Math.max(radius, 1e-6);
-    columnPositions.setXYZ(vertex, x * scale, columnPositions.getY(vertex), z * scale);
+  // The monumental exterior's ground order is Tuscan/Doric: keep its
+  // engaged shafts smooth. The inner receiving wall retains its twelve-flute
+  // enriched shafts, so the two concentric walls remain visually distinct.
+  if (options.columnOrder !== "doric") {
+    const columnPositions = flutedColumnGeometry.attributes.position;
+    for (let vertex = 0; vertex < columnPositions.count; vertex++) {
+      const x = columnPositions.getX(vertex);
+      const z = columnPositions.getZ(vertex);
+      const angle = Math.atan2(z, x);
+      const radius = Math.hypot(x, z);
+      const flute = 1 - 0.17 * (0.5 + 0.5 * Math.cos(angle * 12));
+      const scale = (radius * flute) / Math.max(radius, 1e-6);
+      columnPositions.setXYZ(vertex, x * scale, columnPositions.getY(vertex), z * scale);
+    }
+    columnPositions.needsUpdate = true;
   }
-  columnPositions.needsUpdate = true;
   flutedColumnGeometry.computeVertexNormals();
   flutedColumnGeometry.computeBoundingBox();
   flutedColumnGeometry.computeBoundingSphere();
@@ -526,7 +529,9 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
   };
 
   makeColumnInstances(
-    "Inner wall | twelve-flute engaged column shafts",
+    options.columnOrder === "doric"
+      ? "Outer wall | smooth Tuscan engaged column shafts"
+      : "Inner wall | twelve-flute engaged column shafts",
     flutedColumnGeometry,
     columnBottomY + columnHeight / 2
   );
