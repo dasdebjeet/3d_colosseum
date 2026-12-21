@@ -207,7 +207,7 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
       const delta = Math.atan2(Math.sin(angle - axis), Math.cos(angle - axis));
       return Math.abs(delta) < BAY_ANGLE * 1.5 - 1e-5;
     });
-    if (!insideStairPortal) supports.push({ index: i + 1, frame: ellipseFrame(rx, ry, angle) });
+    if (!insideStairPortal && (!options.survivingArc || isWithinSurvivingArc(angle, options.survivingArc))) supports.push({ index: i + 1, frame: ellipseFrame(rx, ry, angle) });
   }
 
   // The lower arcade keeps each three-bay entrance completely clear. On the
@@ -220,6 +220,7 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
       const axis = ENTRANCE_AXES[entranceIndex];
       for (const side of [-1, 1]) {
         const angle = axis + side * BAY_ANGLE * 0.5;
+        if (options.survivingArc && !isWithinSurvivingArc(angle, options.survivingArc)) continue;
         supports.push({
           index: `entrance ${entranceIndex + 1} inner pier ${side < 0 ? "A" : "B"}`,
           frame: ellipseFrame(rx, ry, angle),
@@ -826,13 +827,15 @@ function buildUpperStringcourse(
   ry,
   height = CROWN_COURSE_HEIGHT,
   onTop = false,
-  storeyLabel = "first-storey"
+  storeyLabel = "first-storey",
+  survivingArc = null
 ) {
   // A restrained segmented travertine cornice caps the first-storey wall.
   // Short overlapping tangent blocks follow the ellipse without a faceted
   // oversized ring or a projecting ornamental balcony.
   for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
     const angle = bay * BAY_ANGLE;
+    if (survivingArc && !isWithinSurvivingArc(angle, survivingArc)) continue;
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
     const span = tangentRadius * BAY_ANGLE + 0.12;
     const frame = ellipseFrame(rx, ry, angle);
@@ -1044,6 +1047,7 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
   for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
     if (!useStandardArchesAtEntrances && entranceBaySet.has(bay)) continue;
     const angle = bay * BAY_ANGLE;
+    if (options.survivingArc && !isWithinSurvivingArc(angle, options.survivingArc)) continue;
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
     // A small positive overlap closes seams caused by tangent-oriented
     // panels following an ellipse rather than a perfect circle.
@@ -1061,6 +1065,7 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
 
   if (!useStandardArchesAtEntrances) for (const entrance of entranceSpecs) {
     const angle = entrance.axis;
+    if (options.survivingArc && !isWithinSurvivingArc(angle, options.survivingArc)) continue;
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
     const span = tangentRadius * BAY_ANGLE * 3 + 0.10;
     // The three-bay portal preserves the stair-axis centre and gives the
@@ -1084,7 +1089,8 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
     ry,
     options.upperCourseHeight ?? CROWN_COURSE_HEIGHT,
     options.upperCourseOnTop === true,
-    options.storeyLabel ?? "first-storey"
+    options.storeyLabel ?? "first-storey",
+    options.survivingArc ?? null
   );
 }
 
@@ -1463,6 +1469,38 @@ function buildInnerWallAttic(group, materials, rx, ry) {
     });
   }
 
+}
+
+
+function isWithinSurvivingArc(angle, arc) {
+  const degrees = (angle * 180 / Math.PI % 360 + 360) % 360;
+  const [start, end] = arc;
+  return degrees >= start && degrees <= end;
+}
+
+// Reuse the exact finished inner-wall first-storey assembly at another ellipse.
+// The caller supplies the outer receiving centreline and the same bearing base;
+// optional survivingArc keeps the southern ruin open without changing the design.
+export function buildInnerWallFirstStorey(parent, materials, rx, ry, options = {}) {
+  const group = new THREE.Group();
+  group.name = options.name ?? "Outer wall | inner-wall-derived first storey";
+  const wallMaterials = createInnerWallMaterials(materials);
+  buildFirstStoreyArches(group, wallMaterials, rx, ry, {
+    survivingArc: options.survivingArc ?? null,
+    storeyLabel: "outer-first-storey"
+  });
+  buildProjectingTravertinePiers(group, wallMaterials.pale, rx, ry, {
+    survivingArc: options.survivingArc ?? null
+  });
+  group.userData = {
+    source: "finished inner wall first-storey geometry and materials",
+    stage: "storey 1 only",
+    centreline: { rx, ry },
+    survivingArcDegrees: options.survivingArc ?? [0, 360],
+    upperStoreys: "not built"
+  };
+  parent.add(group);
+  return group;
 }
 
 export function buildInnerWallFoundation(parent, materials) {
