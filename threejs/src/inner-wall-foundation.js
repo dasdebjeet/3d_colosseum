@@ -620,11 +620,47 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
     new THREE.CylinderGeometry(1.00, 0.80, 0.30, 48, 1, false),
     STORY_TOP - 0.53
   );
-  makeColumnInstances(
-    columnLabel + " | engaged column abaci",
-    new THREE.CylinderGeometry(1.08, 1.00, 0.14, 48, 1, false),
-    STORY_TOP - 0.31
-  );
+  if (options.columnOrder === "doric" && options.bothColumnFaces === true) {
+    // The exposed middle arcade uses a true square Tuscan abacus on each
+    // circulation face. Keep the echinus beneath it, but replace the round
+    // disc with a broad, shallow bearing slab that keys into the pier core.
+    const abacus = new THREE.InstancedMesh(
+      new THREE.BoxGeometry(2.22, 0.18, 0.82),
+      columnMaterial,
+      columnFaces.length
+    );
+    abacus.name = columnLabel + " | paired square Tuscan abaci";
+    columnFaces.forEach(({ frame, side }, slot) => {
+      const faceNormal = frame.normal.clone().multiplyScalar(side);
+      const faceTangent = frame.tangent.clone().multiplyScalar(side);
+      const basis = new THREE.Matrix4().makeBasis(
+        faceTangent,
+        new THREE.Vector3(0, 1, 0),
+        faceNormal
+      );
+      dummy.position.copy(frame.point)
+        .addScaledVector(frame.normal, side * columnDepth);
+      dummy.position.y = STORY_TOP - 0.31;
+      dummy.quaternion.setFromRotationMatrix(basis);
+      dummy.updateMatrix();
+      abacus.setMatrixAt(slot, dummy.matrix);
+    });
+    abacus.instanceMatrix.needsUpdate = true;
+    abacus.castShadow = true;
+    abacus.receiveShadow = true;
+    abacus.userData = {
+      type: "square Tuscan column abacus",
+      count: columnFaces.length,
+      construction: "shallow square travertine bearing slab over the smooth flared echinus, repeated on both exposed faces of the intermediate circulation arcade"
+    };
+    group.add(abacus);
+  } else {
+    makeColumnInstances(
+      columnLabel + " | engaged column abaci",
+      new THREE.CylinderGeometry(1.08, 1.00, 0.14, 48, 1, false),
+      STORY_TOP - 0.31
+    );
+  }
 
   // The exterior ground order uses a restrained Tuscan/Doric capital:
   // retain the flared stone neck and plain abacus above, but omit the inner
