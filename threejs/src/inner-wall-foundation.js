@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { OUTER_RECEIVING_DATUM, WALL_REGISTER } from "./wall-geometry-register.js";
+import { DOORWAY_AXES, OUTER_RECEIVING_DATUM, WALL_BAY_ANGLE, WALL_REGISTER } from "./wall-geometry-register.js";
 
 // First-storey inner receiving wall, built independently from the dormant
 // legacy wall generators. It is carried by one continuous elliptical base
@@ -24,8 +24,8 @@ const WALL_DEPTH = WALL_REGISTER.wallDepth;
 // slimmer instead of pushing the whole arch farther into the surrounding wall.
 const ARCH_OPENING_EXPANSION = 0.24;
 const ARCH_RING_BAND = 0.42;
-const BAY_ANGLE = Math.PI * 2 / WALL_REGISTER.bays;
-const ENTRANCE_AXES = [0, Math.PI / 2, Math.PI, Math.PI * 1.5];
+const BAY_ANGLE = WALL_BAY_ANGLE;
+const ENTRANCE_AXES = DOORWAY_AXES;
 
 function createMasonrySurfaceMap(seed) {
   // Deterministic fine-grain stone variation. The color map supplies subtle
@@ -1028,9 +1028,9 @@ function makeOpenArchPanel(group, material, brickMaterial, impostMaterial, rx, r
 
 function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
   const useStandardArchesAtEntrances = options.useStandardArchesAtEntrances === true;
-  // Cardinal axes fall on bay centres. A three-bay portal is therefore
-  // required to keep its centre on the stair axis and its two outer piers
-  // on the half-bay radial-partition axes.
+  // The shared doorway register keeps cardinal portals centred on the same
+  // integer-bay axes used by the intermediate arcade and outer façade. The
+  // jamb piers sit on the half-bay axes between adjacent openings.
   const entranceBaySet = new Set();
   const entranceSpecs = ENTRANCE_AXES.map((axis, index) => {
     const centreBay = Math.round(axis / BAY_ANGLE) % WALL_REGISTER.bays;
@@ -1523,6 +1523,7 @@ export function buildInnerWallFoundation(parent, materials) {
     standardArchRise: STANDARD_RISE,
     entranceArchSpring: ENTRANCE_SPRING,
     entranceArchRise: ENTRANCE_RISE,
+    doorwayRegistration: "four cardinal portals use the shared integer-bay axes; adjacent regular openings follow the same register and structural piers sit between doorway axes",
     pierAlignment: "radial partition axes at half-bay centres",
     construction: "continuous first-storey masonry legs integrated to the continuous raised elliptical ring base",
     planDatum: "outside end of radial partition register 4, with 1.5 m receiving overlap",
