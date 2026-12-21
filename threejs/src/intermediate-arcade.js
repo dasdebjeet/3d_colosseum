@@ -259,7 +259,7 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
     wallDepth,
     doorwayRegistration: "four 12 m clear stair portals share the inner wall cardinal axes and -0.2 m to +1.0 m foundation datum; regular openings and half-bay piers stay outside their clear spans",
     mainStairPortals: "three surviving portals have full-height bearing jambs and enlarged archivolts; the southern portal retains its clear route and continuous footing with broken lower jamb remnants and no reconstructed arch",
-    southernDamage: "150-degree upper arcade collapse (195–345 degrees) is open through piers, regular arches and upper bearing course; the buried footing remains continuous like the inner wall foundation",
+    southernDamage: "150-degree upper arcade collapse (15–165 degrees) is open through piers, regular arches and upper bearing course; the buried footing remains continuous like the inner wall foundation",
     note: "Single lower arcade register only; radial vaults and upper connections are subsequent stages."
   };
   return group;
