@@ -12,7 +12,7 @@ const browser = await chromium.launch({
 });
 const errors = [];
 const results = [];
-const requestedGroups = (process.env.CAPTURE_GROUPS || "full")
+const requestedGroups = (process.env.CAPTURE_GROUPS || "integration")
   .split(",").map(group => group.trim()).filter(Boolean);
 const captureGroups = {
   // A small shared integration set is included with every selective capture.
