@@ -232,7 +232,7 @@ function buildPortalSpandrel(group, materials, frame) {
   shape.lineTo(-half, TOP_Y);
   shape.lineTo(half, TOP_Y);
   shape.lineTo(half, ARCH_SPRING);
-  shape.absarc(0, ARCH_SPRING, half, 0, Math.PI, false);
+  shape.absellipse(0, ARCH_SPRING, half, ARCH_RISE + ARCH_BAND, 0, Math.PI, false, 0);
   shape.closePath();
   const depth = WALL_DEPTH + 0.12;
   const geometry = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 48, steps: 1 });
