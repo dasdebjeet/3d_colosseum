@@ -433,7 +433,13 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
   // its stepped pier base. This removes the exposed break above the plinth
   // without moving the imposts, arch springing or capital assembly.
   const firstStoreyPierBaseTop = RING_BASE_BOTTOM + 0.46 + 0.34 + 0.30 + 0.70;
-  const columnBottomY = isFirstStorey ? firstStoreyPierBaseTop : PANEL_BOTTOM + 0.80;
+  // Extend 0.30 m into the plinth instead of stopping exactly at its top.
+  // This positive overlap prevents a hairline gap from appearing between
+  // the engaged shaft and the stepped first-storey pier base.
+  const firstStoreyPierBaseOverlap = 0.30;
+  const columnBottomY = isFirstStorey
+    ? firstStoreyPierBaseTop - firstStoreyPierBaseOverlap
+    : PANEL_BOTTOM + 0.80;
   const columnTopY = STORY_TOP - 0.80;
   const columnHeight = columnTopY - columnBottomY;
   const columnRadius = 0.92;
