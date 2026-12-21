@@ -41,12 +41,12 @@ function annularCourse(group, name, rx, ry, depth, y0, y1, material, segments = 
   for (let i = 0; i <= segments; i++) {
     const a = start + (end - start) * i / segments;
     const x = (rx + depth / 2) * Math.cos(a);
-    const z = (ry + depth / 2) * Math.sin(a);
+    const z = (ry + depth / 2) * -Math.sin(a);
     if (i === 0) shape.moveTo(x, z); else shape.lineTo(x, z);
   }
   for (let i = segments; i >= 0; i--) {
     const a = start + (end - start) * i / segments;
-    shape.lineTo((rx - depth / 2) * Math.cos(a), (ry - depth / 2) * Math.sin(a));
+    shape.lineTo((rx - depth / 2) * Math.cos(a), (ry - depth / 2) * -Math.sin(a));
   }
   shape.closePath();
   const geometry = new THREE.ExtrudeGeometry(shape, {
