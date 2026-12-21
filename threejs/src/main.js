@@ -896,6 +896,11 @@ function site() {
   buildOuterWallBase(outerFacade, mats);
   buildIntermediateArcade(outerFacade, mats, OUTER_RECEIVING_DATUM);
   buildOuterFacadeFirstStorey(outerFacade, mats, OUTER_RECEIVING_DATUM);
+  // The outer-wall assembly is authored on the opposite compass side from
+  // the site's north-facing reference. Rotate the complete assembly together
+  // so the middle arcade, outer façade, radial partitions and corridor floors
+  // remain registered to one another.
+  outerFacade.rotation.y = Math.PI;
   cavea();
   const arenaSystem=buildArenaSystem(architecture,mats);
   hypogeum=arenaSystem.hypogeum;
