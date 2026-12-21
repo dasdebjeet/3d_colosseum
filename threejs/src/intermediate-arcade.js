@@ -147,6 +147,7 @@ function radialCorridorPartitions(group, name, innerRx, innerRy, outerRx, outerR
     bevelEnabled: false,
     curveSegments: 24
   });
+  revealGeometry.translate(0, 0, -revealThickness / 2);
 
   for (let bay = 0; bay < 80; bay++) {
     const angle = (bay + 0.5) * bayAngle;
@@ -213,7 +214,7 @@ function radialCorridorPartitions(group, name, innerRx, innerRy, outerRx, outerR
       reveal.name = name + " | travertine passage reveal | bay " + (bay + 1) + " | face " + side;
       reveal.position.copy(mesh.position);
       reveal.position.y = mesh.position.y;
-      reveal.position.z = side * (depth / 2 + revealThickness);
+      reveal.position.z = side * (depth / 2 + revealThickness / 2);
       reveal.rotation.y = mesh.rotation.y;
       reveal.castShadow = true;
       reveal.receiveShadow = true;
