@@ -442,9 +442,14 @@ try {
         .map(id => [id, document.querySelector(id)?.getAttribute("aria-pressed")]),
       visibleWallChildren: window.__colosseumVisualCapture.middleWall.children
         .filter(child => child.visible).map(child => child.name),
-      radialVaultRibCount: window.__colosseumVisualCapture.middleWall.children
-        .filter(child => child.visible && child.name.endsWith("| radial vault rib")).length,
-      radialPassageStatus: window.__colosseumVisualCapture.middleWall.userData.radialPassages?.status ?? "not declared",
+      middleWallRadialPanelCount: (() => {
+        let count = 0;
+        window.__colosseumVisualCapture.middleWall.traverse(child => {
+          if (/radial web|radial vault rib|radial corridor partition/i.test(child.name)) count++;
+        });
+        return count;
+      })(),
+      radialPassageOwnership: window.__colosseumVisualCapture.middleWall.userData.radialPassages?.status ?? "not declared",
       hasProjectingPierPlinths: (() => {
         let found = false;
         window.__colosseumVisualCapture.middleWall.traverse(child => {

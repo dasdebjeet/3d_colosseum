@@ -190,7 +190,7 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
     },
     survivingArcDegrees: SURVIVING_ARC,
     collapsedArcDegrees: 150,
-    radialPassages: { status: "deferred pending verified ramp/floor datum and three-ring vault junction" },
+    radialPassages: { status: "owned by inner-structure.js and radial-supports.js; no duplicate radial panels or vault ribs belong in the middle wall" },
     upperStoreys: "not built",
     orientationCorrection: "shared outerFacade parent rotates the source arc 180 degrees toward project north (+Z)"
   };
