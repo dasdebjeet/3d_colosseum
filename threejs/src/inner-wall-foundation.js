@@ -98,6 +98,35 @@ function createInnerWallMaterials(materials) {
   return wallMaterials;
 }
 
+function createOuterFacadeMaterials(materials) {
+  // The monumental exterior keeps the archaeological material hierarchy:
+  // pale travertine for structural members, warm tufa for wall fields, and
+  // red-brown brick for the voussoirs. Do not inherit the inner wall's grey
+  // conservation-study palette.
+  const wallMaterials = { ...materials };
+  for (const [key, seed, bumpScale] of [
+    ["pale", 71, 0.035],
+    ["tufa", 83, 0.050],
+    ["brick", 97, 0.042]
+  ]) {
+    const material = materials[key].clone();
+    const maps = createMasonrySurfaceMap(seed);
+    material.map = maps.colorMap;
+    material.bumpMap = maps.bumpMap;
+    material.bumpScale = bumpScale;
+    material.roughness = 0.97;
+    material.needsUpdate = true;
+    wallMaterials[key] = material;
+  }
+  wallMaterials.pale.color.copy(materials.pale.color);
+  wallMaterials.tufa.color.copy(materials.tufa.color);
+  wallMaterials.brick.color.copy(materials.brick.color);
+  wallMaterials.pale.roughness = 0.94;
+  wallMaterials.tufa.roughness = 0.96;
+  wallMaterials.brick.roughness = 0.97;
+  return wallMaterials;
+}
+
 function ellipseFrame(rx, ry, angle) {
   const point = new THREE.Vector3(rx * Math.cos(angle), 0, ry * Math.sin(angle));
   const normal = new THREE.Vector3(Math.cos(angle) / rx, 0, Math.sin(angle) / ry).normalize();
@@ -527,99 +556,105 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
     STORY_TOP - 0.31
   );
 
-  // Roman Composite-inspired capital enrichment: two tiers of pointed
-  // acanthus leaves, paired corner volutes and a layered projecting cornice.
-  // The relief is repeated on both exposed faces of every engaged column.
-  const leafShape = new THREE.Shape();
-  leafShape.moveTo(0, 0);
-  leafShape.quadraticCurveTo(-0.19, 0.20, -0.14, 0.47);
-  leafShape.quadraticCurveTo(-0.10, 0.62, 0, 0.72);
-  leafShape.quadraticCurveTo(0.10, 0.62, 0.14, 0.47);
-  leafShape.quadraticCurveTo(0.19, 0.20, 0, 0);
-  const leafGeometry = new THREE.ExtrudeGeometry(leafShape, {
-    depth: 0.075,
-    bevelEnabled: true,
-    bevelSegments: 2,
-    steps: 1,
-    bevelSize: 0.025,
-    bevelThickness: 0.025,
-    curveSegments: 8
-  });
-  leafGeometry.translate(0, 0, -0.0375);
-  const leafInstances = new THREE.InstancedMesh(
-    leafGeometry,
-    columnMaterial,
-    columnFaces.length * 10
-  );
-  leafInstances.name = "Inner wall | paired tiers of carved acanthus capital leaves";
-  let leafSlot = 0;
-  for (const { frame, side } of columnFaces) {
-    const faceNormal = frame.normal.clone().multiplyScalar(side);
-    const faceTangent = frame.tangent.clone().multiplyScalar(side);
-    const faceBasis = new THREE.Matrix4().makeBasis(
-      faceTangent,
-      new THREE.Vector3(0, 1, 0),
-      faceNormal
+  // The exterior ground order uses a restrained Tuscan/Doric capital:
+  // retain the flared stone neck and plain abacus above, but omit the inner
+  // wall's Composite acanthus leaves and corner volutes.
+  if (options.columnOrder !== "doric") {
+    // Roman Composite-inspired capital enrichment: two tiers of pointed
+    // acanthus leaves, paired corner volutes and a layered projecting cornice.
+    // The relief is repeated on both exposed faces of every engaged column.
+    const leafShape = new THREE.Shape();
+    leafShape.moveTo(0, 0);
+    leafShape.quadraticCurveTo(-0.19, 0.20, -0.14, 0.47);
+    leafShape.quadraticCurveTo(-0.10, 0.62, 0, 0.72);
+    leafShape.quadraticCurveTo(0.10, 0.62, 0.14, 0.47);
+    leafShape.quadraticCurveTo(0.19, 0.20, 0, 0);
+    const leafGeometry = new THREE.ExtrudeGeometry(leafShape, {
+      depth: 0.075,
+      bevelEnabled: true,
+      bevelSegments: 2,
+      steps: 1,
+      bevelSize: 0.025,
+      bevelThickness: 0.025,
+      curveSegments: 8
+    });
+    leafGeometry.translate(0, 0, -0.0375);
+    const leafInstances = new THREE.InstancedMesh(
+      leafGeometry,
+      columnMaterial,
+      columnFaces.length * 10
     );
-    const faceQuaternion = new THREE.Quaternion().setFromRotationMatrix(faceBasis);
-    for (let tier = 0; tier < 2; tier++) {
-      for (let leaf = 0; leaf < 5; leaf++) {
-        const x = (leaf - 2) * 0.34 + (tier === 1 ? 0.17 : 0);
-        const angle = (leaf - 2) * 0.10;
-        dummy.position.copy(frame.point)
-          .addScaledVector(frame.normal, side * (columnDepth + columnRadius + 0.045))
-          .addScaledVector(faceTangent, x);
-        dummy.position.y = STORY_TOP - 0.96 + tier * 0.34;
-        dummy.rotation.set(0, 0, angle);
-        dummy.quaternion.copy(faceQuaternion).multiply(
-          new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), angle)
-        );
-        dummy.scale.set(1, tier === 0 ? 0.92 : 0.82, 1);
-        dummy.updateMatrix();
-        leafInstances.setMatrixAt(leafSlot++, dummy.matrix);
+    leafInstances.name = "Inner wall | paired tiers of carved acanthus capital leaves";
+    let leafSlot = 0;
+    for (const { frame, side } of columnFaces) {
+      const faceNormal = frame.normal.clone().multiplyScalar(side);
+      const faceTangent = frame.tangent.clone().multiplyScalar(side);
+      const faceBasis = new THREE.Matrix4().makeBasis(
+        faceTangent,
+        new THREE.Vector3(0, 1, 0),
+        faceNormal
+      );
+      const faceQuaternion = new THREE.Quaternion().setFromRotationMatrix(faceBasis);
+      for (let tier = 0; tier < 2; tier++) {
+        for (let leaf = 0; leaf < 5; leaf++) {
+          const x = (leaf - 2) * 0.34 + (tier === 1 ? 0.17 : 0);
+          const angle = (leaf - 2) * 0.10;
+          dummy.position.copy(frame.point)
+            .addScaledVector(frame.normal, side * (columnDepth + columnRadius + 0.045))
+            .addScaledVector(faceTangent, x);
+          dummy.position.y = STORY_TOP - 0.96 + tier * 0.34;
+          dummy.rotation.set(0, 0, angle);
+          dummy.quaternion.copy(faceQuaternion).multiply(
+            new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), angle)
+          );
+          dummy.scale.set(1, tier === 0 ? 0.92 : 0.82, 1);
+          dummy.updateMatrix();
+          leafInstances.setMatrixAt(leafSlot++, dummy.matrix);
+        }
       }
     }
-  }
-  leafInstances.count = leafSlot;
-  leafInstances.instanceMatrix.needsUpdate = true;
-  leafInstances.castShadow = true;
-  leafInstances.receiveShadow = true;
-  group.add(leafInstances);
-
-  // Paired spiral volutes sit at the outer corners of each capital, above
-  // the foliage, as a clear Composite-order silhouette from oblique views.
-  const voluteGeometry = new THREE.TorusGeometry(0.22, 0.075, 10, 24);
-  const volutes = new THREE.InstancedMesh(
-    voluteGeometry,
-    columnMaterial,
-    columnFaces.length * 2
-  );
-  volutes.name = "Inner wall | paired Composite capital corner volutes";
-  let voluteSlot = 0;
-  for (const { frame, side } of columnFaces) {
-    const faceNormal = frame.normal.clone().multiplyScalar(side);
-    const faceTangent = frame.tangent.clone().multiplyScalar(side);
-    const basis = new THREE.Matrix4().makeBasis(
-      faceTangent,
-      new THREE.Vector3(0, 1, 0),
-      faceNormal
+    leafInstances.count = leafSlot;
+    leafInstances.instanceMatrix.needsUpdate = true;
+    leafInstances.castShadow = true;
+    leafInstances.receiveShadow = true;
+    group.add(leafInstances);
+  
+    // Paired spiral volutes sit at the outer corners of each capital, above
+    // the foliage, as a clear Composite-order silhouette from oblique views.
+    const voluteGeometry = new THREE.TorusGeometry(0.22, 0.075, 10, 24);
+    const volutes = new THREE.InstancedMesh(
+      voluteGeometry,
+      columnMaterial,
+      columnFaces.length * 2
     );
-    const quaternion = new THREE.Quaternion().setFromRotationMatrix(basis);
-    for (const corner of [-1, 1]) {
-      dummy.position.copy(frame.point)
-        .addScaledVector(frame.normal, side * (columnDepth + columnRadius + 0.09))
-        .addScaledVector(faceTangent, corner * 0.49);
-      dummy.position.y = STORY_TOP - 0.39;
-      dummy.quaternion.copy(quaternion);
-      dummy.scale.set(1, 1, 0.65);
-      dummy.updateMatrix();
-      volutes.setMatrixAt(voluteSlot++, dummy.matrix);
+    volutes.name = "Inner wall | paired Composite capital corner volutes";
+    let voluteSlot = 0;
+    for (const { frame, side } of columnFaces) {
+      const faceNormal = frame.normal.clone().multiplyScalar(side);
+      const faceTangent = frame.tangent.clone().multiplyScalar(side);
+      const basis = new THREE.Matrix4().makeBasis(
+        faceTangent,
+        new THREE.Vector3(0, 1, 0),
+        faceNormal
+      );
+      const quaternion = new THREE.Quaternion().setFromRotationMatrix(basis);
+      for (const corner of [-1, 1]) {
+        dummy.position.copy(frame.point)
+          .addScaledVector(frame.normal, side * (columnDepth + columnRadius + 0.09))
+          .addScaledVector(faceTangent, corner * 0.49);
+        dummy.position.y = STORY_TOP - 0.39;
+        dummy.quaternion.copy(quaternion);
+        dummy.scale.set(1, 1, 0.65);
+        dummy.updateMatrix();
+        volutes.setMatrixAt(voluteSlot++, dummy.matrix);
+      }
     }
-  }
-  volutes.instanceMatrix.needsUpdate = true;
-  volutes.castShadow = true;
-  volutes.receiveShadow = true;
-  group.add(volutes);
+    volutes.instanceMatrix.needsUpdate = true;
+    volutes.castShadow = true;
+    volutes.receiveShadow = true;
+    group.add(volutes);
+  
+    }
 
   // One continuous profiled stone cornice replaces the former stack of
   // rectangular blocks. Its section is drawn in radial-depth/elevation and
@@ -1485,16 +1520,24 @@ function isWithinSurvivingArc(angle, arc) {
 export function buildInnerWallFirstStorey(parent, materials, rx, ry, options = {}) {
   const group = new THREE.Group();
   group.name = options.name ?? "Outer wall | inner-wall-derived first storey";
-  const wallMaterials = createInnerWallMaterials(materials);
+  const wallMaterials = options.materialStyle === "outer-facade"
+    ? createOuterFacadeMaterials(materials)
+    : createInnerWallMaterials(materials);
   buildFirstStoreyArches(group, wallMaterials, rx, ry, {
     survivingArc: options.survivingArc ?? null,
-    storeyLabel: "outer-first-storey"
+    storeyLabel: options.storeyLabel ?? "outer-first-storey",
+    upperCourseMaterial: wallMaterials.pale
   });
   buildProjectingTravertinePiers(group, wallMaterials.pale, rx, ry, {
-    survivingArc: options.survivingArc ?? null
+    survivingArc: options.survivingArc ?? null,
+    columnOrder: options.columnOrder
   });
   group.userData = {
-    source: "finished inner wall first-storey geometry and materials",
+    source: options.materialStyle === "outer-facade"
+      ? "shared first-storey structural geometry with dedicated monumental exterior materials and Tuscan/Doric ground-order capitals"
+      : "finished inner wall first-storey geometry and materials",
+    architecturalStyle: options.materialStyle === "outer-facade" ? "monumental outer façade | first arcade level" : "inner receiving wall",
+    columnOrder: options.columnOrder ?? "composite",
     stage: "storey 1 only",
     centreline: { rx, ry },
     survivingArcDegrees: options.survivingArc ?? [0, 360],
