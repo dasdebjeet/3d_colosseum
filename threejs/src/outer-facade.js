@@ -379,7 +379,7 @@ export function buildOuterFacadeFirstStorey(parent, materials, receivingDatum) {
     },
     doorwayRegistration: "four 12 m clear stair portals share the inner wall cardinal axes and its -0.2 m to +1.0 m foundation datum; regular arches and half-bay columns are kept outside their clear spans",
     mainStairPortals: "three surviving portals have full-height bearing jambs and enlarged archivolts; the southern portal retains its clear route and foundation with only broken lower jamb remnants and no reconstructed arch",
-    southernDamage: "150-degree upper-wall collapse (195–345 degrees) is open through the upper arches, columns and bearing cornice; the buried lower bearing course remains continuous like the inner wall foundation",
+    southernDamage: "150-degree upper-wall collapse (15–165 degrees) is open through the upper arches, columns and bearing cornice; the buried lower bearing course remains continuous like the inner wall foundation",
     engagedColumns: "80 semicircular Tuscan-order columns with stone bases and capitals",
     nextStages: ["second arched storey", "third arched storey", "attic with rectangular windows"]
   };
