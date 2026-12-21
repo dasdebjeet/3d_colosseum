@@ -105,7 +105,9 @@ function radialCorridorPartitions(group, name, innerRx, innerRy, outerRx, outerR
   const bayAngle = Math.PI * 2 / 80;
   const start = THREE.MathUtils.degToRad(SURVIVING_ARC[0]);
   const end = THREE.MathUtils.degToRad(SURVIVING_ARC[1]);
-  const wallWidth = 2.65;
+  // Give each radial partition enough tangential mass for proper jambs
+  // around a useful through-passage, rather than leaving thin slivers.
+  const wallWidth = 3.4;
   const wallHeight = 5.6;
   const openingHalf = 0.92;
   const spring = 2.55;
@@ -160,8 +162,12 @@ function radialCorridorPartitions(group, name, innerRx, innerRy, outerRx, outerR
       1.0,
       (innerRy + outerRy) * 0.5 * Math.sin(angle)
     );
-    // Local extrusion axis becomes the ellipse's outward radial direction.
-    mesh.rotation.y = Math.PI / 2 - angle;
+    // Aim the extrusion along the actual line joining corresponding points
+    // on the two ellipses. A circular angle-only rotation is inaccurate when
+    // the X and Z corridor offsets differ.
+    const radialX = (outerRx - innerRx) * Math.cos(angle);
+    const radialZ = (outerRy - innerRy) * Math.sin(angle);
+    mesh.rotation.y = Math.atan2(radialX, radialZ);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     mesh.userData = {
