@@ -1083,11 +1083,11 @@ structuralInspectionButton.addEventListener("click", () => {
 // Dedicated wall-inspection capture modes. Each mode isolates one wall,
 // provides repeatable compass/elevation views, and saves the current WebGL frame.
 const wallCaptureViews = {
-  north:        { direction: [0, 1], radius: 258, height: 92, targetY: 18 },
+  north:        { direction: [0, 1], radius: 258, height: 48, targetY: 18 },
   "north-east": { direction: [0.707, 0.707], radius: 258, height: 92, targetY: 18 },
   east:         { direction: [1, 0], radius: 258, height: 92, targetY: 18 },
   "south-east": { direction: [0.707, -0.707], radius: 258, height: 92, targetY: 18 },
-  south:        { direction: [0, -1], radius: 258, height: 92, targetY: 18 },
+  south:        { direction: [0, -1], radius: 258, height: 48, targetY: 18 },
   "south-west": { direction: [-0.707, -0.707], radius: 258, height: 92, targetY: 18 },
   west:         { direction: [-1, 0], radius: 258, height: 92, targetY: 18 },
   "north-west": { direction: [-0.707, 0.707], radius: 258, height: 92, targetY: 18 },
