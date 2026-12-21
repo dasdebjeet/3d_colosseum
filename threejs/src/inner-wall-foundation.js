@@ -375,7 +375,7 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
       group.add(mesh);
       courseBottom += course.height;
     }
-  } else if (!isFirstStorey) {
+  } else if (!isFirstStorey && options.suppressPierFootPlinths !== true) {
     const foot = new THREE.InstancedMesh(
       new THREE.BoxGeometry(pierWidth + 0.12, pierFootHeight, pierDepth + 0.12),
       material,
@@ -1773,6 +1773,7 @@ export function buildInnerWallFirstStorey(parent, materials, rx, ry, options = {
     // intermediate circulation arcade stops its shafts at the floor datum.
     restoreFirstStoreyPierBase: options.restoreFirstStoreyPierBase === true,
     stopPierShaftAtBearingDatum: options.stopPierShaftAtBearingDatum === true,
+    suppressPierFootPlinths: options.suppressPierFootPlinths === true,
     bothColumnFaces: options.bothColumnFaces === true,
     columnLabel: options.columnLabel
   });
@@ -1794,6 +1795,21 @@ export function buildInnerWallFirstStorey(parent, materials, rx, ry, options = {
     upperStoreys: "not built"
   };
   parent.add(group);
+  return group;
+}
+
+export function buildWallSecondStorey(parent, materials, rx, ry, options = {}) {
+  const group = buildInnerWallFirstStorey(parent, materials, rx, ry, {
+    ...options,
+    restoreEntranceIntermediatePiers: true,
+    storeyLabel: options.storeyLabel ?? "second-storey"
+  });
+  group.position.y = STOREY_HEIGHT;
+  group.name = options.name ?? "Wall | second arcade storey";
+  group.userData.stage = "storey 2";
+  group.userData.baseElevation = PANEL_BOTTOM + STOREY_HEIGHT;
+  group.userData.topElevation = STORY_TOP + STOREY_HEIGHT;
+  group.userData.construction = "independent second-storey arcade aligned to the first-storey 80-bay register, with three-arch cardinal portals and a continuous crown bearing course";
   return group;
 }
 
