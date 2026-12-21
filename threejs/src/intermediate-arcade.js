@@ -119,7 +119,10 @@ function radialCorridorPartitions(group, name, innerRx, innerRy, outerRx, outerR
   // Match the complete first-storey wall height: floor datum 1.0 m to
   // the shared wall bearing level at 13.0 m.
   const wallHeight = 12.0;
-  const openingHalf = 0.60;
+  // Give the cross-gallery passages a genuinely usable 2.50 m clear width.
+  // The former 1.20 m door-like slots read as narrow service doors rather than
+  // the broad radial circulation arches needed between the annular galleries.
+  const openingHalf = 1.25;
   const spring = 2.55;
   const rise = 0.92;
 
@@ -242,6 +245,9 @@ function radialCorridorPartitions(group, name, innerRx, innerRy, outerRx, outerR
       type: "radial masonry partition",
       bay: bay + 1,
       opening: "arched through-passage",
+      clearOpeningWidth: openingHalf * 2,
+      clearSpringHeight: spring,
+      clearArchRise: rise,
       bottomY: 1.0,
       topY: 1.0 + wallHeight,
       connectsConcentricWalls: true
