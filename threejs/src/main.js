@@ -69,11 +69,16 @@ seating.add(caveaCourses, caveaAisles);
 caveaCourses.visible = true;
 const structural = new THREE.Group(); structural.name = "Structural system";
 const outerFacade = new THREE.Group(); outerFacade.name = "Outer wall assembly";
-// The complete northern infrastructure is +Z; rotate the shared surviving arc from -Z to +Z.
+// North is the complete architectural side (+Z). The source wall builders' 210°
+// surviving arc faces -Z, so rotate this shared parent by 180° to place both the
+// middle arcade and monumental outer façade on the complete northern side.
+// Their 150° unfinished/collapsed sector consequently faces south (-Z).
 outerFacade.rotation.y = Math.PI;
-// The complete northern infrastructure is on +Z; rotate the shared surviving arc
-// so both the middle and monumental outer walls face the same complete side.
-// The shared surviving arc already places the complete wall sector on the north (+Z) side.
+outerFacade.userData = {
+  northSide: "complete infrastructure (+Z)",
+  southSide: "unfinished and broken infrastructure (-Z)",
+  sharedSurvivingArcCorrection: "180-degree parent rotation"
+};
 const outerWall = new THREE.Group(); outerWall.name = "Monumental outer wall and bearing base";
 outerFacade.add(outerWall);
 const innerWall = new THREE.Group(); innerWall.name = "Inner receiving wall";
