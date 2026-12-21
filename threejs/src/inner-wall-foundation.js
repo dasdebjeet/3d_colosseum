@@ -257,22 +257,54 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
   const pierFootCenterY = isFirstStorey
     ? RING_BASE_BOTTOM + pierFootHeight / 2
     : PANEL_BOTTOM + 0.34;
-  const foot = new THREE.InstancedMesh(
-    new THREE.BoxGeometry(pierWidth + 0.12, pierFootHeight, pierDepth + 0.12),
-    material,
-    supports.length
-  );
-  foot.name = "Inner wall | projecting travertine pier base plinths";
-  supports.forEach(({ frame }, slot) => setInstance(foot, slot, frame, pierFootCenterY));
-  foot.instanceMatrix.needsUpdate = true;
-  foot.castShadow = true;
-  foot.receiveShadow = true;
-  foot.userData = {
-    type: "projecting travertine pier plinths",
-    count: supports.length,
-    construction: "stepped ashlar bases keyed into the continuous annular bearing ring"
-  };
-  group.add(foot);
+  if (isFirstStorey) {
+    // A broad three-step base echoes the upper cornice: the lower spread
+    // bears directly through the annular ring, then steps inward toward the
+    // pier shaft. Keep the full original footing height and overlap.
+    const baseCourses = [
+      { label: "lower spread", width: pierWidth + 0.68, depth: pierDepth + 0.68, height: 0.32 },
+      { label: "middle moulding", width: pierWidth + 0.42, depth: pierDepth + 0.42, height: 0.30 },
+      { label: "upper bearing", width: pierWidth + 0.14, depth: pierDepth + 0.14, height: pierFootHeight - 0.62 }
+    ];
+    let courseBottom = RING_BASE_BOTTOM;
+    for (const course of baseCourses) {
+      const mesh = new THREE.InstancedMesh(
+        new THREE.BoxGeometry(course.width, course.height, course.depth),
+        material,
+        supports.length
+      );
+      mesh.name = `Inner wall | first-storey pier base | ${course.label}`;
+      const centerY = courseBottom + course.height / 2;
+      supports.forEach(({ frame }, slot) => setInstance(mesh, slot, frame, centerY));
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      mesh.userData = {
+        type: "stepped first-storey travertine pier base course",
+        count: supports.length,
+        construction: "three-course projecting moulded base, widening downward and keyed through the continuous annular bearing ring"
+      };
+      group.add(mesh);
+      courseBottom += course.height;
+    }
+  } else {
+    const foot = new THREE.InstancedMesh(
+      new THREE.BoxGeometry(pierWidth + 0.12, pierFootHeight, pierDepth + 0.12),
+      material,
+      supports.length
+    );
+    foot.name = "Inner wall | projecting travertine pier base plinths";
+    supports.forEach(({ frame }, slot) => setInstance(foot, slot, frame, pierFootCenterY));
+    foot.instanceMatrix.needsUpdate = true;
+    foot.castShadow = true;
+    foot.receiveShadow = true;
+    foot.userData = {
+      type: "projecting travertine pier plinths",
+      count: supports.length,
+      construction: "stepped ashlar bases keyed into the continuous annular bearing ring"
+    };
+    group.add(foot);
+  }
 
   // The two intermediate piers above each cardinal entrance stand over the
   // solid spandrel masonry above the lower portal arch, not over a ground
@@ -390,7 +422,10 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
   // Engaged Roman-order columns give each arcade pier a legible profile.
   // Their fluted shafts project from both wall faces while remaining embedded
   // in the structural pier, so they read as attached columns rather than props.
-  const columnFaces = supports.flatMap(({ frame }) => [-1, 1].map(side => ({ frame, side })));
+  // Keep the engaged columns only on the outward-facing side. The inward
+  // face remains a clean, continuous masonry pier integrated into the arch
+  // jambs and spandrel structure, with no cylindrical projection into them.
+  const columnFaces = supports.map(({ frame }) => ({ frame, side: 1 }));
   const columnHeight = pierHeight - 1.60;
   const columnRadius = 0.92;
   const columnDepth = pierDepth / 2 - columnRadius * 0.5; // thicken the engaged pillars while keeping them keyed into the pier faces
@@ -440,7 +475,7 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
     mesh.userData = {
       type: "engaged Roman-order travertine column component",
       count,
-      construction: "twelve-flute stone shaft, keyed into the projecting arcade pier on both faces"
+      construction: "twelve-flute stone shaft, keyed into the outward-facing side of the projecting arcade pier"
     };
     group.add(mesh);
   };
