@@ -1,25 +1,43 @@
 import * as THREE from "three";
-import { WALL_BAY_ANGLE, WALL_PIER_OFFSET_BAYS, isInSouthernLossSector, survivingWallArcs } from "./wall-geometry-register.js";
+import { WALL_BAY_ANGLE, WALL_PIER_OFFSET_BAYS, DOORWAY_AXES, isInSouthernLossSector, survivingWallArcs } from "./wall-geometry-register.js";
 
 // Intermediate circulation arcade: a distinct, open doorway wall placed in
 // the clear zone between the inner receiving-wall footing and outer footing.
 // It is deliberately a single lower register; upper storeys and radial vault
 // connections are separate follow-on stages.
-function annularFooting(group, name, rx, rz, depth, y0, y1, material, segments = 640) {
-  // Both the footing and crown stop at the same two collapse faces as the
-  // arcade above; no continuous ring silently spans the ruined southern arc.
-  const [start, end] = survivingWallArcs()[0];
+function annularFooting(group, name, rx, rz, depth, y0, y1, material, segments = 640, continuousFoundation = false) {
   const shape = new THREE.Shape();
-  for (let i = 0; i <= segments; i++) {
-    const a = start + (end - start) * i / segments;
-    const x = rx * Math.cos(a), z = rz * Math.sin(a);
-    if (i === 0) shape.moveTo(x, z); else shape.lineTo(x, z);
+  if (continuousFoundation) {
+    // Match the inner wall: the buried bearing footing remains continuous
+    // through the southern ruin, while the masonry above it is collapsed.
+    for (let i = 0; i <= segments; i++) {
+      const a = i / segments * Math.PI * 2;
+      const x = rx * Math.cos(a), z = rz * Math.sin(a);
+      if (i === 0) shape.moveTo(x, z); else shape.lineTo(x, z);
+    }
+    shape.closePath();
+    const hole = new THREE.Path();
+    for (let i = segments; i >= 0; i--) {
+      const a = i / segments * Math.PI * 2;
+      const x = (rx - depth) * Math.cos(a), z = (rz - depth) * Math.sin(a);
+      if (i === segments) hole.moveTo(x, z); else hole.lineTo(x, z);
+    }
+    hole.closePath();
+    shape.holes.push(hole);
+  } else {
+    // The exposed upper bearing course stops at the two collapse faces.
+    const [start, end] = survivingWallArcs()[0];
+    for (let i = 0; i <= segments; i++) {
+      const a = start + (end - start) * i / segments;
+      const x = rx * Math.cos(a), z = rz * Math.sin(a);
+      if (i === 0) shape.moveTo(x, z); else shape.lineTo(x, z);
+    }
+    for (let i = segments; i >= 0; i--) {
+      const a = start + (end - start) * i / segments;
+      shape.lineTo((rx - depth) * Math.cos(a), (rz - depth) * Math.sin(a));
+    }
+    shape.closePath();
   }
-  for (let i = segments; i >= 0; i--) {
-    const a = start + (end - start) * i / segments;
-    shape.lineTo((rx - depth) * Math.cos(a), (rz - depth) * Math.sin(a));
-  }
-  shape.closePath();
   const geometry = new THREE.ExtrudeGeometry(shape, {
     depth: y1 - y0, bevelEnabled: false, curveSegments: segments
   });
@@ -32,6 +50,16 @@ function annularFooting(group, name, rx, rz, depth, y0, y1, material, segments =
   mesh.userData = { survivingArcDegrees: 210, collapsedArcDegrees: 150 };
   group.add(mesh);
   return mesh;
+}
+
+function angularDistance(a, b) {
+  return Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+}
+
+function isMainPortalSpan(angle, rx, rz, width, wallDepth) {
+  const tangentRadius = Math.hypot(rx * Math.sin(angle), rz * Math.cos(angle));
+  const halfAngle = Math.asin(Math.min(0.99, (width / 2 + wallDepth / 2) / tangentRadius));
+  return DOORWAY_AXES.some(axis => angularDistance(angle, axis) < halfAngle + WALL_BAY_ANGLE / 2);
 }
 
 function addOrientedBlock(group, name, center, tangent, width, height, depth, material) {
@@ -101,6 +129,8 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
   const rx = receivingDatum.rx + 10.5;
   const rz = receivingDatum.ry + 10.5;
   const wallDepth = 2.8;
+  const mainPortalWidth = 12.0;
+  const mainPortalJambWidth = 2.2;
   const baseBottom = -0.2;
   const baseTop = 1.0;
   const springY = 4.85;
@@ -111,7 +141,7 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
   const footing = annularFooting(
     group, "Intermediate arcade | continuous elliptical footing",
     rx + wallDepth / 2, rz + wallDepth / 2, wallDepth,
-    baseBottom, baseTop, materials.pale
+    baseBottom, baseTop, materials.pale, 640, true
   );
   footing.userData = {
     clearGapToInnerFooting: 6.1,
@@ -122,7 +152,7 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
   for (let i = 0; i < bays; i++) {
     // Piers sit halfway between the shared doorway axes, never in a doorway centre.
     const a = (i + WALL_PIER_OFFSET_BAYS) * step;
-    if (isInSouthernLossSector(a)) continue;
+    if (isInSouthernLossSector(a) || isMainPortalSpan(a, rx, rz, mainPortalWidth, wallDepth)) continue;
     const x = rx * Math.cos(a), z = rz * Math.sin(a);
     const tangent = new THREE.Vector3(-rx * Math.sin(a), 0, rz * Math.cos(a)).normalize();
     const normal = new THREE.Vector3(Math.cos(a) / rx, 0, Math.sin(a) / rz).normalize();
@@ -138,7 +168,7 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
 
     // Each opening is centred on an integer bay axis shared with the inner wall.
     const doorwayAngle = i * step;
-    if (isInSouthernLossSector(doorwayAngle)) continue;
+    if (isInSouthernLossSector(doorwayAngle) || isMainPortalSpan(doorwayAngle, rx, rz, mainPortalWidth, wallDepth)) continue;
     const archCenter = new THREE.Vector3(rx * Math.cos(doorwayAngle), 0, rz * Math.sin(doorwayAngle));
     const archTangent = new THREE.Vector3(-rx * Math.sin(doorwayAngle), 0, rz * Math.cos(doorwayAngle)).normalize();
     const archNormal = new THREE.Vector3(Math.cos(doorwayAngle) / rx, 0, Math.sin(doorwayAngle) / rz).normalize();
@@ -147,6 +177,41 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
     archRing(group, `Intermediate arcade | opening ${i + 1} | voussoir arch`,
       archCenter, archTangent, archNormal, clearWidth, archRise, springY,
       wallDepth + 0.12, materials.pale, 28);
+  }
+
+  // Four stair portals inherit the inner wall's cardinal axes, 12 m clear
+  // width and foundation datum. The southern one remains a broken gateway.
+  for (const [index, angle] of DOORWAY_AXES.entries()) {
+    const x = rx * Math.cos(angle), z = rz * Math.sin(angle);
+    const tangent = new THREE.Vector3(-rx * Math.sin(angle), 0, rz * Math.cos(angle)).normalize();
+    const isRuinedSouth = isInSouthernLossSector(angle);
+    const jambHeight = isRuinedSouth ? 2.0 : springY - baseTop;
+    const jambOffset = mainPortalWidth / 2 + mainPortalJambWidth / 2;
+    const centerY = baseTop + jambHeight / 2;
+    for (const side of [-1, 1]) {
+      const center = new THREE.Vector3(x, centerY, z).addScaledVector(tangent, side * jambOffset);
+      const jamb = addOrientedBlock(
+        group,
+        `Intermediate arcade | main stair portal ${index + 1} | ${isRuinedSouth ? "broken lower jamb" : "full-height bearing jamb"} | ${side < 0 ? "left" : "right"}`,
+        center, tangent, mainPortalJambWidth, jambHeight, wallDepth + 0.24, materials.travertine
+      );
+      jamb.userData = {
+        type: "full-depth structural portal jamb",
+        foundationDatum: { bottomY: baseBottom, footingTopY: baseTop },
+        clearPortalWidth: mainPortalWidth,
+        alignedWithInnerWallStair: true
+      };
+    }
+    if (!isRuinedSouth) {
+      const archCenter = new THREE.Vector3(x, 0, z);
+      const normal = new THREE.Vector3(Math.cos(angle) / rx, 0, Math.sin(angle) / rz).normalize();
+      archRing(
+        group,
+        `Intermediate arcade | main stair portal ${index + 1} | enlarged structural archivolt`,
+        archCenter, tangent, normal, mainPortalWidth, archRise, springY,
+        wallDepth + 0.12, materials.pale, 40
+      );
+    }
   }
 
   const crown = annularFooting(
@@ -165,8 +230,9 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
     archRise,
     wallTop,
     wallDepth,
-    doorwayRegistration: "surviving opening centres lie on the shared integer-bay axes; piers are shifted to half-bay axes, keeping the four cardinal sightlines clear through the outer, intermediate and inner walls",
-    southernDamage: "150-degree collapsed sector (195–345 degrees) is open through the footing, piers, arches and upper bearing course; the remaining 210-degree arcade arc is retained",
+    doorwayRegistration: "four 12 m clear stair portals share the inner wall cardinal axes and -0.2 m to +1.0 m foundation datum; regular openings and half-bay piers stay outside their clear spans",
+    mainStairPortals: "three surviving portals have full-height bearing jambs and enlarged archivolts; the southern portal retains its clear route and continuous footing with broken lower jamb remnants and no reconstructed arch",
+    southernDamage: "150-degree upper arcade collapse (195–345 degrees) is open through piers, regular arches and upper bearing course; the buried footing remains continuous like the inner wall foundation",
     note: "Single lower arcade register only; radial vaults and upper connections are subsequent stages."
   };
   return group;
