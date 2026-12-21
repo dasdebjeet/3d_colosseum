@@ -556,34 +556,73 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
   volutes.receiveShadow = true;
   group.add(volutes);
 
-  // A true projecting cornice caps each engaged column: lower ovolo,
-  // dentil-like blocks, corona and crowning cyma moulding.
-  const corniceCourses = [
-    { name: "lower cyma bed", width: 2.08, depth: 1.74, height: 0.12, y: STORY_TOP - 0.19 },
-    { name: "dentil band", width: 1.92, depth: 1.60, height: 0.16, y: STORY_TOP - 0.045 },
-    { name: "projecting corona", width: 2.24, depth: 1.88, height: 0.18, y: STORY_TOP + 0.125 },
-    { name: "upper cyma", width: 2.12, depth: 1.76, height: 0.12, y: STORY_TOP + 0.275 }
-  ];
-  for (const course of corniceCourses) {
-    const cornice = new THREE.InstancedMesh(
-      new THREE.BoxGeometry(course.width, course.height, course.depth),
-      material,
-      columnFaces.length
+  // One continuous profiled stone cornice replaces the former stack of
+  // rectangular blocks. Its section is drawn in radial-depth/elevation and
+  // extruded across the pier width, giving a real ovolo, fascia, corona and
+  // crowning cyma silhouette. Each face gets its own mirrored radial basis.
+  const corniceWidth = 2.22;
+  const corniceProfile = new THREE.Shape();
+  corniceProfile.moveTo(0.04, 0.00);
+  corniceProfile.lineTo(1.10, 0.00);
+  corniceProfile.lineTo(1.18, 0.10);
+  corniceProfile.lineTo(1.18, 0.20);
+  corniceProfile.lineTo(1.08, 0.27);
+  corniceProfile.lineTo(1.02, 0.34);
+  corniceProfile.lineTo(1.02, 0.43);
+  corniceProfile.lineTo(1.13, 0.49);
+  corniceProfile.lineTo(1.13, 0.59);
+  corniceProfile.lineTo(1.02, 0.66);
+  corniceProfile.lineTo(0.96, 0.75);
+  corniceProfile.lineTo(1.08, 0.82);
+  corniceProfile.lineTo(1.08, 0.91);
+  corniceProfile.lineTo(0.92, 0.98);
+  corniceProfile.lineTo(0.04, 0.98);
+  corniceProfile.closePath();
+  const corniceGeometry = new THREE.ExtrudeGeometry(corniceProfile, {
+    depth: corniceWidth,
+    bevelEnabled: true,
+    bevelSegments: 3,
+    steps: 1,
+    bevelSize: 0.035,
+    bevelThickness: 0.035,
+    curveSegments: 8
+  });
+  // Centre the extrusion over the column/pier axis.
+  corniceGeometry.translate(0, 0, -corniceWidth / 2);
+  const cornice = new THREE.InstancedMesh(
+    corniceGeometry,
+    columnMaterial,
+    columnFaces.length
+  );
+  cornice.name = "Inner wall | continuous moulded Roman cornice with ovolo fascia corona and cyma";
+  columnFaces.forEach(({ frame, side }, slot) => {
+    const faceNormal = frame.normal.clone().multiplyScalar(side);
+    const faceTangent = frame.tangent.clone().multiplyScalar(side);
+    // Local X is the outward radial direction, Y is vertical, and Z follows
+    // the local tangent. This mirrors the profile correctly on both faces.
+    const faceBasis = new THREE.Matrix4().makeBasis(
+      faceNormal,
+      new THREE.Vector3(0, 1, 0),
+      faceTangent
     );
-    cornice.name = `Inner wall | engaged column cornice ${course.name}`;
-    columnFaces.forEach(({ frame, side }, slot) => {
-      dummy.position.copy(frame.point)
-        .addScaledVector(frame.normal, side * columnDepth);
-      dummy.position.y = course.y;
-      dummy.quaternion.setFromRotationMatrix(basisFor(frame));
-      dummy.updateMatrix();
-      cornice.setMatrixAt(slot, dummy.matrix);
-    });
-    cornice.instanceMatrix.needsUpdate = true;
-    cornice.castShadow = true;
-    cornice.receiveShadow = true;
-    group.add(cornice);
-  }
+    dummy.position.copy(frame.point)
+      .addScaledVector(frame.normal, side * columnDepth);
+    dummy.position.y = STORY_TOP - 0.62;
+    dummy.quaternion.setFromRotationMatrix(faceBasis);
+    dummy.scale.set(1, 1, 1);
+    dummy.updateMatrix();
+    cornice.setMatrixAt(slot, dummy.matrix);
+  });
+  cornice.instanceMatrix.needsUpdate = true;
+  cornice.castShadow = true;
+  cornice.receiveShadow = true;
+  cornice.userData = {
+    type: "extruded profiled Roman stone cornice",
+    construction: "single continuous moulded section with lower ovolo, recessed fascia, projecting corona and upper cyma; mirrored to the outward normal of each inner-wall face",
+    width: corniceWidth,
+    profileHeight: 0.98
+  };
+  group.add(cornice);
 
 }
 
