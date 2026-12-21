@@ -1099,7 +1099,7 @@ const ATTIC_BODY_BOTTOM = ATTIC_WALL_BOTTOM;
 const ATTIC_LEVEL_ONE_TOP = ATTIC_LEVEL_SPLIT;
 const ATTIC_LEVEL_TWO_BOTTOM = ATTIC_LEVEL_SPLIT;
 const ATTIC_BODY_TOP = ATTIC_WALL_BOTTOM + ATTIC_HEIGHT;
-const ATTIC_LEVEL_ONE_WINDOW_HEIGHT = 2.7;
+const ATTIC_LEVEL_ONE_WINDOW_HEIGHT = 4;
 const ATTIC_LEVEL_TWO_WINDOW_WIDTH = 1;
 const ATTIC_LEVEL_TWO_WINDOW_HEIGHT = 2.5;
 
@@ -1119,15 +1119,20 @@ function addAtticAshlarJoints(group, rx, ry, bay, options) {
   const span = options.span;
   const bottom = options.bottom;
   const wallHeight = options.top - bottom;
-  const windowWidth = options.hasWindow ? options.windowWidth : 0;
-  const windowHeight = options.hasWindow ? options.windowHeight : 0;
-  const windowBottom = options.hasWindow ? options.windowBottom : 0;
-  const localBottom = windowBottom - bottom;
-  const localTop = localBottom + windowHeight;
-  const radius = windowWidth / 2;
-  const archSpring = localTop - radius;
-  const archTop = options.archTop === true;
-  const courseCount = 5;
+  const triangleSide = options.triangleSide;
+  const openings = options.openings.map(opening => {
+    const radius = opening.windowWidth / 2;
+    const localBottom = opening.windowBottom - bottom;
+    const localTop = localBottom + opening.windowHeight;
+    return {
+      radius,
+      localBottom,
+      localTop,
+      archTop: opening.archTop,
+      archSpring: localTop - radius
+    };
+  });
+  const courseCount = 10;
   const courseHeight = wallHeight / courseCount;
   const halfSpan = span / 2;
   // Bed joints run across the full bay and therefore read strongly even
@@ -1150,17 +1155,17 @@ function addAtticAshlarJoints(group, rx, ry, bay, options) {
   const perpendMaterial = makeJointMaterial(0x62584c, 0.90);
 
   const openingHalfAtY = y => {
-    if (!options.hasWindow || y < localBottom || y > localTop) return 0;
-    if (!archTop || y <= archSpring) return radius;
-    const t = THREE.MathUtils.clamp((y - archSpring) / radius, 0, 1);
-    return radius * Math.sqrt(Math.max(0, 1 - t * t));
+    return openings.reduce((half, opening) => {
+      if (y < opening.localBottom || y > opening.localTop) return half;
+      if (!opening.archTop || y <= opening.archSpring) return Math.max(half, opening.radius);
+      const t = THREE.MathUtils.clamp(
+        (y - opening.archSpring) / opening.radius,
+        0,
+        1
+      );
+      return Math.max(half, opening.radius * Math.sqrt(Math.max(0, 1 - t * t)));
+    }, 0);
   };
-  const openingTopAtX = x => {
-    if (!options.hasWindow || Math.abs(x) > radius) return 0;
-    if (!archTop) return localTop;
-    return archSpring + Math.sqrt(Math.max(0, radius * radius - x * x));
-  };
-
   for (const side of [-1, 1]) {
     // Offset outside the panel faces: placing these planes inside the
     // extrusion makes the masonry surface occlude every joint.
@@ -1168,6 +1173,11 @@ function addAtticAshlarJoints(group, rx, ry, bay, options) {
     const bedVertices = [];
     const perpendVertices = [];
     const quad = (vertices, x0, x1, y0, y1) => {
+      if (triangleSide === "opening-right") {
+        x1 = Math.min(x1, halfSpan - span * THREE.MathUtils.clamp(y1 / wallHeight, 0, 1) - 0.025);
+      } else if (triangleSide === "opening-left") {
+        x0 = Math.max(x0, -halfSpan + span * THREE.MathUtils.clamp(y1 / wallHeight, 0, 1) + 0.025);
+      }
       if (x1 - x0 < 0.06 || y1 - y0 < 0.012) return;
       vertices.push(
         x0,y0,z, x1,y0,z, x1,y1,z,
@@ -1186,15 +1196,44 @@ function addAtticAshlarJoints(group, rx, ry, bay, options) {
       quad(bedVertices, openingHalf, halfSpan, y0, y1);
     }
 
-    // Vertical perpends are staggered by course. Where a joint aligns with
-    // a window, it resumes only above that opening's actual crown or lintel.
+    // Vertical perpends are staggered by course and stop at each actual window.
     for (let course = 0; course < courseCount; course++) {
       const y0 = course * courseHeight + 0.045;
       const y1 = (course + 1) * courseHeight - 0.045;
       const offset = course % 2 ? 0.78 : 0;
       for (let x = -halfSpan + 0.95 + offset; x < halfSpan - 0.35; x += 1.45) {
-        const start = Math.max(y0, openingTopAtX(x) + 0.035);
-        quad(perpendVertices, x - perpendSeamWidth / 2, x + perpendSeamWidth / 2, start, y1);
+        let segments = [[y0, y1]];
+        for (const opening of openings) {
+          if (Math.abs(x) > opening.radius) continue;
+          const openingTop = opening.archTop
+            ? opening.archSpring + Math.sqrt(Math.max(0, opening.radius * opening.radius - x * x))
+            : opening.localTop;
+          const openingBottom = opening.localBottom - 0.035;
+          const openingEnd = openingTop + 0.035;
+          const remaining = [];
+          for (const [segmentBottom, segmentTop] of segments) {
+            if (openingEnd <= segmentBottom || openingBottom >= segmentTop) {
+              remaining.push([segmentBottom, segmentTop]);
+              continue;
+            }
+            if (openingBottom > segmentBottom) {
+              remaining.push([segmentBottom, Math.min(openingBottom, segmentTop)]);
+            }
+            if (openingEnd < segmentTop) {
+              remaining.push([Math.max(openingEnd, segmentBottom), segmentTop]);
+            }
+          }
+          segments = remaining;
+        }
+        for (const [segmentBottom, segmentTop] of segments) {
+          quad(
+            perpendVertices,
+            x - perpendSeamWidth / 2,
+            x + perpendSeamWidth / 2,
+            segmentBottom,
+            segmentTop
+          );
+        }
       }
     }
 
@@ -1213,7 +1252,7 @@ function addAtticAshlarJoints(group, rx, ry, bay, options) {
       joints.name = `Inner wall | attic ashlar ${kind} joints | bay ${bay + 1} | ${side > 0 ? "outer" : "inner"} face`;
       joints.userData = {
         type: `staggered attic ashlar ${kind} joints`,
-        construction: "shallow face joints in five masonry courses, interrupted at genuine through-window openings",
+        construction: "shallow face joints in ten continuous masonry courses, clipped to panel openings and sloped boundaries",
         face: side,
         courseCount
       };
@@ -1226,7 +1265,7 @@ function addAtticAshlarJoints(group, rx, ry, bay, options) {
   }
 }
 
-function buildAtticLevelBay(group, materials, rx, ry, bay, options = {}) {
+function buildThirdStoreyBay(group, materials, rx, ry, bay, options = {}) {
   const angle = bay * BAY_ANGLE;
   const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
   const span = tangentRadius * BAY_ANGLE + 0.14;
@@ -1234,10 +1273,8 @@ function buildAtticLevelBay(group, materials, rx, ry, bay, options = {}) {
   const bottom = options.bottom;
   const top = options.top;
   const wallHeight = top - bottom;
-  const hasWindow = options.hasWindow === true;
-  const windowWidth = options.windowWidth ?? ATTIC_LEVEL_TWO_WINDOW_WIDTH;
-  const windowHeight = options.windowHeight ?? ATTIC_LEVEL_TWO_WINDOW_HEIGHT;
-  const windowBottom = options.windowBottom ?? (bottom + (wallHeight - windowHeight) / 2);
+  const openings = options.openings ?? [];
+  const hasWindows = openings.length > 0;
   const halfWidth = span / 2;
 
   const shape = new THREE.Shape();
@@ -1259,17 +1296,16 @@ function buildAtticLevelBay(group, materials, rx, ry, bay, options = {}) {
   }
   shape.closePath();
 
-  if (hasWindow) {
-    const windowLeft = -windowWidth / 2;
-    const windowRight = windowWidth / 2;
-    const windowTop = windowBottom - bottom + windowHeight;
+  for (const window of openings) {
+    const windowLeft = -window.windowWidth / 2;
+    const windowRight = window.windowWidth / 2;
     const opening = new THREE.Path();
-    const localBottom = windowBottom - bottom;
-    const localTop = localBottom + windowHeight;
-    if (options.archTop === true) {
+    const localBottom = window.windowBottom - bottom;
+    const localTop = localBottom + window.windowHeight;
+    if (window.archTop) {
       // Narrow arched lights: straight jambs rise to the spring line,
       // then a shallow semicircular crown closes the opening.
-      const radius = windowWidth / 2;
+      const radius = window.windowWidth / 2;
       const springY = localTop - radius;
       opening.moveTo(windowLeft, localBottom);
       opening.lineTo(windowRight, localBottom);
@@ -1292,58 +1328,62 @@ function buildAtticLevelBay(group, materials, rx, ry, bay, options = {}) {
   const geometry = new THREE.ExtrudeGeometry(shape, {
     depth: WALL_DEPTH,
     bevelEnabled: false,
-    // More curve subdivisions keep the small semicircular window crowns smooth.
-    curveSegments: options.archTop === true ? 18 : 2,
+    // Keep the arched lower-window crowns smooth in the unified wall mesh.
+    curveSegments: openings.some(window => window.archTop) ? 18 : 2,
     steps: 1
   });
   // Subtle deterministic block-to-block tone variation gives the neutral
   // stone attic the irregularity of dressed masonry without changing its form.
   const panelMaterial = (materials.attic ?? materials.brick).clone();
-  const tone = 0.965 + ((bay * 17 + (options.level === 2 ? 3 : 0)) % 8) * 0.009;
+  const tone = 0.965 + ((bay * 17 + (options.level === 3 ? 3 : 0)) % 8) * 0.009;
   if (panelMaterial.color) panelMaterial.color.multiplyScalar(tone);
   panelMaterial.roughness = 0.94;
   const panel = new THREE.Mesh(geometry, panelMaterial);
   orientOnEllipse(panel, frame, WALL_DEPTH);
   panel.position.y = bottom;
   panel.name = options.triangleSide
-    ? `Inner wall | northern broken-opening triangular end wall | bay ${bay + 1} | level ${options.level}`
-    : hasWindow
-      ? `Inner wall | lower attic arched window bay ${bay + 1}`
-      : `Inner wall | attic solid masonry bay ${bay + 1} | level ${options.level}`;
+    ? `Inner wall | northern broken-opening triangular end wall | bay ${bay + 1} | storey ${options.level}`
+    : hasWindows
+      ? `Inner wall | third-storey unified window bay ${bay + 1}`
+      : `Inner wall | third-storey solid masonry bay ${bay + 1}`;
   panel.castShadow = true;
   panel.receiveShadow = true;
   panel.userData = {
-    type: options.triangleSide ? "full-depth right-triangle masonry end wall" : hasWindow ? (options.archTop ? "full-depth brick panel with small arched through-window" : "full-depth brick panel with rectangular through-window") : "full-depth solid brick masonry panel",
+    type: options.triangleSide
+      ? "full-depth right-triangle masonry end wall"
+      : hasWindows
+        ? "full-depth third-storey masonry panel with through-window openings"
+        : "full-depth solid brick masonry panel",
     hypotenuseFacing: options.triangleSide === "opening-right" ? "northern broken opening, toward increasing bay angle" : options.triangleSide === "opening-left" ? "northern broken opening, toward decreasing bay angle" : undefined,
     level: options.level,
-    window: hasWindow ? (options.archTop ? "small arched through-opening with straight jambs and semicircular crown" : "rectangular through-opening with exposed masonry reveals") : "none",
-    windowWidth: hasWindow ? windowWidth : undefined,
-    windowHeight: hasWindow ? windowHeight : undefined,
-    construction: "continuous brick panel with full-depth masonry between adjacent bays"
+    windows: openings.map(window => ({
+      shape: window.archTop ? "arched" : "rectangular",
+      width: window.windowWidth,
+      height: window.windowHeight
+    })),
+    construction: options.triangleSide
+      ? "full-height triangular masonry panel with ashlar joints clipped flush to its sloped edge"
+      : "one continuous full-height third-storey panel with its window openings cut through the full depth"
   };
   group.add(panel);
 
-  if (!options.triangleSide) {
-    addAtticAshlarJoints(group, rx, ry, bay, {
-      span,
-      bottom,
-      top,
-      hasWindow,
-      windowWidth,
-      windowHeight,
-      windowBottom,
-      archTop: options.archTop === true
-    });
-  }
+  addAtticAshlarJoints(group, rx, ry, bay, {
+    span,
+    bottom,
+    top,
+    openings,
+    triangleSide: options.triangleSide
+  });
 
-  if (hasWindow) {
-    // All openings receive a stone sill. Rectangular windows also receive
-    // a lintel; arched windows keep their curved brick crown unobstructed.
-    const trims = [["window sill", windowBottom + 0.09]];
-    if (options.archTop !== true) trims.push(["window lintel", windowBottom + windowHeight - 0.09]);
+  for (const [windowIndex, window] of openings.entries()) {
+    // Rectangular windows also receive a lintel; arched windows keep their crown unobstructed.
+    const trims = [["window sill", window.windowBottom + 0.09]];
+    if (!window.archTop) {
+      trims.push(["window lintel", window.windowBottom + window.windowHeight - 0.09]);
+    }
     for (const [label, y] of trims) {
       const trim = new THREE.Mesh(
-        new THREE.BoxGeometry(windowWidth + 0.22, 0.18, WALL_DEPTH + 0.18),
+        new THREE.BoxGeometry(window.windowWidth + 0.22, 0.18, WALL_DEPTH + 0.18),
         materials.pale
       );
       const basis = new THREE.Matrix4().makeBasis(
@@ -1352,7 +1392,7 @@ function buildAtticLevelBay(group, materials, rx, ry, bay, options = {}) {
       trim.quaternion.setFromRotationMatrix(basis);
       trim.position.copy(frame.point);
       trim.position.y = y;
-      trim.name = `Inner wall | attic ${label} | bay ${bay + 1}`;
+      trim.name = `Inner wall | third-storey ${label} | bay ${bay + 1} | window ${windowIndex + 1}`;
       trim.castShadow = true;
       trim.receiveShadow = true;
       trim.userData = {
@@ -1365,8 +1405,7 @@ function buildAtticLevelBay(group, materials, rx, ry, bay, options = {}) {
 }
 
 function buildInnerWallAttic(group, materials, rx, ry) {
-  // Move the seven-bay third-storey break 180 degrees from its former
-  // southern position, keeping both attic levels open on the north side.
+  // Keep the seven-bay third-storey break open on the north side.
   const northernOpeningStart = 65;
   const northernOpeningBayCount = 7;
   const omittedNorthernOpeningBays = new Set(
@@ -1377,50 +1416,50 @@ function buildInnerWallAttic(group, materials, rx, ry) {
     [northernOpeningStart + northernOpeningBayCount, "opening-left"]
   ]);
 
-  // Lower attic level: openings are slightly smaller than half the width of
-  // a standard arcade arch, with one solid bay between successive openings.
+  const lowerWallHeight = ATTIC_LEVEL_ONE_TOP - ATTIC_BODY_BOTTOM;
+  const upperWallHeight = ATTIC_BODY_TOP - ATTIC_LEVEL_TWO_BOTTOM;
+  const lowerWindowBottom = ATTIC_BODY_BOTTOM
+    + (lowerWallHeight - ATTIC_LEVEL_ONE_WINDOW_HEIGHT) / 2;
+  const upperWindowBottom = ATTIC_LEVEL_TWO_BOTTOM
+    + (upperWallHeight - ATTIC_LEVEL_TWO_WINDOW_HEIGHT) / 2;
+
+  // Keep the two opening rows, but cut both into one uninterrupted storey panel.
   for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
     if (omittedNorthernOpeningBays.has(bay)) continue;
     const angle = bay * BAY_ANGLE;
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
     const baySpan = tangentRadius * BAY_ANGLE + 0.14;
-    const halfArcWidth = (baySpan * 0.74 + ARCH_OPENING_EXPANSION * 2) * 0.5 * 0.9;
     if (openingBoundaryWalls.has(bay)) continue;
-    buildAtticLevelBay(group, materials, rx, ry, bay, {
-      bottom: ATTIC_BODY_BOTTOM,
-      top: ATTIC_LEVEL_ONE_TOP,
-      hasWindow: isAtticLowerArchBay(bay),
-      windowWidth: halfArcWidth,
-      windowHeight: ATTIC_LEVEL_ONE_WINDOW_HEIGHT,
-      archTop: true,
-      level: 1
-    });
-  }
-
-  // Upper attic level: a continuous row of small portrait windows, one in
-  // every wall bay with no grouping or intervening solid bays.
-  for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
-    if (omittedNorthernOpeningBays.has(bay)) continue;
-    if (openingBoundaryWalls.has(bay)) continue;
-    buildAtticLevelBay(group, materials, rx, ry, bay, {
-      bottom: ATTIC_LEVEL_TWO_BOTTOM,
-      top: ATTIC_BODY_TOP,
-      hasWindow: true,
+    const openings = [];
+    if (isAtticLowerArchBay(bay)) {
+      openings.push({
+        windowWidth: (baySpan * 0.74 + ARCH_OPENING_EXPANSION * 2) * 0.5 * 1.5,
+        windowHeight: ATTIC_LEVEL_ONE_WINDOW_HEIGHT,
+        windowBottom: lowerWindowBottom,
+        archTop: true
+      });
+    }
+    openings.push({
       windowWidth: ATTIC_LEVEL_TWO_WINDOW_WIDTH,
       windowHeight: ATTIC_LEVEL_TWO_WINDOW_HEIGHT,
-      level: 2
+      windowBottom: upperWindowBottom,
+      archTop: false
+    });
+    buildThirdStoreyBay(group, materials, rx, ry, bay, {
+      bottom: ATTIC_BODY_BOTTOM,
+      top: ATTIC_BODY_TOP,
+      openings,
+      level: 3
     });
   }
 
-  // Each broken-opening boundary is one uninterrupted triangular wall
-  // spanning both attic levels, keeping its hypotenuse continuous.
+  // Each broken-opening boundary is part of the continuous third-storey wall.
   for (const [bay, triangleSide] of openingBoundaryWalls) {
-    buildAtticLevelBay(group, materials, rx, ry, bay, {
+    buildThirdStoreyBay(group, materials, rx, ry, bay, {
       bottom: ATTIC_BODY_BOTTOM,
       top: ATTIC_BODY_TOP,
       triangleSide,
-      hasWindow: false,
-      level: "1+2"
+      level: 3
     });
   }
 
@@ -1467,11 +1506,10 @@ export function buildInnerWallFoundation(parent, materials) {
   buildProjectingTravertinePiers(secondStorey, wallMaterials.pale, rx, ry, { restoreEntranceIntermediatePiers: true });
   foundation.add(secondStorey);
 
-  // A shorter brick attic rises from the second arcade's full-depth crown.
-  // It uses real rectangular through-windows and continuous binding courses,
-  // rather than repeating a third arcade or adding another row of large arches.
+  // One continuous brick third storey rises from the second arcade's crown.
+  // Both window rows and the northern triangular break belong to this wall.
   const attic = new THREE.Group();
-  attic.name = "Inner wall | neutral-stone third storey with lower arches and upper rectangular windows";
+  attic.name = "Inner wall | continuous third storey with two window rows and triangular end walls";
   buildInnerWallAttic(attic, atticMaterials, rx, ry);
   foundation.add(attic);
 
@@ -1513,24 +1551,24 @@ export function buildInnerWallFoundation(parent, materials) {
       topY: ATTIC_WALL_BOTTOM + ATTIC_HEIGHT,
       height: ATTIC_HEIGHT,
       raisedBySecondStoreyPadding: SECOND_STOREY_COMBINED_PADDING_HEIGHT,
-      levels: 2,
-      levelOne: {
-        windowBays: Math.ceil(WALL_REGISTER.bays / 2),
-        solidBayGap: 1,
-        windowShape: "arched, slightly narrower than half the width of a standard first- or second-storey arcade arch",
-        construction: "one arched through-window followed by one solid full-depth masonry bay, repeated continuously without groups"
-      },
-      levelTwo: {
-        windowBays: WALL_REGISTER.bays,
-        windowWidth: ATTIC_LEVEL_TWO_WINDOW_WIDTH,
-        windowHeight: ATTIC_LEVEL_TWO_WINDOW_HEIGHT,
-        windowShape: "enlarged portrait rectangular through-openings",
-        construction: "one portrait rectangular through-window in every wall bay, continuously around the wall"
+      levels: 1,
+      windowRows: {
+        lower: {
+          windowBays: Math.ceil(WALL_REGISTER.bays / 2),
+          solidBayGap: 1,
+          windowShape: "large arched through-openings"
+        },
+        upper: {
+          windowBays: WALL_REGISTER.bays,
+          windowWidth: ATTIC_LEVEL_TWO_WINDOW_WIDTH,
+          windowHeight: ATTIC_LEVEL_TWO_WINDOW_HEIGHT,
+          windowShape: "portrait rectangular through-openings"
+        }
       },
       wallFinish: "unified warm architectural-grey stone palette with subtle tonal variation",
-      construction: "two distinct grey masonry levels tied together by a full-depth matching-grey inter-level bearing course"
+      construction: "one continuous full-height third-storey wall with both window rows and full-height triangular end walls"
     },
-    upperWallStories: "two open arcade storeys with one additional brick storey divided into two distinct upper levels; no third arcade"
+    upperWallStories: "two open arcade storeys and one continuous third storey with two window rows; no third arcade"
   };
 
   parent.add(foundation);
