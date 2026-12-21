@@ -103,8 +103,14 @@ function radialCorridorPartitions(group, name, innerRx, innerRy, outerRx, outerR
   // Their half-bay axes sit beneath the existing wall piers; the arched
   // through-openings preserve movement around the annular corridors.
   const bayAngle = Math.PI * 2 / 80;
-  const start = THREE.MathUtils.degToRad(SURVIVING_ARC[0]);
-  const end = THREE.MathUtils.degToRad(SURVIVING_ARC[1]);
+  const startDegrees = SURVIVING_ARC[0];
+  const endDegrees = SURVIVING_ARC[1];
+  const isInSurvivingArc = angle => {
+    const degrees = (THREE.MathUtils.radToDeg(angle) % 360 + 360) % 360;
+    return endDegrees > 360
+      ? degrees >= startDegrees || degrees <= endDegrees - 360
+      : degrees >= startDegrees && degrees <= endDegrees;
+  };
   // Keep radial partitions visually subordinate to the arcade piers:
   // slimmer than the 2.15 m middle-wall pier bays, with a proportionate
   // through-opening and substantial, but not oversized, masonry jambs.
@@ -118,7 +124,9 @@ function radialCorridorPartitions(group, name, innerRx, innerRy, outerRx, outerR
 
   for (let bay = 0; bay < 80; bay++) {
     const angle = (bay + 0.5) * bayAngle;
-    if (angle < start || angle > end) continue;
+    // The northern surviving sector wraps through 360°/0°; use the same
+    // inclusive arc rule as the inner-wall opening and pier builders.
+    if (!isInSurvivingArc(angle)) continue;
     const depth = Math.hypot(
       (outerRx - innerRx) * Math.cos(angle),
       (outerRy - innerRy) * Math.sin(angle)
