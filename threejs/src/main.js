@@ -1147,7 +1147,7 @@ outerCaptureSave.addEventListener("click", () => {
     link.download = "colosseum-outer-wall-" +
       new Date().toISOString().replace(/[:.]/g, "-") + ".png";
     link.click();
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
     status.textContent = "Outer wall view saved as PNG";
   }, "image/png");
 });
