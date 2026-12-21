@@ -110,9 +110,9 @@ function buildRadialGalleryWebs(
   const bayCount = WALL_REGISTER.bays;
   const bayAngle = Math.PI * 2 / bayCount;
   const survivingArc = SURVIVING_ARC;
-  const webWidth = 4.2;
+  const webWidth = 4.6;
   const webHalf = webWidth / 2;
-  const openingHalf = 1.32;
+  const openingHalf = 1.45;
   const spring = 4.26;
   const rise = 2.50;
   const floorEmbed = 0.28;
