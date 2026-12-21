@@ -1226,7 +1226,7 @@ export function buildInnerWallFoundation(parent, materials) {
     firstStoreyTopY: STORY_TOP,
     standardArches: WALL_REGISTER.bays - 12,
     enlargedEntrances: 4,
-    projectingTravertineStructuralPiers: WALL_REGISTER.bays - 8 + (options.restoreEntranceIntermediatePiers === true ? 8 : 0),
+    projectingTravertineStructuralPiers: 2 * (WALL_REGISTER.bays - 12) + 8,
     entranceBayWidth: 3,
     panelJointOverlap: 0.10,
     archOpeningExpansion: ARCH_OPENING_EXPANSION,
