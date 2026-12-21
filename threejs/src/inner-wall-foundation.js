@@ -258,13 +258,15 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
     ? RING_BASE_BOTTOM + pierFootHeight / 2
     : PANEL_BOTTOM + 0.34;
   if (isFirstStorey) {
-    // A broad three-step base echoes the upper cornice: the lower spread
-    // bears directly through the annular ring, then steps inward toward the
-    // pier shaft. Keep the full original footing height and overlap.
+    // Raise the moulded base above the ring's top surface. The previous
+    // profile was almost fully buried inside the 1.2 m annular foundation,
+    // leaving only a 0.12 m reveal. This taller four-course plinth is visibly
+    // stepped like the upper cornice and overlaps the pier shaft securely.
     const baseCourses = [
-      { label: "lower spread", width: pierWidth + 0.68, depth: pierDepth + 0.68, height: 0.32 },
-      { label: "middle moulding", width: pierWidth + 0.42, depth: pierDepth + 0.42, height: 0.30 },
-      { label: "upper bearing", width: pierWidth + 0.14, depth: pierDepth + 0.14, height: pierFootHeight - 0.62 }
+      { label: "lower spread", width: pierWidth + 0.92, depth: pierDepth + 0.92, height: 0.46 },
+      { label: "lower moulding", width: pierWidth + 0.68, depth: pierDepth + 0.68, height: 0.34 },
+      { label: "upper moulding", width: pierWidth + 0.38, depth: pierDepth + 0.38, height: 0.30 },
+      { label: "shaft transition", width: pierWidth + 0.12, depth: pierDepth + 0.12, height: 0.70 }
     ];
     let courseBottom = RING_BASE_BOTTOM;
     for (const course of baseCourses) {
@@ -282,7 +284,7 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
       mesh.userData = {
         type: "stepped first-storey travertine pier base course",
         count: supports.length,
-        construction: "three-course projecting moulded base, widening downward and keyed through the continuous annular bearing ring"
+        construction: "four-course projecting moulded base, widening downward; lower courses key through the annular ring and upper courses rise visibly above its top surface into the pier shaft"
       };
       group.add(mesh);
       courseBottom += course.height;
