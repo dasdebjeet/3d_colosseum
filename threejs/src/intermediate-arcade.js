@@ -29,12 +29,12 @@ function annularFooting(group, name, rx, rz, depth, y0, y1, material, segments =
     const [start, end] = survivingWallArcs()[0];
     for (let i = 0; i <= segments; i++) {
       const a = start + (end - start) * i / segments;
-      const x = rx * Math.cos(a), z = rz * Math.sin(a);
+      const x = rx * Math.cos(a), z = rz * -Math.sin(a);
       if (i === 0) shape.moveTo(x, z); else shape.lineTo(x, z);
     }
     for (let i = segments; i >= 0; i--) {
       const a = start + (end - start) * i / segments;
-      shape.lineTo((rx - depth) * Math.cos(a), (rz - depth) * Math.sin(a));
+      shape.lineTo((rx - depth) * Math.cos(a), (rz - depth) * -Math.sin(a));
     }
     shape.closePath();
   }
