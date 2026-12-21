@@ -162,6 +162,7 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
     pierWidth: 2.15,
     standardOpeningRatio: 0.64,
     bothColumnFaces: true,
+    profiledBothFaces: true,
     columnLabel: "Middle wall",
     storeyLabel: "middle-circulation-first-storey"
   });
