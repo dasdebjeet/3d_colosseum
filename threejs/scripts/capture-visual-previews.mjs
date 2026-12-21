@@ -444,6 +444,7 @@ try {
         .filter(child => child.visible).map(child => child.name),
       radialVaultRibCount: window.__colosseumVisualCapture.middleWall.children
         .filter(child => child.visible && child.name.endsWith("| radial vault rib")).length,
+      radialPassageStatus: window.__colosseumVisualCapture.middleWall.userData.radialPassages?.status ?? "not declared",
       hasProjectingPierPlinths: (() => {
         let found = false;
         window.__colosseumVisualCapture.middleWall.traverse(child => {
@@ -461,7 +462,7 @@ try {
     }));
     await writeFile(`${out}/77-middle-wall-only-side-state.json`, JSON.stringify(middleOnlyState, null, 2));
     await capture(desktop, "77-middle-wall-only-side",
-      "Exact UI workflow: only the Middle wall toggle is on; all other model layers off; east side elevation to inspect the first-storey arcade and radial vault ribs");
+      "Exact UI workflow: only the Middle wall toggle is on; all other model layers off; east side elevation to inspect the first-storey middle arcade with the annular corridors open");
 
     // Top-down first-storey plan: only the Middle wall is visible, so the
     // rebuilt radial vault rib spacing and the clear stair/vomitorium routes can
@@ -483,7 +484,7 @@ try {
     });
     await desktop.waitForTimeout(450);
     await capture(desktop, "78-middle-wall-first-storey-plan",
-      "Top-down isolated first-storey middle wall showing radial vault rib spacing, corridor floors and clear route openings");
+      "Top-down isolated first-storey middle wall showing open annular corridors, wall spacing and clear stair-route sectors");
 
     // Combined oblique first-storey junction: both wall rings on, all other
     // layers off. This view checks that each radial vault rib keys into both rings
@@ -504,7 +505,7 @@ try {
     });
     await desktop.waitForTimeout(450);
     await capture(desktop, "79-outer-middle-first-storey-web-junction",
-      "Close oblique inspection of both first-storey arcades, radial vault ribs, keyed wall junctions and flush top bearing");
+      "Close oblique inspection of both first-storey arcades, open annular corridors, keyed wall junctions and flush top bearing");
 
     // Isolate the middle arcade pier feet from the radial vault ribs. This proves
     // that the middle wall has no separate projecting base plinths while
@@ -529,7 +530,7 @@ try {
     });
     await desktop.waitForTimeout(450);
     await capture(desktop, "80-middle-wall-pier-foot-no-plinths",
-      "Close oblique middle-wall pier-foot inspection with radial vault ribs hidden; verify flush shafts and no projecting base plinths");
+      "Close oblique middle-wall pier-foot inspection; verify flush shafts and no projecting base plinths");
 
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;

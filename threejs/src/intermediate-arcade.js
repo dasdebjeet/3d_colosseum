@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import { WALL_REGISTER } from "./wall-geometry-register.js";
 import { buildInnerWallFirstStorey, createMiddleWallFootingMaterial, createMiddleWallPavingMaterial } from "./inner-wall-foundation.js";
 
 // The middle wall uses the same completed first-storey assembly as the inner
@@ -102,162 +101,6 @@ function annularCorridorFloor(group, name, outerRx, outerRy, innerRx, innerRy, m
 
 
 
-function buildRadialVaultRibs(
-  group, name, innerRx, innerRy, outerRx, outerRy, materials
-) {
-  // The radial structure is a vault rib, not a full-height partition wall.
-  // Each rib spans radially between the annular rings, has a narrow 1.35 m
-  // tangential thickness, and leaves the circulation space open below it.
-  const bayCount = WALL_REGISTER.bays;
-  const bayAngle = Math.PI * 2 / bayCount;
-  const survivingArc = SURVIVING_ARC;
-  const ribDepth = 1.35;
-  const faceDepth = 0.10;
-  const springY = 9.5;
-  const crownY = 12.16;
-  const outerRise = crownY - springY;
-  const innerRise = outerRise - 0.48;
-  const routeAxes = [0, Math.PI / 2, Math.PI, Math.PI * 1.5];
-  // World-space vomitoria axes transformed into this 180-degree-rotated
-  // wall group's local coordinates.
-  const secondaryVomitoria = [0.62 + Math.PI, 2.50 + Math.PI];
-
-  const ribMaterial = materials.tufa.clone();
-  ribMaterial.roughness = 0.98;
-  ribMaterial.side = THREE.DoubleSide;
-  const facingMaterial = materials.brick;
-
-  const routeIsClear = (angle, midRx, midRy) => {
-    const tangentRadius = Math.hypot(
-      midRx * Math.sin(angle),
-      midRy * Math.cos(angle)
-    );
-    const routeIsNear = axis => {
-      const delta = Math.atan2(Math.sin(angle - axis), Math.cos(angle - axis));
-      const halfClear = 3.25 + ribDepth / 2;
-      const clearance = Math.asin(Math.min(0.99, halfClear / tangentRadius));
-      return Math.abs(delta) < clearance + bayAngle * 0.5;
-    };
-    return routeAxes.some(routeIsNear) || secondaryVomitoria.some(routeIsNear);
-  };
-
-  const midRx = (innerRx + outerRx) / 2;
-  const midRy = (innerRy + outerRy) / 2;
-  let ribCount = 0;
-  for (let bay = 0; bay < bayCount; bay++) {
-    // Vault ribs bear on the middle of each pair of arcade piers.
-    const angle = (bay + 0.5) * bayAngle;
-    const degrees = (THREE.MathUtils.radToDeg(angle) % 360 + 360) % 360;
-    const onSurvivingArc = survivingArc[1] > 360
-      ? degrees >= survivingArc[0] || degrees <= survivingArc[1] - 360
-      : degrees >= survivingArc[0] && degrees <= survivingArc[1];
-    if (!onSurvivingArc || routeIsClear(angle, midRx, midRy)) continue;
-
-    const innerPoint = new THREE.Vector3(
-      innerRx * Math.cos(angle), 0, innerRy * Math.sin(angle)
-    );
-    const outerPoint = new THREE.Vector3(
-      outerRx * Math.cos(angle), 0, outerRy * Math.sin(angle)
-    );
-    const radial = outerPoint.clone().sub(innerPoint);
-    const corridorSpan = radial.length();
-    const outerHalfSpan = corridorSpan / 2 + 0.12;
-    const innerHalfSpan = corridorSpan / 2 - 0.42;
-    const radialDirection = radial.clone().normalize();
-    const tangentDirection = new THREE.Vector3(
-      -radialDirection.z, 0, radialDirection.x
-    );
-    const rotationY = Math.atan2(-radialDirection.z, radialDirection.x);
-    const center = innerPoint.clone().add(outerPoint).multiplyScalar(0.5);
-
-    // A curved arch-ring section in the radial/vertical plane. Extruding it
-    // only 1.35 m tangentially creates a real radial vault rib, not a broad
-    // rectangular web or a long top coping pad.
-    const shape = new THREE.Shape();
-    shape.moveTo(-outerHalfSpan, springY);
-    for (let step = 1; step <= 32; step++) {
-      const theta = Math.PI - Math.PI * step / 32;
-      shape.lineTo(
-        outerHalfSpan * Math.cos(theta),
-        springY + outerRise * Math.sin(theta)
-      );
-    }
-    shape.lineTo(innerHalfSpan, springY);
-    for (let step = 1; step <= 32; step++) {
-      const theta = Math.PI * step / 32;
-      shape.lineTo(
-        innerHalfSpan * Math.cos(theta),
-        springY + innerRise * Math.sin(theta)
-      );
-    }
-    shape.closePath();
-
-    const geometry = new THREE.ExtrudeGeometry(shape, {
-      depth: ribDepth,
-      bevelEnabled: false,
-      curveSegments: 32,
-      steps: 1
-    });
-    geometry.translate(0, 0, -ribDepth / 2);
-    geometry.computeVertexNormals();
-
-    const rib = new THREE.Mesh(geometry, ribMaterial);
-    rib.name = name + " | bay " + (bay + 1) + " | radial vault rib";
-    rib.position.set(center.x, 0, center.z);
-    rib.rotation.y = rotationY;
-    rib.castShadow = true;
-    rib.receiveShadow = true;
-    rib.userData = {
-      type: "first-storey radial vault rib",
-      bay: bay + 1,
-      radialSpan: corridorSpan + 0.24,
-      tangentialDepth: ribDepth,
-      springY,
-      crownY,
-      archRise: outerRise,
-      innerArchRise: innerRise,
-      keyedIntoAdjacentWalls: 0.12,
-      supportedOnArcadePierAxes: true,
-      openCirculationBelowSpring: true,
-      fullHeightRadialPartition: false,
-      separateTopCopingPad: false,
-      separatePierFootPlinth: false
-    };
-    group.add(rib);
-
-    // Brick facing sits flush inside the rib's two tangential faces.
-    const faceGeometry = new THREE.ExtrudeGeometry(shape, {
-      depth: faceDepth,
-      bevelEnabled: false,
-      curveSegments: 32,
-      steps: 1
-    });
-    faceGeometry.translate(0, 0, -faceDepth / 2);
-    for (const side of [-1, 1]) {
-      const face = new THREE.Mesh(faceGeometry, facingMaterial);
-      face.name = name + " | bay " + (bay + 1) + " | radial vault rib brick facing";
-      const faceCenter = center.clone().addScaledVector(
-        tangentDirection, side * (ribDepth / 2 - faceDepth / 2)
-      );
-      face.position.set(faceCenter.x, 0, faceCenter.z);
-      face.rotation.y = rotationY;
-      face.castShadow = true;
-      face.receiveShadow = true;
-      group.add(face);
-    }
-    ribCount++;
-  }
-  return {
-    count: ribCount,
-    tangentialDepth: ribDepth,
-    springY,
-    crownY,
-    topBearingY: crownY,
-    openCorridorBelowSpring: true,
-    excludedRoutes: [...routeAxes, ...secondaryVomitoria]
-  };
-}
-
 export function buildIntermediateArcade(parent, materials, receivingDatum) {
   const group = new THREE.Group();
   group.name = "Middle wall | independent first-storey circulation arcade";
@@ -301,27 +144,11 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
   );
 
 
-  // Rebuilt first-storey radial vault ribs. Each rib bears on the solid
-  // arcade pier axes, spans between the annular walls, and leaves the
-  // circulation passage open below its curved crown.
-  const innerVaultSystem = buildRadialVaultRibs(
-    group,
-    "Middle wall | inner corridor radial vault",
-    innerWallRx + halfInnerBearingDepth,
-    innerWallRy + halfInnerBearingDepth,
-    rx - halfMiddleDepth,
-    ry - halfMiddleDepth,
-    materials
-  );
-  const outerVaultSystem = buildRadialVaultRibs(
-    group,
-    "Middle wall | outer corridor radial vault",
-    rx + halfMiddleDepth,
-    ry + halfMiddleDepth,
-    outerWallRx - halfOuterBearingDepth,
-    outerWallRy - halfOuterBearingDepth,
-    materials
-  );
+  // Keep the annular corridors open. The radial routes shown in the
+  // historical plan/section are ramped stair passages, not repeated flat
+  // partitions. Their floor profile and three-ring vault bearing interface
+  // remain unverified in structural QA tasks 47, 49 and 57; do not invent
+  // a spring height or add speculative radial panels here.
 
   const wall = buildInnerWallFirstStorey(group, materials, rx, ry, {
     name: "Middle wall | independent circulation arcade | north-aligned",
@@ -363,7 +190,7 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
     },
     survivingArcDegrees: SURVIVING_ARC,
     collapsedArcDegrees: 150,
-    radialVaultRibs: { inner: innerVaultSystem, outer: outerVaultSystem },
+    radialPassages: { status: "deferred pending verified ramp/floor datum and three-ring vault junction" },
     upperStoreys: "not built",
     orientationCorrection: "shared outerFacade parent rotates the source arc 180 degrees toward project north (+Z)"
   };
