@@ -14,6 +14,7 @@ export function buildOuterFacadeFirstStorey(parent, materials, receivingDatum) {
     materialStyle: "outer-facade",
     columnOrder: "doric",
     pierWidth: 2.4,
+    restoreFirstStoreyPierBase: true,
     standardOpeningRatio: 0.52,
     storeyLabel: "outer-first-storey"
   });
