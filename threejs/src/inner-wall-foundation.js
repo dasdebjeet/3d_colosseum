@@ -460,8 +460,18 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
     for (let courseIndex = 0; courseIndex < courseCount; courseIndex++) {
       const terminalCourse = courseIndex === 0 || courseIndex === courseCount - 1;
       const fullCourseScale = courseHeight / (courseHeight - courseGap);
-      const firstCourseHeight = courseHeight + (PANEL_BOTTOM - RING_BASE_BOTTOM);
-      const firstCourseCenterY = (RING_BASE_BOTTOM + PANEL_BOTTOM + courseHeight) / 2;
+      // The middle arcade stands on its own continuous annular footing.
+      // Its pier shafts must begin at the finished floor datum rather than
+      // descend through the footing and emerge as long rectangular toe pads.
+      // The outer façade and inner receiving wall retain their full-depth
+      // first course, which keys through their bearing ring as designed.
+      const stopAtBearingDatum = options.stopPierShaftAtBearingDatum === true;
+      const firstCourseHeight = stopAtBearingDatum
+        ? courseHeight
+        : courseHeight + (PANEL_BOTTOM - RING_BASE_BOTTOM);
+      const firstCourseCenterY = stopAtBearingDatum
+        ? PANEL_BOTTOM + courseHeight / 2
+        : (RING_BASE_BOTTOM + PANEL_BOTTOM + courseHeight) / 2;
       setInstance(
         shaft,
         shaftSlot,
