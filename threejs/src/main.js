@@ -899,11 +899,9 @@ function site() {
   buildOuterWallBase(outerWall, mats);
   middleWall = buildIntermediateArcade(outerFacade, mats, OUTER_RECEIVING_DATUM);
   buildOuterFacadeFirstStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
-  // The outer-wall assembly is authored on the opposite compass side from
-  // the site's north-facing reference. Rotate the complete assembly together
-  // so the middle arcade, outer façade, radial partitions and corridor floors
-  // remain registered to one another.
-  outerFacade.rotation.y = Math.PI;
+  // The shared surviving arc [165°, 375°] is already the northern 210° sector
+  // in this scene's X/Z convention. Keep the complete outer-wall assembly
+  // unrotated so its southern 150° collapse stays on the south.
   cavea();
   const arenaSystem=buildArenaSystem(architecture,mats);
   hypogeum=arenaSystem.hypogeum;

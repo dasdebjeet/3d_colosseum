@@ -35,7 +35,11 @@ const captureGroups = {
   "outer-wall": ["46-outer-wall-north", "47-outer-wall-north-east", "48-outer-wall-east",
     "49-outer-wall-south-east", "50-outer-wall-south", "51-outer-wall-south-west",
     "52-outer-wall-west", "53-outer-wall-north-west", "54-outer-wall-aerial",
-    "55-outer-wall-low", "56-outer-wall-top"]
+    "55-outer-wall-low", "56-outer-wall-top"],
+  "middle-wall": ["57-middle-wall-north", "58-middle-wall-north-east", "59-middle-wall-east",
+    "60-middle-wall-south-east", "61-middle-wall-south", "62-middle-wall-south-west",
+    "63-middle-wall-west", "64-middle-wall-north-west", "65-middle-wall-aerial",
+    "66-middle-wall-low", "67-middle-wall-top"]
 };
 const fullCapture = requestedGroups.includes("full");
 const expectedCaptureNames = fullCapture ? null : [...new Set([
@@ -178,6 +182,58 @@ try {
     }
   } else {
     await capture(desktop, "01-exterior-front", "Full-HD viewport exterior camera, desktop");
+  }
+
+  if (requestedGroups.includes("middle-wall")) {
+    // Isolate the intermediate circulation arcade, including its own footing,
+    // paired corridor faces and radial partitions, without the monumental
+    // outer façade or the inner receiving wall masking its geometry.
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.architecture.visible = true;
+      v.seating.visible = false;
+      v.structural.visible = false;
+      v.innerWall.visible = false;
+      v.arena.visible = false;
+      v.podium.visible = false;
+      v.hypogeum.visible = false;
+      v.groundMesh.visible = true;
+      for (const child of v.architecture.children) child.visible = child === v.outerFacade || child === v.groundMesh;
+      v.outerFacade.visible = true;
+      for (const child of v.outerFacade.children) child.visible = child === v.middleWall;
+      v.controls.enabled = false;
+      v.camera.up.set(0, 1, 0);
+      v.camera.fov = 38;
+      v.camera.updateProjectionMatrix();
+    });
+    const views = [
+      ["north", [0, -1], 258, 92, 18],
+      ["north-east", [0.707, -0.707], 258, 92, 18],
+      ["east", [1, 0], 258, 92, 18],
+      ["south-east", [0.707, 0.707], 258, 92, 18],
+      ["south", [0, 1], 258, 92, 18],
+      ["south-west", [-0.707, 0.707], 258, 92, 18],
+      ["west", [-1, 0], 258, 92, 18],
+      ["north-west", [-0.707, -0.707], 258, 92, 18],
+      ["aerial", [0.35, -0.45], 245, 190, 10],
+      ["low", [0, -1], 255, 28, 18],
+      ["top", [0.001, -0.001], 12, 390, 0]
+    ];
+    for (const [name, direction, radius, height, targetY] of views) {
+      await desktop.evaluate(({ direction, radius, height, targetY }) => {
+        const v = window.__colosseumVisualCapture;
+        v.controls.target.set(0, targetY, 0);
+        v.camera.position.set(direction[0] * radius, targetY + height, direction[1] * radius);
+        v.camera.lookAt(0, targetY, 0);
+        v.controls.update();
+        v.camera.updateProjectionMatrix();
+        v.controls.dispatchEvent({ type: "change" });
+      }, { direction, radius, height, targetY });
+      await desktop.waitForTimeout(300);
+      const fileName = "middle-wall-" + name;
+      await capture(desktop, `${String(57 + views.findIndex(view => view[0] === name)).padStart(2, "0")}-${fileName}`,
+        `Isolated middle wall capture · ${name.replaceAll("-", " ")} view`);
+    }
   }
 
   const hasNonOuterCaptureGroups = fullCapture || requestedGroups.some(group => group !== "outer-wall");

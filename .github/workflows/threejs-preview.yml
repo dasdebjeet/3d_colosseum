@@ -59,7 +59,7 @@ jobs:
               exit 0
             else
               IFS=',' read -r -a modes <<< "$requested"
-              declare -A allowed=([integration]=1 [inner-wall]=1 [arena]=1 [seating]=1 [exterior]=1 [outer-wall]=1)
+              declare -A allowed=([integration]=1 [inner-wall]=1 [middle-wall]=1 [arena]=1 [seating]=1 [exterior]=1 [outer-wall]=1)
               declare -A selected=()
               for mode in "${modes[@]}"; do
                 [[ -n "$mode" ]] || { echo "Empty capture mode in list: $requested" >&2; exit 1; }
@@ -93,9 +93,10 @@ jobs:
                 groups[seating]=1 ;;
               threejs/src/primary-facade.js|threejs/src/southern-exterior.js)
                 groups[exterior]=1 ;;
-              threejs/src/wall-geometry-register.js|threejs/src/intermediate-arcade.js)
-                # Shared doorway/register geometry affects both wall sightlines.
+              threejs/src/wall-geometry-register.js)
+                # Shared doorway/register geometry affects all three concentric wall systems.
                 groups[inner-wall]=1
+                groups[middle-wall]=1
                 groups[outer-wall]=1 ;;
               threejs/src/outer-facade.js)
                 groups[outer-wall]=1 ;;
@@ -104,9 +105,14 @@ jobs:
                 # calls/imports rather than forcing every focused wall edit to full.
                 main_diff="$(git diff -U0 "$base" "$GITHUB_SHA" -- "$file")"
                 main_classified=false
-                if grep -Eq 'buildOuterFacadeFirstStorey|buildOuterWallBase|buildIntermediateArcade' <<< "$main_diff"; then
+                if grep -Eq 'buildOuterFacadeFirstStorey|buildOuterWallBase' <<< "$main_diff"; then
                   groups[outer-wall]=1
                   main_classified=true
+                fi
+                if grep -Eq 'buildIntermediateArcade|outerFacade.rotation.y' <<< "$main_diff"; then
+                  groups[middle-wall]=1
+                  main_classified=true
+                  if grep -q 'outerFacade.rotation.y' <<< "$main_diff"; then groups[outer-wall]=1; fi
                 fi
                 if grep -Eq 'buildInnerWallFoundation|buildInnerStructure|buildSouthernInterior' <<< "$main_diff"; then
                   groups[inner-wall]=1
@@ -122,6 +128,7 @@ jobs:
               .github/workflows/threejs-preview.yml|threejs/scripts/capture-visual-previews.mjs)
                 # Capture orchestration affects both wall scopes.
                 groups[inner-wall]=1
+                groups[middle-wall]=1
                 groups[outer-wall]=1 ;;
               *) groups[integration]=1 ;;
             esac
