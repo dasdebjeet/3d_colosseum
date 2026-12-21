@@ -47,6 +47,53 @@ function annularFooting(group, rx, ry, depth, y0, y1, material) {
   return footing;
 }
 
+function annularCorridorFloor(group, name, outerRx, outerRy, innerRx, innerRy, material) {
+  // The corridor paving stops at the same 210-degree surviving arc as both
+  // exposed walls. Its upper face meets the first-storey bearing datum, so
+  // the through-arches open directly onto a continuous walkable surface.
+  const start = THREE.MathUtils.degToRad(SURVIVING_ARC[0]);
+  const end = THREE.MathUtils.degToRad(SURVIVING_ARC[1]);
+  const segments = 320;
+  const shape = new THREE.Shape();
+
+  for (let i = 0; i <= segments; i++) {
+    const a = start + (end - start) * i / segments;
+    const x = outerRx * Math.cos(a), z = outerRy * Math.sin(a);
+    if (i === 0) shape.moveTo(x, z); else shape.lineTo(x, z);
+  }
+  for (let i = segments; i >= 0; i--) {
+    const a = start + (end - start) * i / segments;
+    shape.lineTo(innerRx * Math.cos(a), innerRy * Math.sin(a));
+  }
+  shape.closePath();
+
+  const floorBottom = 0.72;
+  const floorTop = 1.0;
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: floorTop - floorBottom,
+    bevelEnabled: false,
+    curveSegments: segments,
+    steps: 1
+  });
+  geometry.rotateX(-Math.PI / 2);
+
+  const floor = new THREE.Mesh(geometry, material);
+  floor.name = name;
+  floor.position.y = floorBottom;
+  floor.castShadow = true;
+  floor.receiveShadow = true;
+  floor.userData = {
+    type: "partial elliptical annular circulation floor",
+    construction: "continuous stone paving between adjacent wall faces; 210-degree northern surviving arc",
+    bottomY: floorBottom,
+    topY: floorTop,
+    survivingArcDegrees: SURVIVING_ARC,
+    collapsedArcDegrees: 150
+  };
+  group.add(floor);
+  return floor;
+}
+
 export function buildIntermediateArcade(parent, materials, receivingDatum) {
   const group = new THREE.Group();
   group.name = "Middle wall | independent first-storey circulation arcade";
@@ -58,6 +105,33 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
   annularFooting(
     group, rx + wallDepth / 2, ry + wallDepth / 2,
     wallDepth, -0.2, 1.0, materials.pale
+  );
+
+  // The two annular corridors are real walkable spaces, not empty radial
+  // gaps. Their paving runs from the inner receiving wall to the middle wall,
+  // and from the middle wall to the outer façade. The southern 150-degree
+  // ruin remains unpaved and open.
+  const innerWallRx = receivingDatum.rx + 1.5;
+  const innerWallRy = receivingDatum.ry + 1.5;
+  const outerWallRx = receivingDatum.rx + 19.5;
+  const outerWallRy = receivingDatum.ry + 19.5;
+  const halfMiddleDepth = wallDepth / 2;
+  const halfInnerBearingDepth = 1.5;
+  const halfOuterBearingDepth = 1.5;
+
+  annularCorridorFloor(
+    group,
+    "Middle wall | inner annular corridor | stone paving",
+    rx - halfMiddleDepth, ry - halfMiddleDepth,
+    innerWallRx + halfInnerBearingDepth, innerWallRy + halfInnerBearingDepth,
+    materials.concrete
+  );
+  annularCorridorFloor(
+    group,
+    "Middle wall | outer annular corridor | stone paving",
+    outerWallRx - halfOuterBearingDepth, outerWallRy - halfOuterBearingDepth,
+    rx + halfMiddleDepth, ry + halfMiddleDepth,
+    materials.concrete
   );
 
   const wall = buildInnerWallFirstStorey(group, materials, rx, ry, {
@@ -85,6 +159,14 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
     source: "independent intermediate arcade proportions and masonry finish using shared structural construction helpers",
     centreline: { rx, ry },
     footingTopY: 1.0,
+    circulation: {
+      innerCorridor: "paved annular passage between the inner receiving wall and middle wall",
+      outerCorridor: "paved annular passage between the middle wall and outer façade",
+      floorTopY: 1.0,
+      floorThickness: 0.28,
+      survivingArcDegrees: SURVIVING_ARC,
+      southernRuin: "150-degree sector remains open and without corridor paving"
+    },
     survivingArcDegrees: SURVIVING_ARC,
     collapsedArcDegrees: 150,
     upperStoreys: "not built",
