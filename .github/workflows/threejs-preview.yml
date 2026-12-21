@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       capture_scope:
-        description: "Comma-separated capture modes (e.g. inner-wall,outer-wall); auto, full, or build-only"
+        description: "Comma-separated capture modes (e.g. inner-wall,outer-wall); auto, integration, full, or build-only"
         required: true
         default: auto
         type: string
@@ -59,7 +59,7 @@ jobs:
               exit 0
             else
               IFS=',' read -r -a modes <<< "$requested"
-              declare -A allowed=([inner-wall]=1 [arena]=1 [seating]=1 [exterior]=1 [outer-wall]=1)
+              declare -A allowed=([integration]=1 [inner-wall]=1 [arena]=1 [seating]=1 [exterior]=1 [outer-wall]=1)
               declare -A selected=()
               for mode in "${modes[@]}"; do
                 [[ -n "$mode" ]] || { echo "Empty capture mode in list: $requested" >&2; exit 1; }
@@ -75,14 +75,13 @@ jobs:
             base="${{ github.event.before }}"
           fi
           if [[ -z "${base:-}" || "$base" =~ ^0+$ ]]; then
-            echo "capture_groups=full" >> "$GITHUB_OUTPUT"
-            echo "capture_mode=full" >> "$GITHUB_OUTPUT"
+            echo "capture_groups=integration" >> "$GITHUB_OUTPUT"
+            echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           changed="$(git diff --name-only "$base" "$GITHUB_SHA")"
           printf 'Changed files:\n%s\n' "$changed"
           declare -A groups=()
-          force_full=false
           while IFS= read -r file; do
             [[ -z "$file" ]] && continue
             case "$file" in
@@ -104,26 +103,23 @@ jobs:
                 # main.js is a composition root; classify its changed builder
                 # calls/imports rather than forcing every focused wall edit to full.
                 main_diff="$(git diff -U0 "$base" "$GITHUB_SHA" -- "$file")"
-                if grep -Eq 'buildOuterFacadeFirstStorey|buildOuterWallBase|buildIntermediateArcade' <<< "$main_diff"; then
-                  groups[outer-wall]=1
-                elif grep -Eq 'buildInnerWallFoundation|buildInnerStructure|buildSouthernInterior' <<< "$main_diff"; then
-                  groups[inner-wall]=1
-                elif grep -Eq 'buildArenaSystem|buildHypogeum' <<< "$main_diff"; then
-                  groups[arena]=1
-                else
-                  force_full=true
-                fi ;;
+                grep -Eq 'buildOuterFacadeFirstStorey|buildOuterWallBase|buildIntermediateArcade' <<< "$main_diff" && groups[outer-wall]=1 || true
+                grep -Eq 'buildInnerWallFoundation|buildInnerStructure|buildSouthernInterior' <<< "$main_diff" && groups[inner-wall]=1 || true
+                grep -Eq 'buildArenaSystem|buildHypogeum' <<< "$main_diff" && groups[arena]=1 || true
+                # Unclassified composition-root edits get only the three-view
+                # integration set, never an automatic full-scene capture.
+                [[ -n "${groups[*]:-}" ]] || groups[integration]=1 ;;
               .github/workflows/threejs-preview.yml|threejs/scripts/capture-visual-previews.mjs)
                 # Capture orchestration affects both wall scopes.
                 groups[inner-wall]=1
                 groups[outer-wall]=1 ;;
-              *) force_full=true ;;
+              *) groups[integration]=1 ;;
             esac
           done <<< "$changed"
-          if [[ "$force_full" == true || ${#groups[@]} -eq 0 ]]; then
-            echo "capture_groups=full" >> "$GITHUB_OUTPUT"
-            echo "capture_mode=full" >> "$GITHUB_OUTPUT"
-          else
+          if [[ ${#groups[@]} -eq 0 ]]; then
+            groups[integration]=1
+          fi
+          if [[ ${#groups[@]} -gt 0 ]]; then
             selected="$(printf '%s\n' "${!groups[@]}" | sort | paste -sd, -)"
             echo "capture_groups=$selected" >> "$GITHUB_OUTPUT"
             echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
