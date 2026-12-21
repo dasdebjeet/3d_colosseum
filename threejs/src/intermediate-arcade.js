@@ -122,6 +122,32 @@ function radialCorridorPartitions(group, name, innerRx, innerRy, outerRx, outerR
   const spring = 2.55;
   const rise = 0.92;
 
+  // A shallow dressed-stone arch ring gives each passage a readable reveal
+  // on both corridor faces. It is kept outside the clear opening and does
+  // not alter the partition width, spring line, or through-route dimensions.
+  const revealShape = new THREE.Shape();
+  const revealOuterHalf = openingHalf + 0.22;
+  const revealOuterSpring = spring + 0.12;
+  const revealOuterRise = rise + 0.18;
+  revealShape.moveTo(-revealOuterHalf, 0);
+  revealShape.lineTo(-revealOuterHalf, revealOuterSpring);
+  revealShape.quadraticCurveTo(0, revealOuterSpring + revealOuterRise, revealOuterHalf, revealOuterSpring);
+  revealShape.lineTo(revealOuterHalf, 0);
+  revealShape.closePath();
+  const revealOpening = new THREE.Path();
+  revealOpening.moveTo(-openingHalf, -0.04);
+  revealOpening.lineTo(-openingHalf, spring);
+  revealOpening.quadraticCurveTo(0, spring + rise, openingHalf, spring);
+  revealOpening.lineTo(openingHalf, -0.04);
+  revealOpening.closePath();
+  revealShape.holes.push(revealOpening);
+  const revealThickness = 0.12;
+  const revealGeometry = new THREE.ExtrudeGeometry(revealShape, {
+    depth: revealThickness,
+    bevelEnabled: false,
+    curveSegments: 24
+  });
+
   for (let bay = 0; bay < 80; bay++) {
     const angle = (bay + 0.5) * bayAngle;
     // The northern surviving sector wraps through 360°/0°; use the same
@@ -179,6 +205,29 @@ function radialCorridorPartitions(group, name, innerRx, innerRy, outerRx, outerR
     const radialX = (outerRx - innerRx) * Math.cos(angle);
     const radialZ = (outerRy - innerRy) * Math.sin(angle);
     mesh.rotation.y = Math.atan2(radialX, radialZ);
+
+    // Place a matching ring just proud of each exposed face. The extrusion
+    // sits wholly outside the partition body, leaving the passage clear.
+    for (const side of [-1, 1]) {
+      const reveal = new THREE.Mesh(revealGeometry, materials.pale);
+      reveal.name = name + " | travertine passage reveal | bay " + (bay + 1) + " | face " + side;
+      reveal.position.copy(mesh.position);
+      reveal.position.y = mesh.position.y;
+      reveal.position.z = side * (depth / 2 + revealThickness);
+      reveal.rotation.y = mesh.rotation.y;
+      reveal.castShadow = true;
+      reveal.receiveShadow = true;
+      reveal.userData = {
+        type: "dressed-stone radial passage archivolt",
+        construction: "shallow continuous arch ring with full-height jamb returns on both corridor faces",
+        face: side,
+        clearOpeningWidth: openingHalf * 2,
+        clearSpringHeight: spring,
+        clearArchRise: rise
+      };
+      group.add(reveal);
+    }
+
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     mesh.userData = {
