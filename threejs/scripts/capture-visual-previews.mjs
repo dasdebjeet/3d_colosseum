@@ -42,7 +42,8 @@ const captureGroups = {
     "66-middle-wall-low", "67-middle-wall-top", "68-middle-wall-circulation",
     "69-outer-middle-wall-junction", "70-outer-middle-wall-passage", "71-outer-middle-wall-oblique",
     "72-middle-wall-pier-bases-north", "73-middle-wall-pier-bases-east",
-    "74-middle-wall-pier-bases-south", "75-middle-wall-pier-bases-west"]
+    "74-middle-wall-pier-bases-south", "75-middle-wall-pier-bases-west",
+    "76-middle-wall-pier-base-oblique"]
 };
 const fullCapture = requestedGroups.includes("full");
 const expectedCaptureNames = fullCapture ? null : [...new Set([
@@ -52,7 +53,7 @@ const expectedCaptureNames = fullCapture ? null : [...new Set([
 if (!fullCapture && requestedGroups.some(group => !captureGroups[group] && group !== "none")) {
   throw new Error(`Unknown CAPTURE_GROUPS value: ${requestedGroups.join(",")}`);
 }
-console.log("Visual capture scope:", fullCapture ? "full (all 49 views)" : requestedGroups.join(", "));
+console.log("Visual capture scope:", fullCapture ? "full (all 50 views)" : requestedGroups.join(", "));
 
 function shouldCapture(name) {
   return fullCapture || expectedCaptureNames.includes(name);
@@ -388,6 +389,24 @@ try {
       await capture(desktop, `${72 + pierBaseViews.findIndex(view => view[0] === side)}-middle-wall-pier-bases-${side}`,
         `Close ground-level inspection of middle-wall pier bases on the ${side} side; outer wall hidden`);
     }
+    // A true close oblique view exposes the radial depth of one middle-wall
+    // pier foot. The cardinal elevations can hide a long projection behind
+    // the pier shaft, so this view looks diagonally across the floor junction.
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      const target = new THREE.Vector3(71.8, 2.0, 60.5);
+      v.controls.target.copy(target);
+      v.camera.position.set(91.0, 5.2, 76.5);
+      v.camera.up.set(0, 1, 0);
+      v.camera.fov = 28;
+      v.camera.lookAt(target);
+      v.controls.update();
+      v.camera.updateProjectionMatrix();
+      v.controls.dispatchEvent({ type: "change" });
+    });
+    await desktop.waitForTimeout(450);
+    await capture(desktop, "76-middle-wall-pier-base-oblique",
+      "Tight low oblique inspection across a middle-wall pier foot, showing its full radial depth and floor junction; outer wall hidden");
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;
       v.outerWall.visible = false;
@@ -1280,8 +1299,8 @@ try {
     screenshots: results,
     errors,
     requestedGroups,
-    expectedScreenshots: fullCapture ? 49 : expectedCaptureNames.length,
-    capture_complete: results.length === (fullCapture ? 49 : expectedCaptureNames.length) && !errors.some(e => e.type.endsWith("pageerror")),
+    expectedScreenshots: fullCapture ? 50 : expectedCaptureNames.length,
+    capture_complete: results.length === (fullCapture ? 50 : expectedCaptureNames.length) && !errors.some(e => e.type.endsWith("pageerror")),
     visual_acceptance: "manual screenshot inspection required"
   };
   await writeFile(`${out}/visual-report.json`, JSON.stringify(report, null, 2));
