@@ -365,6 +365,7 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
     name: "Middle wall | independent circulation arcade | north-aligned",
     survivingArc: SURVIVING_ARC,
     materialStyle: "middle-wall",
+    suppressFirstStoreyPierBase: true,
     columnOrder: "doric",
     pierWidth: 2.15,
     standardOpeningRatio: 0.64,
