@@ -39,7 +39,7 @@ const captureGroups = {
 };
 const fullCapture = requestedGroups.includes("full");
 const expectedCaptureNames = fullCapture ? null : [...new Set([
-  ...captureGroups.integration,
+  ...(requestedGroups.includes("outer-wall") ? [] : captureGroups.integration),
   ...requestedGroups.flatMap(group => captureGroups[group] || [])
 ])];
 if (!fullCapture && requestedGroups.some(group => !captureGroups[group] && group !== "none")) {
@@ -180,6 +180,7 @@ try {
     await capture(desktop, "01-exterior-front", "Full-HD viewport exterior camera, desktop");
   }
 
+  if (!requestedGroups.includes("outer-wall")) {
   // Dedicated arena-interior visibility control: verify it exposes the
   // hypogeum without changing the current camera viewpoint.
   const beforeInteriorState = await desktop.evaluate(() => ({
@@ -1049,6 +1050,8 @@ try {
   }
 
 
+
+  }
 
   const report = {
     url: baseURL,
