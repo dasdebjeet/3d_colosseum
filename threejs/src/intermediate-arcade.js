@@ -67,15 +67,19 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
     columnOrder: "doric",
     pierWidth: 2.15,
     standardOpeningRatio: 0.64,
+    bothColumnFaces: true,
+    columnLabel: "Middle wall",
     storeyLabel: "middle-circulation-first-storey"
   });
   // This is an independent circulation arcade: broader openings than the
   // outer façade, substantial half-bay piers, darker tufa wall fields and
-  // brick archivolts. Its four cardinal portals stay aligned with both
-  // neighbouring wall systems; the southern 150 degrees remain collapsed.
+  // brick archivolts. Paired engaged shafts face both annular corridors,
+  // while the central pier core remains continuous. Its four cardinal
+  // portals stay aligned; the southern 150 degrees remain collapsed.
   wall.userData.role = "intermediate structural and circulation wall";
   wall.userData.openingCharacter = "broad through-arches with full-depth springers and load-bearing jamb piers";
   wall.userData.materialHierarchy = "pale dressed-stone supports, warm dark tufa wall fields, fired-brick archivolts";
+  wall.userData.columnTreatment = "paired smooth Tuscan engaged shafts on inner and outer circulation faces";
   group.userData = {
     system: "middle wall",
     source: "independent intermediate arcade proportions and masonry finish using shared structural construction helpers",
