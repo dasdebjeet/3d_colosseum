@@ -376,6 +376,88 @@ function makeSmallSeatingDoorway(group,name,center,tangent,radial,material){
   seatingPortal.position.set(0,.18+cheekRise,-length/2);
   tunnel.add(seatingPortal);
 
+  // Dress both mouths as real small Roman masonry openings. The portal
+  // panels above provide the through-aperture; these separate ashlar blocks
+  // articulate the jambs, imposts and voussoir ring instead of leaving a
+  // plain cut edge in the seating block.
+  const portalBaseYByEnd=[
+    {end:"annular-gallery",z:length/2,y:.18},
+    {end:"seating",z:-length/2,y:.18+cheekRise}
+  ];
+  const innerHalf=clearWidth/2;
+  const archSegments=13;
+  const archBand=.24;
+  const archDepth=.46;
+  const archPoint=(theta,offset)=>new THREE.Vector2(
+    (innerHalf+offset)*Math.cos(theta),
+    jambHeight+(archRise+offset)*Math.sin(theta)
+  );
+  for(const end of portalBaseYByEnd){
+    // Two jambs are split into dressed blocks with fine recessed joints.
+    for(const side of [-1,1]){
+      for(let course=0;course<3;course++){
+        const jamb=new THREE.Mesh(
+          new THREE.BoxGeometry(.16,jambHeight/3-.018,archDepth),
+          mats.pale
+        );
+        jamb.name=name+" | "+end.end+" portal | "+(side<0?"left":"right")+" jamb ashlar "+(course+1);
+        jamb.position.set(
+          side*(innerHalf+.08),
+          end.y+(course+.5)*jambHeight/3,
+          end.z
+        );
+        jamb.castShadow=true;jamb.receiveShadow=true;tunnel.add(jamb);
+      }
+      const impost=new THREE.Mesh(
+        new THREE.BoxGeometry(.30,.22,archDepth+.08),
+        mats.travertine
+      );
+      impost.name=name+" | "+end.end+" portal | "+(side<0?"left":"right")+" impost block";
+      impost.position.set(side*(innerHalf+.02),end.y+jambHeight,end.z);
+      impost.castShadow=true;impost.receiveShadow=true;tunnel.add(impost);
+    }
+
+    // Thirteen individual wedge-shaped voussoirs form the curved archivolt.
+    // The crown block is lighter and slightly wider, making the keystone legible.
+    for(let segment=0;segment<archSegments;segment++){
+      const a0=Math.PI-segment*Math.PI/archSegments;
+      const a1=Math.PI-(segment+1)*Math.PI/archSegments;
+      const shape=new THREE.Shape();
+      const outerStart=archPoint(a0,archBand);
+      shape.moveTo(outerStart.x,outerStart.y);
+      for(let sample=1;sample<=3;sample++){
+        const a=THREE.MathUtils.lerp(a0,a1,sample/3);
+        const p=archPoint(a,archBand);
+        shape.lineTo(p.x,p.y);
+      }
+      const innerEnd=archPoint(a1,0);
+      shape.lineTo(innerEnd.x,innerEnd.y);
+      for(let sample=1;sample<=3;sample++){
+        const a=THREE.MathUtils.lerp(a1,a0,sample/3);
+        const p=archPoint(a,0);
+        shape.lineTo(p.x,p.y);
+      }
+      shape.closePath();
+      const geometry=new THREE.ExtrudeGeometry(shape,{
+        depth:archDepth,bevelEnabled:false,curveSegments:3,steps:1
+      });
+      geometry.translate(0,0,-archDepth/2);
+      const keystone=segment===Math.floor(archSegments/2);
+      const voussoir=new THREE.Mesh(geometry,keystone?mats.travertine:mats.pale);
+      voussoir.name=name+" | "+end.end+" portal | "+(keystone?"keystone":"arch voussoir "+(segment+1));
+      voussoir.position.set(0,end.y,end.z);
+      voussoir.castShadow=true;voussoir.receiveShadow=true;tunnel.add(voussoir);
+    }
+
+    const threshold=new THREE.Mesh(
+      new THREE.BoxGeometry(2*halfWidth+.12,.14,archDepth+.12),
+      mats.travertine
+    );
+    threshold.name=name+" | "+end.end+" portal | worn travertine threshold";
+    threshold.position.set(0,end.y+.02,end.z);
+    threshold.castShadow=true;threshold.receiveShadow=true;tunnel.add(threshold);
+  }
+
   tunnel.userData={type:"stepped seating vomitorium branch",clearWidth,
     clearHeight:2.05,passageLength:length,stairTreads:treadCount,risers:treadCount-1,
     risePerTread:treadRise,throughSeating:true,
