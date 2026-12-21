@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { buildInnerWallFirstStorey, createMiddleWallFootingMaterial, createMiddleWallPavingMaterial } from "./inner-wall-foundation.js";
+import { buildInnerWallFirstStorey, buildWallSecondStorey, createMiddleWallFootingMaterial, createMiddleWallPavingMaterial } from "./inner-wall-foundation.js";
 
 // The middle wall uses the same completed first-storey assembly as the inner
 // receiving wall. Its continuous footing remains at the intermediate bearing
@@ -189,4 +189,21 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
     orientationCorrection: "shared outerFacade parent rotates the source arc 180 degrees toward project north (+Z)"
   };
   return group;
+}
+
+export function buildIntermediateArcadeSecondStorey(parent, materials, receivingDatum) {
+  const rx = receivingDatum.rx + 10.5;
+  const ry = receivingDatum.ry + 10.5;
+  return buildWallSecondStorey(parent, materials, rx, ry, {
+    name: "Middle wall | second circulation arcade storey",
+    materialStyle: "middle-wall",
+    columnOrder: "doric",
+    pierWidth: 2.0,
+    standardOpeningRatio: 0.60,
+    stopPierShaftAtBearingDatum: true,
+    suppressPierFootPlinths: true,
+    bothColumnFaces: true,
+    columnLabel: "Middle wall | second circulation order",
+    storeyLabel: "middle-second-storey"
+  });
 }
