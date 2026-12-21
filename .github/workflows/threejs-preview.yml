@@ -72,7 +72,7 @@ jobs:
             exit 0
           fi
           changed="$(git diff --name-only "$base" "$GITHUB_SHA")"
-          printf 'Changed files:\\n%s\\n' "$changed"
+          printf 'Changed files:\n%s\n' "$changed"
           declare -A groups=()
           force_full=false
           while IFS= read -r file; do
@@ -93,7 +93,7 @@ jobs:
             echo "capture_groups=full" >> "$GITHUB_OUTPUT"
             echo "capture_mode=full" >> "$GITHUB_OUTPUT"
           else
-            selected="$(printf '%s\\n' "${!groups[@]}" | sort | paste -sd, -)"
+            selected="$(printf '%s\n' "${!groups[@]}" | sort | paste -sd, -)"
             echo "capture_groups=$selected" >> "$GITHUB_OUTPUT"
             echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
           fi
