@@ -6,8 +6,6 @@ import { WALL_REGISTER } from "./wall-geometry-register.js";
 // open above grade while the buried footing and radial tie foundations survive.
 const OUTER_RX = WALL_REGISTER.outer[0];
 const OUTER_RY = WALL_REGISTER.outer[1];
-const INNER_WALL_RX = OUTER_RX - 8;
-const INNER_WALL_RY = OUTER_RY - 8;
 const FOUNDATION_BOTTOM = -3.0;
 const GROUND_DATUM = -0.2;
 const FOUNDATION_TOP = 1.17;
@@ -89,60 +87,6 @@ function pointOnEllipse(rx, ry, angle) {
   return new THREE.Vector3(rx * Math.cos(angle), 0, ry * Math.sin(angle));
 }
 
-function buildRadialTieFoundations(group, material) {
-  // These buried radial tie beams key the new outer footing into the existing
-  // inner receiving-wall foundation. They sit below the site datum so they do
-  // not obstruct the open ground-level circulation bays that will follow.
-  const count = WALL_REGISTER.bays;
-  const innerRx = INNER_WALL_RX - 2.0;
-  const innerRy = INNER_WALL_RY - 2.0;
-  const outerRx = OUTER_RX + 2.0;
-  const outerRy = OUTER_RY + 2.0;
-  const beamHeight = 1.9;
-  const beamWidth = 1.35;
-  const bottom = FOUNDATION_BOTTOM + 0.9;
-  const top = GROUND_DATUM;
-  const height = top - bottom;
-  const dummy = new THREE.Object3D();
-  const up = new THREE.Vector3(0, 1, 0);
-  const beams = new THREE.InstancedMesh(
-    new THREE.BoxGeometry(beamWidth, height, 1),
-    material,
-    count
-  );
-  beams.name = "Outer wall foundation | 80 buried radial tie beams";
-  beams.castShadow = true;
-  beams.receiveShadow = true;
-  beams.frustumCulled = false;
-
-  for (let i = 0; i < count; i++) {
-    const angle = (i + 0.5) * TAU / count;
-    const inner = pointOnEllipse(innerRx, innerRy, angle);
-    const outer = pointOnEllipse(outerRx, outerRy, angle);
-    const axis = outer.clone().sub(inner);
-    const length = axis.length() + 0.8;
-    const radial = axis.normalize();
-    const tangent = new THREE.Vector3(-radial.z, 0, radial.x).normalize();
-    const basis = new THREE.Matrix4().makeBasis(tangent, up, radial);
-    dummy.position.copy(inner).add(outer).multiplyScalar(0.5);
-    dummy.position.y = bottom + height / 2;
-    dummy.quaternion.setFromRotationMatrix(basis);
-    dummy.scale.set(1, 1, length);
-    dummy.updateMatrix();
-    beams.setMatrixAt(i, dummy.matrix);
-  }
-  beams.instanceMatrix.needsUpdate = true;
-  beams.userData = {
-    type: "buried radial foundation ties",
-    count,
-    bayRegister: count,
-    connects: "existing inner receiving-wall footing to new outer façade footing",
-    topY: top,
-    bottomY: bottom,
-    clearAboveGround: true
-  };
-  group.add(beams);
-}
 
 function buildOuterBearingPads(group, material) {
   // Repeated pads register the future façade piers to the same 80-bay rhythm.
@@ -200,7 +144,8 @@ export function buildOuterWallFoundation(group, materials) {
     plan: "elliptical",
     centreline: [OUTER_RX, OUTER_RY],
     bayCount: WALL_REGISTER.bays,
-    buildStage: "foundation only",
+    buildStage: "outer perimeter foundation only",
+    intermediateSpace: "left open for separately designed inner-to-outer radial walls, corridors and vault systems",
     southernLossSectorDegrees: [WALL_REGISTER.southernLossStartDeg, WALL_REGISTER.southernLossEndDeg]
   };
   group.add(foundation);
@@ -253,12 +198,12 @@ export function buildOuterWallFoundation(group, materials) {
     );
   }
 
-  buildRadialTieFoundations(foundation, materials.concrete);
   buildOuterBearingPads(foundation, materials.pale);
 
   foundation.userData.foundationTopY = 1.17;
   foundation.userData.foundationBottomY = FOUNDATION_BOTTOM;
-  foundation.userData.radialTieCount = WALL_REGISTER.bays;
+  foundation.userData.radialTieCount = 0;
+  foundation.userData.intermediateGapPreserved = true;
   foundation.userData.visualRule = "raised southern plinth remains broken; buried footing and ties continue below grade";
   return foundation;
 }
