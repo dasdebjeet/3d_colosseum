@@ -64,6 +64,10 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
     name: "Middle wall | copied inner-wall first storey",
     survivingArc: SURVIVING_ARC
   });
+  // Keep the middle wall in the same corrected northern orientation as the
+  // monumental outer façade. Both walls are one coordinated outer-wall system.
+  group.rotation.y = Math.PI;
+  group.userData.orientationCorrection = "180-degree plan rotation shared with the monumental outer wall";
   wall.userData.role = "middle circulation wall; same finished first-storey grammar as inner wall";
   group.userData = {
     system: "middle wall",
