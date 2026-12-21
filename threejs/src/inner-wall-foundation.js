@@ -266,7 +266,10 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
       { label: "lower spread", width: pierWidth + 0.92, depth: pierDepth + 0.92, height: 0.46 },
       { label: "lower moulding", width: pierWidth + 0.68, depth: pierDepth + 0.68, height: 0.34 },
       { label: "upper moulding", width: pierWidth + 0.38, depth: pierDepth + 0.38, height: 0.30 },
-      { label: "shaft transition", width: pierWidth + 0.12, depth: pierDepth + 0.12, height: 0.70 }
+      // The lowered cylindrical engaged-column base rings sit within this
+      // upper plinth course. Extend it both tangentially and radially so the
+      // rectangular pier base fully supports and visually contains the rings.
+      { label: "shaft transition", width: pierWidth + 0.50, depth: pierDepth + 1.00, height: 0.70 }
     ];
     let courseBottom = RING_BASE_BOTTOM;
     for (const course of baseCourses) {
