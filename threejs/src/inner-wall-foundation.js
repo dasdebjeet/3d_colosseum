@@ -139,6 +139,22 @@ export function createMiddleWallFootingMaterial(materials) {
   return material;
 }
 
+export function createMiddleWallPavingMaterial(materials) {
+  // Annular galleries are finished stone walking surfaces, not dark structural
+  // concrete. A fine travertine grain and restrained mid-value tone keep both
+  // corridor bands legible beside the pale wall bases without competing with
+  // the dressed arch surrounds.
+  const material = materials.concrete.clone();
+  const maps = createMasonrySurfaceMap(127);
+  material.map = maps.colorMap;
+  material.bumpMap = maps.bumpMap;
+  material.bumpScale = 0.026;
+  material.color.copy(materials.concrete.color).lerp(materials.pale.color, 0.48);
+  material.roughness = 0.98;
+  material.needsUpdate = true;
+  return material;
+}
+
 export function createMiddleWallPartitionMaterial(materials) {
   const material = materials.tufa.clone();
   const maps = createMasonrySurfaceMap(127);
