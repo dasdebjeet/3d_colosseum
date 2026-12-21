@@ -620,7 +620,7 @@ function addAshlarFaceJoints(group, rx, ry, angle, span, openingWidth, springY, 
   const panelHeight = STORY_TOP - PANEL_BOTTOM;
   const half = openingWidth / 2;
   const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
-  const courses = 8;
+  const courses = 9;
   const courseHeight = panelHeight / courses;
   const mapPoint = (x, y, side) => {
     const a = followEllipse ? angle + x / tangentRadius : angle;
@@ -673,8 +673,8 @@ function addAshlarFaceJoints(group, rx, ry, angle, span, openingWidth, springY, 
     for (let course = 0; course < courses; course++) {
       const y0 = course * courseHeight + 0.035;
       const y1 = (course + 1) * courseHeight - 0.035;
-      const offset = course % 2 ? 1.30 : 0;
-      for (let x = -span/2 + 0.90 + offset; x < span/2 - 0.25; x += 2.2) {
+      const offset = course % 2 ? 0.85 : 0;
+      for (let x = -span/2 + 0.78 + offset; x < span/2 - 0.25; x += 1.7) {
         const ax = Math.abs(x);
         let openingTop = 0;
         if (ax < half) {
@@ -801,8 +801,11 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
     // panels following an ellipse rather than a perfect circle.
     const span = tangentRadius * BAY_ANGLE + 0.10;
     const openingWidth = span * 0.74 + ARCH_OPENING_EXPANSION * 2;
+    const bayTufa = materials.tufa.clone();
+    const bayTone = 0.965 + ((bay * 7 + 2) % 9) * 0.009;
+    bayTufa.color.multiplyScalar(bayTone);
     makeOpenArchPanel(
-      group, materials.tufa, materials.brick, materials.pale, rx, ry, angle, span, openingWidth,
+      group, bayTufa, materials.brick, materials.pale, rx, ry, angle, span, openingWidth,
       STANDARD_SPRING, STANDARD_RISE + ARCH_OPENING_EXPANSION,
       `Inner wall base | first storey | standard open arch | bay ${bay + 1}`
     );
@@ -816,8 +819,10 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
     // adjacent standard panels a clean shared boundary. Keep a generous
     // masonry shoulder on both sides of the clear stair throat.
     const openingWidth = span * 0.52 + ARCH_OPENING_EXPANSION * 2;
+    const entranceTufa = materials.tufa.clone();
+    entranceTufa.color.multiplyScalar(0.985 + entrance.index * 0.012);
     makeOpenArchPanel(
-      group, materials.tufa, materials.brick, materials.pale, rx, ry, angle, span, openingWidth,
+      group, entranceTufa, materials.brick, materials.pale, rx, ry, angle, span, openingWidth,
       ENTRANCE_SPRING, ENTRANCE_RISE + ARCH_OPENING_EXPANSION,
       `Inner wall base | first storey | enlarged cardinal entrance arch ${entrance.index + 1}`,
       true
