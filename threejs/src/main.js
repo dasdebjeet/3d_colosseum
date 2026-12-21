@@ -909,9 +909,8 @@ function site() {
   buildOuterWallBase(outerWall, mats);
   middleWall = buildIntermediateArcade(outerFacade, mats, OUTER_RECEIVING_DATUM);
   buildOuterFacadeFirstStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
-  // The shared surviving arc [165°, 375°] is already the northern 210° sector
-  // in this scene's X/Z convention. Keep the complete outer-wall assembly
-  // unrotated so its southern 150° collapse stays on the south.
+  // The source 210° surviving arc faces -Z. The shared outerFacade parent
+  // rotates it 180° so the complete outer and middle walls face project north (+Z).
   cavea();
   const arenaSystem=buildArenaSystem(architecture,mats);
   hypogeum=arenaSystem.hypogeum;
@@ -1084,16 +1083,16 @@ structuralInspectionButton.addEventListener("click", () => {
 // Dedicated wall-inspection capture modes. Each mode isolates one wall,
 // provides repeatable compass/elevation views, and saves the current WebGL frame.
 const wallCaptureViews = {
-  north:        { direction: [0, -1], radius: 258, height: 92, targetY: 18 },
-  "north-east": { direction: [0.707, -0.707], radius: 258, height: 92, targetY: 18 },
+  north:        { direction: [0, 1], radius: 258, height: 92, targetY: 18 },
+  "north-east": { direction: [0.707, 0.707], radius: 258, height: 92, targetY: 18 },
   east:         { direction: [1, 0], radius: 258, height: 92, targetY: 18 },
-  "south-east": { direction: [0.707, 0.707], radius: 258, height: 92, targetY: 18 },
-  south:        { direction: [0, 1], radius: 258, height: 92, targetY: 18 },
-  "south-west": { direction: [-0.707, 0.707], radius: 258, height: 92, targetY: 18 },
+  "south-east": { direction: [0.707, -0.707], radius: 258, height: 92, targetY: 18 },
+  south:        { direction: [0, -1], radius: 258, height: 92, targetY: 18 },
+  "south-west": { direction: [-0.707, -0.707], radius: 258, height: 92, targetY: 18 },
   west:         { direction: [-1, 0], radius: 258, height: 92, targetY: 18 },
-  "north-west": { direction: [-0.707, -0.707], radius: 258, height: 92, targetY: 18 },
+  "north-west": { direction: [-0.707, 0.707], radius: 258, height: 92, targetY: 18 },
   aerial:       { direction: [0.35, -0.45], radius: 245, height: 190, targetY: 10 },
-  low:          { direction: [0, -1], radius: 255, height: 28, targetY: 18 },
+  low:          { direction: [0, 1], radius: 255, height: 28, targetY: 18 },
   top:          { direction: [0.001, -0.001], radius: 12, height: 390, targetY: 0 }
 };
 const wallCaptureModes = {
