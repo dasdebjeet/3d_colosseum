@@ -1,7 +1,8 @@
 import * as THREE from "three";
+import { WALL_BAY_ANGLE, WALL_PIER_OFFSET_BAYS } from "./wall-geometry-register.js";
 
 const BAY_COUNT = 80;
-const BAY_ANGLE = Math.PI * 2 / BAY_COUNT;
+const BAY_ANGLE = WALL_BAY_ANGLE;
 const BASE_Y = 1.0;
 const STOREY_HEIGHT = 12.0;
 const TOP_Y = BASE_Y + STOREY_HEIGHT;
@@ -113,7 +114,8 @@ function archBand(group, name, frame, clearWidth, material, steps = 32) {
 }
 
 function buildArchedBay(group, materials, rx, ry, bay) {
-  const angle = (bay + 0.5) * BAY_ANGLE;
+  // Doorway centre follows the same integer-bay axis as the inner and intermediate walls.
+  const angle = bay * BAY_ANGLE;
   const frame = ellipseFrame(rx, ry, angle);
   const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
   const baySpan = tangentRadius * BAY_ANGLE + 0.12;
@@ -195,7 +197,8 @@ function buildEngagedColumns(group, materials, rx, ry) {
     0.36, 0.42, columnHeight, 20, 1, false, 0, Math.PI
   );
   for (let bay = 0; bay < BAY_COUNT; bay++) {
-    const frame = ellipseFrame(rx, ry, bay * BAY_ANGLE);
+    // Engaged columns sit on half-bay axes, between aligned doorway centres.
+    const frame = ellipseFrame(rx, ry, (bay + WALL_PIER_OFFSET_BAYS) * BAY_ANGLE);
     const basis = new THREE.Matrix4().makeBasis(
       frame.tangent, new THREE.Vector3(0, 1, 0), frame.normal
     );
@@ -277,6 +280,7 @@ export function buildOuterFacadeFirstStorey(parent, materials, receivingDatum) {
       rise: ARCH_RISE,
       archivoltBand: ARCH_BAND
     },
+    doorwayRegistration: "all 80 arched openings are centred on the shared integer-bay axes; engaged columns are on half-bay axes and do not obstruct the four cardinal sightlines",
     engagedColumns: "80 semicircular Tuscan-order columns with stone bases and capitals",
     nextStages: ["second arched storey", "third arched storey", "attic with rectangular windows"]
   };
