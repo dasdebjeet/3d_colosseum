@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { buildInnerWallFirstStorey } from "./inner-wall-foundation.js";
+import { buildInnerWallFirstStorey, createMiddleWallPartitionMaterial } from "./inner-wall-foundation.js";
 
 // The middle wall uses the same completed first-storey assembly as the inner
 // receiving wall. Its own continuous footing remains at the established
@@ -188,6 +188,7 @@ function radialCorridorPartitions(group, name, innerRx, innerRy, outerRx, outerR
 export function buildIntermediateArcade(parent, materials, receivingDatum) {
   const group = new THREE.Group();
   group.name = "Middle wall | independent first-storey circulation arcade";
+  const partitionMaterial = createMiddleWallPartitionMaterial(materials);
   parent.add(group);
 
   const rx = receivingDatum.rx + 10.5;
@@ -236,7 +237,7 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
     innerWallRy + halfInnerBearingDepth,
     rx - halfMiddleDepth,
     ry - halfMiddleDepth,
-    materials.tufa
+    partitionMaterial
   );
   radialCorridorPartitions(
     group,
@@ -245,7 +246,7 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
     ry + halfMiddleDepth,
     outerWallRx - halfOuterBearingDepth,
     outerWallRy - halfOuterBearingDepth,
-    materials.tufa
+    partitionMaterial
   );
 
   const wall = buildInnerWallFirstStorey(group, materials, rx, ry, {
