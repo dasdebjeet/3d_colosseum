@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { WALL_BAY_ANGLE, WALL_PIER_OFFSET_BAYS } from "./wall-geometry-register.js";
 
 // Intermediate circulation arcade: a distinct, open doorway wall placed in
 // the clear zone between the inner receiving-wall footing and outer footing.
@@ -94,7 +95,7 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
   parent.add(group);
 
   const bays = 80;
-  const step = Math.PI * 2 / bays;
+  const step = WALL_BAY_ANGLE;
   const rx = receivingDatum.rx + 10.5;
   const rz = receivingDatum.ry + 10.5;
   const wallDepth = 2.8;
@@ -117,7 +118,8 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
   };
 
   for (let i = 0; i < bays; i++) {
-    const a = i * step;
+    // Piers sit halfway between the shared doorway axes, never in a doorway centre.
+    const a = (i + WALL_PIER_OFFSET_BAYS) * step;
     const x = rx * Math.cos(a), z = rz * Math.sin(a);
     const tangent = new THREE.Vector3(-rx * Math.sin(a), 0, rz * Math.cos(a)).normalize();
     const normal = new THREE.Vector3(Math.cos(a) / rx, 0, Math.sin(a) / rz).normalize();
@@ -131,11 +133,12 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
     addOrientedBlock(group, `Intermediate arcade | bay ${i + 1} | full-height masonry pier`,
       center, tangent, pierWidth, wallTop - baseTop, wallDepth, materials.travertine);
 
-    const mid = a + step / 2;
-    const archCenter = new THREE.Vector3(rx * Math.cos(mid), 0, rz * Math.sin(mid));
-    const archTangent = new THREE.Vector3(-rx * Math.sin(mid), 0, rz * Math.cos(mid)).normalize();
-    const archNormal = new THREE.Vector3(Math.cos(mid) / rx, 0, Math.sin(mid) / rz).normalize();
-    const localSpacing = step * Math.hypot(rx * Math.sin(mid), rz * Math.cos(mid));
+    // Each opening is centred on an integer bay axis shared with the inner wall.
+    const doorwayAngle = i * step;
+    const archCenter = new THREE.Vector3(rx * Math.cos(doorwayAngle), 0, rz * Math.sin(doorwayAngle));
+    const archTangent = new THREE.Vector3(-rx * Math.sin(doorwayAngle), 0, rz * Math.cos(doorwayAngle)).normalize();
+    const archNormal = new THREE.Vector3(Math.cos(doorwayAngle) / rx, 0, Math.sin(doorwayAngle) / rz).normalize();
+    const localSpacing = step * Math.hypot(rx * Math.sin(doorwayAngle), rz * Math.cos(doorwayAngle));
     const clearWidth = localSpacing - pierWidth - 0.30;
     archRing(group, `Intermediate arcade | opening ${i + 1} | voussoir arch`,
       archCenter, archTangent, archNormal, clearWidth, archRise, springY,
@@ -158,6 +161,7 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
     archRise,
     wallTop,
     wallDepth,
+    doorwayRegistration: "all 80 opening centres lie on the shared integer-bay axes; piers are shifted to half-bay axes, keeping the four cardinal sightlines clear through the outer, intermediate and inner walls",
     note: "Single lower arcade register only; radial vaults and upper connections are subsequent stages."
   };
   return group;
