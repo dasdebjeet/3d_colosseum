@@ -365,6 +365,8 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
     name: "Middle wall | independent circulation arcade | north-aligned",
     survivingArc: SURVIVING_ARC,
     materialStyle: "middle-wall",
+    // Keep the middle-gallery pier shafts flush at their feet: the long
+    // projecting plinths belong nowhere in this narrow circulation zone.
     suppressFirstStoreyPierBase: true,
     columnOrder: "doric",
     pierWidth: 2.15,
