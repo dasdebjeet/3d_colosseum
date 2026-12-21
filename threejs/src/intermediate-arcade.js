@@ -64,9 +64,9 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
     name: "Middle wall | copied inner-wall first storey",
     survivingArc: SURVIVING_ARC
   });
-  // Keep the middle wall in the same corrected northern orientation as the
-  // monumental outer façade. Both walls are one coordinated outer-wall system.
-  group.rotation.y = Math.PI;
+  // The shared surviving arc already places the intact 210-degree wall
+  // north (negative Z). Keep this wall in that register, aligned with the
+  // outer façade and the northern interior infrastructure.
   wall.userData.role = "middle circulation wall; same finished first-storey grammar as inner wall";
   group.userData = {
     system: "middle wall",
@@ -76,7 +76,7 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
     survivingArcDegrees: SURVIVING_ARC,
     collapsedArcDegrees: 150,
     upperStoreys: "not built",
-    orientationCorrection: "180-degree plan rotation shared with the monumental outer wall"
+    orientationCorrection: "none; shared surviving arc is already north-aligned"
   };
   return group;
 }
