@@ -105,11 +105,12 @@ function radialCorridorPartitions(group, name, innerRx, innerRy, outerRx, outerR
   const bayAngle = Math.PI * 2 / 80;
   const start = THREE.MathUtils.degToRad(SURVIVING_ARC[0]);
   const end = THREE.MathUtils.degToRad(SURVIVING_ARC[1]);
-  // Give each radial partition enough tangential mass for proper jambs
-  // around a useful through-passage, rather than leaving thin slivers.
-  const wallWidth = 3.4;
+  // Keep radial partitions visually subordinate to the arcade piers:
+  // slimmer than the 2.15 m middle-wall pier bays, with a proportionate
+  // through-opening and substantial, but not oversized, masonry jambs.
+  const wallWidth = 1.9;
   const wallHeight = 5.6;
-  const openingHalf = 0.92;
+  const openingHalf = 0.60;
   const spring = 2.55;
   const rise = 0.92;
 
