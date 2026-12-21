@@ -12,19 +12,10 @@ on:
   workflow_dispatch:
     inputs:
       capture_scope:
-        description: "Choose automatic change detection or force a capture scope"
+        description: "Comma-separated capture modes (e.g. inner-wall,outer-wall); auto, full, or build-only"
         required: true
         default: auto
-        type: choice
-        options:
-          - auto
-          - full
-          - inner-wall
-          - arena
-          - seating
-          - exterior
-          - outer-wall
-          - build-only
+        type: string
 
 permissions:
   contents: read
@@ -55,15 +46,30 @@ jobs:
           set -euo pipefail
           if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
             requested="${{ inputs.capture_scope }}"
+            requested="$(printf '%s' "$requested" | tr -d '[:space:]')"
             if [[ "$requested" == "auto" ]]; then
               base="$(git rev-parse HEAD^ 2>/dev/null || true)"
+            elif [[ "$requested" == "full" ]]; then
+              echo "capture_groups=full" >> "$GITHUB_OUTPUT"
+              echo "capture_mode=full" >> "$GITHUB_OUTPUT"
+              exit 0
+            elif [[ "$requested" == "build-only" ]]; then
+              echo "capture_groups=none" >> "$GITHUB_OUTPUT"
+              echo "capture_mode=build-only" >> "$GITHUB_OUTPUT"
+              exit 0
             else
-              case "$requested" in
-                full) echo "capture_groups=full" >> "$GITHUB_OUTPUT"; echo "capture_mode=full" >> "$GITHUB_OUTPUT"; exit 0 ;;
-                outer-wall) echo "capture_groups=outer-wall" >> "$GITHUB_OUTPUT"; echo "capture_mode=selective" >> "$GITHUB_OUTPUT"; exit 0 ;;
-                build-only) echo "capture_groups=none" >> "$GITHUB_OUTPUT"; echo "capture_mode=build-only" >> "$GITHUB_OUTPUT"; exit 0 ;;
-                *) echo "capture_groups=$requested" >> "$GITHUB_OUTPUT"; echo "capture_mode=selective" >> "$GITHUB_OUTPUT"; exit 0 ;;
-              esac
+              IFS=',' read -r -a modes <<< "$requested"
+              declare -A allowed=([inner-wall]=1 [arena]=1 [seating]=1 [exterior]=1 [outer-wall]=1)
+              declare -A selected=()
+              for mode in "${modes[@]}"; do
+                [[ -n "$mode" ]] || { echo "Empty capture mode in list: $requested" >&2; exit 1; }
+                [[ -n "${allowed[$mode]:-}" ]] || { echo "Unknown capture mode: $mode" >&2; exit 1; }
+                selected["$mode"]=1
+              done
+              selected_modes="$(printf '%s\\n' "${!selected[@]}" | sort | paste -sd, -)"
+              echo "capture_groups=$selected_modes" >> "$GITHUB_OUTPUT"
+              echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
+              exit 0
             fi
           else
             base="${{ github.event.before }}"
@@ -88,6 +94,9 @@ jobs:
                 groups[seating]=1 ;;
               threejs/src/primary-facade.js|threejs/src/southern-exterior.js)
                 groups[exterior]=1 ;;
+              threejs/src/intermediate-arcade.js)
+                groups[inner-wall]=1
+                groups[outer-wall]=1 ;;
               .github/workflows/threejs-preview.yml|threejs/scripts/capture-visual-previews.mjs)
                 groups[outer-wall]=1 ;;
               *) force_full=true ;;
