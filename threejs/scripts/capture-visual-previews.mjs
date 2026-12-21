@@ -205,6 +205,15 @@ try {
       for (const child of v.architecture.children) child.visible = child === v.outerFacade || child === v.groundMesh;
       v.outerFacade.visible = true;
       for (const child of v.outerFacade.children) child.visible = child === v.middleWall;
+      // The middle-wall assembly also owns the two annular corridor floors
+      // and radial cross-partitions. Keep those circulation elements out of
+      // the isolated arcade elevations so their radial ends do not mask the
+      // paired engaged columns and arch openings being reviewed here.
+      for (const child of v.middleWall.children) {
+        if (child.name.includes("annular corridor") || child.name.includes("radial corridor partition")) {
+          child.visible = false;
+        }
+      }
       v.controls.enabled = false;
       v.camera.up.set(0, 1, 0);
       v.camera.fov = 38;
