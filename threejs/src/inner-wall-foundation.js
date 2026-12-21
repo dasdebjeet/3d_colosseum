@@ -85,6 +85,12 @@ function createInnerWallMaterials(materials) {
     material.needsUpdate = true;
     wallMaterials[key] = material;
   }
+  // Keep the load-bearing tufa panels visually distinct from the pale
+  // travertine piers: the previous inherited palette rendered these broad
+  // wall fields too dark, flattening the arcade in interior views.
+  wallMaterials.tufa.color.set(0x9b907f);
+  wallMaterials.tufa.roughness = 0.94;
+  wallMaterials.tufa.bumpScale = 0.058;
   return wallMaterials;
 }
 
@@ -657,7 +663,7 @@ function addAshlarFaceJoints(group, rx, ry, angle, span, openingWidth, springY, 
         const t = (y - springY) / rise;
         openingHalf = half * Math.sqrt(Math.max(0, 1 - t * t));
       }
-      const seam = 0.026;
+      const seam = 0.038;
       strip(-span/2, -openingHalf, y-seam/2, y+seam/2, side, "bed course " + course + " left");
       strip(openingHalf, span/2, y-seam/2, y+seam/2, side, "bed course " + course + " right");
     }
@@ -668,7 +674,7 @@ function addAshlarFaceJoints(group, rx, ry, angle, span, openingWidth, springY, 
       const y0 = course * courseHeight + 0.035;
       const y1 = (course + 1) * courseHeight - 0.035;
       const offset = course % 2 ? 1.30 : 0;
-      for (let x = -span/2 + 1.05 + offset; x < span/2 - 0.25; x += 2.6) {
+      for (let x = -span/2 + 0.90 + offset; x < span/2 - 0.25; x += 2.2) {
         const ax = Math.abs(x);
         let openingTop = 0;
         if (ax < half) {
@@ -763,7 +769,7 @@ function makeOpenArchPanel(group, material, brickMaterial, impostMaterial, rx, r
   };
   group.add(panel);
   const mortar = material.clone();
-  if (mortar.color) mortar.color.set(0x827563);
+  if (mortar.color) mortar.color.set(0x756b5e);
   mortar.roughness = 1;
   mortar.side = THREE.DoubleSide;
   addAshlarFaceJoints(group, rx, ry, angle, span, openingWidth, springY, rise, label, followEllipse, mortar);
