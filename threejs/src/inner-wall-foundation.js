@@ -192,7 +192,7 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
   // strip hidden inside the receiving-wall thickness. The four stair portals
   // retain their full three-bay clear width; only their two jamb piers remain.
   const pierWidth = 1.20;
-  const pierDepth = WALL_DEPTH + 0.48; // recess most of the pier into the wall core; only 0.15 m remains proud on each face
+  const pierDepth = WALL_DEPTH + 0.12; // key the pier deeply into the wall core; only 0.06 m remains proud on each face
   const pierHeight = STORY_TOP - PANEL_BOTTOM;
   const courseCount = 8;
   const courseGap = 0.035;
