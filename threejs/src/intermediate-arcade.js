@@ -59,7 +59,7 @@ function archSpandrel(group, name, center, tangent, normal, clearWidth, rise, sp
   shape.lineTo(-half, topY);
   shape.lineTo(half, topY);
   shape.lineTo(half, springY);
-  shape.absarc(0, springY, half, 0, Math.PI, false);
+  shape.absellipse(0, springY, half, rise + 0.48, 0, Math.PI, false, 0);
   shape.closePath();
   const geometry = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 40, steps: 1 });
   geometry.translate(0, 0, -depth / 2);
