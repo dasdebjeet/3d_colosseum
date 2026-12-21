@@ -217,7 +217,7 @@ try {
       // the isolated arcade elevations so their radial ends do not mask the
       // paired engaged columns and arch openings being reviewed here.
       for (const child of v.middleWall.children) {
-        if (child.name.includes("annular corridor") || child.name.includes("radial corridor partition")) {
+        if (child.name.includes("annular corridor") || (child.name.includes("radial corridor partition") || child.name.includes("radial gallery"))) {
           child.visible = false;
         }
       }
@@ -265,7 +265,7 @@ try {
       // middle-wall assembly and both annular floors visible.
       v.groundMesh.visible = false;
       for (const child of v.middleWall.children) {
-        if (child.name.includes("annular corridor") || child.name.includes("radial corridor partition")) {
+        if (child.name.includes("annular corridor") || (child.name.includes("radial corridor partition") || child.name.includes("radial gallery"))) {
           child.visible = true;
         }
       }
@@ -285,7 +285,7 @@ try {
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;
       for (const child of v.middleWall.children) {
-        if (child.name.includes("annular corridor") || child.name.includes("radial corridor partition")) {
+        if (child.name.includes("annular corridor") || (child.name.includes("radial corridor partition") || child.name.includes("radial gallery"))) {
           child.visible = false;
         }
       }
@@ -305,7 +305,7 @@ try {
         child.visible = child === v.middleWall || child === v.outerWall;
       }
       for (const child of v.middleWall.children) {
-        if (child.name.includes("annular corridor") || child.name.includes("radial corridor partition")) {
+        if (child.name.includes("annular corridor") || (child.name.includes("radial corridor partition") || child.name.includes("radial gallery"))) {
           child.visible = true;
         }
       }
@@ -363,7 +363,7 @@ try {
       v.groundMesh.visible = false;
       for (const child of v.middleWall.children) {
         if (child.name.includes("annular corridor")) child.visible = true;
-        if (child.name.includes("radial corridor partition")) child.visible = false;
+        if ((child.name.includes("radial corridor partition") || child.name.includes("radial gallery"))) child.visible = false;
       }
       v.camera.fov = 30;
       v.camera.up.set(0, 1, 0);
@@ -536,7 +536,7 @@ try {
       v.outerWall.visible = false;
       v.middleWall.visible = true;
       for (const child of v.middleWall.children) {
-        if (child.name.includes("annular corridor") || child.name.includes("radial corridor partition")) {
+        if (child.name.includes("annular corridor") || (child.name.includes("radial corridor partition") || child.name.includes("radial gallery"))) {
           child.visible = false;
         }
       }
