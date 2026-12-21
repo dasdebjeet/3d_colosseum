@@ -53,7 +53,7 @@ const expectedCaptureNames = fullCapture ? null : [...new Set([
 if (!fullCapture && requestedGroups.some(group => !captureGroups[group] && group !== "none")) {
   throw new Error(`Unknown CAPTURE_GROUPS value: ${requestedGroups.join(",")}`);
 }
-console.log("Visual capture scope:", fullCapture ? "full (all 51 views)" : requestedGroups.join(", "));
+console.log("Visual capture scope:", fullCapture ? "full (all 52 views)" : requestedGroups.join(", "));
 
 function shouldCapture(name) {
   return fullCapture || expectedCaptureNames.includes(name);
