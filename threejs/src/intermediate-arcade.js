@@ -116,11 +116,13 @@ function radialCorridorPartitions(group, name, innerRx, innerRy, outerRx, outerR
   // slimmer than the 2.15 m middle-wall pier bays, with a proportionate
   // through-opening and substantial, but not oversized, masonry jambs.
   const wallWidth = 1.9;
-  // Sink the partition 28 cm into the corridor paving slab. This removes
-  // coincident bottom faces at the walking surface while keeping the wall
-  // crown exactly level with the neighbouring first-storey arcades.
+  // Sink the partition 28 cm into the corridor paving slab. At the top,
+  // stop it at the underside of the 84 cm arcade crown-bearing course. The
+  // course then caps the radial wall cleanly instead of leaving exposed
+  // rectangular partition ends above the finished wall bands.
   const floorEmbedDepth = 0.28;
-  const wallHeight = 12.0 + floorEmbedDepth;
+  const crownBearingCourseHeight = 0.84;
+  const wallHeight = 12.0 - crownBearingCourseHeight + floorEmbedDepth;
   // Match the cross-gallery passage proportions to the principal first-storey
   // arcade: a generous 2.90 m clear width and a 6.76 m arch crown. The former
   // low 3.47 m openings left excessive solid masonry above each route, making
@@ -261,6 +263,7 @@ function radialCorridorPartitions(group, name, innerRx, innerRy, outerRx, outerR
       clearArchRise: rise,
       bottomY: 1.0 - floorEmbedDepth,
       topY: 1.0 + wallHeight - floorEmbedDepth,
+      termination: "underside of the neighbouring first-storey crown-bearing course",
       connectsConcentricWalls: true
     };
     group.add(mesh);
