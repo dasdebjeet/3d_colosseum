@@ -15,7 +15,7 @@
 - Key each web 0.12 m into both neighbouring wall faces.
 - Embed the web 0.28 m into the corridor paving and terminate its top at Y=12.16 m, the underside of the 0.84 m crown-bearing course.
 - Use a flush brick archivolt at each wall face. Do not add separate springer pads, projecting coping courses or bottom plinths to the middle-wall webs.
-- Keep the four cardinal stair axes and the two established secondary vomitoria routes clear.
+- Keep the four cardinal stair axes and the two established secondary vomitoria routes clear; transform the world-space vomitorium axes into the 180-degree-rotated wall group's local coordinates.
 - The outer wall retains its compact first-storey pier bases; the middle wall does not receive projecting pier-foot plinths.
 
 ## Acceptance captures

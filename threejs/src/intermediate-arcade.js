@@ -121,7 +121,10 @@ function buildRadialGalleryWebs(
   const webPositionY = floorTop;
   const keyDepth = 0.24;
   const routeAxes = [0, Math.PI / 2, Math.PI, Math.PI * 1.5];
-  const secondaryVomitoria = [0.62, 2.50];
+  // These axes are authored in world coordinates by radial-supports.js.
+  // Convert them into this wall group's local coordinates because its parent
+  // is rotated 180 degrees to place the surviving arc on project north.
+  const secondaryVomitoria = [0.62 + Math.PI, 2.50 + Math.PI];
 
   const webMaterial = materials.concrete.clone();
   webMaterial.color.multiplyScalar(0.88);
