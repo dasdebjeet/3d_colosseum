@@ -85,8 +85,15 @@ jobs:
           while IFS= read -r file; do
             [[ -z "$file" ]] && continue
             case "$file" in
-              threejs/src/inner-perimeter-wall.js|threejs/src/inner-structure.js|threejs/src/inner-structure-preserved.js|threejs/src/inner-wall-foundation.js|threejs/src/southern-interior.js)
+              threejs/src/inner-perimeter-wall.js|threejs/src/inner-structure.js|threejs/src/inner-structure-preserved.js|threejs/src/southern-interior.js)
                 groups[inner-wall]=1 ;;
+              threejs/src/inner-wall-foundation.js)
+                # Shared first-storey construction helpers feed all three arcades.
+                groups[inner-wall]=1
+                groups[middle-wall]=1
+                groups[outer-wall]=1 ;;
+              threejs/src/intermediate-arcade.js)
+                groups[middle-wall]=1 ;;
               threejs/src/arena-system.js|threejs/src/hypogeum.js)
                 groups[arena]=1 ;;
               threejs/src/circulation.js|threejs/src/radial-supports.js)
