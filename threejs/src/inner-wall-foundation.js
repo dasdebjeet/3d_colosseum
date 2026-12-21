@@ -576,7 +576,7 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
       dummy.position.copy(frame.point)
         .addScaledVector(frame.normal, side * columnDepth);
       dummy.position.y = course.y;
-      dummy.quaternion.identity();
+      dummy.quaternion.setFromRotationMatrix(basisFor(frame));
       dummy.updateMatrix();
       cornice.setMatrixAt(slot, dummy.matrix);
     });
