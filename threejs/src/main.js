@@ -71,7 +71,7 @@ const structural = new THREE.Group(); structural.name = "Structural system";
 const outerFacade = new THREE.Group(); outerFacade.name = "Outer wall assembly";
 // The complete northern infrastructure is on +Z; rotate the shared surviving arc
 // so both the middle and monumental outer walls face the same complete side.
-outerFacade.rotation.y = Math.PI;
+// The shared surviving arc already places the complete wall sector on the north (+Z) side.
 const outerWall = new THREE.Group(); outerWall.name = "Monumental outer wall and bearing base";
 outerFacade.add(outerWall);
 const innerWall = new THREE.Group(); innerWall.name = "Inner receiving wall";
