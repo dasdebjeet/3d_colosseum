@@ -6,6 +6,7 @@ import { buildSouthernInterior } from "./southern-interior.js";
 import { buildArenaSystem } from "./arena-system.js";
 import { buildInnerWallFoundation } from "./inner-wall-foundation.js";
 import { OUTER_RECEIVING_DATUM, WALL_REGISTER } from "./wall-geometry-register.js";
+import { buildIntermediateArcade } from "./intermediate-arcade.js";
 
 // Three.js expects every BufferGeometry to expose a morphAttributes map.
 // Some procedural geometry paths supply null; these meshes have no morph
@@ -892,6 +893,7 @@ function site() {
   buildSouthernInterior(structural, mats);
   buildInnerWallFoundation(innerWall, mats);
   buildOuterWallBase(outerFacade, mats);
+  buildIntermediateArcade(outerFacade, mats, OUTER_RECEIVING_DATUM);
   cavea();
   const arenaSystem=buildArenaSystem(architecture,mats);
   hypogeum=arenaSystem.hypogeum;
