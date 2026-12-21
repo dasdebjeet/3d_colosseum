@@ -1030,7 +1030,7 @@ function buildUpperStringcourse(
     group.add(course);
   }
 
-  if (profiledOuterFace && corniceFrames.length) {
+  if ((profiledOuterFace || profiledBothFaces) && corniceFrames.length) {
     // One moulded profile runs across each complete surviving bay. The
     // profile is radial-depth/elevation; its extrusion is stretched along
     // the local tangent so adjacent segments overlap into a continuous crown.
