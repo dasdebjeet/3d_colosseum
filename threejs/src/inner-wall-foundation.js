@@ -362,10 +362,13 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
     // leaving only a 0.12 m reveal. This taller four-course plinth is visibly
     // stepped like the upper cornice and overlaps the pier shaft securely.
     const baseCourses = [
-      { label: "lower spread", width: pierWidth + 1.10, depth: pierDepth + 1.60, height: 0.46 },
-      { label: "lower moulding", width: pierWidth + 0.90, depth: pierDepth + 1.40, height: 0.44 },
-      { label: "upper moulding", width: pierWidth + 0.70, depth: pierDepth + 1.20, height: 0.40 },
-      { label: "shaft transition", width: pierWidth + 0.50, depth: pierDepth + 1.00, height: 0.50 }
+      // Keep the first-storey plinth as a compact architectural base rather
+      // than a broad pad. Each lower course projects no more than 5 cm per
+      // side beyond the pier; the upper courses step back into its footprint.
+      { label: "lower spread", width: pierWidth + 0.10, depth: pierDepth + 0.10, height: 0.46 },
+      { label: "lower moulding", width: pierWidth + 0.06, depth: pierDepth + 0.06, height: 0.44 },
+      { label: "upper moulding", width: pierWidth + 0.02, depth: pierDepth + 0.02, height: 0.40 },
+      { label: "shaft transition", width: pierWidth, depth: pierDepth, height: 0.50 }
     ];
     let courseBottom = RING_BASE_BOTTOM;
     for (const course of baseCourses) {
