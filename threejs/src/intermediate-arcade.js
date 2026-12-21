@@ -52,6 +52,27 @@ function annularFooting(group, name, rx, rz, depth, y0, y1, material, segments =
   return mesh;
 }
 
+function archSpandrel(group, name, center, tangent, normal, clearWidth, rise, springY, topY, depth, material) {
+  const half = clearWidth / 2 + 0.48;
+  const shape = new THREE.Shape();
+  shape.moveTo(-half, springY);
+  shape.lineTo(-half, topY);
+  shape.lineTo(half, topY);
+  shape.lineTo(half, springY);
+  shape.absarc(0, springY, half, 0, Math.PI, false);
+  shape.closePath();
+  const geometry = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 40, steps: 1 });
+  geometry.translate(0, 0, -depth / 2);
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.name = name;
+  mesh.position.copy(center);
+  mesh.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(tangent, new THREE.Vector3(0, 1, 0), normal));
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  mesh.userData = { type: "full-depth arch-shaped spandrel masonry", construction: "curved underside bears on the enlarged archivolt and closes to the arcade upper bearing course" };
+  group.add(mesh);
+  return mesh;
+}
 function angularDistance(a, b) {
   return Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
 }
@@ -210,6 +231,12 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
         `Intermediate arcade | main stair portal ${index + 1} | enlarged structural archivolt`,
         archCenter, tangent, normal, mainPortalWidth, archRise, springY,
         wallDepth + 0.12, materials.pale, 40
+      );
+      archSpandrel(
+        group,
+        `Intermediate arcade | main stair portal ${index + 1} | masonry spandrel above arch`,
+        archCenter, tangent, normal, mainPortalWidth, archRise, springY, wallTop,
+        wallDepth + 0.12, materials.travertine
       );
     }
   }
