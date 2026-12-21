@@ -1291,6 +1291,7 @@ function makeOpenArchPanel(group, material, brickMaterial, impostMaterial, rx, r
 }
 
 function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
+  const storeyLabel = options.storeyLabel ?? "first-storey";
   const useStandardArchesAtEntrances = options.useStandardArchesAtEntrances === true;
   const archivoltMaterial = options.archivoltMaterial ?? materials.brick;
   const standardOpeningRatio = options.standardOpeningRatio ?? 0.74;
@@ -1322,7 +1323,7 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
     makeOpenArchPanel(
       group, bayTufa, archivoltMaterial, materials.pale, rx, ry, angle, span, openingWidth,
       STANDARD_SPRING, STANDARD_RISE + ARCH_OPENING_EXPANSION,
-      `Inner wall base | first storey | standard open arch | bay ${bay + 1}`
+      `Wall arcade | ${storeyLabel} | standard open arch | bay ${bay + 1}`
     );
   }
 
@@ -1340,7 +1341,7 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
     makeOpenArchPanel(
       group, entranceTufa, archivoltMaterial, materials.pale, rx, ry, angle, span, openingWidth,
       ENTRANCE_SPRING, ENTRANCE_RISE + ARCH_OPENING_EXPANSION,
-      `Inner wall base | first storey | enlarged cardinal entrance arch ${entrance.index + 1}`,
+      `Wall arcade | ${storeyLabel} | enlarged cardinal entrance arch ${entrance.index + 1}`,
       true
     );
   }
