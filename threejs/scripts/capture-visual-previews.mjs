@@ -43,7 +43,8 @@ const captureGroups = {
     "69-outer-middle-wall-junction", "70-outer-middle-wall-passage", "71-outer-middle-wall-oblique",
     "72-middle-wall-pier-bases-north", "73-middle-wall-pier-bases-east",
     "74-middle-wall-pier-bases-south", "75-middle-wall-pier-bases-west",
-    "76-middle-wall-pier-base-oblique", "77-middle-wall-only-side"]
+    "76-middle-wall-pier-base-oblique", "77-middle-wall-only-side",
+    "78-middle-wall-first-storey-plan", "79-outer-middle-first-storey-web-junction"]
 };
 const fullCapture = requestedGroups.includes("full");
 const expectedCaptureNames = fullCapture ? null : [...new Set([
@@ -53,7 +54,7 @@ const expectedCaptureNames = fullCapture ? null : [...new Set([
 if (!fullCapture && requestedGroups.some(group => !captureGroups[group] && group !== "none")) {
   throw new Error(`Unknown CAPTURE_GROUPS value: ${requestedGroups.join(",")}`);
 }
-console.log("Visual capture scope:", fullCapture ? "full (all 51 views)" : requestedGroups.join(", "));
+console.log("Visual capture scope:", fullCapture ? "full (all 53 views)" : requestedGroups.join(", "));
 
 function shouldCapture(name) {
   return fullCapture || expectedCaptureNames.includes(name);
@@ -443,6 +444,50 @@ try {
     await writeFile(`${out}/77-middle-wall-only-side-state.json`, JSON.stringify(middleOnlyState, null, 2));
     await capture(desktop, "77-middle-wall-only-side",
       "Exact UI workflow: only the Middle wall toggle is on; all other model layers off; east side elevation at pier-foot height to reveal front/back projections");
+
+    // Top-down first-storey plan: only the Middle wall is visible, so the
+    // rebuilt radial web spacing and the clear stair/vomitorium routes can
+    // be checked without the seating or outer wall masking them.
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.outerWall.visible = false;
+      v.middleWall.visible = true;
+      v.groundMesh.visible = false;
+      v.camera.up.set(0, 0, -1);
+      v.camera.fov = 42;
+      v.controls.enabled = false;
+      v.controls.target.set(0, 1, 0);
+      v.camera.position.set(0, 170, 0);
+      v.camera.lookAt(0, 1, 0);
+      v.controls.update();
+      v.camera.updateProjectionMatrix();
+      v.controls.dispatchEvent({ type: "change" });
+    });
+    await desktop.waitForTimeout(450);
+    await capture(desktop, "78-middle-wall-first-storey-plan",
+      "Top-down isolated first-storey middle wall showing radial web spacing, corridor floors and clear route openings");
+
+    // Combined oblique first-storey junction: both wall rings on, all other
+    // layers off. This view checks that each radial web keys into both rings
+    // and that no separate coping pads project above the crown bearing.
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.outerWall.visible = true;
+      v.middleWall.visible = true;
+      v.groundMesh.visible = false;
+      v.camera.up.set(0, 1, 0);
+      v.camera.fov = 42;
+      v.controls.target.set(0, 5, 92);
+      v.camera.position.set(78, 28, 132);
+      v.camera.lookAt(0, 5, 92);
+      v.controls.update();
+      v.camera.updateProjectionMatrix();
+      v.controls.dispatchEvent({ type: "change" });
+    });
+    await desktop.waitForTimeout(450);
+    await capture(desktop, "79-outer-middle-first-storey-web-junction",
+      "Oblique inspection of both first-storey arcades, radial web arches, keyed wall junctions and flush top bearing");
+
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;
       v.outerWall.visible = false;
@@ -1335,8 +1380,8 @@ try {
     screenshots: results,
     errors,
     requestedGroups,
-    expectedScreenshots: fullCapture ? 51 : expectedCaptureNames.length,
-    capture_complete: results.length === (fullCapture ? 51 : expectedCaptureNames.length) && !errors.some(e => e.type.endsWith("pageerror")),
+    expectedScreenshots: fullCapture ? 53 : expectedCaptureNames.length,
+    capture_complete: results.length === (fullCapture ? 53 : expectedCaptureNames.length) && !errors.some(e => e.type.endsWith("pageerror")),
     visual_acceptance: "manual screenshot inspection required"
   };
   await writeFile(`${out}/visual-report.json`, JSON.stringify(report, null, 2));

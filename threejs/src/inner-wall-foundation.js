@@ -344,7 +344,7 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
   const pierFootCenterY = isFirstStorey
     ? RING_BASE_BOTTOM + pierFootHeight / 2
     : PANEL_BOTTOM + 0.34;
-  if (isFirstStorey && options.restoreFirstStoreyPierBase === true) {
+  if (isFirstStorey && options.restoreFirstStoreyPierBase === true && options.suppressFirstStoreyPierBase !== true) {
     // Restore the compact four-course dressed-stone base only where explicitly
     // requested. The intermediate arcade and inner receiving wall retain
     // their uninterrupted shaft-to-foundation treatment.
@@ -1772,6 +1772,7 @@ export function buildInnerWallFirstStorey(parent, materials, rx, ry, options = {
     // The monumental outer façade keeps its compact stepped bases, while the
     // intermediate circulation arcade stops its shafts at the floor datum.
     restoreFirstStoreyPierBase: options.restoreFirstStoreyPierBase === true,
+    suppressFirstStoreyPierBase: options.suppressFirstStoreyPierBase === true,
     stopPierShaftAtBearingDatum: options.stopPierShaftAtBearingDatum === true,
     bothColumnFaces: options.bothColumnFaces === true,
     columnLabel: options.columnLabel
