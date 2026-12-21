@@ -116,9 +116,11 @@ function radialCorridorPartitions(group, name, innerRx, innerRy, outerRx, outerR
   // slimmer than the 2.15 m middle-wall pier bays, with a proportionate
   // through-opening and substantial, but not oversized, masonry jambs.
   const wallWidth = 1.9;
-  // Match the complete first-storey wall height: floor datum 1.0 m to
-  // the shared wall bearing level at 13.0 m.
-  const wallHeight = 12.0;
+  // Sink the partition 28 cm into the corridor paving slab. This removes
+  // coincident bottom faces at the walking surface while keeping the wall
+  // crown exactly level with the neighbouring first-storey arcades.
+  const floorEmbedDepth = 0.28;
+  const wallHeight = 12.0 + floorEmbedDepth;
   // Give the cross-gallery passages a genuinely usable 2.50 m clear width.
   // The former 1.20 m door-like slots read as narrow service doors rather than
   // the broad radial circulation arches needed between the annular galleries.
@@ -179,8 +181,8 @@ function radialCorridorPartitions(group, name, innerRx, innerRy, outerRx, outerR
     if (nearRoute) continue;
 
     const shape = new THREE.Shape();
-    shape.moveTo(-wallWidth / 2, 0);
-    shape.lineTo(wallWidth / 2, 0);
+    shape.moveTo(-wallWidth / 2, -floorEmbedDepth);
+    shape.lineTo(wallWidth / 2, -floorEmbedDepth);
     shape.lineTo(wallWidth / 2, wallHeight);
     shape.lineTo(-wallWidth / 2, wallHeight);
     shape.closePath();
@@ -204,7 +206,7 @@ function radialCorridorPartitions(group, name, innerRx, innerRy, outerRx, outerR
     mesh.name = name + " | radial partition bay " + (bay + 1) + " | arched passage";
     mesh.position.set(
       (innerRx + outerRx) * 0.5 * Math.cos(angle),
-      1.0,
+      1.0 - floorEmbedDepth,
       (innerRy + outerRy) * 0.5 * Math.sin(angle)
     );
     // Aim the extrusion along the actual line joining corresponding points
@@ -220,6 +222,9 @@ function radialCorridorPartitions(group, name, innerRx, innerRy, outerRx, outerR
       const reveal = new THREE.Mesh(revealGeometry, revealMaterial);
       reveal.name = name + " | travertine passage reveal | bay " + (bay + 1) + " | face " + side;
       reveal.position.copy(mesh.position);
+      // Keep the reveal jambs terminating at the finished walking surface;
+      // only the structural partition is embedded into the paving slab.
+      reveal.position.y = 1.0;
       // The partition extends 12 cm beyond the nominal corridor span
       // at each keyed end. Place the reveal just outside that actual face:
       // its inner edge meets the masonry, while the full 12 cm ring projects
@@ -253,8 +258,8 @@ function radialCorridorPartitions(group, name, innerRx, innerRy, outerRx, outerR
       clearOpeningWidth: openingHalf * 2,
       clearSpringHeight: spring,
       clearArchRise: rise,
-      bottomY: 1.0,
-      topY: 1.0 + wallHeight,
+      bottomY: 1.0 - floorEmbedDepth,
+      topY: 1.0 + wallHeight - floorEmbedDepth,
       connectsConcentricWalls: true
     };
     group.add(mesh);
