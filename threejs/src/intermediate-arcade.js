@@ -121,12 +121,13 @@ function radialCorridorPartitions(group, name, innerRx, innerRy, outerRx, outerR
   // crown exactly level with the neighbouring first-storey arcades.
   const floorEmbedDepth = 0.28;
   const wallHeight = 12.0 + floorEmbedDepth;
-  // Give the cross-gallery passages a genuinely usable 2.50 m clear width.
-  // The former 1.20 m door-like slots read as narrow service doors rather than
-  // the broad radial circulation arches needed between the annular galleries.
-  const openingHalf = 1.25;
-  const spring = 2.55;
-  const rise = 0.92;
+  // Match the cross-gallery passage proportions to the principal first-storey
+  // arcade: a generous 2.90 m clear width and a 6.76 m arch crown. The former
+  // low 3.47 m openings left excessive solid masonry above each route, making
+  // the radial partitions read as obstructing fins instead of open galleries.
+  const openingHalf = 1.45;
+  const spring = 4.26;
+  const rise = 2.50;
 
   // A shallow dressed-stone arch ring gives each passage a readable reveal
   // on both corridor faces. It is kept outside the clear opening and does
