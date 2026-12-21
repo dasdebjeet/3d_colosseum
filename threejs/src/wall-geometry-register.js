@@ -28,9 +28,12 @@ export const DOORWAY_AXES = Object.freeze([
 ]);
 export const WALL_PIER_OFFSET_BAYS = 0.5;
 
-// The southern collapse sector is shared by the receiving wall, intermediate
-// arcade and monumental outer façade. The south-facing camera looks along +Z, so the southern loss is 15°–165°.
-// All wall layers consume this shared sector rather than guessing independently.
+// This register stores the source-coordinate 150° loss sector (15°–165°).
+// The middle and monumental outer walls are children of outerFacade, whose
+// 180° parent rotation maps that source loss to project south (-Z) and places
+// their complete 210° surviving arc on project north (+Z). Keep the source
+// angles unchanged; apply the shared parent correction rather than rotating
+// individual wall builders independently.
 export function isInSouthernLossSector(angle) {
   const degrees = (angle * 180 / Math.PI % 360 + 360) % 360;
   return degrees > WALL_REGISTER.southernLossStartDeg &&
