@@ -934,11 +934,10 @@ function buildUpperStringcourse(
     profile.closePath();
     const profileGeometry = new THREE.ExtrudeGeometry(profile, {
       depth: 1,
-      bevelEnabled: true,
-      bevelSegments: 3,
+      // Flat segment ends are essential: the instances are stretched along
+      // each bay tangent and overlap slightly to keep the crown continuous.
+      bevelEnabled: false,
       steps: 1,
-      bevelSize: 0.035,
-      bevelThickness: 0.035,
       curveSegments: 8
     });
     profileGeometry.translate(0, 0, -0.5);
