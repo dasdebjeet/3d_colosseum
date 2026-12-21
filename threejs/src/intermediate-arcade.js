@@ -220,7 +220,7 @@ function radialCorridorPartitions(group, name, innerRx, innerRy, outerRx, outerR
         radialX / depth,
         0,
         radialZ / depth
-      ).multiplyScalar(side * (keyedDepth / 2 + revealThickness / 2)));
+      ).multiplyScalar(side * (depth / 2 + revealThickness / 2)));
       reveal.rotation.y = mesh.rotation.y;
       reveal.castShadow = true;
       reveal.receiveShadow = true;
