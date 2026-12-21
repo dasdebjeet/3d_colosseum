@@ -249,17 +249,21 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
     mesh.setMatrixAt(slot, dummy.matrix);
   };
 
-  // Sink the plinth slightly into the annular base so the first-storey
-  // piers visibly grow out of the foundation instead of appearing perched
-  // on its top surface.
-  const pierFootHeight = 1.08;
+  // The first-storey pier feet must pass through the full height of the
+  // annular bearing ring. A shallow 0.20 m overlap left the dressed-stone
+  // plinths visually perched on the ring's top face.
+  const isFirstStorey = options.restoreEntranceIntermediatePiers !== true;
+  const pierFootHeight = isFirstStorey ? RING_BASE_HEIGHT + 0.12 : 1.08;
+  const pierFootCenterY = isFirstStorey
+    ? RING_BASE_BOTTOM + pierFootHeight / 2
+    : PANEL_BOTTOM + 0.34;
   const foot = new THREE.InstancedMesh(
     new THREE.BoxGeometry(pierWidth + 0.12, pierFootHeight, pierDepth + 0.12),
     material,
     supports.length
   );
   foot.name = "Inner wall | projecting travertine pier base plinths";
-  supports.forEach(({ frame }, slot) => setInstance(foot, slot, frame, PANEL_BOTTOM + 0.34));
+  supports.forEach(({ frame }, slot) => setInstance(foot, slot, frame, pierFootCenterY));
   foot.instanceMatrix.needsUpdate = true;
   foot.castShadow = true;
   foot.receiveShadow = true;
@@ -324,24 +328,19 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
     for (let courseIndex = 0; courseIndex < courseCount; courseIndex++) {
       const terminalCourse = courseIndex === 0 || courseIndex === courseCount - 1;
       const fullCourseScale = courseHeight / (courseHeight - courseGap);
+      const firstCourseHeight = courseHeight + (PANEL_BOTTOM - RING_BASE_BOTTOM);
+      const firstCourseCenterY = (RING_BASE_BOTTOM + PANEL_BOTTOM + courseHeight) / 2;
       setInstance(
         shaft,
         shaftSlot,
         support.frame,
-        PANEL_BOTTOM + courseIndex * courseHeight + courseHeight / 2,
         courseIndex === 0
-          ? (courseHeight + 0.30) / (courseHeight - courseGap)
+          ? firstCourseCenterY
+          : PANEL_BOTTOM + courseIndex * courseHeight + courseHeight / 2,
+        courseIndex === 0
+          ? firstCourseHeight / (courseHeight - courseGap)
           : terminalCourse ? fullCourseScale : 1
       );
-      if (courseIndex === 0) {
-        // Extend the bottom starter ashlar 0.30 m into the foundation ring.
-        // Its centre shifts down by half that extension, keeping its top
-        // bearing datum unchanged while eliminating the visible base gap.
-        dummy.position.y = PANEL_BOTTOM + courseHeight / 2 - 0.15;
-        dummy.scale.set(1, (courseHeight + 0.30) / (courseHeight - courseGap), 1);
-        dummy.updateMatrix();
-        shaft.setMatrixAt(shaftSlot, dummy.matrix);
-      }
       shaft.setColorAt(
         shaftSlot,
         new THREE.Color().setScalar(courseIndex % 2 === 0 ? 0.94 : 1.025)
