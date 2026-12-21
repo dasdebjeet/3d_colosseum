@@ -497,9 +497,12 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
   // Three shallow, stepped travertine courses form a readable impost
   // profile at each arch springing instead of one oversized plain block.
   const impostCourses = [
-    { name: "lower neck", width: pierWidth + 0.08, depth: pierDepth + 0.08, height: 0.16, y: PANEL_BOTTOM + STANDARD_SPRING - 0.40 },
-    { name: "projecting echinus", width: pierWidth + 0.30, depth: pierDepth + 0.30, height: 0.28, y: PANEL_BOTTOM + STANDARD_SPRING - 0.18 },
-    { name: "upper abacus", width: pierWidth + 0.46, depth: pierDepth + 0.46, height: 0.16, y: PANEL_BOTTOM + STANDARD_SPRING + 0.04 }
+    // Keep the springing profile within the pier footprint. The former
+    // oversized courses projected 15–23 cm beyond the pier on every side,
+    // reading as detached pads rather than a compact impost capital.
+    { name: "lower neck", width: pierWidth, depth: pierDepth, height: 0.16, y: PANEL_BOTTOM + STANDARD_SPRING - 0.40 },
+    { name: "projecting echinus", width: pierWidth + 0.06, depth: pierDepth + 0.06, height: 0.28, y: PANEL_BOTTOM + STANDARD_SPRING - 0.18 },
+    { name: "upper abacus", width: pierWidth + 0.10, depth: pierDepth + 0.10, height: 0.16, y: PANEL_BOTTOM + STANDARD_SPRING + 0.04 }
   ];
   for (const course of impostCourses) {
     const impost = new THREE.InstancedMesh(
