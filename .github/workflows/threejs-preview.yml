@@ -60,7 +60,8 @@ jobs:
             else
               case "$requested" in
                 full) echo "capture_groups=full" >> "$GITHUB_OUTPUT"; echo "capture_mode=full" >> "$GITHUB_OUTPUT"; exit 0 ;;
-                outer-wall) echo "capture_groups=outer-wall" >> "$GITHUB_OUTPUT"; echo "capture_mode=selective" >> "$GITHUB_OUTPUT"; exit 0 ;;\n                build-only) echo "capture_groups=none" >> "$GITHUB_OUTPUT"; echo "capture_mode=build-only" >> "$GITHUB_OUTPUT"; exit 0 ;;
+                outer-wall) echo "capture_groups=outer-wall" >> "$GITHUB_OUTPUT"; echo "capture_mode=selective" >> "$GITHUB_OUTPUT"; exit 0 ;;
+                build-only) echo "capture_groups=none" >> "$GITHUB_OUTPUT"; echo "capture_mode=build-only" >> "$GITHUB_OUTPUT"; exit 0 ;;
                 *) echo "capture_groups=$requested" >> "$GITHUB_OUTPUT"; echo "capture_mode=selective" >> "$GITHUB_OUTPUT"; exit 0 ;;
               esac
             fi
@@ -87,6 +88,8 @@ jobs:
                 groups[seating]=1 ;;
               threejs/src/primary-facade.js|threejs/src/southern-exterior.js)
                 groups[exterior]=1 ;;
+              .github/workflows/threejs-preview.yml|threejs/scripts/capture-visual-previews.mjs)
+                groups[outer-wall]=1 ;;
               *) force_full=true ;;
             esac
           done <<< "$changed"
