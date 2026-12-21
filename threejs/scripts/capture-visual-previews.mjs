@@ -43,6 +43,10 @@ if (!fullCapture && requestedGroups.some(group => !captureGroups[group] && group
 }
 console.log("Visual capture scope:", fullCapture ? "full (all 45 views)" : requestedGroups.join(", "));
 
+function shouldCapture(name) {
+  return fullCapture || expectedCaptureNames.includes(name);
+}
+
 async function openPreview(page) {
   await page.goto(baseURL, { waitUntil: "domcontentloaded", timeout: 30000 });
   await page.locator("#viewport canvas").waitFor({ state: "visible", timeout: 20000 });
@@ -88,7 +92,7 @@ async function openPreview(page) {
 }
 
 async function capture(page, name, description) {
-  if (!fullCapture && !expectedCaptureNames.includes(name)) return;
+  if (!shouldCapture(name)) return;
   const viewportOnly = /^(02-section-cut|03-section-oblique|36-south-interior-structure|39-south-structural-inspection|40-north-structure-only|41-south-structure-only|07-cavea-tiers|08-radial-vaults-circulation|09-seating-substructure-detail|12-reference14-annular-circulation|13-reference14-seating-load|14-reference12-northern-vomitorium-seating|15-secondary-vomitoria-seating-exit|16-secondary-vomitoria-gallery-junction|17-secondary-vomitorium-inward-stair|10-plan-reference20|11-elevation-reference20|19-top-cardinal-stairs-both-layers|20-top-cardinal-stairs-seating-only|21-top-cardinal-stairs-structure-only|22-top-cardinal-stairs-both-hidden|23-cardinal-east-stair-junction|24-cardinal-north-stair-junction|25-cardinal-west-stair-junction|26-cardinal-south-stair-junction|27-hypogeum-plan|42-top-ring-base-junctions-structure-only|28-hypogeum-side-section|29-hypogeum-oblique|30-arena-hypogeum-section|31-arena-interior-view|43-inner-wall-north-elevation|44-inner-wall-interior-oblique|45-inner-wall-plan)$/.test(name);
   if (viewportOnly) {
     await page.locator("#viewport").screenshot({
@@ -177,7 +181,7 @@ try {
     v.camera.updateProjectionMatrix();
     v.controls.dispatchEvent({type:"change"});
   });
-  await desktop.waitForTimeout(400);
+  if (shouldCapture("31-arena-interior-view")) await desktop.waitForTimeout(400);
   await capture(desktop, "31-arena-interior-view",
     "Inside arena button active; close inspection of the exposed hypogeum and all eight lift mechanisms");
   // Restore the normal layer state before exiting so the following capture
@@ -221,7 +225,7 @@ try {
     v.camera.lookAt(0,0,0);
     v.camera.updateProjectionMatrix();
   });
-  await desktop.waitForTimeout(300);
+  if (shouldCapture("10-plan-reference20")) await desktop.waitForTimeout(300);
   await capture(desktop, "10-plan-reference20", "Top-down elliptical plan, radial stair axes, concentric structure and southern collapse, checked against Gualtani 1805");
   await desktop.evaluate(() => {
     const v=window.__colosseumVisualCapture;
@@ -233,7 +237,7 @@ try {
     v.controls.update();
     v.camera.lookAt(0,18,0);
   });
-  await desktop.waitForTimeout(300);
+  if (shouldCapture("11-elevation-reference20")) await desktop.waitForTimeout(300);
   await capture(desktop, "11-elevation-reference20", "Straight-on principal façade elevation, arcade levels, attic and bay rhythm, checked against Gualtani 1805");
   await desktop.evaluate(() => {
     const v=window.__colosseumVisualCapture;
@@ -248,7 +252,7 @@ try {
 
   await desktop.locator("#reset-view").click();
   await desktop.locator("#toggle-section").click();
-  await desktop.waitForTimeout(350);
+  if (shouldCapture("02-section-cut")) await desktop.waitForTimeout(350);
   await capture(desktop, "02-section-cut", "Full-HD viewport architectural section exposing facade, cavea and hypogeum");
 
   const canvas = desktop.locator("#viewport canvas");
@@ -258,8 +262,8 @@ try {
     await desktop.mouse.down();
     await desktop.mouse.move(bounds.x + bounds.width * .58 + bounds.height * .055, bounds.y + bounds.height * .55, { steps: 8 });
     await desktop.mouse.up();
-    await desktop.waitForTimeout(350);
-    await capture(desktop, "03-section-oblique", "Full-HD viewport section after horizontal orbit to inspect depth and cut geometry");
+    if (shouldCapture("03-section-oblique")) await desktop.waitForTimeout(350);
+  await capture(desktop, "03-section-oblique", "Full-HD viewport section after horizontal orbit to inspect depth and cut geometry");
   }
 
   // Return to the straight section camera before isolating either system.
@@ -280,7 +284,7 @@ try {
     v.camera.lookAt(0,11.5,0);
     v.camera.updateProjectionMatrix();
   });
-  await desktop.waitForTimeout(250);
+  if (shouldCapture("07-cavea-tiers")) await desktop.waitForTimeout(250);
   await capture(desktop, "07-cavea-tiers", "Complete cavea-only section showing lower, middle and upper stone seating tiers, praecinctiones and northern seating coverage");
 
   // Show the complete load-bearing and circulation system without the seat
@@ -297,7 +301,7 @@ try {
     v.camera.lookAt(0,12,0);
     v.camera.updateProjectionMatrix();
   });
-  await desktop.waitForTimeout(350);
+  if (shouldCapture("08-radial-vaults-circulation")) await desktop.waitForTimeout(350);
   await capture(desktop, "08-radial-vaults-circulation", "Oblique structural section showing radial vaults, annular galleries, piers and vaulted circulation");
 
   // Restore every architectural system together for the critical bearing
@@ -318,7 +322,7 @@ try {
     v.camera.lookAt(0,12,0);
     v.camera.updateProjectionMatrix();
   });
-  await desktop.waitForTimeout(350);
+  if (shouldCapture("09-seating-substructure-detail")) await desktop.waitForTimeout(350);
   await capture(desktop, "09-seating-substructure-detail", "Close section showing stepped cavea bearing directly on radial masonry webs");
 
   // Reference 14 detail: isolate the radial and annular circulation fabric so
@@ -342,7 +346,7 @@ try {
     v.camera.lookAt(0,8,0);
     v.camera.updateProjectionMatrix();
   });
-  await desktop.waitForTimeout(350);
+  if (shouldCapture("12-reference14-annular-circulation")) await desktop.waitForTimeout(350);
   await capture(desktop, "12-reference14-annular-circulation", "Isolated annular corridor floors, radial vaulted corridors, stair supports and bearing piers");
 
   // Show the seating load path with the outer façade and hypogeum removed:
@@ -361,7 +365,7 @@ try {
     v.camera.lookAt(0,8,0);
     v.camera.updateProjectionMatrix();
   });
-  await desktop.waitForTimeout(350);
+  if (shouldCapture("13-reference14-seating-load")) await desktop.waitForTimeout(350);
   await capture(desktop, "13-reference14-seating-load", "Isolated cavea seating load transfer into radial masonry webs, arches and piers");
 
   // Reference 12: show the complete north-facing seating section together
@@ -382,7 +386,7 @@ try {
     v.camera.lookAt(0,13,0);
     v.camera.updateProjectionMatrix();
   });
-  await desktop.waitForTimeout(350);
+  if (shouldCapture("14-reference12-northern-vomitorium-seating")) await desktop.waitForTimeout(350);
   await capture(desktop, "14-reference12-northern-vomitorium-seating", "Reference 12 north cavea section with full seating tiers, vomitorium stair flight, side cheeks and vaulted circulation");
 
   await desktop.locator("#toggle-section").click();
@@ -413,8 +417,8 @@ try {
     v.controls.target.set(target.x,3.8,target.z);
     v.controls.update();v.camera.lookAt(target.x,3.8,target.z);v.camera.updateProjectionMatrix();
   });
-  await desktop.waitForTimeout(450);
-  await capture(desktop,"15-secondary-vomitoria-seating-exit",
+  if (shouldCapture("15-secondary-vomitoria-seating-exit")) await desktop.waitForTimeout(450);
+  await capture(desktop, "15-secondary-vomitoria-seating-exit",
     "Close radial-axis view of the secondary vomitorium opening through seating, its stepped passage and annular circulation junction");
 
   // Reverse approach from the arena side to inspect the branch's lower
@@ -436,8 +440,8 @@ try {
     v.controls.target.set(target.x,3.0,target.z);
     v.controls.update();v.camera.lookAt(target.x,3.0,target.z);v.camera.updateProjectionMatrix();
   });
-  await desktop.waitForTimeout(450);
-  await capture(desktop,"16-secondary-vomitoria-gallery-junction",
+  if (shouldCapture("16-secondary-vomitoria-gallery-junction")) await desktop.waitForTimeout(450);
+  await capture(desktop, "16-secondary-vomitoria-gallery-junction",
     "Interior approach showing the vomitorium lower portal, connector floor and annular gallery junction");
 
   // Inspect the stair with the same layer combination users can enable:
@@ -458,8 +462,8 @@ try {
     v.controls.update();v.camera.lookAt(target.x,1.45,target.z);
     v.camera.updateProjectionMatrix();
   });
-  await desktop.waitForTimeout(500);
-  await capture(desktop,"17-secondary-vomitorium-inward-stair",
+  if (shouldCapture("17-secondary-vomitorium-inward-stair")) await desktop.waitForTimeout(500);
+  await capture(desktop, "17-secondary-vomitorium-inward-stair",
     "Acceptance view with Seating and Structure enabled, Architecture hidden, checking whether the stair remains exposed and visible");
 
   // Wider junction proof: keep the same two layers visible but pull the
@@ -477,8 +481,8 @@ try {
     v.controls.update();v.camera.lookAt(target.x,2.0,target.z);
     v.camera.updateProjectionMatrix();
   });
-  await desktop.waitForTimeout(500);
-  await capture(desktop,"18-secondary-vomitorium-gallery-connection",
+  if (shouldCapture("18-secondary-vomitorium-gallery-connection")) await desktop.waitForTimeout(500);
+  await capture(desktop, "18-secondary-vomitorium-gallery-connection",
     "Wider Seating plus Structure view showing the small vomitorium portal, connected level threshold and annular gallery floor");
 
   // Cardinal-stair acceptance: reproduce the user's exact layer test from
@@ -498,8 +502,8 @@ try {
     // Visual-capture mode has no animation loop; explicitly redraw after each layer/camera change.
     v.controls.dispatchEvent({type:"change"});
   });
-  await desktop.waitForTimeout(500);
-  await capture(desktop,"19-top-cardinal-stairs-both-layers",
+  if (shouldCapture("19-top-cardinal-stairs-both-layers")) await desktop.waitForTimeout(500);
+  await capture(desktop, "19-top-cardinal-stairs-both-layers",
     "Top-down cardinal stair acceptance view with only Seating and Structure enabled");
   await desktop.evaluate(() => {
     const v=window.__colosseumVisualCapture;
@@ -508,8 +512,8 @@ try {
     // Visual-capture mode has no animation loop; explicitly redraw after each layer/camera change.
     v.controls.dispatchEvent({type:"change"});
   });
-  await desktop.waitForTimeout(350);
-  await capture(desktop,"20-top-cardinal-stairs-seating-only",
+  if (shouldCapture("20-top-cardinal-stairs-seating-only")) await desktop.waitForTimeout(350);
+  await capture(desktop, "20-top-cardinal-stairs-seating-only",
     "Top-down cardinal stair plan with Seating only");
   await desktop.evaluate(() => {
     const v=window.__colosseumVisualCapture;
@@ -518,8 +522,8 @@ try {
     // Visual-capture mode has no animation loop; explicitly redraw after each layer/camera change.
     v.controls.dispatchEvent({type:"change"});
   });
-  await desktop.waitForTimeout(350);
-  await capture(desktop,"21-top-cardinal-stairs-structure-only",
+  if (shouldCapture("21-top-cardinal-stairs-structure-only")) await desktop.waitForTimeout(350);
+  await capture(desktop, "21-top-cardinal-stairs-structure-only",
     "Top-down cardinal stair plan with Structure only");
   await desktop.evaluate(() => {
     const v=window.__colosseumVisualCapture;
@@ -537,8 +541,8 @@ try {
     v.camera.updateProjectionMatrix();
     v.controls.dispatchEvent({type:"change"});
   });
-  await desktop.waitForTimeout(400);
-  await capture(desktop,"42-top-ring-base-junctions-structure-only",
+  if (shouldCapture("42-top-ring-base-junctions-structure-only")) await desktop.waitForTimeout(400);
+  await capture(desktop, "42-top-ring-base-junctions-structure-only",
     "Top-down plan with only Structure visible; inspect east and west joints between northern continuous bases and southern remnant footings");
 
   await desktop.evaluate(() => {
@@ -548,8 +552,8 @@ try {
     // Visual-capture mode has no animation loop; explicitly redraw after each layer/camera change.
     v.controls.dispatchEvent({type:"change"});
   });
-  await desktop.waitForTimeout(350);
-  await capture(desktop,"22-top-cardinal-stairs-both-hidden",
+  if (shouldCapture("22-top-cardinal-stairs-both-hidden")) await desktop.waitForTimeout(350);
+  await capture(desktop, "22-top-cardinal-stairs-both-hidden",
     "Top-down ring-wall floor plan with Seating and Structure both hidden");
 
   // Cardinal stair inspection views: use a local radial section cut instead
@@ -600,7 +604,7 @@ try {
       v.camera.updateProjectionMatrix();
       v.controls.dispatchEvent({ type: "change" });
     }, { angle: view.angle });
-    await desktop.waitForTimeout(500);
+    if (shouldCapture(view.name)) await desktop.waitForTimeout(500);
     await capture(desktop, view.name,
       view.label + " cardinal stair local radial cutaway with Seating and Structure enabled; inspect the full stair flight, cheeks, annular floor junction and overhead clearance");
   }
@@ -641,7 +645,7 @@ try {
     v.camera.updateProjectionMatrix();
     v.controls.dispatchEvent({ type: "change" });
   });
-  await desktop.waitForTimeout(450);
+  if (shouldCapture("27-hypogeum-plan")) await desktop.waitForTimeout(450);
   await capture(desktop, "27-hypogeum-plan",
     "Top view of the isolated underground service spine, fourteen lateral passages, perimeter route and eight arena-aligned lift shafts");
 
@@ -660,7 +664,7 @@ try {
     v.camera.updateProjectionMatrix();
     v.controls.dispatchEvent({ type: "change" });
   });
-  await desktop.waitForTimeout(450);
+  if (shouldCapture("28-hypogeum-side-section")) await desktop.waitForTimeout(450);
   await capture(desktop, "28-hypogeum-side-section",
     "Side elevation of underground passages, holding bays, lift shafts, timber gantries and movable cages");
 
@@ -676,7 +680,7 @@ try {
     v.camera.updateProjectionMatrix();
     v.controls.dispatchEvent({ type: "change" });
   });
-  await desktop.waitForTimeout(450);
+  if (shouldCapture("29-hypogeum-oblique")) await desktop.waitForTimeout(450);
   await capture(desktop, "29-hypogeum-oblique",
     "Oblique cutaway exposing the internal passage depth, lift cage travel and masonry relationship");
 
@@ -700,7 +704,7 @@ try {
     v.camera.updateProjectionMatrix();
     v.controls.dispatchEvent({ type: "change" });
   });
-  await desktop.waitForTimeout(550);
+  if (shouldCapture("30-arena-hypogeum-section")) await desktop.waitForTimeout(550);
   await capture(desktop, "30-arena-hypogeum-section",
     "Combined arena deck, seating tiers, supporting structure and hypogeum cutaway, checking the full vertical relationship");
 
@@ -735,7 +739,7 @@ try {
     v.camera.updateProjectionMatrix();
     v.controls.dispatchEvent({ type: "change" });
   });
-  await desktop.waitForTimeout(450);
+  if (shouldCapture("32-arena-interior-top")) await desktop.waitForTimeout(450);
   await capture(desktop, "32-arena-interior-top",
     "Inside arena inspection from directly above, showing all eight lift positions and the fourteen lateral passage layout");
   await desktop.evaluate(() => { const v=window.__colosseumVisualCapture; v.renderer.shadowMap.enabled = true; v.controls.dispatchEvent({ type: "change" }); });
@@ -759,7 +763,7 @@ try {
     v.camera.updateProjectionMatrix();
     v.controls.dispatchEvent({ type: "change" });
   });
-  await desktop.waitForTimeout(450);
+  if (shouldCapture("33-arena-interior-side-section")) await desktop.waitForTimeout(450);
   await capture(desktop, "33-arena-interior-side-section",
     "Inside arena side cutaway exposing the eight lift mechanisms, vaulted passages, service spine and perimeter connections");
 
@@ -790,7 +794,7 @@ try {
     v.camera.updateProjectionMatrix();
     v.controls.dispatchEvent({ type: "change" });
   });
-  await desktop.waitForTimeout(500);
+  if (shouldCapture("34-arena-axial-access-plan")) await desktop.waitForTimeout(500);
   await capture(desktop, "34-arena-axial-access-plan",
     "Top-down plan checking all four arena threshold ramps, continuous inner ambulatory, podium edge and connections to the seating circulation");
   await desktop.evaluate(() => { const v=window.__colosseumVisualCapture; v.renderer.shadowMap.enabled = true; v.controls.dispatchEvent({ type: "change" }); });
@@ -812,7 +816,7 @@ try {
     v.camera.updateProjectionMatrix();
     v.controls.dispatchEvent({ type: "change" });
   });
-  await desktop.waitForTimeout(500);
+  if (shouldCapture("35-arena-ambulatory-cutaway")) await desktop.waitForTimeout(500);
   await capture(desktop, "35-arena-ambulatory-cutaway",
     "Cutaway through arena deck, axial threshold, inner annular ambulatory, cavea seating and supporting structure to verify connected walking levels");
 
@@ -839,7 +843,7 @@ try {
     v.camera.updateProjectionMatrix();
     v.controls.dispatchEvent({ type: "change" });
   });
-  await desktop.waitForTimeout(450);
+  if (shouldCapture("36-south-interior-structure")) await desktop.waitForTimeout(450);
   await capture(desktop, "36-south-interior-structure",
     "Isolated southern annular wall fragments, foundation-connected bearing piers and footings; inspect wall contact and ground connection");
 
@@ -875,7 +879,7 @@ try {
     v.camera.updateProjectionMatrix();
     v.controls.dispatchEvent({ type: "change" });
   });
-  await desktop.waitForTimeout(450);
+  if (shouldCapture("37-south-exterior")) await desktop.waitForTimeout(450);
   await capture(desktop, "37-south-exterior", "South-facing exterior view showing the broken perimeter, both end buttresses and archaeological forecourt");
 
   await desktop.evaluate(() => {
@@ -888,7 +892,7 @@ try {
     v.camera.updateProjectionMatrix();
     v.controls.dispatchEvent({ type: "change" });
   });
-  await desktop.waitForTimeout(450);
+  if (shouldCapture("38-south-forecourt-oblique")) await desktop.waitForTimeout(450);
   await capture(desktop, "38-south-forecourt-oblique", "Closer south-east oblique view checking the Stern buttress, modern paving bands and raised pier imprints");
 
   // User-facing structural inspection preset: reproduce the elevated
@@ -905,7 +909,7 @@ try {
     v.arena.visible = true;
   });
   await desktop.locator("#view-structural-inspection").click();
-  await desktop.waitForTimeout(500);
+  if (shouldCapture("39-south-structural-inspection")) await desktop.waitForTimeout(500);
   await capture(desktop, "39-south-structural-inspection",
     "User-facing elevated south-east oblique structural inspection camera, with façade, cavea, radial supports and arena visible together");
 
@@ -928,16 +932,16 @@ try {
     v.camera.up.set(0,1,0);v.camera.fov=34;v.camera.position.set(0,34,116);v.controls.target.set(0,10,48);
     v.controls.update();v.camera.lookAt(0,10,48);v.camera.updateProjectionMatrix();v.controls.dispatchEvent({type:"change"});
   });
-  await desktop.waitForTimeout(450);
-  await capture(desktop,"40-north-structure-only","North annular walls, foundation-connected piers and footings; only Structure toolbar button active");
+  if (shouldCapture("40-north-structure-only")) await desktop.waitForTimeout(450);
+  await capture(desktop, "40-north-structure-only","North annular walls, foundation-connected piers and footings; only Structure toolbar button active");
   await desktop.evaluate(() => {
     const v=window.__colosseumVisualCapture;
     v.structural.traverse(o=>{if(o.isMesh)o.visible=o.name.startsWith("South interior |");});
     v.camera.position.set(0,34,-116);v.controls.target.set(0,10,-48);v.controls.update();
     v.camera.lookAt(0,10,-48);v.camera.updateProjectionMatrix();v.controls.dispatchEvent({type:"change"});
   });
-  await desktop.waitForTimeout(450);
-  await capture(desktop,"41-south-structure-only","South annular walls, foundation-connected piers and footings; only Structure toolbar button active");
+  if (shouldCapture("41-south-structure-only")) await desktop.waitForTimeout(450);
+  await capture(desktop, "41-south-structure-only","South annular walls, foundation-connected piers and footings; only Structure toolbar button active");
 
   // Dedicated inner receiving-wall visual review. Hide every surrounding
   // system so its proportions, openings, courses and depth can be judged
@@ -953,24 +957,24 @@ try {
     v.controls.update(); v.camera.lookAt(0,18,82); v.camera.updateProjectionMatrix();
     v.controls.dispatchEvent({type:"change"});
   });
-  await desktop.waitForTimeout(400);
-  await capture(desktop,"43-inner-wall-north-elevation","Isolated north-facing elevation of the inner receiving wall, all three levels visible");
+  if (shouldCapture("43-inner-wall-north-elevation")) await desktop.waitForTimeout(400);
+  await capture(desktop, "43-inner-wall-north-elevation","Isolated north-facing elevation of the inner receiving wall, all three levels visible");
   await desktop.evaluate(() => {
     const v=window.__colosseumVisualCapture;
     v.camera.fov=38; v.camera.position.set(0,23,35); v.controls.target.set(0,16,82);
     v.controls.update(); v.camera.lookAt(0,16,82); v.camera.updateProjectionMatrix();
     v.controls.dispatchEvent({type:"change"});
   });
-  await desktop.waitForTimeout(400);
-  await capture(desktop,"44-inner-wall-interior-oblique","Isolated view from inside the arena toward the inner wall, checking arch reveals, piers and masonry depth");
+  if (shouldCapture("44-inner-wall-interior-oblique")) await desktop.waitForTimeout(400);
+  await capture(desktop, "44-inner-wall-interior-oblique","Isolated view from inside the arena toward the inner wall, checking arch reveals, piers and masonry depth");
   await desktop.evaluate(() => {
     const v=window.__colosseumVisualCapture;
     v.camera.up.set(0,0,-1); v.camera.fov=32; v.camera.position.set(0,360,0.01);
     v.controls.target.set(0,0,0); v.controls.update(); v.camera.lookAt(0,0,0);
     v.camera.updateProjectionMatrix(); v.controls.dispatchEvent({type:"change"});
   });
-  await desktop.waitForTimeout(400);
-  await capture(desktop,"45-inner-wall-plan","Top-down isolated elliptical plan of the inner receiving wall and its northern opening");
+  if (shouldCapture("45-inner-wall-plan")) await desktop.waitForTimeout(400);
+  await capture(desktop, "45-inner-wall-plan","Top-down isolated elliptical plan of the inner receiving wall and its northern opening");
 
   // Full capture retains the dedicated mobile initialization and layout checks.
   // Selective architectural captures avoid paying for a second full model load.
