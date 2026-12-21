@@ -43,7 +43,7 @@ const captureGroups = {
     "69-outer-middle-wall-junction", "70-outer-middle-wall-passage", "71-outer-middle-wall-oblique",
     "72-middle-wall-pier-bases-north", "73-middle-wall-pier-bases-east",
     "74-middle-wall-pier-bases-south", "75-middle-wall-pier-bases-west",
-    "76-middle-wall-pier-base-oblique", "77-middle-wall-only-side", "78-outer-middle-second-storey-side"]
+    "76-middle-wall-pier-base-oblique", "77-middle-wall-only-side"]
 };
 const fullCapture = requestedGroups.includes("full");
 const expectedCaptureNames = fullCapture ? null : [...new Set([
@@ -53,7 +53,7 @@ const expectedCaptureNames = fullCapture ? null : [...new Set([
 if (!fullCapture && requestedGroups.some(group => !captureGroups[group] && group !== "none")) {
   throw new Error(`Unknown CAPTURE_GROUPS value: ${requestedGroups.join(",")}`);
 }
-console.log("Visual capture scope:", fullCapture ? "full (all 52 views)" : requestedGroups.join(", "));
+console.log("Visual capture scope:", fullCapture ? "full (all 51 views)" : requestedGroups.join(", "));
 
 function shouldCapture(name) {
   return fullCapture || expectedCaptureNames.includes(name);
@@ -105,7 +105,7 @@ async function openPreview(page) {
 
 async function capture(page, name, description) {
   if (!shouldCapture(name)) return;
-  const viewportOnly = /^(02-section-cut|03-section-oblique|36-south-interior-structure|39-south-structural-inspection|40-north-structure-only|41-south-structure-only|07-cavea-tiers|08-radial-vaults-circulation|09-seating-substructure-detail|12-reference14-annular-circulation|13-reference14-seating-load|14-reference12-northern-vomitorium-seating|15-secondary-vomitoria-seating-exit|16-secondary-vomitoria-gallery-junction|17-secondary-vomitorium-inward-stair|10-plan-reference20|11-elevation-reference20|19-top-cardinal-stairs-both-layers|20-top-cardinal-stairs-seating-only|21-top-cardinal-stairs-structure-only|22-top-cardinal-stairs-both-hidden|23-cardinal-east-stair-junction|24-cardinal-north-stair-junction|25-cardinal-west-stair-junction|26-cardinal-south-stair-junction|27-hypogeum-plan|42-top-ring-base-junctions-structure-only|28-hypogeum-side-section|29-hypogeum-oblique|30-arena-hypogeum-section|31-arena-interior-view|43-inner-wall-north-elevation|44-inner-wall-interior-oblique|45-inner-wall-plan|69-outer-middle-wall-junction|70-outer-middle-wall-passage|71-outer-middle-wall-oblique|72-middle-wall-pier-bases-north|73-middle-wall-pier-bases-east|74-middle-wall-pier-bases-south|75-middle-wall-pier-bases-west|76-middle-wall-pier-base-oblique|77-middle-wall-only-side|78-outer-middle-second-storey-side)$/.test(name);
+  const viewportOnly = /^(02-section-cut|03-section-oblique|36-south-interior-structure|39-south-structural-inspection|40-north-structure-only|41-south-structure-only|07-cavea-tiers|08-radial-vaults-circulation|09-seating-substructure-detail|12-reference14-annular-circulation|13-reference14-seating-load|14-reference12-northern-vomitorium-seating|15-secondary-vomitoria-seating-exit|16-secondary-vomitoria-gallery-junction|17-secondary-vomitorium-inward-stair|10-plan-reference20|11-elevation-reference20|19-top-cardinal-stairs-both-layers|20-top-cardinal-stairs-seating-only|21-top-cardinal-stairs-structure-only|22-top-cardinal-stairs-both-hidden|23-cardinal-east-stair-junction|24-cardinal-north-stair-junction|25-cardinal-west-stair-junction|26-cardinal-south-stair-junction|27-hypogeum-plan|42-top-ring-base-junctions-structure-only|28-hypogeum-side-section|29-hypogeum-oblique|30-arena-hypogeum-section|31-arena-interior-view|43-inner-wall-north-elevation|44-inner-wall-interior-oblique|45-inner-wall-plan|69-outer-middle-wall-junction|70-outer-middle-wall-passage|71-outer-middle-wall-oblique|72-middle-wall-pier-bases-north|73-middle-wall-pier-bases-east|74-middle-wall-pier-bases-south|75-middle-wall-pier-bases-west|76-middle-wall-pier-base-oblique|77-middle-wall-only-side)$/.test(name);
   if (viewportOnly) {
     await page.locator("#viewport").screenshot({
       path: `${out}/${name}.png`,
@@ -443,24 +443,6 @@ try {
     await writeFile(`${out}/77-middle-wall-only-side-state.json`, JSON.stringify(middleOnlyState, null, 2));
     await capture(desktop, "77-middle-wall-only-side",
       "Exact UI workflow: only the Middle wall toggle is on; all other model layers off; east side elevation at pier-foot height to reveal front/back projections");
-    // Second-storey side elevation: both concentric wall systems visible,
-    // with the camera raised to the upper arcade datum.
-    await desktop.evaluate(() => {
-      const v = window.__colosseumVisualCapture;
-      v.outerWall.visible = true;
-      v.middleWall.visible = true;
-      v.groundMesh.visible = false;
-      v.camera.fov = 32;
-      v.controls.target.set(0, 18.0, 0);
-      v.camera.position.set(132, 19.0, 0);
-      v.camera.lookAt(0, 18.0, 0);
-      v.controls.update();
-      v.camera.updateProjectionMatrix();
-      v.controls.dispatchEvent({ type: "change" });
-    });
-    await desktop.waitForTimeout(450);
-    await capture(desktop, "78-outer-middle-second-storey-side",
-      "Side elevation of the outer and middle wall second arcade storeys together, camera at upper-storey height, ground hidden");
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;
       v.outerWall.visible = false;
@@ -1353,8 +1335,8 @@ try {
     screenshots: results,
     errors,
     requestedGroups,
-    expectedScreenshots: fullCapture ? 52 : expectedCaptureNames.length,
-    capture_complete: results.length === (fullCapture ? 52 : expectedCaptureNames.length) && !errors.some(e => e.type.endsWith("pageerror")),
+    expectedScreenshots: fullCapture ? 51 : expectedCaptureNames.length,
+    capture_complete: results.length === (fullCapture ? 51 : expectedCaptureNames.length) && !errors.some(e => e.type.endsWith("pageerror")),
     visual_acceptance: "manual screenshot inspection required"
   };
   await writeFile(`${out}/visual-report.json`, JSON.stringify(report, null, 2));
