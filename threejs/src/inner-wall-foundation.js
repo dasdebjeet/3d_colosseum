@@ -1076,6 +1076,17 @@ function buildUpperStringcourse(
       construction: "single closed extruded bearing strip with uninterrupted top surface and radial end faces"
     };
     group.add(course);
+    if (profiledOuterFace || profiledBothFaces) {
+      for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
+        const angle = bay * BAY_ANGLE;
+        if (survivingArc && !isWithinSurvivingArc(angle, survivingArc)) continue;
+        const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
+        corniceFrames.push({
+          frame: ellipseFrame(rx, ry, angle),
+          span: tangentRadius * BAY_ANGLE + 0.12
+        });
+      }
+    }
   } else {
     for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
       const angle = bay * BAY_ANGLE;
