@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { buildInnerWallFirstStorey, createMiddleWallFootingMaterial, createMiddleWallPartitionMaterial, createMiddleWallPavingMaterial } from "./inner-wall-foundation.js";
+import { buildInnerWallFirstStorey, createMiddleWallFootingMaterial, createMiddleWallPavingMaterial } from "./inner-wall-foundation.js";
 
 // The middle wall uses the same completed first-storey assembly as the inner
 // receiving wall. Its continuous footing remains at the intermediate bearing
@@ -99,204 +99,9 @@ function annularCorridorFloor(group, name, outerRx, outerRy, innerRx, innerRy, m
 }
 
 
-function radialCorridorPartitions(group, name, innerRx, innerRy, outerRx, outerRy, material, revealMaterial) {
-  // Radial walls key the middle arcade into the neighbouring concentric wall.
-  // Their half-bay axes sit beneath the existing wall piers; the arched
-  // through-openings preserve movement around the annular corridors.
-  const bayAngle = Math.PI * 2 / 80;
-  const startDegrees = SURVIVING_ARC[0];
-  const endDegrees = SURVIVING_ARC[1];
-  const isInSurvivingArc = angle => {
-    const degrees = (THREE.MathUtils.radToDeg(angle) % 360 + 360) % 360;
-    return endDegrees > 360
-      ? degrees >= startDegrees || degrees <= endDegrees - 360
-      : degrees >= startDegrees && degrees <= endDegrees;
-  };
-  // Keep radial partitions visually subordinate to the arcade piers:
-  // slimmer than the 2.15 m middle-wall pier bays, with a proportionate
-  // through-opening and substantial, but not oversized, masonry jambs.
-  const wallWidth = 1.9;
-  // Sink the partition 28 cm into the corridor paving slab. At the top,
-  // stop it at the underside of the 84 cm arcade crown-bearing course. The
-  // course then caps the radial wall cleanly instead of leaving exposed
-  // rectangular partition ends above the finished wall bands.
-  const floorEmbedDepth = 0.28;
-  const crownBearingCourseHeight = 0.84;
-  const wallHeight = 12.0 - crownBearingCourseHeight + floorEmbedDepth;
-  // Match the cross-gallery passage proportions to the principal first-storey
-  // arcade: a generous 2.90 m clear width and a 6.76 m arch crown. The former
-  // low 3.47 m openings left excessive solid masonry above each route, making
-  // the radial partitions read as obstructing fins instead of open galleries.
-  const openingHalf = 1.45;
-  const spring = 4.26;
-  const rise = 2.50;
-
-  // A shallow dressed-stone arch ring gives each passage a readable reveal
-  // on both corridor faces. It is kept outside the clear opening and does
-  // not alter the partition width, spring line, or through-route dimensions.
-  const revealShape = new THREE.Shape();
-  const revealOuterHalf = openingHalf + 0.22;
-  const revealOuterSpring = spring + 0.12;
-  const revealOuterRise = rise + 0.18;
-  revealShape.moveTo(-revealOuterHalf, 0);
-  revealShape.lineTo(-revealOuterHalf, revealOuterSpring);
-  revealShape.quadraticCurveTo(0, revealOuterSpring + revealOuterRise, revealOuterHalf, revealOuterSpring);
-  revealShape.lineTo(revealOuterHalf, 0);
-  revealShape.closePath();
-  const revealOpening = new THREE.Path();
-  revealOpening.moveTo(-openingHalf, -0.04);
-  revealOpening.lineTo(-openingHalf, spring);
-  revealOpening.quadraticCurveTo(0, spring + rise, openingHalf, spring);
-  revealOpening.lineTo(openingHalf, -0.04);
-  revealOpening.closePath();
-  revealShape.holes.push(revealOpening);
-  const revealThickness = 0.12;
-  const revealGeometry = new THREE.ExtrudeGeometry(revealShape, {
-    depth: revealThickness,
-    bevelEnabled: false,
-    curveSegments: 24
-  });
-  revealGeometry.translate(0, 0, -revealThickness / 2);
-
-  for (let bay = 0; bay < 80; bay++) {
-    const angle = (bay + 0.5) * bayAngle;
-    // The northern surviving sector wraps through 360°/0°; use the same
-    // inclusive arc rule as the inner-wall opening and pier builders.
-    if (!isInSurvivingArc(angle)) continue;
-    const depth = Math.hypot(
-      (outerRx - innerRx) * Math.cos(angle),
-      (outerRy - innerRy) * Math.sin(angle)
-    );
-    // Let each partition key 12 cm into both neighbouring concentric walls.
-    // The overlap is buried inside their masonry, avoiding a visible butt seam.
-    const keyedDepth = depth + 0.24;
-
-    // Keep the four principal stair axes and both secondary vomitoria clear.
-    const routeAngles = [0, Math.PI / 2, Math.PI, Math.PI * 1.5, 0.62, 2.50];
-    const tangentRadius = Math.hypot(
-      (innerRx + outerRx) * 0.5 * Math.sin(angle),
-      (innerRy + outerRy) * 0.5 * Math.cos(angle)
-    );
-    const nearRoute = routeAngles.some(route => {
-      const delta = Math.atan2(Math.sin(angle - route), Math.cos(angle - route));
-      return Math.abs(delta) < Math.asin(Math.min(0.99, 3.35 / tangentRadius)) + bayAngle * 0.5;
-    });
-    if (nearRoute) continue;
-
-    const shape = new THREE.Shape();
-    shape.moveTo(-wallWidth / 2, -floorEmbedDepth);
-    shape.lineTo(wallWidth / 2, -floorEmbedDepth);
-    shape.lineTo(wallWidth / 2, wallHeight);
-    shape.lineTo(-wallWidth / 2, wallHeight);
-    shape.closePath();
-
-    const opening = new THREE.Path();
-    opening.moveTo(-openingHalf, -0.04);
-    opening.lineTo(-openingHalf, spring);
-    opening.quadraticCurveTo(0, spring + rise, openingHalf, spring);
-    opening.lineTo(openingHalf, -0.04);
-    opening.closePath();
-    shape.holes.push(opening);
-
-    const geometry = new THREE.ExtrudeGeometry(shape, {
-      depth: keyedDepth,
-      bevelEnabled: false,
-      curveSegments: 20
-    });
-    geometry.translate(0, 0, -keyedDepth / 2);
-
-    const mesh = new THREE.Mesh(geometry, material);
-    mesh.name = name + " | radial partition bay " + (bay + 1) + " | arched passage";
-    mesh.position.set(
-      (innerRx + outerRx) * 0.5 * Math.cos(angle),
-      1.0 - floorEmbedDepth,
-      (innerRy + outerRy) * 0.5 * Math.sin(angle)
-    );
-    // Aim the extrusion along the actual line joining corresponding points
-    // on the two ellipses. A circular angle-only rotation is inaccurate when
-    // the X and Z corridor offsets differ.
-    const radialX = (outerRx - innerRx) * Math.cos(angle);
-    const radialZ = (outerRy - innerRy) * Math.sin(angle);
-    mesh.rotation.y = Math.atan2(radialX, radialZ);
-
-    // Place a matching ring just proud of each exposed face. The extrusion
-    // sits wholly outside the partition body, leaving the passage clear.
-    for (const side of [-1, 1]) {
-      const reveal = new THREE.Mesh(revealGeometry, revealMaterial);
-      reveal.name = name + " | travertine passage reveal | bay " + (bay + 1) + " | face " + side;
-      reveal.position.copy(mesh.position);
-      // Keep the reveal jambs terminating at the finished walking surface;
-      // only the structural partition is embedded into the paving slab.
-      reveal.position.y = 1.0;
-      // The partition extends 12 cm beyond the nominal corridor span
-      // at each keyed end. Place the reveal just outside that actual face:
-      // its inner edge meets the masonry, while the full 12 cm ring projects
-      // into the corridor instead of being buried inside the partition.
-      const revealFaceOffset = keyedDepth / 2 + revealThickness / 2;
-      reveal.position.add(new THREE.Vector3(
-        radialX / depth,
-        0,
-        radialZ / depth
-      ).multiplyScalar(side * revealFaceOffset));
-      reveal.rotation.y = mesh.rotation.y;
-      reveal.castShadow = true;
-      reveal.receiveShadow = true;
-      reveal.userData = {
-        type: "dressed-stone radial passage archivolt",
-        construction: "shallow continuous arch ring with full-height jamb returns on both corridor faces",
-        face: side,
-        clearOpeningWidth: openingHalf * 2,
-        clearSpringHeight: spring,
-        clearArchRise: rise
-      };
-      group.add(reveal);
-    }
-
-    // The radial partition's upper edge is exposed in the open annular
-    // span between the two concentric arcades. Finish that edge with a
-    // restrained travertine coping stone; its ends key beneath the arcade
-    // crown courses so no raw tufa top face remains visible.
-    const copingHeight = 0.18;
-    const coping = new THREE.Mesh(
-      new THREE.BoxGeometry(wallWidth + 0.16, copingHeight, keyedDepth),
-      revealMaterial
-    );
-    coping.name = name + " | travertine radial partition coping | bay " + (bay + 1);
-    coping.position.copy(mesh.position);
-    coping.position.y = 1.0 - floorEmbedDepth + wallHeight + copingHeight / 2;
-    coping.rotation.y = mesh.rotation.y;
-    coping.castShadow = true;
-    coping.receiveShadow = true;
-    coping.userData = {
-      type: "radial partition travertine coping",
-      construction: "single restrained cap course, keyed beneath adjoining arcade crown courses",
-      bay: bay + 1,
-      height: copingHeight
-    };
-    group.add(coping);
-
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    mesh.userData = {
-      type: "radial masonry partition",
-      bay: bay + 1,
-      opening: "arched through-passage",
-      clearOpeningWidth: openingHalf * 2,
-      clearSpringHeight: spring,
-      clearArchRise: rise,
-      bottomY: 1.0 - floorEmbedDepth,
-      topY: 1.0 + wallHeight - floorEmbedDepth,
-      termination: "underside of the neighbouring first-storey crown-bearing course",
-      connectsConcentricWalls: true
-    };
-    group.add(mesh);
-  }
-}
-
 export function buildIntermediateArcade(parent, materials, receivingDatum) {
   const group = new THREE.Group();
   group.name = "Middle wall | independent first-storey circulation arcade";
-  const partitionMaterial = createMiddleWallPartitionMaterial(materials);
   const footingMaterial = createMiddleWallFootingMaterial(materials);
   const pavingMaterial = createMiddleWallPavingMaterial(materials);
   parent.add(group);
@@ -337,29 +142,8 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
   );
 
 
-  // Radial partitions turn the two paved annular strips into real circulation
-  // galleries. Each wall keys into adjacent concentric masonry and retains an
-  // arched through-route; the principal stair and vomitorium axes stay clear.
-  radialCorridorPartitions(
-    group,
-    "Middle wall | inner radial corridor partition",
-    innerWallRx + halfInnerBearingDepth,
-    innerWallRy + halfInnerBearingDepth,
-    rx - halfMiddleDepth,
-    ry - halfMiddleDepth,
-    partitionMaterial,
-    footingMaterial
-  );
-  radialCorridorPartitions(
-    group,
-    "Middle wall | outer radial corridor partition",
-    rx + halfMiddleDepth,
-    ry + halfMiddleDepth,
-    outerWallRx - halfOuterBearingDepth,
-    outerWallRy - halfOuterBearingDepth,
-    partitionMaterial,
-    footingMaterial
-  );
+  // Radial partitions are intentionally omitted. The two annular galleries
+  // remain open and unobstructed while their replacement is redesigned.
 
   const wall = buildInnerWallFirstStorey(group, materials, rx, ry, {
     name: "Middle wall | independent circulation arcade | north-aligned",
