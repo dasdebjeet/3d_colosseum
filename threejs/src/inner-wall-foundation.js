@@ -13,6 +13,7 @@ const PANEL_BOTTOM = BASE_Y;
 const STOREY_HEIGHT = 12;
 const STORY_TOP = PANEL_BOTTOM + STOREY_HEIGHT;
 const CROWN_COURSE_HEIGHT = 0.84;
+const SECOND_STOREY_PADDING_HEIGHT = 1.5;
 const STANDARD_SPRING = 4.26;
 const STANDARD_RISE = 2.50;
 const ENTRANCE_SPRING = 4.26;
@@ -25,6 +26,77 @@ const ARCH_OPENING_EXPANSION = 0.24;
 const ARCH_RING_BAND = 0.42;
 const BAY_ANGLE = Math.PI * 2 / WALL_REGISTER.bays;
 const ENTRANCE_AXES = [0, Math.PI / 2, Math.PI, Math.PI * 1.5];
+
+function createMasonrySurfaceMap(seed) {
+  // Deterministic fine-grain stone variation. The color map supplies subtle
+  // travertine/tufa grain; a linear copy drives shallow physical bump relief.
+  const size = 128;
+  const data = new Uint8Array(size * size * 4);
+  const hash = (x, y, offset) => {
+    const value = Math.sin(x * 127.1 + y * 311.7 + (seed + offset) * 74.7) * 43758.5453;
+    return value - Math.floor(value);
+  };
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const broad = hash(Math.floor(x / 16), Math.floor(y / 16), 0);
+      const middle = hash(Math.floor(x / 4), Math.floor(y / 4), 1);
+      const fine = hash(x, y, 2);
+      const grain = THREE.MathUtils.clamp(
+        226 + (broad - 0.5) * 18 + (middle - 0.5) * 14 + (fine - 0.5) * 18,
+        176,
+        250
+      );
+      const index = (y * size + x) * 4;
+      data[index] = grain;
+      data[index + 1] = grain;
+      data[index + 2] = grain;
+      data[index + 3] = 255;
+    }
+  }
+  const colorData = data.slice();
+  const colorMap = new THREE.DataTexture(colorData, size, size, THREE.RGBAFormat);
+  colorMap.colorSpace = THREE.SRGBColorSpace;
+  const bumpMap = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  bumpMap.colorSpace = THREE.NoColorSpace;
+  for (const texture of [colorMap, bumpMap]) {
+    texture.wrapS = THREE.RepeatWrapping;
+    texture.wrapT = THREE.RepeatWrapping;
+    texture.minFilter = THREE.LinearMipmapLinearFilter;
+    texture.magFilter = THREE.LinearFilter;
+    texture.generateMipmaps = true;
+    texture.needsUpdate = true;
+  }
+  return { colorMap, bumpMap };
+}
+
+function createInnerWallMaterials(materials) {
+  const wallMaterials = { ...materials };
+  for (const [key, seed, bumpScale] of [
+    ["pale", 13, 0.035],
+    ["tufa", 29, 0.050],
+    ["brick", 47, 0.042]
+  ]) {
+    const material = materials[key].clone();
+    const maps = createMasonrySurfaceMap(seed);
+    material.map = maps.colorMap;
+    material.bumpMap = maps.bumpMap;
+    material.bumpScale = bumpScale;
+    material.roughness = 0.97;
+    material.needsUpdate = true;
+    wallMaterials[key] = material;
+  }
+  // One warm architectural-grey family unifies every inner-wall component.
+  // Subtle value shifts distinguish structural roles without introducing
+  // separate travertine, tufa or red-brick colors.
+  wallMaterials.pale.color.set(0x969995);  // lighter dressed stone: piers, bases and imposts
+  wallMaterials.tufa.color.set(0x898d89);  // mid-value ashlar wall fields
+  wallMaterials.brick.color.set(0x7f8481); // darker archivolts and upper masonry
+  wallMaterials.pale.roughness = 0.94;
+  wallMaterials.tufa.roughness = 0.96;
+  wallMaterials.brick.roughness = 0.97;
+  wallMaterials.tufa.bumpScale = 0.058;
+  return wallMaterials;
+}
 
 function ellipseFrame(rx, ry, angle) {
   const point = new THREE.Vector3(rx * Math.cos(angle), 0, ry * Math.sin(angle));
@@ -101,52 +173,472 @@ function orientOnEllipse(mesh, frame, radialDepth) {
 
 
 
-function buildFlushTravertinePiers(group, material, rx, ry) {
-  // Roman strengthening piers are built as restrained ashlar courses,
-  // not as projecting classical columns. Every block remains flush with
-  // the tufa wall and the full radial depth remains structurally continuous.
-  const pierWidth = 1.05;
+function orientCenteredOnEllipse(mesh, frame) {
+  const basis = new THREE.Matrix4().makeBasis(
+    frame.tangent,
+    new THREE.Vector3(0, 1, 0),
+    frame.inward
+  );
+  mesh.quaternion.setFromRotationMatrix(basis);
+  // BoxGeometry is centred around its origin; unlike ExtrudeGeometry it
+  // must sit on the ellipse centreline so its depth projects equally inward
+  // and outward from the receiving-wall core.
+  mesh.position.copy(frame.point);
+}
+
+function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
+  // Every arcade opening is carried by a substantial radial-axis pier.
+  // The pier is a real projecting masonry mass on both faces, not a flush
+  // strip hidden inside the receiving-wall thickness. The four stair portals
+  // retain their full three-bay clear width; only their two jamb piers remain.
+  const pierWidth = 1.20;
+  const pierDepth = WALL_DEPTH + 0.12; // key the pier deeply into the wall core; only 0.06 m remains proud on each face
   const pierHeight = STORY_TOP - PANEL_BOTTOM;
-  const pierDepth = WALL_DEPTH;
-  const bearingCount = 16;
-  const courseCount = 9;
-  const courseGap = 0.025;
+  const courseCount = 8;
+  const courseGap = 0.035;
   const courseHeight = pierHeight / courseCount;
+  const supports = [];
 
-  for (let i = 0; i < bearingCount; i++) {
-    const angle = i * Math.PI * 2 / bearingCount + BAY_ANGLE / 2;
-    if (ENTRANCE_AXES.some(axis => {
+  for (let i = 0; i < WALL_REGISTER.bays; i++) {
+    const angle = (i + 0.5) * BAY_ANGLE;
+    // The cardinal stair portal spans three bays. Omit the two internal
+    // half-bay supports within each portal, but keep both outer jamb piers.
+    const insideStairPortal = ENTRANCE_AXES.some(axis => {
       const delta = Math.atan2(Math.sin(angle - axis), Math.cos(angle - axis));
-      return Math.abs(delta) < BAY_ANGLE * 1.6;
-    })) continue;
+      return Math.abs(delta) < BAY_ANGLE * 1.5 - 1e-5;
+    });
+    if (!insideStairPortal) supports.push({ index: i + 1, frame: ellipseFrame(rx, ry, angle) });
+  }
 
-    const frame = ellipseFrame(rx, ry, angle);
-    for (let courseIndex = 0; courseIndex < courseCount; courseIndex++) {
-      const blockHeight = courseHeight - courseGap;
-      const courseMaterial = material.clone();
-      if (courseMaterial.color) {
-        courseMaterial.color.multiplyScalar(courseIndex % 2 === 0 ? 0.97 : 1.035);
+  // The lower arcade keeps each three-bay entrance completely clear. On the
+  // second storey those same spans contain three regular arches, so their two
+  // internal arch junctions need their own bearing piers. Place one at each
+  // half-bay axis, directly over the lower entrance shoulders, without
+  // narrowing or filling any of the four ground-level doorways.
+  if (options.restoreEntranceIntermediatePiers === true) {
+    for (let entranceIndex = 0; entranceIndex < ENTRANCE_AXES.length; entranceIndex++) {
+      const axis = ENTRANCE_AXES[entranceIndex];
+      for (const side of [-1, 1]) {
+        const angle = axis + side * BAY_ANGLE * 0.5;
+        supports.push({
+          index: `entrance ${entranceIndex + 1} inner pier ${side < 0 ? "A" : "B"}`,
+          frame: ellipseFrame(rx, ry, angle),
+          entranceIntermediate: true
+        });
       }
-      const block = new THREE.Mesh(
-        new THREE.BoxGeometry(pierWidth, blockHeight, pierDepth),
-        courseMaterial
-      );
-      block.name = `Inner wall | flush travertine ashlar pier ${i + 1} | course ${courseIndex + 1}`;
-      orientOnEllipse(block, frame, pierDepth);
-      block.position.y = PANEL_BOTTOM + courseIndex * courseHeight + courseHeight / 2;
-      block.castShadow = true;
-      block.receiveShadow = true;
-      block.userData = {
-        type: "flush travertine ashlar strengthening course",
-        finish: "alternating subtly toned Roman travertine ashlar",
-        pier: i + 1,
-        course: courseIndex + 1,
-        courseCount,
-        construction: "individual full-depth ashlar block, flush with tufa wall faces"
-      };
-      group.add(block);
     }
   }
+
+  // Use instancing for the repeated stonework: the 72 structural piers remain
+  // detailed without adding more than three draw calls per arcade storey.
+  const dummy = new THREE.Object3D();
+  const basisFor = frame => new THREE.Matrix4().makeBasis(
+    frame.tangent,
+    new THREE.Vector3(0, 1, 0),
+    frame.inward
+  );
+  const setInstance = (mesh, slot, frame, y, verticalScale = 1) => {
+    dummy.position.copy(frame.point);
+    dummy.position.y = y;
+    dummy.quaternion.setFromRotationMatrix(basisFor(frame));
+    // Reset scale for every instance: the first/last pier courses are
+    // extended to the exact bearing datums, while all intermediate courses
+    // retain their recessed horizontal mortar joints.
+    dummy.scale.set(1, verticalScale, 1);
+    dummy.updateMatrix();
+    mesh.setMatrixAt(slot, dummy.matrix);
+  };
+
+  // The first-storey pier feet must pass through the full height of the
+  // annular bearing ring. A shallow 0.20 m overlap left the dressed-stone
+  // plinths visually perched on the ring's top face.
+  const isFirstStorey = options.restoreEntranceIntermediatePiers !== true;
+  const pierFootHeight = isFirstStorey ? RING_BASE_HEIGHT + 0.12 : 1.08;
+  const pierFootCenterY = isFirstStorey
+    ? RING_BASE_BOTTOM + pierFootHeight / 2
+    : PANEL_BOTTOM + 0.34;
+  const foot = new THREE.InstancedMesh(
+    new THREE.BoxGeometry(pierWidth + 0.12, pierFootHeight, pierDepth + 0.12),
+    material,
+    supports.length
+  );
+  foot.name = "Inner wall | projecting travertine pier base plinths";
+  supports.forEach(({ frame }, slot) => setInstance(foot, slot, frame, pierFootCenterY));
+  foot.instanceMatrix.needsUpdate = true;
+  foot.castShadow = true;
+  foot.receiveShadow = true;
+  foot.userData = {
+    type: "projecting travertine pier plinths",
+    count: supports.length,
+    construction: "stepped ashlar bases keyed into the continuous annular bearing ring"
+  };
+  group.add(foot);
+
+  // The two intermediate piers above each cardinal entrance stand over the
+  // solid spandrel masonry above the lower portal arch, not over a ground
+  // pier. Give that load a visible stepped bearing spread: two full-depth
+  // travertine corbel courses widen at the wall and reduce into the pier.
+  // This is a transfer detail, not an extension of the doorway jambs, and it
+  // leaves the lower three-bay entrance throat completely unobstructed.
+  const entranceTransferSupports = supports.filter(support => support.entranceIntermediate);
+  if (entranceTransferSupports.length) {
+    const addTransferCourse = (name, width, height, depth, y) => {
+      const course = new THREE.InstancedMesh(
+        new THREE.BoxGeometry(width, height, depth),
+        material,
+        entranceTransferSupports.length
+      );
+      course.name = name;
+      entranceTransferSupports.forEach(({ frame }, slot) => setInstance(course, slot, frame, y));
+      course.instanceMatrix.needsUpdate = true;
+      course.castShadow = true;
+      course.receiveShadow = true;
+      course.userData = {
+        type: "stepped travertine entrance-pier transfer corbel",
+        count: entranceTransferSupports.length,
+        construction: "two-course full-depth corbel spreads upper intermediate pier load into the solid masonry spandrel above the lower entrance arch"
+      };
+      group.add(course);
+    };
+
+    addTransferCourse(
+      "Inner wall | cardinal entrance intermediate-pier lower transfer corbels",
+      pierWidth + 0.62,
+      0.48,
+      pierDepth + 0.82,
+      PANEL_BOTTOM + 0.34
+    );
+    addTransferCourse(
+      "Inner wall | cardinal entrance intermediate-pier upper transfer corbels",
+      pierWidth + 0.30,
+      0.42,
+      pierDepth + 0.48,
+      PANEL_BOTTOM + 0.72
+    );
+  }
+
+  const shaft = new THREE.InstancedMesh(
+    new THREE.BoxGeometry(pierWidth, courseHeight - courseGap, pierDepth),
+    material,
+    supports.length * courseCount
+  );
+  shaft.name = "Inner wall | projecting travertine pier ashlar shafts";
+  let shaftSlot = 0;
+  for (const support of supports) {
+    for (let courseIndex = 0; courseIndex < courseCount; courseIndex++) {
+      const terminalCourse = courseIndex === 0 || courseIndex === courseCount - 1;
+      const fullCourseScale = courseHeight / (courseHeight - courseGap);
+      const firstCourseHeight = courseHeight + (PANEL_BOTTOM - RING_BASE_BOTTOM);
+      const firstCourseCenterY = (RING_BASE_BOTTOM + PANEL_BOTTOM + courseHeight) / 2;
+      setInstance(
+        shaft,
+        shaftSlot,
+        support.frame,
+        courseIndex === 0
+          ? firstCourseCenterY
+          : PANEL_BOTTOM + courseIndex * courseHeight + courseHeight / 2,
+        courseIndex === 0
+          ? firstCourseHeight / (courseHeight - courseGap)
+          : terminalCourse ? fullCourseScale : 1
+      );
+      shaft.setColorAt(
+        shaftSlot,
+        new THREE.Color().setScalar(courseIndex % 2 === 0 ? 0.94 : 1.025)
+      );
+      shaftSlot++;
+    }
+  }
+  shaft.instanceMatrix.needsUpdate = true;
+  if (shaft.instanceColor) shaft.instanceColor.needsUpdate = true;
+  shaft.castShadow = true;
+  shaft.receiveShadow = true;
+  shaft.userData = {
+    type: "projecting travertine structural pier ashlar",
+    finish: "eight alternating dressed travertine block courses; recessed joints between courses, with bottom and top terminal courses closed flush to their bearing datums",
+    count: supports.length,
+    courseCount,
+    construction: "thickened full-height load-bearing piers keyed into the receiving wall; terminal ashlar courses close flush to the continuous base and upper bearing course, while recessed joints remain only between courses; second-storey entrance piers restore the two missing intermediate arch bearings at every cardinal portal"
+  };
+  group.add(shaft);
+
+  // Three shallow, stepped travertine courses form a readable impost
+  // profile at each arch springing instead of one oversized plain block.
+  const impostCourses = [
+    { name: "lower neck", width: pierWidth + 0.08, depth: pierDepth + 0.08, height: 0.16, y: PANEL_BOTTOM + STANDARD_SPRING - 0.40 },
+    { name: "projecting echinus", width: pierWidth + 0.30, depth: pierDepth + 0.30, height: 0.28, y: PANEL_BOTTOM + STANDARD_SPRING - 0.18 },
+    { name: "upper abacus", width: pierWidth + 0.46, depth: pierDepth + 0.46, height: 0.16, y: PANEL_BOTTOM + STANDARD_SPRING + 0.04 }
+  ];
+  for (const course of impostCourses) {
+    const impost = new THREE.InstancedMesh(
+      new THREE.BoxGeometry(course.width, course.height, course.depth),
+      material,
+      supports.length
+    );
+    impost.name = "Inner wall | travertine pier impost " + course.name;
+    supports.forEach(({ frame }, slot) => setInstance(impost, slot, frame, course.y));
+    impost.instanceMatrix.needsUpdate = true;
+    impost.castShadow = true;
+    impost.receiveShadow = true;
+    impost.userData = {
+      type: "stepped travertine arch impost course",
+      count: supports.length,
+      construction: "distinct dressed-stone bearing course in a three-step arch springing capital"
+    };
+    group.add(impost);
+  }
+
+  // Engaged Roman-order columns give each arcade pier a legible profile.
+  // Their fluted shafts project from both wall faces while remaining embedded
+  // in the structural pier, so they read as attached columns rather than props.
+  const columnFaces = supports.flatMap(({ frame }) => [-1, 1].map(side => ({ frame, side })));
+  const columnHeight = pierHeight - 1.60;
+  const columnRadius = 0.92;
+  const columnDepth = pierDepth / 2 - columnRadius * 0.5; // thicken the engaged pillars while keeping them keyed into the pier faces
+  const columnMaterial = material.clone();
+  columnMaterial.color.multiplyScalar(1.08);
+  columnMaterial.roughness = 0.88;
+
+  const flutedColumnGeometry = new THREE.CylinderGeometry(
+    columnRadius * 0.94,
+    columnRadius,
+    columnHeight,
+    48,
+    12,
+    false
+  );
+  // Cut twelve shallow longitudinal channels into the shaft. This modifies
+  // actual geometry (not a painted stripe), so the flutes catch directional light.
+  const columnPositions = flutedColumnGeometry.attributes.position;
+  for (let vertex = 0; vertex < columnPositions.count; vertex++) {
+    const x = columnPositions.getX(vertex);
+    const z = columnPositions.getZ(vertex);
+    const angle = Math.atan2(z, x);
+    const radius = Math.hypot(x, z);
+    const flute = 1 - 0.17 * (0.5 + 0.5 * Math.cos(angle * 12));
+    const scale = (radius * flute) / Math.max(radius, 1e-6);
+    columnPositions.setXYZ(vertex, x * scale, columnPositions.getY(vertex), z * scale);
+  }
+  columnPositions.needsUpdate = true;
+  flutedColumnGeometry.computeVertexNormals();
+  flutedColumnGeometry.computeBoundingBox();
+  flutedColumnGeometry.computeBoundingSphere();
+
+  const makeColumnInstances = (name, geometry, y, count = columnFaces.length) => {
+    const mesh = new THREE.InstancedMesh(geometry, columnMaterial, count);
+    mesh.name = name;
+    columnFaces.forEach(({ frame, side }, slot) => {
+      dummy.position.copy(frame.point)
+        .addScaledVector(frame.normal, side * columnDepth);
+      dummy.position.y = y;
+      dummy.quaternion.identity();
+      dummy.updateMatrix();
+      mesh.setMatrixAt(slot, dummy.matrix);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    mesh.userData = {
+      type: "engaged Roman-order travertine column component",
+      count,
+      construction: "twelve-flute stone shaft, keyed into the projecting arcade pier on both faces"
+    };
+    group.add(mesh);
+  };
+
+  makeColumnInstances(
+    "Inner wall | twelve-flute engaged column shafts",
+    flutedColumnGeometry,
+    PANEL_BOTTOM + 0.80 + columnHeight / 2
+  );
+  makeColumnInstances(
+    "Inner wall | engaged column bases",
+    new THREE.CylinderGeometry(0.86, 0.92, 0.46, 48, 1, false),
+    PANEL_BOTTOM + 0.65
+  );
+  makeColumnInstances(
+    "Inner wall | engaged column neck rings",
+    new THREE.CylinderGeometry(0.78, 0.78, 0.18, 48, 1, false),
+    PANEL_BOTTOM + 0.94
+  );
+  makeColumnInstances(
+    "Inner wall | engaged column necking rings",
+    new THREE.CylinderGeometry(0.80, 0.80, 0.12, 48, 1, false),
+    STORY_TOP - 0.75
+  );
+  makeColumnInstances(
+    "Inner wall | engaged column flared capitals",
+    new THREE.CylinderGeometry(1.00, 0.80, 0.30, 48, 1, false),
+    STORY_TOP - 0.53
+  );
+  makeColumnInstances(
+    "Inner wall | engaged column abaci",
+    new THREE.CylinderGeometry(1.08, 1.00, 0.14, 48, 1, false),
+    STORY_TOP - 0.31
+  );
+
+  // Roman Composite-inspired capital enrichment: two tiers of pointed
+  // acanthus leaves, paired corner volutes and a layered projecting cornice.
+  // The relief is repeated on both exposed faces of every engaged column.
+  const leafShape = new THREE.Shape();
+  leafShape.moveTo(0, 0);
+  leafShape.quadraticCurveTo(-0.19, 0.20, -0.14, 0.47);
+  leafShape.quadraticCurveTo(-0.10, 0.62, 0, 0.72);
+  leafShape.quadraticCurveTo(0.10, 0.62, 0.14, 0.47);
+  leafShape.quadraticCurveTo(0.19, 0.20, 0, 0);
+  const leafGeometry = new THREE.ExtrudeGeometry(leafShape, {
+    depth: 0.075,
+    bevelEnabled: true,
+    bevelSegments: 2,
+    steps: 1,
+    bevelSize: 0.025,
+    bevelThickness: 0.025,
+    curveSegments: 8
+  });
+  leafGeometry.translate(0, 0, -0.0375);
+  const leafInstances = new THREE.InstancedMesh(
+    leafGeometry,
+    columnMaterial,
+    columnFaces.length * 10
+  );
+  leafInstances.name = "Inner wall | paired tiers of carved acanthus capital leaves";
+  let leafSlot = 0;
+  for (const { frame, side } of columnFaces) {
+    const faceNormal = frame.normal.clone().multiplyScalar(side);
+    const faceTangent = frame.tangent.clone().multiplyScalar(side);
+    const faceBasis = new THREE.Matrix4().makeBasis(
+      faceTangent,
+      new THREE.Vector3(0, 1, 0),
+      faceNormal
+    );
+    const faceQuaternion = new THREE.Quaternion().setFromRotationMatrix(faceBasis);
+    for (let tier = 0; tier < 2; tier++) {
+      for (let leaf = 0; leaf < 5; leaf++) {
+        const x = (leaf - 2) * 0.34 + (tier === 1 ? 0.17 : 0);
+        const angle = (leaf - 2) * 0.10;
+        dummy.position.copy(frame.point)
+          .addScaledVector(frame.normal, side * (columnDepth + columnRadius + 0.045))
+          .addScaledVector(faceTangent, x);
+        dummy.position.y = STORY_TOP - 0.96 + tier * 0.34;
+        dummy.rotation.set(0, 0, angle);
+        dummy.quaternion.copy(faceQuaternion).multiply(
+          new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), angle)
+        );
+        dummy.scale.set(1, tier === 0 ? 0.92 : 0.82, 1);
+        dummy.updateMatrix();
+        leafInstances.setMatrixAt(leafSlot++, dummy.matrix);
+      }
+    }
+  }
+  leafInstances.count = leafSlot;
+  leafInstances.instanceMatrix.needsUpdate = true;
+  leafInstances.castShadow = true;
+  leafInstances.receiveShadow = true;
+  group.add(leafInstances);
+
+  // Paired spiral volutes sit at the outer corners of each capital, above
+  // the foliage, as a clear Composite-order silhouette from oblique views.
+  const voluteGeometry = new THREE.TorusGeometry(0.22, 0.075, 10, 24);
+  const volutes = new THREE.InstancedMesh(
+    voluteGeometry,
+    columnMaterial,
+    columnFaces.length * 2
+  );
+  volutes.name = "Inner wall | paired Composite capital corner volutes";
+  let voluteSlot = 0;
+  for (const { frame, side } of columnFaces) {
+    const faceNormal = frame.normal.clone().multiplyScalar(side);
+    const faceTangent = frame.tangent.clone().multiplyScalar(side);
+    const basis = new THREE.Matrix4().makeBasis(
+      faceTangent,
+      new THREE.Vector3(0, 1, 0),
+      faceNormal
+    );
+    const quaternion = new THREE.Quaternion().setFromRotationMatrix(basis);
+    for (const corner of [-1, 1]) {
+      dummy.position.copy(frame.point)
+        .addScaledVector(frame.normal, side * (columnDepth + columnRadius + 0.09))
+        .addScaledVector(faceTangent, corner * 0.49);
+      dummy.position.y = STORY_TOP - 0.39;
+      dummy.quaternion.copy(quaternion);
+      dummy.scale.set(1, 1, 0.65);
+      dummy.updateMatrix();
+      volutes.setMatrixAt(voluteSlot++, dummy.matrix);
+    }
+  }
+  volutes.instanceMatrix.needsUpdate = true;
+  volutes.castShadow = true;
+  volutes.receiveShadow = true;
+  group.add(volutes);
+
+  // One continuous profiled stone cornice replaces the former stack of
+  // rectangular blocks. Its section is drawn in radial-depth/elevation and
+  // extruded across the pier width, giving a real ovolo, fascia, corona and
+  // crowning cyma silhouette. Each face gets its own mirrored radial basis.
+  const corniceWidth = 2.22;
+  const corniceProfile = new THREE.Shape();
+  corniceProfile.moveTo(-0.88, 0.00);
+  corniceProfile.lineTo(0.88, 0.00);
+  corniceProfile.lineTo(0.96, 0.10);
+  corniceProfile.lineTo(0.96, 0.20);
+  corniceProfile.lineTo(0.86, 0.27);
+  corniceProfile.lineTo(0.80, 0.34);
+  corniceProfile.lineTo(0.80, 0.43);
+  corniceProfile.lineTo(0.94, 0.49);
+  corniceProfile.lineTo(0.94, 0.59);
+  corniceProfile.lineTo(0.82, 0.66);
+  corniceProfile.lineTo(0.76, 0.75);
+  corniceProfile.lineTo(0.90, 0.82);
+  corniceProfile.lineTo(0.90, 0.91);
+  corniceProfile.lineTo(0.76, 0.98);
+  corniceProfile.lineTo(-0.76, 0.98);
+  corniceProfile.closePath();
+  const corniceGeometry = new THREE.ExtrudeGeometry(corniceProfile, {
+    depth: corniceWidth,
+    bevelEnabled: true,
+    bevelSegments: 3,
+    steps: 1,
+    bevelSize: 0.035,
+    bevelThickness: 0.035,
+    curveSegments: 8
+  });
+  // Centre the extrusion over the column/pier axis.
+  corniceGeometry.translate(0, 0, -corniceWidth / 2);
+  const cornice = new THREE.InstancedMesh(
+    corniceGeometry,
+    columnMaterial,
+    columnFaces.length
+  );
+  cornice.name = "Inner wall | continuous moulded Roman cornice with ovolo fascia corona and cyma";
+  columnFaces.forEach(({ frame, side }, slot) => {
+    const faceNormal = frame.normal.clone().multiplyScalar(side);
+    const faceTangent = frame.tangent.clone().multiplyScalar(side);
+    // Local X is the outward radial direction, Y is vertical, and Z follows
+    // the local tangent. This mirrors the profile correctly on both faces.
+    const faceBasis = new THREE.Matrix4().makeBasis(
+      faceNormal,
+      new THREE.Vector3(0, 1, 0),
+      faceTangent
+    );
+    dummy.position.copy(frame.point)
+      .addScaledVector(frame.normal, side * columnDepth);
+    dummy.position.y = STORY_TOP - 0.24;
+    dummy.quaternion.setFromRotationMatrix(faceBasis);
+    dummy.scale.set(1, 1, 1);
+    dummy.updateMatrix();
+    cornice.setMatrixAt(slot, dummy.matrix);
+  });
+  cornice.instanceMatrix.needsUpdate = true;
+  cornice.castShadow = true;
+  cornice.receiveShadow = true;
+  cornice.userData = {
+    type: "extruded profiled Roman stone cornice",
+    construction: "single continuous moulded section centred on the engaged pillar axis, with lower ovolo, recessed fascia, projecting corona and upper cyma; mirrored to the outward normal of each inner-wall face",
+    width: corniceWidth,
+    radialCentre: 0,
+    profileHeight: 0.98
+  };
+  group.add(cornice);
+
 }
 
 function addBrickArchRing(group, material, keystoneMaterial, rx, ry, angle, openingWidth, springY, rise, label, followEllipse = false) {
@@ -277,7 +769,15 @@ function addTravertineImposts(group, material, rx, ry, angle, openingWidth, spri
   }
 }
 
-function buildUpperStringcourse(group, material, rx, ry) {
+function buildUpperStringcourse(
+  group,
+  material,
+  rx,
+  ry,
+  height = CROWN_COURSE_HEIGHT,
+  onTop = false,
+  storeyLabel = "first-storey"
+) {
   // A restrained segmented travertine cornice caps the first-storey wall.
   // Short overlapping tangent blocks follow the ellipse without a faceted
   // oversized ring or a projecting ornamental balcony.
@@ -290,7 +790,7 @@ function buildUpperStringcourse(group, material, rx, ry) {
     // cornice. It ties the arcade panels and piers together before the next
     // storey rises from this level.
     const course = new THREE.Mesh(
-      new THREE.BoxGeometry(span, CROWN_COURSE_HEIGHT, WALL_DEPTH + 0.18),
+      new THREE.BoxGeometry(span, height, WALL_DEPTH + 0.18),
       material
     );
     const basis = new THREE.Matrix4().makeBasis(
@@ -298,14 +798,14 @@ function buildUpperStringcourse(group, material, rx, ry) {
     );
     course.quaternion.setFromRotationMatrix(basis);
     course.position.copy(frame.point);
-    course.position.y = PANEL_BOTTOM + STOREY_HEIGHT - CROWN_COURSE_HEIGHT / 2;
-    course.name = `Inner wall | first-storey travertine crown course | bay ${bay + 1}`;
+    course.position.y = PANEL_BOTTOM + STOREY_HEIGHT + (onTop ? height / 2 : -height / 2);
+    course.name = `Inner wall | ${storeyLabel} travertine crown course | bay ${bay + 1}`;
     course.castShadow = true;
     course.receiveShadow = true;
     course.userData = {
       type: "segmented travertine crown course",
-      height: CROWN_COURSE_HEIGHT,
-      construction: "taller continuous ring course between the first and second storeys"
+      height,
+      construction: "continuous travertine ring course over the arcade"
     };
     group.add(course);
   }
@@ -318,7 +818,7 @@ function addAshlarFaceJoints(group, rx, ry, angle, span, openingWidth, springY, 
   const panelHeight = STORY_TOP - PANEL_BOTTOM;
   const half = openingWidth / 2;
   const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
-  const courses = 8;
+  const courses = 9;
   const courseHeight = panelHeight / courses;
   const mapPoint = (x, y, side) => {
     const a = followEllipse ? angle + x / tangentRadius : angle;
@@ -361,7 +861,7 @@ function addAshlarFaceJoints(group, rx, ry, angle, span, openingWidth, springY, 
         const t = (y - springY) / rise;
         openingHalf = half * Math.sqrt(Math.max(0, 1 - t * t));
       }
-      const seam = 0.055;
+      const seam = 0.038;
       strip(-span/2, -openingHalf, y-seam/2, y+seam/2, side, "bed course " + course + " left");
       strip(openingHalf, span/2, y-seam/2, y+seam/2, side, "bed course " + course + " right");
     }
@@ -371,8 +871,8 @@ function addAshlarFaceJoints(group, rx, ry, angle, span, openingWidth, springY, 
     for (let course = 0; course < courses; course++) {
       const y0 = course * courseHeight + 0.035;
       const y1 = (course + 1) * courseHeight - 0.035;
-      const offset = course % 2 ? 1.30 : 0;
-      for (let x = -span/2 + 1.05 + offset; x < span/2 - 0.25; x += 2.6) {
+      const offset = course % 2 ? 0.85 : 0;
+      for (let x = -span/2 + 0.78 + offset; x < span/2 - 0.25; x += 1.7) {
         const ax = Math.abs(x);
         let openingTop = 0;
         if (ax < half) {
@@ -380,7 +880,7 @@ function addAshlarFaceJoints(group, rx, ry, angle, span, openingWidth, springY, 
           openingTop = springY + rise * Math.sqrt(Math.max(0, 1 - ratio * ratio));
         }
         const start = Math.max(y0, openingTop + 0.045);
-        strip(x-0.028, x+0.028, start, y1, side, "staggered vertical joint " + course + " " + x.toFixed(2));
+        strip(x-0.020, x+0.020, start, y1, side, "staggered vertical joint " + course + " " + x.toFixed(2));
       }
     }
   }
@@ -467,7 +967,7 @@ function makeOpenArchPanel(group, material, brickMaterial, impostMaterial, rx, r
   };
   group.add(panel);
   const mortar = material.clone();
-  if (mortar.color) mortar.color.set(0x382b20);
+  if (mortar.color) mortar.color.set(0x5d6260);
   mortar.roughness = 1;
   mortar.side = THREE.DoubleSide;
   addAshlarFaceJoints(group, rx, ry, angle, span, openingWidth, springY, rise, label, followEllipse, mortar);
@@ -476,7 +976,8 @@ function makeOpenArchPanel(group, material, brickMaterial, impostMaterial, rx, r
   return panel;
 }
 
-function buildFirstStoreyArches(group, materials, rx, ry) {
+function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
+  const useStandardArchesAtEntrances = options.useStandardArchesAtEntrances === true;
   // Cardinal axes fall on bay centres. A three-bay portal is therefore
   // required to keep its centre on the stair axis and its two outer piers
   // on the half-bay radial-partition axes.
@@ -491,21 +992,24 @@ function buildFirstStoreyArches(group, materials, rx, ry) {
   });
 
   for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
-    if (entranceBaySet.has(bay)) continue;
+    if (!useStandardArchesAtEntrances && entranceBaySet.has(bay)) continue;
     const angle = bay * BAY_ANGLE;
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
     // A small positive overlap closes seams caused by tangent-oriented
     // panels following an ellipse rather than a perfect circle.
     const span = tangentRadius * BAY_ANGLE + 0.10;
     const openingWidth = span * 0.74 + ARCH_OPENING_EXPANSION * 2;
+    const bayTufa = materials.tufa.clone();
+    const bayTone = 0.965 + ((bay * 7 + 2) % 9) * 0.009;
+    bayTufa.color.multiplyScalar(bayTone);
     makeOpenArchPanel(
-      group, materials.tufa, materials.brick, materials.pale, rx, ry, angle, span, openingWidth,
+      group, bayTufa, materials.brick, materials.pale, rx, ry, angle, span, openingWidth,
       STANDARD_SPRING, STANDARD_RISE + ARCH_OPENING_EXPANSION,
       `Inner wall base | first storey | standard open arch | bay ${bay + 1}`
     );
   }
 
-  for (const entrance of entranceSpecs) {
+  if (!useStandardArchesAtEntrances) for (const entrance of entranceSpecs) {
     const angle = entrance.axis;
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
     const span = tangentRadius * BAY_ANGLE * 3 + 0.10;
@@ -513,66 +1017,162 @@ function buildFirstStoreyArches(group, materials, rx, ry) {
     // adjacent standard panels a clean shared boundary. Keep a generous
     // masonry shoulder on both sides of the clear stair throat.
     const openingWidth = span * 0.52 + ARCH_OPENING_EXPANSION * 2;
+    const entranceTufa = materials.tufa.clone();
+    entranceTufa.color.multiplyScalar(0.985 + entrance.index * 0.012);
     makeOpenArchPanel(
-      group, materials.tufa, materials.brick, materials.pale, rx, ry, angle, span, openingWidth,
+      group, entranceTufa, materials.brick, materials.pale, rx, ry, angle, span, openingWidth,
       ENTRANCE_SPRING, ENTRANCE_RISE + ARCH_OPENING_EXPANSION,
       `Inner wall base | first storey | enlarged cardinal entrance arch ${entrance.index + 1}`,
       true
     );
   }
 
-  buildUpperStringcourse(group, materials.pale, rx, ry);
+  buildUpperStringcourse(
+    group,
+    options.upperCourseMaterial ?? materials.pale,
+    rx,
+    ry,
+    options.upperCourseHeight ?? CROWN_COURSE_HEIGHT,
+    options.upperCourseOnTop === true,
+    options.storeyLabel ?? "first-storey"
+  );
 }
 
 
 
-const ATTIC_HEIGHT = 7.8;
-const ATTIC_BAND_HEIGHT = 0.58;
-const ATTIC_WALL_BOTTOM = PANEL_BOTTOM + STOREY_HEIGHT * 2;
+const ATTIC_HEIGHT = 12;
+const SECOND_STOREY_TOP_COURSE_EXTRA_HEIGHT = 0.8;
+const SECOND_STOREY_COMBINED_PADDING_HEIGHT = SECOND_STOREY_PADDING_HEIGHT + SECOND_STOREY_TOP_COURSE_EXTRA_HEIGHT;
+const ATTIC_WALL_BOTTOM = PANEL_BOTTOM + STOREY_HEIGHT * 2 + SECOND_STOREY_COMBINED_PADDING_HEIGHT;
 const ATTIC_LEVEL_SPLIT = ATTIC_WALL_BOTTOM + ATTIC_HEIGHT * 0.52;
-const ATTIC_BODY_BOTTOM = ATTIC_WALL_BOTTOM + ATTIC_BAND_HEIGHT;
-const ATTIC_LEVEL_ONE_TOP = ATTIC_LEVEL_SPLIT - ATTIC_BAND_HEIGHT / 2;
-const ATTIC_LEVEL_TWO_BOTTOM = ATTIC_LEVEL_SPLIT + ATTIC_BAND_HEIGHT / 2;
-const ATTIC_BODY_TOP = ATTIC_WALL_BOTTOM + ATTIC_HEIGHT - ATTIC_BAND_HEIGHT;
-const ATTIC_WINDOW_WIDTH = 1.12;
-const ATTIC_WINDOW_HEIGHT = 1.58;
-const ATTIC_LEVEL_ONE_BODY_HEIGHT = ATTIC_LEVEL_ONE_TOP - ATTIC_BODY_BOTTOM;
-const ATTIC_WINDOW_BOTTOM = ATTIC_BODY_BOTTOM + (ATTIC_LEVEL_ONE_BODY_HEIGHT - ATTIC_WINDOW_HEIGHT) / 2;
-const ATTIC_WINDOW_GROUP_SIZE = 4;
-const ATTIC_WINDOW_GAP_SIZE = 4;
+const ATTIC_BODY_BOTTOM = ATTIC_WALL_BOTTOM;
+const ATTIC_LEVEL_ONE_TOP = ATTIC_LEVEL_SPLIT;
+const ATTIC_LEVEL_TWO_BOTTOM = ATTIC_LEVEL_SPLIT;
+const ATTIC_BODY_TOP = ATTIC_WALL_BOTTOM + ATTIC_HEIGHT;
+const ATTIC_LEVEL_ONE_WINDOW_HEIGHT = 2.7;
+const ATTIC_LEVEL_TWO_WINDOW_WIDTH = 1;
+const ATTIC_LEVEL_TWO_WINDOW_HEIGHT = 2.5;
 
-// Ten repeating groups of four windows, separated by four solid bays.
-// This produces a clear grouped rhythm around the 80-bay inner wall.
-function isAtticWindowBay(bay) {
-  return bay % (ATTIC_WINDOW_GROUP_SIZE + ATTIC_WINDOW_GAP_SIZE) < ATTIC_WINDOW_GROUP_SIZE;
+// One arched opening, followed by one uninterrupted masonry bay.
+// This is a repeating one-plus-one rhythm, not a grouped window pattern.
+function isAtticLowerArchBay(bay) {
+  return bay % 2 === 0;
 }
 
-function buildAtticBearingCourse(group, material, rx, ry, y, height, label) {
-  // Full-depth segmented elliptical courses tie both attic levels into
-  // one load-bearing wall and clearly mark the level transition.
-  for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
-    const angle = bay * BAY_ANGLE;
-    const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
-    const span = tangentRadius * BAY_ANGLE + 0.16;
-    const frame = ellipseFrame(rx, ry, angle);
-    const course = new THREE.Mesh(
-      new THREE.BoxGeometry(span, height, WALL_DEPTH + 0.22),
-      material
-    );
+// Attic masonry finish: shallow, staggered ashlar joints are laid on both
+// faces of each full-depth panel. Courses terminate at the true window profile,
+ // preserving the through-openings and their exposed reveals. The treatment
+// follows the masonry legibility in the repository's interior/cutaway and
+// structural-section references without changing the established wall geometry.
+function addAtticAshlarJoints(group, rx, ry, bay, options) {
+  const frame = ellipseFrame(rx, ry, bay * BAY_ANGLE);
+  const span = options.span;
+  const bottom = options.bottom;
+  const wallHeight = options.top - bottom;
+  const windowWidth = options.hasWindow ? options.windowWidth : 0;
+  const windowHeight = options.hasWindow ? options.windowHeight : 0;
+  const windowBottom = options.hasWindow ? options.windowBottom : 0;
+  const localBottom = windowBottom - bottom;
+  const localTop = localBottom + windowHeight;
+  const radius = windowWidth / 2;
+  const archSpring = localTop - radius;
+  const archTop = options.archTop === true;
+  const courseCount = 5;
+  const courseHeight = wallHeight / courseCount;
+  const halfSpan = span / 2;
+  // Bed joints run across the full bay and therefore read strongly even
+  // when fine; keep them softer. Vertical perpends are shorter and need a
+  // slightly broader, darker cut to remain legible at normal viewing distance.
+  const bedSeamWidth = 0.030;
+  const perpendSeamWidth = 0.068;
+  const makeJointMaterial = (color, opacity) => new THREE.MeshStandardMaterial({
+    color,
+    roughness: 1,
+    side: THREE.DoubleSide,
+    transparent: true,
+    opacity,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -1
+  });
+  const bedMaterial = makeJointMaterial(0x817667, 0.70);
+  const perpendMaterial = makeJointMaterial(0x62584c, 0.90);
+
+  const openingHalfAtY = y => {
+    if (!options.hasWindow || y < localBottom || y > localTop) return 0;
+    if (!archTop || y <= archSpring) return radius;
+    const t = THREE.MathUtils.clamp((y - archSpring) / radius, 0, 1);
+    return radius * Math.sqrt(Math.max(0, 1 - t * t));
+  };
+  const openingTopAtX = x => {
+    if (!options.hasWindow || Math.abs(x) > radius) return 0;
+    if (!archTop) return localTop;
+    return archSpring + Math.sqrt(Math.max(0, radius * radius - x * x));
+  };
+
+  for (const side of [-1, 1]) {
+    // Offset outside the panel faces: placing these planes inside the
+    // extrusion makes the masonry surface occlude every joint.
+    const z = side > 0 ? -0.035 : WALL_DEPTH + 0.035;
+    const bedVertices = [];
+    const perpendVertices = [];
+    const quad = (vertices, x0, x1, y0, y1) => {
+      if (x1 - x0 < 0.06 || y1 - y0 < 0.012) return;
+      vertices.push(
+        x0,y0,z, x1,y0,z, x1,y1,z,
+        x0,y0,z, x1,y1,z, x0,y1,z
+      );
+    };
+
+    // Horizontal bed joints form broad masonry courses but break around
+    // window jambs and follow the semicircular crown of arched lower lights.
+    for (let course = 1; course < courseCount; course++) {
+      const y = course * courseHeight;
+      const openingHalf = openingHalfAtY(y);
+      const y0 = y - bedSeamWidth / 2;
+      const y1 = y + bedSeamWidth / 2;
+      quad(bedVertices, -halfSpan, -openingHalf, y0, y1);
+      quad(bedVertices, openingHalf, halfSpan, y0, y1);
+    }
+
+    // Vertical perpends are staggered by course. Where a joint aligns with
+    // a window, it resumes only above that opening's actual crown or lintel.
+    for (let course = 0; course < courseCount; course++) {
+      const y0 = course * courseHeight + 0.045;
+      const y1 = (course + 1) * courseHeight - 0.045;
+      const offset = course % 2 ? 0.78 : 0;
+      for (let x = -halfSpan + 0.95 + offset; x < halfSpan - 0.35; x += 1.45) {
+        const start = Math.max(y0, openingTopAtX(x) + 0.035);
+        quad(perpendVertices, x - perpendSeamWidth / 2, x + perpendSeamWidth / 2, start, y1);
+      }
+    }
+
     const basis = new THREE.Matrix4().makeBasis(
       frame.tangent, new THREE.Vector3(0, 1, 0), frame.inward
     );
-    course.quaternion.setFromRotationMatrix(basis);
-    course.position.copy(frame.point);
-    course.position.y = y;
-    course.name = `Inner wall | attic ${label} | bay ${bay + 1}`;
-    course.castShadow = true;
-    course.receiveShadow = true;
-    course.userData = {
-      type: "full-depth attic masonry bearing course",
-      construction: "overlapping segmented elliptical ring course, structurally tied to the arcade"
+    const addJointMesh = (vertices, material, kind) => {
+      if (!vertices.length) return;
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
+      geometry.computeVertexNormals();
+      const joints = new THREE.Mesh(geometry, material);
+      joints.quaternion.setFromRotationMatrix(basis);
+      joints.position.copy(frame.point).addScaledVector(frame.normal, WALL_DEPTH / 2);
+      joints.position.y = bottom;
+      joints.name = `Inner wall | attic ashlar ${kind} joints | bay ${bay + 1} | ${side > 0 ? "outer" : "inner"} face`;
+      joints.userData = {
+        type: `staggered attic ashlar ${kind} joints`,
+        construction: "shallow face joints in five masonry courses, interrupted at genuine through-window openings",
+        face: side,
+        courseCount
+      };
+      joints.castShadow = false;
+      joints.receiveShadow = true;
+      group.add(joints);
     };
-    group.add(course);
+    addJointMesh(bedVertices, bedMaterial, "bed");
+    addJointMesh(perpendVertices, perpendMaterial, "perpend");
   }
 }
 
@@ -585,26 +1185,55 @@ function buildAtticLevelBay(group, materials, rx, ry, bay, options = {}) {
   const top = options.top;
   const wallHeight = top - bottom;
   const hasWindow = options.hasWindow === true;
+  const windowWidth = options.windowWidth ?? ATTIC_LEVEL_TWO_WINDOW_WIDTH;
+  const windowHeight = options.windowHeight ?? ATTIC_LEVEL_TWO_WINDOW_HEIGHT;
+  const windowBottom = options.windowBottom ?? (bottom + (wallHeight - windowHeight) / 2);
   const halfWidth = span / 2;
 
   const shape = new THREE.Shape();
-  shape.moveTo(-halfWidth, 0);
-  shape.lineTo(-halfWidth, wallHeight);
-  shape.lineTo(halfWidth, wallHeight);
-  shape.lineTo(halfWidth, 0);
+  if (options.triangleSide === "opening-right") {
+    // Left boundary wedge: its diagonal hypotenuse slopes down toward the gap.
+    shape.moveTo(-halfWidth, 0);
+    shape.lineTo(-halfWidth, wallHeight);
+    shape.lineTo(halfWidth, 0);
+  } else if (options.triangleSide === "opening-left") {
+    // Right boundary wedge mirrors the left and presents its hypotenuse to the gap.
+    shape.moveTo(halfWidth, 0);
+    shape.lineTo(halfWidth, wallHeight);
+    shape.lineTo(-halfWidth, 0);
+  } else {
+    shape.moveTo(-halfWidth, 0);
+    shape.lineTo(-halfWidth, wallHeight);
+    shape.lineTo(halfWidth, wallHeight);
+    shape.lineTo(halfWidth, 0);
+  }
   shape.closePath();
 
   if (hasWindow) {
-    const windowLeft = -ATTIC_WINDOW_WIDTH / 2;
-    const windowRight = ATTIC_WINDOW_WIDTH / 2;
-    const windowBottom = ATTIC_WINDOW_BOTTOM - bottom;
-    const windowTop = windowBottom + ATTIC_WINDOW_HEIGHT;
+    const windowLeft = -windowWidth / 2;
+    const windowRight = windowWidth / 2;
+    const windowTop = windowBottom - bottom + windowHeight;
     const opening = new THREE.Path();
-    opening.moveTo(windowLeft, windowBottom);
-    opening.lineTo(windowRight, windowBottom);
-    opening.lineTo(windowRight, windowTop);
-    opening.lineTo(windowLeft, windowTop);
-    opening.closePath();
+    const localBottom = windowBottom - bottom;
+    const localTop = localBottom + windowHeight;
+    if (options.archTop === true) {
+      // Narrow arched lights: straight jambs rise to the spring line,
+      // then a shallow semicircular crown closes the opening.
+      const radius = windowWidth / 2;
+      const springY = localTop - radius;
+      opening.moveTo(windowLeft, localBottom);
+      opening.lineTo(windowRight, localBottom);
+      opening.lineTo(windowRight, springY);
+      opening.absarc(0, springY, radius, 0, Math.PI, false);
+      opening.lineTo(windowLeft, localBottom);
+      opening.closePath();
+    } else {
+      opening.moveTo(windowLeft, localBottom);
+      opening.lineTo(windowRight, localBottom);
+      opening.lineTo(windowRight, localTop);
+      opening.lineTo(windowLeft, localTop);
+      opening.closePath();
+    }
     shape.holes.push(opening);
   }
 
@@ -613,35 +1242,58 @@ function buildAtticLevelBay(group, materials, rx, ry, bay, options = {}) {
   const geometry = new THREE.ExtrudeGeometry(shape, {
     depth: WALL_DEPTH,
     bevelEnabled: false,
-    curveSegments: 2,
+    // More curve subdivisions keep the small semicircular window crowns smooth.
+    curveSegments: options.archTop === true ? 18 : 2,
     steps: 1
   });
-  const panel = new THREE.Mesh(geometry, materials.brick);
+  // Subtle deterministic block-to-block tone variation gives the neutral
+  // stone attic the irregularity of dressed masonry without changing its form.
+  const panelMaterial = (materials.attic ?? materials.brick).clone();
+  const tone = 0.965 + ((bay * 17 + (options.level === 2 ? 3 : 0)) % 8) * 0.009;
+  if (panelMaterial.color) panelMaterial.color.multiplyScalar(tone);
+  panelMaterial.roughness = 0.94;
+  const panel = new THREE.Mesh(geometry, panelMaterial);
   orientOnEllipse(panel, frame, WALL_DEPTH);
   panel.position.y = bottom;
-  panel.name = hasWindow
-    ? `Inner wall | level 1 grouped attic window bay ${bay + 1}`
-    : `Inner wall | attic solid masonry bay ${bay + 1} | level ${options.level}`;
+  panel.name = options.triangleSide
+    ? `Inner wall | northern broken-opening triangular end wall | bay ${bay + 1} | level ${options.level}`
+    : hasWindow
+      ? `Inner wall | lower attic arched window bay ${bay + 1}`
+      : `Inner wall | attic solid masonry bay ${bay + 1} | level ${options.level}`;
   panel.castShadow = true;
   panel.receiveShadow = true;
   panel.userData = {
-    type: hasWindow ? "full-depth brick panel with rectangular through-window" : "full-depth solid brick masonry panel",
+    type: options.triangleSide ? "full-depth right-triangle masonry end wall" : hasWindow ? (options.archTop ? "full-depth brick panel with small arched through-window" : "full-depth brick panel with rectangular through-window") : "full-depth solid brick masonry panel",
+    hypotenuseFacing: options.triangleSide === "opening-right" ? "northern broken opening, toward increasing bay angle" : options.triangleSide === "opening-left" ? "northern broken opening, toward decreasing bay angle" : undefined,
     level: options.level,
-    window: hasWindow ? "rectangular through-opening with exposed masonry reveals" : "none",
-    windowWidth: hasWindow ? ATTIC_WINDOW_WIDTH : undefined,
-    windowHeight: hasWindow ? ATTIC_WINDOW_HEIGHT : undefined,
+    window: hasWindow ? (options.archTop ? "small arched through-opening with straight jambs and semicircular crown" : "rectangular through-opening with exposed masonry reveals") : "none",
+    windowWidth: hasWindow ? windowWidth : undefined,
+    windowHeight: hasWindow ? windowHeight : undefined,
     construction: "continuous brick panel with full-depth masonry between adjacent bays"
   };
   group.add(panel);
 
+  if (!options.triangleSide) {
+    addAtticAshlarJoints(group, rx, ry, bay, {
+      span,
+      bottom,
+      top,
+      hasWindow,
+      windowWidth,
+      windowHeight,
+      windowBottom,
+      archTop: options.archTop === true
+    });
+  }
+
   if (hasWindow) {
-    // Deep stone sill and lintel make the opening legible from either face.
-    for (const [label, y] of [
-      ["window sill", ATTIC_WINDOW_BOTTOM + 0.09],
-      ["window lintel", ATTIC_WINDOW_BOTTOM + ATTIC_WINDOW_HEIGHT - 0.09]
-    ]) {
+    // All openings receive a stone sill. Rectangular windows also receive
+    // a lintel; arched windows keep their curved brick crown unobstructed.
+    const trims = [["window sill", windowBottom + 0.09]];
+    if (options.archTop !== true) trims.push(["window lintel", windowBottom + windowHeight - 0.09]);
+    for (const [label, y] of trims) {
       const trim = new THREE.Mesh(
-        new THREE.BoxGeometry(ATTIC_WINDOW_WIDTH + 0.22, 0.18, WALL_DEPTH + 0.18),
+        new THREE.BoxGeometry(windowWidth + 0.22, 0.18, WALL_DEPTH + 0.18),
         materials.pale
       );
       const basis = new THREE.Matrix4().makeBasis(
@@ -663,84 +1315,118 @@ function buildAtticLevelBay(group, materials, rx, ry, bay, options = {}) {
 }
 
 function buildInnerWallAttic(group, materials, rx, ry) {
-  buildAtticBearingCourse(
-    group, materials.pale, rx, ry,
-    ATTIC_WALL_BOTTOM + ATTIC_BAND_HEIGHT / 2,
-    ATTIC_BAND_HEIGHT,
-    "lower binding course"
+  // Move the seven-bay third-storey break 180 degrees from its former
+  // southern position, keeping both attic levels open on the north side.
+  const northernOpeningStart = 65;
+  const northernOpeningBayCount = 7;
+  const omittedNorthernOpeningBays = new Set(
+    Array.from({ length: northernOpeningBayCount }, (_, index) => northernOpeningStart + index)
   );
+  const openingBoundaryWalls = new Map([
+    [northernOpeningStart - 1, "opening-right"],
+    [northernOpeningStart + northernOpeningBayCount, "opening-left"]
+  ]);
 
-  // Level 1: four-window groups, with four complete solid bays between groups.
+  // Lower attic level: openings are slightly smaller than half the width of
+  // a standard arcade arch, with one solid bay between successive openings.
   for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
+    if (omittedNorthernOpeningBays.has(bay)) continue;
+    const angle = bay * BAY_ANGLE;
+    const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
+    const baySpan = tangentRadius * BAY_ANGLE + 0.14;
+    const halfArcWidth = (baySpan * 0.74 + ARCH_OPENING_EXPANSION * 2) * 0.5 * 0.9;
+    if (openingBoundaryWalls.has(bay)) continue;
     buildAtticLevelBay(group, materials, rx, ry, bay, {
       bottom: ATTIC_BODY_BOTTOM,
       top: ATTIC_LEVEL_ONE_TOP,
-      hasWindow: isAtticWindowBay(bay),
+      hasWindow: isAtticLowerArchBay(bay),
+      windowWidth: halfArcWidth,
+      windowHeight: ATTIC_LEVEL_ONE_WINDOW_HEIGHT,
+      archTop: true,
       level: 1
     });
   }
 
-  // A continuous full-depth course separates the two distinct upper levels.
-  buildAtticBearingCourse(
-    group, materials.pale, rx, ry,
-    ATTIC_LEVEL_SPLIT,
-    ATTIC_BAND_HEIGHT,
-    "inter-level binding course"
-  );
-
-  // Level 2: a separate solid brick masonry tier above the grouped windows.
+  // Upper attic level: a continuous row of small portrait windows, one in
+  // every wall bay with no grouping or intervening solid bays.
   for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
+    if (omittedNorthernOpeningBays.has(bay)) continue;
+    if (openingBoundaryWalls.has(bay)) continue;
     buildAtticLevelBay(group, materials, rx, ry, bay, {
       bottom: ATTIC_LEVEL_TWO_BOTTOM,
       top: ATTIC_BODY_TOP,
-      hasWindow: false,
+      hasWindow: true,
+      windowWidth: ATTIC_LEVEL_TWO_WINDOW_WIDTH,
+      windowHeight: ATTIC_LEVEL_TWO_WINDOW_HEIGHT,
       level: 2
     });
   }
 
-  buildAtticBearingCourse(
-    group, materials.pale, rx, ry,
-    ATTIC_BODY_TOP + ATTIC_BAND_HEIGHT / 2,
-    ATTIC_BAND_HEIGHT,
-    "upper cornice"
-  );
+  // Each broken-opening boundary is one uninterrupted triangular wall
+  // spanning both attic levels, keeping its hypotenuse continuous.
+  for (const [bay, triangleSide] of openingBoundaryWalls) {
+    buildAtticLevelBay(group, materials, rx, ry, bay, {
+      bottom: ATTIC_BODY_BOTTOM,
+      top: ATTIC_BODY_TOP,
+      triangleSide,
+      hasWindow: false,
+      level: "1+2"
+    });
+  }
+
 }
 
 export function buildInnerWallFoundation(parent, materials) {
   const foundation = new THREE.Group();
   foundation.name = "Inner wall | raised first-storey base and open arches";
+  const wallMaterials = createInnerWallMaterials(materials);
 
   // Register 4 supplies the plan location only. Its elevated Y datum is
   // intentionally ignored: the new wall begins at the actual site base.
   const rx = OUTER_RECEIVING_DATUM.rx + 1.5;
   const ry = OUTER_RECEIVING_DATUM.ry + 1.5;
 
-  buildContinuousRingBase(foundation, materials.pale, rx, ry);
+  buildContinuousRingBase(foundation, wallMaterials.pale, rx, ry);
 
   // The arch panels themselves form continuous bearing legs down to the
   // raised ring datum; no isolated pads or blocks remain beneath the arcade.
-  buildFirstStoreyArches(foundation, materials, rx, ry);
-  buildFlushTravertinePiers(foundation, materials.pale, rx, ry);
-  // Repeat the exact first-storey assembly as a second storey. Keeping it in
-  // its own translated group makes every arch, entrance, pier, impost and
-  // bearing course identical to the lower wall rather than using a redesigned variant.
+  buildFirstStoreyArches(foundation, wallMaterials, rx, ry);
+  buildProjectingTravertinePiers(foundation, wallMaterials.pale, rx, ry);
+  const atticMaterials = {
+    ...wallMaterials,
+    attic: wallMaterials.brick.clone()
+  };
+  atticMaterials.attic.color.set(0x929692);
+
+  // Repeat the first-storey assembly as a second storey, with a taller top
+  // bearing course to lift the attic above it.
   const secondStorey = new THREE.Group();
-  secondStorey.name = "Inner wall | second storey | exact first-storey copy";
+  secondStorey.name = "Inner wall | second storey";
   secondStorey.position.y = STOREY_HEIGHT;
-  buildFirstStoreyArches(secondStorey, materials, rx, ry);
-  buildFlushTravertinePiers(secondStorey, materials.pale, rx, ry);
+  // The second storey keeps the same overall three-bay entrance spans,
+  // but replaces each enlarged single portal with three regular arches.
+  // Each opening therefore matches the standard arch width and height;
+  // the first storey remains unchanged.
+  buildFirstStoreyArches(secondStorey, wallMaterials, rx, ry, {
+    useStandardArchesAtEntrances: true,
+    upperCourseHeight: SECOND_STOREY_COMBINED_PADDING_HEIGHT,
+    upperCourseMaterial: atticMaterials.attic,
+    upperCourseOnTop: true,
+    storeyLabel: "second-storey"
+  });
+  buildProjectingTravertinePiers(secondStorey, wallMaterials.pale, rx, ry, { restoreEntranceIntermediatePiers: true });
   foundation.add(secondStorey);
 
   // A shorter brick attic rises from the second arcade's full-depth crown.
   // It uses real rectangular through-windows and continuous binding courses,
   // rather than repeating a third arcade or adding another row of large arches.
   const attic = new THREE.Group();
-  attic.name = "Inner wall | brick attic storey with rectangular through-windows";
-  buildInnerWallAttic(attic, materials, rx, ry);
+  attic.name = "Inner wall | neutral-stone third storey with lower arches and upper rectangular windows";
+  buildInnerWallAttic(attic, atticMaterials, rx, ry);
   foundation.add(attic);
 
   foundation.userData = {
-    phase: "inner wall ring base, two arcades and brick attic storey",
+    phase: "unified grey inner wall ring base, two arcades and upper masonry storey",
     ringBaseBottomY: RING_BASE_BOTTOM,
     ringBaseTopY: BASE_Y,
     ringBaseHeight: RING_BASE_HEIGHT,
@@ -756,7 +1442,7 @@ export function buildInnerWallFoundation(parent, materials) {
     firstStoreyTopY: STORY_TOP,
     standardArches: WALL_REGISTER.bays - 12,
     enlargedEntrances: 4,
-    flushTravertineStrengtheningPiers: 12,
+    projectingTravertineStructuralPiers: 2 * WALL_REGISTER.bays - 8,
     entranceBayWidth: 3,
     panelJointOverlap: 0.10,
     archOpeningExpansion: ARCH_OPENING_EXPANSION,
@@ -768,25 +1454,31 @@ export function buildInnerWallFoundation(parent, materials) {
     secondStorey: {
       baseY: PANEL_BOTTOM + STOREY_HEIGHT,
       topY: PANEL_BOTTOM + STOREY_HEIGHT * 2,
-      construction: "exact translated copy of the complete first-storey wall assembly, including matching arch proportions, brick archivolts, travertine imposts, flush ashlar piers and bearing course",
-      cardinalEntrances: "four matching open three-bay portals aligned directly above the lower entrances"
+      paddingHeight: SECOND_STOREY_COMBINED_PADDING_HEIGHT,
+      construction: "translated copy of the first-storey arches, grey archivolts, stepped stone imposts and flush ashlar piers, capped by a matching grey bearing course",
+      cardinalEntrances: "four matching open three-bay portals aligned directly above the lower entrances; each portal has two restored intermediate bearing piers between its three arches"
     },
     attic: {
       baseY: ATTIC_WALL_BOTTOM,
       topY: ATTIC_WALL_BOTTOM + ATTIC_HEIGHT,
       height: ATTIC_HEIGHT,
+      raisedBySecondStoreyPadding: SECOND_STOREY_COMBINED_PADDING_HEIGHT,
       levels: 2,
       levelOne: {
-        windowGroups: 10,
-        windowsPerGroup: ATTIC_WINDOW_GROUP_SIZE,
-        solidBayGapBetweenGroups: ATTIC_WINDOW_GAP_SIZE,
-        windowBays: 40,
-        construction: "full-depth brick panels with rectangular through-windows in groups of four, separated by four solid bays"
+        windowBays: Math.ceil(WALL_REGISTER.bays / 2),
+        solidBayGap: 1,
+        windowShape: "arched, slightly narrower than half the width of a standard first- or second-storey arcade arch",
+        construction: "one arched through-window followed by one solid full-depth masonry bay, repeated continuously without groups"
       },
       levelTwo: {
-        construction: "separate continuous full-depth solid brick masonry tier above the grouped-window level"
+        windowBays: WALL_REGISTER.bays,
+        windowWidth: ATTIC_LEVEL_TWO_WINDOW_WIDTH,
+        windowHeight: ATTIC_LEVEL_TWO_WINDOW_HEIGHT,
+        windowShape: "enlarged portrait rectangular through-openings",
+        construction: "one portrait rectangular through-window in every wall bay, continuously around the wall"
       },
-      construction: "two distinct brick masonry levels tied together by full-depth travertine bearing courses and capped by a continuous cornice"
+      wallFinish: "unified warm architectural-grey stone palette with subtle tonal variation",
+      construction: "two distinct grey masonry levels tied together by a full-depth matching-grey inter-level bearing course"
     },
     upperWallStories: "two open arcade storeys with one additional brick storey divided into two distinct upper levels; no third arcade"
   };
