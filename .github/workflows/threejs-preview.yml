@@ -141,8 +141,7 @@ jobs:
                 groups[middle-wall]=1
                 groups[outer-wall]=1 ;;
               threejs/scripts/capture-visual-previews.mjs)
-                # Capture orchestration affects all architectural wall scopes.
-                groups[inner-wall]=1
+                # This capture change is dedicated to the two outer arcades.
                 groups[middle-wall]=1
                 groups[outer-wall]=1 ;;
               *) groups[integration]=1 ;;
