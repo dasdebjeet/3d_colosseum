@@ -157,11 +157,11 @@ try {
       v.camera.updateProjectionMatrix();
     });
     const views = [
-      ["north", [0, -1], 258, 92, 18],
+      ["north", [0, 1], 258, 92, 18],
       ["north-east", [0.707, -0.707], 258, 92, 18],
       ["east", [1, 0], 258, 92, 18],
       ["south-east", [0.707, 0.707], 258, 92, 18],
-      ["south", [0, 1], 258, 92, 18],
+      ["south", [0, -1], 258, 92, 18],
       ["south-west", [-0.707, 0.707], 258, 92, 18],
       ["west", [-1, 0], 258, 92, 18],
       ["north-west", [-0.707, -0.707], 258, 92, 18],
@@ -220,11 +220,11 @@ try {
       v.camera.updateProjectionMatrix();
     });
     const views = [
-      ["north", [0, -1], 258, 92, 18],
+      ["north", [0, 1], 258, 92, 18],
       ["north-east", [0.707, -0.707], 258, 92, 18],
       ["east", [1, 0], 258, 92, 18],
       ["south-east", [0.707, 0.707], 258, 92, 18],
-      ["south", [0, 1], 258, 92, 18],
+      ["south", [0, -1], 258, 92, 18],
       ["south-west", [-0.707, 0.707], 258, 92, 18],
       ["west", [-1, 0], 258, 92, 18],
       ["north-west", [-0.707, -0.707], 258, 92, 18],
@@ -982,9 +982,8 @@ try {
   }
   await capture(desktop, "04-exterior-oblique", "Full-HD viewport exterior orbit angle, desktop");
 
-  // South-facing review views are mandatory during the southern-exterior
-  // phase. The normal front camera looks at the intact north, so explicitly
-  // turn to negative Z and restore all exterior layers before capturing.
+  // The southern broken side is -Z. The normal front camera looks toward the
+  // complete north (+Z), so this review turns to -Z for the ruined exterior.
   await desktop.evaluate(() => {
     const v = window.__colosseumVisualCapture;
     v.allMaterials.forEach(material => { material.clippingPlanes = []; material.clipShadows = false; });
