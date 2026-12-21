@@ -276,6 +276,10 @@ try {
     v.seating.visible=true;
     v.structural.visible=true;
     v.architecture.visible=true;
+    // The inner receiving wall is a separate scene group, not a child of
+    // architecture. Hide it explicitly so it cannot occlude the cavea/web
+    // bearing junction in this close structural section.
+    v.innerWall.visible=false;
     v.camera.fov=32;
     v.camera.position.set(28,30,-76);
     v.controls.target.set(0,12,0);
@@ -297,6 +301,9 @@ try {
     v.seating.visible=false;
     v.structural.visible=true;
     v.architecture.visible=false;
+    // The receiving wall is mounted directly on the scene, independently
+    // of architecture; hide it for this isolated radial/annular circulation pass.
+    v.innerWall.visible=false;
     v.camera.fov=30;
     v.camera.position.set(0,52,-105);
     v.controls.target.set(0,8,0);
@@ -314,6 +321,8 @@ try {
     v.seating.visible=true;
     v.structural.visible=true;
     v.architecture.visible=false;
+    // Keep the inner receiving wall from masking the actual seating load path.
+    v.innerWall.visible=false;
     v.camera.fov=28;
     v.camera.position.set(22,52,-112);
     v.controls.target.set(0,8,0);
@@ -332,6 +341,9 @@ try {
     v.seating.visible=true;
     v.structural.visible=true;
     v.architecture.visible=false;
+    // This section is intended to expose the north vomitorium and its
+    // seating/gallery connection, not the independent receiving-wall shell.
+    v.innerWall.visible=false;
     v.camera.fov=34;
     v.camera.position.set(0,44,-138);
     v.controls.target.set(0,13,0);
