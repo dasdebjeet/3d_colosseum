@@ -227,10 +227,14 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
     new THREE.Vector3(0, 1, 0),
     frame.inward
   );
-  const setInstance = (mesh, slot, frame, y) => {
+  const setInstance = (mesh, slot, frame, y, verticalScale = 1) => {
     dummy.position.copy(frame.point);
     dummy.position.y = y;
     dummy.quaternion.setFromRotationMatrix(basisFor(frame));
+    // Reset scale for every instance: the first/last pier courses are
+    // extended to the exact bearing datums, while all intermediate courses
+    // retain their recessed horizontal mortar joints.
+    dummy.scale.set(1, verticalScale, 1);
     dummy.updateMatrix();
     mesh.setMatrixAt(slot, dummy.matrix);
   };
@@ -304,11 +308,14 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
   let shaftSlot = 0;
   for (const support of supports) {
     for (let courseIndex = 0; courseIndex < courseCount; courseIndex++) {
+      const terminalCourse = courseIndex === 0 || courseIndex === courseCount - 1;
+      const fullCourseScale = courseHeight / (courseHeight - courseGap);
       setInstance(
         shaft,
         shaftSlot,
         support.frame,
-        PANEL_BOTTOM + courseIndex * courseHeight + courseHeight / 2
+        PANEL_BOTTOM + courseIndex * courseHeight + courseHeight / 2,
+        terminalCourse ? fullCourseScale : 1
       );
       shaft.setColorAt(
         shaftSlot,
@@ -323,10 +330,10 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
   shaft.receiveShadow = true;
   shaft.userData = {
     type: "projecting travertine structural pier ashlar",
-    finish: "eight alternating dressed travertine block courses with recessed joints",
+    finish: "eight alternating dressed travertine block courses; recessed joints between courses, with bottom and top terminal courses closed flush to their bearing datums",
     count: supports.length,
     courseCount,
-    construction: "thickened full-height load-bearing piers keyed into the receiving wall, with 0.24 m projection beyond each wall face; second-storey entrance piers restore the two missing intermediate arch bearings at every cardinal portal"
+    construction: "thickened full-height load-bearing piers keyed into the receiving wall; terminal ashlar courses close flush to the continuous base and upper bearing course, while recessed joints remain only between courses; second-storey entrance piers restore the two missing intermediate arch bearings at every cardinal portal"
   };
   group.add(shaft);
 
