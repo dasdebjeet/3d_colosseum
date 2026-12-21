@@ -49,7 +49,7 @@ function annularFooting(group, rx, ry, depth, y0, y1, material) {
 
 export function buildIntermediateArcade(parent, materials, receivingDatum) {
   const group = new THREE.Group();
-  group.name = "Middle wall | inner-wall-derived first storey";
+  group.name = "Middle wall | independent first-storey circulation arcade";
   parent.add(group);
 
   const rx = receivingDatum.rx + 10.5;
@@ -61,16 +61,24 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
   );
 
   const wall = buildInnerWallFirstStorey(group, materials, rx, ry, {
-    name: "Middle wall | copied inner-wall first storey",
-    survivingArc: SURVIVING_ARC
+    name: "Middle wall | independent circulation arcade | north-aligned",
+    survivingArc: SURVIVING_ARC,
+    materialStyle: "middle-wall",
+    columnOrder: "doric",
+    pierWidth: 2.15,
+    standardOpeningRatio: 0.64,
+    storeyLabel: "middle-circulation-first-storey"
   });
-  // The shared surviving arc already places the intact 210-degree wall
-  // north (negative Z). Keep this wall in that register, aligned with the
-  // outer façade and the northern interior infrastructure.
-  wall.userData.role = "middle circulation wall; same finished first-storey grammar as inner wall";
+  // This is an independent circulation arcade: broader openings than the
+  // outer façade, substantial half-bay piers, darker tufa wall fields and
+  // brick archivolts. Its four cardinal portals stay aligned with both
+  // neighbouring wall systems; the southern 150 degrees remain collapsed.
+  wall.userData.role = "intermediate structural and circulation wall";
+  wall.userData.openingCharacter = "broad through-arches with full-depth springers and load-bearing jamb piers";
+  wall.userData.materialHierarchy = "pale dressed-stone supports, warm dark tufa wall fields, fired-brick archivolts";
   group.userData = {
     system: "middle wall",
-    source: "finished inner-wall first-storey geometry and materials",
+    source: "independent intermediate arcade proportions and masonry finish using shared structural construction helpers",
     centreline: { rx, ry },
     footingTopY: 1.0,
     survivingArcDegrees: SURVIVING_ARC,
