@@ -1,16 +1,19 @@
 import { buildInnerWallFirstStorey } from "./inner-wall-foundation.js";
 
-// The monumental outer wall now starts from the exact finished inner-wall
-// first-storey assembly. No legacy outer-wall bays, piers or decorative
-// substitutes remain; the same first-storey geometry is rebuilt at the
-// outer bearing ellipse, with the established southern collapse sector open.
+// The monumental outer wall starts from the exact finished inner-wall
+// first-storey assembly. Its complete surviving section is shifted 180
+// degrees around the Colosseum so it occupies the northern side in the
+// top-view reference; the southern side remains the open ruin.
 const SURVIVING_ARC = Object.freeze([165, 375]);
 
 export function buildOuterFacadeFirstStorey(parent, materials, receivingDatum) {
   const rx = receivingDatum.rx + 19.5;
   const ry = receivingDatum.ry + 19.5;
-  return buildInnerWallFirstStorey(parent, materials, rx, ry, {
-    name: "Outer wall | copied inner-wall first storey",
+  const wall = buildInnerWallFirstStorey(parent, materials, rx, ry, {
+    name: "Outer wall | copied inner-wall first storey | north-aligned",
     survivingArc: SURVIVING_ARC
   });
+  wall.rotation.y = Math.PI;
+  wall.userData.orientationCorrection = "180-degree plan rotation to align intact outer wall with northern Colosseum infrastructure";
+  return wall;
 }
