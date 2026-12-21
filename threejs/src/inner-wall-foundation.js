@@ -1012,41 +1012,98 @@ function buildUpperStringcourse(
   storeyLabel = "first-storey",
   survivingArc = null,
   profiledOuterFace = false,
-  profiledBothFaces = false
+  profiledBothFaces = false,
+  continuousBearingCourse = false
 ) {
-  // A restrained segmented travertine cornice caps the first-storey wall.
-  // Short overlapping tangent blocks follow the ellipse without a faceted
-  // oversized ring or a projecting ornamental balcony.
+  // The wall crown is a full-depth bearing course. Use one continuous
+  // extruded annular strip for the outer/middle arcades so the upper surface
+  // has no 80-bay box seams, overlaps or patchwork gaps.
   const corniceFrames = [];
-  for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
-    const angle = bay * BAY_ANGLE;
-    if (survivingArc && !isWithinSurvivingArc(angle, survivingArc)) continue;
-    const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
-    const span = tangentRadius * BAY_ANGLE + 0.12;
-    const frame = ellipseFrame(rx, ry, angle);
-    if (profiledOuterFace || profiledBothFaces) corniceFrames.push({ frame, span });
-    // The crown is a genuine full-depth bearing course, not a thin outer-face
-    // cornice. It ties the arcade panels and piers together before the next
-    // storey rises from this level.
-    const course = new THREE.Mesh(
-      new THREE.BoxGeometry(span, height, WALL_DEPTH + 0.18),
-      material
-    );
-    const basis = new THREE.Matrix4().makeBasis(
-      frame.tangent, new THREE.Vector3(0, 1, 0), frame.inward
-    );
-    course.quaternion.setFromRotationMatrix(basis);
-    course.position.copy(frame.point);
-    course.position.y = PANEL_BOTTOM + STOREY_HEIGHT + (onTop ? height / 2 : -height / 2);
-    course.name = `Inner wall | ${storeyLabel} travertine crown course | bay ${bay + 1}`;
+  if (continuousBearingCourse) {
+    const halfDepth = (WALL_DEPTH + 0.18) / 2;
+    const segments = Math.max(320, Math.ceil(WALL_REGISTER.bays * 8 *
+      ((survivingArc ? survivingArc[1] - survivingArc[0] : 360) / 360)));
+    const start = THREE.MathUtils.degToRad(survivingArc?.[0] ?? 0);
+    const end = THREE.MathUtils.degToRad(survivingArc?.[1] ?? 360);
+    const pointAt = (angle, offset) => {
+      const frame = ellipseFrame(rx, ry, angle);
+      return [frame.point.x + frame.normal.x * offset,
+        frame.point.z + frame.normal.z * offset];
+    };
+    const shape = new THREE.Shape();
+    for (let i = 0; i <= segments; i++) {
+      const angle = start + (end - start) * i / segments;
+      const [x, z] = pointAt(angle, halfDepth);
+      if (i === 0) shape.moveTo(x, z); else shape.lineTo(x, z);
+    }
+    if (survivingArc) {
+      for (let i = segments; i >= 0; i--) {
+        const angle = start + (end - start) * i / segments;
+        const [x, z] = pointAt(angle, -halfDepth);
+        shape.lineTo(x, z);
+      }
+      shape.closePath();
+    } else {
+      shape.closePath();
+      const inner = new THREE.Path();
+      for (let i = segments; i >= 0; i--) {
+        const angle = start + (end - start) * i / segments;
+        const [x, z] = pointAt(angle, -halfDepth);
+        if (i === segments) inner.moveTo(x, z); else inner.lineTo(x, z);
+      }
+      inner.closePath();
+      shape.holes.push(inner);
+    }
+    const geometry = new THREE.ExtrudeGeometry(shape, {
+      depth: height,
+      bevelEnabled: false,
+      curveSegments: 8,
+      steps: 1
+    });
+    // Shape coordinates are X/Z; extrusion depth becomes vertical and runs
+    // down from the exact upper bearing datum.
+    geometry.rotateX(Math.PI / 2);
+    const course = new THREE.Mesh(geometry, material);
+    course.position.y = PANEL_BOTTOM + STOREY_HEIGHT;
+    course.name = `Wall | ${storeyLabel} continuous travertine crown bearing course`;
     course.castShadow = true;
     course.receiveShadow = true;
     course.userData = {
-      type: "segmented travertine crown course",
+      type: "continuous annular travertine crown bearing course",
       height,
-      construction: "continuous travertine ring course over the arcade"
+      radialDepth: WALL_DEPTH + 0.18,
+      survivingArcDegrees: survivingArc ?? [0, 360],
+      construction: "single closed extruded bearing strip with uninterrupted top surface and radial end faces"
     };
     group.add(course);
+  } else {
+    for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
+      const angle = bay * BAY_ANGLE;
+      if (survivingArc && !isWithinSurvivingArc(angle, survivingArc)) continue;
+      const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
+      const span = tangentRadius * BAY_ANGLE + 0.12;
+      const frame = ellipseFrame(rx, ry, angle);
+      const course = new THREE.Mesh(
+        new THREE.BoxGeometry(span, height, WALL_DEPTH + 0.18),
+        material
+      );
+      const basis = new THREE.Matrix4().makeBasis(
+        frame.tangent, new THREE.Vector3(0, 1, 0), frame.inward
+      );
+      course.quaternion.setFromRotationMatrix(basis);
+      course.position.copy(frame.point);
+      course.position.y = PANEL_BOTTOM + STOREY_HEIGHT + (onTop ? height / 2 : -height / 2);
+      course.name = `Inner wall | ${storeyLabel} travertine crown course | bay ${bay + 1}`;
+      course.castShadow = true;
+      course.receiveShadow = true;
+      course.userData = {
+        type: "segmented travertine crown course",
+        height,
+        construction: "overlapping tangent bearing blocks over the arcade"
+      };
+      group.add(course);
+      if (profiledOuterFace || profiledBothFaces) corniceFrames.push({ frame, span });
+    }
   }
 
   if ((profiledOuterFace || profiledBothFaces) && corniceFrames.length) {
@@ -1355,7 +1412,8 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
     options.storeyLabel ?? "first-storey",
     options.survivingArc ?? null,
     options.profiledOuterFace === true,
-    options.profiledBothFaces === true
+    options.profiledBothFaces === true,
+    options.continuousBearingCourse === true
   );
 }
 
