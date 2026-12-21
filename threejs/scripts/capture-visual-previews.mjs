@@ -253,14 +253,18 @@ try {
     // the paired columns or the continuous northern floor runs.
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;
+      // The terrain disk otherwise covers the low corridor paving from
+      // this inspection angle. Hide only the site ground; keep the complete
+      // middle-wall assembly and both annular floors visible.
+      v.groundMesh.visible = false;
       for (const child of v.middleWall.children) {
         if (child.name.includes("annular corridor") || child.name.includes("radial corridor partition")) {
           child.visible = true;
         }
       }
-      v.camera.position.set(145, 82, -145);
-      v.controls.target.set(0, 7, 0);
-      v.camera.lookAt(0, 7, 0);
+      v.camera.position.set(108, 48, -108);
+      v.controls.target.set(0, 5, 0);
+      v.camera.lookAt(0, 5, 0);
       v.controls.update();
       v.camera.updateProjectionMatrix();
       v.controls.dispatchEvent({ type: "change" });
