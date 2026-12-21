@@ -12,6 +12,36 @@ const browser = await chromium.launch({
 });
 const errors = [];
 const results = [];
+const requestedGroups = (process.env.CAPTURE_GROUPS || "full")
+  .split(",").map(group => group.trim()).filter(Boolean);
+const captureGroups = {
+  // A small shared integration set is included with every selective capture.
+  "integration": ["01-exterior-front", "02-section-cut", "03-section-oblique"],
+  "inner-wall": ["36-south-interior-structure", "40-north-structure-only", "41-south-structure-only",
+    "42-top-ring-base-junctions-structure-only", "43-inner-wall-north-elevation",
+    "44-inner-wall-interior-oblique", "45-inner-wall-plan"],
+  "arena": ["27-hypogeum-plan", "28-hypogeum-side-section", "29-hypogeum-oblique",
+    "30-arena-hypogeum-section", "31-arena-interior-view", "32-arena-interior-top",
+    "33-arena-interior-side-section", "34-arena-axial-access-plan", "35-arena-ambulatory-cutaway"],
+  "seating": ["07-cavea-tiers", "08-radial-vaults-circulation", "09-seating-substructure-detail",
+    "12-reference14-annular-circulation", "13-reference14-seating-load",
+    "14-reference12-northern-vomitorium-seating", "15-secondary-vomitoria-seating-exit",
+    "16-secondary-vomitoria-gallery-junction", "17-secondary-vomitorium-inward-stair",
+    "19-top-cardinal-stairs-both-layers", "20-top-cardinal-stairs-seating-only",
+    "21-top-cardinal-stairs-structure-only", "22-top-cardinal-stairs-both-hidden",
+    "23-cardinal-east-stair-junction", "24-cardinal-north-stair-junction",
+    "25-cardinal-west-stair-junction", "26-cardinal-south-stair-junction"],
+  "exterior": ["04-exterior-oblique", "37-south-exterior", "38-south-forecourt-oblique"]
+};
+const fullCapture = requestedGroups.includes("full");
+const expectedCaptureNames = fullCapture ? null : [...new Set([
+  ...captureGroups.integration,
+  ...requestedGroups.flatMap(group => captureGroups[group] || [])
+])];
+if (!fullCapture && requestedGroups.some(group => !captureGroups[group] && group !== "none")) {
+  throw new Error(`Unknown CAPTURE_GROUPS value: ${requestedGroups.join(",")}`);
+}
+console.log("Visual capture scope:", fullCapture ? "full (all 45 views)" : requestedGroups.join(", "));
 
 async function openPreview(page) {
   await page.goto(baseURL, { waitUntil: "domcontentloaded", timeout: 30000 });
@@ -58,6 +88,7 @@ async function openPreview(page) {
 }
 
 async function capture(page, name, description) {
+  if (!fullCapture && !expectedCaptureNames.includes(name)) return;
   const viewportOnly = /^(02-section-cut|03-section-oblique|36-south-interior-structure|39-south-structural-inspection|40-north-structure-only|41-south-structure-only|07-cavea-tiers|08-radial-vaults-circulation|09-seating-substructure-detail|12-reference14-annular-circulation|13-reference14-seating-load|14-reference12-northern-vomitorium-seating|15-secondary-vomitoria-seating-exit|16-secondary-vomitoria-gallery-junction|17-secondary-vomitorium-inward-stair|10-plan-reference20|11-elevation-reference20|19-top-cardinal-stairs-both-layers|20-top-cardinal-stairs-seating-only|21-top-cardinal-stairs-structure-only|22-top-cardinal-stairs-both-hidden|23-cardinal-east-stair-junction|24-cardinal-north-stair-junction|25-cardinal-west-stair-junction|26-cardinal-south-stair-junction|27-hypogeum-plan|42-top-ring-base-junctions-structure-only|28-hypogeum-side-section|29-hypogeum-oblique|30-arena-hypogeum-section|31-arena-interior-view|43-inner-wall-north-elevation|44-inner-wall-interior-oblique|45-inner-wall-plan)$/.test(name);
   if (viewportOnly) {
     await page.locator("#viewport").screenshot({
@@ -941,26 +972,34 @@ try {
   await desktop.waitForTimeout(400);
   await capture(desktop,"45-inner-wall-plan","Top-down isolated elliptical plan of the inner receiving wall and its northern opening");
 
-  const mobile = await browser.newPage({
-    viewport: { width: 390, height: 844 },
-    deviceScaleFactor: 1,
-    isMobile: true,
-    hasTouch: true
-  });
-  mobile.on("pageerror", error => errors.push({ type: "mobile-pageerror", message: error.message, stack: error.stack }));
-  await openPreview(mobile);
-  await capture(mobile, "05-mobile-exterior", "Mobile viewport and touch layout");
-  await mobile.locator("#toggle-section").click();
-  await mobile.waitForTimeout(350);
-  await capture(mobile, "06-mobile-section", "Mobile architectural section layout");
-  await mobile.close();
+  // Full capture retains the dedicated mobile initialization and layout checks.
+  // Selective architectural captures avoid paying for a second full model load.
+  if (fullCapture) {
+    const mobile = await browser.newPage({
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 1,
+      isMobile: true,
+      hasTouch: true
+    });
+    mobile.on("pageerror", error => errors.push({ type: "mobile-pageerror", message: error.message, stack: error.stack }));
+    await openPreview(mobile);
+    await capture(mobile, "05-mobile-exterior", "Mobile viewport and touch layout");
+    await mobile.locator("#toggle-section").click();
+    await mobile.waitForTimeout(350);
+    await capture(mobile, "06-mobile-section", "Mobile architectural section layout");
+    await mobile.close();
+  }
+
+
 
   const report = {
     url: baseURL,
     capturedAt: new Date().toISOString(),
     screenshots: results,
     errors,
-    capture_complete: results.length === 45 && !errors.some(e => e.type.endsWith("pageerror")),
+    requestedGroups,
+    expectedScreenshots: fullCapture ? 45 : expectedCaptureNames.length,
+    capture_complete: results.length === (fullCapture ? 45 : expectedCaptureNames.length) && !errors.some(e => e.type.endsWith("pageerror")),
     visual_acceptance: "manual screenshot inspection required"
   };
   await writeFile(`${out}/visual-report.json`, JSON.stringify(report, null, 2));
