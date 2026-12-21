@@ -100,9 +100,9 @@ function createInnerWallMaterials(materials) {
 
 function createOuterFacadeMaterials(materials) {
   // The monumental exterior keeps the archaeological material hierarchy:
-  // pale travertine for structural members, warm tufa for wall fields, and
-  // red-brown brick for the voussoirs. Do not inherit the inner wall's grey
-  // conservation-study palette.
+  // pale travertine for structural members and archivolts, warm tufa for
+  // wall fields, and red-brown brick reserved for later upper masonry. Do not
+  // inherit the inner wall's grey conservation-study palette.
   const wallMaterials = { ...materials };
   for (const [key, seed, bumpScale] of [
     ["pale", 71, 0.035],
