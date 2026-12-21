@@ -109,7 +109,9 @@ function radialCorridorPartitions(group, name, innerRx, innerRy, outerRx, outerR
   // slimmer than the 2.15 m middle-wall pier bays, with a proportionate
   // through-opening and substantial, but not oversized, masonry jambs.
   const wallWidth = 1.9;
-  const wallHeight = 5.6;
+  // Match the complete first-storey wall height: floor datum 1.0 m to
+  // the shared wall bearing level at 13.0 m.
+  const wallHeight = 12.0;
   const openingHalf = 0.60;
   const spring = 2.55;
   const rise = 0.92;
