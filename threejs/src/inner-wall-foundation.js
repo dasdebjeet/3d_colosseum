@@ -252,6 +252,49 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
   };
   group.add(foot);
 
+  // The two intermediate piers above each cardinal entrance stand over the
+  // solid spandrel masonry above the lower portal arch, not over a ground
+  // pier. Give that load a visible stepped bearing spread: two full-depth
+  // travertine corbel courses widen at the wall and reduce into the pier.
+  // This is a transfer detail, not an extension of the doorway jambs, and it
+  // leaves the lower three-bay entrance throat completely unobstructed.
+  const entranceTransferSupports = supports.filter(support => support.entranceIntermediate);
+  if (entranceTransferSupports.length) {
+    const addTransferCourse = (name, width, height, depth, y) => {
+      const course = new THREE.InstancedMesh(
+        new THREE.BoxGeometry(width, height, depth),
+        material,
+        entranceTransferSupports.length
+      );
+      course.name = name;
+      entranceTransferSupports.forEach(({ frame }, slot) => setInstance(course, slot, frame, y));
+      course.instanceMatrix.needsUpdate = true;
+      course.castShadow = true;
+      course.receiveShadow = true;
+      course.userData = {
+        type: "stepped travertine entrance-pier transfer corbel",
+        count: entranceTransferSupports.length,
+        construction: "two-course full-depth corbel spreads upper intermediate pier load into the solid masonry spandrel above the lower entrance arch"
+      };
+      group.add(course);
+    };
+
+    addTransferCourse(
+      "Inner wall | cardinal entrance intermediate-pier lower transfer corbels",
+      pierWidth + 0.62,
+      0.48,
+      pierDepth + 0.82,
+      PANEL_BOTTOM + 0.34
+    );
+    addTransferCourse(
+      "Inner wall | cardinal entrance intermediate-pier upper transfer corbels",
+      pierWidth + 0.30,
+      0.42,
+      pierDepth + 0.48,
+      PANEL_BOTTOM + 0.72
+    );
+  }
+
   const shaft = new THREE.InstancedMesh(
     new THREE.BoxGeometry(pierWidth, courseHeight - courseGap, pierDepth),
     material,
@@ -1183,7 +1226,7 @@ export function buildInnerWallFoundation(parent, materials) {
     firstStoreyTopY: STORY_TOP,
     standardArches: WALL_REGISTER.bays - 12,
     enlargedEntrances: 4,
-    projectingTravertineStructuralPiers: WALL_REGISTER.bays - 8,
+    projectingTravertineStructuralPiers: WALL_REGISTER.bays - 8 + (options.restoreEntranceIntermediatePiers === true ? 8 : 0),
     entranceBayWidth: 3,
     panelJointOverlap: 0.10,
     archOpeningExpansion: ARCH_OPENING_EXPANSION,
