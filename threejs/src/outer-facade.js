@@ -1,9 +1,8 @@
 import { buildInnerWallFirstStorey } from "./inner-wall-foundation.js";
 
 // The monumental outer wall starts from the exact finished inner-wall
-// first-storey assembly. Its complete surviving section is shifted 180
-// degrees around the Colosseum so it occupies the northern side in the
-// top-view reference; the southern side remains the open ruin.
+// first-storey assembly. The shared surviving arc already occupies the
+// northern side (negative Z); the southern side remains the open ruin.
 const SURVIVING_ARC = Object.freeze([165, 375]);
 
 export function buildOuterFacadeFirstStorey(parent, materials, receivingDatum) {
@@ -18,7 +17,6 @@ export function buildOuterFacadeFirstStorey(parent, materials, receivingDatum) {
     standardOpeningRatio: 0.52,
     storeyLabel: "outer-first-storey"
   });
-  wall.rotation.y = Math.PI;
-  wall.userData.orientationCorrection = "180-degree plan rotation to align intact outer wall with northern Colosseum infrastructure";
+  wall.userData.orientationCorrection = "none; shared surviving arc is already north-aligned";
   return wall;
 }
