@@ -37,10 +37,53 @@
           <button id="toggle-seating" type="button" aria-pressed="true">Seating</button>
           <button id="toggle-structure" type="button" aria-pressed="true">Structure</button>
           <button id="toggle-inner-wall" type="button" aria-pressed="true">Inner wall</button>
+          <button id="toggle-middle-wall" type="button" aria-pressed="true">Middle wall</button>
           <button id="view-arena-interior" type="button" aria-pressed="false">Inside arena</button>
           <button id="view-structural-inspection" type="button">Structural inspection</button>
+          <button id="inner-wall-capture" type="button" aria-pressed="false">Inner wall capture</button>
+          <button id="middle-wall-capture" type="button" aria-pressed="false">Middle wall capture</button>
           <button id="outer-wall-capture" type="button" aria-pressed="false">Outer wall capture</button>
           <button id="toggle-section" type="button" aria-pressed="false">Section view</button>
+        </div>
+      </div>
+      <div id="inner-wall-capture-panel" class="capture-panel" hidden aria-label="Inner wall capture views">
+        <div class="capture-panel-heading">
+          <div><strong>Inner wall · capture views</strong><span>Isolated wall · choose an angle, then save the current view as a PNG.</span></div>
+          <button id="exit-inner-wall-capture" type="button">Exit capture mode</button>
+        </div>
+        <div class="capture-view-grid">
+          <button type="button" data-wall-capture-view="north">North · front</button>
+          <button type="button" data-wall-capture-view="north-east">North-east</button>
+          <button type="button" data-wall-capture-view="east">East · side</button>
+          <button type="button" data-wall-capture-view="south-east">South-east</button>
+          <button type="button" data-wall-capture-view="south">South · broken side</button>
+          <button type="button" data-wall-capture-view="south-west">South-west</button>
+          <button type="button" data-wall-capture-view="west">West · side</button>
+          <button type="button" data-wall-capture-view="north-west">North-west</button>
+          <button type="button" data-wall-capture-view="aerial">Aerial · high angle</button>
+          <button type="button" data-wall-capture-view="low">Low · eye level</button>
+          <button type="button" data-wall-capture-view="top">Top · plan</button>
+          <button type="button" class="capture-save" id="capture-inner-wall-image">Save current view · PNG</button>
+        </div>
+      </div>
+      <div id="middle-wall-capture-panel" class="capture-panel" hidden aria-label="Middle wall capture views">
+        <div class="capture-panel-heading">
+          <div><strong>Middle wall · capture views</strong><span>Isolated wall · choose an angle, then save the current view as a PNG.</span></div>
+          <button id="exit-middle-wall-capture" type="button">Exit capture mode</button>
+        </div>
+        <div class="capture-view-grid">
+          <button type="button" data-wall-capture-view="north">North · front</button>
+          <button type="button" data-wall-capture-view="north-east">North-east</button>
+          <button type="button" data-wall-capture-view="east">East · side</button>
+          <button type="button" data-wall-capture-view="south-east">South-east</button>
+          <button type="button" data-wall-capture-view="south">South · broken side</button>
+          <button type="button" data-wall-capture-view="south-west">South-west</button>
+          <button type="button" data-wall-capture-view="west">West · side</button>
+          <button type="button" data-wall-capture-view="north-west">North-west</button>
+          <button type="button" data-wall-capture-view="aerial">Aerial · high angle</button>
+          <button type="button" data-wall-capture-view="low">Low · eye level</button>
+          <button type="button" data-wall-capture-view="top">Top · plan</button>
+          <button type="button" class="capture-save" id="capture-middle-wall-image">Save current view · PNG</button>
         </div>
       </div>
       <div id="outer-wall-capture-panel" class="capture-panel" hidden aria-label="Outer wall capture views">
@@ -60,7 +103,7 @@
           <button type="button" data-outer-view="aerial">Aerial · high angle</button>
           <button type="button" data-outer-view="low">Low · eye level</button>
           <button type="button" data-outer-view="top">Top · plan</button>
-          <button type="button" id="capture-outer-wall-image">Save current view · PNG</button>
+          <button type="button" class="capture-save" id="capture-outer-wall-image">Save current view · PNG</button>
         </div>
       </div>
     </section>
