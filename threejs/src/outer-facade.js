@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { WALL_BAY_ANGLE, WALL_PIER_OFFSET_BAYS } from "./wall-geometry-register.js";
+import { WALL_BAY_ANGLE, WALL_PIER_OFFSET_BAYS, isInSouthernLossSector, survivingWallArcs } from "./wall-geometry-register.js";
 
 const BAY_COUNT = 80;
 const BAY_ANGLE = WALL_BAY_ANGLE;
@@ -39,21 +39,21 @@ function orientOnEllipse(mesh, frame, depth) {
 }
 
 function annularCourse(group, name, rx, ry, depth, y0, y1, material, segments = 640) {
+  // Build only the surviving 210-degree arc. The missing 150-degree sector
+  // remains genuinely open instead of being bridged by a hidden full ring.
+  const [start, end] = survivingWallArcs()[0];
   const shape = new THREE.Shape();
   for (let i = 0; i <= segments; i++) {
-    const a = i / segments * Math.PI * 2;
+    const a = start + (end - start) * i / segments;
     const x = (rx + depth / 2) * Math.cos(a);
     const z = (ry + depth / 2) * Math.sin(a);
     if (i === 0) shape.moveTo(x, z); else shape.lineTo(x, z);
   }
-  const hole = new THREE.Path();
   for (let i = segments; i >= 0; i--) {
-    const a = i / segments * Math.PI * 2;
-    const x = (rx - depth / 2) * Math.cos(a);
-    const z = (ry - depth / 2) * Math.sin(a);
-    if (i === segments) hole.moveTo(x, z); else hole.lineTo(x, z);
+    const a = start + (end - start) * i / segments;
+    shape.lineTo((rx - depth / 2) * Math.cos(a), (ry - depth / 2) * Math.sin(a));
   }
-  shape.holes.push(hole);
+  shape.closePath();
   const geometry = new THREE.ExtrudeGeometry(shape, {
     depth: y1 - y0,
     bevelEnabled: false,
@@ -63,6 +63,7 @@ function annularCourse(group, name, rx, ry, depth, y0, y1, material, segments = 
   geometry.rotateX(-Math.PI / 2);
   const course = addMesh(group, geometry, material, name);
   course.position.y = y0;
+  course.userData = { survivingArcDegrees: 210, collapsedArcDegrees: 150 };
   return course;
 }
 
@@ -116,6 +117,7 @@ function archBand(group, name, frame, clearWidth, material, steps = 32) {
 function buildArchedBay(group, materials, rx, ry, bay) {
   // Doorway centre follows the same integer-bay axis as the inner and intermediate walls.
   const angle = bay * BAY_ANGLE;
+  if (isInSouthernLossSector(angle)) return;
   const frame = ellipseFrame(rx, ry, angle);
   const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
   const baySpan = tangentRadius * BAY_ANGLE + 0.12;
@@ -198,7 +200,9 @@ function buildEngagedColumns(group, materials, rx, ry) {
   );
   for (let bay = 0; bay < BAY_COUNT; bay++) {
     // Engaged columns sit on half-bay axes, between aligned doorway centres.
-    const frame = ellipseFrame(rx, ry, (bay + WALL_PIER_OFFSET_BAYS) * BAY_ANGLE);
+    const angle = (bay + WALL_PIER_OFFSET_BAYS) * BAY_ANGLE;
+    if (isInSouthernLossSector(angle)) continue;
+    const frame = ellipseFrame(rx, ry, angle);
     const basis = new THREE.Matrix4().makeBasis(
       frame.tangent, new THREE.Vector3(0, 1, 0), frame.normal
     );
@@ -280,7 +284,8 @@ export function buildOuterFacadeFirstStorey(parent, materials, receivingDatum) {
       rise: ARCH_RISE,
       archivoltBand: ARCH_BAND
     },
-    doorwayRegistration: "all 80 arched openings are centred on the shared integer-bay axes; engaged columns are on half-bay axes and do not obstruct the four cardinal sightlines",
+    doorwayRegistration: "surviving arched openings are centred on shared integer-bay axes; engaged columns are on half-bay axes and do not obstruct the four cardinal sightlines",
+    southernDamage: "150-degree collapsed sector (195–345 degrees) is open through the plinth, arches, columns and bearing cornice; the remaining 210-degree façade arc is retained",
     engagedColumns: "80 semicircular Tuscan-order columns with stone bases and capitals",
     nextStages: ["second arched storey", "third arched storey", "attic with rectangular windows"]
   };
