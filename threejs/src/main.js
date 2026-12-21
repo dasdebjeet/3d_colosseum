@@ -29,7 +29,7 @@ let activeTheme = "dark";
 
 const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 1400);
 camera.position.set(0, 180, 440);
-const renderer = new THREE.WebGLRenderer({ antialias: !visualCapture, powerPreference: "high-performance" });
+const renderer = new THREE.WebGLRenderer({ antialias: !visualCapture, powerPreference: "high-performance", preserveDrawingBuffer: true });
 renderer.localClippingEnabled = true;
 renderer.setPixelRatio(visualCapture ? 1 : Math.min(devicePixelRatio, 1.8));
 renderer.shadowMap.enabled = true;
@@ -1049,6 +1049,112 @@ structuralInspectionButton.addEventListener("click", () => {
   applyCameraPose(view.position, view.target);
   status.textContent = "Structural inspection · elevated south-east oblique view";
 });
+// Dedicated outer-wall capture mode: isolate the façade, offer repeatable
+// compass/elevation views, and save the current WebGL frame as a PNG.
+const outerCaptureButton = document.querySelector("#outer-wall-capture");
+const outerCapturePanel = document.querySelector("#outer-wall-capture-panel");
+const outerCaptureExit = document.querySelector("#exit-outer-wall-capture");
+const outerCaptureSave = document.querySelector("#capture-outer-wall-image");
+let outerCaptureActive = false;
+let outerCaptureRestore = null;
+const outerCaptureViews = {
+  north:        { direction: [0, -1], radius: 258, height: 92, targetY: 18 },
+  "north-east": { direction: [0.707, -0.707], radius: 258, height: 92, targetY: 18 },
+  east:         { direction: [1, 0], radius: 258, height: 92, targetY: 18 },
+  "south-east": { direction: [0.707, 0.707], radius: 258, height: 92, targetY: 18 },
+  south:        { direction: [0, 1], radius: 258, height: 92, targetY: 18 },
+  "south-west": { direction: [-0.707, 0.707], radius: 258, height: 92, targetY: 18 },
+  west:         { direction: [-1, 0], radius: 258, height: 92, targetY: 18 },
+  "north-west": { direction: [-0.707, -0.707], radius: 258, height: 92, targetY: 18 },
+  aerial:       { direction: [0.35, -0.45], radius: 245, height: 190, targetY: 10 },
+  low:          { direction: [0, -1], radius: 255, height: 28, targetY: 18 },
+  top:          { direction: [0.001, -0.001], radius: 12, height: 390, targetY: 0 }
+};
+function setOuterCaptureView(name) {
+  const view = outerCaptureViews[name];
+  if (!view) return;
+  const target = new THREE.Vector3(0, view.targetY, 0);
+  const position = new THREE.Vector3(
+    view.direction[0] * view.radius,
+    view.targetY + view.height,
+    view.direction[1] * view.radius
+  );
+  applyCameraPose(position, target);
+  status.textContent = "Outer wall capture · " + name.replaceAll("-", " ") + " view";
+}
+function enterOuterCaptureMode() {
+  if (outerCaptureActive) return;
+  if (document.querySelector("#toggle-section").getAttribute("aria-pressed") === "true") {
+    document.querySelector("#toggle-section").click();
+  }
+  if (interiorViewActive) setInteriorView(false);
+  const architectureChildren = architecture.children.map(object => ({
+    object, visible: object.visible
+  }));
+  outerCaptureRestore = {
+    camera: camera.position.clone(),
+    target: controls.target.clone(),
+    seating: seating.visible,
+    structural: structural.visible,
+    innerWall: innerWall.visible,
+    architectureChildren
+  };
+  seating.visible = false;
+  structural.visible = false;
+  innerWall.visible = false;
+  for (const { object } of architectureChildren) {
+    object.visible = object === outerFacade || object === groundMesh;
+  }
+  outerFacade.visible = true;
+  if (groundMesh) groundMesh.visible = true;
+  outerCaptureActive = true;
+  outerCapturePanel.hidden = false;
+  outerCaptureButton.setAttribute("aria-pressed", "true");
+  status.textContent = "Outer wall capture · isolated façade";
+  setOuterCaptureView("north");
+  if (visualCapture) renderer.render(scene, camera);
+}
+function exitOuterCaptureMode() {
+  if (!outerCaptureActive) return;
+  const saved = outerCaptureRestore;
+  seating.visible = saved.seating;
+  structural.visible = saved.structural;
+  innerWall.visible = saved.innerWall;
+  for (const item of saved.architectureChildren) item.object.visible = item.visible;
+  applyCameraPose(saved.camera, saved.target);
+  outerCaptureRestore = null;
+  outerCaptureActive = false;
+  outerCapturePanel.hidden = true;
+  outerCaptureButton.setAttribute("aria-pressed", "false");
+  status.textContent = "Outer wall capture closed";
+  if (visualCapture) renderer.render(scene, camera);
+}
+outerCaptureButton.addEventListener("click", enterOuterCaptureMode);
+outerCaptureExit.addEventListener("click", exitOuterCaptureMode);
+outerCapturePanel.querySelectorAll("[data-outer-view]").forEach(button => {
+  button.addEventListener("click", () => setOuterCaptureView(button.dataset.outerView));
+});
+outerCaptureSave.addEventListener("click", () => {
+  renderer.render(scene, camera);
+  renderer.domElement.toBlob(blob => {
+    if (!blob) {
+      status.textContent = "PNG capture failed · try another view";
+      return;
+    }
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "colosseum-outer-wall-" +
+      new Date().toISOString().replace(/[:.]/g, "-") + ".png";
+    link.click();
+    URL.revokeObjectURL(url);
+    status.textContent = "Outer wall view saved as PNG";
+  }, "image/png");
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && outerCaptureActive) exitOuterCaptureMode();
+});
+
 const initial=exteriorView();
 camera.position.copy(initial.position);
 controls.target.copy(initial.target);
