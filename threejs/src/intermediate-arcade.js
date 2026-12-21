@@ -48,9 +48,9 @@ function annularFooting(group, rx, ry, depth, y0, y1, material) {
 }
 
 function annularCorridorFloor(group, name, outerRx, outerRy, innerRx, innerRy, material) {
-  // The corridor paving stops at the same 210-degree surviving arc as both
-  // exposed walls. Its upper face meets the first-storey bearing datum, so
-  // the through-arches open directly onto a continuous walkable surface.
+  // The corridor paving stops at the same 210-degree northern surviving arc
+  // as both exposed walls. Its upper face meets the first-storey bearing
+  // datum, so the through-arches open directly onto a continuous walkable surface.
   const start = THREE.MathUtils.degToRad(SURVIVING_ARC[0]);
   const end = THREE.MathUtils.degToRad(SURVIVING_ARC[1]);
   const segments = 320;
@@ -75,11 +75,14 @@ function annularCorridorFloor(group, name, outerRx, outerRy, innerRx, innerRy, m
     curveSegments: segments,
     steps: 1
   });
-  geometry.rotateX(-Math.PI / 2);
+  // The plan outline is authored in world X/Z coordinates. A +90-degree
+  // rotation preserves its north/south orientation while turning extrusion
+  // depth into the vertical interval below the walking surface.
+  geometry.rotateX(Math.PI / 2);
 
   const floor = new THREE.Mesh(geometry, material);
   floor.name = name;
-  floor.position.y = floorBottom;
+  floor.position.y = floorTop;
   floor.castShadow = true;
   floor.receiveShadow = true;
   floor.userData = {
