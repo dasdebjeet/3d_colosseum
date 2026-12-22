@@ -35,7 +35,7 @@ function addPassageFloor(group, name, start, end, tangent, material) {
   center.y = FLOOR_Y - FLOOR_THICKNESS * 0.5;
   const length = start.distanceTo(end);
   const mesh = new THREE.Mesh(
-    new THREE.BoxGeometry(PASSAGE_WIDTH + SIDEWALL_THICKNESS, FLOOR_THICKNESS, length),
+    new THREE.BoxGeometry(PASSAGE_WIDTH + 2 * SIDEWALL_THICKNESS, FLOOR_THICKNESS, length),
     material
   );
   mesh.name = name + " | continuous radial passage floor";
@@ -83,8 +83,7 @@ function addBarrelVault(group, name, start, end, tangent, material) {
         const rise = Math.sin(theta) * VAULT_RISE;
         const normalOffset = layer === 0 ? 0 : VAULT_THICKNESS;
         const point = axisPoint.clone()
-          .addScaledVector(tangent, lateral)
-          .addScaledVector(longitudinal, 0);
+          .addScaledVector(tangent, lateral);
         point.y = SPRING_Y + rise + normalOffset;
         vertices.push(point.x, point.y, point.z);
       }
