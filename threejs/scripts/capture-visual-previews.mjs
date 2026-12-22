@@ -630,9 +630,12 @@ try {
       v.camera.up.set(0, 1, 0);
       v.camera.fov = 38;
       v.controls.enabled = false;
-      v.controls.target.set(96, 6.4, 82);
-      v.camera.position.set(128, 31, 112);
-      v.camera.lookAt(96, 6.4, 82);
+      // Frame the surviving north radial passage itself. The previous
+      // off-axis target sat between doorway axes, leaving this isolated
+      // vault-only capture almost empty and unable to verify the shell.
+      v.controls.target.set(0, 6.4, 90);
+      v.camera.position.set(34, 25, 126);
+      v.camera.lookAt(0, 6.4, 90);
       v.controls.update();
       v.camera.updateProjectionMatrix();
       v.controls.dispatchEvent({ type: "change" });
@@ -663,9 +666,11 @@ try {
       v.camera.up.set(0, 1, 0);
       v.camera.fov = 36;
       v.controls.enabled = false;
-      v.controls.target.set(96, 6.2, 82);
-      v.camera.position.set(132, 27, 120);
-      v.camera.lookAt(96, 6.2, 82);
+      // Keep the integrated capture centred on the same north passage
+      // so the continuous web can be seen keying into all three wall rings.
+      v.controls.target.set(0, 6.2, 90);
+      v.camera.position.set(38, 28, 132);
+      v.camera.lookAt(0, 6.2, 90);
       v.controls.update();
       v.camera.updateProjectionMatrix();
       v.controls.dispatchEvent({ type: "change" });
