@@ -114,11 +114,15 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
   const ry = receivingDatum.ry + 10.5;
   // Match the stair-entrance arch dimensions to the outer wall exactly.
   // Only the middle wall consumes this override; inner-wall geometry is unchanged.
-  const matchingOuterEntranceProfile = getFirstStoreyCardinalEntranceArchProfile(
-    receivingDatum.rx + 19.5,
-    receivingDatum.ry + 19.5,
-    0
-  );
+  // Resolve the corresponding outer-wall profile separately for each
+  // doorway axis. Reusing the north profile for every cardinal portal made
+  // the middle wall's other stair arches subtly inconsistent on the ellipse.
+  const matchingOuterEntranceProfile = (_wallRx, _wallRy, axis) =>
+    getFirstStoreyCardinalEntranceArchProfile(
+      receivingDatum.rx + 19.5,
+      receivingDatum.ry + 19.5,
+      axis
+    );
   const wallDepth = 2.8;
   annularFooting(
     group, rx + wallDepth / 2, ry + wallDepth / 2,
