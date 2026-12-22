@@ -82,18 +82,19 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
     const normalOffset = THREE.MathUtils.lerp(innerFace.normalOffset, outerFace.normalOffset, t);
     const tangentRadius = Math.hypot(rx * Math.sin(axis), ry * Math.cos(axis));
     const doorwayWidth = THREE.MathUtils.lerp(innerWidth, outerWidth, t);
-    // Keep the arch-bearing width exact at both wall faces, then flare the
-    // left and right webs outward through the corridor. At mid-span each
-    // module reaches its full bay pitch (one bay for small doors, three for
-    // stair portals), so adjacent vaults meet edge-to-edge without changing
-    // either doorway's clear opening or arch angle.
-    const fullModuleWidth = tangentRadius * WALL_BAY_ANGLE * openingBayCount;
+    // Work in angular coordinates so neighbouring modules share the exact
+    // same left/right boundary on the elliptical plan. A tangent-distance
+    // approximation (width / tangentRadius) varies slightly from bay to bay
+    // on the ellipse and leaves visible daylight slits in top view.
+    // Preserve each doorway's exact bearing width, then flare to an identical
+    // angular bay pitch at corridor mid-span.
+    const doorwayHalfAngle = doorwayWidth / (2 * tangentRadius);
+    const moduleHalfAngle = WALL_BAY_ANGLE * openingBayCount * 0.5;
     const lateralBlend = Math.sin(Math.PI * t);
-    const width = THREE.MathUtils.lerp(doorwayWidth, fullModuleWidth, lateralBlend);
-    const localX = (u - 0.5) * width;
-    const angleAt = axis + localX / tangentRadius;
+    const halfAngle = THREE.MathUtils.lerp(doorwayHalfAngle, moduleHalfAngle, lateralBlend);
+    const angleAt = axis + (u - 0.5) * 2 * halfAngle;
     const point = ellipsePoint(rx, ry, angleAt, 0, normalOffset);
-    return { point, width };
+    return { point, width: 2 * halfAngle * tangentRadius };
   };
 
   // makeOpenArchPanel() defines its doorway intrados as this exact elliptical
