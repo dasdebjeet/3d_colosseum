@@ -8,6 +8,7 @@ import { buildInnerWallFoundation } from "./inner-wall-foundation.js";
 import { OUTER_RECEIVING_DATUM, WALL_REGISTER } from "./wall-geometry-register.js";
 import { buildIntermediateArcade } from "./intermediate-arcade.js";
 import { buildFirstStoreyRadialVaultWebs } from "./first-storey-radial-vault-webs.js";
+import { buildFirstStoreyAnnularVaults } from "./first-storey-annular-vaults.js";
 import { buildOuterFacadeFirstStorey } from "./outer-facade.js";
 
 // Three.js expects every BufferGeometry to expose a morphAttributes map.
@@ -73,7 +74,8 @@ const structuralVaults = new THREE.Group(); structuralVaults.name = "Annular gal
 const radialSupports = new THREE.Group(); radialSupports.name = "Cavea radial support masonry";
 const southernInterior = new THREE.Group(); southernInterior.name = "Southern exposed radial structure";
 const wallConnectionVaults = new THREE.Group(); wallConnectionVaults.name = "First-storey radial barrel vaults connecting inner, middle and outer walls";
-structural.add(structuralVaults, radialSupports, southernInterior, wallConnectionVaults);
+const annularVaults = new THREE.Group(); annularVaults.name = "First-storey circumferential annular corridor vaults";
+structural.add(structuralVaults, radialSupports, southernInterior, wallConnectionVaults, annularVaults);
 const outerFacade = new THREE.Group(); outerFacade.name = "Outer wall assembly";
 // North is the complete architectural side (+Z). The source wall builders' 210°
 // surviving arc faces -Z, so rotate this shared parent by 180° to place both the
@@ -96,7 +98,7 @@ scene.add(architecture, seating, structural);
 // The groups are populated in-place by site(), so references remain valid.
 if (visualCapture) {
   window.__colosseumVisualCapture = {
-    camera, controls, renderer, architecture, seating, caveaCourses, caveaAisles, structural, structuralVaults, radialSupports, southernInterior, wallConnectionVaults, outerFacade, outerWall, innerWall,
+    camera, controls, renderer, architecture, seating, caveaCourses, caveaAisles, structural, structuralVaults, radialSupports, southernInterior, wallConnectionVaults, annularVaults, outerFacade, outerWall, innerWall,
     get firstStoreyArcades() { return structuralVaults.userData.firstStoreyArcades; },
     get firstStoreyVaults() { return structuralVaults.userData.firstStoreyVaults; },
     get upperStoreys() { return structuralVaults.userData.upperStoreys; },
@@ -921,6 +923,7 @@ function site() {
   // Vault webs belong to the structural system, not the middle-wall toggle.
   // This keeps isolated wall inspection free of projecting radial shell edges.
   buildFirstStoreyRadialVaultWebs(wallConnectionVaults, mats, OUTER_RECEIVING_DATUM);
+  buildFirstStoreyAnnularVaults(annularVaults, mats, OUTER_RECEIVING_DATUM);
   buildOuterFacadeFirstStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
   // The source 210° surviving arc faces -Z. The shared outerFacade parent
   // rotates it 180° so the complete outer and middle walls face project north (+Z).
