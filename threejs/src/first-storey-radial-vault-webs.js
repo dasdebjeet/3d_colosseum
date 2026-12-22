@@ -21,9 +21,9 @@ const WALL_ARCH_RISE = 2.74;
 const SPRING_Y = WALL_ARCH_SPRING_Y;
 const WEB_RISE = WALL_ARCH_RISE;
 const WEB_THICKNESS = 0.55; // extrados depth from the documented radial-vault section
-const ANGULAR_STEPS = 20;
+const ANGULAR_STEPS = 36;
 const RADIAL_STEPS = 24;
-const JOINT_GAP = 0.0018;
+const JOINT_GAP = 0.00012; // 2–3 mm construction clearance at the passage crown edges
 
 function ellipsePoint(rx, ry, angle, y) {
   return new THREE.Vector3(rx * Math.cos(angle), y, ry * Math.sin(angle));
