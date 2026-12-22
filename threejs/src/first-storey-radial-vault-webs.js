@@ -8,8 +8,8 @@ import { getFirstStoreyCardinalEntranceArchProfile, getFirstStoreySmallPassageAr
 // placed the small vaults on the opposite side of the wall openings.
 // Use the exact centres of bays 8 and 32, matching the receiving-wall register.
 const SMALL_PASSAGE_AXES = Object.freeze([
-  8 * WALL_BAY_ANGLE,
-  32 * WALL_BAY_ANGLE
+  8 * WALL_BAY_ANGLE + Math.PI,
+  32 * WALL_BAY_ANGLE + Math.PI
 ]);
 
 // First-storey groin/cross vaults over the clear passages between the three independent wall rings.
