@@ -48,7 +48,9 @@ const captureGroups = {
     "117-first-storey-cross-vaults-plan", "118-inner-middle-cross-vault-oblique",
     "119-middle-outer-cross-vault-oblique", "120-cross-vaults-integrated-oblique", "121-north-stair-cross-vault-underside",
     "122-east-stair-cross-vault-underside", "123-south-stair-cross-vault-underside",
-    "124-west-stair-cross-vault-underside", "125-stair-cross-vault-flat-crown"
+    "124-west-stair-cross-vault-underside", "125-north-inner-middle-stair-cross-vault",
+    "126-east-inner-middle-stair-cross-vault", "127-south-inner-middle-stair-cross-vault",
+    "128-west-inner-middle-stair-cross-vault", "129-stair-cross-vault-flat-crown"
   ]
 };
 const fullCapture = requestedGroups.includes("full");
@@ -349,12 +351,16 @@ try {
     // views expose the doorway-matched arch profiles and verify that all
     // four radial stair routes receive their own cross-vault shell.
     const stairViews = [
-      ["north", [0, 4.2, 82], [0, 7.0, 77]],
-      ["east", [90, 4.2, 0], [85, 7.0, 0]],
-      ["south", [0, 4.2, -82], [0, 7.0, -77]],
-      ["west", [-90, 4.2, 0], [-85, 7.0, 0]]
+      ["north", "middle-outer", [0, 4.2, 82], [0, 7.0, 77]],
+      ["east", "middle-outer", [90, 4.2, 0], [85, 7.0, 0]],
+      ["south", "middle-outer", [0, 4.2, -82], [0, 7.0, -77]],
+      ["west", "middle-outer", [-90, 4.2, 0], [-85, 7.0, 0]],
+      ["north", "inner-middle", [0, 4.2, 72], [0, 7.0, 67]],
+      ["east", "inner-middle", [78, 4.2, 0], [73, 7.0, 0]],
+      ["south", "inner-middle", [0, 4.2, -72], [0, 7.0, -67]],
+      ["west", "inner-middle", [-78, 4.2, 0], [-73, 7.0, 0]]
     ];
-    for (const [direction, position, target] of stairViews) {
+    for (const [direction, span, position, target] of stairViews) {
       await desktop.evaluate(({ position, target }) => {
         const v = window.__colosseumVisualCapture;
         v.camera.position.set(...position);
@@ -363,8 +369,9 @@ try {
         v.controls.update(); v.camera.updateProjectionMatrix(); v.controls.dispatchEvent({ type: "change" });
       }, { position, target });
       await desktop.waitForTimeout(350);
-      await capture(desktop, `12${["north","east","south","west"].indexOf(direction)+1}-${direction}-stair-cross-vault-underside`,
-        `Underside inspection of the ${direction} cardinal stairway groin cross-vault and its matched arched doorway bearings`);
+      const viewIndex = stairViews.findIndex(view => view[0] === direction && view[1] === span);
+      await capture(desktop, `${121 + viewIndex}-${direction}-${span}-stair-cross-vault`,
+        `Underside inspection of the ${direction} cardinal stairway groin cross-vault in the ${span} corridor, including its matched arched doorway bearings`);
     }
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;
@@ -374,7 +381,7 @@ try {
       v.controls.update(); v.camera.updateProjectionMatrix(); v.controls.dispatchEvent({ type: "change" });
     });
     await desktop.waitForTimeout(350);
-    await capture(desktop, "125-stair-cross-vault-flat-crown",
+    await capture(desktop, "129-stair-cross-vault-flat-crown",
       "Raised oblique view showing the flat masonry crown blocks above the curved stair cross-vault shells");
   }
 
