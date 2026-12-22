@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { buildInnerWallFirstStorey, createMiddleWallFootingMaterial, createMiddleWallPavingMaterial } from "./inner-wall-foundation.js";
-import { WALL_REGISTER } from "./wall-geometry-register.js";
+import { DOORWAY_AXES, WALL_REGISTER, WALL_BAY_ANGLE } from "./wall-geometry-register.js";
+import { getFirstStoreyCardinalEntranceArchProfile, getFirstStoreySmallPassageArchProfile } from "./inner-wall-foundation.js";
 
 // The middle wall uses the same completed first-storey assembly as the inner
 // receiving wall. Its continuous footing remains at the intermediate bearing
@@ -102,6 +103,133 @@ function annularCorridorFloor(group, name, outerRx, outerRy, innerRx, innerRy, m
 
 
 
+function buildRadialPassageThresholds(group, materials, receivingDatum, pavingMaterial) {
+  // The wall builder already supplies the full-depth jamb panels, dressed
+  // imposts and archivolts. These threshold stones finish their floor-level
+  // returns without adding anything inside the clear doorway width.
+  const smallAxes = [
+    8 * WALL_BAY_ANGLE + Math.PI,
+    32 * WALL_BAY_ANGLE + Math.PI
+  ];
+  const passages = [
+    ...DOORWAY_AXES.map((axis, index) => ({
+      axis,
+      label: `cardinal entrance ${index + 1}`,
+      inner: getFirstStoreyCardinalEntranceArchProfile(
+        receivingDatum.rx + 10.5, receivingDatum.ry + 10.5, axis,
+        { continuousBearingCourse: true }
+      ),
+      outer: getFirstStoreyCardinalEntranceArchProfile(
+        receivingDatum.rx + 19.5, receivingDatum.ry + 19.5, axis,
+        { continuousBearingCourse: true }
+      )
+    })),
+    ...smallAxes.map((axis, index) => ({
+      axis,
+      label: `small vomitorium ${index + 1}`,
+      inner: getFirstStoreySmallPassageArchProfile(
+        receivingDatum.rx + 10.5, receivingDatum.ry + 10.5, axis,
+        { standardOpeningRatio: 0.64, continuousBearingCourse: true }
+      ),
+      outer: getFirstStoreySmallPassageArchProfile(
+        receivingDatum.rx + 19.5, receivingDatum.ry + 19.5, axis,
+        { standardOpeningRatio: 0.52, continuousBearingCourse: true }
+      )
+    }))
+  ];
+  const wallDepth = WALL_REGISTER.wallDepth;
+  const thresholdHeight = 0.16;
+  const floorTop = 1.0;
+  const thresholdTop = floorTop + 0.10;
+  const thresholdCentreY = thresholdTop - thresholdHeight / 2;
+  const up = new THREE.Vector3(0, 1, 0);
+  const thresholdMaterial = materials.pale.clone();
+  thresholdMaterial.color.copy(materials.tufa.color).lerp(materials.pale.color, 0.58);
+  thresholdMaterial.roughness = 0.98;
+
+  const addThreshold = (wallLabel, rx, ry, axis, openingWidth, corridorSide) => {
+    const point = new THREE.Vector3(rx * Math.cos(axis), thresholdCentreY, ry * Math.sin(axis));
+    const normal = new THREE.Vector3(Math.cos(axis) / rx, 0, Math.sin(axis) / ry).normalize();
+    const tangent = new THREE.Vector3(-rx * Math.sin(axis), 0, ry * Math.cos(axis)).normalize();
+    const inward = tangent.clone().cross(up).normalize();
+    const basis = new THREE.Matrix4().makeBasis(tangent, up, inward);
+    const rotation = new THREE.Quaternion().setFromRotationMatrix(basis);
+    const clearWidth = Math.max(0.5, openingWidth - 0.025);
+    const acrossJoint = 0.012;
+    const blockWidth = (clearWidth - acrossJoint * 2) / 3;
+    const depth = wallDepth + 0.12;
+    const courseDepth = (depth - 0.012) / 2;
+
+    // Six dressed sill stones form a shallow two-course threshold. The
+    // 12 mm joints are recessed; the overall width remains inside the
+    // receiving arch's exact clear opening.
+    for (let course = 0; course < 2; course++) {
+      for (let block = 0; block < 3; block++) {
+        const lateral = -clearWidth / 2 + blockWidth / 2 + block * (blockWidth + acrossJoint);
+        const radial = (course === 0 ? -1 : 1) * (courseDepth / 2 + 0.006);
+        const centre = point.clone()
+          .addScaledVector(tangent, lateral)
+          .addScaledVector(normal, radial);
+        const stone = new THREE.Mesh(
+          new THREE.BoxGeometry(blockWidth, thresholdHeight, courseDepth),
+          thresholdMaterial
+        );
+        stone.name = `First storey | ${wallLabel} | ${passages.find(p => p.axis === axis)?.label ?? "radial passage"} | ${corridorSide} threshold stone | course ${course + 1} block ${block + 1}`;
+        stone.position.copy(centre);
+        stone.quaternion.copy(rotation);
+        stone.castShadow = true;
+        stone.receiveShadow = true;
+        stone.userData = {
+          type: "dressed radial-passage threshold stone",
+          clearOpeningWidth: openingWidth,
+          finishedThresholdTopY: thresholdTop,
+          recessedJoint: acrossJoint,
+          preservesDoorwayClearWidth: true
+        };
+        group.add(stone);
+      }
+    }
+
+    // A matching approach strip sits only on the corridor side of the wall.
+    // It overlaps the annular paving slightly, preventing a visible floor
+    // seam while leaving the opposite side and passage throat unobstructed.
+    const sideSign = corridorSide === "outer corridor" ? 1 : -1;
+    const approachDepth = 0.34;
+    const approachCentre = point.clone().addScaledVector(
+      normal, sideSign * (wallDepth / 2 + approachDepth / 2 - 0.025)
+    );
+    const approach = new THREE.Mesh(
+      new THREE.BoxGeometry(clearWidth, 0.10, approachDepth),
+      pavingMaterial
+    );
+    approach.name = `First storey | ${wallLabel} | ${corridorSide} | ${passages.find(p => p.axis === axis)?.label ?? "radial passage"} | paving transition`;
+    approach.position.copy(approachCentre);
+    approach.position.y = floorTop + 0.025;
+    approach.quaternion.copy(rotation);
+    approach.castShadow = true;
+    approach.receiveShadow = true;
+    approach.userData = {
+      type: "annular-corridor-to-passage paving transition",
+      corridorSide,
+      clearWidth: openingWidth,
+      floorDatumY: floorTop,
+      overlapsCorridorPaving: 0.025
+    };
+    group.add(approach);
+  };
+
+  const middleRx = receivingDatum.rx + 10.5;
+  const middleRy = receivingDatum.ry + 10.5;
+  const outerRx = receivingDatum.rx + 19.5;
+  const outerRy = receivingDatum.ry + 19.5;
+  for (const passage of passages) {
+    addThreshold("middle wall", middleRx, middleRy, passage.axis,
+      passage.inner.openingWidth, "outer corridor");
+    addThreshold("outer wall", outerRx, outerRy, passage.axis,
+      passage.outer.openingWidth, "inner corridor");
+  }
+}
+
 export function buildIntermediateArcade(parent, materials, receivingDatum) {
   const group = new THREE.Group();
   group.name = "Middle wall | independent first-storey circulation arcade";
@@ -176,6 +304,7 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
   // brick archivolts. Paired engaged shafts face both annular corridors,
   // while the central pier core remains continuous. Its four cardinal
   // portals stay aligned; the southern 150 degrees remain collapsed.
+  buildRadialPassageThresholds(group, materials, receivingDatum, pavingMaterial);
   wall.userData.role = "intermediate structural and circulation wall";
   wall.userData.openingCharacter = "broad through-arches with full-depth springers and load-bearing jamb piers";
   wall.userData.materialHierarchy = "pale dressed-stone supports, warm dark tufa wall fields, fired-brick archivolts";
