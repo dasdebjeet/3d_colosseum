@@ -163,7 +163,7 @@ jobs:
     name: Build native Three.js preview
     needs: select-captures
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Check out feature branch
         uses: actions/checkout@v4
@@ -193,7 +193,7 @@ jobs:
       - name: Capture selected visual previews
         if: needs.select-captures.outputs.capture_mode != 'build-only'
         working-directory: threejs
-        timeout-minutes: 6
+        timeout-minutes: 10
         run: |
           npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/threejs-preview.log 2>&1 &
           PREVIEW_PID=$!
