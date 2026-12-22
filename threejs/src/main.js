@@ -8,6 +8,7 @@ import { buildInnerWallFoundation } from "./inner-wall-foundation.js";
 import { OUTER_RECEIVING_DATUM, WALL_REGISTER } from "./wall-geometry-register.js";
 import { buildIntermediateArcade } from "./intermediate-arcade.js";
 import { buildOuterFacadeFirstStorey } from "./outer-facade.js";
+import { buildFirstStoreyRadialConnections } from "./first-storey-radial-connections.js";
 
 // Three.js expects every BufferGeometry to expose a morphAttributes map.
 // Some procedural geometry paths supply null; these meshes have no morph
@@ -71,7 +72,8 @@ const structural = new THREE.Group(); structural.name = "Structural system";
 const structuralVaults = new THREE.Group(); structuralVaults.name = "Annular galleries and radial vault webs";
 const radialSupports = new THREE.Group(); radialSupports.name = "Cavea radial support masonry";
 const southernInterior = new THREE.Group(); southernInterior.name = "Southern exposed radial structure";
-structural.add(structuralVaults, radialSupports, southernInterior);
+const radialConnections = new THREE.Group(); radialConnections.name = "New first-storey radial vaulted passages";
+structural.add(structuralVaults, radialSupports, southernInterior, radialConnections);
 const outerFacade = new THREE.Group(); outerFacade.name = "Outer wall assembly";
 // North is the complete architectural side (+Z). The source wall builders' 210°
 // surviving arc faces -Z, so rotate this shared parent by 180° to place both the
@@ -94,7 +96,7 @@ scene.add(architecture, seating, structural);
 // The groups are populated in-place by site(), so references remain valid.
 if (visualCapture) {
   window.__colosseumVisualCapture = {
-    camera, controls, renderer, architecture, seating, caveaCourses, caveaAisles, structural, structuralVaults, radialSupports, southernInterior, outerFacade, outerWall, innerWall,
+    camera, controls, renderer, architecture, seating, caveaCourses, caveaAisles, structural, structuralVaults, radialSupports, southernInterior, radialConnections, outerFacade, outerWall, innerWall,
     get firstStoreyArcades() { return structuralVaults.userData.firstStoreyArcades; },
     get firstStoreyVaults() { return structuralVaults.userData.firstStoreyVaults; },
     get upperStoreys() { return structuralVaults.userData.upperStoreys; },
@@ -917,6 +919,7 @@ function site() {
   buildOuterWallBase(outerWall, mats);
   middleWall = buildIntermediateArcade(outerFacade, mats, OUTER_RECEIVING_DATUM);
   buildOuterFacadeFirstStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
+  buildFirstStoreyRadialConnections(radialConnections, mats);
   // The source 210° surviving arc faces -Z. The shared outerFacade parent
   // rotates it 180° so the complete outer and middle walls face project north (+Z).
   cavea();
