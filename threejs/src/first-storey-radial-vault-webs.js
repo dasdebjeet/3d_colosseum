@@ -21,8 +21,8 @@ const WALL_ARCH_RISE = 2.74;
 const SPRING_Y = WALL_ARCH_SPRING_Y;
 const WEB_RISE = WALL_ARCH_RISE;
 const WEB_THICKNESS = 0.55; // extrados depth from the documented radial-vault section
-const ANGULAR_STEPS = 36;
-const RADIAL_STEPS = 24;
+const ANGULAR_STEPS = 72;
+const RADIAL_STEPS = 48;
 const JOINT_GAP = 0.00012; // 2–3 mm construction clearance at the passage crown edges
 
 function ellipsePoint(rx, ry, angle, y) {
@@ -34,10 +34,11 @@ function createCrossVaultGeometry(innerFace, outerFace, a0, a1) {
   const indices = [];
   const layerSize = (ANGULAR_STEPS + 1) * (RADIAL_STEPS + 1);
 
-  // A true groin/cross vault is formed by the intersection of two barrel
-  // profiles: one across the passage width and one along its radial length.
-  // The upper envelope preserves an arched profile at all four wall edges and
-  // creates diagonal groin lines instead of closing the passage ends flat.
+  // Construct the intrados from two perpendicular circular barrel profiles:
+  // one spans the tangential passage width, the other spans its radial length.
+  // Their upper envelope gives the four concave webs and the diagonal groin
+  // arrises, while retaining an arch along every one of the four perimeter edges.
+  // This is the key distinction from a single barrel roof or a flat end cap.
   const surfacePoint = (u, t) => {
     const angle = a0 + (a1 - a0) * u;
     const rx = innerFace.rx + (outerFace.rx - innerFace.rx) * t;
@@ -61,9 +62,9 @@ function createCrossVaultGeometry(innerFace, outerFace, a0, a1) {
 
     const acrossWidth = circularRise(u, width);
     const alongLength = circularRise(t, length);
-    // Intersection of the two barrel vaults: the lower of the profiles
-    // gives the characteristic diagonal groins and never hangs below either
-    // doorway's clear arch crown.
+    // The vault surface follows whichever orthogonal barrel profile is higher.
+    // The equality locus is the diagonal groin; the four perimeter edges remain
+    // semicircular arches at the wall faces, so the doorway crowns stay clear.
     point.y = SPRING_Y + Math.max(acrossWidth, alongLength);
     return point;
   };
@@ -142,9 +143,9 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   webMaterial.roughness = 0.98;
 
   // Each cardinal passage is a single three-bay opening through all wall
-  // rings. Build one continuous radial barrel vault across that full throat,
-  // rather than three narrow parallel strips that read as separate tunnels.
-  // The wall builders and annular-vault builder use the same bay-centred axes.
+  // rings. Build one continuous groin vault across the full rectangular throat,
+  // rather than a barrel tunnel or three narrow parallel strips. The wall and
+  // annular-vault builders use the same bay-centred axes.
   const passageHalfAngle = WALL_BAY_ANGLE * 1.5;
   let panelCount = 0;
   let passageCount = 0;
@@ -162,7 +163,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
       web.castShadow = true;
       web.receiveShadow = true;
       web.userData = {
-        construction: "groin cross-vault groin shell with arched end profiles matching the wall openings; shell remains overhead and leaves the full wall-arch openings unobstructed",
+        construction: "two perpendicular circular barrel-vault profiles intersect to form four concave webs and diagonal groin arrises; all four perimeter edges remain arched and the shell stays above the clear doorway openings",
         span: span.label,
         passageAxisRadians: axis,
         passageWidthBays: 3,
@@ -173,7 +174,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
         wallArchCrownY: WALL_ARCH_SPRING_Y + WALL_ARCH_RISE,
         crownRise: WEB_RISE,
         vaultType: "groin cross vault",
-        doorwayClearance: "open below springing line; no radial barrel web crosses the doorway aperture",
+        doorwayClearance: "all four perimeter arches remain open; no web or rib descends into the doorway apertures",
         shellThickness: WEB_THICKNESS
       };
       group.add(web);
@@ -183,7 +184,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   }
 
   group.userData = {
-    construction: "one groin cross-vault above each surviving three-bay passage throat, with arched end profiles that preserve the outer and middle wall doorway openings",
+    construction: "one true groin cross-vault above each surviving three-bay passage throat, formed by two perpendicular barrel profiles; four concave webs meet along diagonal groin arrises and the perimeter arch openings remain clear",
     storey: 1,
     springY: SPRING_Y,
     wallArchCrownY: WALL_ARCH_SPRING_Y + WALL_ARCH_RISE,
