@@ -39,30 +39,10 @@ const captureGroups = {
     "82-outer-wall-pier-bases-north", "83-outer-wall-pier-base-oblique",
     "84-outer-wall-pier-base-ground-closeup", "85-outer-wall-full-pier-plinth-front",
     "86-outer-wall-pier-plinth-side-junction", "87-outer-wall-pier-plinth-oblique-junction"],
-  "middle-wall": ["57-middle-wall-north", "58-middle-wall-north-east", "59-middle-wall-east",
-    "60-middle-wall-south-east", "61-middle-wall-south", "62-middle-wall-south-west",
-    "63-middle-wall-west", "64-middle-wall-north-west", "65-middle-wall-aerial",
-    "66-middle-wall-low", "67-middle-wall-top", "68-middle-wall-circulation",
-    "69-outer-middle-wall-junction", "70-outer-middle-wall-passage", "71-outer-middle-wall-oblique",
-    "72-middle-wall-pier-bases-north", "73-middle-wall-pier-bases-east",
-    "74-middle-wall-pier-bases-south", "75-middle-wall-pier-bases-west",
-    "76-middle-wall-pier-base-oblique", "77-middle-wall-only-side",
-    "78-middle-wall-first-storey-plan", "79-outer-middle-first-storey-web-junction",
-    "80-middle-wall-pier-foot-no-plinths", "81-outer-middle-first-storey-entablature",
-    "88-three-ring-radial-vault-junction", "89-annular-radial-circulation-plan",
-    "90-inner-middle-radial-vault-cutaway", "91-middle-outer-radial-vault-cutaway",
-    "92-inner-middle-vault-oblique", "93-middle-outer-vault-oblique",
-    "94-radial-vault-webs-only", "95-radial-supports-only", "96-three-ring-structural-overlay",
-    "97-inner-middle-radial-stair-section", "98-middle-outer-radial-stair-section",
-    "99-three-ring-radial-circulation-plan", "100-middle-outer-cross-vault-isolated",
-    "101-middle-outer-cross-vault-integrated", "102-middle-outer-cross-vault-plan",
-    "103-middle-outer-cross-vault-oblique", "104-middle-wall-open-annular-corridors",
-    "105-small-vomitorium-vault-east-north", "106-small-vomitorium-vault-west-north",
-    "107-small-vomitorium-east-underside", "108-small-vomitorium-west-underside",
-    "109-small-vomitorium-east-integrated-underside", "110-small-vomitorium-west-integrated-underside",
-    "111-small-vomitorium-east-end-on-underside", "112-small-vomitorium-west-end-on-underside",
+  "middle-wall": [
     "113-small-vomitorium-east-top", "114-small-vomitorium-west-top",
-    "115-small-vomitorium-east-side", "116-small-vomitorium-west-side"]
+    "115-small-vomitorium-east-side", "116-small-vomitorium-west-side"
+  ]
 };
 const fullCapture = requestedGroups.includes("full");
 const expectedCaptureNames = fullCapture ? null : [...new Set([
