@@ -13,11 +13,12 @@ const WALL_ARCH_SPRING_Y = WALL_ARCH_BASE_Y + 4.26;
 // Match the actual clear intrados crown in buildFirstStoreyArches:
 // STANDARD_RISE (2.50 m) plus the 0.24 m opening expansion.
 const WALL_ARCH_RISE = 2.74;
-// Radial vault web ends bear at the crowns of the annular arcade arches,
-// not at their springing imposts. All three first-storey rings share this
-// crown datum, so both radial spans meet the wall openings at one elevation.
-const SPRING_Y = WALL_ARCH_SPRING_Y + WALL_ARCH_RISE;
-const WEB_RISE = 0.20; // shallow transverse intrados rise documented in the radial-vault review
+// A radial vault is a transverse barrel shell: its two edges bear on the
+// adjacent wall piers at the arch spring line, then rise to the arch crown
+// over the centre of the bay. Using the crown as the edge datum made the
+// previous webs read as nearly-flat shelves sitting above the wall arches.
+const SPRING_Y = WALL_ARCH_SPRING_Y;
+const WEB_RISE = WALL_ARCH_RISE;
 const WEB_THICKNESS = 0.55; // extrados depth from the documented radial-vault section
 const ANGULAR_STEPS = 20;
 const RADIAL_STEPS = 24;
@@ -54,8 +55,8 @@ function createVaultWebGeometry(inner, outer, a0, a1) {
     const x = (u - 0.5) * chord;
     const edgeY = Math.sqrt(Math.max(0, circleRadius * circleRadius - halfChord * halfChord));
     const profileY = Math.sqrt(Math.max(0, circleRadius * circleRadius - x * x)) - edgeY;
-    // Both springing edges remain exactly on the shared wall-bearing datum;
-    // the intrados crown rises only within the bay, never at the wall ends.
+    // Both springing edges meet the wall-pier spring line; the intrados
+    // reaches the matching arcade-arch crown at the centre of the bay.
     point.y = SPRING_Y + profileY;
     return point;
   };
@@ -168,7 +169,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
       web.castShadow = true;
       web.receiveShadow = true;
       web.userData = {
-        construction: "continuous radial barrel-vault shell with a shallow circular-segment transverse intrados",
+        construction: "continuous radial barrel-vault shell with a full-height circular-segment transverse intrados matching the arcade arch profile",
         span: span.label,
         bay: bay + 1,
         innerBearing: { rx: span.inner.rx, ry: span.inner.ry },
@@ -184,7 +185,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   }
 
   group.userData = {
-    construction: "radial barrel-vault shells with shallow transverse intrados spanning between the inner receiving wall, middle arcade and outer façade; no standalone arch frames or tunnel shells",
+    construction: "radial barrel-vault shells springing from the wall-pier imposts and rising to the matching arcade-arch crowns between the inner receiving wall, middle arcade and outer façade; no standalone arch frames or tunnel shells",
     storey: 1,
     springY: SPRING_Y,
     wallArchCrownY: WALL_ARCH_SPRING_Y + WALL_ARCH_RISE,
