@@ -59,7 +59,7 @@ jobs:
               exit 0
             else
               IFS=',' read -r -a modes <<< "$requested"
-              declare -A allowed=([integration]=1 [inner-wall]=1 [middle-wall]=1 [radial-vaults]=1 [arena]=1 [seating]=1 [exterior]=1 [outer-wall]=1 )
+              declare -A allowed=([integration]=1 [inner-wall]=1 [middle-wall]=1 [arena]=1 [seating]=1 [exterior]=1 [outer-wall]=1 )
               declare -A selected=()
               for mode in "${modes[@]}"; do
                 [[ -n "$mode" ]] || { echo "Empty capture mode in list: $requested" >&2; exit 1; }
@@ -93,10 +93,10 @@ jobs:
                 groups[middle-wall]=1
                 groups[outer-wall]=1 ;;
               threejs/src/first-storey-radial-vault-webs.js)
-                # Use the focused radial-vault evidence set instead of recapturing every wall elevation.
-                groups[radial-vaults]=1 ;;
+                # The middle-wall capture set includes the integrated three-ring vault checks.
+                groups[middle-wall]=1 ;;
               threejs/scripts/capture-visual-previews.mjs)
-                groups[radial-vaults]=1 ;;
+                groups[middle-wall]=1 ;;
               threejs/src/intermediate-arcade.js)
                 groups[middle-wall]=1 ;;
               threejs/src/arena-system.js|threejs/src/hypogeum.js)
@@ -138,7 +138,7 @@ jobs:
                 # integration set, never an automatic full-scene capture.
                 [[ "$main_classified" == true ]] || groups[integration]=1 ;;
               .github/workflows/threejs-preview.yml)
-                groups[radial-vaults]=1 ;;
+                groups[middle-wall]=1 ;;
               *) groups[integration]=1 ;;
             esac
           done <<< "$changed"
