@@ -83,10 +83,15 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
   // makeOpenArchPanel(). Reproduce that same piecewise-linear curve at both
   // vault bearings instead of a smooth ellipse, eliminating hairline seams.
   const doorwayArchRise = (position, rise) => {
-    const theta = Math.acos(THREE.MathUtils.clamp(position * 2 - 1, -1, 1));
+    const normalizedX = THREE.MathUtils.clamp(position * 2 - 1, -1, 1);
+    const theta = Math.acos(normalizedX);
     const segmentAngle = Math.PI / 28;
     const segment = Math.min(27, Math.floor(theta / segmentAngle));
-    const fraction = THREE.MathUtils.clamp((theta - segment * segmentAngle) / segmentAngle, 0, 1);
+    // ExtrudeGeometry joins the doorway arch samples with straight chords.
+    // Interpolate by local X (not by angle) to reproduce those same chords.
+    const xA = Math.cos(segment * segmentAngle);
+    const xB = Math.cos((segment + 1) * segmentAngle);
+    const fraction = THREE.MathUtils.clamp((xA - normalizedX) / (xA - xB), 0, 1);
     return rise * THREE.MathUtils.lerp(
       Math.sin(segment * segmentAngle),
       Math.sin((segment + 1) * segmentAngle),
