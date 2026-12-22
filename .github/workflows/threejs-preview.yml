@@ -92,7 +92,7 @@ jobs:
                 groups[inner-wall]=1
                 groups[middle-wall]=1
                 groups[outer-wall]=1 ;;
-              threejs/src/first-storey-radial-vault-webs.js)
+              threejs/src/first-storey-radial-vault-webs.js|threejs/src/first-storey-annular-vaults.js)
                 # The middle-wall capture set includes the integrated three-ring vault checks.
                 groups[middle-wall]=1 ;;
               threejs/scripts/capture-visual-previews.mjs)
