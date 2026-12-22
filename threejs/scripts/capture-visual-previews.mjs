@@ -316,7 +316,7 @@ try {
     });
     await desktop.waitForTimeout(350);
     await capture(desktop, "118-inner-middle-cross-vault-oblique",
-      "Low interior view of the inner-to-middle annular vault underside and its recessed masonry joints");
+      "Low interior view of the inner-to-middle groin cross-vault underside and its recessed masonry joints");
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;
       v.camera.position.set(0, 4.2, 91);
@@ -326,7 +326,7 @@ try {
     });
     await desktop.waitForTimeout(350);
     await capture(desktop, "119-middle-outer-cross-vault-oblique",
-      "Low interior view of the middle-to-outer annular vault underside and its recessed masonry joints");
+      "Low interior view of the middle-to-outer groin cross-vault underside and its recessed masonry joints");
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;
       v.innerWall.visible = true;
@@ -339,7 +339,7 @@ try {
     });
     await desktop.waitForTimeout(400);
     await capture(desktop, "120-cross-vaults-integrated-oblique",
-      "Integrated oblique showing annular vault bearings, radial cross-vaults, both wall rings and open passage throats");
+      "Integrated oblique showing groin-vault bearings, radial cross-vaults, both wall rings and open passage throats");
   }
 
   if (requestedGroups.includes("middle-wall")) {
