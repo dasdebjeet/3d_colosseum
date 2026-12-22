@@ -40,13 +40,17 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
   const radialVector = outerCentre.clone().sub(innerCentre);
   const passageLength = radialVector.length();
   radialVector.normalize();
-  // Use the ellipse tangent at the inner face, then make it exactly
-  // perpendicular to the passage centreline. This matters at the oblique
-  // secondary vomitoria; the cardinal passages are naturally orthogonal.
-  const tangentVector = new THREE.Vector3(
+  // Preserve each receiving wall's own tangent at its doorway. Projecting
+  // the inner tangent onto a direction perpendicular to the radial chord
+  // narrows the opening at oblique passages, leaving the vault short of the
+  // jambs. Interpolate the two true wall tangents instead: at t=0 and t=1
+  // the shell width is therefore measured in the exact doorway plane.
+  const innerTangent = new THREE.Vector3(
     -innerFace.rx * Math.sin(axis), 0, innerFace.ry * Math.cos(axis)
   ).normalize();
-  tangentVector.addScaledVector(radialVector, -tangentVector.dot(radialVector)).normalize();
+  const outerTangent = new THREE.Vector3(
+    -outerFace.rx * Math.sin(axis), 0, outerFace.ry * Math.cos(axis)
+  ).normalize();
 
   // makeOpenArchPanel() defines its doorway intrados as an elliptical
   // half-arch: y = rise * sqrt(1 - (x / halfWidth)^2). Use that exact
@@ -74,7 +78,8 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
     const acrossWidth = ellipticalRise(u, width, rise);
     const alongLength = ellipticalRise(t, passageLength, longitudinalRise);
     const centre = innerCentre.clone().addScaledVector(radialVector, passageLength * t);
-    centre.addScaledVector(tangentVector, (u - 0.5) * width);
+    const wallTangent = innerTangent.clone().lerp(outerTangent, t).normalize();
+    centre.addScaledVector(wallTangent, (u - 0.5) * width);
     centre.y = SPRING_Y + Math.max(acrossWidth, alongLength);
     return centre;
   };
