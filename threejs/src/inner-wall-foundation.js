@@ -1124,81 +1124,89 @@ function buildUpperStringcourse(
   }
 
   if ((profiledOuterFace || profiledBothFaces) && corniceFrames.length) {
-    // One moulded profile runs across each complete surviving bay. The
-    // profile is radial-depth/elevation; its extrusion is stretched along
-    // the local tangent so adjacent segments overlap into a continuous crown.
-    const profile = new THREE.Shape();
-    profile.moveTo(-0.88, 0.00);
-    profile.lineTo(0.88, 0.00);
-    profile.lineTo(0.96, 0.10);
-    profile.lineTo(0.96, 0.20);
-    profile.lineTo(0.86, 0.27);
-    profile.lineTo(0.80, 0.34);
-    profile.lineTo(0.80, 0.43);
-    profile.lineTo(0.94, 0.49);
-    profile.lineTo(0.94, 0.59);
-    profile.lineTo(0.82, 0.66);
-    profile.lineTo(0.76, 0.75);
-    profile.lineTo(0.90, 0.82);
-    profile.lineTo(0.90, 0.91);
-    profile.lineTo(0.76, 0.98);
-    profile.lineTo(-0.76, 0.98);
-    profile.closePath();
-    const profileGeometry = new THREE.ExtrudeGeometry(profile, {
-      depth: 1,
-      // Flat segment ends are essential: the instances are stretched along
-      // each bay tangent and overlap slightly to keep the crown continuous.
-      bevelEnabled: false,
-      steps: 1,
-      curveSegments: 8
-    });
-    profileGeometry.translate(0, 0, -0.5);
+    // Build each exposed entablature as one continuous swept solid, rather
+    // than instancing one short moulding per bay. The profile is sampled along
+    // the exact elliptical wall path, so there are no butt joints or gaps
+    // between the 80 structural bays.
+    const profile = [
+      [-0.88, 0.00], [0.88, 0.00], [0.96, 0.10], [0.96, 0.20],
+      [0.86, 0.27], [0.80, 0.34], [0.80, 0.43], [0.94, 0.49],
+      [0.94, 0.59], [0.82, 0.66], [0.76, 0.75], [0.90, 0.82],
+      [0.90, 0.91], [0.76, 0.98], [-0.76, 0.98]
+    ].map(([x, y]) => new THREE.Vector2(x, y));
     const faceSides = profiledBothFaces ? [-1, 1] : [1];
-    const entablature = new THREE.InstancedMesh(
-      profileGeometry,
-      material,
-      corniceFrames.length * faceSides.length
-    );
-    entablature.name = profiledBothFaces
-      ? "Middle wall | paired continuous moulded travertine entablatures"
-      : "Outer wall | continuous bay-spanning travertine ground-storey cornice";
-    const dummy = new THREE.Object3D();
-    let slot = 0;
-    for (const { frame, span } of corniceFrames) {
-      for (const side of faceSides) {
-        const faceNormal = frame.normal.clone().multiplyScalar(side);
-        const faceTangent = frame.tangent.clone().multiplyScalar(side);
-        const basis = new THREE.Matrix4().makeBasis(
-          faceNormal,
-          new THREE.Vector3(0, 1, 0),
-          faceTangent
-        );
-        dummy.position.copy(frame.point)
-          .addScaledVector(frame.normal, side * WALL_DEPTH / 2);
-        // Keep the moulding's upper arris 20 mm below the bearing-course
-        // top. Coplanar faces here caused the visible patchwork/z-fighting
-        // across the crown when viewed from above.
-        dummy.position.y = PANEL_BOTTOM + STOREY_HEIGHT - 1.00;
-        dummy.quaternion.setFromRotationMatrix(basis);
-        dummy.scale.set(1, 1, span);
-        dummy.updateMatrix();
-        entablature.setMatrixAt(slot++, dummy.matrix);
+    const startAngle = THREE.MathUtils.degToRad(survivingArc?.[0] ?? 0);
+    const endAngle = THREE.MathUtils.degToRad(survivingArc?.[1] ?? 360);
+    const arcDegrees = Math.abs(endAngle - startAngle) * 180 / Math.PI;
+    const pathSegments = Math.max(320, Math.ceil(WALL_REGISTER.bays * 8 * arcDegrees / 360));
+    const capTriangles = THREE.ShapeUtils.triangulateShape(profile, []);
+    const profileCount = profile.length;
+    const topY = PANEL_BOTTOM + STOREY_HEIGHT;
+    const mouldingBaseY = topY - 1.00;
+
+    for (const side of faceSides) {
+      const positions = [];
+      const indices = [];
+      for (let pathIndex = 0; pathIndex <= pathSegments; pathIndex++) {
+        const angle = THREE.MathUtils.lerp(startAngle, endAngle, pathIndex / pathSegments);
+        const frame = ellipseFrame(rx, ry, angle);
+        for (const point of profile) {
+          const radialOffset = side * (WALL_DEPTH / 2 + point.x);
+          positions.push(
+            frame.point.x + frame.normal.x * radialOffset,
+            mouldingBaseY + point.y,
+            frame.point.z + frame.normal.z * radialOffset
+          );
+        }
       }
+
+      // Join every profile edge along the complete arc with uninterrupted
+      // quads. Adjacent bays share vertices; no segment ends are exposed.
+      for (let pathIndex = 0; pathIndex < pathSegments; pathIndex++) {
+        const row = pathIndex * profileCount;
+        const nextRow = (pathIndex + 1) * profileCount;
+        for (let profileIndex = 0; profileIndex < profileCount; profileIndex++) {
+          const nextProfile = (profileIndex + 1) % profileCount;
+          const a = row + profileIndex;
+          const b = nextRow + profileIndex;
+          const c = nextRow + nextProfile;
+          const d = row + nextProfile;
+          indices.push(a, b, d, b, c, d);
+        }
+      }
+
+      // Close only the two physical ends of the surviving arc.
+      const lastRow = pathSegments * profileCount;
+      for (const triangle of capTriangles) {
+        indices.push(triangle[2], triangle[1], triangle[0]);
+        indices.push(lastRow + triangle[0], lastRow + triangle[1], lastRow + triangle[2]);
+      }
+
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+      geometry.setIndex(indices);
+      geometry.computeVertexNormals();
+      geometry.computeBoundingBox();
+      geometry.computeBoundingSphere();
+      const faceMaterial = material.clone();
+      faceMaterial.side = THREE.DoubleSide;
+      const entablature = new THREE.Mesh(geometry, faceMaterial);
+      entablature.name = profiledBothFaces
+        ? `Middle wall | continuous swept travertine entablature | face ${side < 0 ? "inner" : "outer"}`
+        : "Outer wall | continuous swept travertine entablature";
+      entablature.castShadow = true;
+      entablature.receiveShadow = true;
+      entablature.userData = {
+        type: "continuous swept moulded travertine entablature",
+        construction: "single uninterrupted elliptical sweep with continuous ovolo, fascia, corona and cyma profile; capped only at the surviving-arc ends",
+        profileHeight: 0.98,
+        pathSegments,
+        profileVertices: profileCount,
+        faceSide: side,
+        survivingArcDegrees: survivingArc ?? [0, 360]
+      };
+      group.add(entablature);
     }
-    entablature.instanceMatrix.needsUpdate = true;
-    entablature.castShadow = true;
-    entablature.receiveShadow = true;
-    entablature.userData = {
-      type: "continuous moulded travertine entablature",
-      count: corniceFrames.length * faceSides.length,
-      construction: profiledBothFaces
-        ? "paired overlapping bay-spanning ovolo, fascia, corona and cyma profiles on both exposed circulation faces, seated on the full-depth travertine bearing course"
-        : "overlapping bay-spanning ovolo, fascia, corona and cyma profiles seated on the full-depth travertine bearing course",
-      profileHeight: 0.98,
-      faceSides,
-      survivingArcDegrees: survivingArc
-    };
-    group.add(entablature);
   }
 }
 
