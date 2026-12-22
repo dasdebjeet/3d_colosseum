@@ -149,9 +149,9 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
   );
 
 
-  // Keep the annular corridors open. The radial routes remain clear through
-  // the separately built first-storey vault-web system. Stair/ramp geometry
-  // is a distinct circulation layer and is not duplicated in this wall builder.
+  // Keep both annular corridors and radial passage throats open overhead.
+  // Middle-wall vault shells are intentionally omitted; circulation paving
+  // and the load-bearing through-arches remain part of the wall assembly.
 
   const wall = buildInnerWallFirstStorey(group, materials, rx, ry, {
     name: "Middle wall | independent circulation arcade | north-aligned",
@@ -198,8 +198,8 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
     },
     survivingArcDegrees: SURVIVING_ARC,
     collapsedArcDegrees: 150,
-    annularVaults: { owner: "middle wall", visibility: "follows the middle-wall toggle and remains visible when the general Structure layer is hidden" },
-    radialPassages: { owner: "shared structural wall-connection system", status: "first-storey radial barrel-vault shells bridge the inner receiving wall, middle arcade and outer façade; cardinal 8.4 m passage bays remain open" },
+    vaults: { owner: "none", status: "all middle-wall annular corridor and radial passage vault shells removed; corridors remain open overhead" },
+    radialPassages: { owner: "open circulation space", status: "radial passage throats remain unvaulted; wall through-arches and corridor paving are retained" },
     upperStoreys: "not built",
     orientationCorrection: "shared outerFacade parent rotates the source arc 180 degrees toward project north (+Z)"
   };
