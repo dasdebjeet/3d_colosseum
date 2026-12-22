@@ -51,9 +51,9 @@ function createGroinBayGeometry(inner, outer, axis, a0, a1) {
   const surfacePoint = (u, t) => {
     const innerEdge = innerLeft.clone().lerp(innerRight, u);
     const outerEdge = outerLeft.clone().lerp(outerRight, u);
-    const point = innerEdge.lerp(outerEdge, t);
-    const width = THREE.MathUtils.lerp(innerLeft.distanceTo(innerRight), outerLeft.distanceTo(outerRight), t);
     const radialLength = innerEdge.distanceTo(outerEdge);
+    const point = innerEdge.clone().lerp(outerEdge, t);
+    const width = THREE.MathUtils.lerp(innerLeft.distanceTo(innerRight), outerLeft.distanceTo(outerRight), t);
     const radialArch = archRise(t, radialLength, VAULT_RISE);
     const transverseArch = archRise(u, width, VAULT_RISE);
     point.y = SPRING_Y + Math.max(radialArch, transverseArch);
