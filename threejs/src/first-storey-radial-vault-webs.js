@@ -112,9 +112,12 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     const tangentRadius = Math.hypot(ring.rx * Math.sin(angle), ring.ry * Math.cos(angle));
     return Math.asin(Math.min(0.99, (PASSAGE_CLEAR_WIDTH * 0.5) / tangentRadius));
   };
-  const webMaterial = materials.concrete.clone();
+  // Match the surrounding tufa masonry rather than using the dark generic
+  // concrete material; the vault should read as an integrated stone structure.
+  const webMaterial = materials.tufa.clone();
+  webMaterial.color.lerp(materials.pale.color, 0.10);
   webMaterial.side = THREE.DoubleSide;
-  webMaterial.roughness = 0.96;
+  webMaterial.roughness = 0.98;
 
   let panelCount = 0;
   let passageBayCount = 0;
