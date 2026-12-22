@@ -287,27 +287,35 @@ try {
       v.architecture.visible = true;
       v.seating.visible = false;
       v.structural.visible = true;
-      v.innerWall.visible = true;
+      // Isolate the vault shells for a real plan inspection. Leaving the
+      // receiving wall rings visible made the previous overhead capture look
+      // almost completely black because the walls occluded the vaults below.
+      v.innerWall.visible = false;
+      v.outerFacade.visible = false;
+      v.middleWall.visible = false;
+      v.outerWall.visible = false;
       v.arena.visible = false;
       v.podium.visible = false;
       v.hypogeum.visible = false;
       v.groundMesh.visible = false;
-      for (const child of v.outerFacade.children) child.visible = child === v.middleWall || child === v.outerWall;
-      for (const child of v.structural.children) child.visible = child === v.structuralVaults || child === v.middleOuterCrossVault;
-      for (const child of v.structuralVaults.children) {
-        child.visible = child.name === "First storey | cross vaults between inner, middle and outer walls";
+      v.structuralVaults.visible = false;
+      for (const child of v.structural.children) {
+        child.visible = child === v.middleOuterCrossVault;
       }
       if (v.middleOuterCrossVault) v.middleOuterCrossVault.visible = true;
       v.controls.enabled = false;
-      v.camera.up.set(0, 1, 0);
-      v.camera.fov = 34;
+      v.renderer.shadowMap.enabled = false;
+      v.camera.up.set(0, 0, -1);
+      v.camera.fov = 38;
       v.allMaterials.forEach(material => { material.clippingPlanes = []; material.clipShadows = false; });
     });
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;
-      v.camera.position.set(0, 118, 0.01);
-      v.controls.target.set(0, 0, 0);
-      v.camera.lookAt(0, 0, 0);
+      // Frame the surviving northern corridor rather than the arena
+      // centre; the vaults occupy the north (+Z) annular band.
+      v.camera.position.set(0, 112, 46);
+      v.controls.target.set(0, 0, 46);
+      v.camera.lookAt(0, 0, 46);
       v.controls.update(); v.camera.updateProjectionMatrix(); v.controls.dispatchEvent({ type: "change" });
     });
     await desktop.waitForTimeout(400);
