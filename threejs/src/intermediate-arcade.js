@@ -190,7 +190,7 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
     },
     survivingArcDegrees: SURVIVING_ARC,
     collapsedArcDegrees: 150,
-    radialPassages: { status: "first-storey radial vault webs are built by first-storey-radial-vault-webs.js as a child of the middle-wall assembly; cardinal 8.4 m passage bays remain open; stair/ramp geometry is not duplicated here" },
+    radialPassages: { status: "first-storey radial barrel-vault shells are owned by the separate structural wallConnectionVaults group; they connect the inner receiving wall, middle arcade and outer façade without becoming children of the middle-wall toggle; cardinal 8.4 m passage bays remain open" },
     upperStoreys: "not built",
     orientationCorrection: "shared outerFacade parent rotates the source arc 180 degrees toward project north (+Z)"
   };
