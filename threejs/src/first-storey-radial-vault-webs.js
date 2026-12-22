@@ -17,10 +17,6 @@ function ellipsePoint(rx, ry, angle, y) {
   return new THREE.Vector3(rx * Math.cos(angle), y, ry * Math.sin(angle));
 }
 
-function angleDelta(a, b) {
-  return Math.atan2(Math.sin(a - b), Math.cos(a - b));
-}
-
 function overlapsPassage(start, end, centre, halfAngle) {
   for (const shift of [-Math.PI * 2, 0, Math.PI * 2]) {
     const a = centre + shift;
