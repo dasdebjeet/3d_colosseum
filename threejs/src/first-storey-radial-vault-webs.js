@@ -50,59 +50,55 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
   // narrower than the actual arch at oblique passage angles.
   const innerCentre = ellipsePoint(innerFace.rx, innerFace.ry, axis, 0, innerFace.normalOffset);
   const outerCentre = ellipsePoint(outerFace.rx, outerFace.ry, axis, 0, outerFace.normalOffset);
-  const radialVector = outerCentre.clone().sub(innerCentre);
-  const passageLength = radialVector.length();
-  radialVector.normalize();
-  // Preserve each receiving wall's own tangent at its doorway. Projecting
-  // the inner tangent onto a direction perpendicular to the radial chord
-  // narrows the opening at oblique passages, leaving the vault short of the
-  // jambs. Interpolate the two true wall tangents instead: at t=0 and t=1
-  // the shell width is therefore measured in the exact doorway plane.
-  const innerTangent = new THREE.Vector3(
-    -innerFace.rx * Math.sin(axis), 0, innerFace.ry * Math.cos(axis)
-  ).normalize();
-  const outerTangent = new THREE.Vector3(
-    -outerFace.rx * Math.sin(axis), 0, outerFace.ry * Math.cos(axis)
-  ).normalize();
+  const passageLength = innerCentre.distanceTo(outerCentre);
 
-  // makeOpenArchPanel() defines its doorway intrados as an elliptical
-  // half-arch: y = rise * sqrt(1 - (x / halfWidth)^2). Use that exact
-  // profile at both wall bearings rather than the old shallow circular arc.
-  // The vault now shares the exact opening width at both bearing faces.
-  // The previous 220 mm overhang per side was exposed at the four corners
-  // because this shell terminates at the wall faces rather than continuing
-  // inside the wall thickness. The corrected local-axis alignment means
-  // that extra width is no longer needed to disguise the earlier offset.
+  // The receiving doorway panels are bent around the elliptical wall, not
+  // left as flat tangent planes. Map every vault bearing vertex through the
+  // same angle = axis + localX / tangentRadius construction used by
+  // makeOpenArchPanel(followEllipse=true). This makes the vault's arch edge
+  // coincide with the actual curved doorway intrados in both elevation and
+  // plan, including the oblique east/west entrances.
+  const pointOnVaultPlan = (u, t) => {
+    const width = THREE.MathUtils.lerp(innerWidth, outerWidth, t);
+    const rx = THREE.MathUtils.lerp(innerFace.rx, outerFace.rx, t);
+    const ry = THREE.MathUtils.lerp(innerFace.ry, outerFace.ry, t);
+    const normalOffset = THREE.MathUtils.lerp(innerFace.normalOffset, outerFace.normalOffset, t);
+    const tangentRadius = Math.hypot(rx * Math.sin(axis), ry * Math.cos(axis));
+    const localX = (u - 0.5) * width;
+    const angleAt = axis + localX / tangentRadius;
+    const point = ellipsePoint(rx, ry, angleAt, 0, normalOffset);
+    return { point, width };
+  };
+
+  // makeOpenArchPanel() defines its doorway intrados as this exact elliptical
+  // half-arch. At t=0 and t=1 the cross-vault uses the corresponding receiving
+  // wall's own opening width, spring datum and rise without approximation.
   const innerWidth = innerArch.openingWidth;
   const outerWidth = outerArch.openingWidth;
   const innerRise = innerArch.rise;
   const outerRise = outerArch.rise;
+  const springY = innerArch.springY;
   const ellipticalRise = (position, span, rise) => {
     const normalized = (position - 0.5) * 2;
     return rise * Math.sqrt(Math.max(0, 1 - normalized * normalized));
   };
-  // The longitudinal barrel uses the same spring-to-crown rise as the
-  // receiving doorway arches. Scaling that rise by passageLength / opening
-  // width made the narrow vomitoria climb above the 13 m wall datum (and
-  // forced the top infill to cut through the extrados at the four corners).
-  // Keep the longitudinal profile at the documented arch rise instead.
-  const springY = innerArch.springY;
   const meanRise = (innerRise + outerRise) * 0.5;
   const longitudinalRise = meanRise;
 
-  // Two orthogonal elliptical barrels define the vault. Their upper envelope
-  // creates four concave webs; the equality curve is the diagonal groin.
-  // The transverse barrel exactly follows each wall doorway at its bearing edge.
+  // Two orthogonal elliptical barrel profiles define the groin vault. The
+  // across-width profile reproduces each doorway exactly at its bearing edge;
+  // the longitudinal profile rises between the two walls. Their envelope
+  // creates the four concave webs and diagonal groin lines.
   const surfacePoint = (u, t) => {
-    const width = THREE.MathUtils.lerp(innerWidth, outerWidth, t);
+    const { point, width } = pointOnVaultPlan(u, t);
+    const innerPoint = pointOnVaultPlan(u, 0).point;
+    const outerPoint = pointOnVaultPlan(u, 1).point;
+    const localPassageLength = innerPoint.distanceTo(outerPoint);
     const rise = THREE.MathUtils.lerp(innerRise, outerRise, t);
     const acrossWidth = ellipticalRise(u, width, rise);
-    const alongLength = ellipticalRise(t, passageLength, longitudinalRise);
-    const centre = innerCentre.clone().addScaledVector(radialVector, passageLength * t);
-    const wallTangent = innerTangent.clone().lerp(outerTangent, t).normalize();
-    centre.addScaledVector(wallTangent, (u - 0.5) * width);
-    centre.y = springY + Math.max(acrossWidth, alongLength);
-    return centre;
+    const alongLength = ellipticalRise(t, localPassageLength, longitudinalRise);
+    point.y = springY + Math.max(acrossWidth, alongLength);
+    return point;
   };
   // The extrados is a true offset of the complete intrados, not a second
   // shallow roof laid over it. A stable edge blend keeps the bearing ends
