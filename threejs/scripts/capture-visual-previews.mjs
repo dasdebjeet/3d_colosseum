@@ -737,7 +737,7 @@ try {
       v.outerWall.visible = true;
       v.middleWall.visible = true;
       v.structural.visible = true;
-      v.camera.target.set(0, 6, 91);
+      v.controls.target.set(0, 6, 91);
       v.camera.position.set(0, 23, 145);
       v.camera.lookAt(0, 6, 91);
       v.controls.update();
