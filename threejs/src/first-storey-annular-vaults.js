@@ -107,7 +107,54 @@ function createGroinBayGeometry(inner, outer, axis, a0, a1) {
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
   geometry.computeBoundingSphere();
-  return geometry;
+
+  // Build the solid flat-topped masonry spandrel above the curved extrados.
+  // Its top is level with the first-storey crown course (13.0 m); the vault
+  // remains visible as the intrados below, while the upper surface is a
+  // continuous level bearing block rather than a thin floating cap.
+  const TOP_Y = 13.0;
+  const infillVertices = [];
+  const infillIndices = [];
+  const infillLayerSize = (ANGULAR_STEPS + 1) * (RADIAL_STEPS + 1);
+  for (let layer = 0; layer < 2; layer++) {
+    for (let i = 0; i <= ANGULAR_STEPS; i++) {
+      const u = i / ANGULAR_STEPS;
+      for (let j = 0; j <= RADIAL_STEPS; j++) {
+        const t = j / RADIAL_STEPS;
+        const lower = surfacePoint(u, t).add(new THREE.Vector3(0, SHELL_THICKNESS, 0));
+        const point = layer === 0 ? lower : lower.clone().setY(TOP_Y);
+        infillVertices.push(point.x, point.y, point.z);
+      }
+    }
+  }
+  const infillIndex = (layer, i, j) =>
+    layer * infillLayerSize + i * (RADIAL_STEPS + 1) + j;
+  const infillQuad = (a, b, c, d) => infillIndices.push(a, b, c, a, c, d);
+  for (let i = 0; i < ANGULAR_STEPS; i++) {
+    for (let j = 0; j < RADIAL_STEPS; j++) {
+      infillQuad(infillIndex(1, i, j), infillIndex(1, i + 1, j),
+        infillIndex(1, i + 1, j + 1), infillIndex(1, i, j + 1));
+    }
+  }
+  // Close the four vertical edges from the curved extrados to the flat top.
+  for (let i = 0; i < ANGULAR_STEPS; i++) {
+    infillQuad(infillIndex(0, i, 0), infillIndex(1, i, 0),
+      infillIndex(1, i + 1, 0), infillIndex(0, i + 1, 0));
+    infillQuad(infillIndex(0, i + 1, RADIAL_STEPS), infillIndex(1, i + 1, RADIAL_STEPS),
+      infillIndex(1, i, RADIAL_STEPS), infillIndex(0, i, RADIAL_STEPS));
+  }
+  for (let j = 0; j < RADIAL_STEPS; j++) {
+    infillQuad(infillIndex(0, 0, j + 1), infillIndex(1, 0, j + 1),
+      infillIndex(1, 0, j), infillIndex(0, 0, j));
+    infillQuad(infillIndex(0, ANGULAR_STEPS, j), infillIndex(1, ANGULAR_STEPS, j),
+      infillIndex(1, ANGULAR_STEPS, j + 1), infillIndex(0, ANGULAR_STEPS, j + 1));
+  }
+  const topInfillGeometry = new THREE.BufferGeometry();
+  topInfillGeometry.setAttribute("position", new THREE.Float32BufferAttribute(infillVertices, 3));
+  topInfillGeometry.setIndex(infillIndices);
+  topInfillGeometry.computeVertexNormals();
+  topInfillGeometry.computeBoundingSphere();
+  return { geometry, topInfillGeometry, topY: TOP_Y };
 }
 
 export function buildFirstStoreyAnnularVaults(parent, materials, receivingDatum) {
@@ -164,7 +211,8 @@ export function buildFirstStoreyAnnularVaults(parent, materials, receivingDatum)
       const a0 = Math.max(ARC_START, unwrappedAxis - WALL_BAY_ANGLE / 2);
       const a1 = Math.min(ARC_END, unwrappedAxis + WALL_BAY_ANGLE / 2);
       if (a1 <= a0) continue;
-      const mesh = new THREE.Mesh(createGroinBayGeometry(span.inner, span.outer, axis, a0, a1), material);
+      const built = createGroinBayGeometry(span.inner, span.outer, axis, a0, a1);
+      const mesh = new THREE.Mesh(built.geometry, material);
       mesh.name = "First storey | " + span.label + " | groin cross-vault | bay " + (bay + 1);
       mesh.castShadow = true;
       mesh.receiveShadow = true;
@@ -180,6 +228,16 @@ export function buildFirstStoreyAnnularVaults(parent, materials, receivingDatum)
         intradosJoints: "shallow recessed masonry joints; no raised ribs or applied trim"
       };
       group.add(mesh);
+      const cap = new THREE.Mesh(built.topInfillGeometry, material);
+      cap.name = "First storey | " + span.label + " | groin cross-vault | flat masonry crown block | bay " + (bay + 1);
+      cap.castShadow = true;
+      cap.receiveShadow = true;
+      cap.userData = {
+        construction: "solid flat-topped masonry spandrel infill above the groin-vault extrados",
+        topY: built.topY,
+        bearing: "continuous level crown course"
+      };
+      group.add(cap);
       vaultCount++;
       spanCount++;
     }
@@ -200,7 +258,8 @@ export function buildFirstStoreyAnnularVaults(parent, materials, receivingDatum)
     cardinalPassageBaysLeftOpen: true,
     smallVomitoriaBaysLeftOpen: true,
     southernCollapsedSectorLeftOpen: true,
-    groinConstruction: "four concave web panels meeting along diagonal groin lines; no applied ribs"
+    groinConstruction: "four concave web panels meeting along diagonal groin lines; no applied ribs",
+    crownConstruction: "each bay receives a solid flat-topped masonry crown block level at 13.0 m above the curved extrados"
   };
   return group;
 }
