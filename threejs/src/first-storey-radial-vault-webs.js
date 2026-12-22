@@ -21,7 +21,6 @@ const WALL_HALF_DEPTH = WALL_REGISTER.wallDepth / 2;
 const PASSAGE_CLEAR_LENGTH = 9.0 - WALL_REGISTER.wallDepth;
 // The vault imports the exact three-bay entrance profile from the wall
 // builder. The doorway, shell edge and archivolts therefore share one curve.
-const SPRING_Y = 1.0 + 4.26;
 const WEB_THICKNESS = 0.55; // extrados depth from the documented radial-vault section
 const ANGULAR_STEPS = 144;
 const RADIAL_STEPS = 96;
@@ -87,6 +86,7 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
   // width made the narrow vomitoria climb above the 13 m wall datum (and
   // forced the top infill to cut through the extrados at the four corners).
   // Keep the longitudinal profile at the documented arch rise instead.
+  const springY = innerArch.springY;
   const meanRise = (innerRise + outerRise) * 0.5;
   const longitudinalRise = meanRise;
 
@@ -101,7 +101,7 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
     const centre = innerCentre.clone().addScaledVector(radialVector, passageLength * t);
     const wallTangent = innerTangent.clone().lerp(outerTangent, t).normalize();
     centre.addScaledVector(wallTangent, (u - 0.5) * width);
-    centre.y = SPRING_Y + Math.max(acrossWidth, alongLength);
+    centre.y = springY + Math.max(acrossWidth, alongLength);
     return centre;
   };
   // The extrados is a true offset of the complete intrados, not a second
