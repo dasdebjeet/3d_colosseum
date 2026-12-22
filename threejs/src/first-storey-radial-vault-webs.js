@@ -18,8 +18,8 @@ const PASSAGE_CLEAR_LENGTH = 9.0 - WALL_REGISTER.wallDepth;
 // builder. The doorway, shell edge and archivolts therefore share one curve.
 const SPRING_Y = 1.0 + 4.26;
 const WEB_THICKNESS = 0.55; // extrados depth from the documented radial-vault section
-const ANGULAR_STEPS = 72;
-const RADIAL_STEPS = 48;
+const ANGULAR_STEPS = 144;
+const RADIAL_STEPS = 96;
 
 function ellipsePoint(rx, ry, angle, y) {
   return new THREE.Vector3(rx * Math.cos(angle), y, ry * Math.sin(angle));
@@ -157,7 +157,12 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
     Array.from({ length: 49 }, (_, i) => surfacePoint(i / 48, 0)),
     Array.from({ length: 49 }, (_, i) => surfacePoint(i / 48, 1))
   ];
-  return { geometry, groinCurves, perimeterCurves, longitudinalRise };
+  // Fine transverse masonry joints follow the actual intrados surface.
+  const webCourseCurves = [];
+  for (const t of [0.14, 0.28, 0.42, 0.58, 0.72, 0.86]) {
+    webCourseCurves.push(Array.from({ length: 65 }, (_, i) => surfacePoint(i / 64, t)));
+  }
+  return { geometry, groinCurves, perimeterCurves, webCourseCurves, longitudinalRise };
 }
 
 export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatum) {
@@ -199,7 +204,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   const outerArch = getFirstStoreyCardinalEntranceArchProfile(
     rings[2].rx, rings[2].ry, MASTER_AXIS, { continuousBearingCourse: true }
   );
-  const { geometry, groinCurves, perimeterCurves, longitudinalRise } =
+  const { geometry, groinCurves, perimeterCurves, webCourseCurves, longitudinalRise } =
     createCrossVaultGeometry(masterSpan.inner, masterSpan.outer, MASTER_AXIS, innerArch, outerArch);
   const masterVault = new THREE.Mesh(geometry, webMaterial);
   masterVault.name = "First storey | middle-to-outer | north stair passage | groin cross-vault shell";
@@ -228,6 +233,24 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   perimeterCurves.forEach((points, index) =>
     addRib(points, "Vault bearing edge | archivolt rib " + (index + 1), 0.105)
   );
+
+  // Fine mortar joints divide each web into dressed-stone courses. These
+  // follow the shell parameterization exactly and are not structural ribs.
+  const jointMaterial = materials.tufa.clone();
+  jointMaterial.color.multiplyScalar(0.78);
+  jointMaterial.roughness = 1;
+  webCourseCurves.forEach((points, index) => {
+    const curve = new THREE.CatmullRomCurve3(points, false, "centripetal", 0.35);
+    const joint = new THREE.Mesh(
+      new THREE.TubeGeometry(curve, 96, 0.014, 5, false),
+      jointMaterial
+    );
+    joint.name = "Vault intrados | fine transverse masonry joint " + (index + 1);
+    joint.castShadow = false;
+    joint.receiveShadow = true;
+    group.add(joint);
+  });
+
   masterVault.userData = {
     construction: "single continuous groin shell formed by intersecting perpendicular circular barrel profiles; four raised groin arrises and four dressed perimeter archivolts reinforce its bearing edges",
     span: masterSpan.label,
@@ -246,6 +269,8 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     shellThickness: WEB_THICKNESS,
     groinArrisCount: groinCurves.length,
     perimeterArchivoltCount: perimeterCurves.length,
+    intradosMasonryJointCount: webCourseCurves.length,
+    surfaceSegments: { across: ANGULAR_STEPS, radial: RADIAL_STEPS },
     prototype: false
   };
   const panelCount = 1;
