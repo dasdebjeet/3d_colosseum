@@ -89,7 +89,7 @@ outerFacade.add(outerWall);
 const innerWall = new THREE.Group(); innerWall.name = "Inner receiving wall";
 architecture.add(outerFacade);
 scene.add(innerWall);
-let groundMesh, hypogeum, arenaMesh, podiumMesh, middleWall;
+let groundMesh, hypogeum, arenaMesh, podiumMesh, middleWall, middleOuterCrossVault;
 scene.add(architecture, seating, structural);
 // Publish capture handles before the expensive procedural geometry build.
 // The groups are populated in-place by site(), so references remain valid.
@@ -100,6 +100,7 @@ if (visualCapture) {
     get firstStoreyVaults() { return structuralVaults.userData.firstStoreyVaults; },
     get upperStoreys() { return structuralVaults.userData.upperStoreys; },
     get middleWall() { return middleWall; },
+    get middleOuterCrossVault() { return middleOuterCrossVault; },
     get groundMesh() { return groundMesh; },
     get hypogeum() { return hypogeum; },
     get arena() { return arenaMesh; },
@@ -925,7 +926,7 @@ function site() {
   // One detailed groin cross-vault spans only the northern passage between
   // the middle and outer walls. It is owned by Structure, while its own
   // half-turn aligns it with the walls' shared north-facing surviving arc.
-  buildFirstStoreyRadialVaultWebs(structuralVaults, mats, OUTER_RECEIVING_DATUM);
+  middleOuterCrossVault = buildFirstStoreyRadialVaultWebs(structural, mats, OUTER_RECEIVING_DATUM);
   buildOuterFacadeFirstStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
   // The source 210° surviving arc faces -Z. The shared outerFacade parent
   // rotates it 180° so the complete outer and middle walls face project north (+Z).
