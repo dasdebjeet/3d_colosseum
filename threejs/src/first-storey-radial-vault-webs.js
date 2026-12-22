@@ -22,6 +22,9 @@ const PASSAGE_CLEAR_LENGTH = 9.0 - WALL_REGISTER.wallDepth;
 // The vault imports the exact three-bay entrance profile from the wall
 // builder. The doorway, shell edge and archivolts therefore share one curve.
 const WEB_THICKNESS = 0.55; // extrados depth from the documented radial-vault section
+// The doorway archivolts project 0.085 m beyond each wall face. Carry the
+// vault bearing 0.16 m into that masonry so the shell keys into the voussoirs.
+const BEARING_OVERLAP = 0.16;
 const ANGULAR_STEPS = 144;
 const RADIAL_STEPS = 96;
 
@@ -76,7 +79,21 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
   const innerRise = innerArch.rise;
   const outerRise = outerArch.rise;
   const springY = innerArch.springY;
-  const ellipticalRise = (position, span, rise) => {
+  // The wall doorway intrados is authored as 28 straight arch segments in
+  // makeOpenArchPanel(). Reproduce that same piecewise-linear curve at both
+  // vault bearings instead of a smooth ellipse, eliminating hairline seams.
+  const doorwayArchRise = (position, rise) => {
+    const theta = Math.acos(THREE.MathUtils.clamp(position * 2 - 1, -1, 1));
+    const segmentAngle = Math.PI / 28;
+    const segment = Math.min(27, Math.floor(theta / segmentAngle));
+    const fraction = THREE.MathUtils.clamp((theta - segment * segmentAngle) / segmentAngle, 0, 1);
+    return rise * THREE.MathUtils.lerp(
+      Math.sin(segment * segmentAngle),
+      Math.sin((segment + 1) * segmentAngle),
+      fraction
+    );
+  };
+  const longitudinalArchRise = (position, rise) => {
     const normalized = (position - 0.5) * 2;
     return rise * Math.sqrt(Math.max(0, 1 - normalized * normalized));
   };
@@ -93,8 +110,8 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
     const outerPoint = pointOnVaultPlan(u, 1).point;
     const localPassageLength = innerPoint.distanceTo(outerPoint);
     const rise = THREE.MathUtils.lerp(innerRise, outerRise, t);
-    const acrossWidth = ellipticalRise(u, width, rise);
-    const alongLength = ellipticalRise(t, localPassageLength, longitudinalRise);
+    const acrossWidth = doorwayArchRise(u, rise);
+    const alongLength = longitudinalArchRise(t, longitudinalRise);
     point.y = springY + Math.max(acrossWidth, alongLength);
     return point;
   };
@@ -280,10 +297,10 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     ry: receivingDatum.ry + offset
   }));
   const spans = [
-    { inner: { ...rings[0], normalOffset: WALL_HALF_DEPTH },
-      outer: { ...rings[1], normalOffset: -WALL_HALF_DEPTH }, label: "Inner wall to middle wall" },
-    { inner: { ...rings[1], normalOffset: WALL_HALF_DEPTH },
-      outer: { ...rings[2], normalOffset: -WALL_HALF_DEPTH }, label: "Middle wall to outer wall" }
+    { inner: { ...rings[0], normalOffset: WALL_HALF_DEPTH + BEARING_OVERLAP },
+      outer: { ...rings[1], normalOffset: -WALL_HALF_DEPTH - BEARING_OVERLAP }, label: "Inner wall to middle wall" },
+    { inner: { ...rings[1], normalOffset: WALL_HALF_DEPTH + BEARING_OVERLAP },
+      outer: { ...rings[2], normalOffset: -WALL_HALF_DEPTH - BEARING_OVERLAP }, label: "Middle wall to outer wall" }
   ];
   // Match the surrounding tufa masonry rather than using the dark generic
   // concrete material; the vault should read as an integrated stone structure.
@@ -318,13 +335,13 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
       passageWidthBays: openingBayCount,
       doorwayOpeningWidths: { nearWall: innerArch.openingWidth, farWall: outerArch.openingWidth },
       vaultBearingWidths: { nearWall: innerArch.openingWidth, farWall: outerArch.openingWidth },
-      bearingOverlapPerSide: 0,
+      bearingOverlapPerSide: BEARING_OVERLAP,
       doorwayArchRises: { middle: innerArch.rise, outer: outerArch.rise },
       springY: innerArch.springY,
       shellThickness: WEB_THICKNESS,
       flatMasonryTopY: 13.0,
       intradosMasonryJointCount: 8 * 12,
-      perimeterBearingTreatment: "flush shell-to-arch masonry contact; no raised perimeter pipe or trim"
+      perimeterBearingTreatment: "shell overlaps the receiving archivolt by 0.16 m; doorway intrados follows the exact 28-segment wall arch curve; no raised perimeter pipe or trim"
     };
     group.add(shell);
     const infill = new THREE.Mesh(built.topInfillGeometry, webMaterial);
@@ -363,6 +380,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     construction: "ten groin cross-vault shells: four cardinal stair vaults in each of the two wall corridors and two one-bay small-vomitorium vaults in the middle-to-outer corridor; every other passage remains open overhead",
     storey: 1,
     shellThickness: WEB_THICKNESS,
+    bearingOverlapPerSide: BEARING_OVERLAP,
     passageClearLength: PASSAGE_CLEAR_LENGTH,
     // Source axes are rotated by the group's half-turn into the wall register.
     sourcePassageAxes: [...stairSpans.flatMap(() => STAIR_AXES), ...SMALL_PASSAGE_AXES],
