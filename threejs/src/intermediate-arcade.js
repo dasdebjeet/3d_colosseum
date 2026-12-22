@@ -295,6 +295,14 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
     bothColumnFaces: true,
     profiledBothFaces: true,
     continuousBearingCourse: true,
+    terminalEndReturn: {
+      arc: SURVIVING_ARC,
+      width: 3.8,
+      depth: 3.6,
+      topWidth: 3.2,
+      topDepth: 2.9,
+      material: "tufa"
+    },
     springerReveal: 0.02,
     columnLabel: "Middle wall",
     storeyLabel: "middle-circulation-first-storey"
