@@ -91,16 +91,12 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
     // angular bay pitch at corridor mid-span.
     const doorwayHalfAngle = doorwayWidth / (2 * tangentRadius);
     const moduleHalfAngle = WALL_BAY_ANGLE * openingBayCount * 0.5;
-    // Adjacent modules terminate on the exact same angular boundary.
-    // No overlap allowance is used: both sides evaluate the shared boundary
-    // from the same bay pitch, so the welded meshes meet edge-to-edge.
-    const junctionOverlapAngle = 0;
-    const lateralBlend = Math.sin(Math.PI * t);
-    const halfAngle = THREE.MathUtils.lerp(
-      doorwayHalfAngle,
-      moduleHalfAngle + junctionOverlapAngle,
-      lateralBlend
-    );
+    // Carry the vault and its upper masonry across the complete bay pitch
+    // from wall to wall. The former doorway-width bearing left the wall-pier
+    // shoulders uncovered on both sides. These lateral extensions terminate
+    // on pier centre-lines, so adjacent vault modules meet exactly without
+    // a gap or overlap.
+    const halfAngle = moduleHalfAngle;
     const angleAt = axis + (u - 0.5) * 2 * halfAngle;
     const point = ellipsePoint(rx, ry, angleAt, 0, normalOffset);
     return { point, width: 2 * halfAngle * tangentRadius };
@@ -154,13 +150,18 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
     const outerPoint = pointOnVaultPlan(u, 1).point;
     const localPassageLength = innerPoint.distanceTo(outerPoint);
     const rise = THREE.MathUtils.lerp(innerRise, outerRise, t);
-    const moduleHalfAngle = WALL_BAY_ANGLE * openingBayCount * 0.5;
-    const extendedHalfAngle = pointOnVaultPlan(u, t).width /
-      (2 * Math.hypot(
-        THREE.MathUtils.lerp(innerFace.rx, outerFace.rx, t) * Math.sin(axis),
-        THREE.MathUtils.lerp(innerFace.ry, outerFace.ry, t) * Math.cos(axis)
-      ));
-    const nominalPosition = 0.5 + (u - 0.5) * extendedHalfAngle / moduleHalfAngle;
+    const tangentRadius = Math.hypot(
+      THREE.MathUtils.lerp(innerFace.rx, outerFace.rx, t) * Math.sin(axis),
+      THREE.MathUtils.lerp(innerFace.ry, outerFace.ry, t) * Math.cos(axis)
+    );
+    const extendedHalfAngle = pointOnVaultPlan(u, t).width / (2 * tangentRadius);
+    const originalDoorwayHalfAngle = THREE.MathUtils.lerp(innerWidth, outerWidth, t) /
+      (2 * tangentRadius);
+    // Evaluate the original doorway arch against its original chord width.
+    // Outside that chord the profile stays on the spring line, extending the
+    // arch shoulders sideways over the pier while preserving the exact
+    // existing arch curvature, crown height and radius.
+    const nominalPosition = 0.5 + (u - 0.5) * extendedHalfAngle / originalDoorwayHalfAngle;
     const acrossWidth = doorwayArchRise(nominalPosition, rise);
     const alongLength = longitudinalArchRise(t, longitudinalRise);
     point.y = springY + Math.max(acrossWidth, alongLength);
@@ -429,7 +430,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   continuousShell.castShadow = true;
   continuousShell.receiveShadow = true;
   continuousShell.userData = {
-    construction: "one combined welded geometry containing all overlapping groin cross-vault webs",
+    construction: "one combined welded geometry containing full-bay-width groin cross-vault webs, extended sideways over both wall-pier shoulders while retaining the original doorway arch curvature",
     moduleCount: moduleMetadata.length,
     modules: moduleMetadata,
     shellThickness: WEB_THICKNESS,
@@ -443,7 +444,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   continuousInfill.castShadow = true;
   continuousInfill.receiveShadow = true;
   continuousInfill.userData = {
-    construction: "one combined welded upper masonry geometry following the groin-vault extrados",
+    construction: "one combined welded upper masonry geometry following the full-bay-width groin-vault extrados and filling both wall-pier shoulders",
     moduleCount: moduleMetadata.length,
     continuous: true
   };
@@ -455,6 +456,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     shellThickness: WEB_THICKNESS,
     bearingOverlapPerSide: BEARING_OVERLAP,
     lateralJunctionOverlapDegrees: 0,
+    lateralPierBearingExtension: "full bay-pitch width at both wall bearings; original arch curve retained with spring-line shoulders extended over the piers",
     passageClearLength: PASSAGE_CLEAR_LENGTH,
     // Source axes are rotated by the group's half-turn into the wall register.
     sourcePassageAxes: [...stairSpans.flatMap(() => STAIR_AXES), ...SMALL_PASSAGE_AXES],
