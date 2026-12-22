@@ -7,6 +7,7 @@ import { buildArenaSystem } from "./arena-system.js";
 import { buildInnerWallFoundation } from "./inner-wall-foundation.js";
 import { OUTER_RECEIVING_DATUM, WALL_REGISTER } from "./wall-geometry-register.js";
 import { buildIntermediateArcade } from "./intermediate-arcade.js";
+import { buildFirstStoreyRadialVaultWebs } from "./first-storey-radial-vault-webs.js";
 import { buildOuterFacadeFirstStorey } from "./outer-facade.js";
 
 // Three.js expects every BufferGeometry to expose a morphAttributes map.
@@ -921,9 +922,10 @@ function site() {
   buildInnerWallFoundation(innerWall, mats);
   buildOuterWallBase(outerWall, mats);
   middleWall = buildIntermediateArcade(outerFacade, mats, OUTER_RECEIVING_DATUM);
-  // The middle-wall annular corridors and radial passage throats are left
-  // completely open overhead. No radial cross-vault or circumferential
-  // corridor-vault shells are generated or attached to the middle wall.
+  // One detailed groin cross-vault spans only the northern passage between
+  // the middle and outer walls. It is owned by Structure, while its own
+  // half-turn aligns it with the walls' shared north-facing surviving arc.
+  buildFirstStoreyRadialVaultWebs(structuralVaults, mats, OUTER_RECEIVING_DATUM);
   buildOuterFacadeFirstStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
   // The source 210° surviving arc faces -Z. The shared outerFacade parent
   // rotates it 180° so the complete outer and middle walls face project north (+Z).
