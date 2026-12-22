@@ -999,7 +999,7 @@ function addBrickArchRing(group, material, keystoneMaterial, rx, ry, angle, open
   }
 }
 
-function addTravertineImposts(group, material, rx, ry, angle, openingWidth, springY, label) {
+function addTravertineImposts(group, material, rx, ry, angle, openingWidth, springY, label, springerReveal = 0.06) {
   // Three stepped travertine springer courses make the arch-to-pier load
   // transfer legible without introducing a projecting ornamental bracket.
   // Each course is full-depth and remains outside the clear intrados.
@@ -1017,7 +1017,7 @@ function addTravertineImposts(group, material, rx, ry, angle, openingWidth, spri
       // especially important at the broad cardinal portals: keeping all six
       // blocks on the arch-centre tangent would leave their faces skewed
       // against the curved wall and the ellipse-following archivolt.
-      const tangentOffset = side * (half + course.width / 2 + 0.06);
+      const tangentOffset = side * (half + course.width / 2 + springerReveal);
       const blockAngle = angle + tangentOffset / tangentRadius;
       const blockFrame = ellipseFrame(rx, ry, blockAngle);
       const basis = new THREE.Matrix4().makeBasis(
@@ -1323,7 +1323,7 @@ function addAshlarFaceJoints(group, rx, ry, angle, span, openingWidth, springY, 
   }
 }
 
-function makeOpenArchPanel(group, material, brickMaterial, impostMaterial, rx, ry, angle, span, openingWidth, springY, rise, label, followEllipse = false, panelTopY = STORY_TOP) {
+function makeOpenArchPanel(group, material, brickMaterial, impostMaterial, rx, ry, angle, span, openingWidth, springY, rise, label, followEllipse = false, panelTopY = STORY_TOP, springerReveal = 0.06) {
   const panelBottom = PANEL_BOTTOM;
   const panelTop = panelTopY;
   // Trace one continuous concave masonry profile around the open portal.
@@ -1409,7 +1409,7 @@ function makeOpenArchPanel(group, material, brickMaterial, impostMaterial, rx, r
   mortar.side = THREE.DoubleSide;
   addAshlarFaceJoints(group, rx, ry, angle, span, openingWidth, springY, rise, label, followEllipse, mortar, panelTop);
   addBrickArchRing(group, brickMaterial, impostMaterial, rx, ry, angle, openingWidth, springY, rise, label, followEllipse);
-  addTravertineImposts(group, impostMaterial, rx, ry, angle, openingWidth, springY, label);
+  addTravertineImposts(group, impostMaterial, rx, ry, angle, openingWidth, springY, label, springerReveal);
   return panel;
 }
 
@@ -1447,7 +1447,8 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
       STANDARD_SPRING, STANDARD_RISE + ARCH_OPENING_EXPANSION,
       `Inner wall base | first storey | standard open arch | bay ${bay + 1}`,
       false,
-      options.continuousBearingCourse === true ? STORY_TOP - CROWN_COURSE_HEIGHT : STORY_TOP
+      options.continuousBearingCourse === true ? STORY_TOP - CROWN_COURSE_HEIGHT : STORY_TOP,
+      options.springerReveal ?? 0.06
     );
   }
 
@@ -1467,7 +1468,8 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
       ENTRANCE_SPRING, ENTRANCE_RISE + ARCH_OPENING_EXPANSION,
       `Inner wall base | first storey | enlarged cardinal entrance arch ${entrance.index + 1}`,
       true,
-      options.continuousBearingCourse === true ? STORY_TOP - CROWN_COURSE_HEIGHT : STORY_TOP
+      options.continuousBearingCourse === true ? STORY_TOP - CROWN_COURSE_HEIGHT : STORY_TOP,
+      options.springerReveal ?? 0.06
     );
   }
 
@@ -1889,7 +1891,8 @@ export function buildInnerWallFirstStorey(parent, materials, rx, ry, options = {
     archivoltMaterial: options.materialStyle === "outer-facade" ? wallMaterials.pale : wallMaterials.brick,
     standardOpeningRatio: options.standardOpeningRatio,
     profiledOuterFace: options.materialStyle === "outer-facade",
-    profiledBothFaces: options.materialStyle === "middle-wall"
+    profiledBothFaces: options.materialStyle === "middle-wall",
+    springerReveal: options.springerReveal
   });
   buildProjectingTravertinePiers(group, wallMaterials.pale, rx, ry, {
     survivingArc: options.survivingArc ?? null,
