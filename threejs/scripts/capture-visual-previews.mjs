@@ -580,8 +580,9 @@ try {
       v.camera.fov = 42;
       v.controls.enabled = false;
       v.controls.target.set(0, 4, 85);
-      v.camera.position.set(58, 28, 148);
-      v.camera.lookAt(0, 4, 85);
+      // Look along the north radial axis through both wall-to-wall spans.
+      v.camera.position.set(0, 12, 128);
+      v.camera.lookAt(0, 4, 82);
       v.controls.update();
       v.camera.updateProjectionMatrix();
       v.controls.dispatchEvent({ type: "change" });
@@ -608,9 +609,10 @@ try {
       v.groundMesh.visible = false;
       v.camera.up.set(0, 1, 0);
       v.camera.fov = 38;
-      v.controls.target.set(0, 5, 85);
-      v.camera.position.set(72, 34, 156);
-      v.camera.lookAt(0, 5, 85);
+      v.controls.target.set(0, 4, 85);
+      // North-on axial view exposes the passage openings through all three rings.
+      v.camera.position.set(0, 12, 132);
+      v.camera.lookAt(0, 4, 78);
       v.controls.update();
       v.camera.updateProjectionMatrix();
       v.controls.dispatchEvent({ type: "change" });
