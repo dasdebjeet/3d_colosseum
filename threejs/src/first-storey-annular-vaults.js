@@ -191,6 +191,7 @@ export function buildFirstStoreyAnnularVaults(parent, materials, receivingDatum)
 
   group.userData = {
     system: "first-storey groin cross-vaults in the two annular corridors",
+    layout: "discrete bay-by-bay groin vaults, not continuous annular barrel shells",
     construction: "discrete groin cross-vault bays formed by intersecting radial and circumferential barrel webs",
     vaultType: "groin cross vault",
     spans: spans.map(span => span.label),
