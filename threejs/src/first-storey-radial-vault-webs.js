@@ -6,7 +6,12 @@ import { WALL_REGISTER, isInSouthernLossSector, DOORWAY_AXES, WALL_BAY_ANGLE } f
 const WALL_CENTRELINE_OFFSETS = [1.5, 10.5, 19.5];
 const WALL_HALF_DEPTH = WALL_REGISTER.wallDepth / 2;
 const PASSAGE_CLEAR_WIDTH = 8.4;
-const SPRING_Y = 4.26; // matches the first-storey annular arcade arch spring line
+const WALL_ARCH_SPRING_Y = 4.26;
+const WALL_ARCH_RISE = 2.50;
+// Radial vault web ends bear at the crowns of the annular arcade arches,
+// not at their springing imposts. All three first-storey rings share this
+// crown datum, so both radial spans meet the wall openings at one elevation.
+const SPRING_Y = WALL_ARCH_SPRING_Y + WALL_ARCH_RISE;
 const WEB_RISE = 0.20; // shallow transverse intrados rise documented in the radial-vault review
 const WEB_THICKNESS = 0.55; // extrados depth from the documented radial-vault section
 const ANGULAR_STEPS = 20;
@@ -158,6 +163,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
         innerBearing: { rx: span.inner.rx, ry: span.inner.ry },
         outerBearing: { rx: span.outer.rx, ry: span.outer.ry },
         springY: SPRING_Y,
+        wallArchCrownY: WALL_ARCH_SPRING_Y + WALL_ARCH_RISE,
         crownRise: WEB_RISE,
         shellThickness: WEB_THICKNESS
       };
@@ -170,6 +176,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     construction: "radial barrel-vault shells with shallow transverse intrados spanning between the inner receiving wall, middle arcade and outer façade; no standalone arch frames or tunnel shells",
     storey: 1,
     springY: SPRING_Y,
+    wallArchCrownY: WALL_ARCH_SPRING_Y + WALL_ARCH_RISE,
     crownRise: WEB_RISE,
     shellThickness: WEB_THICKNESS,
     passageClearWidth: PASSAGE_CLEAR_WIDTH,
