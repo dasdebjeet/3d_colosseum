@@ -1982,7 +1982,11 @@ function buildTerminalWallReturns(group, materials, rx, ry, options = {}) {
   const bottomY = PANEL_BOTTOM;
   const topY = STORY_TOP;
   const endAngles = options.arc ?? [165, 375];
-  const material = options.material === "brick" ? materials.brick : materials.tufa;
+  const material = options.material === "brick"
+    ? materials.brick
+    : options.material === "pale"
+      ? materials.pale
+      : materials.tufa;
   const up = new THREE.Vector3(0, 1, 0);
 
   for (let endIndex = 0; endIndex < endAngles.length; endIndex++) {
