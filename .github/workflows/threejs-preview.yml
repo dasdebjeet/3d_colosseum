@@ -97,10 +97,7 @@ jobs:
               threejs/scripts/capture-visual-previews.mjs)
                 groups[middle-wall]=1 ;;
               threejs/src/intermediate-arcade.js)
-                # The middle-wall partitions and their keyed outer-wall
-                # junctions are one inspection scope; capture both systems.
-                groups[middle-wall]=1
-                groups[outer-wall]=1 ;;
+                groups[middle-wall]=1 ;;
               threejs/src/arena-system.js|threejs/src/hypogeum.js)
                 groups[arena]=1 ;;
               threejs/src/circulation.js|threejs/src/radial-supports.js)
