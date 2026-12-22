@@ -7,7 +7,7 @@ const PASSAGE_WIDTH = 3.0;
 const WALL_HALF_DEPTH = WALL_REGISTER.wallDepth / 2;
 const FLOOR_Y = 1.0;
 const FLOOR_THICKNESS = 0.42;
-const SPRING_Y = 4.18;
+const SPRING_Y = 4.26;
 const VAULT_RISE = 2.42;
 const VAULT_THICKNESS = 0.42;
 const LONGITUDINAL_STEPS = 36;
@@ -171,14 +171,14 @@ export function buildFirstStoreyRadialConnections(parent, materials, receivingDa
       if (isBrokenSouth(alignedAngle)) continue;
 
       const start = ellipsePoint(
-        inner.rx + WALL_HALF_DEPTH + 0.10,
-        inner.ry + WALL_HALF_DEPTH + 0.10,
+        inner.rx + WALL_HALF_DEPTH - 0.12,
+        inner.ry + WALL_HALF_DEPTH - 0.12,
         angle,
         FLOOR_Y
       );
       const end = ellipsePoint(
-        outer.rx - WALL_HALF_DEPTH - 0.10,
-        outer.ry - WALL_HALF_DEPTH - 0.10,
+        outer.rx - WALL_HALF_DEPTH + 0.12,
+        outer.ry - WALL_HALF_DEPTH + 0.12,
         alignedAngle,
         FLOOR_Y
       );
@@ -196,6 +196,8 @@ export function buildFirstStoreyRadialConnections(parent, materials, receivingDa
 
   group.userData = {
     construction: "new radial passage geometry, authored independently of the former radial partition and vault builders",
+    springingDatumY: SPRING_Y,
+    keyedWallOverlap: 0.12,
     receivingDatum: { rx: receivingDatum.rx, ry: receivingDatum.ry },
     wallCentrelineOffsets: [1.5, 10.5, 19.5],
     wallConnections: labels,
