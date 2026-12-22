@@ -27,6 +27,33 @@ const ARCH_RING_BAND = 0.42;
 const BAY_ANGLE = WALL_BAY_ANGLE;
 const ENTRANCE_AXES = DOORWAY_AXES;
 
+/**
+ * Shared geometry contract for the three-bay cardinal doorway.
+ * Both the wall opening and the connecting cross-vault consume this profile,
+ * so the vault's bearing edge reproduces the doorway intrados exactly.
+ */
+export function getFirstStoreyCardinalEntranceArchProfile(rx, ry, axis, options = {}) {
+  const tangentRadius = Math.hypot(rx * Math.sin(axis), ry * Math.cos(axis));
+  const span = tangentRadius * BAY_ANGLE * 3 + 0.10;
+  const openingWidth = span * 0.52 + ARCH_OPENING_EXPANSION * 2;
+  const panelTopY = options.continuousBearingCourse === true
+    ? STORY_TOP - CROWN_COURSE_HEIGHT
+    : STORY_TOP;
+  const availableRise = Math.max(
+    0.5,
+    panelTopY - PANEL_BOTTOM - ENTRANCE_SPRING - 0.9
+  );
+  return Object.freeze({
+    span,
+    openingWidth,
+    springY: PANEL_BOTTOM + ENTRANCE_SPRING,
+    rise: Math.min(openingWidth * 0.5, availableRise),
+    localSpringY: ENTRANCE_SPRING,
+    panelBottomY: PANEL_BOTTOM,
+    panelTopY
+  });
+}
+
 function createMasonrySurfaceMap(seed) {
   // Deterministic fine-grain stone variation. The color map supplies subtle
   // travertine/tufa grain; a linear copy drives shallow physical bump relief.
@@ -1500,22 +1527,13 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
   if (!useStandardArchesAtEntrances) for (const entrance of entranceSpecs) {
     const angle = entrance.axis;
     if (options.survivingArc && !isWithinSurvivingArc(angle, options.survivingArc)) continue;
-    const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
-    const span = tangentRadius * BAY_ANGLE * 3 + 0.10;
-    // The three-bay portal preserves the stair-axis centre and gives the
-    // adjacent standard panels a clean shared boundary. Keep a generous
-    // masonry shoulder on both sides of the clear stair throat.
-    const openingWidth = span * 0.52 + ARCH_OPENING_EXPANSION * 2;
-    // The enlarged stair portal must read as a real arched opening, not a
-    // shallow segment. Use a semicircular crown where the storey clearance
-    // permits it, with a small safety margin below the continuous bearing
-    // course so the crown and entablature do not intersect.
-    const availableRise = Math.max(
-      0.5,
-      (options.continuousBearingCourse === true ? STORY_TOP - CROWN_COURSE_HEIGHT : STORY_TOP)
-        - PANEL_BOTTOM - ENTRANCE_SPRING - 0.9
+    // Derive the opening from the same profile consumed by the connecting
+    // vault. This keeps both wall faces and the vault bearings on one curve.
+    const entranceProfile = getFirstStoreyCardinalEntranceArchProfile(
+      rx, ry, angle, options
     );
-    const entranceArchRise = Math.min(openingWidth * 0.5, availableRise);
+    const { span, openingWidth } = entranceProfile;
+    const entranceArchRise = entranceProfile.rise;
     const entranceTufa = materials.tufa.clone();
     entranceTufa.color.multiplyScalar(0.985 + entrance.index * 0.012);
     makeOpenArchPanel(
