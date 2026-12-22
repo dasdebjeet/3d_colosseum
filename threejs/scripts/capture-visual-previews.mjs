@@ -48,6 +48,7 @@ const captureGroups = {
     "74-middle-wall-pier-bases-south", "75-middle-wall-pier-bases-west",
     "76-middle-wall-pier-base-oblique", "77-middle-wall-only-side",
     "78-middle-wall-first-storey-plan", "79-outer-middle-first-storey-web-junction",
+    "100-first-storey-radial-vault-webs-isolated", "101-first-storey-radial-vault-webs-integrated",
     "80-middle-wall-pier-foot-no-plinths", "81-outer-middle-first-storey-entablature",
     "88-three-ring-radial-vault-junction", "89-annular-radial-circulation-plan",
     "90-inner-middle-radial-vault-cutaway", "91-middle-outer-radial-vault-cutaway",
@@ -116,7 +117,7 @@ async function openPreview(page) {
 
 async function capture(page, name, description) {
   if (!shouldCapture(name)) return;
-  const viewportOnly = /^(02-section-cut|03-section-oblique|36-south-interior-structure|39-south-structural-inspection|40-north-structure-only|41-south-structure-only|07-cavea-tiers|08-radial-vaults-circulation|09-seating-substructure-detail|12-reference14-annular-circulation|13-reference14-seating-load|14-reference12-northern-vomitorium-seating|15-secondary-vomitoria-seating-exit|16-secondary-vomitoria-gallery-junction|17-secondary-vomitorium-inward-stair|10-plan-reference20|11-elevation-reference20|19-top-cardinal-stairs-both-layers|20-top-cardinal-stairs-seating-only|21-top-cardinal-stairs-structure-only|22-top-cardinal-stairs-both-hidden|23-cardinal-east-stair-junction|24-cardinal-north-stair-junction|25-cardinal-west-stair-junction|26-cardinal-south-stair-junction|27-hypogeum-plan|42-top-ring-base-junctions-structure-only|28-hypogeum-side-section|29-hypogeum-oblique|30-arena-hypogeum-section|31-arena-interior-view|43-inner-wall-north-elevation|44-inner-wall-interior-oblique|45-inner-wall-plan|69-outer-middle-wall-junction|70-outer-middle-wall-passage|71-outer-middle-wall-oblique|72-middle-wall-pier-bases-north|73-middle-wall-pier-bases-east|74-middle-wall-pier-bases-south|75-middle-wall-pier-bases-west|76-middle-wall-pier-base-oblique|77-middle-wall-only-side|82-outer-wall-pier-bases-north|83-outer-wall-pier-base-oblique|84-outer-wall-pier-base-ground-closeup|85-outer-wall-full-pier-plinth-front|86-outer-wall-pier-plinth-side-junction|87-outer-wall-pier-plinth-oblique-junction|88-three-ring-radial-vault-junction|89-annular-radial-circulation-plan|90-inner-middle-radial-vault-cutaway|91-middle-outer-radial-vault-cutaway|92-inner-middle-vault-oblique|93-middle-outer-vault-oblique|94-radial-vault-webs-only|95-radial-supports-only|96-three-ring-structural-overlay|97-inner-middle-radial-stair-section|98-middle-outer-radial-stair-section|99-three-ring-radial-circulation-plan)$/.test(name);
+  const viewportOnly = /^(02-section-cut|03-section-oblique|36-south-interior-structure|39-south-structural-inspection|40-north-structure-only|41-south-structure-only|07-cavea-tiers|08-radial-vaults-circulation|09-seating-substructure-detail|12-reference14-annular-circulation|13-reference14-seating-load|14-reference12-northern-vomitorium-seating|15-secondary-vomitoria-seating-exit|16-secondary-vomitoria-gallery-junction|17-secondary-vomitorium-inward-stair|10-plan-reference20|11-elevation-reference20|19-top-cardinal-stairs-both-layers|20-top-cardinal-stairs-seating-only|21-top-cardinal-stairs-structure-only|22-top-cardinal-stairs-both-hidden|23-cardinal-east-stair-junction|24-cardinal-north-stair-junction|25-cardinal-west-stair-junction|26-cardinal-south-stair-junction|27-hypogeum-plan|42-top-ring-base-junctions-structure-only|28-hypogeum-side-section|29-hypogeum-oblique|30-arena-hypogeum-section|31-arena-interior-view|43-inner-wall-north-elevation|44-inner-wall-interior-oblique|45-inner-wall-plan|69-outer-middle-wall-junction|70-outer-middle-wall-passage|71-outer-middle-wall-oblique|72-middle-wall-pier-bases-north|73-middle-wall-pier-bases-east|74-middle-wall-pier-bases-south|75-middle-wall-pier-bases-west|76-middle-wall-pier-base-oblique|77-middle-wall-only-side|82-outer-wall-pier-bases-north|83-outer-wall-pier-base-oblique|84-outer-wall-pier-base-ground-closeup|85-outer-wall-full-pier-plinth-front|86-outer-wall-pier-plinth-side-junction|87-outer-wall-pier-plinth-oblique-junction|88-three-ring-radial-vault-junction|89-annular-radial-circulation-plan|90-inner-middle-radial-vault-cutaway|91-middle-outer-radial-vault-cutaway|92-inner-middle-vault-oblique|93-middle-outer-vault-oblique|94-radial-vault-webs-only|95-radial-supports-only|96-three-ring-structural-overlay|97-inner-middle-radial-stair-section|98-middle-outer-radial-stair-section|99-three-ring-radial-circulation-plan|100-first-storey-radial-vault-webs-isolated|101-first-storey-radial-vault-webs-integrated)$/.test(name);
   if (viewportOnly) {
     await page.locator("#viewport").screenshot({
       path: `${out}/${name}.png`,
@@ -607,6 +608,65 @@ try {
     await desktop.waitForTimeout(450);
     await capture(desktop, "79-outer-middle-first-storey-web-junction",
       "Isolated outer and middle first-storey walls with corridor floors; seating and radial structure hidden so wall junctions and crown bearings are visible without duplicated cavea geometry");
+
+    // New vault-web design: inspect the webs alone, without any of the old
+    // standalone tunnel/arch geometry or the inner/outer wall faces.
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.architecture.visible = true;
+      v.seating.visible = false;
+      v.structural.visible = false;
+      v.innerWall.visible = false;
+      v.outerFacade.visible = true;
+      for (const child of v.outerFacade.children) child.visible = child === v.middleWall;
+      v.middleWall.visible = true;
+      v.outerWall.visible = false;
+      v.arena.visible = false;
+      v.podium.visible = false;
+      v.hypogeum.visible = false;
+      v.groundMesh.visible = false;
+      v.camera.up.set(0, 0, -1);
+      v.camera.fov = 48;
+      v.controls.enabled = false;
+      v.controls.target.set(0, 6.8, 0);
+      v.camera.position.set(0, 112, 0);
+      v.camera.lookAt(0, 6.8, 0);
+      v.controls.update();
+      v.camera.updateProjectionMatrix();
+      v.controls.dispatchEvent({ type: "change" });
+    });
+    await desktop.waitForTimeout(600);
+    await capture(desktop, "100-first-storey-radial-vault-webs-isolated",
+      "New double-curved radial vault webs attached to the middle-wall assembly, shown in plan with inner/outer wall faces, seating and legacy structural systems hidden");
+
+    // Integrated east-side view: the new vault webs must visibly bear between
+    // the inner, middle and outer wall rings while the radial passage slots stay open.
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.architecture.visible = true;
+      v.seating.visible = false;
+      v.structural.visible = false;
+      v.innerWall.visible = true;
+      v.outerFacade.visible = true;
+      v.middleWall.visible = true;
+      v.outerWall.visible = true;
+      v.arena.visible = false;
+      v.podium.visible = false;
+      v.hypogeum.visible = false;
+      v.groundMesh.visible = false;
+      v.camera.up.set(0, 1, 0);
+      v.camera.fov = 40;
+      v.controls.enabled = false;
+      v.controls.target.set(78, 7.1, 0);
+      v.camera.position.set(146, 18, 0);
+      v.camera.lookAt(78, 7.1, 0);
+      v.controls.update();
+      v.camera.updateProjectionMatrix();
+      v.controls.dispatchEvent({ type: "change" });
+    });
+    await desktop.waitForTimeout(600);
+    await capture(desktop, "101-first-storey-radial-vault-webs-integrated",
+      "Integrated east-side view of new radial vault webs bearing between all three first-storey wall rings, with the three radial passage openings left clear");
 
     // Isolate the middle arcade pier feet from the radial vault ribs. This proves
     // that the middle wall has no separate projecting base plinths while
