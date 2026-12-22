@@ -46,11 +46,12 @@ const captureGroups = {
   ],
   "cross-vaults": [
     "117-first-storey-cross-vaults-plan", "118-inner-middle-cross-vault-oblique",
-    "119-middle-outer-cross-vault-oblique", "120-cross-vaults-integrated-oblique", "121-north-stair-cross-vault-underside",
-    "122-east-stair-cross-vault-underside", "123-south-stair-cross-vault-underside",
-    "124-west-stair-cross-vault-underside", "125-north-inner-middle-stair-cross-vault",
-    "126-east-inner-middle-stair-cross-vault", "127-south-inner-middle-stair-cross-vault",
-    "128-west-inner-middle-stair-cross-vault", "129-stair-cross-vault-flat-crown"
+    "119-middle-outer-cross-vault-oblique", "120-cross-vaults-integrated-oblique",
+    "121-north-middle-outer-stair-cross-vault", "122-east-middle-outer-stair-cross-vault",
+    "123-south-middle-outer-stair-cross-vault", "124-west-middle-outer-stair-cross-vault",
+    "125-north-inner-middle-stair-cross-vault", "126-east-inner-middle-stair-cross-vault",
+    "127-south-inner-middle-stair-cross-vault", "128-west-inner-middle-stair-cross-vault",
+    "129-stair-cross-vault-flat-crown"
   ]
 };
 const fullCapture = requestedGroups.includes("full");
