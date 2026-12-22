@@ -846,12 +846,21 @@ try {
           const matches = child.name.includes("small vomitorium " + index);
           child.visible = matches && child.name.includes("groin cross-vault shell");
         }
+        // Resolve the shell's actual world-space bounds after the parent
+        // half-turn. Hard-coded local X/Z coordinates framed empty space.
+        v.middleOuterCrossVault.updateMatrixWorld(true);
+        const shell = v.middleOuterCrossVault.children.find(child =>
+          child.name.includes("small vomitorium " + index) &&
+          child.name.includes("groin cross-vault shell"));
+        const bounds = new THREE.Box3().setFromObject(shell);
+        const centre = bounds.getCenter(new THREE.Vector3());
+        const below = bounds.min.y - 4.5;
         v.camera.up.set(0, 0, -1);
-        v.camera.fov = 32;
+        v.camera.fov = 38;
         v.controls.enabled = false;
-        v.controls.target.set(...target);
-        v.camera.position.set(target[0], -10, target[2]);
-        v.camera.lookAt(...target);
+        v.controls.target.copy(centre);
+        v.camera.position.set(centre.x + 3.5, below, centre.z + 6.5);
+        v.camera.lookAt(centre);
         v.controls.update();
         v.camera.updateProjectionMatrix();
         v.controls.dispatchEvent({ type: "change" });
@@ -888,12 +897,20 @@ try {
         for (const child of v.middleOuterCrossVault.children) {
           child.visible = child.name.includes("small vomitorium " + index);
         }
+        // Frame the selected shell from its transformed world bounds so the
+        // receiving-wall context and underside are centred on the true bay.
+        v.middleOuterCrossVault.updateMatrixWorld(true);
+        const shell = v.middleOuterCrossVault.children.find(child =>
+          child.name.includes("small vomitorium " + index) &&
+          child.name.includes("groin cross-vault shell"));
+        const bounds = new THREE.Box3().setFromObject(shell);
+        const centre = bounds.getCenter(new THREE.Vector3());
         v.camera.up.set(0, 0, -1);
-        v.camera.fov = 34;
+        v.camera.fov = 40;
         v.controls.enabled = false;
-        v.controls.target.set(...target);
-        v.camera.position.set(target[0], -9, target[2]);
-        v.camera.lookAt(...target);
+        v.controls.target.copy(centre);
+        v.camera.position.set(centre.x + 4.5, bounds.min.y - 5.5, centre.z + 8);
+        v.camera.lookAt(centre);
         v.controls.update();
         v.camera.updateProjectionMatrix();
         v.controls.dispatchEvent({ type: "change" });
