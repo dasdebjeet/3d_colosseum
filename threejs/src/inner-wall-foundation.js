@@ -361,17 +361,17 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
     // Restore the compact four-course dressed-stone base only where explicitly
     // requested. The intermediate arcade and inner receiving wall retain
     // their uninterrupted shaft-to-foundation treatment.
-    const engagedColumnSupportDepth = pierDepth + 0.80;
+    const engagedColumnSupportDepth = pierDepth + 1.00;
     const baseCourses = [
-      // The engaged Tuscan column sits on the outward face of the pier.
-      // Carry every course far enough beneath its full 0.92 m base radius,
-      // while retaining the stepped width profile and a restrained 14 cm
-      // outward offset. This prevents the dark unsupported crescent visible
-      // beneath the column base in the previous close-up.
-      { label: "lower plinth spread", width: pierWidth + 0.36, depth: engagedColumnSupportDepth, height: 0.26 },
-      { label: "lower torus course", width: pierWidth + 0.24, depth: engagedColumnSupportDepth, height: 0.24 },
-      { label: "upper moulded course", width: pierWidth + 0.12, depth: engagedColumnSupportDepth, height: 0.22 },
-      { label: "shaft transition", width: pierWidth, depth: engagedColumnSupportDepth, height: 0.28 }
+      // Centre every course on the structural pier itself so the whole
+      // plinth bears directly beneath the pier shaft. The extra radial
+      // depth reaches beneath the outward engaged column base as well.
+      // The visible steps are deliberately broader at the floor and
+      // reduce into the full-width pier shaft without a detached toe pad.
+      { label: "lower plinth spread", width: pierWidth + 0.72, depth: engagedColumnSupportDepth + 0.24, height: 0.30 },
+      { label: "lower torus course", width: pierWidth + 0.48, depth: engagedColumnSupportDepth + 0.16, height: 0.26 },
+      { label: "upper moulded course", width: pierWidth + 0.24, depth: engagedColumnSupportDepth + 0.08, height: 0.22 },
+      { label: "shaft transition", width: pierWidth, depth: engagedColumnSupportDepth, height: 0.22 }
     ];
     let courseBottom = PANEL_BOTTOM;
     for (const course of baseCourses) {
@@ -383,15 +383,10 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
       mesh.name = `Inner wall | first-storey pier base | ${course.label}`;
       const centerY = courseBottom + course.height / 2;
       supports.forEach(({ frame }, slot) => {
-        // Shift the plinth 14 cm toward the engaged outer column face so
-        // its top course fully supports the column base with an 8 cm safety margin and no gap.
-        dummy.position.copy(frame.point)
-          .addScaledVector(frame.normal, options.columnOrder === "doric" ? 0.14 : 0);
-        dummy.position.y = centerY;
-        dummy.quaternion.setFromRotationMatrix(basisFor(frame));
-        dummy.scale.set(1, 1, 1);
-        dummy.updateMatrix();
-        mesh.setMatrixAt(slot, dummy.matrix);
+        // Keep the stepped base exactly on the pier centreline. Its wider
+        // footprint overlaps the complete structural pier shaft while the
+        // extended radial depth also supports the engaged column base.
+        setInstance(mesh, slot, frame, centerY);
       });
       mesh.instanceMatrix.needsUpdate = true;
       mesh.castShadow = true;
@@ -399,7 +394,7 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
       mesh.userData = {
         type: "stepped first-storey travertine pier base course",
         count: supports.length,
-        construction: "one-metre-high visible four-course travertine plinth; outward-offset 14 cm to align beneath the engaged column, with continuous full-depth support under the column base and three stepped pier-width courses"
+        construction: "one-metre-high visible four-course travertine plinth centred beneath the complete structural pier footprint; extended radial depth supports the engaged column base, with three broad stepped courses reducing into the pier shaft"
       };
       group.add(mesh);
       courseBottom += course.height;
