@@ -167,9 +167,9 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, a0, a1) {
 export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatum) {
   const group = new THREE.Group();
   group.name = "First storey | single middle-to-outer north passage groin cross-vault";
-  // Middle and outer walls inherit this same half-turn from outerFacade.
-  // Apply it to the vaults as well, so their surviving northern bays meet
-  // the same wall bays instead of appearing on the opposite side of the rings.
+  // This group is parented directly to the Structure layer rather than to
+  // outerFacade, so apply the same half-turn explicitly. The 270-degree
+  // source axis consequently lands on the walls' north-facing (+Z) side.
   group.rotation.y = Math.PI;
   parent.add(group);
 
