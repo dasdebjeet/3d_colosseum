@@ -3,6 +3,7 @@ import { WALL_REGISTER, DOORWAY_AXES, WALL_BAY_ANGLE, isInSouthernLossSector } f
 
 const WALL_HALF_DEPTH = WALL_REGISTER.wallDepth / 2;
 const WALL_CENTRELINE_OFFSETS = [1.5, 10.5, 19.5];
+const SMALL_PASSAGE_AXES = Object.freeze([8 * WALL_BAY_ANGLE + Math.PI, 32 * WALL_BAY_ANGLE + Math.PI]);
 const SPRING_Y = 1.0 + 4.26;
 const VAULT_RISE = 2.74;
 const SHELL_THICKNESS = 0.42;
@@ -21,8 +22,10 @@ function isWithinSurvivingArc(angle) {
     ? normalized >= start && normalized <= end
     : normalized >= start || normalized <= end;
 }
-const ANGULAR_STEPS = 12;
-const RADIAL_STEPS = 18;
+const ANGULAR_STEPS = 96;
+const RADIAL_STEPS = 48;
+const JOINT_DEPTH = 0.018;
+const JOINT_HALF_WIDTH = 0.045;
 
 function ellipsePoint(rx, ry, angle, y) {
   return new THREE.Vector3(rx * Math.cos(angle), y, ry * Math.sin(angle));
@@ -134,7 +137,7 @@ export function buildFirstStoreyAnnularVaults(parent, materials, receivingDatum)
       mesh.userData={
         construction:"curved annular barrel-vault bay, swept circumferentially and arched radially between facing wall surfaces",
         springY:SPRING_Y,crownY:SPRING_Y+VAULT_RISE,rise:VAULT_RISE,
-        shellThickness:SHELL_THICKNESS,bay:bay+1
+        shellThickness:SHELL_THICKNESS,bay:bay+1,\n        intradosJointLayout:"two transverse recessed joints and three longitudinal recessed joints",\n        intradosJointDepth:JOINT_DEPTH
       };
       group.add(mesh); count++;
     }
@@ -142,7 +145,7 @@ export function buildFirstStoreyAnnularVaults(parent, materials, receivingDatum)
   group.userData={
     system:"first-storey circumferential annular corridors",
     spans:spans.map(s=>s.label),
-    construction:"repeated curved barrel-vault bays following the elliptical corridors; radial passage throats left open",
+    construction:"repeated curved barrel-vault bays following the elliptical corridors; shallow recessed masonry joints; cardinal and secondary radial passage throats left open",
     survivingArcDegrees:[165,375],collapsedSouthernArcDegrees:150,
     springY:SPRING_Y,crownY:SPRING_Y+VAULT_RISE,
     vaultBayCount:count,radialPassageBayOpenings:openings

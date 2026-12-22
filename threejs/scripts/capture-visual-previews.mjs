@@ -272,6 +272,72 @@ try {
     await capture(desktop, "01-exterior-front", "Full-HD viewport exterior camera, desktop");
   }
 
+  if (requestedGroups.includes("annular-vaults")) {
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.architecture.visible = true;
+      v.seating.visible = false;
+      v.structural.visible = true;
+      v.innerWall.visible = true;
+      v.arena.visible = false;
+      v.podium.visible = false;
+      v.hypogeum.visible = false;
+      v.groundMesh.visible = false;
+      for (const child of v.outerFacade.children) child.visible = child === v.middleWall || child === v.outerWall;
+      for (const child of v.structural.children) child.visible = child === v.structuralVaults;
+      for (const child of v.structuralVaults.children) {
+        child.visible = child.name === "First storey | circumferential annular vaults between inner, middle and outer walls";
+      }
+      v.controls.enabled = false;
+      v.camera.up.set(0, 1, 0);
+      v.camera.fov = 34;
+      v.allMaterials.forEach(material => { material.clippingPlanes = []; material.clipShadows = false; });
+    });
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.camera.position.set(0, 118, 0.01);
+      v.controls.target.set(0, 0, 0);
+      v.camera.lookAt(0, 0, 0);
+      v.controls.update(); v.camera.updateProjectionMatrix(); v.controls.dispatchEvent({ type: "change" });
+    });
+    await desktop.waitForTimeout(400);
+    await capture(desktop, "117-first-storey-annular-vaults-plan",
+      "Top-down plan of both annular first-storey vault corridors, with cardinal and secondary passage openings retained");
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.camera.position.set(0, 4.2, 47);
+      v.controls.target.set(0, 7.0, 40);
+      v.camera.lookAt(0, 7.0, 40);
+      v.controls.update(); v.camera.updateProjectionMatrix(); v.controls.dispatchEvent({ type: "change" });
+    });
+    await desktop.waitForTimeout(350);
+    await capture(desktop, "118-inner-middle-annular-vault-oblique",
+      "Low interior view of the inner-to-middle annular vault underside and its recessed masonry joints");
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.camera.position.set(0, 4.2, 56);
+      v.controls.target.set(0, 7.0, 49);
+      v.camera.lookAt(0, 7.0, 49);
+      v.controls.update(); v.camera.updateProjectionMatrix(); v.controls.dispatchEvent({ type: "change" });
+    });
+    await desktop.waitForTimeout(350);
+    await capture(desktop, "119-middle-outer-annular-vault-oblique",
+      "Low interior view of the middle-to-outer annular vault underside and its recessed masonry joints");
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.innerWall.visible = true;
+      for (const child of v.outerFacade.children) child.visible = true;
+      for (const child of v.structuralVaults.children) child.visible = true;
+      v.camera.position.set(72, 24, 118);
+      v.controls.target.set(0, 5, 40);
+      v.camera.lookAt(0, 5, 40);
+      v.controls.update(); v.camera.updateProjectionMatrix(); v.controls.dispatchEvent({ type: "change" });
+    });
+    await desktop.waitForTimeout(400);
+    await capture(desktop, "120-annular-vaults-integrated-oblique",
+      "Integrated oblique showing annular vault bearings, radial cross-vaults, both wall rings and open passage throats");
+  }
+
   if (requestedGroups.includes("middle-wall")) {
     // Isolate the intermediate circulation arcade, including its own footing,
     // paired corridor faces and radial vault ribs, without the monumental

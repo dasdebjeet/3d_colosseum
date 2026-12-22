@@ -7,7 +7,7 @@ import { buildArenaSystem } from "./arena-system.js";
 import { buildInnerWallFoundation } from "./inner-wall-foundation.js";
 import { OUTER_RECEIVING_DATUM, WALL_REGISTER } from "./wall-geometry-register.js";
 import { buildIntermediateArcade } from "./intermediate-arcade.js";
-import { buildFirstStoreyRadialVaultWebs } from "./first-storey-radial-vault-webs.js";
+import { buildFirstStoreyRadialVaultWebs } from "./first-storey-radial-vault-webs.js";\nimport { buildFirstStoreyAnnularVaults } from "./first-storey-annular-vaults.js";
 import { buildOuterFacadeFirstStorey } from "./outer-facade.js";
 
 // Three.js expects every BufferGeometry to expose a morphAttributes map.
@@ -97,7 +97,7 @@ if (visualCapture) {
   window.__colosseumVisualCapture = {
     camera, controls, renderer, architecture, seating, caveaCourses, caveaAisles, structural, structuralVaults, radialSupports, southernInterior, outerFacade, outerWall, innerWall,
     get firstStoreyArcades() { return structuralVaults.userData.firstStoreyArcades; },
-    get firstStoreyVaults() { return structuralVaults.userData.firstStoreyVaults; },
+    get firstStoreyVaults() { return structuralVaults.userData.firstStoreyVaults; },\n    get firstStoreyAnnularVaults() { return structuralVaults.getObjectByName("First storey | circumferential annular vaults between inner, middle and outer walls"); },
     get upperStoreys() { return structuralVaults.userData.upperStoreys; },
     get middleWall() { return middleWall; },
     get middleOuterCrossVault() { return middleOuterCrossVault; },
