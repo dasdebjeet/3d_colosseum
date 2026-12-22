@@ -9,6 +9,18 @@ const SHELL_THICKNESS = 0.42;
 const ARC_START = THREE.MathUtils.degToRad(165);
 const ARC_END = THREE.MathUtils.degToRad(375);
 const JOINT_GAP = 0.0018;
+
+function isWithinSurvivingArc(angle) {
+  const fullTurn = Math.PI * 2;
+  const normalized = (angle % fullTurn + fullTurn) % fullTurn;
+  const start = ARC_START % fullTurn;
+  const end = ARC_END % fullTurn;
+  // The 210-degree surviving arc crosses the 0-degree north axis.
+  // Treat it as a wrapped interval so the northern seam bays are kept.
+  return start <= end
+    ? normalized >= start && normalized <= end
+    : normalized >= start || normalized <= end;
+}
 const ANGULAR_STEPS = 4;
 const RADIAL_STEPS = 18;
 
@@ -104,7 +116,7 @@ export function buildFirstStoreyAnnularVaults(parent, materials, receivingDatum)
   for(const span of spans){
     for(let bay=0;bay<WALL_REGISTER.bays;bay++){
       const centre=bay*WALL_BAY_ANGLE;
-      if(centre<ARC_START||centre>ARC_END||isInSouthernLossSector(centre)) continue;
+      if(!isWithinSurvivingArc(centre)||isInSouthernLossSector(centre)) continue;
       if(passageBays.has(bay)){openings++;continue;}
       const a0=Math.max(ARC_START,centre-WALL_BAY_ANGLE/2)+JOINT_GAP;
       const a1=Math.min(ARC_END,centre+WALL_BAY_ANGLE/2)-JOINT_GAP;
