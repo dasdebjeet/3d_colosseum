@@ -285,7 +285,13 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
   const pierTopY = options.continuousBearingCourse === true
     ? STORY_TOP - CROWN_COURSE_HEIGHT
     : STORY_TOP;
-  const pierHeight = pierTopY - PANEL_BOTTOM;
+  // The outer wall's four-course plinth occupies the full lower 1.80 m.
+  // Start its load-bearing pier shaft on top of that plinth instead of
+  // running the shaft through it (which concealed three of the four courses).
+  const pierShaftBaseY = options.restoreFirstStoreyPierBase === true
+    ? RING_BASE_BOTTOM + 1.80
+    : PANEL_BOTTOM;
+  const pierHeight = pierTopY - pierShaftBaseY;
   const courseCount = 8;
   const courseGap = 0.035;
   const courseHeight = pierHeight / courseCount;
@@ -463,19 +469,22 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
       // The outer façade and inner receiving wall retain their full-depth
       // first course, which keys through their bearing ring as designed.
       const stopAtBearingDatum = options.stopPierShaftAtBearingDatum === true;
-      const firstCourseHeight = stopAtBearingDatum
+      const startsOnPierPlinth = options.restoreFirstStoreyPierBase === true;
+      const firstCourseHeight = stopAtBearingDatum || startsOnPierPlinth
         ? courseHeight
         : courseHeight + (PANEL_BOTTOM - RING_BASE_BOTTOM);
-      const firstCourseCenterY = stopAtBearingDatum
-        ? PANEL_BOTTOM + courseHeight / 2
-        : (RING_BASE_BOTTOM + PANEL_BOTTOM + courseHeight) / 2;
+      const firstCourseCenterY = startsOnPierPlinth
+        ? pierShaftBaseY + courseHeight / 2
+        : stopAtBearingDatum
+          ? PANEL_BOTTOM + courseHeight / 2
+          : (RING_BASE_BOTTOM + PANEL_BOTTOM + courseHeight) / 2;
       setInstance(
         shaft,
         shaftSlot,
         support.frame,
         courseIndex === 0
           ? firstCourseCenterY
-          : PANEL_BOTTOM + courseIndex * courseHeight + courseHeight / 2,
+          : pierShaftBaseY + courseIndex * courseHeight + courseHeight / 2,
         courseIndex === 0
           ? firstCourseHeight / (courseHeight - courseGap)
           : terminalCourse ? fullCourseScale : 1
