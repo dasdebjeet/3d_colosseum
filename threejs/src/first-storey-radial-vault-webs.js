@@ -36,8 +36,8 @@ function createCrossVaultGeometry(innerFace, outerFace, a0, a1) {
 
   // A true groin/cross vault is formed by the intersection of two barrel
   // profiles: one across the passage width and one along its radial length.
-  // The lower envelope keeps the four springing edges at the same datum and
-  // creates diagonal groin lines instead of a single barrel shell.
+  // The upper envelope preserves an arched profile at all four wall edges and
+  // creates diagonal groin lines instead of closing the passage ends flat.
   const surfacePoint = (u, t) => {
     const angle = a0 + (a1 - a0) * u;
     const rx = innerFace.rx + (outerFace.rx - innerFace.rx) * t;
@@ -64,7 +64,7 @@ function createCrossVaultGeometry(innerFace, outerFace, a0, a1) {
     // Intersection of the two barrel vaults: the lower of the profiles
     // gives the characteristic diagonal groins and never hangs below either
     // doorway's clear arch crown.
-    point.y = SPRING_Y + Math.min(acrossWidth, alongLength);
+    point.y = SPRING_Y + Math.max(acrossWidth, alongLength);
     return point;
   };
 
@@ -162,7 +162,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
       web.castShadow = true;
       web.receiveShadow = true;
       web.userData = {
-        construction: "groin cross-vault formed by intersecting transverse and longitudinal barrel profiles; shell remains overhead and leaves the full wall-arch openings unobstructed",
+        construction: "groin cross-vault groin shell with arched end profiles matching the wall openings; shell remains overhead and leaves the full wall-arch openings unobstructed",
         span: span.label,
         passageAxisRadians: axis,
         passageWidthBays: 3,
@@ -183,7 +183,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   }
 
   group.userData = {
-    construction: "one groin cross-vault above each surviving three-bay passage throat, formed by intersecting transverse and longitudinal barrel profiles; the outer and middle wall doorway arches remain open below the springing line",
+    construction: "one groin cross-vault above each surviving three-bay passage throat, with arched end profiles that preserve the outer and middle wall doorway openings",
     storey: 1,
     springY: SPRING_Y,
     wallArchCrownY: WALL_ARCH_SPRING_Y + WALL_ARCH_RISE,
