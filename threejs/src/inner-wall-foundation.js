@@ -361,15 +361,17 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
     // Restore the compact four-course dressed-stone base only where explicitly
     // requested. The intermediate arcade and inner receiving wall retain
     // their uninterrupted shaft-to-foundation treatment.
+    const engagedColumnSupportDepth = pierDepth + 0.64;
     const baseCourses = [
-      // Four readable stepped courses above the finished floor: a broad
-      // plinth, two progressively recessed mouldings, and a flush shaft
-      // transition. Keep the projection restrained and identical in plan
-      // on all surviving outer-wall piers.
-      { label: "lower plinth spread", width: pierWidth + 0.36, depth: pierDepth + 0.36, height: 0.26 },
-      { label: "lower torus course", width: pierWidth + 0.24, depth: pierDepth + 0.24, height: 0.24 },
-      { label: "upper moulded course", width: pierWidth + 0.12, depth: pierDepth + 0.12, height: 0.22 },
-      { label: "shaft transition", width: pierWidth, depth: pierDepth, height: 0.28 }
+      // The engaged Tuscan column sits on the outward face of the pier.
+      // Carry every course far enough beneath its full 0.92 m base radius,
+      // while retaining the stepped width profile and a restrained 14 cm
+      // outward offset. This prevents the dark unsupported crescent visible
+      // beneath the column base in the previous close-up.
+      { label: "lower plinth spread", width: pierWidth + 0.36, depth: engagedColumnSupportDepth, height: 0.26 },
+      { label: "lower torus course", width: pierWidth + 0.24, depth: engagedColumnSupportDepth, height: 0.24 },
+      { label: "upper moulded course", width: pierWidth + 0.12, depth: engagedColumnSupportDepth, height: 0.22 },
+      { label: "shaft transition", width: pierWidth, depth: engagedColumnSupportDepth, height: 0.28 }
     ];
     let courseBottom = PANEL_BOTTOM;
     for (const course of baseCourses) {
@@ -380,14 +382,24 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
       );
       mesh.name = `Inner wall | first-storey pier base | ${course.label}`;
       const centerY = courseBottom + course.height / 2;
-      supports.forEach(({ frame }, slot) => setInstance(mesh, slot, frame, centerY));
+      supports.forEach(({ frame }, slot) => {
+        // Shift the plinth 14 cm toward the engaged outer column face so
+        // its top course fully supports the column base without a gap.
+        dummy.position.copy(frame.point)
+          .addScaledVector(frame.normal, options.columnOrder === "doric" ? 0.14 : 0);
+        dummy.position.y = centerY;
+        dummy.quaternion.setFromRotationMatrix(basisFor(frame));
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        mesh.setMatrixAt(slot, dummy.matrix);
+      });
       mesh.instanceMatrix.needsUpdate = true;
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       mesh.userData = {
         type: "stepped first-storey travertine pier base course",
         count: supports.length,
-        construction: "one-metre-high visible four-course travertine plinth above the finished floor; 18 cm maximum projection beyond the pier footprint, reducing in three stages into the full-width shaft"
+        construction: "one-metre-high visible four-course travertine plinth; outward-offset 14 cm to align beneath the engaged column, with continuous full-depth support under the column base and three stepped pier-width courses"
       };
       group.add(mesh);
       courseBottom += course.height;
