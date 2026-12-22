@@ -187,7 +187,7 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
   for (const t of [0.14, 0.28, 0.42, 0.58, 0.72, 0.86]) {
     webCourseCurves.push(Array.from({ length: 65 }, (_, i) => surfacePoint(i / 64, t)));
   }
-  return { geometry, groinCurves, perimeterCurves, webCourseCurves, longitudinalRise };
+  return { geometry, groinCurves, perimeterCurve, webCourseCurves, longitudinalRise };
 }
 
 export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatum) {
@@ -229,7 +229,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   const outerArch = getFirstStoreyCardinalEntranceArchProfile(
     rings[2].rx, rings[2].ry, MASTER_AXIS, { continuousBearingCourse: true }
   );
-  const { geometry, groinCurves, perimeterCurves, webCourseCurves, longitudinalRise } =
+  const { geometry, groinCurves, perimeterCurve, webCourseCurves, longitudinalRise } =
     createCrossVaultGeometry(masterSpan.inner, masterSpan.outer, MASTER_AXIS, innerArch, outerArch);
   const masterVault = new THREE.Mesh(geometry, webMaterial);
   masterVault.name = "First storey | middle-to-outer | north stair passage | groin cross-vault shell";
@@ -245,7 +245,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   ribMaterial.roughness = 0.94;
   const addRib = (points, name, radius, closed = false) => {
     // Centripetal interpolation prevents loops/overshoot on unevenly spaced
-    // groin samples; closed perimeter interpolation produces a seamless join.
+    // groin samples. The perimeter archivolt uses its separately filleted path.
     const curve = new THREE.CatmullRomCurve3(points, closed, "centripetal", 0.25);
     const ribGeometry = new THREE.TubeGeometry(curve, closed ? 384 : 128, radius, 10, closed);
     const rib = new THREE.Mesh(ribGeometry, ribMaterial);
