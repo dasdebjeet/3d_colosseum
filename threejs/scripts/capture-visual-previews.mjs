@@ -609,25 +609,19 @@ try {
     await capture(desktop, "79-outer-middle-first-storey-web-junction",
       "Isolated outer and middle first-storey walls with corridor floors; seating and radial structure hidden so wall junctions and crown bearings are visible without duplicated cavea geometry");
 
-    // New vault-web design: inspect the webs alone, without any of the old
-    // standalone tunnel/arch geometry or the inner/outer wall faces.
+    // Isolate the new radial barrel-vault shells, independently of the
+    // older inner-ring vault tiers and radial support masonry.
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;
       v.architecture.visible = true;
       v.seating.visible = false;
       v.structural.visible = true;
-      v.structuralVaults.visible = true;
+      v.structuralVaults.visible = false;
       v.radialSupports.visible = false;
       v.southernInterior.visible = false;
-      v.innerWall.visible = true;
-      v.outerFacade.visible = true;
-      for (const child of v.outerFacade.children) child.visible = child === v.middleWall || child === v.outerWall;
-      v.middleWall.visible = true;
-      v.outerWall.visible = false;
-      // Hide the middle arcade face; inspect only the new structural vault webs.
-      for (const child of v.middleWall.children) {
-        if (child.name.includes("independent circulation arcade")) child.visible = false;
-      }
+      v.wallConnectionVaults.visible = true;
+      v.innerWall.visible = false;
+      v.outerFacade.visible = false;
       v.arena.visible = false;
       v.podium.visible = false;
       v.hypogeum.visible = false;
@@ -635,53 +629,49 @@ try {
       v.camera.up.set(0, 1, 0);
       v.camera.fov = 38;
       v.controls.enabled = false;
-      v.controls.target.set(75, 7.1, 75);
-      v.camera.position.set(118, 27, 118);
-      v.camera.lookAt(75, 7.1, 75);
+      v.controls.target.set(96, 6.4, 82);
+      v.camera.position.set(128, 31, 112);
+      v.camera.lookAt(96, 6.4, 82);
       v.controls.update();
       v.camera.updateProjectionMatrix();
       v.controls.dispatchEvent({ type: "change" });
     });
     await desktop.waitForTimeout(600);
     await capture(desktop, "100-first-storey-radial-vault-webs-isolated",
-      "Inner-to-middle first-storey radial vault web cutaway, with the middle wall face hidden and the structural vault layer isolated");
+      "Isolated first-storey radial barrel-vault shells showing the full radial run and matching arch profile");
 
-    // Integrated east-side view: the new vault webs must visibly bear between
-    // the inner, middle and outer wall rings while the radial passage slots stay open.
+    // Integrated view: show all three receiving walls and the new radial
+    // barrel-vault shells together to inspect actual bearing engagement.
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;
       v.architecture.visible = true;
       v.seating.visible = false;
       v.structural.visible = true;
-      v.structuralVaults.visible = true;
+      v.structuralVaults.visible = false;
       v.radialSupports.visible = false;
       v.southernInterior.visible = false;
-      v.innerWall.visible = false;
+      v.wallConnectionVaults.visible = true;
+      v.innerWall.visible = true;
       v.outerFacade.visible = true;
       v.middleWall.visible = true;
-      v.outerWall.visible = false;
-      // Expose the middle-to-outer web itself; both receiving wall faces are
-      // hidden so neither annular arcade masks the bearing shell in this view.
-      for (const child of v.middleWall.children) {
-        if (child.name.includes("independent circulation arcade")) child.visible = false;
-      }
+      v.outerWall.visible = true;
       v.arena.visible = false;
       v.podium.visible = false;
       v.hypogeum.visible = false;
       v.groundMesh.visible = false;
       v.camera.up.set(0, 1, 0);
-      v.camera.fov = 38;
+      v.camera.fov = 36;
       v.controls.enabled = false;
-      v.controls.target.set(94, 7.1, 94);
-      v.camera.position.set(142, 27, 142);
-      v.camera.lookAt(94, 7.1, 94);
+      v.controls.target.set(96, 6.2, 82);
+      v.camera.position.set(132, 27, 120);
+      v.camera.lookAt(96, 6.2, 82);
       v.controls.update();
       v.camera.updateProjectionMatrix();
       v.controls.dispatchEvent({ type: "change" });
     });
     await desktop.waitForTimeout(600);
     await capture(desktop, "101-first-storey-radial-vault-webs-integrated",
-      "Middle-to-outer first-storey radial vault web isolated with all wall faces hidden and the structural vault layer isolated");
+      "Integrated first-storey radial barrel vaults keyed into inner, middle and outer wall bearing lines");
 
     // Isolate the middle arcade pier feet from the radial vault ribs. This proves
     // that the middle wall has no separate projecting base plinths while
