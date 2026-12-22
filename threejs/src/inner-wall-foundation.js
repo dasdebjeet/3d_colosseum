@@ -1107,7 +1107,15 @@ function buildUpperStringcourse(
     // Shape coordinates are X/Z; extrusion depth becomes vertical and runs
     // down from the exact upper bearing datum.
     geometry.rotateX(Math.PI / 2);
-    const course = new THREE.Mesh(geometry, material);
+    // Keep the broad bearing top visually calm. Extruded annular shapes
+    // produce irregular UV islands across the crown; the procedural grain is
+    // reserved for the exposed swept moulding and wall faces.
+    const bearingMaterial = material.clone();
+    bearingMaterial.map = null;
+    bearingMaterial.bumpMap = null;
+    bearingMaterial.bumpScale = 0;
+    bearingMaterial.needsUpdate = true;
+    const course = new THREE.Mesh(geometry, bearingMaterial);
     course.position.y = PANEL_BOTTOM + STOREY_HEIGHT;
     course.name = `Wall | ${storeyLabel} continuous travertine crown bearing course`;
     course.castShadow = true;
@@ -1254,6 +1262,10 @@ function addAshlarFaceJoints(group, rx, ry, angle, span, openingWidth, springY, 
   // and follow the same ellipse as wide cardinal portals.
   const panelHeight = panelTopY - PANEL_BOTTOM;
   const half = openingWidth / 2;
+  // Keep face joints inside the panel-to-pier reveal. The structural panels
+  // overlap their neighbouring pier axes slightly to close curved-wall seams;
+  // the decorative mortar overlays must not share that overlap.
+  const jointHalfSpan = Math.max(0, span / 2 - 0.16);
   const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
   const courses = 9;
   const courseHeight = panelHeight / courses;
@@ -1299,8 +1311,8 @@ function addAshlarFaceJoints(group, rx, ry, angle, span, openingWidth, springY, 
         openingHalf = half * Math.sqrt(Math.max(0, 1 - t * t));
       }
       const seam = 0.038;
-      strip(-span/2, -openingHalf, y-seam/2, y+seam/2, side, "bed course " + course + " left");
-      strip(openingHalf, span/2, y-seam/2, y+seam/2, side, "bed course " + course + " right");
+      strip(-jointHalfSpan, -openingHalf, y-seam/2, y+seam/2, side, "bed course " + course + " left");
+      strip(openingHalf, jointHalfSpan, y-seam/2, y+seam/2, side, "bed course " + course + " right");
     }
 
     // Staggered vertical joints create long rectangular ashlar blocks.
@@ -1309,7 +1321,7 @@ function addAshlarFaceJoints(group, rx, ry, angle, span, openingWidth, springY, 
       const y0 = course * courseHeight + 0.035;
       const y1 = (course + 1) * courseHeight - 0.035;
       const offset = course % 2 ? 0.85 : 0;
-      for (let x = -span/2 + 0.78 + offset; x < span/2 - 0.25; x += 1.7) {
+      for (let x = -jointHalfSpan + 0.78 + offset; x < jointHalfSpan - 0.25; x += 1.7) {
         const ax = Math.abs(x);
         let openingTop = 0;
         if (ax < half) {
@@ -1404,9 +1416,15 @@ function makeOpenArchPanel(group, material, brickMaterial, impostMaterial, rx, r
   };
   group.add(panel);
   const mortar = material.clone();
-  if (mortar.color) mortar.color.set(0x5d6260);
+  if (mortar.color) mortar.color.set(0x756d61);
   mortar.roughness = 1;
   mortar.side = THREE.DoubleSide;
+  mortar.transparent = true;
+  mortar.opacity = 0.58;
+  mortar.depthWrite = false;
+  mortar.polygonOffset = true;
+  mortar.polygonOffsetFactor = -1;
+  mortar.polygonOffsetUnits = -1;
   addAshlarFaceJoints(group, rx, ry, angle, span, openingWidth, springY, rise, label, followEllipse, mortar, panelTop);
   addBrickArchRing(group, brickMaterial, impostMaterial, rx, ry, angle, openingWidth, springY, rise, label, followEllipse);
   addTravertineImposts(group, impostMaterial, rx, ry, angle, openingWidth, springY, label, springerReveal);
