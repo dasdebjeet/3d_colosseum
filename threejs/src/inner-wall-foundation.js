@@ -565,7 +565,10 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
   const columnBottomY = options.stopPierShaftAtBearingDatum === true
     ? PANEL_BOTTOM
     : options.restoreFirstStoreyPierBase === true
-      ? firstStoreyPierBaseTop + 0.46
+      // Sink the shaft 8 cm into the engaged column-base cylinder. This
+      // deliberate overlap removes the dark hairline seam visible in the
+      // close-up captures while keeping the whole column seated on the plinth.
+      ? firstStoreyPierBaseTop + 0.38
       : isFirstStorey
         ? firstStoreyPierBaseTop - 0.30
         : PANEL_BOTTOM + 0.80;
