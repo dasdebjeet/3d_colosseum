@@ -153,12 +153,13 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
       const a1 = centre + WALL_BAY_ANGLE * 0.5 - JOINT_GAP;
       if (isInSouthernLossSector(centre)) continue;
 
-      // Keep the same three-bay clear throat as the cardinal doorway arches
-      // on all three receiving walls; never let a shell cross a stair passage.
-      if (entranceBaySet.has(bay)) {
-        passageBayCount++;
-        continue;
-      }
+      // The annular corridor shells already roof every ordinary bay. Radial
+      // vault webs belong ONLY in the three-bay cardinal passage throats,
+      // where the annular shells deliberately stop. Generating radial webs
+      // in the remaining bays places a second, perpendicular vault in the
+      // same corridor volume and produces the visibly doubled ceiling.
+      if (!entranceBaySet.has(bay)) continue;
+      passageBayCount++;
 
       const geometry = createVaultWebGeometry(span.inner, span.outer, a0, a1);
       const web = new THREE.Mesh(geometry, webMaterial);
@@ -182,7 +183,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   }
 
   group.userData = {
-    construction: "radial barrel-vault shells following straight radial passages through the inner-middle and middle-outer wall rings; no freestanding tunnel frames",
+    construction: "radial barrel-vault shells only across the cardinal three-bay passage throats; ordinary annular corridor bays are roofed exclusively by the circumferential vault shells, preventing intersecting duplicate ceilings",
     storey: 1,
     springY: SPRING_Y,
     wallArchCrownY: WALL_ARCH_SPRING_Y + WALL_ARCH_RISE,
