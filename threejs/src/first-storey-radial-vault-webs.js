@@ -130,8 +130,14 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
     const blend = THREE.MathUtils.smoothstep(edgeDistance, 0, 0.12);
     return normal.lerp(new THREE.Vector3(0, 1, 0), 1 - blend).normalize();
   };
+  // Keep the extrados directly above the intrados by the nominal web depth.
+  // A normal offset across the max() groin envelope changes direction abruptly
+  // where the two barrel profiles meet; that creates lateral ripples and small
+  // spikes at the four bearing corners. The upper envelope is a height field,
+  // so a vertical masonry-depth offset is stable and keeps the bearing outline
+  // flush with the receiving arch jambs.
   const extradosPoint = (u, t) =>
-    surfacePoint(u, t).addScaledVector(surfaceNormal(u, t), WEB_THICKNESS);
+    surfacePoint(u, t).add(new THREE.Vector3(0, WEB_THICKNESS, 0));
 
   // Shallow recessed joints give the exposed intrados the scale of real
   // Roman masonry blocks without adding any raised trim, ribs, or pipes.
