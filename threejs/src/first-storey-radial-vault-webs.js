@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { WALL_REGISTER } from "./wall-geometry-register.js";
+import { WALL_BAY_ANGLE, WALL_REGISTER } from "./wall-geometry-register.js";
 import { getFirstStoreyCardinalEntranceArchProfile, getFirstStoreySmallPassageArchProfile } from "./inner-wall-foundation.js";
 
 // Secondary small vomitoria are cut through the annular bearing rings at these
@@ -7,7 +7,14 @@ import { getFirstStoreyCardinalEntranceArchProfile, getFirstStoreySmallPassageAr
 // inner-structure.js; unlike the four cardinal stair portals, these are narrow passages.
 // The small vomitoria are registered on the north side of the wall system.
 // This vault group applies a half-turn, so use the corresponding source axes.
-const SMALL_PASSAGE_AXES = Object.freeze([0.62 + Math.PI, 2.50 + Math.PI]);
+// The receiving-wall openings are centred on bays 8 and 32. Use the exact
+// register angles rather than the rounded seating-vomitorium values (.62,
+// 2.50): even a small angular offset shifts the doorway centre by several
+// decimetres at these radii and leaves a visible gap at one jamb.
+const SMALL_PASSAGE_AXES = Object.freeze([
+  8 * WALL_BAY_ANGLE + Math.PI,
+  32 * WALL_BAY_ANGLE + Math.PI
+]);
 
 // First-storey groin/cross vaults over the clear passages between the three independent wall rings.
 // These are continuous shell panels, not freestanding arch frames or tunnel props.
