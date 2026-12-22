@@ -785,8 +785,8 @@ try {
     // small vaults as distant fragments, so it could not diagnose their
     // doorway corners or bearing edges.
     for (const [name, target, camera] of [
-      ["105-small-vomitorium-vault-west-north", [-47, 6.4, 65], [-91, 25, 91]],
-      ["106-small-vomitorium-vault-west-south", [-47, 6.4, -65], [-91, 25, -91]]
+      ["105-small-vomitorium-vault-east-north", [66, 6.4, 48], [98, 24, 78]],
+      ["106-small-vomitorium-vault-west-north", [-66, 6.4, 48], [-98, 24, 78]]
     ]) {
       await desktop.evaluate(({ target, camera }) => {
         const v = window.__colosseumVisualCapture;
