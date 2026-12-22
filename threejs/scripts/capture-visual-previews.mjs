@@ -59,7 +59,10 @@ const captureGroups = {
     "103-middle-outer-cross-vault-oblique", "104-middle-wall-open-annular-corridors",
     "105-small-vomitorium-vault-east-north", "106-small-vomitorium-vault-west-north",
     "107-small-vomitorium-east-underside", "108-small-vomitorium-west-underside",
-    "109-small-vomitorium-east-integrated-underside", "110-small-vomitorium-west-integrated-underside",\n    "111-small-vomitorium-east-end-on-underside", "112-small-vomitorium-west-end-on-underside",\n    "113-small-vomitorium-east-top", "114-small-vomitorium-west-top",\n    "115-small-vomitorium-east-side", "116-small-vomitorium-west-side"]
+    "109-small-vomitorium-east-integrated-underside", "110-small-vomitorium-west-integrated-underside",
+    "111-small-vomitorium-east-end-on-underside", "112-small-vomitorium-west-end-on-underside",
+    "113-small-vomitorium-east-top", "114-small-vomitorium-west-top",
+    "115-small-vomitorium-east-side", "116-small-vomitorium-west-side"]
 };
 const fullCapture = requestedGroups.includes("full");
 const expectedCaptureNames = fullCapture ? null : [...new Set([
