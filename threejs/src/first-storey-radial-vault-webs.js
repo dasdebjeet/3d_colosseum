@@ -38,13 +38,19 @@ function createVaultWebGeometry(inner, outer, a0, a1) {
     // as the passage crosses the two concentric wall rings.
     const rx = inner.rx + (outer.rx - inner.rx) * t;
     const ry = inner.ry + (outer.ry - inner.ry) * t;
-    const tangentRadius = Math.hypot(rx * Math.sin((a0 + a1) * 0.5), ry * Math.cos((a0 + a1) * 0.5));
-    const chord = Math.max(0.001, 2 * tangentRadius * Math.sin((a1 - a0) * 0.5));
+    // Derive the bay chord from the actual elliptical edge points at this
+    // radial station. A circular/tangent-radius approximation accumulates
+    // a visible height and bearing mismatch on the east/west ellipse flanks.
+    const edgeA = ellipsePoint(rx, ry, a0, 0);
+    const edgeB = ellipsePoint(rx, ry, a1, 0);
+    const chord = Math.max(0.001, edgeA.distanceTo(edgeB));
     const halfChord = chord * 0.5;
     const circleRadius = (chord * chord) / (8 * WEB_RISE) + WEB_RISE * 0.5;
     const x = (u - 0.5) * chord;
     const edgeY = Math.sqrt(Math.max(0, circleRadius * circleRadius - halfChord * halfChord));
     const profileY = Math.sqrt(Math.max(0, circleRadius * circleRadius - x * x)) - edgeY;
+    // Both springing edges remain exactly on the shared wall-bearing datum;
+    // the intrados crown rises only within the bay, never at the wall ends.
     point.y = SPRING_Y + profileY;
     return point;
   };
