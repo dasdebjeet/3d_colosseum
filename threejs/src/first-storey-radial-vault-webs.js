@@ -362,9 +362,9 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   topInfill.receiveShadow = true;
   group.add(topInfill);
 
-  // Four raised groin arrises follow the actual intersection curves of the
-  // two barrel profiles. Four restrained perimeter archivolts reinforce the
-  // springing edges where the shell bears on the wall openings.
+  // The diagonal groin arrises remain as subtle dressed-stone ribs. Keep the
+  // perimeter bearing edges flush with the masonry shell: no raised white
+  // archivolt/pipe around the outside silhouette.
   const ribMaterial = materials.pale.clone();
   ribMaterial.color.lerp(materials.tufa.color, 0.16);
   ribMaterial.roughness = 0.94;
@@ -387,14 +387,6 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   extradosGroinCurves.forEach((points, index) =>
     addRib(points, "Extrados groin arris | upper masonry rib " + (index + 1), 0.085)
   );
-  const perimeterRib = new THREE.Mesh(
-    new THREE.TubeGeometry(perimeterCurve, 384, 0.105, 10, false),
-    ribMaterial
-  );
-  perimeterRib.name = "Vault bearing edge | filleted continuous archivolt";
-  perimeterRib.castShadow = true;
-  perimeterRib.receiveShadow = true;
-  group.add(perimeterRib);
 
   // Fine mortar joints divide each web into dressed-stone courses. These
   // follow the shell parameterization exactly and are not structural ribs.
@@ -438,7 +430,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   });
 
   masterVault.userData = {
-    construction: "single continuous groin shell formed by intersecting perpendicular circular barrel profiles; four raised groin arrises and four dressed perimeter archivolts reinforce its bearing edges",
+    construction: "single continuous groin shell formed by intersecting perpendicular circular barrel profiles; diagonal groin arrises remain raised while perimeter bearing edges are flush with the masonry shell",
     span: masterSpan.label,
     passageType: "stair",
     passageAxisRadians: MASTER_AXIS,
@@ -457,7 +449,8 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     topInfill: "solid masonry above the curved extrados, level with the first-storey wall crown",
     groinArrisCount: groinCurves.length,
     extradosGroinArrisCount: extradosGroinCurves.length,
-    perimeterArchivoltCount: 1,
+    perimeterArchivoltCount: 0,
+    perimeterBearingTreatment: "flush masonry shell edge; no raised perimeter pipe",
     intradosMasonryJointCount: webCourseCurves.length,
     extradosMasonryJointCount: extradosCourseCurves.length,
     extradosBearingCount: extradosBearingCurves.length,
