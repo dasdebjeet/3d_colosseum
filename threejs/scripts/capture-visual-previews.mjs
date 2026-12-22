@@ -56,7 +56,7 @@ const captureGroups = {
     "97-inner-middle-radial-stair-section", "98-middle-outer-radial-stair-section",
     "99-three-ring-radial-circulation-plan", "100-first-storey-radial-vault-webs-isolated",
     "101-first-storey-radial-vault-webs-integrated", "102-first-storey-radial-vault-arch-alignment-plan",
-    "103-first-storey-radial-vault-user-oblique"]
+    "103-first-storey-radial-vault-user-oblique", "104-first-storey-annular-vaults-integrated"]
 };
 const fullCapture = requestedGroups.includes("full");
 const expectedCaptureNames = fullCapture ? null : [...new Set([
@@ -740,6 +740,40 @@ try {
     await desktop.waitForTimeout(700);
     await capture(desktop, "103-first-storey-radial-vault-user-oblique",
       "Repeatable oblique side view matching the user's supplied angle: inspect vault arch curvature, radial alignment and flush bearing into all three wall rings");
+
+    // Integrated annular-vault inspection: the shells follow the ellipse
+    // between the middle and outer walls, while radial passage throats remain open.
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.architecture.visible = true;
+      v.seating.visible = false;
+      v.structural.visible = true;
+      v.structuralVaults.visible = false;
+      v.radialSupports.visible = false;
+      v.southernInterior.visible = false;
+      v.wallConnectionVaults.visible = false;
+      v.annularVaults.visible = true;
+      v.innerWall.visible = true;
+      v.outerFacade.visible = true;
+      v.middleWall.visible = true;
+      v.outerWall.visible = true;
+      v.arena.visible = false;
+      v.podium.visible = false;
+      v.hypogeum.visible = false;
+      v.groundMesh.visible = false;
+      v.camera.up.set(0, 1, 0);
+      v.camera.fov = 38;
+      v.controls.enabled = false;
+      v.controls.target.set(96, 6.4, 82);
+      v.camera.position.set(132, 31, 116);
+      v.camera.lookAt(96, 6.4, 82);
+      v.controls.update();
+      v.camera.updateProjectionMatrix();
+      v.controls.dispatchEvent({ type: "change" });
+    });
+    await desktop.waitForTimeout(650);
+    await capture(desktop, "104-first-storey-annular-vaults-integrated",
+      "Integrated first-storey circumferential barrel vaults between the inner, middle and outer walls, with radial passage openings left clear");
 
     // Isolate the middle arcade pier feet from the radial vault ribs. This proves
     // that the middle wall has no separate projecting base plinths while
