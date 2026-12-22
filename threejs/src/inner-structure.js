@@ -659,33 +659,50 @@ function buildUpperLevelSeatingTies(group,mats){
   }
 }
 export function buildInnerStructure(group,mats){
-  buildArcadeStory(group,1,0,mats);
-  buildArcadeStory(group,2,0,mats);
-  buildArcadeStory(group,3,0,mats);
+  // Keep the first-storey bearing system independently inspectable. The
+  // original combined group mixed the three first-storey annular arcades,
+  // their radial vault webs, and all upper-storey construction together.
+  const firstStoreyArcades=new THREE.Group();
+  firstStoreyArcades.name="First storey | three annular bearing arcades";
+  group.add(firstStoreyArcades);
+  buildArcadeStory(firstStoreyArcades,1,0,mats);
+  buildArcadeStory(firstStoreyArcades,2,0,mats);
+  buildArcadeStory(firstStoreyArcades,3,0,mats);
+
+  const firstStoreyVaults=new THREE.Group();
+  firstStoreyVaults.name="First storey | radial vault webs and springing courses";
+  group.add(firstStoreyVaults);
+  buildVaultTier(firstStoreyVaults,1,mats);
+  buildVaultTier(firstStoreyVaults,2,mats);
+
+  const upperStoreys=new THREE.Group();
+  upperStoreys.name="Upper storeys | Level 4 and Level 5 structure";
+  group.add(upperStoreys);
 
   // Level 4: the inner ring bears on the existing Level 2 wall head;
   // the outer ring bears on the Level 4 radial-vault crown.
-  buildArcadeStory(group,2,STACK_OFFSETS.ring2,mats);
-  buildArcadeStory(group,3,STACK_OFFSETS.ring3,mats);
+  buildArcadeStory(upperStoreys,2,STACK_OFFSETS.ring2,mats);
+  buildArcadeStory(upperStoreys,3,STACK_OFFSETS.ring3,mats);
 
   // Level 5 continues only above the outer ring, directly on its bearing-wall
   // head. Its piers remain vertically aligned with the Level 4 outer arcade.
-  buildArcadeStory(group,3,STACK_OFFSETS.upperRing3,mats);
+  buildArcadeStory(upperStoreys,3,STACK_OFFSETS.upperRing3,mats);
 
-  // The original lower radial-vault tiers remain, and a matching upper tier
-  // ties the Level 4 inner and outer annular rings into one masonry system.
-  buildVaultTier(group,1,mats);
-  buildVaultTier(group,2,mats);
-  const upper=new THREE.Group();
-  upper.name="Level 4 | radial vault | Ring 2 to Ring 3";
-  upper.position.y=STACK_OFFSETS.ring2;
-  group.add(upper);
-  buildVaultTier(upper,2,mats);
-  // Upper wooden summa-cavea seating rests on the completed Level 4 radial-vault deck.
-  buildUpperTimberCavea(group,mats);
-  // Level 5 colonnade rises from the existing bearing wall and aligned buttresses.
-  buildLevel5Portico(group,mats);
+  // Matching upper tier ties the Level 4 inner and outer annular rings together.
+  const upperVault=new THREE.Group();
+  upperVault.name="Level 4 | radial vault | Ring 2 to Ring 3";
+  upperVault.position.y=STACK_OFFSETS.ring2;
+  upperStoreys.add(upperVault);
+  buildVaultTier(upperVault,2,mats);
 
-  // The long southern radial ties are built with the radial support piers,
-  // where their full outer-to-inner downward slope remains visible.
+  // Upper wooden summa-cavea seating and Level 5 portico remain upper-only.
+  buildUpperTimberCavea(upperStoreys,mats);
+  buildLevel5Portico(upperStoreys,mats);
+
+  // Long southern radial ties remain in the separately built radial-support
+  // system, where their outer-to-inner downward slope remains visible.
+  group.userData.firstStoreyArcades=firstStoreyArcades;
+  group.userData.firstStoreyVaults=firstStoreyVaults;
+  group.userData.upperStoreys=upperStoreys;
+  return {firstStoreyArcades,firstStoreyVaults,upperStoreys};
 }
