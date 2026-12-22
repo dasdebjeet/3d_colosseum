@@ -231,7 +231,7 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
 
 export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatum) {
   const group = new THREE.Group();
-  group.name = "First storey | single middle-to-outer north passage groin cross-vault";
+  group.name = "First storey | middle-to-outer stair and vomitorium groin cross-vaults";
   // This group is parented directly to the Structure layer rather than to
   // outerFacade, so apply the same half-turn explicitly. The 270-degree
   // source axis consequently lands on the walls' north-facing (+Z) side.
@@ -267,9 +267,6 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   );
   const stairOuterArch = getFirstStoreyCardinalEntranceArchProfile(
     rings[2].rx, rings[2].ry, MASTER_AXIS, { continuousBearingCourse: true }
-  );
-  const stairGeometry = createCrossVaultGeometry(
-    masterSpan.inner, masterSpan.outer, MASTER_AXIS, stairInnerArch, stairOuterArch
   );
   const addVault = (axis, innerArch, outerArch, label, passageType, openingBayCount) => {
     const built = createCrossVaultGeometry(masterSpan.inner, masterSpan.outer, axis, innerArch, outerArch);
