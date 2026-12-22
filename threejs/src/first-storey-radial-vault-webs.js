@@ -7,7 +7,7 @@ const WALL_CENTRELINE_OFFSETS = [1.5, 10.5, 19.5];
 const WALL_HALF_DEPTH = WALL_REGISTER.wallDepth / 2;
 // Adjacent wall centrelines are 9.0 m apart; subtract both 1.4 m wall
 // half-depths to report the actual clear radial passage width.
-const PASSAGE_CLEAR_WIDTH = 9.0 - WALL_REGISTER.wallDepth;
+const PASSAGE_CLEAR_LENGTH = 9.0 - WALL_REGISTER.wallDepth;
 // Every first-storey wall starts at the raised ring-base top (Y = 1.0 m).
 // The arch spring is 4.26 m above that datum, not above world zero.
 const WALL_ARCH_BASE_Y = 1.0;
@@ -15,10 +15,9 @@ const WALL_ARCH_SPRING_Y = WALL_ARCH_BASE_Y + 4.26;
 // Match the actual clear intrados crown in buildFirstStoreyArches:
 // STANDARD_RISE (2.50 m) plus the 0.24 m opening expansion.
 const WALL_ARCH_RISE = 2.74;
-// A straight radial passage runs from the inner ring to the outer ring.
-// Its vault cross-section therefore spans the full clear radial width, while
-// the shell is swept around the short circumferential width of one wall bay.
-// Bearings sit on the facing sides of the two wall rings, not their centrelines.
+// A straight radial passage runs outward through the wall rings. Its barrel
+// axis follows the radial direction; the arch cross-section spans one bay's
+// tangential width. Bearings terminate at the facing wall surfaces.
 const SPRING_Y = WALL_ARCH_SPRING_Y;
 const WEB_RISE = WALL_ARCH_RISE;
 const WEB_THICKNESS = 0.55; // extrados depth from the documented radial-vault section
@@ -40,14 +39,17 @@ function createVaultWebGeometry(innerFace, outerFace, a0, a1) {
     const outerPoint = ellipsePoint(outerFace.rx, outerFace.ry, angle, SPRING_Y);
     const point = innerPoint.lerp(outerPoint, t);
 
-    // The intrados is a circular segment across the passage's radial width.
-    // It springs at the two wall-facing edges and reaches the arcade crown
-    // at the middle of the 6.2 m clear span. The profile follows the ellipse
-    // at each angular station so it remains correctly seated on curved walls.
-    const chord = Math.max(0.001, innerPoint.distanceTo(outerPoint));
+    // The barrel-vault cross-section arches across the tangential width of
+    // the bay. That same section is carried along the radial passage from
+    // the outer face of the inner wall to the inner face of the next wall.
+    const rx = innerFace.rx + (outerFace.rx - innerFace.rx) * t;
+    const ry = innerFace.ry + (outerFace.ry - innerFace.ry) * t;
+    const edgeA = ellipsePoint(rx, ry, a0, 0);
+    const edgeB = ellipsePoint(rx, ry, a1, 0);
+    const chord = Math.max(0.001, edgeA.distanceTo(edgeB));
     const halfChord = chord * 0.5;
     const circleRadius = (chord * chord) / (8 * WEB_RISE) + WEB_RISE * 0.5;
-    const x = (t - 0.5) * chord;
+    const x = (u - 0.5) * chord;
     const edgeY = Math.sqrt(Math.max(0, circleRadius * circleRadius - halfChord * halfChord));
     const profileY = Math.sqrt(Math.max(0, circleRadius * circleRadius - x * x)) - edgeY;
     point.y = SPRING_Y + profileY;
@@ -84,7 +86,7 @@ function createVaultWebGeometry(innerFace, outerFace, a0, a1) {
     }
   }
 
-  // Close the two circumferential ends and both wall-bearing edges.
+  // Close both ends of the radial shell and the two wall-bearing edges.
   for (let u = 0; u < ANGULAR_STEPS; u++) {
     quad(index(0, u, 0), index(1, u, 0), index(1, u + 1, 0), index(0, u + 1, 0));
     quad(index(0, u + 1, RADIAL_STEPS), index(1, u + 1, RADIAL_STEPS),
@@ -104,97 +106,3 @@ function createVaultWebGeometry(innerFace, outerFace, a0, a1) {
   return geometry;
 }
 
-export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatum) {
-  const group = new THREE.Group();
-  group.name = "First storey | radial barrel vaults between inner, middle and outer walls";
-  // Middle and outer walls inherit this same half-turn from outerFacade.
-  // Apply it to the vaults as well, so their surviving northern bays meet
-  // the same wall bays instead of appearing on the opposite side of the rings.
-  group.rotation.y = Math.PI;
-  parent.add(group);
-
-  const rings = WALL_CENTRELINE_OFFSETS.map(offset => ({
-    rx: receivingDatum.rx + offset,
-    ry: receivingDatum.ry + offset
-  }));
-  // Move each bearing to the facing wall surface. The resulting clear span
-  // is 9.0 m ring spacing minus 2.8 m of masonry = 6.2 m.
-  const bearingRings = rings.map(ring => ({
-    innerFace: { rx: ring.rx - WALL_HALF_DEPTH, ry: ring.ry - WALL_HALF_DEPTH },
-    outerFace: { rx: ring.rx + WALL_HALF_DEPTH, ry: ring.ry + WALL_HALF_DEPTH }
-  }));
-  const spans = [
-    { inner: bearingRings[0].outerFace, outer: bearingRings[1].innerFace, label: "Inner wall to middle wall" },
-    { inner: bearingRings[1].outerFace, outer: bearingRings[2].innerFace, label: "Middle wall to outer wall" }
-  ];
-  // Match the surrounding tufa masonry rather than using the dark generic
-  // concrete material; the vault should read as an integrated stone structure.
-  const webMaterial = materials.tufa.clone();
-  webMaterial.color.lerp(materials.pale.color, 0.10);
-  webMaterial.side = THREE.DoubleSide;
-  webMaterial.roughness = 0.98;
-
-  // Wall openings are centred on integer bay axes (bay * 4.5°). Each vault
-  // is swept through that bay, while its arch cross-section runs radially
-  // from the inner wall face to the outer wall face.
-  const entranceBaySet = new Set();
-  for (const axis of DOORWAY_AXES) {
-    const centreBay = Math.round(axis / WALL_BAY_ANGLE) % WALL_REGISTER.bays;
-    for (const offset of [-1, 0, 1]) {
-      entranceBaySet.add((centreBay + offset + WALL_REGISTER.bays) % WALL_REGISTER.bays);
-    }
-  }
-
-  let panelCount = 0;
-  let passageBayCount = 0;
-  for (const span of spans) {
-    for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
-      const centre = bay * WALL_BAY_ANGLE;
-      const a0 = centre - WALL_BAY_ANGLE * 0.5 + JOINT_GAP;
-      const a1 = centre + WALL_BAY_ANGLE * 0.5 - JOINT_GAP;
-      if (isInSouthernLossSector(centre)) continue;
-
-      // Keep the same three-bay clear throat as the cardinal doorway arches
-      // on all three receiving walls; never let a shell cross a stair passage.
-      if (entranceBaySet.has(bay)) {
-        passageBayCount++;
-        continue;
-      }
-
-      const geometry = createVaultWebGeometry(span.inner, span.outer, a0, a1);
-      const web = new THREE.Mesh(geometry, webMaterial);
-      web.name = "First storey | " + span.label + " | radial vault web | bay " + (bay + 1);
-      web.castShadow = true;
-      web.receiveShadow = true;
-      web.userData = {
-        construction: "radial barrel-vault shell with a circular-segment cross-section spanning the full clear passage width between the facing wall surfaces",
-        span: span.label,
-        bay: bay + 1,
-        innerBearing: { rx: span.inner.rx, ry: span.inner.ry },
-        outerBearing: { rx: span.outer.rx, ry: span.outer.ry },
-        springY: SPRING_Y,
-        wallArchCrownY: WALL_ARCH_SPRING_Y + WALL_ARCH_RISE,
-        crownRise: WEB_RISE,
-        shellThickness: WEB_THICKNESS
-      };
-      group.add(web);
-      panelCount++;
-    }
-  }
-
-  group.userData = {
-    construction: "radial barrel-vault shells spanning the full clear passage width between facing wall surfaces, swept circumferentially through each surviving bay; no standalone arch frames or tunnel shells",
-    storey: 1,
-    springY: SPRING_Y,
-    wallArchCrownY: WALL_ARCH_SPRING_Y + WALL_ARCH_RISE,
-    crownRise: WEB_RISE,
-    shellThickness: WEB_THICKNESS,
-    passageClearWidth: PASSAGE_CLEAR_WIDTH,
-    passageAxes: DOORWAY_AXES,
-    openSouthernRuin: true,
-    panelCount,
-    passageBayCount,
-    spans: spans.map(span => span.label)
-  };
-  return group;
-}
