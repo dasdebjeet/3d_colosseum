@@ -1,11 +1,11 @@
 import * as THREE from "three";
 import { WALL_REGISTER } from "./wall-geometry-register.js";
-import { getFirstStoreyCardinalEntranceArchProfile } from "./inner-wall-foundation.js";
+import { getFirstStoreyCardinalEntranceArchProfile, getFirstStoreySmallPassageArchProfile } from "./inner-wall-foundation.js";
 
 // Secondary small vomitoria are cut through the annular bearing rings at these
 // same two axes. Keep this register aligned with SMALL_VOMITORIA_ANGLES in
 // inner-structure.js; unlike the four cardinal stair portals, these are narrow passages.
-const SMALL_PASSAGE_AXES = Object.freeze([0.62, 2.50]);
+// The small vomitoria are registered on the north side of the wall system.\n// This vault group applies a half-turn, so use the corresponding source axes.\nconst SMALL_PASSAGE_AXES = Object.freeze([0.62 + Math.PI, 2.50 + Math.PI]);
 
 // First-storey groin/cross vaults over the clear passages between the three independent wall rings.
 // These are continuous shell panels, not freestanding arch frames or tunnel props.
@@ -253,92 +253,79 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   webMaterial.side = THREE.DoubleSide;
   webMaterial.roughness = 0.98;
 
-  // Exactly one vault is built: the northern cardinal passage in the
-  // middle-to-outer span. No other passage or inner-to-middle span receives
-  // a vault. The parent is the Structure layer (not outerFacade), so this
-  // group's half-turn aligns it with the two wall rings without double-rotation.
+  // One broad three-bay stair vault plus two narrow one-bay vomitorium
+  // vaults occupy the middle-to-outer span. Each narrow vault uses the exact
+  // standard-arch opening ratio of its receiving wall (middle .64, outer .52).
+  // All other passages, the inner-to-middle span and the southern ruin stay open.
   const MASTER_AXIS = Math.PI * 1.5;
   const MASTER_SPAN_INDEX = 1;
   const masterSpan = spans[MASTER_SPAN_INDEX];
-  const innerArch = getFirstStoreyCardinalEntranceArchProfile(
+  const stairInnerArch = getFirstStoreyCardinalEntranceArchProfile(
     rings[1].rx, rings[1].ry, MASTER_AXIS, { continuousBearingCourse: true }
   );
-  const outerArch = getFirstStoreyCardinalEntranceArchProfile(
+  const stairOuterArch = getFirstStoreyCardinalEntranceArchProfile(
     rings[2].rx, rings[2].ry, MASTER_AXIS, { continuousBearingCourse: true }
   );
-  const { geometry, topInfillGeometry, longitudinalRise } = createCrossVaultGeometry(
-    masterSpan.inner, masterSpan.outer, MASTER_AXIS, innerArch, outerArch
+  const stairGeometry = createCrossVaultGeometry(
+    masterSpan.inner, masterSpan.outer, MASTER_AXIS, stairInnerArch, stairOuterArch
   );
-  const masterVault = new THREE.Mesh(geometry, webMaterial);
-  masterVault.name = "First storey | middle-to-outer | north stair passage | groin cross-vault shell";
-  masterVault.castShadow = true;
-  masterVault.receiveShadow = true;
-  group.add(masterVault);
-
-  const topInfill = new THREE.Mesh(topInfillGeometry, webMaterial);
-  topInfill.name = "First storey | middle-to-outer north cross-vault | solid masonry infill to level wall top";
-  topInfill.castShadow = true;
-  topInfill.receiveShadow = true;
-  group.add(topInfill);
-
-  // The exposed intrados has shallow staggered recessed masonry joints.
-  // They fade to zero at the arch-bearing edges, leaving continuous solid
-  // stone contact with both doorway profiles and no raised pipes or trim.
-
-  masterVault.userData = {
-    construction: "single continuous shell with shallow staggered intrados joints that fade flush at doorway bearings; solid arch-edge contact with no raised pipes or trim",
-    span: masterSpan.label,
-    passageType: "stair",
-    passageAxisRadians: MASTER_AXIS,
-    passageWidthBays: 3,
-    doorwayOpeningWidths: { middle: innerArch.openingWidth, outer: outerArch.openingWidth },
-    doorwayArchRises: { middle: innerArch.rise, outer: outerArch.rise },
-    innerBearing: { rx: masterSpan.inner.rx, ry: masterSpan.inner.ry },
-    outerBearing: { rx: masterSpan.outer.rx, ry: masterSpan.outer.ry },
-    springY: SPRING_Y,
-    wallArchCrownY: SPRING_Y + Math.max(innerArch.rise, outerArch.rise),
-    crownRise: longitudinalRise,
-    vaultType: "single smooth groin cross-vault without raised ribs, pipes, or archivolts",
-    doorwayClearance: "one northern three-bay stair passage; no secondary passage vaults",
-    shellThickness: WEB_THICKNESS,
-    flatMasonryTopY: 13.0,
-    topInfill: "solid masonry above the curved extrados, level with the first-storey wall crown",
-    groinArrisCount: 0,
-    extradosGroinArrisCount: 0,
-    perimeterArchivoltCount: 0,
-    perimeterBearingTreatment: "continuous flush masonry return at arch bearings; joints fade to zero at all shell edges; no raised pipe or trim",
-    intradosMasonryJointCount: 8 * 12,
-    extradosMasonryJointCount: 0,
-    extradosBearingCount: 0,
-    surfaceSegments: { across: ANGULAR_STEPS, radial: RADIAL_STEPS },
-    prototype: false
+  const addVault = (axis, innerArch, outerArch, label, passageType, openingBayCount) => {
+    const built = createCrossVaultGeometry(masterSpan.inner, masterSpan.outer, axis, innerArch, outerArch);
+    const shell = new THREE.Mesh(built.geometry, webMaterial);
+    shell.name = `First storey | middle-to-outer | ${label} | groin cross-vault shell`;
+    shell.castShadow = true;
+    shell.receiveShadow = true;
+    shell.userData = {
+      construction: "continuous smooth shell with recessed intrados masonry joints fading flush at both arch bearings; no raised pipes, ribs or trim",
+      span: masterSpan.label,
+      passageType,
+      passageAxisRadians: axis,
+      passageWidthBays: openingBayCount,
+      doorwayOpeningWidths: { middle: innerArch.openingWidth, outer: outerArch.openingWidth },
+      doorwayArchRises: { middle: innerArch.rise, outer: outerArch.rise },
+      springY: innerArch.springY,
+      shellThickness: WEB_THICKNESS,
+      flatMasonryTopY: 13.0,
+      intradosMasonryJointCount: 8 * 12,
+      perimeterBearingTreatment: "flush shell-to-arch masonry contact; no raised perimeter pipe or trim"
+    };
+    group.add(shell);
+    const infill = new THREE.Mesh(built.topInfillGeometry, webMaterial);
+    infill.name = `First storey | middle-to-outer | ${label} | solid masonry top infill`;
+    infill.castShadow = true;
+    infill.receiveShadow = true;
+    group.add(infill);
+    return { shell, ...built };
   };
-  const panelCount = 1;
-  const passageCount = 1;
-  const stairPassageCount = 1;
-  const smallPassageCount = 0;
+  const stair = addVault(MASTER_AXIS, stairInnerArch, stairOuterArch,
+    "north three-bay stair passage", "stair", 3);
+  const smallVaults = SMALL_PASSAGE_AXES.map((axis, index) => {
+    const innerArch = getFirstStoreySmallPassageArchProfile(
+      rings[1].rx, rings[1].ry, axis, { standardOpeningRatio: 0.64, continuousBearingCourse: true }
+    );
+    const outerArch = getFirstStoreySmallPassageArchProfile(
+      rings[2].rx, rings[2].ry, axis, { standardOpeningRatio: 0.52, continuousBearingCourse: true }
+    );
+    return addVault(axis, innerArch, outerArch,
+      `small vomitorium ${index + 1}`, "small-vomitorium", 1);
+  });
 
   group.userData = {
-    construction: "exactly one detailed groin cross-vault between the middle and outer walls; every other corridor and passage remains open overhead",
+    construction: "three continuous groin cross-vault shells between the middle and outer walls: one three-bay stair vault and two one-bay small-vomitorium vaults; every other corridor remains open overhead",
     storey: 1,
-    springY: SPRING_Y,
-    wallArchCrownY: SPRING_Y + Math.max(innerArch.rise, outerArch.rise),
-    crownRise: longitudinalRise,
     shellThickness: WEB_THICKNESS,
     passageClearLength: PASSAGE_CLEAR_LENGTH,
-    passageAxes: [MASTER_AXIS],
-    stairPassageCount,
-    smallPassageCount,
+    passageAxes: [MASTER_AXIS, ...SMALL_PASSAGE_AXES],
+    stairPassageCount: 1,
+    smallPassageCount: smallVaults.length,
     openSouthernRuin: true,
-    panelCount,
-    passageCount,
-    passageBayWidth: 3,
-    secondaryPassageAxes: SMALL_PASSAGE_AXES,
-    masterPrototypeOnly: false,
+    panelCount: 3,
+    passageCount: 3,
     masterSpan: masterSpan.label,
-    vaultType: "groin cross vault",
+    vaultType: "smooth groin cross vaults with recessed intrados masonry joints",
     doorwayOpeningsKeptClear: true,
-    spans: spans.map(span => span.label)
+    spans: spans.map(span => span.label),
+    smallPassageProfile: "one-bay standard open arch; middle-wall opening ratio 0.64 and outer-wall opening ratio 0.52; spring 5.26 m, rise 2.74 m"
   };
   return group;
 }
