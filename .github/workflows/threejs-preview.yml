@@ -59,7 +59,7 @@ jobs:
               exit 0
             else
               IFS=',' read -r -a modes <<< "$requested"
-              declare -A allowed=([integration]=1 [inner-wall]=1 [middle-wall]=1 [arena]=1 [seating]=1 [exterior]=1 [outer-wall]=1 )
+              declare -A allowed=([integration]=1 [inner-wall]=1 [middle-wall]=1 [arena]=1 [seating]=1 [exterior]=1 [outer-wall]=1 [annular-vaults]=1 )
               declare -A selected=()
               for mode in "${modes[@]}"; do
                 [[ -n "$mode" ]] || { echo "Empty capture mode in list: $requested" >&2; exit 1; }
@@ -92,9 +92,10 @@ jobs:
                 groups[inner-wall]=1
                 groups[middle-wall]=1
                 groups[outer-wall]=1 ;;
-              threejs/src/first-storey-radial-vault-webs.js|threejs/src/first-storey-annular-vaults.js)
-                # The middle-wall capture set includes the integrated three-ring vault checks.
+              threejs/src/first-storey-radial-vault-webs.js)
                 groups[middle-wall]=1 ;;
+              threejs/src/first-storey-annular-vaults.js)
+                groups[annular-vaults]=1 ;;
               threejs/scripts/capture-visual-previews.mjs)
                 groups[middle-wall]=1 ;;
               threejs/src/intermediate-arcade.js)
@@ -119,6 +120,10 @@ jobs:
                 main_classified=false
                 if grep -Eq 'buildOuterFacadeFirstStorey|buildOuterWallBase' <<< "$main_diff"; then
                   groups[outer-wall]=1
+                  main_classified=true
+                fi
+                if grep -q 'buildFirstStoreyAnnularVaults' <<< "$main_diff"; then
+                  groups[annular-vaults]=1
                   main_classified=true
                 fi
                 if grep -Eq 'buildIntermediateArcade|buildFirstStoreyRadialVaultWebs|outerFacade.rotation.y' <<< "$main_diff"; then
