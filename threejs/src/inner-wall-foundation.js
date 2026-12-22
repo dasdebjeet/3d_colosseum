@@ -289,8 +289,11 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
   // the finished annular floor. The foundation ring remains continuous
   // beneath it, but no longer hides most of the moulded base courses.
   const outerPierPlinthHeight = 1.00;
+  // Sink the structural pier shaft 6 cm into the top plinth course.
+  // Avoid a coplanar butt joint: the overlap guarantees a solid masonry
+  // connection and removes the dark hairline seam at the pier foot.
   const pierShaftBaseY = options.restoreFirstStoreyPierBase === true
-    ? PANEL_BOTTOM + outerPierPlinthHeight
+    ? PANEL_BOTTOM + outerPierPlinthHeight - 0.06
     : PANEL_BOTTOM;
   const pierHeight = pierTopY - pierShaftBaseY;
   const courseCount = 8;
@@ -368,9 +371,9 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
       // depth reaches beneath the outward engaged column base as well.
       // The visible steps are deliberately broader at the floor and
       // reduce into the full-width pier shaft without a detached toe pad.
-      { label: "lower plinth spread", width: pierWidth + 0.72, depth: engagedColumnSupportDepth + 0.24, height: 0.30 },
-      { label: "lower torus course", width: pierWidth + 0.48, depth: engagedColumnSupportDepth + 0.16, height: 0.26 },
-      { label: "upper moulded course", width: pierWidth + 0.24, depth: engagedColumnSupportDepth + 0.08, height: 0.22 },
+      { label: "lower plinth spread", width: pierWidth + 0.96, depth: engagedColumnSupportDepth + 0.30, height: 0.30 },
+      { label: "lower torus course", width: pierWidth + 0.64, depth: engagedColumnSupportDepth + 0.22, height: 0.26 },
+      { label: "upper moulded course", width: pierWidth + 0.32, depth: engagedColumnSupportDepth + 0.12, height: 0.22 },
       { label: "shaft transition", width: pierWidth, depth: engagedColumnSupportDepth, height: 0.22 }
     ];
     let courseBottom = PANEL_BOTTOM;
@@ -394,7 +397,7 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
       mesh.userData = {
         type: "stepped first-storey travertine pier base course",
         count: supports.length,
-        construction: "one-metre-high visible four-course travertine plinth centred beneath the complete structural pier footprint; extended radial depth supports the engaged column base, with three broad stepped courses reducing into the pier shaft"
+        construction: "one-metre-high visible four-course travertine plinth with broad 48 cm lower-course projection; centred beneath the complete structural pier and extended radially beneath the engaged column; structural shaft overlaps the top course by 6 cm to eliminate any joint gap"
       };
       group.add(mesh);
       courseBottom += course.height;
