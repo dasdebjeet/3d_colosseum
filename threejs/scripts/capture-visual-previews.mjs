@@ -568,6 +568,8 @@ try {
       v.innerWall.visible = false;
       v.middleWall.visible = false;
       v.outerWall.visible = false;
+      // radialConnections is a child of structural: keep its parent visible.
+      v.structural.visible = true;
       v.structuralVaults.visible = false;
       v.radialSupports.visible = false;
       v.southernInterior.visible = false;
@@ -596,6 +598,8 @@ try {
       v.middleWall.visible = true;
       v.outerWall.visible = true;
       v.outerFacade.visible = true;
+      // Keep the structural parent visible for new passages; legacy subgroups stay hidden.
+      v.structural.visible = true;
       v.structuralVaults.visible = false;
       v.radialSupports.visible = false;
       v.southernInterior.visible = false;
