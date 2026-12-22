@@ -568,8 +568,8 @@ try {
       v.innerWall.visible = false;
       v.middleWall.visible = false;
       v.outerWall.visible = false;
-      // radialConnections is a child of structural: keep its parent visible.
-      v.structural.visible = true;
+      // radialConnections is a scene-root sibling, independent of structural visibility.
+      v.structural.visible = false;
       v.structuralVaults.visible = false;
       v.radialSupports.visible = false;
       v.southernInterior.visible = false;
@@ -579,10 +579,10 @@ try {
       v.camera.up.set(0, 1, 0);
       v.camera.fov = 42;
       v.controls.enabled = false;
-      v.controls.target.set(0, 4, 85);
-      // Look along the north radial axis through both wall-to-wall spans.
-      v.camera.position.set(0, 12, 128);
-      v.camera.lookAt(0, 4, 82);
+      v.controls.target.set(78, 4, 0);
+      // East-side elevation exposes the full radial length of both passage spans.
+      v.camera.position.set(142, 14, 0);
+      v.camera.lookAt(78, 4, 0);
       v.controls.update();
       v.camera.updateProjectionMatrix();
       v.controls.dispatchEvent({ type: "change" });
@@ -599,8 +599,8 @@ try {
       v.middleWall.visible = true;
       v.outerWall.visible = true;
       v.outerFacade.visible = true;
-      // Keep the structural parent visible for new passages; legacy subgroups stay hidden.
-      v.structural.visible = true;
+      // Passages are independent of the structural layer; keep legacy groups hidden.
+      v.structural.visible = false;
       v.structuralVaults.visible = false;
       v.radialSupports.visible = false;
       v.southernInterior.visible = false;
@@ -609,10 +609,10 @@ try {
       v.groundMesh.visible = false;
       v.camera.up.set(0, 1, 0);
       v.camera.fov = 38;
-      v.controls.target.set(0, 4, 85);
-      // North-on axial view exposes the passage openings through all three rings.
-      v.camera.position.set(0, 12, 132);
-      v.camera.lookAt(0, 4, 78);
+      v.controls.target.set(78, 4, 0);
+      // East-side elevation exposes the two passage spans meeting at the middle wall.
+      v.camera.position.set(142, 14, 0);
+      v.camera.lookAt(78, 4, 0);
       v.controls.update();
       v.camera.updateProjectionMatrix();
       v.controls.dispatchEvent({ type: "change" });
