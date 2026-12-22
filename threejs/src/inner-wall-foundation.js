@@ -1506,11 +1506,21 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
     // adjacent standard panels a clean shared boundary. Keep a generous
     // masonry shoulder on both sides of the clear stair throat.
     const openingWidth = span * 0.52 + ARCH_OPENING_EXPANSION * 2;
+    // The enlarged stair portal must read as a real arched opening, not a
+    // shallow segment. Use a semicircular crown where the storey clearance
+    // permits it, with a small safety margin below the continuous bearing
+    // course so the crown and entablature do not intersect.
+    const availableRise = Math.max(
+      0.5,
+      (options.continuousBearingCourse === true ? STORY_TOP - CROWN_COURSE_HEIGHT : STORY_TOP)
+        - PANEL_BOTTOM - ENTRANCE_SPRING - 0.9
+    );
+    const entranceArchRise = Math.min(openingWidth * 0.5, availableRise);
     const entranceTufa = materials.tufa.clone();
     entranceTufa.color.multiplyScalar(0.985 + entrance.index * 0.012);
     makeOpenArchPanel(
       group, entranceTufa, archivoltMaterial, materials.pale, rx, ry, angle, span, openingWidth,
-      ENTRANCE_SPRING, ENTRANCE_RISE + ARCH_OPENING_EXPANSION,
+      ENTRANCE_SPRING, entranceArchRise,
       `Inner wall base | first storey | enlarged cardinal entrance arch ${entrance.index + 1}`,
       true,
       options.continuousBearingCourse === true ? STORY_TOP - CROWN_COURSE_HEIGHT : STORY_TOP,
