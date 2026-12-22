@@ -154,14 +154,14 @@ export function buildFirstStoreyRadialConnections(parent, materials, receivingDa
 
   const rings = wallRadii(receivingDatum);
   const labels = ["Inner wall to middle wall", "Middle wall to outer wall"];
-  // Four cardinal wall openings are the shared first-storey radial routes.\n  const axes = [0, Math.PI / 2, Math.PI, Math.PI * 1.5];
+  // Four cardinal wall openings are the shared first-storey radial routes.
+  const axes = [0, Math.PI / 2, Math.PI, Math.PI * 1.5];
 
   for (let span = 0; span < rings.length - 1; span++) {
     const inner = rings[span];
     const outer = rings[span + 1];
     for (let axisIndex = 0; axisIndex < axes.length; axisIndex++) {
       const angle = axes[axisIndex];
-      if (isBrokenSouth(angle)) continue;
       // Cardinal axes remain invariant under the shared 180-degree wall-parent rotation.
       if (isBrokenSouth(angle)) continue;
 
