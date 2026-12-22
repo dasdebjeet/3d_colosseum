@@ -925,12 +925,14 @@ function site() {
   buildInnerWallFoundation(innerWall, mats);
   buildOuterWallBase(outerWall, mats);
   middleWall = buildIntermediateArcade(outerFacade, mats, OUTER_RECEIVING_DATUM);
-  // Continuous annular barrel-vault bays roof both first-storey corridors.
-  // Cardinal and secondary passage throats and the southern ruin stay open.
+  // Discrete groin cross-vault bays roof the first-storey annular corridors.
+  // Every cardinal stair and secondary passage throat remains reserved for
+  // its dedicated radial cross-vault; the southern ruin stays open.
   buildFirstStoreyAnnularVaults(structuralVaults, mats, OUTER_RECEIVING_DATUM);
-  // Three groin cross-vaults span the northern middle-to-outer passages:
-  // one broad stair vault and two smaller vomitorium vaults. The group is
-  // owned by Structure and half-turned to align with the north-facing walls.
+  // Eight cardinal stair cross-vaults span both wall corridors (four routes
+  // through each span), plus two small vomitorium cross-vaults in the outer
+  // corridor. Their curved bearing edges share the exact elliptical doorway
+  // profiles and each shell has a level masonry crown infill.
   middleOuterCrossVault = buildFirstStoreyRadialVaultWebs(structural, mats, OUTER_RECEIVING_DATUM);
   buildOuterFacadeFirstStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
   // The source 210° surviving arc faces -Z. The shared outerFacade parent
