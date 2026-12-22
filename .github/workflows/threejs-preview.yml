@@ -8,7 +8,6 @@ on:
     paths:
       - "threejs/**"
       - "docs/THREEJS_PORT.md"
-      - ".github/workflows/threejs-preview.yml"
   workflow_dispatch:
     inputs:
       capture_scope:
