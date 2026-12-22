@@ -17,14 +17,6 @@ function ellipsePoint(rx, ry, angle, y) {
   return new THREE.Vector3(rx * Math.cos(angle), y, ry * Math.sin(angle));
 }
 
-function overlapsPassage(start, end, centre, halfAngle) {
-  for (const shift of [-Math.PI * 2, 0, Math.PI * 2]) {
-    const a = centre + shift;
-    if (end > a - halfAngle && start < a + halfAngle) return true;
-  }
-  return false;
-}
-
 function createVaultWebGeometry(inner, outer, a0, a1) {
   const vertices = [];
   const indices = [];
@@ -119,10 +111,6 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     { inner: rings[0], outer: rings[1], label: "Inner wall to middle wall" },
     { inner: rings[1], outer: rings[2], label: "Middle wall to outer wall" }
   ];
-  const passageHalfAngle = (angle, ring) => {
-    const tangentRadius = Math.hypot(ring.rx * Math.sin(angle), ring.ry * Math.cos(angle));
-    return Math.asin(Math.min(0.99, (PASSAGE_CLEAR_WIDTH * 0.5) / tangentRadius));
-  };
   // Match the surrounding tufa masonry rather than using the dark generic
   // concrete material; the vault should read as an integrated stone structure.
   const webMaterial = materials.tufa.clone();
