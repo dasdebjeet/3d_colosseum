@@ -616,28 +616,32 @@ try {
       v.architecture.visible = true;
       v.seating.visible = false;
       v.structural.visible = false;
-      v.innerWall.visible = false;
+      v.innerWall.visible = true;
       v.outerFacade.visible = true;
-      for (const child of v.outerFacade.children) child.visible = child === v.middleWall;
+      for (const child of v.outerFacade.children) child.visible = child === v.middleWall || child === v.outerWall;
       v.middleWall.visible = true;
       v.outerWall.visible = false;
+      // Hide only the middle arcade wall panels; keep its new vault webs and floors.
+      for (const child of v.middleWall.children) {
+        if (child.name.includes("independent circulation arcade")) child.visible = false;
+      }
       v.arena.visible = false;
       v.podium.visible = false;
       v.hypogeum.visible = false;
       v.groundMesh.visible = false;
-      v.camera.up.set(0, 0, -1);
-      v.camera.fov = 48;
+      v.camera.up.set(0, 1, 0);
+      v.camera.fov = 38;
       v.controls.enabled = false;
-      v.controls.target.set(0, 6.8, 0);
-      v.camera.position.set(0, 112, 0);
-      v.camera.lookAt(0, 6.8, 0);
+      v.controls.target.set(75, 7.1, 75);
+      v.camera.position.set(118, 27, 118);
+      v.camera.lookAt(75, 7.1, 75);
       v.controls.update();
       v.camera.updateProjectionMatrix();
       v.controls.dispatchEvent({ type: "change" });
     });
     await desktop.waitForTimeout(600);
     await capture(desktop, "100-first-storey-radial-vault-webs-isolated",
-      "New double-curved radial vault webs attached to the middle-wall assembly, shown in plan with inner/outer wall faces, seating and legacy structural systems hidden");
+      "Inner-to-middle first-storey radial vault web cutaway, with the middle wall face hidden so the web's bearing edge is visible");
 
     // Integrated east-side view: the new vault webs must visibly bear between
     // the inner, middle and outer wall rings while the radial passage slots stay open.
@@ -646,27 +650,31 @@ try {
       v.architecture.visible = true;
       v.seating.visible = false;
       v.structural.visible = false;
-      v.innerWall.visible = true;
+      v.innerWall.visible = false;
       v.outerFacade.visible = true;
       v.middleWall.visible = true;
       v.outerWall.visible = true;
+      // Expose the middle-to-outer span without drawing the middle wall face over it.
+      for (const child of v.middleWall.children) {
+        if (child.name.includes("independent circulation arcade")) child.visible = false;
+      }
       v.arena.visible = false;
       v.podium.visible = false;
       v.hypogeum.visible = false;
       v.groundMesh.visible = false;
       v.camera.up.set(0, 1, 0);
-      v.camera.fov = 40;
+      v.camera.fov = 38;
       v.controls.enabled = false;
-      v.controls.target.set(78, 7.1, 0);
-      v.camera.position.set(146, 18, 0);
-      v.camera.lookAt(78, 7.1, 0);
+      v.controls.target.set(94, 7.1, 94);
+      v.camera.position.set(142, 27, 142);
+      v.camera.lookAt(94, 7.1, 94);
       v.controls.update();
       v.camera.updateProjectionMatrix();
       v.controls.dispatchEvent({ type: "change" });
     });
     await desktop.waitForTimeout(600);
     await capture(desktop, "101-first-storey-radial-vault-webs-integrated",
-      "Integrated east-side view of new radial vault webs bearing between all three first-storey wall rings, with the three radial passage openings left clear");
+      "Middle-to-outer first-storey radial vault web cutaway, with the middle wall face hidden so the web's outer bearing edge is visible");
 
     // Isolate the middle arcade pier feet from the radial vault ribs. This proves
     // that the middle wall has no separate projecting base plinths while
