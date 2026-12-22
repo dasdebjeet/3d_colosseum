@@ -627,10 +627,17 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
     columnBottomY + columnHeight / 2
   );
   if (options.stopPierShaftAtBearingDatum !== true) {
+    const columnBaseTop = options.restoreFirstStoreyPierBase === true
+      ? firstStoreyPierBaseTop
+      : isFirstStorey ? PANEL_BOTTOM + 0.58 : PANEL_BOTTOM + 0.88;
+    // The outer engaged columns rise directly from the top of their own
+    // stepped pier plinths. Previously their cylindrical bases sat down at
+    // floor level, partly buried in the plinth and visually detached from
+    // the square pier-base profile.
     makeColumnInstances(
       columnLabel + " | engaged column bases",
       new THREE.CylinderGeometry(0.86, 0.92, 0.46, 48, 1, false),
-      isFirstStorey ? PANEL_BOTTOM + 0.35 : PANEL_BOTTOM + 0.65
+      columnBaseTop + 0.23
     );
   }
   makeColumnInstances(
