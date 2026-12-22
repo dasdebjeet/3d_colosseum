@@ -852,8 +852,30 @@ try {
         const shell = v.middleOuterCrossVault.children.find(child =>
           child.name.includes("small vomitorium " + index) &&
           child.name.includes("groin cross-vault shell"));
-        const bounds = new THREE.Box3().setFromObject(shell);
-        const centre = bounds.getCenter(new THREE.Vector3());
+        shell.geometry.computeBoundingBox();
+        const localBounds = shell.geometry.boundingBox;
+        const matrix = shell.matrixWorld.elements;
+        const corners = [];
+        for (const x of [localBounds.min.x, localBounds.max.x]) {
+          for (const y of [localBounds.min.y, localBounds.max.y]) {
+            for (const z of [localBounds.min.z, localBounds.max.z]) {
+              corners.push({
+                x: matrix[0] * x + matrix[4] * y + matrix[8] * z + matrix[12],
+                y: matrix[1] * x + matrix[5] * y + matrix[9] * z + matrix[13],
+                z: matrix[2] * x + matrix[6] * y + matrix[10] * z + matrix[14]
+              });
+            }
+          }
+        }
+        const bounds = {
+          min: { x: Math.min(...corners.map(p => p.x)), y: Math.min(...corners.map(p => p.y)), z: Math.min(...corners.map(p => p.z)) },
+          max: { x: Math.max(...corners.map(p => p.x)), y: Math.max(...corners.map(p => p.y)), z: Math.max(...corners.map(p => p.z)) }
+        };
+        const centre = {
+          x: (bounds.min.x + bounds.max.x) / 2,
+          y: (bounds.min.y + bounds.max.y) / 2,
+          z: (bounds.min.z + bounds.max.z) / 2
+        };
         const below = bounds.min.y - 4.5;
         v.camera.up.set(0, 0, -1);
         v.camera.fov = 38;
@@ -903,8 +925,29 @@ try {
         const shell = v.middleOuterCrossVault.children.find(child =>
           child.name.includes("small vomitorium " + index) &&
           child.name.includes("groin cross-vault shell"));
-        const bounds = new THREE.Box3().setFromObject(shell);
-        const centre = bounds.getCenter(new THREE.Vector3());
+        shell.geometry.computeBoundingBox();
+        const localBounds = shell.geometry.boundingBox;
+        const matrix = shell.matrixWorld.elements;
+        const corners = [];
+        for (const x of [localBounds.min.x, localBounds.max.x]) {
+          for (const y of [localBounds.min.y, localBounds.max.y]) {
+            for (const z of [localBounds.min.z, localBounds.max.z]) {
+              corners.push({
+                x: matrix[0] * x + matrix[4] * y + matrix[8] * z + matrix[12],
+                y: matrix[1] * x + matrix[5] * y + matrix[9] * z + matrix[13],
+                z: matrix[2] * x + matrix[6] * y + matrix[10] * z + matrix[14]
+              });
+            }
+          }
+        }
+        const bounds = {
+          min: { x: Math.min(...corners.map(p => p.x)), y: Math.min(...corners.map(p => p.y)), z: Math.min(...corners.map(p => p.z)) }
+        };
+        const centre = {
+          x: (Math.min(...corners.map(p => p.x)) + Math.max(...corners.map(p => p.x))) / 2,
+          y: (Math.min(...corners.map(p => p.y)) + Math.max(...corners.map(p => p.y))) / 2,
+          z: (Math.min(...corners.map(p => p.z)) + Math.max(...corners.map(p => p.z))) / 2
+        };
         v.camera.up.set(0, 0, -1);
         v.camera.fov = 40;
         v.controls.enabled = false;
