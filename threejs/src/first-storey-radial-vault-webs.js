@@ -50,8 +50,6 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
   // narrower than the actual arch at oblique passage angles.
   const innerCentre = ellipsePoint(innerFace.rx, innerFace.ry, axis, 0, innerFace.normalOffset);
   const outerCentre = ellipsePoint(outerFace.rx, outerFace.ry, axis, 0, outerFace.normalOffset);
-  const passageLength = innerCentre.distanceTo(outerCentre);
-
   // The receiving doorway panels are bent around the elliptical wall, not
   // left as flat tangent planes. Map every vault bearing vertex through the
   // same angle = axis + localX / tangentRadius construction used by
@@ -294,7 +292,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   webMaterial.side = THREE.DoubleSide;
   webMaterial.roughness = 0.98;
 
-  // One broad three-bay stair vault plus two narrow one-bay vomitorium
+  // Four broad three-bay stair vaults plus two narrow one-bay vomitorium
   // vaults occupy the middle-to-outer span. Each narrow vault uses the exact
   // standard-arch opening ratio of its receiving wall (middle .64, outer .52).
   // All other passages, the inner-to-middle span and the southern ruin stay open.
