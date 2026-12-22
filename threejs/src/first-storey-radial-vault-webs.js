@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { WALL_BAY_ANGLE, WALL_REGISTER } from "./wall-geometry-register.js";
 import { getFirstStoreyCardinalEntranceArchProfile, getFirstStoreySmallPassageArchProfile } from "./inner-wall-foundation.js";
+import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 
 // The wall assemblies and this vault group both apply a 180-degree parent
 // rotation to place their source geometry on the complete north side. Their
@@ -370,36 +371,24 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   const stairSpans = [
     { span: spans[1], innerRing: 1, outerRing: 2, label: "middle-to-outer" }
   ];
+  const shellGeometries = [];
+  const infillGeometries = [];
+  const moduleMetadata = [];
   const addVault = (span, axis, innerArch, outerArch, label, passageType, openingBayCount) => {
     const built = createCrossVaultGeometry(span.inner, span.outer, axis, innerArch, outerArch, openingBayCount);
-    const shell = new THREE.Mesh(built.geometry, webMaterial);
-    shell.name = `First storey | ${span.label} | ${label} | groin cross-vault shell`;
-    shell.castShadow = true;
-    shell.receiveShadow = true;
-    shell.userData = {
-      construction: "continuous smooth shell with recessed intrados masonry joints fading flush at both arch bearings; no raised pipes, ribs or trim",
-      span: span.label,
+    shellGeometries.push(built.geometry);
+    infillGeometries.push(built.topInfillGeometry);
+    moduleMetadata.push({
+      label,
       passageType,
       passageAxisRadians: axis,
       passageWidthBays: openingBayCount,
-      lateralConnection: "left and right webs flare from the exact doorway arch width to the full bay-module pitch at corridor mid-span, meeting adjacent vault modules edge-to-edge",
       doorwayOpeningWidths: { nearWall: innerArch.openingWidth, farWall: outerArch.openingWidth },
-      vaultBearingWidths: { nearWall: innerArch.openingWidth, farWall: outerArch.openingWidth },
-      bearingOverlapPerSide: BEARING_OVERLAP,
       doorwayArchRises: { middle: innerArch.rise, outer: outerArch.rise },
       springY: innerArch.springY,
-      shellThickness: WEB_THICKNESS,
-      flatMasonryTopY: 13.0,
-      intradosMasonryJointCount: 8 * 12,
-      perimeterBearingTreatment: "shell overlaps the receiving archivolt by 0.16 m; doorway intrados follows the exact 28-segment wall arch curve; no raised perimeter pipe or trim"
-    };
-    group.add(shell);
-    const infill = new THREE.Mesh(built.topInfillGeometry, webMaterial);
-    infill.name = `First storey | ${span.label} | ${label} | solid masonry top infill`;
-    infill.castShadow = true;
-    infill.receiveShadow = true;
-    group.add(infill);
-    return { shell, ...built };
+      longitudinalRise: built.longitudinalRise
+    });
+    return built;
   };
   const stairVaults = stairSpans.flatMap(({ span, innerRing, outerRing, label }) =>
     STAIR_AXES.map((axis, index) => {
@@ -427,8 +416,45 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
       `small doorway bay ${index + 1}`, "small-vomitorium", 1);
   });
 
+  // Assemble every northern module into one welded shell geometry and one
+  // continuous upper masonry geometry. The individual groin surfaces retain
+  // their doorway/stair profiles; the 0.35-degree bearing overlap above makes
+  // adjacent webs physically overlap instead of leaving raster-visible slits.
+  // Welding coincident vertices removes duplicate seams at exact junctions.
+  const combinedShell = mergeVertices(mergeGeometries(shellGeometries, false));
+  const combinedInfill = mergeVertices(mergeGeometries(infillGeometries, false));
+  combinedShell.computeVertexNormals();
+  combinedShell.computeBoundingSphere();
+  combinedInfill.computeVertexNormals();
+  combinedInfill.computeBoundingSphere();
+
+  const continuousShell = new THREE.Mesh(combinedShell, webMaterial);
+  continuousShell.name = "First storey | middle-to-outer | continuous northern cross-vault shell";
+  continuousShell.castShadow = true;
+  continuousShell.receiveShadow = true;
+  continuousShell.userData = {
+    construction: "one combined welded geometry containing all overlapping groin cross-vault webs",
+    moduleCount: moduleMetadata.length,
+    modules: moduleMetadata,
+    shellThickness: WEB_THICKNESS,
+    junctionOverlapDegrees: 0.35,
+    continuous: true
+  };
+  group.add(continuousShell);
+
+  const continuousInfill = new THREE.Mesh(combinedInfill, webMaterial);
+  continuousInfill.name = "First storey | middle-to-outer | continuous northern masonry top";
+  continuousInfill.castShadow = true;
+  continuousInfill.receiveShadow = true;
+  continuousInfill.userData = {
+    construction: "one combined welded upper masonry geometry following the groin-vault extrados",
+    moduleCount: moduleMetadata.length,
+    continuous: true
+  };
+  group.add(continuousInfill);
+
   group.userData = {
-    construction: "continuous northern first-storey middle-to-outer cross-vault circulation: three large three-bay stair-portal vaults plus one small one-bay vault at every remaining doorway; lateral webs flare to adjacent bay-module edges and connect without widening the doorway intrados",
+    construction: "one combined continuous northern first-storey middle-to-outer cross-vault assembly: three large three-bay stair-portal vaults plus one small one-bay vault at every remaining doorway; overlapping groin webs are merged into a single shell geometry and a single upper masonry geometry",
     storey: 1,
     shellThickness: WEB_THICKNESS,
     bearingOverlapPerSide: BEARING_OVERLAP,
@@ -442,12 +468,16 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     smallPassageCount: smallVaults.length,
     northernSurvivingArcDegrees: [165, 375],
     lateralModulesMeetAtCorridorMidspan: true,
+    unifiedGeometry: true,
+    unifiedShellMeshCount: 1,
+    unifiedTopMasonryMeshCount: 1,
+    moduleCount: moduleMetadata.length,
     openSouthernRuin: true,
     panelCount: stairVaults.length + smallVaults.length,
     passageCount: stairVaults.length + smallVaults.length,
     stairSpans: stairSpans.map(item => item.span.label),
     smallPassageSpan: masterSpan.label,
-    vaultType: "repeated smooth groin cross vaults with solid masonry top infill and recessed intrados masonry joints; one-bay and three-bay modules flare laterally to meet adjacent modules",
+    vaultType: "continuous assembly of repeated smooth groin cross vaults with solid masonry top infill and recessed intrados masonry joints; one-bay and three-bay profiles retained in one combined geometry",
     doorwayOpeningsKeptClear: true,
     spans: spans.map(span => span.label),
     smallPassageProfile: "one-bay standard open arch; middle-wall opening ratio 0.64 and outer-wall opening ratio 0.52; spring 5.26 m, rise 2.74 m",
