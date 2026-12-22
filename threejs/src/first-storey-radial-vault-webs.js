@@ -23,8 +23,15 @@ const WEB_THICKNESS = 0.55; // extrados depth from the documented radial-vault s
 const ANGULAR_STEPS = 144;
 const RADIAL_STEPS = 96;
 
-function ellipsePoint(rx, ry, angle, y) {
-  return new THREE.Vector3(rx * Math.cos(angle), y, ry * Math.sin(angle));
+function ellipsePoint(rx, ry, angle, y, normalOffset = 0) {
+  const point = new THREE.Vector3(rx * Math.cos(angle), y, ry * Math.sin(angle));
+  if (normalOffset !== 0) {
+    const normal = new THREE.Vector3(
+      Math.cos(angle) / rx, 0, Math.sin(angle) / ry
+    ).normalize();
+    point.addScaledVector(normal, normalOffset);
+  }
+  return point;
 }
 
 function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerArch) {
@@ -35,8 +42,12 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
   // Work in the passage's own rectangular plan, not in a curved annular
   // sector. The bay opening is measured on each wall face, while the radial
   // axis joins the two facing wall surfaces at the cardinal passage centre.
-  const innerCentre = ellipsePoint(innerFace.rx, innerFace.ry, axis, 0);
-  const outerCentre = ellipsePoint(outerFace.rx, outerFace.ry, axis, 0);
+  // Wall openings are extruded from their centreline tangent planes along
+  // the ellipse normal. Do not approximate those bearing faces by changing
+  // rx/ry: that moves the end cross-section sideways and leaves the vault
+  // narrower than the actual arch at oblique passage angles.
+  const innerCentre = ellipsePoint(innerFace.rx, innerFace.ry, axis, 0, innerFace.normalOffset);
+  const outerCentre = ellipsePoint(outerFace.rx, outerFace.ry, axis, 0, outerFace.normalOffset);
   const radialVector = outerCentre.clone().sub(innerCentre);
   const passageLength = radialVector.length();
   radialVector.normalize();
@@ -248,10 +259,10 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     ry: receivingDatum.ry + offset
   }));
   const spans = [
-    { inner: { rx: rings[0].rx + WALL_HALF_DEPTH, ry: rings[0].ry + WALL_HALF_DEPTH },
-      outer: { rx: rings[1].rx - WALL_HALF_DEPTH, ry: rings[1].ry - WALL_HALF_DEPTH }, label: "Inner wall to middle wall" },
-    { inner: { rx: rings[1].rx + WALL_HALF_DEPTH, ry: rings[1].ry + WALL_HALF_DEPTH },
-      outer: { rx: rings[2].rx - WALL_HALF_DEPTH, ry: rings[2].ry - WALL_HALF_DEPTH }, label: "Middle wall to outer wall" }
+    { inner: { ...rings[0], normalOffset: WALL_HALF_DEPTH },
+      outer: { ...rings[1], normalOffset: -WALL_HALF_DEPTH }, label: "Inner wall to middle wall" },
+    { inner: { ...rings[1], normalOffset: WALL_HALF_DEPTH },
+      outer: { ...rings[2], normalOffset: -WALL_HALF_DEPTH }, label: "Middle wall to outer wall" }
   ];
   // Match the surrounding tufa masonry rather than using the dark generic
   // concrete material; the vault should read as an integrated stone structure.
