@@ -131,6 +131,72 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
   geometry.computeVertexNormals();
   geometry.computeBoundingSphere();
 
+  // A shallow masonry upstand fills the space above the extrados to the
+  // first-storey wall datum. Its top is level with the wall crown course;
+  // its underside follows the vault, so the cross-vault remains curved below.
+  const WALL_TOP_Y = 13.0; // PANEL_BOTTOM (1.0 m) + first-storey height (12.0 m)
+  const infillVertices = [];
+  const infillIndices = [];
+  const infillLayerSize = (ANGULAR_STEPS + 1) * (RADIAL_STEPS + 1);
+  for (let uIndex = 0; uIndex <= ANGULAR_STEPS; uIndex++) {
+    const u = uIndex / ANGULAR_STEPS;
+    for (let tIndex = 0; tIndex <= RADIAL_STEPS; tIndex++) {
+      const t = tIndex / RADIAL_STEPS;
+      const lower = extradosPoint(u, t);
+      infillVertices.push(lower.x, lower.y, lower.z);
+    }
+  }
+  for (let uIndex = 0; uIndex <= ANGULAR_STEPS; uIndex++) {
+    const u = uIndex / ANGULAR_STEPS;
+    for (let tIndex = 0; tIndex <= RADIAL_STEPS; tIndex++) {
+      const t = tIndex / RADIAL_STEPS;
+      const upper = surfacePoint(u, t);
+      upper.y = WALL_TOP_Y;
+      infillVertices.push(upper.x, upper.y, upper.z);
+    }
+  }
+  const infillIndex = (layer, u, t) =>
+    layer * infillLayerSize + u * (RADIAL_STEPS + 1) + t;
+  // The upper layer is the flat, level masonry finish. The lower layer is
+  // intentionally omitted: it is already the continuous extrados of the
+  // vault shell, avoiding coincident faces and z-fighting.
+  for (let u = 0; u < ANGULAR_STEPS; u++) {
+    for (let t = 0; t < RADIAL_STEPS; t++) {
+      const a = infillIndex(1, u, t);
+      const b = infillIndex(1, u + 1, t);
+      const c = infillIndex(1, u + 1, t + 1);
+      const d = infillIndex(1, u, t + 1);
+      infillIndices.push(a, b, c, a, c, d);
+    }
+  }
+  // Close the four exposed perimeter faces from the curved extrados up to
+  // the flat wall-level top. These edges key into the two wall bearing zones.
+  for (let u = 0; u < ANGULAR_STEPS; u++) {
+    infillIndices.push(
+      infillIndex(0, u, 0), infillIndex(1, u, 0), infillIndex(1, u + 1, 0),
+      infillIndex(0, u, 0), infillIndex(1, u + 1, 0), infillIndex(0, u + 1, 0),
+      infillIndex(0, u + 1, RADIAL_STEPS), infillIndex(1, u + 1, RADIAL_STEPS),
+      infillIndex(1, u, RADIAL_STEPS),
+      infillIndex(0, u + 1, RADIAL_STEPS), infillIndex(1, u, RADIAL_STEPS),
+      infillIndex(0, u, RADIAL_STEPS)
+    );
+  }
+  for (let t = 0; t < RADIAL_STEPS; t++) {
+    infillIndices.push(
+      infillIndex(0, 0, t + 1), infillIndex(1, 0, t + 1), infillIndex(1, 0, t),
+      infillIndex(0, 0, t + 1), infillIndex(1, 0, t), infillIndex(0, 0, t),
+      infillIndex(0, ANGULAR_STEPS, t), infillIndex(1, ANGULAR_STEPS, t),
+      infillIndex(1, ANGULAR_STEPS, t + 1),
+      infillIndex(0, ANGULAR_STEPS, t), infillIndex(1, ANGULAR_STEPS, t + 1),
+      infillIndex(0, ANGULAR_STEPS, t + 1)
+    );
+  }
+  const topInfillGeometry = new THREE.BufferGeometry();
+  topInfillGeometry.setAttribute("position", new THREE.Float32BufferAttribute(infillVertices, 3));
+  topInfillGeometry.setIndex(infillIndices);
+  topInfillGeometry.computeVertexNormals();
+  topInfillGeometry.computeBoundingSphere();
+
   // Solve the true intersection of the two barrel profiles in each quadrant.
   // These curves are the groin arrises; they are not approximate straight
   // diagonals, so their ribs sit directly on the shell without floating.
@@ -236,7 +302,7 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
     Array.from({ length: 97 }, (_, i) => extradosPoint(i / 96, t))
   );
   return {
-    geometry, groinCurves, extradosGroinCurves, perimeterCurve,
+    geometry, topInfillGeometry, groinCurves, extradosGroinCurves, perimeterCurve,
     webCourseCurves, extradosCourseCurves, extradosBearingCurves, longitudinalRise
   };
 }
@@ -281,7 +347,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     rings[2].rx, rings[2].ry, MASTER_AXIS, { continuousBearingCourse: true }
   );
   const {
-    geometry, groinCurves, extradosGroinCurves, perimeterCurve,
+    geometry, topInfillGeometry, groinCurves, extradosGroinCurves, perimeterCurve,
     webCourseCurves, extradosCourseCurves, extradosBearingCurves, longitudinalRise
   } = createCrossVaultGeometry(masterSpan.inner, masterSpan.outer, MASTER_AXIS, innerArch, outerArch);
   const masterVault = new THREE.Mesh(geometry, webMaterial);
@@ -289,6 +355,12 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   masterVault.castShadow = true;
   masterVault.receiveShadow = true;
   group.add(masterVault);
+
+  const topInfill = new THREE.Mesh(topInfillGeometry, webMaterial);
+  topInfill.name = "First storey | middle-to-outer north cross-vault | solid masonry infill to level wall top";
+  topInfill.castShadow = true;
+  topInfill.receiveShadow = true;
+  group.add(topInfill);
 
   // Four raised groin arrises follow the actual intersection curves of the
   // two barrel profiles. Four restrained perimeter archivolts reinforce the
@@ -381,6 +453,8 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     vaultType: "single groin cross-vault with dressed groin arrises and perimeter archivolts",
     doorwayClearance: "one northern three-bay stair passage; no secondary passage vaults",
     shellThickness: WEB_THICKNESS,
+    flatMasonryTopY: 13.0,
+    topInfill: "solid masonry above the curved extrados, level with the first-storey wall crown",
     groinArrisCount: groinCurves.length,
     extradosGroinArrisCount: extradosGroinCurves.length,
     perimeterArchivoltCount: 1,
