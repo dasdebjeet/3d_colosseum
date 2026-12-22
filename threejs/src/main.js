@@ -923,9 +923,9 @@ function site() {
   buildInnerWallFoundation(innerWall, mats);
   buildOuterWallBase(outerWall, mats);
   middleWall = buildIntermediateArcade(outerFacade, mats, OUTER_RECEIVING_DATUM);
-  // One detailed groin cross-vault spans only the northern passage between
-  // the middle and outer walls. It is owned by Structure, while its own
-  // half-turn aligns it with the walls' shared north-facing surviving arc.
+  // Three groin cross-vaults span the northern middle-to-outer passages:
+  // one broad stair vault and two smaller vomitorium vaults. The group is
+  // owned by Structure and half-turned to align with the north-facing walls.
   middleOuterCrossVault = buildFirstStoreyRadialVaultWebs(structural, mats, OUTER_RECEIVING_DATUM);
   buildOuterFacadeFirstStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
   // The source 210° surviving arc faces -Z. The shared outerFacade parent
