@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { WALL_REGISTER, isInSouthernLossSector, DOORWAY_AXES, WALL_BAY_ANGLE } from "./wall-geometry-register.js";
 
-// First-storey radial vault webs between the three independent outer wall rings.
+// First-storey groin/cross vaults over the clear passages between the three independent wall rings.
 // These are continuous shell panels, not freestanding arch frames or tunnel props.
 const WALL_CENTRELINE_OFFSETS = [1.5, 10.5, 19.5];
 const WALL_HALF_DEPTH = WALL_REGISTER.wallDepth / 2;
@@ -29,30 +29,42 @@ function ellipsePoint(rx, ry, angle, y) {
   return new THREE.Vector3(rx * Math.cos(angle), y, ry * Math.sin(angle));
 }
 
-function createVaultWebGeometry(innerFace, outerFace, a0, a1) {
+function createCrossVaultGeometry(innerFace, outerFace, a0, a1) {
   const vertices = [];
   const indices = [];
   const layerSize = (ANGULAR_STEPS + 1) * (RADIAL_STEPS + 1);
+
+  // A true groin/cross vault is formed by the intersection of two barrel
+  // profiles: one across the passage width and one along its radial length.
+  // The lower envelope keeps the four springing edges at the same datum and
+  // creates diagonal groin lines instead of a single barrel shell.
   const surfacePoint = (u, t) => {
     const angle = a0 + (a1 - a0) * u;
-    const innerPoint = ellipsePoint(innerFace.rx, innerFace.ry, angle, SPRING_Y);
-    const outerPoint = ellipsePoint(outerFace.rx, outerFace.ry, angle, SPRING_Y);
-    const point = innerPoint.lerp(outerPoint, t);
-
-    // The barrel-vault cross-section arches across the tangential width of
-    // the bay. That same section is carried along the radial passage from
-    // the outer face of the inner wall to the inner face of the next wall.
     const rx = innerFace.rx + (outerFace.rx - innerFace.rx) * t;
     const ry = innerFace.ry + (outerFace.ry - innerFace.ry) * t;
-    const edgeA = ellipsePoint(rx, ry, a0, 0);
-    const edgeB = ellipsePoint(rx, ry, a1, 0);
-    const chord = Math.max(0.001, edgeA.distanceTo(edgeB));
-    const halfChord = chord * 0.5;
-    const circleRadius = (chord * chord) / (8 * WEB_RISE) + WEB_RISE * 0.5;
-    const x = (u - 0.5) * chord;
-    const edgeY = Math.sqrt(Math.max(0, circleRadius * circleRadius - halfChord * halfChord));
-    const profileY = Math.sqrt(Math.max(0, circleRadius * circleRadius - x * x)) - edgeY;
-    point.y = SPRING_Y + profileY;
+    const point = ellipsePoint(rx, ry, angle, SPRING_Y);
+
+    const tangentA = ellipsePoint(rx, ry, a0, 0);
+    const tangentB = ellipsePoint(rx, ry, a1, 0);
+    const width = Math.max(0.001, tangentA.distanceTo(tangentB));
+    const radialA = ellipsePoint(innerFace.rx, innerFace.ry, angle, 0);
+    const radialB = ellipsePoint(outerFace.rx, outerFace.ry, angle, 0);
+    const length = Math.max(0.001, radialA.distanceTo(radialB));
+
+    const circularRise = (position, span) => {
+      const half = span * 0.5;
+      const radius = span * span / (8 * WEB_RISE) + WEB_RISE * 0.5;
+      const x = (position - 0.5) * span;
+      const edgeY = Math.sqrt(Math.max(0, radius * radius - half * half));
+      return Math.sqrt(Math.max(0, radius * radius - x * x)) - edgeY;
+    };
+
+    const acrossWidth = circularRise(u, width);
+    const alongLength = circularRise(t, length);
+    // Intersection of the two barrel vaults: the lower of the profiles
+    // gives the characteristic diagonal groins and never hangs below either
+    // doorway's clear arch crown.
+    point.y = SPRING_Y + Math.min(acrossWidth, alongLength);
     return point;
   };
 
@@ -78,15 +90,12 @@ function createVaultWebGeometry(innerFace, outerFace, a0, a1) {
   const index = (layer, u, t) =>
     layer * layerSize + u * (RADIAL_STEPS + 1) + t;
   const quad = (a, b, c, d) => indices.push(a, b, c, a, c, d);
-
   for (let u = 0; u < ANGULAR_STEPS; u++) {
     for (let t = 0; t < RADIAL_STEPS; t++) {
       quad(index(0, u, t), index(0, u + 1, t), index(0, u + 1, t + 1), index(0, u, t + 1));
       quad(index(1, u, t + 1), index(1, u + 1, t + 1), index(1, u + 1, t), index(1, u, t));
     }
   }
-
-  // Close both ends of the radial shell and the two wall-bearing edges.
   for (let u = 0; u < ANGULAR_STEPS; u++) {
     quad(index(0, u, 0), index(1, u, 0), index(1, u + 1, 0), index(0, u + 1, 0));
     quad(index(0, u + 1, RADIAL_STEPS), index(1, u + 1, RADIAL_STEPS),
@@ -108,7 +117,7 @@ function createVaultWebGeometry(innerFace, outerFace, a0, a1) {
 
 export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatum) {
   const group = new THREE.Group();
-  group.name = "First storey | radial barrel vaults between inner, middle and outer walls";
+  group.name = "First storey | cross vaults above clear passages between inner, middle and outer walls";
   // Middle and outer walls inherit this same half-turn from outerFacade.
   // Apply it to the vaults as well, so their surviving northern bays meet
   // the same wall bays instead of appearing on the opposite side of the rings.
@@ -147,13 +156,13 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
 
       const a0 = axis - passageHalfAngle + JOINT_GAP;
       const a1 = axis + passageHalfAngle - JOINT_GAP;
-      const geometry = createVaultWebGeometry(span.inner, span.outer, a0, a1);
+      const geometry = createCrossVaultGeometry(span.inner, span.outer, a0, a1);
       const web = new THREE.Mesh(geometry, webMaterial);
-      web.name = "First storey | " + span.label + " | continuous three-bay radial vault";
+      web.name = "First storey | " + span.label + " | three-bay groin cross vault";
       web.castShadow = true;
       web.receiveShadow = true;
       web.userData = {
-        construction: "single continuous radial barrel-vault shell spanning the full three-bay cardinal passage throat, carried through the 6.2 m radial passage between facing wall surfaces",
+        construction: "groin cross-vault formed by intersecting transverse and longitudinal barrel profiles; shell remains overhead and leaves the full wall-arch openings unobstructed",
         span: span.label,
         passageAxisRadians: axis,
         passageWidthBays: 3,
@@ -163,6 +172,8 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
         springY: SPRING_Y,
         wallArchCrownY: WALL_ARCH_SPRING_Y + WALL_ARCH_RISE,
         crownRise: WEB_RISE,
+        vaultType: "groin cross vault",
+        doorwayClearance: "open below springing line; no radial barrel web crosses the doorway aperture",
         shellThickness: WEB_THICKNESS
       };
       group.add(web);
@@ -172,7 +183,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   }
 
   group.userData = {
-    construction: "one continuous radial barrel-vault shell across each surviving cardinal three-bay passage throat; ordinary annular corridor bays are roofed exclusively by circumferential vault shells, preventing intersecting duplicate ceilings and avoiding three narrow parallel passage tunnels",
+    construction: "one groin cross-vault above each surviving three-bay passage throat, formed by intersecting transverse and longitudinal barrel profiles; the outer and middle wall doorway arches remain open below the springing line",
     storey: 1,
     springY: SPRING_Y,
     wallArchCrownY: WALL_ARCH_SPRING_Y + WALL_ARCH_RISE,
@@ -184,6 +195,8 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     panelCount,
     passageCount,
     passageBayWidth: 3,
+    vaultType: "groin cross vault",
+    doorwayOpeningsKeptClear: true,
     spans: spans.map(span => span.label)
   };
   return group;
