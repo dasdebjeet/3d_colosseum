@@ -97,7 +97,8 @@ jobs:
               threejs/src/first-storey-annular-vaults.js)
                 groups[annular-vaults]=1 ;;
               threejs/scripts/capture-visual-previews.mjs)
-                groups[middle-wall]=1 ;;
+                groups[middle-wall]=1
+                groups[annular-vaults]=1 ;;
               threejs/src/intermediate-arcade.js)
                 groups[middle-wall]=1 ;;
               threejs/src/arena-system.js|threejs/src/hypogeum.js)
