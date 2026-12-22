@@ -39,6 +39,7 @@ const captureGroups = {
     "82-outer-wall-pier-bases-north", "83-outer-wall-pier-base-oblique",
     "84-outer-wall-pier-base-ground-closeup", "85-outer-wall-full-pier-plinth-front",
     "86-outer-wall-pier-plinth-side-junction", "87-outer-wall-pier-plinth-oblique-junction"],
+  "radial-passages": ["100-new-radial-passages-isolated", "101-new-radial-passages-integrated"],
   "middle-wall": ["57-middle-wall-north", "58-middle-wall-north-east", "59-middle-wall-east",
     "60-middle-wall-south-east", "61-middle-wall-south", "62-middle-wall-south-west",
     "63-middle-wall-west", "64-middle-wall-north-west", "65-middle-wall-aerial",
@@ -576,9 +577,9 @@ try {
       v.camera.up.set(0, 1, 0);
       v.camera.fov = 42;
       v.controls.enabled = false;
-      v.controls.target.set(96, 4, 42);
-      v.camera.position.set(170, 38, 112);
-      v.camera.lookAt(96, 4, 42);
+      v.controls.target.set(0, 4, 85);
+      v.camera.position.set(58, 28, 148);
+      v.camera.lookAt(0, 4, 85);
       v.controls.update();
       v.camera.updateProjectionMatrix();
       v.controls.dispatchEvent({ type: "change" });
@@ -603,9 +604,9 @@ try {
       v.groundMesh.visible = false;
       v.camera.up.set(0, 1, 0);
       v.camera.fov = 38;
-      v.controls.target.set(96, 5, 42);
-      v.camera.position.set(185, 62, 150);
-      v.camera.lookAt(96, 5, 42);
+      v.controls.target.set(0, 5, 85);
+      v.camera.position.set(72, 34, 156);
+      v.camera.lookAt(0, 5, 85);
       v.controls.update();
       v.camera.updateProjectionMatrix();
       v.controls.dispatchEvent({ type: "change" });
