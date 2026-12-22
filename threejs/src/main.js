@@ -919,7 +919,7 @@ function site() {
   buildOuterWallBase(outerWall, mats);
   middleWall = buildIntermediateArcade(outerFacade, mats, OUTER_RECEIVING_DATUM);
   buildOuterFacadeFirstStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
-  buildFirstStoreyRadialConnections(radialConnections, mats);
+  buildFirstStoreyRadialConnections(radialConnections, mats, OUTER_RECEIVING_DATUM);
   // The source 210° surviving arc faces -Z. The shared outerFacade parent
   // rotates it 180° so the complete outer and middle walls face project north (+Z).
   cavea();
