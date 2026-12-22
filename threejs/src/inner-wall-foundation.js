@@ -1529,8 +1529,10 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
     if (options.survivingArc && !isWithinSurvivingArc(angle, options.survivingArc)) continue;
     // Derive the opening from the same profile consumed by the connecting
     // vault. This keeps both wall faces and the vault bearings on one curve.
-    const entranceProfile = options.cardinalEntranceProfile
-      ?? getFirstStoreyCardinalEntranceArchProfile(rx, ry, angle, options);
+    const entranceProfile = typeof options.cardinalEntranceProfile === "function"
+      ? options.cardinalEntranceProfile(rx, ry, angle, options)
+      : options.cardinalEntranceProfile
+        ?? getFirstStoreyCardinalEntranceArchProfile(rx, ry, angle, options);
     const { span, openingWidth } = entranceProfile;
     const entranceArchRise = entranceProfile.rise;
     const entranceTufa = materials.tufa.clone();
