@@ -143,9 +143,8 @@ jobs:
                 groups[middle-wall]=1
                 groups[outer-wall]=1 ;;
               threejs/scripts/capture-visual-previews.mjs)
-                # This capture change is dedicated to the two outer arcades.
-                groups[middle-wall]=1
-                groups[outer-wall]=1 ;;
+                # Capture the newly authored first-storey radial passages directly.
+                groups[radial-passages]=1 ;;
               *) groups[integration]=1 ;;
             esac
           done <<< "$changed"
