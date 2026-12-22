@@ -170,7 +170,8 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
   const pointAt = index => perimeterPoints[(index + perimeterPoints.length) % perimeterPoints.length];
   for (let corner = 0; corner < cornerIndices.length; corner++) {
     const current = cornerIndices[corner];
-    const next = cornerIndices[(corner + 1) % cornerIndices.length];
+    let next = cornerIndices[(corner + 1) % cornerIndices.length];
+    if (next <= current) next += perimeterPoints.length;
     const start = current + cornerTrim;
     const end = next - cornerTrim;
     const sidePoints = [];
