@@ -55,10 +55,27 @@ function createAnnularBayGeometry(inner, outer, a0, a1) {
     return point;
   };
 
+  const intradosPoint = (u, t) => {
+    const point = surfacePoint(u, t);
+    // Recessed masonry joints are measured in world metres, not UV units,
+    // so their width remains visually consistent around the elliptical ring.
+    const angleSpan = Math.abs(a1 - a0);
+    const meanRadius = (inner.rx + outer.rx + inner.ry + outer.ry) * 0.25;
+    const angularDistance = Math.min(Math.abs(u - 1 / 3), Math.abs(u - 2 / 3)) * angleSpan * meanRadius;
+    const radialDistance = Math.min(Math.abs(t - 0.25), Math.abs(t - 0.5), Math.abs(t - 0.75)) *
+      Math.hypot(outer.rx - inner.rx, outer.ry - inner.ry);
+    const groove = Math.max(
+      1 - THREE.MathUtils.smoothstep(angularDistance, 0, JOINT_HALF_WIDTH),
+      1 - THREE.MathUtils.smoothstep(radialDistance, 0, JOINT_HALF_WIDTH)
+    );
+    point.y -= JOINT_DEPTH * groove;
+    return point;
+  };
+
   for (let layer=0; layer<2; layer++) {
     for (let u=0; u<=ANGULAR_STEPS; u++) {
       for (let t=0; t<=RADIAL_STEPS; t++) {
-        const point=surfacePoint(u/ANGULAR_STEPS,t/RADIAL_STEPS);
+        const point=layer === 0 ? intradosPoint(u/ANGULAR_STEPS,t/RADIAL_STEPS) : surfacePoint(u/ANGULAR_STEPS,t/RADIAL_STEPS);
         const du=surfacePoint(Math.min(1,(u+0.001)/ANGULAR_STEPS),t/RADIAL_STEPS)
           .sub(surfacePoint(Math.max(0,(u-0.001)/ANGULAR_STEPS),t/RADIAL_STEPS));
         const dt=surfacePoint(u/ANGULAR_STEPS,Math.min(1,(t+0.001)/RADIAL_STEPS))
@@ -94,8 +111,9 @@ function createAnnularBayGeometry(inner, outer, a0, a1) {
 export function buildFirstStoreyAnnularVaults(parent, materials, receivingDatum) {
   const group=new THREE.Group();
   group.name="First storey | circumferential annular vaults between inner, middle and outer walls";
-  // The receiving parent is the middle-wall assembly, which already carries
-  // the shared 180-degree north-facing rotation. Do not rotate this child again.
+  // This group is owned by Structure, not by the rotated outerFacade parent.
+  // Apply the same half-turn so its surviving arc follows the north-facing walls.
+  group.rotation.y = Math.PI;
   parent.add(group);
 
   const rings=WALL_CENTRELINE_OFFSETS.map(offset=>({
@@ -111,6 +129,11 @@ export function buildFirstStoreyAnnularVaults(parent, materials, receivingDatum)
   for(const axis of DOORWAY_AXES){
     const centre=Math.round(axis/WALL_BAY_ANGLE)%WALL_REGISTER.bays;
     for(const offset of [-1,0,1]) passageBays.add((centre+offset+WALL_REGISTER.bays)%WALL_REGISTER.bays);
+  }
+  // Keep the two one-bay secondary vomitoria clear overhead as well.
+  for(const axis of SMALL_PASSAGE_AXES){
+    const centre=Math.round(axis/WALL_BAY_ANGLE)%WALL_REGISTER.bays;
+    passageBays.add(centre);
   }
   const material=materials.tufa.clone();
   material.color.lerp(materials.pale.color,0.08);
@@ -137,7 +160,9 @@ export function buildFirstStoreyAnnularVaults(parent, materials, receivingDatum)
       mesh.userData={
         construction:"curved annular barrel-vault bay, swept circumferentially and arched radially between facing wall surfaces",
         springY:SPRING_Y,crownY:SPRING_Y+VAULT_RISE,rise:VAULT_RISE,
-        shellThickness:SHELL_THICKNESS,bay:bay+1,\n        intradosJointLayout:"two transverse recessed joints and three longitudinal recessed joints",\n        intradosJointDepth:JOINT_DEPTH
+        shellThickness:SHELL_THICKNESS,bay:bay+1,
+        intradosJointLayout:"two transverse recessed joints and three longitudinal recessed joints",
+        intradosJointDepth:JOINT_DEPTH
       };
       group.add(mesh); count++;
     }
