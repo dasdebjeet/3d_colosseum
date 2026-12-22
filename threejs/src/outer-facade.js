@@ -17,6 +17,7 @@ export function buildOuterFacadeFirstStorey(parent, materials, receivingDatum) {
     restoreFirstStoreyPierBase: true,
     profiledOuterFace: true,
     continuousBearingCourse: true,
+    springerReveal: -0.02,
     standardOpeningRatio: 0.52,
     storeyLabel: "outer-first-storey"
   });
