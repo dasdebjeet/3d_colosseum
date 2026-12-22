@@ -920,12 +920,15 @@ function site() {
   buildInnerWallFoundation(innerWall, mats);
   buildOuterWallBase(outerWall, mats);
   middleWall = buildIntermediateArcade(outerFacade, mats, OUTER_RECEIVING_DATUM);
-  // Vault webs belong to the structural system, not the middle-wall toggle.
-  // This keeps isolated wall inspection free of projecting radial shell edges.
+  // Radial vault webs bridge all three wall rings, so they remain a shared
+  // structural connection system rather than belonging to one wall toggle.
   buildFirstStoreyRadialVaultWebs(wallConnectionVaults, mats, OUTER_RECEIVING_DATUM);
-  // Circumferential vaults are part of the middle-wall assembly: hiding the
-  // general structural system must not detach the wall from its own corridors.
+  // Circumferential corridor vaults are physically part of the middle-wall
+  // assembly. Keep them under middleWall so Structure visibility cannot
+  // detach the wall's own annular corridors.
   middleWall.add(annularVaults);
+  annularVaults.userData.owner = "middleWall";
+  annularVaults.userData.visibilityOwner = "Middle Wall";
   buildFirstStoreyAnnularVaults(annularVaults, mats, OUTER_RECEIVING_DATUM);
   buildOuterFacadeFirstStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
   // The source 210° surviving arc faces -Z. The shared outerFacade parent
