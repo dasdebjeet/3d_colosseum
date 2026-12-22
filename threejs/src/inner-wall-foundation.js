@@ -553,9 +553,11 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
   // with a real first-storey base retain the historical plinth overlap.
   const columnBottomY = options.stopPierShaftAtBearingDatum === true
     ? PANEL_BOTTOM
-    : isFirstStorey
-      ? firstStoreyPierBaseTop - 0.30
-      : PANEL_BOTTOM + 0.80;
+    : options.restoreFirstStoreyPierBase === true
+      ? firstStoreyPierBaseTop + 0.46
+      : isFirstStorey
+        ? firstStoreyPierBaseTop - 0.30
+        : PANEL_BOTTOM + 0.80;
   const columnTopY = STORY_TOP - 0.80;
   const columnHeight = columnTopY - columnBottomY;
   const columnRadius = 0.92;
@@ -643,7 +645,9 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
   makeColumnInstances(
     columnLabel + " | engaged column neck rings",
     new THREE.CylinderGeometry(0.78, 0.78, 0.18, 48, 1, false),
-    PANEL_BOTTOM + 0.94
+    options.restoreFirstStoreyPierBase === true
+      ? columnBottomY + 0.10
+      : PANEL_BOTTOM + 0.94
   );
   makeColumnInstances(
     columnLabel + " | engaged column necking rings",
