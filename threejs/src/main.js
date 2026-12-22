@@ -915,14 +915,11 @@ function site() {
   groundMesh.name="Site | ground plane";
   groundMesh.rotation.x=-Math.PI/2; groundMesh.position.y=-.2; groundMesh.receiveShadow=true; architecture.add(groundMesh);
   const innerStructureParts = buildInnerStructure(structuralVaults, mats);
-  // First-storey annular bearing arcades contain the small arched passage
-  // mouths. Keep that masonry visible independently of the Structure toggle,
-  // just like the wall-owned cardinal doorway arches. The vault tiers and
-  // upper structural system remain in the Structure group.
-  structuralVaults.remove(innerStructureParts.firstStoreyArcades);
-  architecture.add(innerStructureParts.firstStoreyArcades);
-  innerStructureParts.firstStoreyArcades.userData.owner = "first-storey passage masonry";
-  innerStructureParts.firstStoreyArcades.userData.visibilityOwner = "wall and doorway system";
+  // The first-storey annular bearing arcades include the small arched
+  // passage mouths and their supporting masonry. They are structural fabric,
+  // so keep them inside structuralVaults and let the Structure toggle own them.
+  // Do not reparent any part of this assembly into the always-visible
+  // architecture group: with Structure OFF, none of this masonry should remain.
   buildRadialSupports(radialSupports, mats);
   buildSouthernInterior(southernInterior, mats);
   buildInnerWallFoundation(innerWall, mats);
