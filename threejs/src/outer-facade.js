@@ -23,7 +23,7 @@ export function buildOuterFacadeFirstStorey(parent, materials, receivingDatum) {
       depth: 5.0,
       topWidth: 3.8,
       topDepth: 3.6,
-      material: "brick"
+      material: "pale"
     },
     springerReveal: 0.02,
     standardOpeningRatio: 0.52,
