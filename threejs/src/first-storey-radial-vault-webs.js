@@ -66,8 +66,13 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
   // makeOpenArchPanel() defines its doorway intrados as an elliptical
   // half-arch: y = rise * sqrt(1 - (x / halfWidth)^2). Use that exact
   // profile at both wall bearings rather than the old shallow circular arc.
-  const innerWidth = innerArch.openingWidth;
-  const outerWidth = outerArch.openingWidth;
+  // Let the shell key slightly beyond each clear opening edge into the
+  // surrounding bearing masonry. The arch intrados remains unobstructed,
+  // while this positive bearing overlap prevents a visible side gap when
+  // the doorway is viewed obliquely.
+  const BEARING_OVERLAP_PER_SIDE = 0.22;
+  const innerWidth = innerArch.openingWidth + BEARING_OVERLAP_PER_SIDE * 2;
+  const outerWidth = outerArch.openingWidth + BEARING_OVERLAP_PER_SIDE * 2;
   const innerRise = innerArch.rise;
   const outerRise = outerArch.rise;
   const ellipticalRise = (position, span, rise) => {
@@ -297,6 +302,8 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
       passageAxisRadians: axis,
       passageWidthBays: openingBayCount,
       doorwayOpeningWidths: { middle: innerArch.openingWidth, outer: outerArch.openingWidth },
+      vaultBearingWidths: { middle: innerArch.openingWidth + 0.44, outer: outerArch.openingWidth + 0.44 },
+      bearingOverlapPerSide: 0.22,
       doorwayArchRises: { middle: innerArch.rise, outer: outerArch.rise },
       springY: innerArch.springY,
       shellThickness: WEB_THICKNESS,
