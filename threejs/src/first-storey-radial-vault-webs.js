@@ -128,7 +128,11 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
     return rise * Math.sqrt(Math.max(0, 1 - normalized * normalized));
   };
   const meanRise = (innerRise + outerRise) * 0.5;
-  const longitudinalRise = meanRise;
+  // Every module must share the same side-junction profile. The small
+  // doorway template establishes the common 2.74 m longitudinal rise; using
+  // it for the large stair vaults as well keeps their lateral edges flush
+  // with the neighbouring one-bay vaults while their end arches stay exact.
+  const longitudinalRise = Math.min(meanRise, 2.74);
 
   // Two orthogonal elliptical barrel profiles define the groin vault. The
   // across-width profile reproduces each doorway exactly at its bearing edge;
