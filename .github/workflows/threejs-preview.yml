@@ -1,6 +1,6 @@
 name: Colosseum — Three.js feature preview
 # Preserve the complete existing Pages site while refreshing /threejs/.
-# Rebuild trigger: restore preview from the requested known-good revision.
+# Rebuild trigger: publish the restored known-good revision for visual review.
 
 on:
   push:
