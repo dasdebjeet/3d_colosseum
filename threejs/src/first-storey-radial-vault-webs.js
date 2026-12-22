@@ -290,7 +290,7 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
 
 export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatum) {
   const group = new THREE.Group();
-  group.name = "First storey | cardinal stair and vomitorium groin cross-vaults between all three walls";
+  group.name = "First storey | exactly three doorway and vomitorium groin cross-vaults";
   // This group is parented directly to the Structure layer rather than to
   // outerFacade, so apply the same half-turn explicitly. The 270-degree
   // source axis consequently lands on the walls' north-facing (+Z) side.
@@ -314,16 +314,12 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   webMaterial.side = THREE.DoubleSide;
   webMaterial.roughness = 0.98;
 
-  // Four broad three-bay stair vaults cross both wall corridors (eight
-  // shells total), while two narrow one-bay vomitorium vaults cross only the
-  // middle-to-outer corridor. Every receiving edge uses its own shared
-  // doorway profile; all non-cardinal passages and the southern ruin stay open.
-  // The four principal radial stairways each receive a full cross-vault.
-  // All four use the exact receiving-wall arch profile, not an approximate
-  // semicircle, so the vault intrados continues the doorway curve seamlessly.
-  const STAIR_AXES = Object.freeze([0, Math.PI / 2, Math.PI, Math.PI * 1.5]);
+  // Keep exactly one large doorway cross-vault: the north-facing passage
+  // between the middle and outer walls. Together with the two small
+  // vomitorium vaults below, this is the complete three-vault set.
+  // The source axis is 270 degrees; the group's half-turn places it at north.
+  const STAIR_AXES = Object.freeze([Math.PI * 1.5]);
   const stairSpans = [
-    { span: spans[0], innerRing: 0, outerRing: 1, label: "inner-to-middle" },
     { span: spans[1], innerRing: 1, outerRing: 2, label: "middle-to-outer" }
   ];
   const addVault = (span, axis, innerArch, outerArch, label, passageType, openingBayCount) => {
@@ -382,7 +378,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   });
 
   group.userData = {
-    construction: "ten groin cross-vault shells: four cardinal stair vaults in each of the two wall corridors and two one-bay small-vomitorium vaults in the middle-to-outer corridor; every other passage remains open overhead",
+    construction: "exactly three groin cross-vault shells: one large north-facing main doorway vault between the middle and outer walls and two one-bay small-vomitorium vaults; every other passage remains open overhead",
     storey: 1,
     shellThickness: WEB_THICKNESS,
     bearingOverlapPerSide: BEARING_OVERLAP,
@@ -391,6 +387,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     sourcePassageAxes: [...stairSpans.flatMap(() => STAIR_AXES), ...SMALL_PASSAGE_AXES],
     worldPassageAxes: [...stairSpans.flatMap(() => STAIR_AXES.map(axis => axis + Math.PI)), ...SMALL_PASSAGE_AXES.map(axis => axis + Math.PI)]
       .map(axis => (axis % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2)),
+    mainDoorwayVaultCount: stairVaults.length,
     stairPassageCount: stairVaults.length,
     smallPassageCount: smallVaults.length,
     openSouthernRuin: true,
@@ -398,7 +395,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     passageCount: stairVaults.length + smallVaults.length,
     stairSpans: stairSpans.map(item => item.span.label),
     smallPassageSpan: masterSpan.label,
-    vaultType: "smooth groin cross vaults with recessed intrados masonry joints",
+    vaultType: "three smooth groin cross vaults with solid masonry top infill and recessed intrados masonry joints",
     doorwayOpeningsKeptClear: true,
     spans: spans.map(span => span.label),
     smallPassageProfile: "one-bay standard open arch; middle-wall opening ratio 0.64 and outer-wall opening ratio 0.52; spring 5.26 m, rise 2.74 m"
