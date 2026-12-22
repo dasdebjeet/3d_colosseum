@@ -340,7 +340,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
       rings[2].rx, rings[2].ry, axis, { continuousBearingCourse: true }
     );
     return addVault(axis, innerArch, outerArch,
-      ["east", "north", "west", "south"][index] + " three-bay stair passage", "stair", 3);
+      ["west", "south", "east", "north"][index] + " three-bay stair passage", "stair", 3);
   });
   const smallVaults = SMALL_PASSAGE_AXES.map((axis, index) => {
     const innerArch = getFirstStoreySmallPassageArchProfile(
