@@ -6,11 +6,11 @@ import { WALL_REGISTER, isInSouthernLossSector, DOORWAY_AXES, WALL_BAY_ANGLE } f
 const WALL_CENTRELINE_OFFSETS = [1.5, 10.5, 19.5];
 const WALL_HALF_DEPTH = WALL_REGISTER.wallDepth / 2;
 const PASSAGE_CLEAR_WIDTH = 8.4;
-const SPRING_Y = 6.76; // standard first-storey arcade crown: 4.26 m spring + 2.50 m rise
-const WEB_RISE = 1.05;
+const SPRING_Y = 4.26; // matches the first-storey annular arcade arch spring line
+const WEB_RISE = 2.50; // matches the 2.50 m rise to the 6.76 m arcade crown
 const WEB_THICKNESS = 0.48;
-const ANGULAR_STEPS = 8;
-const RADIAL_STEPS = 16;
+const ANGULAR_STEPS = 20;
+const RADIAL_STEPS = 24;
 const JOINT_GAP = 0.0018;
 
 function ellipsePoint(rx, ry, angle, y) {
@@ -34,9 +34,10 @@ function createVaultWebGeometry(inner, outer, a0, a1) {
     const innerPoint = ellipsePoint(inner.rx, inner.ry, angle, SPRING_Y);
     const outerPoint = ellipsePoint(outer.rx, outer.ry, angle, SPRING_Y);
     const point = innerPoint.lerp(outerPoint, t);
-    // A shallow double-curved groin web: it rises toward the centre of each
-    // radial bay and falls cleanly onto both annular bearing walls.
-    point.y += WEB_RISE * Math.sin(Math.PI * u) * Math.sin(Math.PI * t);
+    // A radial barrel vault has one transverse arch profile across the bay
+    // and carries that profile continuously between the annular walls. It
+    // must not dome up and fall back down along the radial run.
+    point.y = SPRING_Y + WEB_RISE * Math.sin(Math.PI * u);
     return point;
   };
 
@@ -92,7 +93,11 @@ function createVaultWebGeometry(inner, outer, a0, a1) {
 
 export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatum) {
   const group = new THREE.Group();
-  group.name = "First storey | radial vault webs between inner, middle and outer walls";
+  group.name = "First storey | radial barrel vaults between inner, middle and outer walls";
+  // Middle and outer walls inherit this same half-turn from outerFacade.
+  // Apply it to the vaults as well, so their surviving northern bays meet
+  // the same wall bays instead of appearing on the opposite side of the rings.
+  group.rotation.y = Math.PI;
   parent.add(group);
 
   const rings = WALL_CENTRELINE_OFFSETS.map(offset => ({
@@ -134,7 +139,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
       web.castShadow = true;
       web.receiveShadow = true;
       web.userData = {
-        construction: "new double-curved radial vault web shell",
+        construction: "continuous radial barrel-vault shell with a transverse semicircular arch profile",
         span: span.label,
         bay: bay + 1,
         innerBearing: { rx: span.inner.rx, ry: span.inner.ry },
@@ -149,7 +154,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   }
 
   group.userData = {
-    construction: "new radial vault webs spanning directly between the three concentric wall rings; no standalone arch frames or tunnel shells",
+    construction: "radial barrel-vault shells spanning between the inner receiving wall, middle arcade and outer façade; no standalone arch frames or tunnel shells",
     storey: 1,
     springY: SPRING_Y,
     crownRise: WEB_RISE,
