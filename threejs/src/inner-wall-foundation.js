@@ -1971,6 +1971,78 @@ function isWithinSurvivingArc(angle, arc) {
 // Reuse the exact finished inner-wall first-storey assembly at another ellipse.
 // The caller supplies the outer receiving centreline and the same bearing base;
 // optional survivingArc keeps the southern ruin open without changing the design.
+function buildTerminalWallReturns(group, materials, rx, ry, options = {}) {
+  // Close the two exposed ends of a surviving 210-degree wall run with
+  // full-height, battered masonry returns. These are structural end masses,
+  // not detached decorative columns or projecting foot pads.
+  const width = options.width ?? 3.4;
+  const depth = options.depth ?? WALL_DEPTH + 0.8;
+  const topWidth = options.topWidth ?? width * 0.78;
+  const topDepth = options.topDepth ?? WALL_DEPTH;
+  const bottomY = PANEL_BOTTOM;
+  const topY = STORY_TOP;
+  const endAngles = options.arc ?? [165, 375];
+  const material = options.material === "brick" ? materials.brick : materials.tufa;
+  const up = new THREE.Vector3(0, 1, 0);
+
+  for (let endIndex = 0; endIndex < endAngles.length; endIndex++) {
+    const angle = THREE.MathUtils.degToRad(endAngles[endIndex]);
+    const frame = ellipseFrame(rx, ry, angle);
+    const vertices = [];
+    const corners = [
+      [-width / 2, -depth / 2], [width / 2, -depth / 2],
+      [width / 2, depth / 2], [-width / 2, depth / 2]
+    ];
+    for (const [x, z] of corners) {
+      vertices.push(
+        frame.point.x + frame.tangent.x * x + frame.inward.x * z,
+        bottomY,
+        frame.point.z + frame.tangent.z * x + frame.inward.z * z
+      );
+    }
+    for (const [x, z] of [
+      [-topWidth / 2, -topDepth / 2], [topWidth / 2, -topDepth / 2],
+      [topWidth / 2, topDepth / 2], [-topWidth / 2, topDepth / 2]
+    ]) {
+      vertices.push(
+        frame.point.x + frame.tangent.x * x + frame.inward.x * z,
+        topY,
+        frame.point.z + frame.tangent.z * x + frame.inward.z * z
+      );
+    }
+    const indices = [
+      0, 2, 1, 0, 3, 2,
+      4, 5, 6, 4, 6, 7,
+      0, 1, 5, 0, 5, 4,
+      1, 2, 6, 1, 6, 5,
+      2, 3, 7, 2, 7, 6,
+      3, 0, 4, 3, 4, 7
+    ];
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
+    geometry.setIndex(indices);
+    geometry.computeVertexNormals();
+    geometry.computeBoundingBox();
+    geometry.computeBoundingSphere();
+    const mass = new THREE.Mesh(geometry, material);
+    mass.name = `Wall | southern terminal battered return | ${endIndex === 0 ? "west" : "east"} end`;
+    mass.castShadow = true;
+    mass.receiveShadow = true;
+    mass.userData = {
+      type: "integrated battered masonry wall-end return",
+      bottomWidth: width,
+      topWidth,
+      bottomDepth: depth,
+      topDepth,
+      bottomY,
+      topY,
+      arcEndDegrees: endAngles[endIndex],
+      construction: "full-height tapered solid keyed into the exposed end of the surviving arcade; no detached footing pad"
+    };
+    group.add(mass);
+  }
+}
+
 export function buildInnerWallFirstStorey(parent, materials, rx, ry, options = {}) {
   const group = new THREE.Group();
   group.name = options.name ?? "Outer wall | inner-wall-derived first storey";
@@ -2005,6 +2077,9 @@ export function buildInnerWallFirstStorey(parent, materials, rx, ry, options = {
     bothColumnFaces: options.bothColumnFaces === true,
     columnLabel: options.columnLabel
   });
+  if (options.terminalEndReturn) {
+    buildTerminalWallReturns(group, wallMaterials, rx, ry, options.terminalEndReturn);
+  }
   group.userData = {
     source: options.materialStyle === "outer-facade"
       ? "shared first-storey structural geometry with dedicated monumental exterior materials and Tuscan/Doric ground-order capitals"
