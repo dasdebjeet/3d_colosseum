@@ -48,16 +48,16 @@ const captureGroups = {
     "74-middle-wall-pier-bases-south", "75-middle-wall-pier-bases-west",
     "76-middle-wall-pier-base-oblique", "77-middle-wall-only-side",
     "78-middle-wall-first-storey-plan", "79-outer-middle-first-storey-web-junction",
-    "100-first-storey-radial-vault-webs-isolated", "101-first-storey-radial-vault-webs-integrated",
-    "102-first-storey-radial-vault-arch-alignment-plan",
-    "103-first-storey-radial-vault-user-oblique",
     "80-middle-wall-pier-foot-no-plinths", "81-outer-middle-first-storey-entablature",
-    "88-three-ring-radial-vault-junction", "89-annular-radial-circulation-plan",
+    "89-annular-radial-circulation-plan",
+    "97-inner-middle-radial-stair-section", "98-middle-outer-radial-stair-section",
+    "99-three-ring-radial-circulation-plan"],
+  "radial-vaults": ["88-three-ring-radial-vault-junction",
     "90-inner-middle-radial-vault-cutaway", "91-middle-outer-radial-vault-cutaway",
     "92-inner-middle-vault-oblique", "93-middle-outer-vault-oblique",
     "94-radial-vault-webs-only", "95-radial-supports-only", "96-three-ring-structural-overlay",
-    "97-inner-middle-radial-stair-section", "98-middle-outer-radial-stair-section", "99-three-ring-radial-circulation-plan",
-    "99-three-ring-radial-circulation-plan"]
+    "100-first-storey-radial-vault-webs-isolated", "101-first-storey-radial-vault-webs-integrated",
+    "102-first-storey-radial-vault-arch-alignment-plan", "103-first-storey-radial-vault-user-oblique"]
 };
 const fullCapture = requestedGroups.includes("full");
 const expectedCaptureNames = fullCapture ? null : [...new Set([
