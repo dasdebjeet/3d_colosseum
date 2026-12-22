@@ -7,8 +7,8 @@ const WALL_CENTRELINE_OFFSETS = [1.5, 10.5, 19.5];
 const WALL_HALF_DEPTH = WALL_REGISTER.wallDepth / 2;
 const PASSAGE_CLEAR_WIDTH = 8.4;
 const SPRING_Y = 4.26; // matches the first-storey annular arcade arch spring line
-const WEB_RISE = 2.50; // matches the 2.50 m rise to the 6.76 m arcade crown
-const WEB_THICKNESS = 0.48;
+const WEB_RISE = 0.20; // shallow transverse intrados rise documented in the radial-vault review
+const WEB_THICKNESS = 0.55; // extrados depth from the documented radial-vault section
 const ANGULAR_STEPS = 20;
 const RADIAL_STEPS = 24;
 const JOINT_GAP = 0.0018;
@@ -34,10 +34,21 @@ function createVaultWebGeometry(inner, outer, a0, a1) {
     const innerPoint = ellipsePoint(inner.rx, inner.ry, angle, SPRING_Y);
     const outerPoint = ellipsePoint(outer.rx, outer.ry, angle, SPRING_Y);
     const point = innerPoint.lerp(outerPoint, t);
-    // A radial barrel vault has one transverse arch profile across the bay
-    // and carries that profile continuously between the annular walls. It
-    // must not dome up and fall back down along the radial run.
-    point.y = SPRING_Y + WEB_RISE * Math.sin(Math.PI * u);
+    // Each radial passage has a shallow circular-segment intrados across
+    // its transverse bay width. That profile is carried continuously along
+    // the radial span between the annular walls (the vault axis is radial).
+    // Use the local ellipse tangent radius so the chord/rise remain coherent
+    // as the passage crosses the two concentric wall rings.
+    const rx = inner.rx + (outer.rx - inner.rx) * t;
+    const ry = inner.ry + (outer.ry - inner.ry) * t;
+    const tangentRadius = Math.hypot(rx * Math.sin((a0 + a1) * 0.5), ry * Math.cos((a0 + a1) * 0.5));
+    const chord = Math.max(0.001, 2 * tangentRadius * Math.sin((a1 - a0) * 0.5));
+    const halfChord = chord * 0.5;
+    const circleRadius = (chord * chord) / (8 * WEB_RISE) + WEB_RISE * 0.5;
+    const x = (u - 0.5) * chord;
+    const edgeY = Math.sqrt(Math.max(0, circleRadius * circleRadius - halfChord * halfChord));
+    const profileY = Math.sqrt(Math.max(0, circleRadius * circleRadius - x * x)) - edgeY;
+    point.y = SPRING_Y + profileY;
     return point;
   };
 
@@ -142,7 +153,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
       web.castShadow = true;
       web.receiveShadow = true;
       web.userData = {
-        construction: "continuous radial barrel-vault shell with a transverse semicircular arch profile",
+        construction: "continuous radial barrel-vault shell with a shallow circular-segment transverse intrados",
         span: span.label,
         bay: bay + 1,
         innerBearing: { rx: span.inner.rx, ry: span.inner.ry },
@@ -157,7 +168,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   }
 
   group.userData = {
-    construction: "radial barrel-vault shells spanning between the inner receiving wall, middle arcade and outer façade; no standalone arch frames or tunnel shells",
+    construction: "radial barrel-vault shells with shallow transverse intrados spanning between the inner receiving wall, middle arcade and outer façade; no standalone arch frames or tunnel shells",
     storey: 1,
     springY: SPRING_Y,
     crownRise: WEB_RISE,
