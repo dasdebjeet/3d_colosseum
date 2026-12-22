@@ -6,11 +6,28 @@ import { getFirstStoreyCardinalEntranceArchProfile, getFirstStoreySmallPassageAr
 // rotation to place their source geometry on the complete north side. Their
 // LOCAL axes must therefore be identical; adding another half-turn here
 // placed the small vaults on the opposite side of the wall openings.
-// Use the exact centres of bays 8 and 32, matching the receiving-wall register.
-const SMALL_PASSAGE_AXES = Object.freeze([
-  8 * WALL_BAY_ANGLE + Math.PI,
-  32 * WALL_BAY_ANGLE + Math.PI
+// The surviving first-storey wall arc runs from source 165° through 375°.
+// Every regular one-bay doorway on that northern arc receives a small vault.
+// The three cardinal stair portals occupy three bays each and are handled by
+// the larger doorway-vault template below.
+const NORTHERN_ARC_START = THREE.MathUtils.degToRad(165);
+const NORTHERN_ARC_END = THREE.MathUtils.degToRad(375);
+const STAIR_AXES = Object.freeze([
+  Math.PI,
+  Math.PI * 1.5,
+  Math.PI * 2
 ]);
+const SMALL_PASSAGE_AXES = Object.freeze(
+  Array.from({ length: WALL_REGISTER.bays }, (_, bay) => bay * WALL_BAY_ANGLE)
+    .filter(axis => {
+      const arcAxis = axis < NORTHERN_ARC_START ? axis + Math.PI * 2 : axis;
+      if (arcAxis < NORTHERN_ARC_START - 1e-6 || arcAxis > NORTHERN_ARC_END + 1e-6) return false;
+      return !STAIR_AXES.some(stairAxis => {
+        const delta = Math.atan2(Math.sin(axis - stairAxis), Math.cos(axis - stairAxis));
+        return Math.abs(delta) <= WALL_BAY_ANGLE * 1.5 + 1e-6;
+      });
+    })
+);
 
 // First-storey groin/cross vaults over the clear passages between the three independent wall rings.
 // These are continuous shell panels, not freestanding arch frames or tunnel props.
@@ -39,7 +56,7 @@ function ellipsePoint(rx, ry, angle, y, normalOffset = 0) {
   return point;
 }
 
-function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerArch) {
+function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerArch, openingBayCount) {
   const vertices = [];
   const indices = [];
   const layerSize = (ANGULAR_STEPS + 1) * (RADIAL_STEPS + 1);
@@ -60,11 +77,19 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
   // coincide with the actual curved doorway intrados in both elevation and
   // plan, including the oblique east/west entrances.
   const pointOnVaultPlan = (u, t) => {
-    const width = THREE.MathUtils.lerp(innerWidth, outerWidth, t);
     const rx = THREE.MathUtils.lerp(innerFace.rx, outerFace.rx, t);
     const ry = THREE.MathUtils.lerp(innerFace.ry, outerFace.ry, t);
     const normalOffset = THREE.MathUtils.lerp(innerFace.normalOffset, outerFace.normalOffset, t);
     const tangentRadius = Math.hypot(rx * Math.sin(axis), ry * Math.cos(axis));
+    const doorwayWidth = THREE.MathUtils.lerp(innerWidth, outerWidth, t);
+    // Keep the arch-bearing width exact at both wall faces, then flare the
+    // left and right webs outward through the corridor. At mid-span each
+    // module reaches its full bay pitch (one bay for small doors, three for
+    // stair portals), so adjacent vaults meet edge-to-edge without changing
+    // either doorway's clear opening or arch angle.
+    const fullModuleWidth = tangentRadius * WALL_BAY_ANGLE * openingBayCount;
+    const lateralBlend = Math.sin(Math.PI * t);
+    const width = THREE.MathUtils.lerp(doorwayWidth, fullModuleWidth, lateralBlend);
     const localX = (u - 0.5) * width;
     const angleAt = axis + localX / tangentRadius;
     const point = ellipsePoint(rx, ry, angleAt, 0, normalOffset);
@@ -314,16 +339,16 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   webMaterial.side = THREE.DoubleSide;
   webMaterial.roughness = 0.98;
 
-  // Keep exactly one large doorway cross-vault: the north-facing passage
-  // between the middle and outer walls. Together with the two small
-  // vomitorium vaults below, this is the complete three-vault set.
-  // The source axis is 270 degrees; the group's half-turn places it at north.
-  const STAIR_AXES = Object.freeze([Math.PI * 1.5]);
+  // Populate the complete surviving northern middle-to-outer corridor.
+  // Large three-bay vaults sit over the three stair portals; every other
+  // one-bay doorway receives the small-vomitorium vault template. Their
+  // lateral webs flare to the bay pitch at corridor mid-span and meet their
+  // neighbours, while each wall bearing retains its exact original arch.
   const stairSpans = [
     { span: spans[1], innerRing: 1, outerRing: 2, label: "middle-to-outer" }
   ];
   const addVault = (span, axis, innerArch, outerArch, label, passageType, openingBayCount) => {
-    const built = createCrossVaultGeometry(span.inner, span.outer, axis, innerArch, outerArch);
+    const built = createCrossVaultGeometry(span.inner, span.outer, axis, innerArch, outerArch, openingBayCount);
     const shell = new THREE.Mesh(built.geometry, webMaterial);
     shell.name = `First storey | ${span.label} | ${label} | groin cross-vault shell`;
     shell.castShadow = true;
@@ -334,6 +359,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
       passageType,
       passageAxisRadians: axis,
       passageWidthBays: openingBayCount,
+      lateralConnection: "left and right webs flare from the exact doorway arch width to the full bay-module pitch at corridor mid-span, meeting adjacent vault modules edge-to-edge",
       doorwayOpeningWidths: { nearWall: innerArch.openingWidth, farWall: outerArch.openingWidth },
       vaultBearingWidths: { nearWall: innerArch.openingWidth, farWall: outerArch.openingWidth },
       bearingOverlapPerSide: BEARING_OVERLAP,
@@ -360,8 +386,9 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
       const outerArch = getFirstStoreyCardinalEntranceArchProfile(
         rings[outerRing].rx, rings[outerRing].ry, axis, { continuousBearingCourse: true }
       );
+      const cardinalLabel = ["east", "north", "west"][index];
       return addVault(span, axis, innerArch, outerArch,
-        ["west", "south", "east", "north"][index] + " " + label + " three-bay stair passage",
+        cardinalLabel + " " + label + " three-bay stair passage",
         "stair", 3);
     })
   );
@@ -374,11 +401,11 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
       rings[2].rx, rings[2].ry, axis, { standardOpeningRatio: 0.52, continuousBearingCourse: true }
     );
     return addVault(masterSpan, axis, innerArch, outerArch,
-      `small vomitorium ${index + 1}`, "small-vomitorium", 1);
+      `small doorway bay ${index + 1}`, "small-vomitorium", 1);
   });
 
   group.userData = {
-    construction: "exactly three groin cross-vault shells: one large north-facing main doorway vault between the middle and outer walls and two one-bay small-vomitorium vaults; every other passage remains open overhead",
+    construction: "continuous northern first-storey middle-to-outer cross-vault circulation: three large three-bay stair-portal vaults plus one small one-bay vault at every remaining doorway; lateral webs flare to adjacent bay-module edges and connect without widening the doorway intrados",
     storey: 1,
     shellThickness: WEB_THICKNESS,
     bearingOverlapPerSide: BEARING_OVERLAP,
@@ -390,15 +417,19 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     mainDoorwayVaultCount: stairVaults.length,
     stairPassageCount: stairVaults.length,
     smallPassageCount: smallVaults.length,
+    northernSurvivingArcDegrees: [165, 375],
+    lateralModulesMeetAtCorridorMidspan: true,
     openSouthernRuin: true,
     panelCount: stairVaults.length + smallVaults.length,
     passageCount: stairVaults.length + smallVaults.length,
     stairSpans: stairSpans.map(item => item.span.label),
     smallPassageSpan: masterSpan.label,
-    vaultType: "three smooth groin cross vaults with solid masonry top infill and recessed intrados masonry joints",
+    vaultType: "repeated smooth groin cross vaults with solid masonry top infill and recessed intrados masonry joints; one-bay and three-bay modules flare laterally to meet adjacent modules",
     doorwayOpeningsKeptClear: true,
     spans: spans.map(span => span.label),
-    smallPassageProfile: "one-bay standard open arch; middle-wall opening ratio 0.64 and outer-wall opening ratio 0.52; spring 5.26 m, rise 2.74 m"
+    smallPassageProfile: "one-bay standard open arch; middle-wall opening ratio 0.64 and outer-wall opening ratio 0.52; spring 5.26 m, rise 2.74 m",
+    stairPassageAxes: [...STAIR_AXES],
+    smallPassageAxes: [...SMALL_PASSAGE_AXES]
   };
   return group;
 }
