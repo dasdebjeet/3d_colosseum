@@ -118,8 +118,13 @@ export function buildFirstStoreyAnnularVaults(parent, materials, receivingDatum)
       const centre=bay*WALL_BAY_ANGLE;
       if(!isWithinSurvivingArc(centre)||isInSouthernLossSector(centre)) continue;
       if(passageBays.has(bay)){openings++;continue;}
-      const a0=Math.max(ARC_START,centre-WALL_BAY_ANGLE/2)+JOINT_GAP;
-      const a1=Math.min(ARC_END,centre+WALL_BAY_ANGLE/2)-JOINT_GAP;
+      // Keep seam bays in the same unwrapped angular interval as the
+      // surviving arc. Bays centred just east of 0° belong at 360°–375°;
+      // testing them as 0°–15° would pass the arc predicate but then fail
+      // the raw 165°–375° geometry clamp, silently dropping their shells.
+      const unwrappedCentre = centre < ARC_START ? centre + Math.PI * 2 : centre;
+      const a0=Math.max(ARC_START,unwrappedCentre-WALL_BAY_ANGLE/2)+JOINT_GAP;
+      const a1=Math.min(ARC_END,unwrappedCentre+WALL_BAY_ANGLE/2)-JOINT_GAP;
       if(a1<=a0) continue;
       const mesh=new THREE.Mesh(createAnnularBayGeometry(span.inner,span.outer,a0,a1),material);
       mesh.name="First storey | "+span.label+" | circumferential vault | bay "+(bay+1);
