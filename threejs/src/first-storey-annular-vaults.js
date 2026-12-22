@@ -158,6 +158,19 @@ function createGroinBayGeometry(inner, outer, axis, a0, a1) {
 }
 
 export function buildFirstStoreyAnnularVaults(parent, materials, receivingDatum) {
+  // The first-storey passage roof is intentionally limited to the three
+  // dedicated radial cross-vaults built by first-storey-radial-vault-webs.js.
+  // Do not populate the annular corridors with additional bay-by-bay vaults.
+  const group = new THREE.Group();
+  group.name = "First storey | open annular corridors | no additional cross-vaults";
+  group.userData = {
+    system: "open annular corridors",
+    vaultBayCount: 0,
+    construction: "left open; only the one main doorway vault and two small vomitorium vaults are retained"
+  };
+  parent.add(group);
+  return group;
+
   const group = new THREE.Group();
   group.name = "First storey | cross vaults between inner, middle and outer walls";
   group.rotation.y = Math.PI;
