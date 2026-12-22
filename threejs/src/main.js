@@ -928,12 +928,15 @@ function site() {
   buildInnerWallFoundation(innerWall, mats);
   buildOuterWallBase(outerWall, mats);
   middleWall = buildIntermediateArcade(outerFacade, mats, OUTER_RECEIVING_DATUM);
-  // Radial vault webs bridge all three wall rings, so they remain a shared
-  // structural connection system rather than belonging to one wall toggle.
+  // The middle-wall visibility layer owns every first-storey passage vault:
+  // both the four large stair portals and the two small vomitoria, across
+  // both annular spans. Reparent with attach() so the world-space placement
+  // is preserved while the Structure toggle no longer controls these shells.
   buildFirstStoreyRadialVaultWebs(wallConnectionVaults, mats, OUTER_RECEIVING_DATUM);
-  // Circumferential corridor vaults are physically part of the middle-wall
-  // assembly. Keep them under middleWall so Structure visibility cannot
-  // detach the wall's own annular corridors.
+  middleWall.attach(wallConnectionVaults);
+  wallConnectionVaults.userData.owner = "middleWall";
+  wallConnectionVaults.userData.visibilityOwner = "Middle Wall";
+  // Circumferential corridor vaults are also physically part of this wall.
   middleWall.add(annularVaults);
   annularVaults.userData.owner = "middleWall";
   annularVaults.userData.visibilityOwner = "Middle Wall";
