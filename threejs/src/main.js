@@ -95,6 +95,9 @@ scene.add(architecture, seating, structural);
 if (visualCapture) {
   window.__colosseumVisualCapture = {
     camera, controls, renderer, architecture, seating, caveaCourses, caveaAisles, structural, structuralVaults, radialSupports, southernInterior, outerFacade, outerWall, innerWall,
+    get firstStoreyArcades() { return structuralVaults.userData.firstStoreyArcades; },
+    get firstStoreyVaults() { return structuralVaults.userData.firstStoreyVaults; },
+    get upperStoreys() { return structuralVaults.userData.upperStoreys; },
     get middleWall() { return middleWall; },
     get groundMesh() { return groundMesh; },
     get hypogeum() { return hypogeum; },
