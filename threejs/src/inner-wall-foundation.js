@@ -1249,7 +1249,15 @@ function buildUpperStringcourse(
       geometry.computeBoundingBox();
       geometry.computeBoundingSphere();
       const faceMaterial = material.clone();
+      // Keep the long swept bearing cornice visually calm and inexpensive:
+      // the wall-face ashlar retains its masonry grain, but the broad exposed
+      // horizontal mouldings use the solid stone colour without a stretched
+      // 128px noise/bump map across the entire elliptical sweep.
+      faceMaterial.map = null;
+      faceMaterial.bumpMap = null;
+      faceMaterial.bumpScale = 0;
       faceMaterial.side = THREE.DoubleSide;
+      faceMaterial.needsUpdate = true;
       const entablature = new THREE.Mesh(geometry, faceMaterial);
       entablature.name = profiledBothFaces
         ? `Middle wall | continuous swept travertine entablature | face ${side < 0 ? "inner" : "outer"}`
