@@ -39,7 +39,8 @@ function addPassageFloor(group, name, start, end, tangent, material) {
   );
   mesh.name = name + " | continuous radial passage floor";
   mesh.position.copy(center);
-  mesh.rotation.y = Math.atan2(tangent.x, tangent.z);
+  const longitudinal = end.clone().sub(start).normalize();
+  mesh.rotation.y = Math.atan2(longitudinal.x, longitudinal.z);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   group.add(mesh);
@@ -56,7 +57,8 @@ function addPassageSidewalls(group, name, start, end, tangent, material) {
     );
     wall.name = name + (side < 0 ? " | left passage cheek" : " | right passage cheek");
     wall.position.copy(center).addScaledVector(tangent, side * (PASSAGE_WIDTH * 0.5 - 0.21));
-    wall.rotation.y = Math.atan2(tangent.x, tangent.z);
+    const longitudinal = end.clone().sub(start).normalize();
+    wall.rotation.y = Math.atan2(longitudinal.x, longitudinal.z);
     wall.castShadow = true;
     wall.receiveShadow = true;
     group.add(wall);
