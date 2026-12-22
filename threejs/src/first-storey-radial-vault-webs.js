@@ -5,7 +5,9 @@ import { getFirstStoreyCardinalEntranceArchProfile, getFirstStoreySmallPassageAr
 // Secondary small vomitoria are cut through the annular bearing rings at these
 // same two axes. Keep this register aligned with SMALL_VOMITORIA_ANGLES in
 // inner-structure.js; unlike the four cardinal stair portals, these are narrow passages.
-// The small vomitoria are registered on the north side of the wall system.\n// This vault group applies a half-turn, so use the corresponding source axes.\nconst SMALL_PASSAGE_AXES = Object.freeze([0.62 + Math.PI, 2.50 + Math.PI]);
+// The small vomitoria are registered on the north side of the wall system.
+// This vault group applies a half-turn, so use the corresponding source axes.
+const SMALL_PASSAGE_AXES = Object.freeze([0.62 + Math.PI, 2.50 + Math.PI]);
 
 // First-storey groin/cross vaults over the clear passages between the three independent wall rings.
 // These are continuous shell panels, not freestanding arch frames or tunnel props.
