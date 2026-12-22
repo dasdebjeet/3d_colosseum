@@ -57,7 +57,9 @@ const captureGroups = {
     "99-three-ring-radial-circulation-plan", "100-middle-outer-cross-vault-isolated",
     "101-middle-outer-cross-vault-integrated", "102-middle-outer-cross-vault-plan",
     "103-middle-outer-cross-vault-oblique", "104-middle-wall-open-annular-corridors",
-    "105-small-vomitorium-vault-east-north", "106-small-vomitorium-vault-west-north"]
+    "105-small-vomitorium-vault-east-north", "106-small-vomitorium-vault-west-north",
+    "107-small-vomitorium-east-underside", "108-small-vomitorium-west-underside",
+    "109-small-vomitorium-east-integrated-underside", "110-small-vomitorium-west-integrated-underside"]
 };
 const fullCapture = requestedGroups.includes("full");
 const expectedCaptureNames = fullCapture ? null : [...new Set([
@@ -816,6 +818,89 @@ try {
       await desktop.waitForTimeout(550);
       await capture(desktop, name,
         "Dedicated close oblique view of one small middle-to-outer vomitorium vault, showing its four corners, arch bearings and shell-to-wall fit");
+    }
+
+    // Inspect each small vault from directly below. Hide the flat top infill
+    // and the other two vaults so the intrados, groin line and doorway-edge
+    // continuity can be checked without the top slab masking the shell.
+    for (const [index, target] of [
+      [1, [66, 6.4, 48]],
+      [2, [-66, 6.4, 48]]
+    ]) {
+      await desktop.evaluate(({ index, target }) => {
+        const v = window.__colosseumVisualCapture;
+        v.architecture.visible = true;
+        v.seating.visible = false;
+        v.structural.visible = true;
+        v.structuralVaults.visible = false;
+        v.radialSupports.visible = false;
+        v.southernInterior.visible = false;
+        v.middleOuterCrossVault.visible = true;
+        v.innerWall.visible = false;
+        v.outerFacade.visible = false;
+        v.arena.visible = false;
+        v.podium.visible = false;
+        v.hypogeum.visible = false;
+        v.groundMesh.visible = false;
+        for (const child of v.middleOuterCrossVault.children) {
+          const matches = child.name.includes("small vomitorium " + index);
+          child.visible = matches && child.name.includes("groin cross-vault shell");
+        }
+        v.camera.up.set(0, 0, -1);
+        v.camera.fov = 32;
+        v.controls.enabled = false;
+        v.controls.target.set(...target);
+        v.camera.position.set(target[0], -10, target[2]);
+        v.camera.lookAt(...target);
+        v.controls.update();
+        v.camera.updateProjectionMatrix();
+        v.controls.dispatchEvent({ type: "change" });
+      }, { index, target });
+      await desktop.waitForTimeout(600);
+      await capture(desktop, index === 1 ? "107-small-vomitorium-east-underside" : "108-small-vomitorium-west-underside",
+        "Direct underside inspection of the isolated small vomitorium groin-vault intrados; top infill and neighbouring vaults hidden");
+    }
+
+    // Repeat the underside view with both receiving walls visible. This checks
+    // the shell-to-jamb and shell-to-springing transitions in their actual
+    // architectural context, not just as a floating isolated surface.
+    for (const [index, target] of [
+      [1, [66, 6.4, 48]],
+      [2, [-66, 6.4, 48]]
+    ]) {
+      await desktop.evaluate(({ index, target }) => {
+        const v = window.__colosseumVisualCapture;
+        v.architecture.visible = true;
+        v.seating.visible = false;
+        v.structural.visible = true;
+        v.structuralVaults.visible = false;
+        v.radialSupports.visible = false;
+        v.southernInterior.visible = false;
+        v.middleOuterCrossVault.visible = true;
+        v.innerWall.visible = true;
+        v.outerFacade.visible = true;
+        v.middleWall.visible = true;
+        v.outerWall.visible = true;
+        v.arena.visible = false;
+        v.podium.visible = false;
+        v.hypogeum.visible = false;
+        v.groundMesh.visible = false;
+        for (const child of v.middleOuterCrossVault.children) {
+          child.visible = child.name.includes("small vomitorium " + index);
+        }
+        v.camera.up.set(0, 0, -1);
+        v.camera.fov = 34;
+        v.controls.enabled = false;
+        v.controls.target.set(...target);
+        v.camera.position.set(target[0], -9, target[2]);
+        v.camera.lookAt(...target);
+        v.controls.update();
+        v.camera.updateProjectionMatrix();
+        v.controls.dispatchEvent({ type: "change" });
+      }, { index, target });
+      await desktop.waitForTimeout(650);
+      await capture(desktop, index === 1 ? "109-small-vomitorium-east-integrated-underside" : "110-small-vomitorium-west-integrated-underside",
+        "Underside view of one small vomitorium vault integrated with both receiving walls, showing actual arch-bearing and jamb transitions");
     }
 
     // Isolate the middle arcade pier feet from the radial vault ribs. This proves
