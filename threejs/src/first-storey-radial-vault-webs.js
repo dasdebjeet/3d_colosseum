@@ -314,7 +314,10 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     storey: 1,
     shellThickness: WEB_THICKNESS,
     passageClearLength: PASSAGE_CLEAR_LENGTH,
-    passageAxes: [MASTER_AXIS, ...SMALL_PASSAGE_AXES],
+    // Source axes are rotated by the group's half-turn into the wall register.
+    sourcePassageAxes: [MASTER_AXIS, ...SMALL_PASSAGE_AXES],
+    worldPassageAxes: [MASTER_AXIS + Math.PI, ...SMALL_PASSAGE_AXES.map(axis => axis + Math.PI)]
+      .map(axis => (axis % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2)),
     stairPassageCount: 1,
     smallPassageCount: smallVaults.length,
     openSouthernRuin: true,
