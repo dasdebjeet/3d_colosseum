@@ -72,7 +72,8 @@ const structural = new THREE.Group(); structural.name = "Structural system";
 const structuralVaults = new THREE.Group(); structuralVaults.name = "Annular galleries and radial vault webs";
 const radialSupports = new THREE.Group(); radialSupports.name = "Cavea radial support masonry";
 const southernInterior = new THREE.Group(); southernInterior.name = "Southern exposed radial structure";
-structural.add(structuralVaults, radialSupports, southernInterior);
+const wallConnectionVaults = new THREE.Group(); wallConnectionVaults.name = "First-storey radial barrel vaults connecting inner, middle and outer walls";
+structural.add(structuralVaults, radialSupports, southernInterior, wallConnectionVaults);
 const outerFacade = new THREE.Group(); outerFacade.name = "Outer wall assembly";
 // North is the complete architectural side (+Z). The source wall builders' 210°
 // surviving arc faces -Z, so rotate this shared parent by 180° to place both the
@@ -95,7 +96,7 @@ scene.add(architecture, seating, structural);
 // The groups are populated in-place by site(), so references remain valid.
 if (visualCapture) {
   window.__colosseumVisualCapture = {
-    camera, controls, renderer, architecture, seating, caveaCourses, caveaAisles, structural, structuralVaults, radialSupports, southernInterior, outerFacade, outerWall, innerWall,
+    camera, controls, renderer, architecture, seating, caveaCourses, caveaAisles, structural, structuralVaults, radialSupports, southernInterior, wallConnectionVaults, outerFacade, outerWall, innerWall,
     get firstStoreyArcades() { return structuralVaults.userData.firstStoreyArcades; },
     get firstStoreyVaults() { return structuralVaults.userData.firstStoreyVaults; },
     get upperStoreys() { return structuralVaults.userData.upperStoreys; },
@@ -919,7 +920,7 @@ function site() {
   middleWall = buildIntermediateArcade(outerFacade, mats, OUTER_RECEIVING_DATUM);
   // Vault webs belong to the structural system, not the middle-wall toggle.
   // This keeps isolated wall inspection free of projecting radial shell edges.
-  buildFirstStoreyRadialVaultWebs(structuralVaults, mats, OUTER_RECEIVING_DATUM);
+  buildFirstStoreyRadialVaultWebs(wallConnectionVaults, mats, OUTER_RECEIVING_DATUM);
   buildOuterFacadeFirstStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
   // The source 210° surviving arc faces -Z. The shared outerFacade parent
   // rotates it 180° so the complete outer and middle walls face project north (+Z).
