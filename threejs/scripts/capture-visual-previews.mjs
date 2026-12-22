@@ -35,7 +35,8 @@ const captureGroups = {
   "outer-wall": ["46-outer-wall-north", "47-outer-wall-north-east", "48-outer-wall-east",
     "49-outer-wall-south-east", "50-outer-wall-south", "51-outer-wall-south-west",
     "52-outer-wall-west", "53-outer-wall-north-west", "54-outer-wall-aerial",
-    "55-outer-wall-low", "56-outer-wall-top"],
+    "55-outer-wall-low", "56-outer-wall-top",
+    "82-outer-wall-pier-bases-north", "83-outer-wall-pier-base-oblique"],
   "middle-wall": ["57-middle-wall-north", "58-middle-wall-north-east", "59-middle-wall-east",
     "60-middle-wall-south-east", "61-middle-wall-south", "62-middle-wall-south-west",
     "63-middle-wall-west", "64-middle-wall-north-west", "65-middle-wall-aerial",
@@ -45,8 +46,7 @@ const captureGroups = {
     "74-middle-wall-pier-bases-south", "75-middle-wall-pier-bases-west",
     "76-middle-wall-pier-base-oblique", "77-middle-wall-only-side",
     "78-middle-wall-first-storey-plan", "79-outer-middle-first-storey-web-junction",
-    "80-middle-wall-pier-foot-no-plinths", "81-outer-middle-first-storey-entablature",
-    "82-outer-wall-pier-bases-north", "83-outer-wall-pier-base-oblique"]
+    "80-middle-wall-pier-foot-no-plinths", "81-outer-middle-first-storey-entablature"]
 };
 const fullCapture = requestedGroups.includes("full");
 const expectedCaptureNames = fullCapture ? null : [...new Set([
