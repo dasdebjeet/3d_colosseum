@@ -285,11 +285,12 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
   const pierTopY = options.continuousBearingCourse === true
     ? STORY_TOP - CROWN_COURSE_HEIGHT
     : STORY_TOP;
-  // The outer wall's four-course plinth occupies the full lower 1.80 m.
-  // Start its load-bearing pier shaft on top of that plinth instead of
-  // running the shaft through it (which concealed three of the four courses).
+  // The outer pier plinth is a visible one-metre architectural base above
+  // the finished annular floor. The foundation ring remains continuous
+  // beneath it, but no longer hides most of the moulded base courses.
+  const outerPierPlinthHeight = 1.00;
   const pierShaftBaseY = options.restoreFirstStoreyPierBase === true
-    ? RING_BASE_BOTTOM + 1.80
+    ? PANEL_BOTTOM + outerPierPlinthHeight
     : PANEL_BOTTOM;
   const pierHeight = pierTopY - pierShaftBaseY;
   const courseCount = 8;
@@ -361,15 +362,16 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
     // requested. The intermediate arcade and inner receiving wall retain
     // their uninterrupted shaft-to-foundation treatment.
     const baseCourses = [
-      // A restrained monumental pier plinth: the lower spread is only
-      // 12 cm proud on each face, then the mouldings step back in two
-      // clear stages before meeting the full-width pier shaft.
-      { label: "lower plinth spread", width: pierWidth + 0.24, depth: pierDepth + 0.24, height: 0.38 },
-      { label: "lower torus course", width: pierWidth + 0.16, depth: pierDepth + 0.16, height: 0.38 },
-      { label: "upper moulded course", width: pierWidth + 0.08, depth: pierDepth + 0.08, height: 0.42 },
-      { label: "shaft transition", width: pierWidth, depth: pierDepth, height: 0.62 }
+      // Four readable stepped courses above the finished floor: a broad
+      // plinth, two progressively recessed mouldings, and a flush shaft
+      // transition. Keep the projection restrained and identical in plan
+      // on all surviving outer-wall piers.
+      { label: "lower plinth spread", width: pierWidth + 0.36, depth: pierDepth + 0.36, height: 0.26 },
+      { label: "lower torus course", width: pierWidth + 0.24, depth: pierDepth + 0.24, height: 0.24 },
+      { label: "upper moulded course", width: pierWidth + 0.12, depth: pierDepth + 0.12, height: 0.22 },
+      { label: "shaft transition", width: pierWidth, depth: pierDepth, height: 0.28 }
     ];
-    let courseBottom = RING_BASE_BOTTOM;
+    let courseBottom = PANEL_BOTTOM;
     for (const course of baseCourses) {
       const mesh = new THREE.InstancedMesh(
         new THREE.BoxGeometry(course.width, course.height, course.depth),
@@ -385,7 +387,7 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
       mesh.userData = {
         type: "stepped first-storey travertine pier base course",
         count: supports.length,
-        construction: "monumental four-course stepped travertine plinth; 12 cm maximum projection beyond the pier footprint, reducing in two moulded stages into the full-width shaft"
+        construction: "one-metre-high visible four-course travertine plinth above the finished floor; 18 cm maximum projection beyond the pier footprint, reducing in three stages into the full-width shaft"
       };
       group.add(mesh);
       courseBottom += course.height;
@@ -556,7 +558,7 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
   // rings and capital, but carry the first-storey shaft down to the top of
   // its stepped pier base. This removes the exposed break above the plinth
   // without moving the imposts, arch springing or capital assembly.
-  const firstStoreyPierBaseTop = RING_BASE_BOTTOM + 1.80;
+  const firstStoreyPierBaseTop = PANEL_BOTTOM + 1.00;
   // The middle circulation arcade has no projecting pier plinths. Its engaged
   // columns therefore start directly at the finished floor datum; only walls
   // with a real first-storey base retain the historical plinth overlap.
