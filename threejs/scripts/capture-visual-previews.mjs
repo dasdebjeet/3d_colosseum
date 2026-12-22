@@ -694,10 +694,10 @@ try {
       v.hypogeum.visible = false;
       v.groundMesh.visible = false;
       v.camera.up.set(0, 0, -1);
-      v.camera.fov = 38;
+      v.camera.fov = 48;
       v.controls.enabled = false;
       v.controls.target.set(0, 5.0, 0);
-      v.camera.position.set(0, 190, 0);
+      v.camera.position.set(0, 235, 0);
       v.camera.lookAt(0, 5.0, 0);
       v.controls.update();
       v.camera.updateProjectionMatrix();
