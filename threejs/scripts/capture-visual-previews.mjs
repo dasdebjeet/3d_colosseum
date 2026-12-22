@@ -46,7 +46,9 @@ const captureGroups = {
   ],
   "cross-vaults": [
     "117-first-storey-cross-vaults-plan", "118-inner-middle-cross-vault-oblique",
-    "119-middle-outer-cross-vault-oblique", "120-cross-vaults-integrated-oblique"
+    "119-middle-outer-cross-vault-oblique", "120-cross-vaults-integrated-oblique", "121-north-stair-cross-vault-underside",
+    "122-east-stair-cross-vault-underside", "123-south-stair-cross-vault-underside",
+    "124-west-stair-cross-vault-underside", "125-stair-cross-vault-flat-crown"
   ]
 };
 const fullCapture = requestedGroups.includes("full");
@@ -288,10 +290,11 @@ try {
       v.hypogeum.visible = false;
       v.groundMesh.visible = false;
       for (const child of v.outerFacade.children) child.visible = child === v.middleWall || child === v.outerWall;
-      for (const child of v.structural.children) child.visible = child === v.structuralVaults;
+      for (const child of v.structural.children) child.visible = child === v.structuralVaults || child === v.middleOuterCrossVault;
       for (const child of v.structuralVaults.children) {
         child.visible = child.name === "First storey | cross vaults between inner, middle and outer walls";
       }
+      if (v.middleOuterCrossVault) v.middleOuterCrossVault.visible = true;
       v.controls.enabled = false;
       v.camera.up.set(0, 1, 0);
       v.camera.fov = 34;
@@ -332,6 +335,7 @@ try {
       v.innerWall.visible = true;
       for (const child of v.outerFacade.children) child.visible = true;
       for (const child of v.structuralVaults.children) child.visible = true;
+      for (const child of v.structural.children) child.visible = child === v.structuralVaults || child === v.middleOuterCrossVault;
       v.camera.position.set(72, 24, 118);
       v.controls.target.set(0, 5, 40);
       v.camera.lookAt(0, 5, 40);
@@ -339,7 +343,39 @@ try {
     });
     await desktop.waitForTimeout(400);
     await capture(desktop, "120-cross-vaults-integrated-oblique",
-      "Integrated oblique showing groin-vault bearings, radial cross-vaults, both wall rings and open passage throats");
+      "Integrated oblique showing groin-vault bearings, all four cardinal stair cross-vaults, both wall rings and open passage throats");
+
+    // Inspect each of the four principal stair vaults from below. These
+    // views expose the doorway-matched arch profiles and verify that all
+    // four radial stair routes receive their own cross-vault shell.
+    const stairViews = [
+      ["north", [0, 4.2, 82], [0, 7.0, 77]],
+      ["east", [90, 4.2, 0], [85, 7.0, 0]],
+      ["south", [0, 4.2, -82], [0, 7.0, -77]],
+      ["west", [-90, 4.2, 0], [-85, 7.0, 0]]
+    ];
+    for (const [direction, position, target] of stairViews) {
+      await desktop.evaluate(({ position, target }) => {
+        const v = window.__colosseumVisualCapture;
+        v.camera.position.set(...position);
+        v.controls.target.set(...target);
+        v.camera.lookAt(...target);
+        v.controls.update(); v.camera.updateProjectionMatrix(); v.controls.dispatchEvent({ type: "change" });
+      }, { position, target });
+      await desktop.waitForTimeout(350);
+      await capture(desktop, `12${["north","east","south","west"].indexOf(direction)+1}-${direction}-stair-cross-vault-underside`,
+        `Underside inspection of the ${direction} cardinal stairway groin cross-vault and its matched arched doorway bearings`);
+    }
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.camera.position.set(0, 38, 88);
+      v.controls.target.set(0, 9, 88);
+      v.camera.lookAt(0, 9, 88);
+      v.controls.update(); v.camera.updateProjectionMatrix(); v.controls.dispatchEvent({ type: "change" });
+    });
+    await desktop.waitForTimeout(350);
+    await capture(desktop, "125-stair-cross-vault-flat-crown",
+      "Raised oblique view showing the flat masonry crown blocks above the curved stair cross-vault shells");
   }
 
   if (requestedGroups.includes("middle-wall")) {
