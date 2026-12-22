@@ -69,13 +69,13 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
   // makeOpenArchPanel() defines its doorway intrados as an elliptical
   // half-arch: y = rise * sqrt(1 - (x / halfWidth)^2). Use that exact
   // profile at both wall bearings rather than the old shallow circular arc.
-  // Let the shell key slightly beyond each clear opening edge into the
-  // surrounding bearing masonry. The arch intrados remains unobstructed,
-  // while this positive bearing overlap prevents a visible side gap when
-  // the doorway is viewed obliquely.
-  const BEARING_OVERLAP_PER_SIDE = 0.22;
-  const innerWidth = innerArch.openingWidth + BEARING_OVERLAP_PER_SIDE * 2;
-  const outerWidth = outerArch.openingWidth + BEARING_OVERLAP_PER_SIDE * 2;
+  // The vault now shares the exact opening width at both bearing faces.
+  // The previous 220 mm overhang per side was exposed at the four corners
+  // because this shell terminates at the wall faces rather than continuing
+  // inside the wall thickness. The corrected local-axis alignment means
+  // that extra width is no longer needed to disguise the earlier offset.
+  const innerWidth = innerArch.openingWidth;
+  const outerWidth = outerArch.openingWidth;
   const innerRise = innerArch.rise;
   const outerRise = outerArch.rise;
   const ellipticalRise = (position, span, rise) => {
@@ -305,8 +305,8 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
       passageAxisRadians: axis,
       passageWidthBays: openingBayCount,
       doorwayOpeningWidths: { middle: innerArch.openingWidth, outer: outerArch.openingWidth },
-      vaultBearingWidths: { middle: innerArch.openingWidth + 0.44, outer: outerArch.openingWidth + 0.44 },
-      bearingOverlapPerSide: 0.22,
+      vaultBearingWidths: { middle: innerArch.openingWidth, outer: outerArch.openingWidth },
+      bearingOverlapPerSide: 0,
       doorwayArchRises: { middle: innerArch.rise, outer: outerArch.rise },
       springY: innerArch.springY,
       shellThickness: WEB_THICKNESS,
