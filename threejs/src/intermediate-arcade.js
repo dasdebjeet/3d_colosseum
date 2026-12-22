@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { buildInnerWallFirstStorey, createMiddleWallFootingMaterial, createMiddleWallPavingMaterial } from "./inner-wall-foundation.js";
 import { WALL_REGISTER } from "./wall-geometry-register.js";
+import { getFirstStoreyCardinalEntranceArchProfile } from "./inner-wall-foundation.js";
 
 // The middle wall uses the same completed first-storey assembly as the inner
 // receiving wall. Its continuous footing remains at the intermediate bearing
@@ -111,6 +112,13 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
 
   const rx = receivingDatum.rx + 10.5;
   const ry = receivingDatum.ry + 10.5;
+  // Match the stair-entrance arch dimensions to the outer wall exactly.
+  // Only the middle wall consumes this override; inner-wall geometry is unchanged.
+  const matchingOuterEntranceProfile = getFirstStoreyCardinalEntranceArchProfile(
+    receivingDatum.rx + 19.5,
+    receivingDatum.ry + 19.5,
+    0
+  );
   const wallDepth = 2.8;
   annularFooting(
     group, rx + wallDepth / 2, ry + wallDepth / 2,
@@ -168,6 +176,7 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
     profiledBothFaces: true,
     continuousBearingCourse: true,
     springerReveal: 0.02,
+    cardinalEntranceProfile: matchingOuterEntranceProfile,
     columnLabel: "Middle wall",
     storeyLabel: "middle-circulation-first-storey"
   });
