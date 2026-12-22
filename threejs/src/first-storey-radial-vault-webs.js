@@ -7,7 +7,9 @@ const WALL_CENTRELINE_OFFSETS = [1.5, 10.5, 19.5];
 const WALL_HALF_DEPTH = WALL_REGISTER.wallDepth / 2;
 const PASSAGE_CLEAR_WIDTH = 8.4;
 const WALL_ARCH_SPRING_Y = 4.26;
-const WALL_ARCH_RISE = 2.50;
+// Match the actual clear intrados crown in buildFirstStoreyArches:
+// STANDARD_RISE (2.50 m) plus the 0.24 m opening expansion.
+const WALL_ARCH_RISE = 2.74;
 // Radial vault web ends bear at the crowns of the annular arcade arches,
 // not at their springing imposts. All three first-storey rings share this
 // crown datum, so both radial spans meet the wall openings at one elevation.
