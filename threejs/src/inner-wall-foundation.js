@@ -32,6 +32,27 @@ const ENTRANCE_AXES = DOORWAY_AXES;
  * Both the wall opening and the connecting cross-vault consume this profile,
  * so the vault's bearing edge reproduces the doorway intrados exactly.
  */
+/**
+ * Shared profile for the narrow one-bay vomitoria in the first-storey arcade.
+ * Ratios are supplied by each receiving wall (middle and outer walls differ),
+ * matching the standard open-arch construction exactly.
+ */
+export function getFirstStoreySmallPassageArchProfile(rx, ry, axis, options = {}) {
+  const tangentRadius = Math.hypot(rx * Math.sin(axis), ry * Math.cos(axis));
+  const span = tangentRadius * BAY_ANGLE + 0.10;
+  const openingRatio = options.standardOpeningRatio ?? 0.52;
+  return Object.freeze({
+    span,
+    openingWidth: span * openingRatio + ARCH_OPENING_EXPANSION * 2,
+    springY: PANEL_BOTTOM + STANDARD_SPRING,
+    rise: STANDARD_RISE + ARCH_OPENING_EXPANSION,
+    panelBottomY: PANEL_BOTTOM,
+    panelTopY: options.continuousBearingCourse === true
+      ? STORY_TOP - CROWN_COURSE_HEIGHT
+      : STORY_TOP
+  });
+}
+
 export function getFirstStoreyCardinalEntranceArchProfile(rx, ry, axis, options = {}) {
   const tangentRadius = Math.hypot(rx * Math.sin(axis), ry * Math.cos(axis));
   const span = tangentRadius * BAY_ANGLE * 3 + 0.10;
