@@ -6,7 +6,10 @@ import { WALL_REGISTER, isInSouthernLossSector, DOORWAY_AXES, WALL_BAY_ANGLE } f
 const WALL_CENTRELINE_OFFSETS = [1.5, 10.5, 19.5];
 const WALL_HALF_DEPTH = WALL_REGISTER.wallDepth / 2;
 const PASSAGE_CLEAR_WIDTH = 8.4;
-const WALL_ARCH_SPRING_Y = 4.26;
+// Every first-storey wall starts at the raised ring-base top (Y = 1.0 m).
+// The arch spring is 4.26 m above that datum, not above world zero.
+const WALL_ARCH_BASE_Y = 1.0;
+const WALL_ARCH_SPRING_Y = WALL_ARCH_BASE_Y + 4.26;
 // Match the actual clear intrados crown in buildFirstStoreyArches:
 // STANDARD_RISE (2.50 m) plus the 0.24 m opening expansion.
 const WALL_ARCH_RISE = 2.74;
