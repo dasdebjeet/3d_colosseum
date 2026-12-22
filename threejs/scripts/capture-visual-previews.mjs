@@ -610,8 +610,8 @@ try {
     await capture(desktop, "79-outer-middle-first-storey-web-junction",
       "Isolated outer and middle first-storey walls with corridor floors; seating and radial structure hidden so wall junctions and crown bearings are visible without duplicated cavea geometry");
 
-    // Isolate the new radial barrel-vault shells, independently of the
-    // older inner-ring vault tiers and radial support masonry.
+    // Isolate the single middle-to-outer groin cross-vault independently of
+    // the inner-ring vault tiers and radial support masonry.
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;
       v.architecture.visible = true;
@@ -620,7 +620,7 @@ try {
       v.structuralVaults.visible = false;
       v.radialSupports.visible = false;
       v.southernInterior.visible = false;
-      v.wallConnectionVaults.visible = true;
+      v.middleOuterCrossVault.visible = true;
       v.innerWall.visible = false;
       v.outerFacade.visible = false;
       v.arena.visible = false;
@@ -641,11 +641,11 @@ try {
       v.controls.dispatchEvent({ type: "change" });
     });
     await desktop.waitForTimeout(600);
-    await capture(desktop, "100-first-storey-radial-vault-webs-isolated",
-      "Isolated first-storey radial barrel-vault shells showing the full radial run and matching arch profile");
+    await capture(desktop, "100-middle-outer-cross-vault-isolated",
+      "Isolated single groin cross-vault showing the shell, four groin arrises and perimeter archivolts");
 
-    // Integrated view: show all three receiving walls and the new radial
-    // barrel-vault shells together to inspect actual bearing engagement.
+    // Integrated view: show only the middle and outer receiving walls with
+    // the single groin cross-vault to inspect its bearing engagement.
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;
       v.architecture.visible = true;
@@ -654,7 +654,7 @@ try {
       v.structuralVaults.visible = false;
       v.radialSupports.visible = false;
       v.southernInterior.visible = false;
-      v.wallConnectionVaults.visible = true;
+      v.middleOuterCrossVault.visible = true;
       v.innerWall.visible = true;
       v.outerFacade.visible = true;
       v.middleWall.visible = true;
@@ -676,11 +676,11 @@ try {
       v.controls.dispatchEvent({ type: "change" });
     });
     await desktop.waitForTimeout(600);
-    await capture(desktop, "101-first-storey-radial-vault-webs-integrated",
-      "Integrated first-storey radial barrel vaults keyed into inner, middle and outer wall bearing lines");
+    await capture(desktop, "101-middle-outer-cross-vault-integrated",
+      "One groin cross-vault spanning the north passage between the middle and outer walls, with its two bearing ends visible");
 
-    // Exact plan check: vault panel centre axes should coincide with the
-    // integer 4.5-degree arch axes on all three concentric wall rings.
+    // Exact plan check: the single cross-vault should sit on the registered
+    // northern passage axis between the middle and outer wall rings.
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;
       v.architecture.visible = true;
@@ -689,7 +689,7 @@ try {
       v.structuralVaults.visible = false;
       v.radialSupports.visible = false;
       v.southernInterior.visible = false;
-      v.wallConnectionVaults.visible = true;
+      v.middleOuterCrossVault.visible = true;
       v.innerWall.visible = true;
       v.outerFacade.visible = true;
       v.middleWall.visible = true;
@@ -709,12 +709,11 @@ try {
       v.controls.dispatchEvent({ type: "change" });
     });
     await desktop.waitForTimeout(600);
-    await capture(desktop, "102-first-storey-radial-vault-arch-alignment-plan",
-      "Top-down alignment check: each radial vault bay is centred on the matching arch axis across inner, middle and outer walls");
+    await capture(desktop, "102-middle-outer-cross-vault-plan",
+      "Top-down check of the single northern cross-vault footprint and its alignment between the middle and outer walls");
 
-    // User-supplied oblique review angle: preserve the three-ring junction
-    // in the foreground and expose the vault intrados, wall arch springings,
-    // and radial direction in one repeatable side-oblique view.
+    // Oblique review angle: expose the cross-vault intrados, both wall
+    // springings and the radial passage direction in one repeatable view.
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;
       v.architecture.visible = true;
@@ -723,7 +722,7 @@ try {
       v.structuralVaults.visible = false;
       v.radialSupports.visible = false;
       v.southernInterior.visible = false;
-      v.wallConnectionVaults.visible = true;
+      v.middleOuterCrossVault.visible = true;
       v.innerWall.visible = true;
       v.outerFacade.visible = true;
       v.middleWall.visible = true;
@@ -743,11 +742,11 @@ try {
       v.controls.dispatchEvent({ type: "change" });
     });
     await desktop.waitForTimeout(700);
-    await capture(desktop, "103-first-storey-radial-vault-user-oblique",
-      "Repeatable oblique side view matching the user's supplied angle: inspect vault arch curvature, radial alignment and flush bearing into all three wall rings");
+    await capture(desktop, "103-middle-outer-cross-vault-oblique",
+      "Oblique side view of the single groin vault, showing its curved intrados, groin ribs and bearing against the middle and outer walls");
 
-    // Integrated annular-vault inspection: the shells follow the ellipse
-    // between the middle and outer walls, while radial passage throats remain open.
+    // Confirm the middle-wall annular corridors remain open overhead after
+    // removal of the old circumferential vault shells.
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;
       v.architecture.visible = true;
@@ -756,8 +755,8 @@ try {
       v.structuralVaults.visible = false;
       v.radialSupports.visible = false;
       v.southernInterior.visible = false;
-      v.wallConnectionVaults.visible = false;
-      v.annularVaults.visible = true;
+      v.middleOuterCrossVault.visible = false;
+      v.middleOuterCrossVault.visible = false;
       v.innerWall.visible = true;
       v.outerFacade.visible = true;
       v.middleWall.visible = true;
@@ -777,8 +776,8 @@ try {
       v.controls.dispatchEvent({ type: "change" });
     });
     await desktop.waitForTimeout(650);
-    await capture(desktop, "104-first-storey-annular-vaults-integrated",
-      "Integrated first-storey circumferential barrel vaults between the inner, middle and outer walls, with radial passage openings left clear");
+    await capture(desktop, "104-middle-wall-open-annular-corridors",
+      "Middle-wall annular corridors shown open overhead; no circumferential vault shells are present");
 
     // Isolate the middle arcade pier feet from the radial vault ribs. This proves
     // that the middle wall has no separate projecting base plinths while
