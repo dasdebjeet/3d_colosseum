@@ -48,8 +48,8 @@ const captureGroups = {
     "74-middle-wall-pier-bases-south", "75-middle-wall-pier-bases-west",
     "76-middle-wall-pier-base-oblique", "77-middle-wall-only-side",
     "78-middle-wall-first-storey-plan", "79-outer-middle-first-storey-web-junction",
-    "80-middle-wall-pier-foot-no-plinths", "81-outer-middle-first-storey-entablature"],
-  "three-ring-circulation": ["88-three-ring-radial-vault-junction", "89-annular-radial-circulation-plan"]
+    "80-middle-wall-pier-foot-no-plinths", "81-outer-middle-first-storey-entablature",
+    "88-three-ring-radial-vault-junction", "89-annular-radial-circulation-plan"]
 };
 const fullCapture = requestedGroups.includes("full");
 const expectedCaptureNames = fullCapture ? null : [...new Set([
