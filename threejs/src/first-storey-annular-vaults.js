@@ -170,7 +170,7 @@ export function buildFirstStoreyAnnularVaults(parent, materials, receivingDatum)
   group.userData={
     system:"first-storey circumferential annular corridors",
     spans:spans.map(s=>s.label),
-    construction:"repeated curved barrel-vault bays following the elliptical corridors; shallow recessed masonry joints; cardinal and secondary radial passage throats left open",
+    construction:"repeated elliptical barrel-vault bays with dressed tufa intrados, shallow recessed transverse and longitudinal masonry joints, and clear cardinal and secondary radial passage throats",
     survivingArcDegrees:[165,375],collapsedSouthernArcDegrees:150,
     springY:SPRING_Y,crownY:SPRING_Y+VAULT_RISE,
     vaultBayCount:count,radialPassageBayOpenings:openings
