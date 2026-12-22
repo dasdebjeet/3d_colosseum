@@ -112,7 +112,12 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
     const blockFraction = blockPosition - Math.floor(blockPosition);
     const blockDistance = Math.min(blockFraction, 1 - blockFraction) / blocksPerCourse;
     const blockGroove = Math.exp(-Math.pow(blockDistance / 0.009, 2));
-    const jointDepth = 0.032 * Math.max(courseGroove, blockGroove);
+    // Keep the masonry joints away from the doorway junctions. They
+    // fade completely into the arch bearing line so the removed perimeter
+    // pipes cannot leave a recessed seam or daylight slit at either jamb.
+    const edgeDistance = Math.min(u, 1 - u, t, 1 - t);
+    const edgeBlend = THREE.MathUtils.smoothstep(edgeDistance, 0, 0.055);
+    const jointDepth = 0.032 * Math.max(courseGroove, blockGroove) * edgeBlend;
     return point.addScaledVector(normal, -jointDepth);
   };
 
@@ -276,11 +281,12 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   topInfill.receiveShadow = true;
   group.add(topInfill);
 
-  // The exposed intrados now has shallow, staggered recessed masonry joints
-  // formed directly in the shell surface. No raised ribs, pipes, or trim.
+  // The exposed intrados has shallow staggered recessed masonry joints.
+  // They fade to zero at the arch-bearing edges, leaving continuous solid
+  // stone contact with both doorway profiles and no raised pipes or trim.
 
   masterVault.userData = {
-    construction: "single continuous shell with shallow staggered recessed masonry joints on the exposed intrados; no raised tube-like ribs, pipes, or edge trim",
+    construction: "single continuous shell with shallow staggered intrados joints that fade flush at doorway bearings; solid arch-edge contact with no raised pipes or trim",
     span: masterSpan.label,
     passageType: "stair",
     passageAxisRadians: MASTER_AXIS,
@@ -300,7 +306,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     groinArrisCount: 0,
     extradosGroinArrisCount: 0,
     perimeterArchivoltCount: 0,
-    perimeterBearingTreatment: "flush masonry shell edge; no raised pipe or trim",
+    perimeterBearingTreatment: "continuous flush masonry return at arch bearings; joints fade to zero at all shell edges; no raised pipe or trim",
     intradosMasonryJointCount: 8 * 12,
     extradosMasonryJointCount: 0,
     extradosBearingCount: 0,
