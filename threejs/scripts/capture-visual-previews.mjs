@@ -45,7 +45,8 @@ const captureGroups = {
     "74-middle-wall-pier-bases-south", "75-middle-wall-pier-bases-west",
     "76-middle-wall-pier-base-oblique", "77-middle-wall-only-side",
     "78-middle-wall-first-storey-plan", "79-outer-middle-first-storey-web-junction",
-    "80-middle-wall-pier-foot-no-plinths", "81-outer-middle-first-storey-entablature"]
+    "80-middle-wall-pier-foot-no-plinths", "81-outer-middle-first-storey-entablature",
+    "82-outer-wall-pier-bases-north", "83-outer-wall-pier-base-oblique"]
 };
 const fullCapture = requestedGroups.includes("full");
 const expectedCaptureNames = fullCapture ? null : [...new Set([
@@ -107,7 +108,7 @@ async function openPreview(page) {
 
 async function capture(page, name, description) {
   if (!shouldCapture(name)) return;
-  const viewportOnly = /^(02-section-cut|03-section-oblique|36-south-interior-structure|39-south-structural-inspection|40-north-structure-only|41-south-structure-only|07-cavea-tiers|08-radial-vaults-circulation|09-seating-substructure-detail|12-reference14-annular-circulation|13-reference14-seating-load|14-reference12-northern-vomitorium-seating|15-secondary-vomitoria-seating-exit|16-secondary-vomitoria-gallery-junction|17-secondary-vomitorium-inward-stair|10-plan-reference20|11-elevation-reference20|19-top-cardinal-stairs-both-layers|20-top-cardinal-stairs-seating-only|21-top-cardinal-stairs-structure-only|22-top-cardinal-stairs-both-hidden|23-cardinal-east-stair-junction|24-cardinal-north-stair-junction|25-cardinal-west-stair-junction|26-cardinal-south-stair-junction|27-hypogeum-plan|42-top-ring-base-junctions-structure-only|28-hypogeum-side-section|29-hypogeum-oblique|30-arena-hypogeum-section|31-arena-interior-view|43-inner-wall-north-elevation|44-inner-wall-interior-oblique|45-inner-wall-plan|69-outer-middle-wall-junction|70-outer-middle-wall-passage|71-outer-middle-wall-oblique|72-middle-wall-pier-bases-north|73-middle-wall-pier-bases-east|74-middle-wall-pier-bases-south|75-middle-wall-pier-bases-west|76-middle-wall-pier-base-oblique|77-middle-wall-only-side)$/.test(name);
+  const viewportOnly = /^(02-section-cut|03-section-oblique|36-south-interior-structure|39-south-structural-inspection|40-north-structure-only|41-south-structure-only|07-cavea-tiers|08-radial-vaults-circulation|09-seating-substructure-detail|12-reference14-annular-circulation|13-reference14-seating-load|14-reference12-northern-vomitorium-seating|15-secondary-vomitoria-seating-exit|16-secondary-vomitoria-gallery-junction|17-secondary-vomitorium-inward-stair|10-plan-reference20|11-elevation-reference20|19-top-cardinal-stairs-both-layers|20-top-cardinal-stairs-seating-only|21-top-cardinal-stairs-structure-only|22-top-cardinal-stairs-both-hidden|23-cardinal-east-stair-junction|24-cardinal-north-stair-junction|25-cardinal-west-stair-junction|26-cardinal-south-stair-junction|27-hypogeum-plan|42-top-ring-base-junctions-structure-only|28-hypogeum-side-section|29-hypogeum-oblique|30-arena-hypogeum-section|31-arena-interior-view|43-inner-wall-north-elevation|44-inner-wall-interior-oblique|45-inner-wall-plan|69-outer-middle-wall-junction|70-outer-middle-wall-passage|71-outer-middle-wall-oblique|72-middle-wall-pier-bases-north|73-middle-wall-pier-bases-east|74-middle-wall-pier-bases-south|75-middle-wall-pier-bases-west|76-middle-wall-pier-base-oblique|77-middle-wall-only-side|82-outer-wall-pier-bases-north|83-outer-wall-pier-base-oblique)$/.test(name);
   if (viewportOnly) {
     await page.locator("#viewport").screenshot({
       path: `${out}/${name}.png`,
@@ -190,6 +191,33 @@ try {
       await capture(desktop, ` ${String(46 + views.findIndex(view => view[0] === name)).padStart(2, "0")}-${fileName}`.trim(),
         `Isolated outer wall capture · ${name.replaceAll("-", " ")} view`);
     }
+    // Dedicated close-ups of the monumental outer pier plinths. Keep only
+    // the outer wall visible and frame the lower arcade at floor level.
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.camera.fov = 30;
+      v.controls.target.set(10, 1.15, 82);
+      v.camera.position.set(18, 9.5, 128);
+      v.camera.lookAt(10, 1.15, 82);
+      v.controls.update();
+      v.camera.updateProjectionMatrix();
+      v.controls.dispatchEvent({ type: "change" });
+    });
+    await desktop.waitForTimeout(350);
+    await capture(desktop, "82-outer-wall-pier-bases-north",
+      "Close north-east elevation of the isolated outer wall stepped pier plinths");
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.controls.target.set(28, 1.15, 78);
+      v.camera.position.set(78, 12, 118);
+      v.camera.lookAt(28, 1.15, 78);
+      v.controls.update();
+      v.camera.updateProjectionMatrix();
+      v.controls.dispatchEvent({ type: "change" });
+    });
+    await desktop.waitForTimeout(350);
+    await capture(desktop, "83-outer-wall-pier-base-oblique",
+      "Oblique close-up of the outer wall pier base transition from plinth to shaft");
   }
   if (!requestedGroups.includes("outer-wall") || requestedGroups.includes("integration")) {
     await capture(desktop, "01-exterior-front", "Full-HD viewport exterior camera, desktop");
