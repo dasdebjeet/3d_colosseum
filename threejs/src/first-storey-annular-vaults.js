@@ -28,16 +28,13 @@ function createAnnularBayGeometry(inner, outer, a0, a1) {
 
     // Annular vault: the barrel axis follows the ellipse. Its transverse
     // arch spans radially from one wall face to the next.
-    const edgeA = ellipsePoint(inner.rx + (outer.rx-inner.rx)*t,
-      inner.ry + (outer.ry-inner.ry)*t, a0, 0);
-    const edgeB = ellipsePoint(inner.rx + (outer.rx-inner.rx)*t,
-      inner.ry + (outer.ry-inner.ry)*t, a1, 0);
-    const chord = Math.max(0.001, edgeA.distanceTo(edgeB));
+    const innerEdge = ellipsePoint(inner.rx, inner.ry, angle, SPRING_Y);
+    const outerEdge = ellipsePoint(outer.rx, outer.ry, angle, SPRING_Y);
+    const chord = Math.max(0.001, innerEdge.distanceTo(outerEdge));
     const half = chord * 0.5;
     const radius = chord * chord / (8 * VAULT_RISE) + VAULT_RISE * 0.5;
-    const x = (t - 0.5) * Math.max(0.001, innerPointDistance(inner, outer, angle));
-    const edgeY = Math.sqrt(Math.max(0, radius * radius - half * half));
     const localX = (t - 0.5) * chord;
+    const edgeY = Math.sqrt(Math.max(0, radius * radius - half * half));
     const rise = Math.sqrt(Math.max(0, radius * radius - localX * localX)) - edgeY;
     point.y = SPRING_Y + rise;
     return point;
@@ -77,10 +74,6 @@ function createAnnularBayGeometry(inner, outer, a0, a1) {
   geometry.setAttribute("position",new THREE.Float32BufferAttribute(vertices,3));
   geometry.setIndex(indices); geometry.computeVertexNormals(); geometry.computeBoundingSphere();
   return geometry;
-}
-
-function innerPointDistance(inner, outer, angle) {
-  return ellipsePoint(inner.rx,inner.ry,angle,0).distanceTo(ellipsePoint(outer.rx,outer.ry,angle,0));
 }
 
 export function buildFirstStoreyAnnularVaults(parent, materials, receivingDatum) {
