@@ -92,6 +92,8 @@ jobs:
                 groups[inner-wall]=1
                 groups[middle-wall]=1
                 groups[outer-wall]=1 ;;
+              threejs/src/first-storey-radial-vault-webs.js)
+                groups[middle-wall]=1 ;;
               threejs/src/intermediate-arcade.js)
                 # The middle-wall partitions and their keyed outer-wall
                 # junctions are one inspection scope; capture both systems.
@@ -119,7 +121,7 @@ jobs:
                   groups[outer-wall]=1
                   main_classified=true
                 fi
-                if grep -Eq 'buildIntermediateArcade|outerFacade.rotation.y' <<< "$main_diff"; then
+                if grep -Eq 'buildIntermediateArcade|buildFirstStoreyRadialVaultWebs|outerFacade.rotation.y' <<< "$main_diff"; then
                   groups[middle-wall]=1
                   main_classified=true
                   if grep -q 'outerFacade.rotation.y' <<< "$main_diff"; then groups[outer-wall]=1; fi
@@ -136,10 +138,7 @@ jobs:
                 # integration set, never an automatic full-scene capture.
                 [[ "$main_classified" == true ]] || groups[integration]=1 ;;
               .github/workflows/threejs-preview.yml)
-                # Keep the two concentric outer arcades in the same review
-                # cycle; the inner receiving wall is outside this work scope.
-                groups[middle-wall]=1
-                groups[outer-wall]=1 ;;
+                groups[middle-wall]=1 ;;
               *) groups[integration]=1 ;;
             esac
           done <<< "$changed"
