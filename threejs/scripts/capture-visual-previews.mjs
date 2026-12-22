@@ -50,6 +50,7 @@ const captureGroups = {
     "78-middle-wall-first-storey-plan", "79-outer-middle-first-storey-web-junction",
     "100-first-storey-radial-vault-webs-isolated", "101-first-storey-radial-vault-webs-integrated",
     "102-first-storey-radial-vault-arch-alignment-plan",
+    "103-first-storey-radial-vault-user-oblique",
     "80-middle-wall-pier-foot-no-plinths", "81-outer-middle-first-storey-entablature",
     "88-three-ring-radial-vault-junction", "89-annular-radial-circulation-plan",
     "90-inner-middle-radial-vault-cutaway", "91-middle-outer-radial-vault-cutaway",
@@ -706,6 +707,40 @@ try {
     await desktop.waitForTimeout(600);
     await capture(desktop, "102-first-storey-radial-vault-arch-alignment-plan",
       "Top-down alignment check: each radial vault bay is centred on the matching arch axis across inner, middle and outer walls");
+
+    // User-supplied oblique review angle: preserve the three-ring junction
+    // in the foreground and expose the vault intrados, wall arch springings,
+    // and radial direction in one repeatable side-oblique view.
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.architecture.visible = true;
+      v.seating.visible = false;
+      v.structural.visible = true;
+      v.structuralVaults.visible = false;
+      v.radialSupports.visible = false;
+      v.southernInterior.visible = false;
+      v.wallConnectionVaults.visible = true;
+      v.innerWall.visible = true;
+      v.outerFacade.visible = true;
+      v.middleWall.visible = true;
+      v.outerWall.visible = true;
+      v.arena.visible = false;
+      v.podium.visible = false;
+      v.hypogeum.visible = false;
+      v.groundMesh.visible = false;
+      v.camera.up.set(0, 1, 0);
+      v.camera.fov = 40;
+      v.controls.enabled = false;
+      v.controls.target.set(76, 6.2, 72);
+      v.camera.position.set(126, 28, 116);
+      v.camera.lookAt(76, 6.2, 72);
+      v.controls.update();
+      v.camera.updateProjectionMatrix();
+      v.controls.dispatchEvent({ type: "change" });
+    });
+    await desktop.waitForTimeout(700);
+    await capture(desktop, "103-first-storey-radial-vault-user-oblique",
+      "Repeatable oblique side view matching the user's supplied angle: inspect vault arch curvature, radial alignment and flush bearing into all three wall rings");
 
     // Isolate the middle arcade pier feet from the radial vault ribs. This proves
     // that the middle wall has no separate projecting base plinths while
