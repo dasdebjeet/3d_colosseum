@@ -140,7 +140,6 @@ jobs:
                 # cycle; the inner receiving wall is outside this work scope.
                 groups[middle-wall]=1
                 groups[outer-wall]=1 ;;
-              threejs/scripts/capture-visual-previews.mjs)
               *) groups[integration]=1 ;;
             esac
           done <<< "$changed"
