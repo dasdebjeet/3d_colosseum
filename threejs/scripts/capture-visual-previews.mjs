@@ -195,10 +195,10 @@ try {
     // the outer wall visible and frame the lower arcade at floor level.
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;
-      v.camera.fov = 30;
-      v.controls.target.set(10, 1.15, 82);
-      v.camera.position.set(18, 9.5, 128);
-      v.camera.lookAt(10, 1.15, 82);
+      v.camera.fov = 24;
+      v.controls.target.set(10, 1.45, 82);
+      v.camera.position.set(15, 4.2, 124);
+      v.camera.lookAt(10, 1.45, 82);
       v.controls.update();
       v.camera.updateProjectionMatrix();
       v.controls.dispatchEvent({ type: "change" });
@@ -208,9 +208,9 @@ try {
       "Close north-east elevation of the isolated outer wall stepped pier plinths");
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;
-      v.controls.target.set(28, 1.15, 78);
-      v.camera.position.set(78, 12, 118);
-      v.camera.lookAt(28, 1.15, 78);
+      v.controls.target.set(28, 1.45, 78);
+      v.camera.position.set(68, 5.2, 112);
+      v.camera.lookAt(28, 1.45, 78);
       v.controls.update();
       v.camera.updateProjectionMatrix();
       v.controls.dispatchEvent({ type: "change" });
