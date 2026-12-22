@@ -132,44 +132,32 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   webMaterial.side = THREE.DoubleSide;
   webMaterial.roughness = 0.98;
 
-  // Wall openings are centred on integer bay axes (bay * 4.5°), not
-  // between them. Centre every vault panel on that same axis so its bearing
-  // edges and transverse crown register directly with the inner, middle and
-  // outer wall arches.
-  const entranceBaySet = new Set();
-  for (const axis of DOORWAY_AXES) {
-    const centreBay = Math.round(axis / WALL_BAY_ANGLE) % WALL_REGISTER.bays;
-    for (const offset of [-1, 0, 1]) {
-      entranceBaySet.add((centreBay + offset + WALL_REGISTER.bays) % WALL_REGISTER.bays);
-    }
-  }
-
+  // Each cardinal passage is a single three-bay opening through all wall
+  // rings. Build one continuous radial barrel vault across that full throat,
+  // rather than three narrow parallel strips that read as separate tunnels.
+  // The wall builders and annular-vault builder use the same bay-centred axes.
+  const passageHalfAngle = WALL_BAY_ANGLE * 1.5;
   let panelCount = 0;
-  let passageBayCount = 0;
+  let passageCount = 0;
   for (const span of spans) {
-    for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
-      const centre = bay * WALL_BAY_ANGLE;
-      const a0 = centre - WALL_BAY_ANGLE * 0.5 + JOINT_GAP;
-      const a1 = centre + WALL_BAY_ANGLE * 0.5 - JOINT_GAP;
-      if (isInSouthernLossSector(centre)) continue;
+    for (const axis of DOORWAY_AXES) {
+      // The southern loss sector remains open; no vault is fabricated across
+      // the collapsed south-western/southern infrastructure.
+      if (isInSouthernLossSector(axis)) continue;
 
-      // The annular corridor shells already roof every ordinary bay. Radial
-      // vault webs belong ONLY in the three-bay cardinal passage throats,
-      // where the annular shells deliberately stop. Generating radial webs
-      // in the remaining bays places a second, perpendicular vault in the
-      // same corridor volume and produces the visibly doubled ceiling.
-      if (!entranceBaySet.has(bay)) continue;
-      passageBayCount++;
-
+      const a0 = axis - passageHalfAngle + JOINT_GAP;
+      const a1 = axis + passageHalfAngle - JOINT_GAP;
       const geometry = createVaultWebGeometry(span.inner, span.outer, a0, a1);
       const web = new THREE.Mesh(geometry, webMaterial);
-      web.name = "First storey | " + span.label + " | radial vault web | bay " + (bay + 1);
+      web.name = "First storey | " + span.label + " | continuous three-bay radial vault";
       web.castShadow = true;
       web.receiveShadow = true;
       web.userData = {
-        construction: "radial barrel-vault shell with a circular-segment cross-section across one tangential bay, carried through the 6.2 m radial passage between facing wall surfaces",
+        construction: "single continuous radial barrel-vault shell spanning the full three-bay cardinal passage throat, carried through the 6.2 m radial passage between facing wall surfaces",
         span: span.label,
-        bay: bay + 1,
+        passageAxisRadians: axis,
+        passageWidthBays: 3,
+        passageAngularWidthDegrees: 13.5,
         innerBearing: { rx: span.inner.rx, ry: span.inner.ry },
         outerBearing: { rx: span.outer.rx, ry: span.outer.ry },
         springY: SPRING_Y,
@@ -179,11 +167,12 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
       };
       group.add(web);
       panelCount++;
+      passageCount++;
     }
   }
 
   group.userData = {
-    construction: "radial barrel-vault shells only across the cardinal three-bay passage throats; ordinary annular corridor bays are roofed exclusively by the circumferential vault shells, preventing intersecting duplicate ceilings",
+    construction: "one continuous radial barrel-vault shell across each surviving cardinal three-bay passage throat; ordinary annular corridor bays are roofed exclusively by circumferential vault shells, preventing intersecting duplicate ceilings and avoiding three narrow parallel passage tunnels",
     storey: 1,
     springY: SPRING_Y,
     wallArchCrownY: WALL_ARCH_SPRING_Y + WALL_ARCH_RISE,
@@ -193,7 +182,8 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     passageAxes: DOORWAY_AXES,
     openSouthernRuin: true,
     panelCount,
-    passageBayCount,
+    passageCount,
+    passageBayWidth: 3,
     spans: spans.map(span => span.label)
   };
   return group;
