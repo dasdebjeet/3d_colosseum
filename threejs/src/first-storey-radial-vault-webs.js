@@ -91,13 +91,10 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
     // angular bay pitch at corridor mid-span.
     const doorwayHalfAngle = doorwayWidth / (2 * tangentRadius);
     const moduleHalfAngle = WALL_BAY_ANGLE * openingBayCount * 0.5;
-    // Extend each module slightly past its nominal bay boundary. The
-    // neighbouring shell overlaps this same narrow strip, so a tiny
-    // floating-point or rasterization discrepancy cannot open a daylight
-    // slit when viewed from above. Keep the arch profile referenced to the
-    // nominal module edge so the overlap remains on the shared springing
-    // envelope rather than creating a raised lip.
-    const junctionOverlapAngle = THREE.MathUtils.degToRad(0.35);
+    // Adjacent modules terminate on the exact same angular boundary.
+    // No overlap allowance is used: both sides evaluate the shared boundary
+    // from the same bay pitch, so the welded meshes meet edge-to-edge.
+    const junctionOverlapAngle = 0;
     const lateralBlend = Math.sin(Math.PI * t);
     const halfAngle = THREE.MathUtils.lerp(
       doorwayHalfAngle,
@@ -417,10 +414,9 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   });
 
   // Assemble every northern module into one welded shell geometry and one
-  // continuous upper masonry geometry. The individual groin surfaces retain
-  // their doorway/stair profiles; the 0.35-degree bearing overlap above makes
-  // adjacent webs physically overlap instead of leaving raster-visible slits.
-  // Welding coincident vertices removes duplicate seams at exact junctions.
+  // continuous upper masonry geometry. Adjacent modules use the exact same
+  // bay-pitch boundary (zero overlap, zero intentional clearance); welding
+  // coincident vertices joins their shared edge without doubled geometry.
   const combinedShell = mergeVertices(mergeGeometries(shellGeometries, false));
   const combinedInfill = mergeVertices(mergeGeometries(infillGeometries, false));
   combinedShell.computeVertexNormals();
@@ -437,7 +433,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     moduleCount: moduleMetadata.length,
     modules: moduleMetadata,
     shellThickness: WEB_THICKNESS,
-    junctionOverlapDegrees: 0.35,
+    junctionOverlapDegrees: 0,
     continuous: true
   };
   group.add(continuousShell);
@@ -458,6 +454,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     storey: 1,
     shellThickness: WEB_THICKNESS,
     bearingOverlapPerSide: BEARING_OVERLAP,
+    lateralJunctionOverlapDegrees: 0,
     passageClearLength: PASSAGE_CLEAR_LENGTH,
     // Source axes are rotated by the group's half-turn into the wall register.
     sourcePassageAxes: [...stairSpans.flatMap(() => STAIR_AXES), ...SMALL_PASSAGE_AXES],
