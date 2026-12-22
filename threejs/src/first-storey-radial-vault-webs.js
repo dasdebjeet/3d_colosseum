@@ -90,7 +90,17 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
         let normal = du.cross(dt).normalize();
         if (!Number.isFinite(normal.y) || normal.lengthSq() < 1e-8) normal = new THREE.Vector3(0, 1, 0);
         if (normal.y < 0) normal.negate();
-        if (layer === 1) point.addScaledVector(normal, WEB_THICKNESS);
+        if (layer === 1) {
+          // The shell's finite-thickness offset becomes unstable exactly at
+          // the four perimeter corners where the two barrel profiles meet.
+          // Blend the offset direction toward vertical near the boundary,
+          // preserving a clean bearing edge while retaining normal thickness
+          // across the interior of each web.
+          const edgeDistance = Math.min(u, 1 - u, t, 1 - t);
+          const blend = THREE.MathUtils.smoothstep(edgeDistance, 0, 0.08);
+          normal.lerp(new THREE.Vector3(0, 1, 0), 1 - blend).normalize();
+          point.addScaledVector(normal, WEB_THICKNESS);
+        }
         vertices.push(point.x, point.y, point.z);
       }
     }
