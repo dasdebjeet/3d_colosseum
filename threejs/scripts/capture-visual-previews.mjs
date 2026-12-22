@@ -40,6 +40,7 @@ const captureGroups = {
     "84-outer-wall-pier-base-ground-closeup", "85-outer-wall-full-pier-plinth-front",
     "86-outer-wall-pier-plinth-side-junction", "87-outer-wall-pier-plinth-oblique-junction"],
   "middle-wall": [
+    "111-small-vomitorium-east-end-on-underside", "112-small-vomitorium-west-end-on-underside",
     "113-small-vomitorium-east-top", "114-small-vomitorium-west-top",
     "115-small-vomitorium-east-side", "116-small-vomitorium-west-side"
   ]
@@ -1022,7 +1023,14 @@ try {
         v.camera.up.set(0,1,0);
         v.camera.fov=27;
         v.controls.target.set(centre.x,centre.y,centre.z);
-        v.camera.position.set(centre.x+px*Math.max(16,span*1.5),centre.y+1.2,centre.z+pz*Math.max(34,span*1.65));
+        const sideDistance = Math.max(18, span * 1.5);
+        // Use one shared perpendicular offset. Unequal X/Z offsets skewed
+        // the supposed side elevation into a foreshortened oblique view.
+        v.camera.position.set(
+          centre.x + px * sideDistance,
+          centre.y + 1.2,
+          centre.z + pz * sideDistance
+        );
         v.camera.lookAt(centre.x,centre.y,centre.z);
         v.controls.update();
         v.camera.updateProjectionMatrix();
