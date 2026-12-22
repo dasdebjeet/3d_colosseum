@@ -917,7 +917,9 @@ function site() {
   buildInnerWallFoundation(innerWall, mats);
   buildOuterWallBase(outerWall, mats);
   middleWall = buildIntermediateArcade(outerFacade, mats, OUTER_RECEIVING_DATUM);
-  buildFirstStoreyRadialVaultWebs(middleWall, mats, OUTER_RECEIVING_DATUM);
+  // Vault webs belong to the structural system, not the middle-wall toggle.
+  // This keeps isolated wall inspection free of projecting radial shell edges.
+  buildFirstStoreyRadialVaultWebs(structuralVaults, mats, OUTER_RECEIVING_DATUM);
   buildOuterFacadeFirstStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
   // The source 210° surviving arc faces -Z. The shared outerFacade parent
   // rotates it 180° so the complete outer and middle walls face project north (+Z).
