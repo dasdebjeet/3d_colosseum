@@ -68,6 +68,10 @@ seating.add(caveaCourses, caveaAisles);
 // Restore the seating courses around the dedicated radial vomitoria openings.
 caveaCourses.visible = true;
 const structural = new THREE.Group(); structural.name = "Structural system";
+const structuralVaults = new THREE.Group(); structuralVaults.name = "Annular galleries and radial vault webs";
+const radialSupports = new THREE.Group(); radialSupports.name = "Cavea radial support masonry";
+const southernInterior = new THREE.Group(); southernInterior.name = "Southern exposed radial structure";
+structural.add(structuralVaults, radialSupports, southernInterior);
 const outerFacade = new THREE.Group(); outerFacade.name = "Outer wall assembly";
 // North is the complete architectural side (+Z). The source wall builders' 210°
 // surviving arc faces -Z, so rotate this shared parent by 180° to place both the
@@ -90,7 +94,7 @@ scene.add(architecture, seating, structural);
 // The groups are populated in-place by site(), so references remain valid.
 if (visualCapture) {
   window.__colosseumVisualCapture = {
-    camera, controls, renderer, architecture, seating, caveaCourses, caveaAisles, structural, outerFacade, outerWall, innerWall,
+    camera, controls, renderer, architecture, seating, caveaCourses, caveaAisles, structural, structuralVaults, radialSupports, southernInterior, outerFacade, outerWall, innerWall,
     get middleWall() { return middleWall; },
     get groundMesh() { return groundMesh; },
     get hypogeum() { return hypogeum; },
@@ -903,8 +907,9 @@ function site() {
   groundMesh=new THREE.Mesh(new THREE.CircleGeometry(132,160),mats.ground);
   groundMesh.name="Site | ground plane";
   groundMesh.rotation.x=-Math.PI/2; groundMesh.position.y=-.2; groundMesh.receiveShadow=true; architecture.add(groundMesh);
-  buildInnerStructure(structural, mats); buildRadialSupports(structural, mats);
-  buildSouthernInterior(structural, mats);
+  buildInnerStructure(structuralVaults, mats);
+  buildRadialSupports(radialSupports, mats);
+  buildSouthernInterior(southernInterior, mats);
   buildInnerWallFoundation(innerWall, mats);
   buildOuterWallBase(outerWall, mats);
   middleWall = buildIntermediateArcade(outerFacade, mats, OUTER_RECEIVING_DATUM);
