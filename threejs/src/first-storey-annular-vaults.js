@@ -12,8 +12,8 @@ const VAULT_RISE = 2.74;
 const SHELL_THICKNESS = 0.55;
 const ARC_START = THREE.MathUtils.degToRad(165);
 const ARC_END = THREE.MathUtils.degToRad(375);
-const ANGULAR_STEPS = 64;
-const RADIAL_STEPS = 64;
+const ANGULAR_STEPS = 48;
+const RADIAL_STEPS = 48;
 const JOINT_DEPTH = 0.018;
 
 function isWithinSurvivingArc(angle) {
@@ -60,25 +60,17 @@ function createGroinBayGeometry(inner, outer, axis, a0, a1) {
     return point;
   };
 
-  const normalAt = (u, t) => {
-    const du = surfacePoint(Math.min(1, u + 0.001), t).sub(surfacePoint(Math.max(0, u - 0.001), t));
-    const dt = surfacePoint(u, Math.min(1, t + 0.001)).sub(surfacePoint(u, Math.max(0, t - 0.001)));
-    let n = du.cross(dt);
-    if (!Number.isFinite(n.x) || !Number.isFinite(n.y) || !Number.isFinite(n.z) || n.lengthSq() < 1e-8) n.set(0, 1, 0);
-    else n.normalize();
-    if (n.y < 0) n.negate();
-    return n;
-  };
-
   const intradosPoint = (u, t) => {
-    const p = surfacePoint(u, t);
+    const point = surfacePoint(u, t);
     const course = Math.min(Math.abs(t - 0.25), Math.abs(t - 0.5), Math.abs(t - 0.75));
     const block = Math.min(Math.abs(u - 0.2), Math.abs(u - 0.4), Math.abs(u - 0.6), Math.abs(u - 0.8));
     const courseGroove = 1 - THREE.MathUtils.smoothstep(course, 0, 0.006);
     const blockGroove = 1 - THREE.MathUtils.smoothstep(block, 0, 0.006);
     const edgeBlend = THREE.MathUtils.smoothstep(Math.min(u, 1 - u, t, 1 - t), 0, 0.045);
-    p.addScaledVector(normalAt(u, t), -JOINT_DEPTH * Math.max(courseGroove, blockGroove) * edgeBlend);
-    return p;
+    // The grooves are shallow vertical recesses in this height-field shell;
+    // avoiding per-vertex normal estimation keeps the repeated bays light.
+    point.y -= JOINT_DEPTH * Math.max(courseGroove, blockGroove) * edgeBlend;
+    return point;
   };
 
   const vertices = [];
