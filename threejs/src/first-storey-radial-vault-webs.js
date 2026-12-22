@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import { WALL_REGISTER, isInSouthernLossSector, DOORWAY_AXES, WALL_BAY_ANGLE } from "./wall-geometry-register.js";
+import { WALL_REGISTER, WALL_BAY_ANGLE } from "./wall-geometry-register.js";
+import { getFirstStoreyCardinalEntranceArchProfile } from "./inner-wall-foundation.js";
 
 // Secondary small vomitoria are cut through the annular bearing rings at these
 // same two axes. Keep this register aligned with SMALL_VOMITORIA_ANGLES in
@@ -13,18 +14,9 @@ const WALL_HALF_DEPTH = WALL_REGISTER.wallDepth / 2;
 // Adjacent wall centrelines are 9.0 m apart; subtract both 1.4 m wall
 // half-depths to report the actual clear radial passage width.
 const PASSAGE_CLEAR_LENGTH = 9.0 - WALL_REGISTER.wallDepth;
-// Every first-storey wall starts at the raised ring-base top (Y = 1.0 m).
-// The arch spring is 4.26 m above that datum, not above world zero.
-const WALL_ARCH_BASE_Y = 1.0;
-const WALL_ARCH_SPRING_Y = WALL_ARCH_BASE_Y + 4.26;
-// Match the actual clear intrados crown in buildFirstStoreyArches:
-// STANDARD_RISE (2.50 m) plus the 0.24 m opening expansion.
-const WALL_ARCH_RISE = 2.74;
-// A straight radial passage runs outward through the wall rings. Its barrel
-// axis follows the radial direction; the arch cross-section spans one bay's
-// tangential width. Bearings terminate at the facing wall surfaces.
-const SPRING_Y = WALL_ARCH_SPRING_Y;
-const WEB_RISE = WALL_ARCH_RISE;
+// The vault imports the exact three-bay entrance profile from the wall
+// builder. The doorway, shell edge and archivolts therefore share one curve.
+const SPRING_Y = 1.0 + 4.26;
 const WEB_THICKNESS = 0.55; // extrados depth from the documented radial-vault section
 const ANGULAR_STEPS = 72;
 const RADIAL_STEPS = 48;
@@ -34,7 +26,7 @@ function ellipsePoint(rx, ry, angle, y) {
   return new THREE.Vector3(rx * Math.cos(angle), y, ry * Math.sin(angle));
 }
 
-function createCrossVaultGeometry(innerFace, outerFace, axis, a0, a1) {
+function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerArch) {
   const vertices = [];
   const indices = [];
   const layerSize = (ANGULAR_STEPS + 1) * (RADIAL_STEPS + 1);
@@ -55,18 +47,22 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, a0, a1) {
   ).normalize();
   tangentVector.addScaledVector(radialVector, -tangentVector.dot(radialVector)).normalize();
 
-  const chordWidth = face => ellipsePoint(face.rx, face.ry, a0, 0)
-    .distanceTo(ellipsePoint(face.rx, face.ry, a1, 0));
-  const innerWidth = chordWidth(innerFace);
-  const outerWidth = chordWidth(outerFace);
-
-  const circularRise = (position, span) => {
-    const half = span * 0.5;
-    const radius = span * span / (8 * WEB_RISE) + WEB_RISE * 0.5;
-    const x = (position - 0.5) * span;
-    const edgeY = Math.sqrt(Math.max(0, radius * radius - half * half));
-    return Math.sqrt(Math.max(0, radius * radius - x * x)) - edgeY;
+  // makeOpenArchPanel() defines its doorway intrados as an elliptical
+  // half-arch: y = rise * sqrt(1 - (x / halfWidth)^2). Use that exact
+  // profile at both wall bearings rather than the old shallow circular arc.
+  const innerWidth = innerArch.openingWidth;
+  const outerWidth = outerArch.openingWidth;
+  const innerRise = innerArch.rise;
+  const outerRise = outerArch.rise;
+  const ellipticalRise = (position, span, rise) => {
+    const normalized = (position - 0.5) * 2;
+    return rise * Math.sqrt(Math.max(0, 1 - normalized * normalized));
   };
+  // The longitudinal barrel uses the same arch aspect ratio as the doorway
+  // and spans only the clear radial distance between the wall faces.
+  const meanWidth = (innerWidth + outerWidth) * 0.5;
+  const meanRise = (innerRise + outerRise) * 0.5;
+  const longitudinalRise = passageLength * meanRise / meanWidth;
 
   // Two orthogonal circular barrels define the vault. Their upper envelope
   // creates four concave webs; the equality curve is the diagonal groin.
@@ -74,8 +70,9 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, a0, a1) {
   // between the wall faces, with a full arch profile at every perimeter edge.
   const surfacePoint = (u, t) => {
     const width = THREE.MathUtils.lerp(innerWidth, outerWidth, t);
-    const acrossWidth = circularRise(u, width);
-    const alongLength = circularRise(t, passageLength);
+    const rise = THREE.MathUtils.lerp(innerRise, outerRise, t);
+    const acrossWidth = ellipticalRise(u, width, rise);
+    const alongLength = ellipticalRise(t, passageLength, longitudinalRise);
     const centre = innerCentre.clone().addScaledVector(radialVector, passageLength * t);
     centre.addScaledVector(tangentVector, (u - 0.5) * width);
     centre.y = SPRING_Y + Math.max(acrossWidth, alongLength);
@@ -142,8 +139,9 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, a0, a1) {
           const mid = (lo + hi) * 0.5;
           const t = 0.5 + signT * mid;
           const width = THREE.MathUtils.lerp(innerWidth, outerWidth, t);
-          const across = circularRise(u, width);
-          const along = circularRise(t, passageLength);
+          const rise = THREE.MathUtils.lerp(innerRise, outerRise, t);
+          const across = ellipticalRise(u, width, rise);
+          const along = ellipticalRise(t, passageLength, longitudinalRise);
           // Along-profile height falls toward the perimeter. Move the
           // candidate toward the edge when it is still above the across arc.
           if (along > across) lo = mid;
@@ -197,11 +195,14 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   const MASTER_AXIS = Math.PI * 1.5;
   const MASTER_SPAN_INDEX = 1;
   const masterSpan = spans[MASTER_SPAN_INDEX];
-  const masterHalfAngle = WALL_BAY_ANGLE * 1.5;
-  const a0 = MASTER_AXIS - masterHalfAngle + JOINT_GAP;
-  const a1 = MASTER_AXIS + masterHalfAngle - JOINT_GAP;
+  const innerArch = getFirstStoreyCardinalEntranceArchProfile(
+    masterSpan.inner.rx, masterSpan.inner.ry, MASTER_AXIS, { continuousBearingCourse: true }
+  );
+  const outerArch = getFirstStoreyCardinalEntranceArchProfile(
+    masterSpan.outer.rx, masterSpan.outer.ry, MASTER_AXIS, { continuousBearingCourse: true }
+  );
   const { geometry, groinCurves, perimeterCurves } =
-    createCrossVaultGeometry(masterSpan.inner, masterSpan.outer, MASTER_AXIS, a0, a1);
+    createCrossVaultGeometry(masterSpan.inner, masterSpan.outer, MASTER_AXIS, innerArch, outerArch);
   const masterVault = new THREE.Mesh(geometry, webMaterial);
   masterVault.name = "First storey | middle-to-outer | north stair passage | groin cross-vault shell";
   masterVault.castShadow = true;
@@ -235,12 +236,13 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     passageType: "stair",
     passageAxisRadians: MASTER_AXIS,
     passageWidthBays: 3,
-    passageAngularWidthDegrees: THREE.MathUtils.radToDeg(a1 - a0),
+    doorwayOpeningWidths: { middle: innerArch.openingWidth, outer: outerArch.openingWidth },
+    doorwayArchRises: { middle: innerArch.rise, outer: outerArch.rise },
     innerBearing: { rx: masterSpan.inner.rx, ry: masterSpan.inner.ry },
     outerBearing: { rx: masterSpan.outer.rx, ry: masterSpan.outer.ry },
     springY: SPRING_Y,
-    wallArchCrownY: WALL_ARCH_SPRING_Y + WALL_ARCH_RISE,
-    crownRise: WEB_RISE,
+    wallArchCrownY: SPRING_Y + Math.max(innerArch.rise, outerArch.rise),
+    crownRise: longitudinalRise,
     vaultType: "single groin cross-vault with dressed groin arrises and perimeter archivolts",
     doorwayClearance: "one northern three-bay stair passage; no secondary passage vaults",
     shellThickness: WEB_THICKNESS,
@@ -257,8 +259,8 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     construction: "exactly one detailed groin cross-vault between the middle and outer walls; every other corridor and passage remains open overhead",
     storey: 1,
     springY: SPRING_Y,
-    wallArchCrownY: WALL_ARCH_SPRING_Y + WALL_ARCH_RISE,
-    crownRise: WEB_RISE,
+    wallArchCrownY: SPRING_Y + Math.max(innerArch.rise, outerArch.rise),
+    crownRise: longitudinalRise,
     shellThickness: WEB_THICKNESS,
     passageClearLength: PASSAGE_CLEAR_LENGTH,
     passageAxes: [MASTER_AXIS],
