@@ -74,8 +74,8 @@ const radialSupports = new THREE.Group(); radialSupports.name = "Cavea radial su
 const southernInterior = new THREE.Group(); southernInterior.name = "Southern exposed radial structure";
 const radialConnections = new THREE.Group(); radialConnections.name = "New first-storey radial vaulted passages";
 structural.add(structuralVaults, radialSupports, southernInterior);
-// First-storey wall-to-wall passages stay visible when the general structural layer is hidden.
-architecture.add(radialConnections);
+// Keep first-storey wall-to-wall passages at scene root so isolated wall views do not hide them.
+scene.add(radialConnections);
 const outerFacade = new THREE.Group(); outerFacade.name = "Outer wall assembly";
 // North is the complete architectural side (+Z). The source wall builders' 210°
 // surviving arc faces -Z, so rotate this shared parent by 180° to place both the
