@@ -106,3 +106,94 @@ function createVaultWebGeometry(innerFace, outerFace, a0, a1) {
   return geometry;
 }
 
+export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatum) {
+  const group = new THREE.Group();
+  group.name = "First storey | radial barrel vaults between inner, middle and outer walls";
+  // Middle and outer walls inherit this same half-turn from outerFacade.
+  // Apply it to the vaults as well, so their surviving northern bays meet
+  // the same wall bays instead of appearing on the opposite side of the rings.
+  group.rotation.y = Math.PI;
+  parent.add(group);
+
+  const rings = WALL_CENTRELINE_OFFSETS.map(offset => ({
+    rx: receivingDatum.rx + offset,
+    ry: receivingDatum.ry + offset
+  }));
+  const spans = [
+    { inner: { rx: rings[0].rx + WALL_HALF_DEPTH, ry: rings[0].ry + WALL_HALF_DEPTH },
+      outer: { rx: rings[1].rx - WALL_HALF_DEPTH, ry: rings[1].ry - WALL_HALF_DEPTH }, label: "Inner wall to middle wall" },
+    { inner: { rx: rings[1].rx + WALL_HALF_DEPTH, ry: rings[1].ry + WALL_HALF_DEPTH },
+      outer: { rx: rings[2].rx - WALL_HALF_DEPTH, ry: rings[2].ry - WALL_HALF_DEPTH }, label: "Middle wall to outer wall" }
+  ];
+  // Match the surrounding tufa masonry rather than using the dark generic
+  // concrete material; the vault should read as an integrated stone structure.
+  const webMaterial = materials.tufa.clone();
+  webMaterial.color.lerp(materials.pale.color, 0.10);
+  webMaterial.side = THREE.DoubleSide;
+  webMaterial.roughness = 0.98;
+
+  // Wall openings are centred on integer bay axes (bay * 4.5°), not
+  // between them. Centre every vault panel on that same axis so its bearing
+  // edges and transverse crown register directly with the inner, middle and
+  // outer wall arches.
+  const entranceBaySet = new Set();
+  for (const axis of DOORWAY_AXES) {
+    const centreBay = Math.round(axis / WALL_BAY_ANGLE) % WALL_REGISTER.bays;
+    for (const offset of [-1, 0, 1]) {
+      entranceBaySet.add((centreBay + offset + WALL_REGISTER.bays) % WALL_REGISTER.bays);
+    }
+  }
+
+  let panelCount = 0;
+  let passageBayCount = 0;
+  for (const span of spans) {
+    for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
+      const centre = bay * WALL_BAY_ANGLE;
+      const a0 = centre - WALL_BAY_ANGLE * 0.5 + JOINT_GAP;
+      const a1 = centre + WALL_BAY_ANGLE * 0.5 - JOINT_GAP;
+      if (isInSouthernLossSector(centre)) continue;
+
+      // Keep the same three-bay clear throat as the cardinal doorway arches
+      // on all three receiving walls; never let a shell cross a stair passage.
+      if (entranceBaySet.has(bay)) {
+        passageBayCount++;
+        continue;
+      }
+
+      const geometry = createVaultWebGeometry(span.inner, span.outer, a0, a1);
+      const web = new THREE.Mesh(geometry, webMaterial);
+      web.name = "First storey | " + span.label + " | radial vault web | bay " + (bay + 1);
+      web.castShadow = true;
+      web.receiveShadow = true;
+      web.userData = {
+        construction: "radial barrel-vault shell with a circular-segment cross-section across one tangential bay, carried through the 6.2 m radial passage between facing wall surfaces",
+        span: span.label,
+        bay: bay + 1,
+        innerBearing: { rx: span.inner.rx, ry: span.inner.ry },
+        outerBearing: { rx: span.outer.rx, ry: span.outer.ry },
+        springY: SPRING_Y,
+        wallArchCrownY: WALL_ARCH_SPRING_Y + WALL_ARCH_RISE,
+        crownRise: WEB_RISE,
+        shellThickness: WEB_THICKNESS
+      };
+      group.add(web);
+      panelCount++;
+    }
+  }
+
+  group.userData = {
+    construction: "radial barrel-vault shells following straight radial passages through the inner-middle and middle-outer wall rings; no freestanding tunnel frames",
+    storey: 1,
+    springY: SPRING_Y,
+    wallArchCrownY: WALL_ARCH_SPRING_Y + WALL_ARCH_RISE,
+    crownRise: WEB_RISE,
+    shellThickness: WEB_THICKNESS,
+    passageClearLength: PASSAGE_CLEAR_LENGTH,
+    passageAxes: DOORWAY_AXES,
+    openSouthernRuin: true,
+    panelCount,
+    passageBayCount,
+    spans: spans.map(span => span.label)
+  };
+  return group;
+}
