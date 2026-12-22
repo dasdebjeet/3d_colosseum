@@ -7,8 +7,6 @@ import { buildArenaSystem } from "./arena-system.js";
 import { buildInnerWallFoundation } from "./inner-wall-foundation.js";
 import { OUTER_RECEIVING_DATUM, WALL_REGISTER } from "./wall-geometry-register.js";
 import { buildIntermediateArcade } from "./intermediate-arcade.js";
-import { buildFirstStoreyRadialVaultWebs } from "./first-storey-radial-vault-webs.js";
-import { buildFirstStoreyAnnularVaults } from "./first-storey-annular-vaults.js";
 import { buildOuterFacadeFirstStorey } from "./outer-facade.js";
 
 // Three.js expects every BufferGeometry to expose a morphAttributes map.
@@ -73,9 +71,7 @@ const structural = new THREE.Group(); structural.name = "Structural system";
 const structuralVaults = new THREE.Group(); structuralVaults.name = "Annular galleries and radial vault webs";
 const radialSupports = new THREE.Group(); radialSupports.name = "Cavea radial support masonry";
 const southernInterior = new THREE.Group(); southernInterior.name = "Southern exposed radial structure";
-const wallConnectionVaults = new THREE.Group(); wallConnectionVaults.name = "First-storey radial barrel vaults connecting inner, middle and outer walls";
-const annularVaults = new THREE.Group(); annularVaults.name = "First-storey circumferential annular corridor vaults";
-structural.add(structuralVaults, radialSupports, southernInterior, wallConnectionVaults);
+structural.add(structuralVaults, radialSupports, southernInterior);
 const outerFacade = new THREE.Group(); outerFacade.name = "Outer wall assembly";
 // North is the complete architectural side (+Z). The source wall builders' 210°
 // surviving arc faces -Z, so rotate this shared parent by 180° to place both the
@@ -98,7 +94,7 @@ scene.add(architecture, seating, structural);
 // The groups are populated in-place by site(), so references remain valid.
 if (visualCapture) {
   window.__colosseumVisualCapture = {
-    camera, controls, renderer, architecture, seating, caveaCourses, caveaAisles, structural, structuralVaults, radialSupports, southernInterior, wallConnectionVaults, annularVaults, outerFacade, outerWall, innerWall,
+    camera, controls, renderer, architecture, seating, caveaCourses, caveaAisles, structural, structuralVaults, radialSupports, southernInterior, outerFacade, outerWall, innerWall,
     get firstStoreyArcades() { return structuralVaults.userData.firstStoreyArcades; },
     get firstStoreyVaults() { return structuralVaults.userData.firstStoreyVaults; },
     get upperStoreys() { return structuralVaults.userData.upperStoreys; },
@@ -925,19 +921,9 @@ function site() {
   buildInnerWallFoundation(innerWall, mats);
   buildOuterWallBase(outerWall, mats);
   middleWall = buildIntermediateArcade(outerFacade, mats, OUTER_RECEIVING_DATUM);
-  // The middle-wall visibility layer owns every first-storey passage vault:
-  // both the four large stair portals and the two small vomitoria, across
-  // both annular spans. Reparent with attach() so the world-space placement
-  // is preserved while the Structure toggle no longer controls these shells.
-  buildFirstStoreyRadialVaultWebs(wallConnectionVaults, mats, OUTER_RECEIVING_DATUM);
-  middleWall.attach(wallConnectionVaults);
-  wallConnectionVaults.userData.owner = "middleWall";
-  wallConnectionVaults.userData.visibilityOwner = "Middle Wall";
-  // Circumferential corridor vaults are also physically part of this wall.
-  middleWall.add(annularVaults);
-  annularVaults.userData.owner = "middleWall";
-  annularVaults.userData.visibilityOwner = "Middle Wall";
-  buildFirstStoreyAnnularVaults(annularVaults, mats, OUTER_RECEIVING_DATUM);
+  // The middle-wall annular corridors and radial passage throats are left
+  // completely open overhead. No radial cross-vault or circumferential
+  // corridor-vault shells are generated or attached to the middle wall.
   buildOuterFacadeFirstStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
   // The source 210° surviving arc faces -Z. The shared outerFacade parent
   // rotates it 180° so the complete outer and middle walls face project north (+Z).
