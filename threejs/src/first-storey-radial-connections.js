@@ -1,11 +1,11 @@
 import * as THREE from "three";
-import { WALL_REGISTER, OUTER_RECEIVING_DATUM } from "./wall-geometry-register.js";
+import { WALL_REGISTER } from "./wall-geometry-register.js";
 
 // New first-storey radial connections. These are independent passage structures,
 // not re-used radial-support partitions or the previous annular web builder.
 const PASSAGE_WIDTH = 3.0;
 const WALL_HALF_DEPTH = WALL_REGISTER.wallDepth / 2;
-const FLOOR_Y = WALL_REGISTER.seatStartY;
+const FLOOR_Y = 1.0;
 const FLOOR_THICKNESS = 0.42;
 const SPRING_Y = 4.18;
 const VAULT_RISE = 2.42;
@@ -13,19 +13,12 @@ const VAULT_THICKNESS = 0.42;
 const LONGITUDINAL_STEPS = 36;
 const ARCH_STEPS = 24;
 
-function registerEllipse(row) {
-  const t = row / WALL_REGISTER.rows;
-  const [ax, ay] = WALL_REGISTER.arena;
-  const [ox, oy] = WALL_REGISTER.outer;
-  const rx0 = ax + 3;
-  const ry0 = ay + 3;
-  const rx1 = ox - 8;
-  const ry1 = oy - 8;
-  const offset = row === 12 ? -1.25 : row === 24 ? 0 : row === 36 ? 1.25 : 0;
-  return {
-    rx: rx0 + (rx1 - rx0) * t + offset,
-    ry: ry0 + (ry1 - ry0) * t + offset
-  };
+function wallRadii(receivingDatum) {
+  return [
+    { rx: receivingDatum.rx + 1.5, ry: receivingDatum.ry + 1.5 },
+    { rx: receivingDatum.rx + 10.5, ry: receivingDatum.ry + 10.5 },
+    { rx: receivingDatum.rx + 19.5, ry: receivingDatum.ry + 19.5 }
+  ];
 }
 
 function ellipsePoint(rx, ry, angle, y) {
@@ -154,14 +147,13 @@ function isBrokenSouth(angle) {
   return degrees > 195 && degrees < 345;
 }
 
-export function buildFirstStoreyRadialConnections(parent, materials) {
+export function buildFirstStoreyRadialConnections(parent, materials, receivingDatum) {
   const group = new THREE.Group();
   group.name = "First storey | new radial vaulted wall-to-wall passages";
   parent.add(group);
 
-  const rings = [registerEllipse(12), registerEllipse(24), registerEllipse(36),
-    { rx: OUTER_RECEIVING_DATUM.rx + 19.5, ry: OUTER_RECEIVING_DATUM.ry + 19.5 }];
-  const labels = ["Inner wall to middle wall", "Middle wall to outer ring", "Outer ring to monumental façade"];
+  const rings = wallRadii(receivingDatum);
+  const labels = ["Inner wall to middle wall", "Middle wall to outer wall"];
   // Four cardinal wall openings are the shared first-storey radial routes.\n  const axes = [0, Math.PI / 2, Math.PI, Math.PI * 1.5];
 
   for (let span = 0; span < rings.length - 1; span++) {
@@ -202,6 +194,8 @@ export function buildFirstStoreyRadialConnections(parent, materials) {
 
   group.userData = {
     construction: "new radial passage geometry, authored independently of the former radial partition and vault builders",
+    receivingDatum: { rx: receivingDatum.rx, ry: receivingDatum.ry },
+    wallCentrelineOffsets: [1.5, 10.5, 19.5],
     wallConnections: labels,
     passageAxesRadians: axes,
     passageWidth: PASSAGE_WIDTH,
