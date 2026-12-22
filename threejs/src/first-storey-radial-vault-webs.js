@@ -126,12 +126,47 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, a0, a1) {
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
   geometry.computeBoundingSphere();
-  return geometry;
+
+  // Solve the true intersection of the two barrel profiles in each quadrant.
+  // These curves are the groin arrises; they are not approximate straight
+  // diagonals, so their ribs sit directly on the shell without floating.
+  const groinCurves = [];
+  for (const signU of [-1, 1]) {
+    for (const signT of [-1, 1]) {
+      const points = [];
+      for (let step = 0; step <= 32; step++) {
+        const q = step / 32;
+        const u = 0.5 + signU * 0.5 * q;
+        let lo = 0, hi = 0.5;
+        for (let iteration = 0; iteration < 32; iteration++) {
+          const mid = (lo + hi) * 0.5;
+          const t = 0.5 + signT * mid;
+          const width = THREE.MathUtils.lerp(innerWidth, outerWidth, t);
+          const across = circularRise(u, width);
+          const along = circularRise(t, passageLength);
+          // Along-profile height falls toward the perimeter. Move the
+          // candidate toward the edge when it is still above the across arc.
+          if (along > across) lo = mid;
+          else hi = mid;
+        }
+        const t = 0.5 + signT * ((lo + hi) * 0.5);
+        points.push(surfacePoint(u, t));
+      }
+      groinCurves.push(points);
+    }
+  }
+  const perimeterCurves = [
+    Array.from({ length: 49 }, (_, i) => surfacePoint(0, i / 48)),
+    Array.from({ length: 49 }, (_, i) => surfacePoint(1, i / 48)),
+    Array.from({ length: 49 }, (_, i) => surfacePoint(i / 48, 0)),
+    Array.from({ length: 49 }, (_, i) => surfacePoint(i / 48, 1))
+  ];
+  return { geometry, groinCurves, perimeterCurves };
 }
 
 export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatum) {
   const group = new THREE.Group();
-  group.name = "First storey | cross vaults above clear passages between inner, middle and outer walls";
+  group.name = "First storey | single middle-to-outer north passage groin cross-vault";
   // Middle and outer walls inherit this same half-turn from outerFacade.
   // Apply it to the vaults as well, so their surviving northern bays meet
   // the same wall bays instead of appearing on the opposite side of the rings.
@@ -155,23 +190,47 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   webMaterial.side = THREE.DoubleSide;
   webMaterial.roughness = 0.98;
 
-  // MASTER-VAULT PHASE: build one specimen only. Use the northern cardinal
-  // passage (after the shared half-turn) in the middle-to-outer wall span.
-  // Once this single vault is visually approved, the same geometry recipe
-  // will be instanced at the remaining registered passage locations.
+  // Exactly one vault is built: the northern cardinal passage in the
+  // middle-to-outer span. No other passage or inner-to-middle span receives
+  // a vault. The parent is the Structure layer (not outerFacade), so this
+  // group's half-turn aligns it with the two wall rings without double-rotation.
   const MASTER_AXIS = Math.PI * 1.5;
   const MASTER_SPAN_INDEX = 1;
   const masterSpan = spans[MASTER_SPAN_INDEX];
   const masterHalfAngle = WALL_BAY_ANGLE * 1.5;
   const a0 = MASTER_AXIS - masterHalfAngle + JOINT_GAP;
   const a1 = MASTER_AXIS + masterHalfAngle - JOINT_GAP;
-  const geometry = createCrossVaultGeometry(masterSpan.inner, masterSpan.outer, MASTER_AXIS, a0, a1);
+  const { geometry, groinCurves, perimeterCurves } =
+    createCrossVaultGeometry(masterSpan.inner, masterSpan.outer, MASTER_AXIS, a0, a1);
   const masterVault = new THREE.Mesh(geometry, webMaterial);
-  masterVault.name = "MASTER | First storey | middle-to-outer | north stair passage | groin cross vault";
+  masterVault.name = "First storey | middle-to-outer | north stair passage | groin cross-vault shell";
   masterVault.castShadow = true;
   masterVault.receiveShadow = true;
+  group.add(masterVault);
+
+  // Four raised groin arrises follow the actual intersection curves of the
+  // two barrel profiles. Four restrained perimeter archivolts reinforce the
+  // springing edges where the shell bears on the wall openings.
+  const ribMaterial = materials.pale.clone();
+  ribMaterial.color.lerp(materials.tufa.color, 0.16);
+  ribMaterial.roughness = 0.94;
+  const addRib = (points, name, radius) => {
+    const curve = new THREE.CatmullRomCurve3(points);
+    const ribGeometry = new THREE.TubeGeometry(curve, 48, radius, 8, false);
+    const rib = new THREE.Mesh(ribGeometry, ribMaterial);
+    rib.name = name;
+    rib.castShadow = true;
+    rib.receiveShadow = true;
+    group.add(rib);
+  };
+  groinCurves.forEach((points, index) =>
+    addRib(points, "Groin arris | dressed-stone rib " + (index + 1), 0.14)
+  );
+  perimeterCurves.forEach((points, index) =>
+    addRib(points, "Vault bearing edge | archivolt rib " + (index + 1), 0.105)
+  );
   masterVault.userData = {
-    construction: "single master specimen: two perpendicular circular barrel-vault profiles intersect to form four concave webs and diagonal groin arrises; perimeter arches align to the middle and outer wall passage openings",
+    construction: "single continuous groin shell formed by intersecting perpendicular circular barrel profiles; four raised groin arrises and four dressed perimeter archivolts reinforce its bearing edges",
     span: masterSpan.label,
     passageType: "stair",
     passageAxisRadians: MASTER_AXIS,
@@ -182,19 +241,20 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     springY: SPRING_Y,
     wallArchCrownY: WALL_ARCH_SPRING_Y + WALL_ARCH_RISE,
     crownRise: WEB_RISE,
-    vaultType: "groin cross vault",
-    doorwayClearance: "prototype only; verify the four perimeter arches and wall bearings before duplication",
+    vaultType: "single groin cross-vault with dressed groin arrises and perimeter archivolts",
+    doorwayClearance: "one northern three-bay stair passage; no secondary passage vaults",
     shellThickness: WEB_THICKNESS,
-    prototype: true
+    groinArrisCount: groinCurves.length,
+    perimeterArchivoltCount: perimeterCurves.length,
+    prototype: false
   };
-  group.add(masterVault);
   const panelCount = 1;
   const passageCount = 1;
   const stairPassageCount = 1;
   const smallPassageCount = 0;
 
   group.userData = {
-    construction: "single master groin cross-vault prototype; remaining passages intentionally left unvaulted until this specimen is visually approved",
+    construction: "exactly one detailed groin cross-vault between the middle and outer walls; every other corridor and passage remains open overhead",
     storey: 1,
     springY: SPRING_Y,
     wallArchCrownY: WALL_ARCH_SPRING_Y + WALL_ARCH_RISE,
@@ -209,7 +269,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     passageCount,
     passageBayWidth: 3,
     secondaryPassageAxes: SMALL_PASSAGE_AXES,
-    masterPrototypeOnly: true,
+    masterPrototypeOnly: false,
     masterSpan: masterSpan.label,
     vaultType: "groin cross vault",
     doorwayOpeningsKeptClear: true,
