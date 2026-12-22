@@ -197,114 +197,7 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
   topInfillGeometry.computeVertexNormals();
   topInfillGeometry.computeBoundingSphere();
 
-  // Solve the true intersection of the two barrel profiles in each quadrant.
-  // These curves are the groin arrises; they are not approximate straight
-  // diagonals, so their ribs sit directly on the shell without floating.
-  const groinCurves = [];
-  const extradosGroinCurves = [];
-  for (const signU of [-1, 1]) {
-    for (const signT of [-1, 1]) {
-      const points = [];
-      for (let step = 0; step <= 32; step++) {
-        const q = step / 32;
-        const u = 0.5 + signU * 0.5 * q;
-        let lo = 0, hi = 0.5;
-        for (let iteration = 0; iteration < 32; iteration++) {
-          const mid = (lo + hi) * 0.5;
-          const t = 0.5 + signT * mid;
-          const width = THREE.MathUtils.lerp(innerWidth, outerWidth, t);
-          const rise = THREE.MathUtils.lerp(innerRise, outerRise, t);
-          const across = ellipticalRise(u, width, rise);
-          const along = ellipticalRise(t, passageLength, longitudinalRise);
-          // Along-profile height falls toward the perimeter. Move the
-          // candidate toward the edge when it is still above the across arc.
-          if (along > across) lo = mid;
-          else hi = mid;
-        }
-        const t = 0.5 + signT * ((lo + hi) * 0.5);
-        points.push(surfacePoint(u, t));
-      }
-      groinCurves.push(points);
-      extradosGroinCurves.push(points.map(point => {
-        // Recover the sampled parameter pair from the same intersection
-        // solution so the upper arris lies exactly on the extrados.
-        const index = points.indexOf(point);
-        const q = index / 32;
-        const uAt = 0.5 + signU * 0.5 * q;
-        let loAt = 0, hiAt = 0.5;
-        for (let iteration = 0; iteration < 32; iteration++) {
-          const mid = (loAt + hiAt) * 0.5;
-          const tAt = 0.5 + signT * mid;
-          const widthAt = THREE.MathUtils.lerp(innerWidth, outerWidth, tAt);
-          const riseAt = THREE.MathUtils.lerp(innerRise, outerRise, tAt);
-          if (ellipticalRise(tAt, passageLength, longitudinalRise) >
-              ellipticalRise(uAt, widthAt, riseAt)) loAt = mid;
-          else hiAt = mid;
-        }
-        return extradosPoint(uAt, 0.5 + signT * ((loAt + hiAt) * 0.5));
-      }));
-    }
-  }
-  // One continuous perimeter path avoids four open-ended tubes meeting at
-  // corners (the source of visible gaps, spikes and shading glitches).
-  // Sample the analytic shell densely and traverse the boundary once.
-  const edgeSteps = 96;
-  const perimeterPoints = [];
-  for (let i = 0; i < edgeSteps; i++) perimeterPoints.push(surfacePoint(0, i / edgeSteps));
-  for (let i = 0; i < edgeSteps; i++) perimeterPoints.push(surfacePoint(i / edgeSteps, 1));
-  for (let i = 0; i < edgeSteps; i++) perimeterPoints.push(surfacePoint(1, 1 - i / edgeSteps));
-  for (let i = 0; i < edgeSteps; i++) perimeterPoints.push(surfacePoint(1 - i / edgeSteps, 0));
-  // Fillet each of the four parameter-space corners explicitly. A single
-  // closed Catmull-Rom spline through the sharp corners overshoots the shell
-  // boundary and creates pointed archivolt spikes. Keep the long edges on
-  // their sampled analytic curves and use a short quadratic blend at corners.
-  const roundedPerimeterPoints = [];
-  const cornerIndices = [0, edgeSteps, edgeSteps * 2, edgeSteps * 3];
-  const cornerTrim = 4;
-  const pointAt = index => perimeterPoints[(index + perimeterPoints.length) % perimeterPoints.length];
-  const appendCurveSamples = (curve, divisions) => {
-    const samples = curve.getPoints(divisions);
-    // Avoid duplicate join vertices; the final closed spline will provide
-    // one continuous tangent field around the entire perimeter.
-    roundedPerimeterPoints.push(...samples.slice(0, -1));
-  };
-  for (let corner = 0; corner < cornerIndices.length; corner++) {
-    const current = cornerIndices[corner];
-    let next = cornerIndices[(corner + 1) % cornerIndices.length];
-    if (next <= current) next += perimeterPoints.length;
-    const start = current + cornerTrim;
-    const end = next - cornerTrim;
-    const sidePoints = [];
-    for (let index = start; index <= end; index++) sidePoints.push(pointAt(index));
-    appendCurveSamples(new THREE.CatmullRomCurve3(sidePoints, false, "centripetal"), 64);
-    const entry = pointAt(end);
-    const control = pointAt(next);
-    const exit = pointAt(next + cornerTrim);
-    appendCurveSamples(new THREE.QuadraticBezierCurve3(entry, control, exit), 16);
-  }
-  // A single closed centripetal spline makes the white perimeter pipe
-  // tangent-continuous at all four rounded corners. The sampled corner
-  // fillets keep it inside the shell boundary and prevent overshoot/spikes.
-  const perimeterCurve = new THREE.CatmullRomCurve3(
-    roundedPerimeterPoints, true, "centripetal", 0.35
-  );
-  // Fine transverse masonry joints follow the actual intrados surface.
-  const webCourseCurves = [];
-  const extradosCourseCurves = [];
-  for (const t of [0.14, 0.28, 0.42, 0.58, 0.72, 0.86]) {
-    webCourseCurves.push(Array.from({ length: 65 }, (_, i) => surfacePoint(i / 64, t)));
-    extradosCourseCurves.push(Array.from({ length: 65 }, (_, i) => extradosPoint(i / 64, t)));
-  }
-  // Two end-bearing lines mark where the thick shell is seated into the
-  // middle- and outer-wall masonry. They follow the extrados profile and
-  // remain within the existing wall opening, not across the passage.
-  const extradosBearingCurves = [0, 1].map(t =>
-    Array.from({ length: 97 }, (_, i) => extradosPoint(i / 96, t))
-  );
-  return {
-    geometry, topInfillGeometry, groinCurves, extradosGroinCurves, perimeterCurve,
-    webCourseCurves, extradosCourseCurves, extradosBearingCurves, longitudinalRise
-  };
+  return { geometry, topInfillGeometry, longitudinalRise };
 }
 
 export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatum) {
@@ -346,10 +239,9 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   const outerArch = getFirstStoreyCardinalEntranceArchProfile(
     rings[2].rx, rings[2].ry, MASTER_AXIS, { continuousBearingCourse: true }
   );
-  const {
-    geometry, topInfillGeometry, groinCurves, extradosGroinCurves, perimeterCurve,
-    webCourseCurves, extradosCourseCurves, extradosBearingCurves, longitudinalRise
-  } = createCrossVaultGeometry(masterSpan.inner, masterSpan.outer, MASTER_AXIS, innerArch, outerArch);
+  const { geometry, topInfillGeometry, longitudinalRise } = createCrossVaultGeometry(
+    masterSpan.inner, masterSpan.outer, MASTER_AXIS, innerArch, outerArch
+  );
   const masterVault = new THREE.Mesh(geometry, webMaterial);
   masterVault.name = "First storey | middle-to-outer | north stair passage | groin cross-vault shell";
   masterVault.castShadow = true;
@@ -362,75 +254,11 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   topInfill.receiveShadow = true;
   group.add(topInfill);
 
-  // The diagonal groin arrises remain as subtle dressed-stone ribs. Keep the
-  // perimeter bearing edges flush with the masonry shell: no raised white
-  // archivolt/pipe around the outside silhouette.
-  const ribMaterial = materials.pale.clone();
-  ribMaterial.color.lerp(materials.tufa.color, 0.16);
-  ribMaterial.roughness = 0.94;
-  const addRib = (points, name, radius, closed = false) => {
-    // Centripetal interpolation prevents loops/overshoot on unevenly spaced
-    // groin samples. The perimeter archivolt uses its separately filleted path.
-    const curve = new THREE.CatmullRomCurve3(points, closed, "centripetal", 0.25);
-    const ribGeometry = new THREE.TubeGeometry(curve, closed ? 384 : 128, radius, 10, closed);
-    const rib = new THREE.Mesh(ribGeometry, ribMaterial);
-    rib.name = name;
-    rib.castShadow = true;
-    rib.receiveShadow = true;
-    group.add(rib);
-  };
-  groinCurves.forEach((points, index) =>
-    addRib(points, "Intrados groin arris | dressed-stone rib " + (index + 1), 0.14)
-  );
-  // The upper shell receives matching, slightly finer groin arrises. These
-  // expose the four-way crown geometry from above without adding a flat cap.
-  extradosGroinCurves.forEach((points, index) =>
-    addRib(points, "Extrados groin arris | upper masonry rib " + (index + 1), 0.085)
-  );
-
-  // Fine mortar joints divide each web into dressed-stone courses. These
-  // follow the shell parameterization exactly and are not structural ribs.
-  const jointMaterial = materials.tufa.clone();
-  jointMaterial.color.multiplyScalar(0.78);
-  jointMaterial.roughness = 1;
-  webCourseCurves.forEach((points, index) => {
-    const curve = new THREE.CatmullRomCurve3(points, false, "centripetal", 0.35);
-    const joint = new THREE.Mesh(
-      new THREE.TubeGeometry(curve, 96, 0.014, 5, false),
-      jointMaterial
-    );
-    joint.name = "Vault intrados | fine transverse masonry joint " + (index + 1);
-    joint.castShadow = false;
-    joint.receiveShadow = true;
-    group.add(joint);
-  });
-  extradosCourseCurves.forEach((points, index) => {
-    const curve = new THREE.CatmullRomCurve3(points, false, "centripetal", 0.35);
-    const joint = new THREE.Mesh(
-      new THREE.TubeGeometry(curve, 96, 0.012, 5, false),
-      jointMaterial
-    );
-    joint.name = "Vault extrados | upper masonry course joint " + (index + 1);
-    joint.castShadow = false;
-    joint.receiveShadow = true;
-    group.add(joint);
-  });
-  extradosBearingCurves.forEach((points, index) => {
-    const curve = new THREE.CatmullRomCurve3(points, false, "centripetal", 0.25);
-    const bearing = new THREE.Mesh(
-      new THREE.TubeGeometry(curve, 128, 0.075, 8, false),
-      ribMaterial
-    );
-    bearing.name = index === 0
-      ? "Extrados bearing arris | middle-wall springing"
-      : "Extrados bearing arris | outer-wall springing";
-    bearing.castShadow = true;
-    bearing.receiveShadow = true;
-    group.add(bearing);
-  });
+  // Keep the vault surfaces clean: no raised intrados/extrados ribs,
+  // perimeter archivolts, bearing pipes, or tube-based masonry joints.
 
   masterVault.userData = {
-    construction: "single continuous groin shell formed by intersecting perpendicular circular barrel profiles; diagonal groin arrises remain raised while perimeter bearing edges are flush with the masonry shell",
+    construction: "single continuous groin shell with smooth, uninterrupted intrados and extrados; all raised tube-like ribs and edge details removed",
     span: masterSpan.label,
     passageType: "stair",
     passageAxisRadians: MASTER_AXIS,
@@ -442,18 +270,18 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     springY: SPRING_Y,
     wallArchCrownY: SPRING_Y + Math.max(innerArch.rise, outerArch.rise),
     crownRise: longitudinalRise,
-    vaultType: "single groin cross-vault with dressed groin arrises and perimeter archivolts",
+    vaultType: "single smooth groin cross-vault without raised ribs, pipes, or archivolts",
     doorwayClearance: "one northern three-bay stair passage; no secondary passage vaults",
     shellThickness: WEB_THICKNESS,
     flatMasonryTopY: 13.0,
     topInfill: "solid masonry above the curved extrados, level with the first-storey wall crown",
-    groinArrisCount: groinCurves.length,
-    extradosGroinArrisCount: extradosGroinCurves.length,
+    groinArrisCount: 0,
+    extradosGroinArrisCount: 0,
     perimeterArchivoltCount: 0,
-    perimeterBearingTreatment: "flush masonry shell edge; no raised perimeter pipe",
-    intradosMasonryJointCount: webCourseCurves.length,
-    extradosMasonryJointCount: extradosCourseCurves.length,
-    extradosBearingCount: extradosBearingCurves.length,
+    perimeterBearingTreatment: "flush masonry shell edge; no raised pipe or trim",
+    intradosMasonryJointCount: 0,
+    extradosMasonryJointCount: 0,
+    extradosBearingCount: 0,
     surfaceSegments: { across: ANGULAR_STEPS, radial: RADIAL_STEPS },
     prototype: false
   };
