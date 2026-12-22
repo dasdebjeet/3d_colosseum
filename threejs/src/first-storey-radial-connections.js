@@ -3,12 +3,13 @@ import { WALL_REGISTER } from "./wall-geometry-register.js";
 
 // New first-storey radial connections. These are independent passage structures,
 // not re-used radial-support partitions or the previous annular web builder.
-const PASSAGE_WIDTH = 3.0;
+const PASSAGE_WIDTH = 2.90;
+const SIDEWALL_THICKNESS = 0.42;
 const WALL_HALF_DEPTH = WALL_REGISTER.wallDepth / 2;
 const FLOOR_Y = 1.0;
 const FLOOR_THICKNESS = 0.42;
 const SPRING_Y = 4.26;
-const VAULT_RISE = 2.42;
+const VAULT_RISE = 2.50;
 const VAULT_THICKNESS = 0.42;
 const LONGITUDINAL_STEPS = 36;
 const ARCH_STEPS = 24;
@@ -34,7 +35,7 @@ function addPassageFloor(group, name, start, end, tangent, material) {
   center.y = FLOOR_Y - FLOOR_THICKNESS * 0.5;
   const length = start.distanceTo(end);
   const mesh = new THREE.Mesh(
-    new THREE.BoxGeometry(PASSAGE_WIDTH, FLOOR_THICKNESS, length),
+    new THREE.BoxGeometry(PASSAGE_WIDTH + SIDEWALL_THICKNESS, FLOOR_THICKNESS, length),
     material
   );
   mesh.name = name + " | continuous radial passage floor";
@@ -52,11 +53,11 @@ function addPassageSidewalls(group, name, start, end, tangent, material) {
   center.y = FLOOR_Y + (SPRING_Y - FLOOR_Y) * 0.5;
   for (const side of [-1, 1]) {
     const wall = new THREE.Mesh(
-      new THREE.BoxGeometry(0.42, SPRING_Y - FLOOR_Y, length),
+      new THREE.BoxGeometry(SIDEWALL_THICKNESS, SPRING_Y - FLOOR_Y, length),
       material
     );
     wall.name = name + (side < 0 ? " | left passage cheek" : " | right passage cheek");
-    wall.position.copy(center).addScaledVector(tangent, side * (PASSAGE_WIDTH * 0.5 - 0.21));
+    wall.position.copy(center).addScaledVector(tangent, side * (PASSAGE_WIDTH * 0.5 + SIDEWALL_THICKNESS * 0.5));
     const longitudinal = end.clone().sub(start).normalize();
     wall.rotation.y = Math.atan2(longitudinal.x, longitudinal.z);
     wall.castShadow = true;
@@ -66,7 +67,6 @@ function addPassageSidewalls(group, name, start, end, tangent, material) {
 }
 
 function addBarrelVault(group, name, start, end, tangent, material) {
-  const longitudinal = end.clone().sub(start).normalize();
   const vertices = [];
   const indices = [];
   const layerSize = (LONGITUDINAL_STEPS + 1) * (ARCH_STEPS + 1);
@@ -86,10 +86,6 @@ function addBarrelVault(group, name, start, end, tangent, material) {
           .addScaledVector(tangent, lateral)
           .addScaledVector(longitudinal, 0);
         point.y = SPRING_Y + rise + normalOffset;
-        // Slightly taper the shell at both ends so its springing keys into
-        // the receiving wall reveals instead of stopping short of the wall.
-        const key = Math.sin(Math.PI * u) * 0.10;
-        point.addScaledVector(tangent, Math.sign(lateral || 1) * key);
         vertices.push(point.x, point.y, point.z);
       }
     }
