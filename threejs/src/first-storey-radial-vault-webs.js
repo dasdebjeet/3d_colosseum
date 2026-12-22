@@ -120,12 +120,12 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   // Move each bearing to the facing wall surface. The resulting clear span
   // is 9.0 m ring spacing minus 2.8 m of masonry = 6.2 m.
   const bearingRings = rings.map(ring => ({
-    innerFace: { rx: ring.rx + WALL_HALF_DEPTH, ry: ring.ry + WALL_HALF_DEPTH },
-    outerFace: { rx: ring.rx - WALL_HALF_DEPTH, ry: ring.ry - WALL_HALF_DEPTH }
+    innerFace: { rx: ring.rx - WALL_HALF_DEPTH, ry: ring.ry - WALL_HALF_DEPTH },
+    outerFace: { rx: ring.rx + WALL_HALF_DEPTH, ry: ring.ry + WALL_HALF_DEPTH }
   }));
   const spans = [
-    { inner: bearingRings[0].innerFace, outer: bearingRings[1].outerFace, label: "Inner wall to middle wall" },
-    { inner: bearingRings[1].innerFace, outer: bearingRings[2].outerFace, label: "Middle wall to outer wall" }
+    { inner: bearingRings[0].outerFace, outer: bearingRings[1].innerFace, label: "Inner wall to middle wall" },
+    { inner: bearingRings[1].outerFace, outer: bearingRings[2].innerFace, label: "Middle wall to outer wall" }
   ];
   // Match the surrounding tufa masonry rather than using the dark generic
   // concrete material; the vault should read as an integrated stone structure.
