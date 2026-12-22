@@ -151,12 +151,16 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
       groinCurves.push(points);
     }
   }
-  const perimeterCurves = [
-    Array.from({ length: 49 }, (_, i) => surfacePoint(0, i / 48)),
-    Array.from({ length: 49 }, (_, i) => surfacePoint(1, i / 48)),
-    Array.from({ length: 49 }, (_, i) => surfacePoint(i / 48, 0)),
-    Array.from({ length: 49 }, (_, i) => surfacePoint(i / 48, 1))
-  ];
+  // One continuous perimeter path avoids four open-ended tubes meeting at
+  // corners (the source of visible gaps, spikes and shading glitches).
+  // Sample the analytic shell densely and traverse the boundary once.
+  const edgeSteps = 96;
+  const perimeterPoints = [];
+  for (let i = 0; i < edgeSteps; i++) perimeterPoints.push(surfacePoint(0, i / edgeSteps));
+  for (let i = 0; i < edgeSteps; i++) perimeterPoints.push(surfacePoint(i / edgeSteps, 1));
+  for (let i = 0; i < edgeSteps; i++) perimeterPoints.push(surfacePoint(1, 1 - i / edgeSteps));
+  for (let i = 0; i < edgeSteps; i++) perimeterPoints.push(surfacePoint(1 - i / edgeSteps, 0));
+  const perimeterCurves = [perimeterPoints];
   // Fine transverse masonry joints follow the actual intrados surface.
   const webCourseCurves = [];
   for (const t of [0.14, 0.28, 0.42, 0.58, 0.72, 0.86]) {
@@ -218,9 +222,11 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   const ribMaterial = materials.pale.clone();
   ribMaterial.color.lerp(materials.tufa.color, 0.16);
   ribMaterial.roughness = 0.94;
-  const addRib = (points, name, radius) => {
-    const curve = new THREE.CatmullRomCurve3(points);
-    const ribGeometry = new THREE.TubeGeometry(curve, 48, radius, 8, false);
+  const addRib = (points, name, radius, closed = false) => {
+    // Centripetal interpolation prevents loops/overshoot on unevenly spaced
+    // groin samples; closed perimeter interpolation produces a seamless join.
+    const curve = new THREE.CatmullRomCurve3(points, closed, "centripetal", 0.25);
+    const ribGeometry = new THREE.TubeGeometry(curve, closed ? 384 : 128, radius, 10, closed);
     const rib = new THREE.Mesh(ribGeometry, ribMaterial);
     rib.name = name;
     rib.castShadow = true;
@@ -231,7 +237,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     addRib(points, "Groin arris | dressed-stone rib " + (index + 1), 0.14)
   );
   perimeterCurves.forEach((points, index) =>
-    addRib(points, "Vault bearing edge | archivolt rib " + (index + 1), 0.105)
+    addRib(points, "Vault bearing edge | continuous rounded archivolt", 0.105, true)
   );
 
   // Fine mortar joints divide each web into dressed-stone courses. These
