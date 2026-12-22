@@ -8,7 +8,7 @@ const VAULT_RISE = 2.74;
 const SHELL_THICKNESS = 0.42;
 const ARC_START = THREE.MathUtils.degToRad(165);
 const ARC_END = THREE.MathUtils.degToRad(375);
-const JOINT_GAP = 0.003; // 120–150 mm clear masonry joint between adjacent vault bays
+const JOINT_GAP = 0.00012; // 2–3 mm construction clearance; adjacent shells should read as continuous masonry
 
 function isWithinSurvivingArc(angle) {
   const fullTurn = Math.PI * 2;
@@ -21,7 +21,7 @@ function isWithinSurvivingArc(angle) {
     ? normalized >= start && normalized <= end
     : normalized >= start || normalized <= end;
 }
-const ANGULAR_STEPS = 4;
+const ANGULAR_STEPS = 12;
 const RADIAL_STEPS = 18;
 
 function ellipsePoint(rx, ry, angle, y) {
