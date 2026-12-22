@@ -925,12 +925,10 @@ function site() {
   buildInnerWallFoundation(innerWall, mats);
   buildOuterWallBase(outerWall, mats);
   middleWall = buildIntermediateArcade(outerFacade, mats, OUTER_RECEIVING_DATUM);
-  // Keep both annular corridors open; no additional bay-by-bay vaults are
-  // placed between the three wall rings.
+  // Keep both annular corridors open and complete their radial circulation
+  // with continuous groin cross-vaults between inner-middle and middle-outer
+  // walls. The vault builder matches each wall opening independently.
   buildFirstStoreyAnnularVaults(structuralVaults, mats, OUTER_RECEIVING_DATUM);
-  // Exactly three radial cross-vaults remain: one large north-facing main
-  // doorway vault between the middle and outer walls, plus two small
-  // vomitorium vaults. Each has a solid level masonry crown infill.
   middleOuterCrossVault = buildFirstStoreyRadialVaultWebs(structural, mats, OUTER_RECEIVING_DATUM);
   buildOuterFacadeFirstStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
   // The source 210° surviving arc faces -Z. The shared outerFacade parent
