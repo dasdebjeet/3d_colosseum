@@ -93,7 +93,8 @@ jobs:
                 groups[middle-wall]=1
                 groups[outer-wall]=1 ;;
               threejs/src/first-storey-radial-vault-webs.js)
-                groups[middle-wall]=1 ;;
+                groups[middle-wall]=1
+                groups[cross-vaults]=1 ;;
               threejs/src/first-storey-annular-vaults.js)
                 groups[cross-vaults]=1 ;;
               threejs/scripts/capture-visual-previews.mjs)
