@@ -1196,7 +1196,9 @@ function buildUpperStringcourse(
     const startAngle = THREE.MathUtils.degToRad(survivingArc?.[0] ?? 0);
     const endAngle = THREE.MathUtils.degToRad(survivingArc?.[1] ?? 360);
     const arcDegrees = Math.abs(endAngle - startAngle) * 180 / Math.PI;
-    const pathSegments = Math.max(320, Math.ceil(WALL_REGISTER.bays * 8 * arcDegrees / 360));
+    // Four samples per structural bay keep the elliptical sweep smooth
+    // while avoiding an unnecessarily dense shadow/render mesh.
+    const pathSegments = Math.max(160, Math.ceil(WALL_REGISTER.bays * 4 * arcDegrees / 360));
     const capTriangles = THREE.ShapeUtils.triangulateShape(profile, []);
     const profileCount = profile.length;
     const topY = PANEL_BOTTOM + STOREY_HEIGHT;
@@ -1252,12 +1254,14 @@ function buildUpperStringcourse(
       entablature.name = profiledBothFaces
         ? `Middle wall | continuous swept travertine entablature | face ${side < 0 ? "inner" : "outer"}`
         : "Outer wall | continuous swept travertine entablature";
-      entablature.castShadow = true;
+      // The cornice is a broad architectural trim; letting it cast a
+      // second full-ellipse shadow is costly and visually redundant.
+      entablature.castShadow = false;
       entablature.receiveShadow = true;
       entablature.userData = {
         type: "continuous swept moulded travertine entablature",
         construction: "single uninterrupted elliptical sweep with continuous ovolo, fascia, corona and cyma profile; capped only at the surviving-arc ends",
-        profileHeight: 0.98,
+        profileHeight: 1.30,
         pathSegments,
         profileVertices: profileCount,
         faceSide: side,
