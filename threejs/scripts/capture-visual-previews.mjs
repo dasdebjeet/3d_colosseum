@@ -615,13 +615,16 @@ try {
       const v = window.__colosseumVisualCapture;
       v.architecture.visible = true;
       v.seating.visible = false;
-      v.structural.visible = false;
+      v.structural.visible = true;
+      v.structuralVaults.visible = true;
+      v.radialSupports.visible = false;
+      v.southernInterior.visible = false;
       v.innerWall.visible = true;
       v.outerFacade.visible = true;
       for (const child of v.outerFacade.children) child.visible = child === v.middleWall || child === v.outerWall;
       v.middleWall.visible = true;
       v.outerWall.visible = false;
-      // Hide only the middle arcade wall panels; keep its new vault webs and floors.
+      // Hide the middle arcade face; inspect only the new structural vault webs.
       for (const child of v.middleWall.children) {
         if (child.name.includes("independent circulation arcade")) child.visible = false;
       }
@@ -641,7 +644,7 @@ try {
     });
     await desktop.waitForTimeout(600);
     await capture(desktop, "100-first-storey-radial-vault-webs-isolated",
-      "Inner-to-middle first-storey radial vault web cutaway, with the middle wall face hidden so the web's bearing edge is visible");
+      "Inner-to-middle first-storey radial vault web cutaway, with the middle wall face hidden and the structural vault layer isolated");
 
     // Integrated east-side view: the new vault webs must visibly bear between
     // the inner, middle and outer wall rings while the radial passage slots stay open.
@@ -649,7 +652,10 @@ try {
       const v = window.__colosseumVisualCapture;
       v.architecture.visible = true;
       v.seating.visible = false;
-      v.structural.visible = false;
+      v.structural.visible = true;
+      v.structuralVaults.visible = true;
+      v.radialSupports.visible = false;
+      v.southernInterior.visible = false;
       v.innerWall.visible = false;
       v.outerFacade.visible = true;
       v.middleWall.visible = true;
@@ -675,7 +681,7 @@ try {
     });
     await desktop.waitForTimeout(600);
     await capture(desktop, "101-first-storey-radial-vault-webs-integrated",
-      "Middle-to-outer first-storey radial vault web isolated with all wall faces hidden so the shell surface is unobstructed");
+      "Middle-to-outer first-storey radial vault web isolated with all wall faces hidden and the structural vault layer isolated");
 
     // Isolate the middle arcade pier feet from the radial vault ribs. This proves
     // that the middle wall has no separate projecting base plinths while
