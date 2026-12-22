@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { WALL_REGISTER } from "./wall-geometry-register.js";
+import { WALL_REGISTER, isInSouthernLossSector } from "./wall-geometry-register.js";
 
 // New first-storey radial connections. These are independent passage structures,
 // not re-used radial-support partitions or the previous annular web builder.
@@ -137,14 +137,12 @@ function addBarrelVault(group, name, start, end, tangent, material) {
   group.add(vault);
 }
 
-function isBrokenSouth(angle) {
-  const degrees = (THREE.MathUtils.radToDeg(angle) % 360 + 360) % 360;
-  return degrees > 195 && degrees < 345;
-}
-
 export function buildFirstStoreyRadialConnections(parent, materials, receivingDatum) {
   const group = new THREE.Group();
   group.name = "First storey | new radial vaulted wall-to-wall passages";
+  // Match the 180-degree parent rotation shared by the middle and outer walls.
+  // This keeps every new passage axis registered with the actual wall openings.
+  group.rotation.y = Math.PI;
   parent.add(group);
 
   const rings = wallRadii(receivingDatum);
@@ -158,7 +156,7 @@ export function buildFirstStoreyRadialConnections(parent, materials, receivingDa
     for (let axisIndex = 0; axisIndex < axes.length; axisIndex++) {
       const angle = axes[axisIndex];
       // Cardinal axes remain invariant under the shared 180-degree wall-parent rotation.
-      if (isBrokenSouth(angle)) continue;
+      if (isInSouthernLossSector(angle)) continue;
 
       const start = ellipsePoint(
         inner.rx + WALL_HALF_DEPTH - 0.12,
