@@ -155,69 +155,53 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   webMaterial.side = THREE.DoubleSide;
   webMaterial.roughness = 0.98;
 
-  // Cardinal stair portals use the shared three-bay opening. The two smaller
-  // vomitoria use the same axes as the cuts in the annular bearing walls, but
-  // retain their narrower clear width. Both types receive a true groin vault
-  // over each of the two inter-wall passage spans.
-  const passageSpecs = [
-    ...DOORWAY_AXES.map(axis => ({ axis, type: "stair", halfAngle: WALL_BAY_ANGLE * 1.5, widthBays: 3 })),
-    ...SMALL_PASSAGE_AXES.map(axis => ({ axis, type: "small-vomitorium", halfAngle: null, widthBays: 1 }))
-  ];
-  let panelCount = 0;
-  let passageCount = 0;
-  let stairPassageCount = 0;
-  let smallPassageCount = 0;
-  for (const span of spans) {
-    for (const passage of passageSpecs) {
-      const { axis, type } = passage;
-      // Keep the southern ruin open for the cardinal portals. The two
-      // secondary vomitoria are explicitly registered openings in the
-      // surviving inner bearing arcades and must remain connected.
-      if (type === "stair" && isInSouthernLossSector(axis)) continue;
-
-      const halfAngle = passage.halfAngle ?? Math.asin(Math.min(
-        0.99, 3.10 / Math.hypot(span.inner.rx * Math.sin(axis), span.inner.ry * Math.cos(axis))
-      ));
-      const a0 = axis - halfAngle + JOINT_GAP;
-      const a1 = axis + halfAngle - JOINT_GAP;
-      const geometry = createCrossVaultGeometry(span.inner, span.outer, axis, a0, a1);
-      const web = new THREE.Mesh(geometry, webMaterial);
-      web.name = "First storey | " + span.label + " | " + (type === "stair" ? "three-bay stair" : "small vomitorium") + " groin cross vault";
-      web.castShadow = true;
-      web.receiveShadow = true;
-      web.userData = {
-        construction: "two perpendicular circular barrel-vault profiles intersect to form four concave webs and diagonal groin arrises; the perimeter arches align with the matching wall passage openings",
-        span: span.label,
-        passageType: type,
-        passageAxisRadians: axis,
-        passageWidthBays: passage.widthBays,
-        passageAngularWidthDegrees: THREE.MathUtils.radToDeg(a1 - a0),
-        innerBearing: { rx: span.inner.rx, ry: span.inner.ry },
-        outerBearing: { rx: span.outer.rx, ry: span.outer.ry },
-        springY: SPRING_Y,
-        wallArchCrownY: WALL_ARCH_SPRING_Y + WALL_ARCH_RISE,
-        crownRise: WEB_RISE,
-        vaultType: "groin cross vault",
-        doorwayClearance: "all four perimeter arches remain clear and align with the corresponding annular-wall opening",
-        shellThickness: WEB_THICKNESS
-      };
-      group.add(web);
-      panelCount++;
-      passageCount++;
-      if (type === "stair") stairPassageCount++;
-      else smallPassageCount++;
-    }
-  }
+  // MASTER-VAULT PHASE: build one specimen only. Use the northern cardinal
+  // passage (after the shared half-turn) in the middle-to-outer wall span.
+  // Once this single vault is visually approved, the same geometry recipe
+  // will be instanced at the remaining registered passage locations.
+  const MASTER_AXIS = Math.PI * 1.5;
+  const MASTER_SPAN_INDEX = 1;
+  const masterSpan = spans[MASTER_SPAN_INDEX];
+  const masterHalfAngle = WALL_BAY_ANGLE * 1.5;
+  const a0 = MASTER_AXIS - masterHalfAngle + JOINT_GAP;
+  const a1 = MASTER_AXIS + masterHalfAngle - JOINT_GAP;
+  const geometry = createCrossVaultGeometry(masterSpan.inner, masterSpan.outer, MASTER_AXIS, a0, a1);
+  const masterVault = new THREE.Mesh(geometry, webMaterial);
+  masterVault.name = "MASTER | First storey | middle-to-outer | north stair passage | groin cross vault";
+  masterVault.castShadow = true;
+  masterVault.receiveShadow = true;
+  masterVault.userData = {
+    construction: "single master specimen: two perpendicular circular barrel-vault profiles intersect to form four concave webs and diagonal groin arrises; perimeter arches align to the middle and outer wall passage openings",
+    span: masterSpan.label,
+    passageType: "stair",
+    passageAxisRadians: MASTER_AXIS,
+    passageWidthBays: 3,
+    passageAngularWidthDegrees: THREE.MathUtils.radToDeg(a1 - a0),
+    innerBearing: { rx: masterSpan.inner.rx, ry: masterSpan.inner.ry },
+    outerBearing: { rx: masterSpan.outer.rx, ry: masterSpan.outer.ry },
+    springY: SPRING_Y,
+    wallArchCrownY: WALL_ARCH_SPRING_Y + WALL_ARCH_RISE,
+    crownRise: WEB_RISE,
+    vaultType: "groin cross vault",
+    doorwayClearance: "prototype only; verify the four perimeter arches and wall bearings before duplication",
+    shellThickness: WEB_THICKNESS,
+    prototype: true
+  };
+  group.add(masterVault);
+  const panelCount = 1;
+  const passageCount = 1;
+  const stairPassageCount = 1;
+  const smallPassageCount = 0;
 
   group.userData = {
-    construction: "groin cross-vaults over both the four cardinal stair passages and the two secondary small-vomitorium passages; each vault is formed by two perpendicular barrel profiles with four concave webs and diagonal groin arrises",
+    construction: "single master groin cross-vault prototype; remaining passages intentionally left unvaulted until this specimen is visually approved",
     storey: 1,
     springY: SPRING_Y,
     wallArchCrownY: WALL_ARCH_SPRING_Y + WALL_ARCH_RISE,
     crownRise: WEB_RISE,
     shellThickness: WEB_THICKNESS,
     passageClearLength: PASSAGE_CLEAR_LENGTH,
-    passageAxes: [...DOORWAY_AXES, ...SMALL_PASSAGE_AXES],
+    passageAxes: [MASTER_AXIS],
     stairPassageCount,
     smallPassageCount,
     openSouthernRuin: true,
@@ -225,6 +209,8 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     passageCount,
     passageBayWidth: 3,
     secondaryPassageAxes: SMALL_PASSAGE_AXES,
+    masterPrototypeOnly: true,
+    masterSpan: masterSpan.label,
     vaultType: "groin cross vault",
     doorwayOpeningsKeptClear: true,
     spans: spans.map(span => span.label)
