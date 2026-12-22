@@ -26,6 +26,7 @@ permissions:
 
 jobs:
   previews:
+    if: github.event_name != 'push' || !startsWith(github.event.head_commit.message || '', 'docs:')
     name: Generate inspectable southern reference previews
     runs-on: ubuntu-24.04
     timeout-minutes: 5
