@@ -355,10 +355,13 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
     // requested. The intermediate arcade and inner receiving wall retain
     // their uninterrupted shaft-to-foundation treatment.
     const baseCourses = [
-      { label: "lower spread", width: pierWidth + 0.10, depth: pierDepth + 0.10, height: 0.46 },
-      { label: "lower moulding", width: pierWidth + 0.06, depth: pierDepth + 0.06, height: 0.44 },
-      { label: "upper moulding", width: pierWidth + 0.02, depth: pierDepth + 0.02, height: 0.40 },
-      { label: "shaft transition", width: pierWidth, depth: pierDepth, height: 0.50 }
+      // A restrained monumental pier plinth: the lower spread is only
+      // 12 cm proud on each face, then the mouldings step back in two
+      // clear stages before meeting the full-width pier shaft.
+      { label: "lower plinth spread", width: pierWidth + 0.24, depth: pierDepth + 0.24, height: 0.38 },
+      { label: "lower torus course", width: pierWidth + 0.16, depth: pierDepth + 0.16, height: 0.38 },
+      { label: "upper moulded course", width: pierWidth + 0.08, depth: pierDepth + 0.08, height: 0.42 },
+      { label: "shaft transition", width: pierWidth, depth: pierDepth, height: 0.62 }
     ];
     let courseBottom = RING_BASE_BOTTOM;
     for (const course of baseCourses) {
@@ -376,7 +379,7 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
       mesh.userData = {
         type: "stepped first-storey travertine pier base course",
         count: supports.length,
-        construction: "compact four-course dressed-stone base, with only a restrained 5 cm maximum projection beyond the pier footprint"
+        construction: "monumental four-course stepped travertine plinth; 12 cm maximum projection beyond the pier footprint, reducing in two moulded stages into the full-width shaft"
       };
       group.add(mesh);
       courseBottom += course.height;
@@ -544,7 +547,7 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
   // rings and capital, but carry the first-storey shaft down to the top of
   // its stepped pier base. This removes the exposed break above the plinth
   // without moving the imposts, arch springing or capital assembly.
-  const firstStoreyPierBaseTop = RING_BASE_BOTTOM + 0.46 + 0.34 + 0.30 + 0.70;
+  const firstStoreyPierBaseTop = RING_BASE_BOTTOM + 1.80;
   // The middle circulation arcade has no projecting pier plinths. Its engaged
   // columns therefore start directly at the finished floor datum; only walls
   // with a real first-storey base retain the historical plinth overlap.
