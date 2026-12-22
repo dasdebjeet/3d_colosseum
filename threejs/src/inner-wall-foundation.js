@@ -1118,8 +1118,11 @@ function buildUpperStringcourse(
     const course = new THREE.Mesh(geometry, bearingMaterial);
     course.position.y = PANEL_BOTTOM + STOREY_HEIGHT;
     course.name = `Wall | ${storeyLabel} continuous travertine crown bearing course`;
-    course.castShadow = true;
-    course.receiveShadow = true;
+    // The crown is a broad, uninterrupted bearing surface. Shadow-map
+    // self-intersections from the adjacent pier/arch geometry create false
+    // broken stone patches across its top, so keep this course unshadowed.
+    course.castShadow = false;
+    course.receiveShadow = false;
     course.userData = {
       type: "continuous annular travertine crown bearing course",
       height,
