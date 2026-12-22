@@ -192,10 +192,16 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
   // closed Catmull-Rom spline through the sharp corners overshoots the shell
   // boundary and creates pointed archivolt spikes. Keep the long edges on
   // their sampled analytic curves and use a short quadratic blend at corners.
-  const perimeterCurve = new THREE.CurvePath();
+  const roundedPerimeterPoints = [];
   const cornerIndices = [0, edgeSteps, edgeSteps * 2, edgeSteps * 3];
   const cornerTrim = 4;
   const pointAt = index => perimeterPoints[(index + perimeterPoints.length) % perimeterPoints.length];
+  const appendCurveSamples = (curve, divisions) => {
+    const samples = curve.getPoints(divisions);
+    // Avoid duplicate join vertices; the final closed spline will provide
+    // one continuous tangent field around the entire perimeter.
+    roundedPerimeterPoints.push(...samples.slice(0, -1));
+  };
   for (let corner = 0; corner < cornerIndices.length; corner++) {
     const current = cornerIndices[corner];
     let next = cornerIndices[(corner + 1) % cornerIndices.length];
@@ -204,13 +210,18 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
     const end = next - cornerTrim;
     const sidePoints = [];
     for (let index = start; index <= end; index++) sidePoints.push(pointAt(index));
-    perimeterCurve.add(new THREE.CatmullRomCurve3(sidePoints, false, "centripetal"));
+    appendCurveSamples(new THREE.CatmullRomCurve3(sidePoints, false, "centripetal"), 64);
     const entry = pointAt(end);
     const control = pointAt(next);
     const exit = pointAt(next + cornerTrim);
-    perimeterCurve.add(new THREE.QuadraticBezierCurve3(entry, control, exit));
+    appendCurveSamples(new THREE.QuadraticBezierCurve3(entry, control, exit), 16);
   }
-  perimeterCurve.autoClose = false;
+  // A single closed centripetal spline makes the white perimeter pipe
+  // tangent-continuous at all four rounded corners. The sampled corner
+  // fillets keep it inside the shell boundary and prevent overshoot/spikes.
+  const perimeterCurve = new THREE.CatmullRomCurve3(
+    roundedPerimeterPoints, true, "centripetal", 0.35
+  );
   // Fine transverse masonry joints follow the actual intrados surface.
   const webCourseCurves = [];
   const extradosCourseCurves = [];
