@@ -94,12 +94,34 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
   const extradosPoint = (u, t) =>
     surfacePoint(u, t).addScaledVector(surfaceNormal(u, t), WEB_THICKNESS);
 
+  // Shallow recessed joints give the exposed intrados the scale of real
+  // Roman masonry blocks without adding any raised trim, ribs, or pipes.
+  // Courses run across the vault; vertical joints are staggered every course.
+  const intradosPoint = (u, t) => {
+    const point = surfacePoint(u, t);
+    const normal = surfaceNormal(u, t);
+    const courseCount = 8;
+    const blocksPerCourse = 12;
+    const coursePosition = t * courseCount;
+    const courseFraction = coursePosition - Math.floor(coursePosition);
+    const courseDistance = Math.min(courseFraction, 1 - courseFraction) / courseCount;
+    const courseGroove = Math.exp(-Math.pow(courseDistance / 0.008, 2));
+    const courseIndex = Math.floor(coursePosition);
+    const stagger = courseIndex % 2 ? 0.5 : 0;
+    const blockPosition = u * blocksPerCourse + stagger;
+    const blockFraction = blockPosition - Math.floor(blockPosition);
+    const blockDistance = Math.min(blockFraction, 1 - blockFraction) / blocksPerCourse;
+    const blockGroove = Math.exp(-Math.pow(blockDistance / 0.009, 2));
+    const jointDepth = 0.032 * Math.max(courseGroove, blockGroove);
+    return point.addScaledVector(normal, -jointDepth);
+  };
+
   for (let layer = 0; layer < 2; layer++) {
     for (let uIndex = 0; uIndex <= ANGULAR_STEPS; uIndex++) {
       const u = uIndex / ANGULAR_STEPS;
       for (let tIndex = 0; tIndex <= RADIAL_STEPS; tIndex++) {
         const t = tIndex / RADIAL_STEPS;
-        const point = layer === 0 ? surfacePoint(u, t) : extradosPoint(u, t);
+        const point = layer === 0 ? intradosPoint(u, t) : extradosPoint(u, t);
         vertices.push(point.x, point.y, point.z);
       }
     }
@@ -254,11 +276,11 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   topInfill.receiveShadow = true;
   group.add(topInfill);
 
-  // Keep the vault surfaces clean: no raised intrados/extrados ribs,
-  // perimeter archivolts, bearing pipes, or tube-based masonry joints.
+  // The exposed intrados now has shallow, staggered recessed masonry joints
+  // formed directly in the shell surface. No raised ribs, pipes, or trim.
 
   masterVault.userData = {
-    construction: "single continuous groin shell with smooth, uninterrupted intrados and extrados; all raised tube-like ribs and edge details removed",
+    construction: "single continuous shell with shallow staggered recessed masonry joints on the exposed intrados; no raised tube-like ribs, pipes, or edge trim",
     span: masterSpan.label,
     passageType: "stair",
     passageAxisRadians: MASTER_AXIS,
@@ -279,7 +301,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     extradosGroinArrisCount: 0,
     perimeterArchivoltCount: 0,
     perimeterBearingTreatment: "flush masonry shell edge; no raised pipe or trim",
-    intradosMasonryJointCount: 0,
+    intradosMasonryJointCount: 8 * 12,
     extradosMasonryJointCount: 0,
     extradosBearingCount: 0,
     surfaceSegments: { across: ANGULAR_STEPS, radial: RADIAL_STEPS },
