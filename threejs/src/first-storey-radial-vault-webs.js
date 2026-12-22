@@ -292,10 +292,10 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   webMaterial.side = THREE.DoubleSide;
   webMaterial.roughness = 0.98;
 
-  // Four broad three-bay stair vaults plus two narrow one-bay vomitorium
-  // vaults occupy the middle-to-outer span. Each narrow vault uses the exact
-  // standard-arch opening ratio of its receiving wall (middle .64, outer .52).
-  // All other passages, the inner-to-middle span and the southern ruin stay open.
+  // Four broad three-bay stair vaults cross both wall corridors (eight
+  // shells total), while two narrow one-bay vomitorium vaults cross only the
+  // middle-to-outer corridor. Every receiving edge uses its own shared
+  // doorway profile; all non-cardinal passages and the southern ruin stay open.
   // The four principal radial stairways each receive a full cross-vault.
   // All four use the exact receiving-wall arch profile, not an approximate
   // semicircle, so the vault intrados continues the doorway curve seamlessly.
@@ -316,8 +316,8 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
       passageType,
       passageAxisRadians: axis,
       passageWidthBays: openingBayCount,
-      doorwayOpeningWidths: { middle: innerArch.openingWidth, outer: outerArch.openingWidth },
-      vaultBearingWidths: { middle: innerArch.openingWidth, outer: outerArch.openingWidth },
+      doorwayOpeningWidths: { nearWall: innerArch.openingWidth, farWall: outerArch.openingWidth },
+      vaultBearingWidths: { nearWall: innerArch.openingWidth, farWall: outerArch.openingWidth },
       bearingOverlapPerSide: 0,
       doorwayArchRises: { middle: innerArch.rise, outer: outerArch.rise },
       springY: innerArch.springY,
@@ -365,14 +365,14 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     shellThickness: WEB_THICKNESS,
     passageClearLength: PASSAGE_CLEAR_LENGTH,
     // Source axes are rotated by the group's half-turn into the wall register.
-    sourcePassageAxes: [...STAIR_AXES, ...SMALL_PASSAGE_AXES],
-    worldPassageAxes: [...STAIR_AXES.map(axis => axis + Math.PI), ...SMALL_PASSAGE_AXES.map(axis => axis + Math.PI)]
+    sourcePassageAxes: [...stairSpans.flatMap(() => STAIR_AXES), ...SMALL_PASSAGE_AXES],
+    worldPassageAxes: [...stairSpans.flatMap(() => STAIR_AXES.map(axis => axis + Math.PI)), ...SMALL_PASSAGE_AXES.map(axis => axis + Math.PI)]
       .map(axis => (axis % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2)),
     stairPassageCount: stairVaults.length,
     smallPassageCount: smallVaults.length,
     openSouthernRuin: true,
     panelCount: stairVaults.length + smallVaults.length,
-    passageCount: 3,
+    passageCount: stairVaults.length + smallVaults.length,
     stairSpans: stairSpans.map(item => item.span.label),
     smallPassageSpan: masterSpan.label,
     vaultType: "smooth groin cross vaults with recessed intrados masonry joints",
