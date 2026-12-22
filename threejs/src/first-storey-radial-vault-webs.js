@@ -25,6 +25,10 @@ const WEB_THICKNESS = 0.55; // extrados depth from the documented radial-vault s
 // Carry each vault bearing 0.16 m inward from the corridor-facing wall face.
 // The shell therefore keys into the wall panel and its full-depth archivolt.
 const BEARING_OVERLAP = 0.16;
+// Widen both lateral webs symmetrically at the vault crown of the passage.
+// The expansion tapers to zero at each doorway bearing, preserving the exact
+// receiving arch widths and profiles while leaving the vault rise unchanged.
+const LATERAL_WEB_WIDTH_EXPANSION = 0.18;
 const ANGULAR_STEPS = 144;
 const RADIAL_STEPS = 96;
 
@@ -60,7 +64,12 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
   // coincide with the actual curved doorway intrados in both elevation and
   // plan, including the oblique east/west entrances.
   const pointOnVaultPlan = (u, t) => {
-    const width = THREE.MathUtils.lerp(innerWidth, outerWidth, t);
+    const bearingWidth = THREE.MathUtils.lerp(innerWidth, outerWidth, t);
+    // Flare only the left/right lateral edges between the two wall bearings.
+    // A sine taper is zero at both doorways and reaches its maximum at midspan,
+    // so the doorway arch angles and spring/rise datums remain untouched.
+    const lateralWidthScale = 1 + LATERAL_WEB_WIDTH_EXPANSION * Math.sin(Math.PI * t);
+    const width = bearingWidth * lateralWidthScale;
     const rx = THREE.MathUtils.lerp(innerFace.rx, outerFace.rx, t);
     const ry = THREE.MathUtils.lerp(innerFace.ry, outerFace.ry, t);
     const normalOffset = THREE.MathUtils.lerp(innerFace.normalOffset, outerFace.normalOffset, t);
@@ -341,6 +350,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
       doorwayOpeningWidths: { nearWall: innerArch.openingWidth, farWall: outerArch.openingWidth },
       vaultBearingWidths: { nearWall: innerArch.openingWidth, farWall: outerArch.openingWidth },
       bearingOverlapPerSide: BEARING_OVERLAP,
+      lateralWebWidthExpansionAtMidspan: LATERAL_WEB_WIDTH_EXPANSION,
       doorwayArchRises: { middle: innerArch.rise, outer: outerArch.rise },
       springY: innerArch.springY,
       shellThickness: WEB_THICKNESS,
@@ -386,6 +396,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     storey: 1,
     shellThickness: WEB_THICKNESS,
     bearingOverlapPerSide: BEARING_OVERLAP,
+    lateralWebWidthExpansionAtMidspan: LATERAL_WEB_WIDTH_EXPANSION,
     passageClearLength: PASSAGE_CLEAR_LENGTH,
     // Source axes are rotated by the group's half-turn into the wall register.
     sourcePassageAxes: [...stairSpans.flatMap(() => STAIR_AXES), ...SMALL_PASSAGE_AXES],
