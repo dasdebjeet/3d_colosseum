@@ -1921,6 +1921,7 @@ export function buildInnerWallFirstStorey(parent, materials, rx, ry, options = {
     // intermediate circulation arcade stops its shafts at the floor datum.
     restoreFirstStoreyPierBase: options.restoreFirstStoreyPierBase === true,
     suppressFirstStoreyPierBase: options.suppressFirstStoreyPierBase === true,
+    continuousBearingCourse: options.continuousBearingCourse === true,
     stopPierShaftAtBearingDatum: options.stopPierShaftAtBearingDatum === true,
     bothColumnFaces: options.bothColumnFaces === true,
     columnLabel: options.columnLabel
