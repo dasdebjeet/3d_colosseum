@@ -144,11 +144,9 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
   );
 
 
-  // Keep the annular corridors open. The radial routes shown in the
-  // historical plan/section are ramped stair passages, not repeated flat
-  // partitions. Their floor profile and three-ring vault bearing interface
-  // remain unverified in structural QA tasks 47, 49 and 57; do not invent
-  // a spring height or add speculative radial panels here.
+  // Keep the annular corridors open. The radial routes remain clear through
+  // the separately built first-storey vault-web system. Stair/ramp geometry
+  // is a distinct circulation layer and is not duplicated in this wall builder.
 
   const wall = buildInnerWallFirstStorey(group, materials, rx, ry, {
     name: "Middle wall | independent circulation arcade | north-aligned",
@@ -192,7 +190,7 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
     },
     survivingArcDegrees: SURVIVING_ARC,
     collapsedArcDegrees: 150,
-    radialPassages: { status: "owned by inner-structure.js and radial-supports.js; no duplicate radial panels or vault ribs belong in the middle wall" },
+    radialPassages: { status: "first-storey radial vault webs are built by first-storey-radial-vault-webs.js as a child of the middle-wall assembly; cardinal 8.4 m passage bays remain open; stair/ramp geometry is not duplicated here" },
     upperStoreys: "not built",
     orientationCorrection: "shared outerFacade parent rotates the source arc 180 degrees toward project north (+Z)"
   };
