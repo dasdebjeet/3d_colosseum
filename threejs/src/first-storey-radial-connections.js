@@ -77,8 +77,6 @@ function addBarrelVault(group, name, start, end, tangent, material) {
     for (let uIndex = 0; uIndex <= LONGITUDINAL_STEPS; uIndex++) {
       const u = uIndex / LONGITUDINAL_STEPS;
       const axisPoint = start.clone().lerp(end, u);
-      const rx = start.x + (end.x - start.x) * u;
-      const rz = start.z + (end.z - start.z) * u;
       for (let vIndex = 0; vIndex <= ARCH_STEPS; vIndex++) {
         const theta = Math.PI * vIndex / ARCH_STEPS;
         const lateral = Math.cos(theta) * PASSAGE_WIDTH * 0.5;
@@ -164,11 +162,8 @@ export function buildFirstStoreyRadialConnections(parent, materials, receivingDa
     for (let axisIndex = 0; axisIndex < axes.length; axisIndex++) {
       const angle = axes[axisIndex];
       if (isBrokenSouth(angle)) continue;
-      // The middle and monumental façade share the 180-degree source correction.
-      // Keep cardinal axes invariant and map the secondary axes to the same
-      // surviving opening positions on the rotated wall assembly.
-      const alignedAngle = span === 0 ? angle : (axisIndex >= 4 ? angle + Math.PI : angle);
-      if (isBrokenSouth(alignedAngle)) continue;
+      // Cardinal axes remain invariant under the shared 180-degree wall-parent rotation.
+      if (isBrokenSouth(angle)) continue;
 
       const start = ellipsePoint(
         inner.rx + WALL_HALF_DEPTH - 0.12,
@@ -179,7 +174,7 @@ export function buildFirstStoreyRadialConnections(parent, materials, receivingDa
       const end = ellipsePoint(
         outer.rx - WALL_HALF_DEPTH + 0.12,
         outer.ry - WALL_HALF_DEPTH + 0.12,
-        alignedAngle,
+        angle,
         FLOOR_Y
       );
       const tangent = ellipseTangent(
