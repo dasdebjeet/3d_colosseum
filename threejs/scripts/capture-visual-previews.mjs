@@ -983,10 +983,10 @@ try {
         v.radialSupports.visible = false;
         v.southernInterior.visible = false;
         v.middleOuterCrossVault.visible = true;
-        v.innerWall.visible = true;
-        v.outerFacade.visible = true;
-        v.middleWall.visible = true;
-        v.outerWall.visible = true;
+        v.innerWall.visible = false;
+        v.outerFacade.visible = false;
+        v.middleWall.visible = false;
+        v.outerWall.visible = false;
         v.arena.visible = false;
         v.podium.visible = false;
         v.hypogeum.visible = false;
@@ -1024,7 +1024,7 @@ try {
         v.controls.target.set(centre.x,centre.y,centre.z);
         v.camera.fov=30;
         v.camera.up.set(dx,0,dz);
-        v.camera.position.set(centre.x, bounds.max.y+Math.max(24,span*1.15), centre.z);
+        v.camera.position.set(centre.x, bounds.max.y+Math.max(14,span*1.1), centre.z);
         v.camera.lookAt(centre.x,centre.y,centre.z);
         v.controls.update();
         v.camera.updateProjectionMatrix();
@@ -1042,7 +1042,7 @@ try {
         v.camera.up.set(0,1,0);
         v.camera.fov=27;
         v.controls.target.set(centre.x,centre.y,centre.z);
-        v.camera.position.set(centre.x+px*Math.max(34,span*1.65),centre.y+1.2,centre.z+pz*Math.max(34,span*1.65));
+        v.camera.position.set(centre.x+px*Math.max(16,span*1.5),centre.y+1.2,centre.z+pz*Math.max(34,span*1.65));
         v.camera.lookAt(centre.x,centre.y,centre.z);
         v.controls.update();
         v.camera.updateProjectionMatrix();
