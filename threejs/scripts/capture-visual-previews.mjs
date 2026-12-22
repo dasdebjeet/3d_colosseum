@@ -963,6 +963,69 @@ try {
         "Underside view of one small vomitorium vault integrated with both receiving walls, showing actual arch-bearing and jamb transitions");
     }
 
+    // End-on underside views: look along each passage axis with a true vertical camera-up.
+    // This separates the four-web profile from the foreshortened crescent seen in oblique views.
+    for (const [index, sourceAxis] of [
+      [1, 8 * Math.PI / 40 + Math.PI],
+      [2, 32 * Math.PI / 40 + Math.PI]
+    ]) {
+      await desktop.evaluate(({ index, sourceAxis }) => {
+        const v = window.__colosseumVisualCapture;
+        v.architecture.visible = true;
+        v.seating.visible = false;
+        v.structural.visible = true;
+        v.structuralVaults.visible = false;
+        v.radialSupports.visible = false;
+        v.southernInterior.visible = false;
+        v.middleOuterCrossVault.visible = true;
+        v.innerWall.visible = false;
+        v.outerFacade.visible = false;
+        v.arena.visible = false;
+        v.podium.visible = false;
+        v.hypogeum.visible = false;
+        v.groundMesh.visible = false;
+        for (const child of v.middleOuterCrossVault.children) {
+          child.visible = child.name.includes("small vomitorium " + index) &&
+            child.name.includes("groin cross-vault shell");
+        }
+        v.middleOuterCrossVault.updateMatrixWorld(true);
+        const shell = v.middleOuterCrossVault.children.find(child =>
+          child.name.includes("small vomitorium " + index) &&
+          child.name.includes("groin cross-vault shell"));
+        shell.geometry.computeBoundingBox();
+        const b = shell.geometry.boundingBox;
+        const m = shell.matrixWorld.elements;
+        const pts = [];
+        for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) {
+          pts.push({
+            x: m[0]*x + m[4]*y + m[8]*z + m[12],
+            y: m[1]*x + m[5]*y + m[9]*z + m[13],
+            z: m[2]*x + m[6]*y + m[10]*z + m[14]
+          });
+        }
+        const centre = {
+          x: (Math.min(...pts.map(p=>p.x)) + Math.max(...pts.map(p=>p.x))) / 2,
+          y: (Math.min(...pts.map(p=>p.y)) + Math.max(...pts.map(p=>p.y))) / 2,
+          z: (Math.min(...pts.map(p=>p.z)) + Math.max(...pts.map(p=>p.z))) / 2
+        };
+        // Parent group rotates the source axes by 180 degrees into world space.
+        const worldAxis = sourceAxis + Math.PI;
+        const dx = Math.cos(worldAxis);
+        const dz = Math.sin(worldAxis);
+        v.camera.up.set(0, 1, 0);
+        v.camera.fov = 34;
+        v.controls.enabled = false;
+        v.controls.target.set(centre.x, centre.y, centre.z);
+        v.camera.position.set(centre.x + dx * 19, centre.y - 7, centre.z + dz * 19);
+        v.camera.lookAt(centre.x, centre.y, centre.z);
+        v.camera.updateProjectionMatrix();
+        v.controls.dispatchEvent({ type: "change" });
+      }, { index, sourceAxis });
+      await desktop.waitForTimeout(600);
+      await capture(desktop, index === 1 ? "111-small-vomitorium-east-end-on-underside" : "112-small-vomitorium-west-end-on-underside",
+        "End-on underside inspection looking along the small vomitorium passage axis, with vertical camera-up to reveal the cross-vault webs");
+    }
+
     // Isolate the middle arcade pier feet from the radial vault ribs. This proves
     // that the middle wall has no separate projecting base plinths while
     // keeping the outer wall hidden and the first storey in focus.
