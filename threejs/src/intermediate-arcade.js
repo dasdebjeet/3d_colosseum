@@ -162,7 +162,7 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
     bothColumnFaces: true,
     profiledBothFaces: true,
     continuousBearingCourse: true,
-    springerReveal: -0.02,
+    springerReveal: 0.02,
     columnLabel: "Middle wall",
     storeyLabel: "middle-circulation-first-storey"
   });
