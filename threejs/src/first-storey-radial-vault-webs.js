@@ -287,7 +287,26 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
     for (let tIndex = 0; tIndex <= RADIAL_STEPS; tIndex++) {
       const t = tIndex / RADIAL_STEPS;
       const upper = surfacePoint(u, t);
-      upper.y = WALL_TOP_Y;
+      // Dress the exposed crown with the same restrained Roman masonry
+      // module as the intrados: eight radial courses, twelve staggered
+      // blocks per course, and shallow recessed joints rather than raised
+      // ribs. The crown remains level overall; only the joint lines recess.
+      const courseCount = 8;
+      const blocksPerCourse = 12;
+      const coursePosition = t * courseCount;
+      const courseFraction = coursePosition - Math.floor(coursePosition);
+      const courseDistance = Math.min(courseFraction, 1 - courseFraction) / courseCount;
+      const courseGroove = Math.exp(-Math.pow(courseDistance / 0.008, 2));
+      const courseIndex = Math.floor(coursePosition);
+      const stagger = courseIndex % 2 ? 0.5 : 0;
+      const blockPosition = u * blocksPerCourse + stagger;
+      const blockFraction = blockPosition - Math.floor(blockPosition);
+      const blockDistance = Math.min(blockFraction, 1 - blockFraction) / blocksPerCourse;
+      const blockGroove = Math.exp(-Math.pow(blockDistance / 0.009, 2));
+      const edgeDistance = Math.min(u, 1 - u, t, 1 - t);
+      const edgeBlend = THREE.MathUtils.smoothstep(edgeDistance, 0, 0.055);
+      const jointDepth = 0.024 * Math.max(courseGroove, blockGroove) * edgeBlend;
+      upper.y = WALL_TOP_Y - jointDepth;
       infillVertices.push(upper.x, upper.y, upper.z);
     }
   }
