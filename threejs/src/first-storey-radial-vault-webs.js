@@ -22,8 +22,8 @@ const PASSAGE_CLEAR_LENGTH = 9.0 - WALL_REGISTER.wallDepth;
 // The vault imports the exact three-bay entrance profile from the wall
 // builder. The doorway, shell edge and archivolts therefore share one curve.
 const WEB_THICKNESS = 0.55; // extrados depth from the documented radial-vault section
-// The doorway archivolts project 0.085 m beyond each wall face. Carry the
-// vault bearing 0.16 m into that masonry so the shell keys into the voussoirs.
+// Carry each vault bearing 0.16 m inward from the corridor-facing wall face.
+// The shell therefore keys into the wall panel and its full-depth archivolt.
 const BEARING_OVERLAP = 0.16;
 const ANGULAR_STEPS = 144;
 const RADIAL_STEPS = 96;
@@ -297,10 +297,10 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     ry: receivingDatum.ry + offset
   }));
   const spans = [
-    { inner: { ...rings[0], normalOffset: WALL_HALF_DEPTH + BEARING_OVERLAP },
-      outer: { ...rings[1], normalOffset: -WALL_HALF_DEPTH - BEARING_OVERLAP }, label: "Inner wall to middle wall" },
-    { inner: { ...rings[1], normalOffset: WALL_HALF_DEPTH + BEARING_OVERLAP },
-      outer: { ...rings[2], normalOffset: -WALL_HALF_DEPTH - BEARING_OVERLAP }, label: "Middle wall to outer wall" }
+    { inner: { ...rings[0], normalOffset: WALL_HALF_DEPTH - BEARING_OVERLAP },
+      outer: { ...rings[1], normalOffset: -WALL_HALF_DEPTH + BEARING_OVERLAP }, label: "Inner wall to middle wall" },
+    { inner: { ...rings[1], normalOffset: WALL_HALF_DEPTH - BEARING_OVERLAP },
+      outer: { ...rings[2], normalOffset: -WALL_HALF_DEPTH + BEARING_OVERLAP }, label: "Middle wall to outer wall" }
   ];
   // Match the surrounding tufa masonry rather than using the dark generic
   // concrete material; the vault should read as an integrated stone structure.
