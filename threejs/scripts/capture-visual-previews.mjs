@@ -653,8 +653,9 @@ try {
       v.innerWall.visible = false;
       v.outerFacade.visible = true;
       v.middleWall.visible = true;
-      v.outerWall.visible = true;
-      // Expose the middle-to-outer span without drawing the middle wall face over it.
+      v.outerWall.visible = false;
+      // Expose the middle-to-outer web itself; both receiving wall faces are
+      // hidden so neither annular arcade masks the bearing shell in this view.
       for (const child of v.middleWall.children) {
         if (child.name.includes("independent circulation arcade")) child.visible = false;
       }
@@ -674,7 +675,7 @@ try {
     });
     await desktop.waitForTimeout(600);
     await capture(desktop, "101-first-storey-radial-vault-webs-integrated",
-      "Middle-to-outer first-storey radial vault web cutaway, with the middle wall face hidden so the web's outer bearing edge is visible");
+      "Middle-to-outer first-storey radial vault web isolated with all wall faces hidden so the shell surface is unobstructed");
 
     // Isolate the middle arcade pier feet from the radial vault ribs. This proves
     // that the middle wall has no separate projecting base plinths while
