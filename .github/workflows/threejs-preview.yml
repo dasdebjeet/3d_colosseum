@@ -93,7 +93,10 @@ jobs:
                 groups[middle-wall]=1
                 groups[outer-wall]=1 ;;
               threejs/src/first-storey-radial-vault-webs.js)
-                groups[middle-wall]=1 ;;
+                # Radial vaults physically connect all three first-storey wall rings.
+                groups[inner-wall]=1
+                groups[middle-wall]=1
+                groups[outer-wall]=1 ;;
               threejs/scripts/capture-visual-previews.mjs)
                 groups[middle-wall]=1 ;;
               threejs/src/intermediate-arcade.js)
