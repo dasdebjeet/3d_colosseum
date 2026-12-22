@@ -14,6 +14,7 @@ import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometr
 const NORTHERN_ARC_START = THREE.MathUtils.degToRad(165);
 const NORTHERN_ARC_END = THREE.MathUtils.degToRad(375);
 const STAIR_AXES = Object.freeze([
+  Math.PI * 0.5,
   Math.PI,
   Math.PI * 1.5,
   Math.PI * 2
@@ -416,7 +417,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
       const outerArch = getFirstStoreyCardinalEntranceArchProfile(
         rings[outerRing].rx, rings[outerRing].ry, axis, { continuousBearingCourse: true }
       );
-      const cardinalLabel = ["east", "north", "west"][index];
+      const cardinalLabel = ["south", "east", "north", "west"][index];
       return addVault(span, axis, innerArch, outerArch,
         cardinalLabel + " " + label + " three-bay stair passage",
         "stair", 3);
@@ -477,7 +478,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   group.add(continuousInfill);
 
   group.userData = {
-    construction: "one combined continuous northern first-storey cross-vault assembly spanning inner-to-middle and middle-to-outer passages: three large three-bay stair-portal vaults plus one small one-bay vault at every remaining doorway in each passage; both passages are merged into one shell geometry and one upper masonry geometry",
+    construction: "one combined continuous northern first-storey cross-vault assembly spanning inner-to-middle and middle-to-outer passages: four cardinal three-bay stair-portal vaults plus one small one-bay vault at every remaining doorway in each passage; both passages are merged into one shell geometry and one upper masonry geometry",
     storey: 1,
     shellThickness: WEB_THICKNESS,
     bearingOverlapPerSide: BEARING_OVERLAP,
