@@ -30,6 +30,7 @@ const SMALL_PASSAGE_AXES = Object.freeze(
     })
 );
 
+// Capture routing: changes in this builder must run the focused cross-vault preview set.
 // First-storey groin/cross vaults over the clear passages between the three independent wall rings.
 // These are continuous shell panels, not freestanding arch frames or tunnel props.
 const WALL_CENTRELINE_OFFSETS = [1.5, 10.5, 19.5];
