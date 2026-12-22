@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { buildInnerWallFirstStorey, createMiddleWallFootingMaterial, createMiddleWallPavingMaterial } from "./inner-wall-foundation.js";
+import { WALL_REGISTER } from "./wall-geometry-register.js";
 
 // The middle wall uses the same completed first-storey assembly as the inner
 // receiving wall. Its continuous footing remains at the intermediate bearing
@@ -125,8 +126,12 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
   const outerWallRx = receivingDatum.rx + 19.5;
   const outerWallRy = receivingDatum.ry + 19.5;
   const halfMiddleDepth = wallDepth / 2;
-  const halfInnerBearingDepth = 1.5;
-  const halfOuterBearingDepth = 1.5;
+  // All three first-storey wall rings use the shared 2.8 m register depth.
+  // Keep corridor paving flush with the same facing surfaces used by the
+  // annular vault shells; the former 1.5 m offsets left a 100 mm mismatch
+  // at both sides of each corridor.
+  const halfInnerBearingDepth = WALL_REGISTER.wallDepth / 2;
+  const halfOuterBearingDepth = WALL_REGISTER.wallDepth / 2;
 
   annularCorridorFloor(
     group,
@@ -186,6 +191,8 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
       outerCorridor: "paved annular passage between the middle wall and outer façade",
       floorTopY: 1.0,
       floorThickness: 0.28,
+      clearWidth: 9.0 - WALL_REGISTER.wallDepth,
+      wallFaceAlignment: "corridor paving edges coincide with the facing surfaces of the registered 2.8 m wall rings",
       survivingArcDegrees: SURVIVING_ARC,
       southernRuin: "150-degree sector remains open and without corridor paving"
     },
