@@ -90,8 +90,19 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
     // angular bay pitch at corridor mid-span.
     const doorwayHalfAngle = doorwayWidth / (2 * tangentRadius);
     const moduleHalfAngle = WALL_BAY_ANGLE * openingBayCount * 0.5;
+    // Extend each module slightly past its nominal bay boundary. The
+    // neighbouring shell overlaps this same narrow strip, so a tiny
+    // floating-point or rasterization discrepancy cannot open a daylight
+    // slit when viewed from above. Keep the arch profile referenced to the
+    // nominal module edge so the overlap remains on the shared springing
+    // envelope rather than creating a raised lip.
+    const junctionOverlapAngle = THREE.MathUtils.degToRad(0.35);
     const lateralBlend = Math.sin(Math.PI * t);
-    const halfAngle = THREE.MathUtils.lerp(doorwayHalfAngle, moduleHalfAngle, lateralBlend);
+    const halfAngle = THREE.MathUtils.lerp(
+      doorwayHalfAngle,
+      moduleHalfAngle + junctionOverlapAngle,
+      lateralBlend
+    );
     const angleAt = axis + (u - 0.5) * 2 * halfAngle;
     const point = ellipsePoint(rx, ry, angleAt, 0, normalOffset);
     return { point, width: 2 * halfAngle * tangentRadius };
@@ -145,7 +156,14 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
     const outerPoint = pointOnVaultPlan(u, 1).point;
     const localPassageLength = innerPoint.distanceTo(outerPoint);
     const rise = THREE.MathUtils.lerp(innerRise, outerRise, t);
-    const acrossWidth = doorwayArchRise(u, rise);
+    const moduleHalfAngle = WALL_BAY_ANGLE * openingBayCount * 0.5;
+    const extendedHalfAngle = pointOnVaultPlan(u, t).width /
+      (2 * Math.hypot(
+        THREE.MathUtils.lerp(innerFace.rx, outerFace.rx, t) * Math.sin(axis),
+        THREE.MathUtils.lerp(innerFace.ry, outerFace.ry, t) * Math.cos(axis)
+      ));
+    const nominalPosition = 0.5 + (u - 0.5) * extendedHalfAngle / moduleHalfAngle;
+    const acrossWidth = doorwayArchRise(nominalPosition, rise);
     const alongLength = longitudinalArchRise(t, longitudinalRise);
     point.y = springY + Math.max(acrossWidth, alongLength);
     return point;
