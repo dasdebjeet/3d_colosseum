@@ -284,7 +284,7 @@ try {
     await capture(desktop, "01-exterior-front", "Full-HD viewport exterior camera, desktop");
   }
 
-  if (requestedGroups.includes("middle-wall")) {
+  if (requestedGroups.includes("middle-wall") || requestedGroups.includes("radial-passages")) {
     // Isolate the intermediate circulation arcade, including its own footing,
     // paired corridor faces and radial vault ribs, without the monumental
     // outer façade or the inner receiving wall masking its geometry.
