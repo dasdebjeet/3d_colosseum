@@ -59,7 +59,7 @@ const captureGroups = {
     "103-middle-outer-cross-vault-oblique", "104-middle-wall-open-annular-corridors",
     "105-small-vomitorium-vault-east-north", "106-small-vomitorium-vault-west-north",
     "107-small-vomitorium-east-underside", "108-small-vomitorium-west-underside",
-    "109-small-vomitorium-east-integrated-underside", "110-small-vomitorium-west-integrated-underside",\n    "111-small-vomitorium-east-end-on-underside", "112-small-vomitorium-west-end-on-underside"]
+    "109-small-vomitorium-east-integrated-underside", "110-small-vomitorium-west-integrated-underside",\n    "111-small-vomitorium-east-end-on-underside", "112-small-vomitorium-west-end-on-underside",\n    "113-small-vomitorium-east-top", "114-small-vomitorium-west-top",\n    "115-small-vomitorium-east-side", "116-small-vomitorium-west-side"]
 };
 const fullCapture = requestedGroups.includes("full");
 const expectedCaptureNames = fullCapture ? null : [...new Set([
@@ -121,7 +121,7 @@ async function openPreview(page) {
 
 async function capture(page, name, description) {
   if (!shouldCapture(name)) return;
-  const viewportOnly = /^(02-section-cut|03-section-oblique|36-south-interior-structure|39-south-structural-inspection|40-north-structure-only|41-south-structure-only|07-cavea-tiers|08-radial-vaults-circulation|09-seating-substructure-detail|12-reference14-annular-circulation|13-reference14-seating-load|14-reference12-northern-vomitorium-seating|15-secondary-vomitoria-seating-exit|16-secondary-vomitoria-gallery-junction|17-secondary-vomitorium-inward-stair|10-plan-reference20|11-elevation-reference20|19-top-cardinal-stairs-both-layers|20-top-cardinal-stairs-seating-only|21-top-cardinal-stairs-structure-only|22-top-cardinal-stairs-both-hidden|23-cardinal-east-stair-junction|24-cardinal-north-stair-junction|25-cardinal-west-stair-junction|26-cardinal-south-stair-junction|27-hypogeum-plan|42-top-ring-base-junctions-structure-only|28-hypogeum-side-section|29-hypogeum-oblique|30-arena-hypogeum-section|31-arena-interior-view|43-inner-wall-north-elevation|44-inner-wall-interior-oblique|45-inner-wall-plan|69-outer-middle-wall-junction|70-outer-middle-wall-passage|71-outer-middle-wall-oblique|72-middle-wall-pier-bases-north|73-middle-wall-pier-bases-east|74-middle-wall-pier-bases-south|75-middle-wall-pier-bases-west|76-middle-wall-pier-base-oblique|77-middle-wall-only-side|82-outer-wall-pier-bases-north|83-outer-wall-pier-base-oblique|84-outer-wall-pier-base-ground-closeup|85-outer-wall-full-pier-plinth-front|86-outer-wall-pier-plinth-side-junction|87-outer-wall-pier-plinth-oblique-junction|88-three-ring-radial-vault-junction|89-annular-radial-circulation-plan|90-inner-middle-radial-vault-cutaway|91-middle-outer-radial-vault-cutaway|92-inner-middle-vault-oblique|93-middle-outer-vault-oblique|94-radial-vault-webs-only|95-radial-supports-only|96-three-ring-structural-overlay|97-inner-middle-radial-stair-section|98-middle-outer-radial-stair-section|99-three-ring-radial-circulation-plan|100-middle-outer-cross-vault-isolated|101-middle-outer-cross-vault-integrated|102-middle-outer-cross-vault-plan|103-middle-outer-cross-vault-oblique|104-middle-wall-open-annular-corridors|105-small-vomitorium-vault-west-north|106-small-vomitorium-vault-west-south|107-small-vomitorium-east-underside|108-small-vomitorium-west-underside|109-small-vomitorium-east-integrated-underside|110-small-vomitorium-west-integrated-underside|111-small-vomitorium-east-end-on-underside|112-small-vomitorium-west-end-on-underside)$/.test(name);
+  const viewportOnly = /^(02-section-cut|03-section-oblique|36-south-interior-structure|39-south-structural-inspection|40-north-structure-only|41-south-structure-only|07-cavea-tiers|08-radial-vaults-circulation|09-seating-substructure-detail|12-reference14-annular-circulation|13-reference14-seating-load|14-reference12-northern-vomitorium-seating|15-secondary-vomitoria-seating-exit|16-secondary-vomitoria-gallery-junction|17-secondary-vomitorium-inward-stair|10-plan-reference20|11-elevation-reference20|19-top-cardinal-stairs-both-layers|20-top-cardinal-stairs-seating-only|21-top-cardinal-stairs-structure-only|22-top-cardinal-stairs-both-hidden|23-cardinal-east-stair-junction|24-cardinal-north-stair-junction|25-cardinal-west-stair-junction|26-cardinal-south-stair-junction|27-hypogeum-plan|42-top-ring-base-junctions-structure-only|28-hypogeum-side-section|29-hypogeum-oblique|30-arena-hypogeum-section|31-arena-interior-view|43-inner-wall-north-elevation|44-inner-wall-interior-oblique|45-inner-wall-plan|69-outer-middle-wall-junction|70-outer-middle-wall-passage|71-outer-middle-wall-oblique|72-middle-wall-pier-bases-north|73-middle-wall-pier-bases-east|74-middle-wall-pier-bases-south|75-middle-wall-pier-bases-west|76-middle-wall-pier-base-oblique|77-middle-wall-only-side|82-outer-wall-pier-bases-north|83-outer-wall-pier-base-oblique|84-outer-wall-pier-base-ground-closeup|85-outer-wall-full-pier-plinth-front|86-outer-wall-pier-plinth-side-junction|87-outer-wall-pier-plinth-oblique-junction|88-three-ring-radial-vault-junction|89-annular-radial-circulation-plan|90-inner-middle-radial-vault-cutaway|91-middle-outer-radial-vault-cutaway|92-inner-middle-vault-oblique|93-middle-outer-vault-oblique|94-radial-vault-webs-only|95-radial-supports-only|96-three-ring-structural-overlay|97-inner-middle-radial-stair-section|98-middle-outer-radial-stair-section|99-three-ring-radial-circulation-plan|100-middle-outer-cross-vault-isolated|101-middle-outer-cross-vault-integrated|102-middle-outer-cross-vault-plan|103-middle-outer-cross-vault-oblique|104-middle-wall-open-annular-corridors|105-small-vomitorium-vault-west-north|106-small-vomitorium-vault-west-south|107-small-vomitorium-east-underside|108-small-vomitorium-west-underside|109-small-vomitorium-east-integrated-underside|110-small-vomitorium-west-integrated-underside|111-small-vomitorium-east-end-on-underside|112-small-vomitorium-west-end-on-underside|113-small-vomitorium-east-top|114-small-vomitorium-west-top|115-small-vomitorium-east-side|116-small-vomitorium-west-side)$/.test(name);
   if (viewportOnly) {
     await page.locator("#viewport").screenshot({
       path: `${out}/${name}.png`,
@@ -961,6 +961,93 @@ try {
       await desktop.waitForTimeout(650);
       await capture(desktop, index === 1 ? "109-small-vomitorium-east-integrated-underside" : "110-small-vomitorium-west-integrated-underside",
         "Underside view of one small vomitorium vault integrated with both receiving walls, showing actual arch-bearing and jamb transitions");
+    }
+
+    // Proper orthographic-style plan and side elevations for each small vault.
+    // These views use the transformed shell bounds and align the camera to the
+    // actual passage axis, avoiding the distant/foreshortened framing of the
+    // earlier generic oblique captures.
+    for (const [index, sourceAxis] of [
+      [1, 8 * Math.PI / 40 + Math.PI],
+      [2, 32 * Math.PI / 40 + Math.PI]
+    ]) {
+      const frame = await desktop.evaluate(({ index, sourceAxis }) => {
+        const v = window.__colosseumVisualCapture;
+        v.architecture.visible = true;
+        v.seating.visible = false;
+        v.structural.visible = true;
+        v.structuralVaults.visible = false;
+        v.radialSupports.visible = false;
+        v.southernInterior.visible = false;
+        v.middleOuterCrossVault.visible = true;
+        v.innerWall.visible = true;
+        v.outerFacade.visible = true;
+        v.middleWall.visible = true;
+        v.outerWall.visible = true;
+        v.arena.visible = false;
+        v.podium.visible = false;
+        v.hypogeum.visible = false;
+        v.groundMesh.visible = false;
+        for (const child of v.middleOuterCrossVault.children) {
+          child.visible = child.name.includes("small vomitorium " + index) &&
+            child.name.includes("groin cross-vault shell");
+        }
+        v.middleOuterCrossVault.updateMatrixWorld(true);
+        const shell = v.middleOuterCrossVault.children.find(child =>
+          child.name.includes("small vomitorium " + index) &&
+          child.name.includes("groin cross-vault shell"));
+        shell.geometry.computeBoundingBox();
+        const b = shell.geometry.boundingBox, m = shell.matrixWorld.elements;
+        const pts = [];
+        for (const x of [b.min.x,b.max.x]) for (const y of [b.min.y,b.max.y]) for (const z of [b.min.z,b.max.z]) {
+          pts.push({
+            x:m[0]*x+m[4]*y+m[8]*z+m[12],
+            y:m[1]*x+m[5]*y+m[9]*z+m[13],
+            z:m[2]*x+m[6]*y+m[10]*z+m[14]
+          });
+        }
+        const bounds = {
+          min:{x:Math.min(...pts.map(p=>p.x)),y:Math.min(...pts.map(p=>p.y)),z:Math.min(...pts.map(p=>p.z))},
+          max:{x:Math.max(...pts.map(p=>p.x)),y:Math.max(...pts.map(p=>p.y)),z:Math.max(...pts.map(p=>p.z))}
+        };
+        const centre = {
+          x:(bounds.min.x+bounds.max.x)/2,
+          y:(bounds.min.y+bounds.max.y)/2,
+          z:(bounds.min.z+bounds.max.z)/2
+        };
+        const dx=Math.cos(sourceAxis+Math.PI), dz=Math.sin(sourceAxis+Math.PI);
+        const span=Math.max(bounds.max.x-bounds.min.x,bounds.max.z-bounds.min.z);
+        v.controls.enabled=false;
+        v.controls.target.set(centre.x,centre.y,centre.z);
+        v.camera.fov=30;
+        v.camera.up.set(dx,0,dz);
+        v.camera.position.set(centre.x, bounds.max.y+Math.max(24,span*1.15), centre.z);
+        v.camera.lookAt(centre.x,centre.y,centre.z);
+        v.controls.update();
+        v.camera.updateProjectionMatrix();
+        v.controls.dispatchEvent({type:"change"});
+        return {centre,bounds,dx,dz,span};
+      }, { index, sourceAxis });
+      await desktop.waitForTimeout(500);
+      await capture(desktop, index === 1 ? "113-small-vomitorium-east-top" : "114-small-vomitorium-west-top",
+        "True overhead plan of the isolated small vomitorium vault, aligned to its passage axis and framed to the complete shell footprint");
+
+      await desktop.evaluate(({ frame }) => {
+        const v=window.__colosseumVisualCapture;
+        const {centre,dx,dz,span,bounds}=frame;
+        const px=-dz, pz=dx;
+        v.camera.up.set(0,1,0);
+        v.camera.fov=27;
+        v.controls.target.set(centre.x,centre.y,centre.z);
+        v.camera.position.set(centre.x+px*Math.max(34,span*1.65),centre.y+1.2,centre.z+pz*Math.max(34,span*1.65));
+        v.camera.lookAt(centre.x,centre.y,centre.z);
+        v.controls.update();
+        v.camera.updateProjectionMatrix();
+        v.controls.dispatchEvent({type:"change"});
+      }, { frame });
+      await desktop.waitForTimeout(500);
+      await capture(desktop, index === 1 ? "115-small-vomitorium-east-side" : "116-small-vomitorium-west-side",
+        "True side elevation across the passage, showing the full vault rise, springing line and bearing against both annular walls");
     }
 
     // End-on underside views: look along each passage axis with a true vertical camera-up.
