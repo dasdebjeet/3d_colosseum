@@ -29,44 +29,46 @@ function ellipsePoint(rx, ry, angle, y) {
   return new THREE.Vector3(rx * Math.cos(angle), y, ry * Math.sin(angle));
 }
 
-function createCrossVaultGeometry(innerFace, outerFace, a0, a1) {
+function createCrossVaultGeometry(innerFace, outerFace, axis, a0, a1) {
   const vertices = [];
   const indices = [];
   const layerSize = (ANGULAR_STEPS + 1) * (RADIAL_STEPS + 1);
 
-  // Construct the intrados from two perpendicular circular barrel profiles:
-  // one spans the tangential passage width, the other spans its radial length.
-  // Their upper envelope gives the four concave webs and the diagonal groin
-  // arrises, while retaining an arch along every one of the four perimeter edges.
-  // This is the key distinction from a single barrel roof or a flat end cap.
+  // Work in the passage's own rectangular plan, not in a curved annular
+  // sector. The bay opening is measured on each wall face, while the radial
+  // axis joins the two facing wall surfaces at the cardinal passage centre.
+  const innerCentre = ellipsePoint(innerFace.rx, innerFace.ry, axis, 0);
+  const outerCentre = ellipsePoint(outerFace.rx, outerFace.ry, axis, 0);
+  const radialVector = outerCentre.clone().sub(innerCentre);
+  const passageLength = radialVector.length();
+  radialVector.normalize();
+  const tangentVector = new THREE.Vector3(-Math.sin(axis), 0, Math.cos(axis)).normalize();
+
+  const chordWidth = face => ellipsePoint(face.rx, face.ry, a0, 0)
+    .distanceTo(ellipsePoint(face.rx, face.ry, a1, 0));
+  const innerWidth = chordWidth(innerFace);
+  const outerWidth = chordWidth(outerFace);
+
+  const circularRise = (position, span) => {
+    const half = span * 0.5;
+    const radius = span * span / (8 * WEB_RISE) + WEB_RISE * 0.5;
+    const x = (position - 0.5) * span;
+    const edgeY = Math.sqrt(Math.max(0, radius * radius - half * half));
+    return Math.sqrt(Math.max(0, radius * radius - x * x)) - edgeY;
+  };
+
+  // Two orthogonal circular barrels define the vault. Their upper envelope
+  // creates four concave webs; the equality curve is the diagonal groin.
+  // Unlike an annular-sector roof, this gives a real rectangular cross-vault
+  // between the wall faces, with a full arch profile at every perimeter edge.
   const surfacePoint = (u, t) => {
-    const angle = a0 + (a1 - a0) * u;
-    const rx = innerFace.rx + (outerFace.rx - innerFace.rx) * t;
-    const ry = innerFace.ry + (outerFace.ry - innerFace.ry) * t;
-    const point = ellipsePoint(rx, ry, angle, SPRING_Y);
-
-    const tangentA = ellipsePoint(rx, ry, a0, 0);
-    const tangentB = ellipsePoint(rx, ry, a1, 0);
-    const width = Math.max(0.001, tangentA.distanceTo(tangentB));
-    const radialA = ellipsePoint(innerFace.rx, innerFace.ry, angle, 0);
-    const radialB = ellipsePoint(outerFace.rx, outerFace.ry, angle, 0);
-    const length = Math.max(0.001, radialA.distanceTo(radialB));
-
-    const circularRise = (position, span) => {
-      const half = span * 0.5;
-      const radius = span * span / (8 * WEB_RISE) + WEB_RISE * 0.5;
-      const x = (position - 0.5) * span;
-      const edgeY = Math.sqrt(Math.max(0, radius * radius - half * half));
-      return Math.sqrt(Math.max(0, radius * radius - x * x)) - edgeY;
-    };
-
+    const width = THREE.MathUtils.lerp(innerWidth, outerWidth, t);
     const acrossWidth = circularRise(u, width);
-    const alongLength = circularRise(t, length);
-    // The vault surface follows whichever orthogonal barrel profile is higher.
-    // The equality locus is the diagonal groin; the four perimeter edges remain
-    // semicircular arches at the wall faces, so the doorway crowns stay clear.
-    point.y = SPRING_Y + Math.max(acrossWidth, alongLength);
-    return point;
+    const alongLength = circularRise(t, passageLength);
+    const centre = innerCentre.clone().addScaledVector(radialVector, passageLength * t);
+    centre.addScaledVector(tangentVector, (u - 0.5) * width);
+    centre.y = SPRING_Y + Math.max(acrossWidth, alongLength);
+    return centre;
   };
 
   for (let layer = 0; layer < 2; layer++) {
@@ -143,9 +145,8 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   webMaterial.roughness = 0.98;
 
   // Each cardinal passage is a single three-bay opening through all wall
-  // rings. Build one continuous groin vault across the full rectangular throat,
-  // rather than a barrel tunnel or three narrow parallel strips. The wall and
-  // annular-vault builders use the same bay-centred axes.
+  // rings. Build one rectangular groin vault from wall face to wall face,
+  // rather than a curved annular strip or three narrow parallel tunnels.
   const passageHalfAngle = WALL_BAY_ANGLE * 1.5;
   let panelCount = 0;
   let passageCount = 0;
@@ -157,7 +158,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
 
       const a0 = axis - passageHalfAngle + JOINT_GAP;
       const a1 = axis + passageHalfAngle - JOINT_GAP;
-      const geometry = createCrossVaultGeometry(span.inner, span.outer, a0, a1);
+      const geometry = createCrossVaultGeometry(span.inner, span.outer, axis, a0, a1);
       const web = new THREE.Mesh(geometry, webMaterial);
       web.name = "First storey | " + span.label + " | three-bay groin cross vault";
       web.castShadow = true;
