@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { WALL_REGISTER, WALL_BAY_ANGLE } from "./wall-geometry-register.js";
+import { WALL_REGISTER } from "./wall-geometry-register.js";
 import { getFirstStoreyCardinalEntranceArchProfile } from "./inner-wall-foundation.js";
 
 // Secondary small vomitoria are cut through the annular bearing rings at these
@@ -20,7 +20,6 @@ const SPRING_Y = 1.0 + 4.26;
 const WEB_THICKNESS = 0.55; // extrados depth from the documented radial-vault section
 const ANGULAR_STEPS = 72;
 const RADIAL_STEPS = 48;
-const JOINT_GAP = 0.00012; // 2–3 mm construction clearance at the passage crown edges
 
 function ellipsePoint(rx, ry, angle, y) {
   return new THREE.Vector3(rx * Math.cos(angle), y, ry * Math.sin(angle));
@@ -64,10 +63,9 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
   const meanRise = (innerRise + outerRise) * 0.5;
   const longitudinalRise = passageLength * meanRise / meanWidth;
 
-  // Two orthogonal circular barrels define the vault. Their upper envelope
+  // Two orthogonal elliptical barrels define the vault. Their upper envelope
   // creates four concave webs; the equality curve is the diagonal groin.
-  // Unlike an annular-sector roof, this gives a real rectangular cross-vault
-  // between the wall faces, with a full arch profile at every perimeter edge.
+  // The transverse barrel exactly follows each wall doorway at its bearing edge.
   const surfacePoint = (u, t) => {
     const width = THREE.MathUtils.lerp(innerWidth, outerWidth, t);
     const rise = THREE.MathUtils.lerp(innerRise, outerRise, t);
@@ -159,7 +157,7 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
     Array.from({ length: 49 }, (_, i) => surfacePoint(i / 48, 0)),
     Array.from({ length: 49 }, (_, i) => surfacePoint(i / 48, 1))
   ];
-  return { geometry, groinCurves, perimeterCurves };
+  return { geometry, groinCurves, perimeterCurves, longitudinalRise };
 }
 
 export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatum) {
@@ -196,12 +194,12 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   const MASTER_SPAN_INDEX = 1;
   const masterSpan = spans[MASTER_SPAN_INDEX];
   const innerArch = getFirstStoreyCardinalEntranceArchProfile(
-    masterSpan.inner.rx, masterSpan.inner.ry, MASTER_AXIS, { continuousBearingCourse: true }
+    rings[1].rx, rings[1].ry, MASTER_AXIS, { continuousBearingCourse: true }
   );
   const outerArch = getFirstStoreyCardinalEntranceArchProfile(
-    masterSpan.outer.rx, masterSpan.outer.ry, MASTER_AXIS, { continuousBearingCourse: true }
+    rings[2].rx, rings[2].ry, MASTER_AXIS, { continuousBearingCourse: true }
   );
-  const { geometry, groinCurves, perimeterCurves } =
+  const { geometry, groinCurves, perimeterCurves, longitudinalRise } =
     createCrossVaultGeometry(masterSpan.inner, masterSpan.outer, MASTER_AXIS, innerArch, outerArch);
   const masterVault = new THREE.Mesh(geometry, webMaterial);
   masterVault.name = "First storey | middle-to-outer | north stair passage | groin cross-vault shell";
