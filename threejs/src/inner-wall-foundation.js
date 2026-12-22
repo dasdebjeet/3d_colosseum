@@ -1967,7 +1967,8 @@ export function buildInnerWallFirstStorey(parent, materials, rx, ry, options = {
     cardinalEntranceProfile: options.cardinalEntranceProfile,
     profiledOuterFace: options.materialStyle === "outer-facade",
     profiledBothFaces: options.materialStyle === "middle-wall",
-    springerReveal: options.springerReveal
+    springerReveal: options.springerReveal,
+    continuousBearingCourse: options.continuousBearingCourse === true
   });
   buildProjectingTravertinePiers(group, wallMaterials.pale, rx, ry, {
     survivingArc: options.survivingArc ?? null,
