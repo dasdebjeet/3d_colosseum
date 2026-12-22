@@ -112,11 +112,22 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
       .sub(surfacePoint(Math.max(0, u - 0.001), t));
     const dt = surfacePoint(u, Math.min(1, t + 0.001))
       .sub(surfacePoint(u, Math.max(0, t - 0.001)));
-    let normal = du.cross(dt).normalize();
-    if (!Number.isFinite(normal.y) || normal.lengthSq() < 1e-8) normal = new THREE.Vector3(0, 1, 0);
+    // Test the raw cross product before normalizing. At the four springing
+    // corners the max-envelope surface has a degenerate derivative; normalizing
+    // a near-zero vector first amplifies floating-point noise into sideways
+    // extrados offsets, which appear as small spikes at the vault bearings.
+    let normal = du.cross(dt);
+    if (!Number.isFinite(normal.x) || !Number.isFinite(normal.y) ||
+      !Number.isFinite(normal.z) || normal.lengthSq() < 1e-8) {
+      normal.set(0, 1, 0);
+    } else {
+      normal.normalize();
+    }
     if (normal.y < 0) normal.negate();
     const edgeDistance = Math.min(u, 1 - u, t, 1 - t);
-    const blend = THREE.MathUtils.smoothstep(edgeDistance, 0, 0.08);
+    // Keep the shell's bearing perimeter square for longer, then blend
+    // smoothly into the true surface normal away from the doorway edges.
+    const blend = THREE.MathUtils.smoothstep(edgeDistance, 0, 0.12);
     return normal.lerp(new THREE.Vector3(0, 1, 0), 1 - blend).normalize();
   };
   const extradosPoint = (u, t) =>
