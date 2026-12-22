@@ -165,8 +165,13 @@ export function buildFirstStoreyAnnularVaults(parent, materials, receivingDatum)
     for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
       const axis = bay * WALL_BAY_ANGLE;
       if (!isWithinSurvivingArc(axis) || isInSouthernLossSector(axis) || passageBays.has(bay)) continue;
-      const a0 = axis - WALL_BAY_ANGLE / 2;
-      const a1 = axis + WALL_BAY_ANGLE / 2;
+      // Unwrap the north-crossing seam bays into the same 165°–375°
+      // interval as the surviving wall arc, then trim the terminal bays
+      // exactly to the broken-sector boundary.
+      const unwrappedAxis = axis < ARC_START ? axis + Math.PI * 2 : axis;
+      const a0 = Math.max(ARC_START, unwrappedAxis - WALL_BAY_ANGLE / 2);
+      const a1 = Math.min(ARC_END, unwrappedAxis + WALL_BAY_ANGLE / 2);
+      if (a1 <= a0) continue;
       const mesh = new THREE.Mesh(createGroinBayGeometry(span.inner, span.outer, axis, a0, a1), material);
       mesh.name = "First storey | " + span.label + " | groin cross-vault | bay " + (bay + 1);
       mesh.castShadow = true;
