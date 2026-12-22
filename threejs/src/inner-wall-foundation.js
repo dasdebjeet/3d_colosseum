@@ -361,7 +361,7 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
     // Restore the compact four-course dressed-stone base only where explicitly
     // requested. The intermediate arcade and inner receiving wall retain
     // their uninterrupted shaft-to-foundation treatment.
-    const engagedColumnSupportDepth = pierDepth + 0.64;
+    const engagedColumnSupportDepth = pierDepth + 0.80;
     const baseCourses = [
       // The engaged Tuscan column sits on the outward face of the pier.
       // Carry every course far enough beneath its full 0.92 m base radius,
@@ -384,7 +384,7 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
       const centerY = courseBottom + course.height / 2;
       supports.forEach(({ frame }, slot) => {
         // Shift the plinth 14 cm toward the engaged outer column face so
-        // its top course fully supports the column base without a gap.
+        // its top course fully supports the column base with an 8 cm safety margin and no gap.
         dummy.position.copy(frame.point)
           .addScaledVector(frame.normal, options.columnOrder === "doric" ? 0.14 : 0);
         dummy.position.y = centerY;
