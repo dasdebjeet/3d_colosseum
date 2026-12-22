@@ -39,25 +39,25 @@ function archRise(position, span, rise) {
 // springs at the wall faces, while the transverse barrel springs at the
 // adjacent pier faces.
 function createGroinBayGeometry(inner, outer, axis, a0, a1) {
-  const innerCentre = ellipsePoint(inner.rx, inner.ry, axis);
-  const outerCentre = ellipsePoint(outer.rx, outer.ry, axis);
-  const radialVector = outerCentre.clone().sub(innerCentre);
-  const radialLength = radialVector.length();
-  const radialDirection = radialVector.clone().normalize();
-  const innerTangent = new THREE.Vector3(-inner.rx * Math.sin(axis), 0, inner.ry * Math.cos(axis)).normalize();
-  const outerTangent = new THREE.Vector3(-outer.rx * Math.sin(axis), 0, outer.ry * Math.cos(axis)).normalize();
-  const innerWidth = ellipsePoint(inner.rx, inner.ry, a1).sub(ellipsePoint(inner.rx, inner.ry, a0)).length();
-  const outerWidth = ellipsePoint(outer.rx, outer.ry, a1).sub(ellipsePoint(outer.rx, outer.ry, a0)).length();
+  // Interpolate the actual bay-edge points between the two elliptical wall
+  // faces. This makes adjacent vaults share identical springing coordinates
+  // at every pier line instead of approximating each section with a tangent
+  // offset that can leave hairline gaps around the ellipse.
+  const innerLeft = ellipsePoint(inner.rx, inner.ry, a0);
+  const innerRight = ellipsePoint(inner.rx, inner.ry, a1);
+  const outerLeft = ellipsePoint(outer.rx, outer.ry, a0);
+  const outerRight = ellipsePoint(outer.rx, outer.ry, a1);
 
   const surfacePoint = (u, t) => {
-    const centre = innerCentre.clone().addScaledVector(radialDirection, radialLength * t);
-    const tangent = innerTangent.clone().lerp(outerTangent, t).normalize();
-    const width = THREE.MathUtils.lerp(innerWidth, outerWidth, t);
-    centre.addScaledVector(tangent, (u - 0.5) * width);
+    const innerEdge = innerLeft.clone().lerp(innerRight, u);
+    const outerEdge = outerLeft.clone().lerp(outerRight, u);
+    const point = innerEdge.lerp(outerEdge, t);
+    const width = THREE.MathUtils.lerp(innerLeft.distanceTo(innerRight), outerLeft.distanceTo(outerRight), t);
+    const radialLength = innerEdge.distanceTo(outerEdge);
     const radialArch = archRise(t, radialLength, VAULT_RISE);
     const transverseArch = archRise(u, width, VAULT_RISE);
-    centre.y = SPRING_Y + Math.max(radialArch, transverseArch);
-    return centre;
+    point.y = SPRING_Y + Math.max(radialArch, transverseArch);
+    return point;
   };
 
   const normalAt = (u, t) => {
