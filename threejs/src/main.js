@@ -914,7 +914,15 @@ function site() {
   groundMesh=new THREE.Mesh(new THREE.CircleGeometry(132,160),mats.ground);
   groundMesh.name="Site | ground plane";
   groundMesh.rotation.x=-Math.PI/2; groundMesh.position.y=-.2; groundMesh.receiveShadow=true; architecture.add(groundMesh);
-  buildInnerStructure(structuralVaults, mats);
+  const innerStructureParts = buildInnerStructure(structuralVaults, mats);
+  // First-storey annular bearing arcades contain the small arched passage
+  // mouths. Keep that masonry visible independently of the Structure toggle,
+  // just like the wall-owned cardinal doorway arches. The vault tiers and
+  // upper structural system remain in the Structure group.
+  structuralVaults.remove(innerStructureParts.firstStoreyArcades);
+  architecture.add(innerStructureParts.firstStoreyArcades);
+  innerStructureParts.firstStoreyArcades.userData.owner = "first-storey passage masonry";
+  innerStructureParts.firstStoreyArcades.userData.visibilityOwner = "wall and doorway system";
   buildRadialSupports(radialSupports, mats);
   buildSouthernInterior(southernInterior, mats);
   buildInnerWallFoundation(innerWall, mats);
