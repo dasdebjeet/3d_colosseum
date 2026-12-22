@@ -162,7 +162,7 @@ export function buildFirstStoreyRadialConnections(parent, materials) {
   const rings = [registerEllipse(12), registerEllipse(24), registerEllipse(36),
     { rx: OUTER_RECEIVING_DATUM.rx + 19.5, ry: OUTER_RECEIVING_DATUM.ry + 19.5 }];
   const labels = ["Inner wall to middle wall", "Middle wall to outer ring", "Outer ring to monumental façade"];
-  const axes = [0, Math.PI / 2, Math.PI, Math.PI * 1.5, 0.62, 2.50];
+  // Four cardinal wall openings are the shared first-storey radial routes.\n  const axes = [0, Math.PI / 2, Math.PI, Math.PI * 1.5];
 
   for (let span = 0; span < rings.length - 1; span++) {
     const inner = rings[span];
