@@ -75,7 +75,7 @@ const radialSupports = new THREE.Group(); radialSupports.name = "Cavea radial su
 const southernInterior = new THREE.Group(); southernInterior.name = "Southern exposed radial structure";
 const wallConnectionVaults = new THREE.Group(); wallConnectionVaults.name = "First-storey radial barrel vaults connecting inner, middle and outer walls";
 const annularVaults = new THREE.Group(); annularVaults.name = "First-storey circumferential annular corridor vaults";
-structural.add(structuralVaults, radialSupports, southernInterior, wallConnectionVaults, annularVaults);
+structural.add(structuralVaults, radialSupports, southernInterior, wallConnectionVaults);
 const outerFacade = new THREE.Group(); outerFacade.name = "Outer wall assembly";
 // North is the complete architectural side (+Z). The source wall builders' 210°
 // surviving arc faces -Z, so rotate this shared parent by 180° to place both the
@@ -923,6 +923,9 @@ function site() {
   // Vault webs belong to the structural system, not the middle-wall toggle.
   // This keeps isolated wall inspection free of projecting radial shell edges.
   buildFirstStoreyRadialVaultWebs(wallConnectionVaults, mats, OUTER_RECEIVING_DATUM);
+  // Circumferential vaults are part of the middle-wall assembly: hiding the
+  // general structural system must not detach the wall from its own corridors.
+  middleWall.add(annularVaults);
   buildFirstStoreyAnnularVaults(annularVaults, mats, OUTER_RECEIVING_DATUM);
   buildOuterFacadeFirstStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
   // The source 210° surviving arc faces -Z. The shared outerFacade parent
