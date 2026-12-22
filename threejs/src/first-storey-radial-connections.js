@@ -110,13 +110,8 @@ function addBarrelVault(group, name, start, end, tangent, material) {
       indices.push(a, b, c, a, c, d);
     }
   }
-  for (let v = 0; v < ARCH_STEPS; v++) {
-    for (const u of [0, LONGITUDINAL_STEPS]) {
-      const a = index(0, u, v), b = index(0, u, v + 1);
-      const c = index(1, u, v + 1), d = index(1, u, v);
-      indices.push(a, b, c, a, c, d);
-    }
-  }
+  // Leave both passage mouths open: the shell keys into the wall openings,
+  // but must never cap or obstruct the through-passage at either end.
 
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
