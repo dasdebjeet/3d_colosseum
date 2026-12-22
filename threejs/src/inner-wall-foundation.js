@@ -1174,11 +1174,23 @@ function buildUpperStringcourse(
     // than instancing one short moulding per bay. The profile is sampled along
     // the exact elliptical wall path, so there are no butt joints or gaps
     // between the 80 structural bays.
+    // A deliberately legible three-part Roman cornice: deep lower bed,
+    // broad projecting fascia and a pronounced corona/drip edge. The old
+    // shallow stepped strip read as several thin lines at elevation; this
+    // profile gives the arcade a substantial architectural crown without
+    // turning the arches below into flat spans.
     const profile = [
-      [-0.88, 0.00], [0.88, 0.00], [0.96, 0.10], [0.96, 0.20],
-      [0.86, 0.27], [0.80, 0.34], [0.80, 0.43], [0.94, 0.49],
-      [0.94, 0.59], [0.82, 0.66], [0.76, 0.75], [0.90, 0.82],
-      [0.90, 0.91], [0.76, 0.98], [-0.76, 0.98]
+      [-0.92, 0.00], [0.92, 0.00],
+      [1.00, 0.10], [1.00, 0.23],
+      [0.88, 0.31], [0.86, 0.43],
+      [1.02, 0.50], [1.02, 0.88],
+      [1.16, 0.98], [1.20, 1.10],
+      [1.20, 1.22], [1.08, 1.30],
+      [-1.08, 1.30], [-1.08, 1.18],
+      [-0.96, 1.08], [-0.96, 0.98],
+      [-0.86, 0.88], [-0.86, 0.50],
+      [-0.78, 0.43], [-0.78, 0.31],
+      [-0.92, 0.23]
     ].map(([x, y]) => new THREE.Vector2(x, y));
     const faceSides = profiledBothFaces ? [-1, 1] : [1];
     const startAngle = THREE.MathUtils.degToRad(survivingArc?.[0] ?? 0);
@@ -1188,7 +1200,7 @@ function buildUpperStringcourse(
     const capTriangles = THREE.ShapeUtils.triangulateShape(profile, []);
     const profileCount = profile.length;
     const topY = PANEL_BOTTOM + STOREY_HEIGHT;
-    const mouldingBaseY = topY - 1.00;
+    const mouldingBaseY = topY - 1.30;
 
     for (const side of faceSides) {
       const positions = [];
