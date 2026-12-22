@@ -941,14 +941,14 @@ try {
         v.hypogeum.visible = false;
         v.groundMesh.visible = false;
         for (const child of v.middleOuterCrossVault.children) {
-          const matches = child.name.includes("small vomitorium " + index);
+          const matches = child.name.includes("small doorway bay " + index);
           child.visible = matches && child.name.includes("groin cross-vault shell");
         }
         // Resolve the shell's actual world-space bounds after the parent
         // half-turn. Hard-coded local X/Z coordinates framed empty space.
         v.middleOuterCrossVault.updateMatrixWorld(true);
         const shell = v.middleOuterCrossVault.children.find(child =>
-          child.name.includes("small vomitorium " + index) &&
+          child.name.includes("small doorway bay " + index) &&
           child.name.includes("groin cross-vault shell"));
         shell.geometry.computeBoundingBox();
         const localBounds = shell.geometry.boundingBox;
@@ -1015,13 +1015,13 @@ try {
         v.hypogeum.visible = false;
         v.groundMesh.visible = false;
         for (const child of v.middleOuterCrossVault.children) {
-          child.visible = child.name.includes("small vomitorium " + index);
+          child.visible = child.name.includes("small doorway bay " + index);
         }
         // Frame the selected shell from its transformed world bounds so the
         // receiving-wall context and underside are centred on the true bay.
         v.middleOuterCrossVault.updateMatrixWorld(true);
         const shell = v.middleOuterCrossVault.children.find(child =>
-          child.name.includes("small vomitorium " + index) &&
+          child.name.includes("small doorway bay " + index) &&
           child.name.includes("groin cross-vault shell"));
         shell.geometry.computeBoundingBox();
         const localBounds = shell.geometry.boundingBox;
@@ -1087,12 +1087,12 @@ try {
         v.hypogeum.visible = false;
         v.groundMesh.visible = false;
         for (const child of v.middleOuterCrossVault.children) {
-          child.visible = child.name.includes("small vomitorium " + index) &&
+          child.visible = child.name.includes("small doorway bay " + index) &&
             child.name.includes("groin cross-vault shell");
         }
         v.middleOuterCrossVault.updateMatrixWorld(true);
         const shell = v.middleOuterCrossVault.children.find(child =>
-          child.name.includes("small vomitorium " + index) &&
+          child.name.includes("small doorway bay " + index) &&
           child.name.includes("groin cross-vault shell"));
         shell.geometry.computeBoundingBox();
         const b = shell.geometry.boundingBox, m = shell.matrixWorld.elements;
@@ -1177,12 +1177,12 @@ try {
         v.hypogeum.visible = false;
         v.groundMesh.visible = false;
         for (const child of v.middleOuterCrossVault.children) {
-          child.visible = child.name.includes("small vomitorium " + index) &&
+          child.visible = child.name.includes("small doorway bay " + index) &&
             child.name.includes("groin cross-vault shell");
         }
         v.middleOuterCrossVault.updateMatrixWorld(true);
         const shell = v.middleOuterCrossVault.children.find(child =>
-          child.name.includes("small vomitorium " + index) &&
+          child.name.includes("small doorway bay " + index) &&
           child.name.includes("groin cross-vault shell"));
         shell.geometry.computeBoundingBox();
         const b = shell.geometry.boundingBox;
