@@ -160,7 +160,28 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
   for (let i = 0; i < edgeSteps; i++) perimeterPoints.push(surfacePoint(i / edgeSteps, 1));
   for (let i = 0; i < edgeSteps; i++) perimeterPoints.push(surfacePoint(1, 1 - i / edgeSteps));
   for (let i = 0; i < edgeSteps; i++) perimeterPoints.push(surfacePoint(1 - i / edgeSteps, 0));
-  const perimeterCurves = [perimeterPoints];
+  // Fillet each of the four parameter-space corners explicitly. A single
+  // closed Catmull-Rom spline through the sharp corners overshoots the shell
+  // boundary and creates pointed archivolt spikes. Keep the long edges on
+  // their sampled analytic curves and use a short quadratic blend at corners.
+  const perimeterCurve = new THREE.CurvePath();
+  const cornerIndices = [0, edgeSteps, edgeSteps * 2, edgeSteps * 3];
+  const cornerTrim = 4;
+  const pointAt = index => perimeterPoints[(index + perimeterPoints.length) % perimeterPoints.length];
+  for (let corner = 0; corner < cornerIndices.length; corner++) {
+    const current = cornerIndices[corner];
+    const next = cornerIndices[(corner + 1) % cornerIndices.length];
+    const start = current + cornerTrim;
+    const end = next - cornerTrim;
+    const sidePoints = [];
+    for (let index = start; index <= end; index++) sidePoints.push(pointAt(index));
+    perimeterCurve.add(new THREE.CatmullRomCurve3(sidePoints, false, "centripetal"));
+    const entry = pointAt(end);
+    const control = pointAt(next);
+    const exit = pointAt(next + cornerTrim);
+    perimeterCurve.add(new THREE.QuadraticBezierCurve3(entry, control, exit));
+  }
+  perimeterCurve.autoClose = false;
   // Fine transverse masonry joints follow the actual intrados surface.
   const webCourseCurves = [];
   for (const t of [0.14, 0.28, 0.42, 0.58, 0.72, 0.86]) {
@@ -236,9 +257,14 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   groinCurves.forEach((points, index) =>
     addRib(points, "Groin arris | dressed-stone rib " + (index + 1), 0.14)
   );
-  perimeterCurves.forEach((points, index) =>
-    addRib(points, "Vault bearing edge | continuous rounded archivolt", 0.105, true)
+  const perimeterRib = new THREE.Mesh(
+    new THREE.TubeGeometry(perimeterCurve, 384, 0.105, 10, false),
+    ribMaterial
   );
+  perimeterRib.name = "Vault bearing edge | filleted continuous archivolt";
+  perimeterRib.castShadow = true;
+  perimeterRib.receiveShadow = true;
+  group.add(perimeterRib);
 
   // Fine mortar joints divide each web into dressed-stone courses. These
   // follow the shell parameterization exactly and are not structural ribs.
@@ -274,7 +300,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     doorwayClearance: "one northern three-bay stair passage; no secondary passage vaults",
     shellThickness: WEB_THICKNESS,
     groinArrisCount: groinCurves.length,
-    perimeterArchivoltCount: perimeterCurves.length,
+    perimeterArchivoltCount: 1,
     intradosMasonryJointCount: webCourseCurves.length,
     surfaceSegments: { across: ANGULAR_STEPS, radial: RADIAL_STEPS },
     prototype: false
