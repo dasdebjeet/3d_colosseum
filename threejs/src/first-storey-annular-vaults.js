@@ -158,121 +158,15 @@ function createGroinBayGeometry(inner, outer, axis, a0, a1) {
 }
 
 export function buildFirstStoreyAnnularVaults(parent, materials, receivingDatum) {
-  // The first-storey passage roof is intentionally limited to the three
-  // dedicated radial cross-vaults built by first-storey-radial-vault-webs.js.
-  // Do not populate the annular corridors with additional bay-by-bay vaults.
+  // The three dedicated radial cross-vaults are built by
+  // first-storey-radial-vault-webs.js. Keep both annular corridors open.
   const group = new THREE.Group();
   group.name = "First storey | open annular corridors | no additional cross-vaults";
   group.userData = {
     system: "open annular corridors",
     vaultBayCount: 0,
-    construction: "left open; only the one main doorway vault and two small vomitorium vaults are retained"
+    construction: "left open; only one main doorway vault and two small vomitorium vaults are retained"
   };
   parent.add(group);
-  return group;
-
-  const group = new THREE.Group();
-  group.name = "First storey | cross vaults between inner, middle and outer walls";
-  group.rotation.y = Math.PI;
-  parent.add(group);
-
-  const rings = WALL_CENTRELINE_OFFSETS.map(offset => ({
-    rx: receivingDatum.rx + offset,
-    ry: receivingDatum.ry + offset
-  }));
-  const spans = [
-    {
-      inner: { rx: rings[0].rx + WALL_HALF_DEPTH, ry: rings[0].ry + WALL_HALF_DEPTH },
-      outer: { rx: rings[1].rx - WALL_HALF_DEPTH, ry: rings[1].ry - WALL_HALF_DEPTH },
-      label: "Inner-middle corridor"
-    },
-    {
-      inner: { rx: rings[1].rx + WALL_HALF_DEPTH, ry: rings[1].ry + WALL_HALF_DEPTH },
-      outer: { rx: rings[2].rx - WALL_HALF_DEPTH, ry: rings[2].ry - WALL_HALF_DEPTH },
-      label: "Middle-outer corridor"
-    }
-  ];
-
-  // The radial entrances occupy three adjacent bays; the smaller vomitoria
-  // occupy one bay each. Leave their complete throats open to the dedicated
-  // radial cross-vault shells rather than placing a second ceiling over them.
-  const passageBays = new Set();
-  for (const axis of DOORWAY_AXES) {
-    const centre = Math.round(axis / WALL_BAY_ANGLE) % WALL_REGISTER.bays;
-    for (const offset of [-1, 0, 1]) passageBays.add((centre + offset + WALL_REGISTER.bays) % WALL_REGISTER.bays);
-  }
-  for (const axis of SMALL_PASSAGE_AXES) {
-    const centre = Math.round(axis / WALL_BAY_ANGLE) % WALL_REGISTER.bays;
-    passageBays.add(centre);
-  }
-
-  const material = materials.tufa.clone();
-  material.color.lerp(materials.pale.color, 0.08);
-  material.side = THREE.DoubleSide;
-  material.roughness = 0.98;
-  let vaultCount = 0;
-  const perSpan = {};
-  for (const span of spans) {
-    let spanCount = 0;
-    for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
-      const axis = bay * WALL_BAY_ANGLE;
-      if (!isWithinSurvivingArc(axis) || isInSouthernLossSector(axis) || passageBays.has(bay)) continue;
-      // Unwrap the north-crossing seam bays into the same 165°–375°
-      // interval as the surviving wall arc, then trim the terminal bays
-      // exactly to the broken-sector boundary.
-      const unwrappedAxis = axis < ARC_START ? axis + Math.PI * 2 : axis;
-      const a0 = Math.max(ARC_START, unwrappedAxis - WALL_BAY_ANGLE / 2);
-      const a1 = Math.min(ARC_END, unwrappedAxis + WALL_BAY_ANGLE / 2);
-      if (a1 <= a0) continue;
-      const built = createGroinBayGeometry(span.inner, span.outer, axis, a0, a1);
-      const mesh = new THREE.Mesh(built.geometry, material);
-      mesh.name = "First storey | " + span.label + " | groin cross-vault | bay " + (bay + 1);
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      mesh.userData = {
-        construction: "intersecting orthogonal barrel webs forming a four-web groin cross-vault",
-        vaultType: "groin cross vault",
-        bearing: "four surrounding wall-pier springing zones",
-        springY: SPRING_Y,
-        crownY: SPRING_Y + VAULT_RISE,
-        rise: VAULT_RISE,
-        shellThickness: SHELL_THICKNESS,
-        bay: bay + 1,
-        intradosJoints: "shallow recessed masonry joints; no raised ribs or applied trim"
-      };
-      group.add(mesh);
-      const cap = new THREE.Mesh(built.topInfillGeometry, material);
-      cap.name = "First storey | " + span.label + " | groin cross-vault | flat masonry crown block | bay " + (bay + 1);
-      cap.castShadow = true;
-      cap.receiveShadow = true;
-      cap.userData = {
-        construction: "solid flat-topped masonry spandrel infill above the groin-vault extrados",
-        topY: built.topY,
-        bearing: "continuous level crown course"
-      };
-      group.add(cap);
-      vaultCount++;
-      spanCount++;
-    }
-    perSpan[span.label] = spanCount;
-  }
-
-  group.userData = {
-    system: "first-storey groin cross-vaults in the two annular corridors",
-    layout: "discrete bay-by-bay groin vaults, not continuous annular barrel shells",
-    construction: "discrete groin cross-vault bays formed by intersecting radial and circumferential barrel webs",
-    vaultType: "groin cross vault",
-    spans: spans.map(span => span.label),
-    vaultBayCount: vaultCount,
-    vaultBaysPerSpan: perSpan,
-    springY: SPRING_Y,
-    crownY: SPRING_Y + VAULT_RISE,
-    shellThickness: SHELL_THICKNESS,
-    cardinalPassageBaysLeftOpen: true,
-    smallVomitoriaBaysLeftOpen: true,
-    southernCollapsedSectorLeftOpen: true,
-    groinConstruction: "four concave web panels meeting along diagonal groin lines; no applied ribs",
-    crownConstruction: "each bay receives a solid flat-topped masonry crown block level at 13.0 m above the curved extrados"
-  };
   return group;
 }
