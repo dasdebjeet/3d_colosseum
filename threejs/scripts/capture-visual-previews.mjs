@@ -796,15 +796,18 @@ try {
     await capture(desktop, "93-middle-outer-vault-oblique",
       "Oblique view between cardinal route axes showing intact radial vault web panels and bearing contact between the middle arcade and outer wall");
 
-    // Isolate the double-curved annular vault shells from the tall cavea
-    // radial-support partitions. This distinguishes a true vault web from
-    // the separate seating-support masonry in the combined structural group.
+    // Isolate only first-storey geometry. The previous capture treated the
+    // complete inner-structure builder as one group, so upper arcade stories
+    // contaminated the supposed first-storey diagnostic views.
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;
       v.innerWall.visible = true;
       v.middleWall.visible = true;
       v.outerWall.visible = false;
       v.structuralVaults.visible = true;
+      v.firstStoreyArcades.visible = false;
+      v.firstStoreyVaults.visible = true;
+      v.upperStoreys.visible = false;
       v.radialSupports.visible = false;
       v.southernInterior.visible = false;
       v.seating.visible = false;
@@ -821,13 +824,16 @@ try {
     });
     await desktop.waitForTimeout(650);
     await capture(desktop, "94-radial-vault-webs-only",
-      "Isolated annular gallery and double-curved radial vault web geometry, with cavea radial support partitions hidden; inspect inner and middle bearing contacts");
+      "First-storey radial vault webs and both annular springing courses isolated between the inner and middle bearing walls; all upper-storey construction hidden");
 
-    // Invert the visibility to inspect the radial partitions, piers and
-    // relieving arches as a distinct support system and check route clearance.
+    // Inspect the cavea radial-support partitions independently of the
+    // first-storey annular vault shells and upper levels.
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;
-      v.structuralVaults.visible = false;
+      v.structuralVaults.visible = true;
+      v.firstStoreyArcades.visible = false;
+      v.firstStoreyVaults.visible = false;
+      v.upperStoreys.visible = false;
       v.radialSupports.visible = true;
       v.southernInterior.visible = true;
       v.innerWall.visible = true;
@@ -844,18 +850,24 @@ try {
     });
     await desktop.waitForTimeout(650);
     await capture(desktop, "95-radial-supports-only",
-      "Isolated cavea radial support masonry with vault webs hidden; inspect radial partition heights, pier alignment and clear stair/vomitorium passages");
+      "Cavea radial-support masonry isolated with first-storey annular vaults and all upper arcade stories hidden; inspect piers and clear passage throats");
 
-    // Restore both structural systems for the final combined first-storey
-    // review, keeping all upper seating and ground hidden.
+    // Combined first-storey view: three annular arcades, both radial vault
+    // spans, middle/outer walls and cavea radial supports, with every upper
+    // storey and seating course explicitly hidden.
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;
       v.structuralVaults.visible = true;
+      v.firstStoreyArcades.visible = true;
+      v.firstStoreyVaults.visible = true;
+      v.upperStoreys.visible = false;
       v.radialSupports.visible = true;
       v.southernInterior.visible = true;
       v.innerWall.visible = true;
       v.middleWall.visible = true;
       v.outerWall.visible = true;
+      v.seating.visible = false;
+      v.groundMesh.visible = false;
       v.camera.up.set(0, 1, 0);
       v.camera.fov = 36;
       v.controls.target.set(0, 7, 72);
@@ -867,7 +879,7 @@ try {
     });
     await desktop.waitForTimeout(650);
     await capture(desktop, "96-three-ring-structural-overlay",
-      "Combined three-ring first-storey architecture and radial support system with seating and ground hidden; verify continuous bearing courses and open routes");
+      "First-storey-only overlay of all three annular arcades, radial vault webs and cavea radial supports; all Level 4, Level 5 and seating construction hidden");
 
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;
