@@ -130,19 +130,30 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   webMaterial.side = THREE.DoubleSide;
   webMaterial.roughness = 0.98;
 
+  // Wall openings are centred on integer bay axes (bay * 4.5°), not
+  // between them. Centre every vault panel on that same axis so its bearing
+  // edges and transverse crown register directly with the inner, middle and
+  // outer wall arches.
+  const entranceBaySet = new Set();
+  for (const axis of DOORWAY_AXES) {
+    const centreBay = Math.round(axis / WALL_BAY_ANGLE) % WALL_REGISTER.bays;
+    for (const offset of [-1, 0, 1]) {
+      entranceBaySet.add((centreBay + offset + WALL_REGISTER.bays) % WALL_REGISTER.bays);
+    }
+  }
+
   let panelCount = 0;
   let passageBayCount = 0;
   for (const span of spans) {
     for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
-      const a0 = bay * WALL_BAY_ANGLE + JOINT_GAP;
-      const a1 = (bay + 1) * WALL_BAY_ANGLE - JOINT_GAP;
-      const mid = (a0 + a1) * 0.5;
-      if (isInSouthernLossSector(mid)) continue;
+      const centre = bay * WALL_BAY_ANGLE;
+      const a0 = centre - WALL_BAY_ANGLE * 0.5 + JOINT_GAP;
+      const a1 = centre + WALL_BAY_ANGLE * 0.5 - JOINT_GAP;
+      if (isInSouthernLossSector(centre)) continue;
 
-      const passageCut = DOORWAY_AXES.some(axis =>
-        overlapsPassage(a0, a1, axis, passageHalfAngle(axis, span.inner) + WALL_BAY_ANGLE * 0.5)
-      );
-      if (passageCut) {
+      // Keep the same three-bay clear throat as the cardinal doorway arches
+      // on all three receiving walls; never let a shell cross a stair passage.
+      if (entranceBaySet.has(bay)) {
         passageBayCount++;
         continue;
       }
