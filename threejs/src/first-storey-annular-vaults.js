@@ -8,7 +8,7 @@ const VAULT_RISE = 2.74;
 const SHELL_THICKNESS = 0.42;
 const ARC_START = THREE.MathUtils.degToRad(165);
 const ARC_END = THREE.MathUtils.degToRad(375);
-const JOINT_GAP = 0.0018;
+const JOINT_GAP = 0.003; // 120–150 mm clear masonry joint between adjacent vault bays
 
 function isWithinSurvivingArc(angle) {
   const fullTurn = Math.PI * 2;
@@ -91,7 +91,8 @@ function createAnnularBayGeometry(inner, outer, a0, a1) {
 export function buildFirstStoreyAnnularVaults(parent, materials, receivingDatum) {
   const group=new THREE.Group();
   group.name="First storey | circumferential annular vaults between inner, middle and outer walls";
-  group.rotation.y=Math.PI;
+  // The receiving parent is the middle-wall assembly, which already carries
+  // the shared 180-degree north-facing rotation. Do not rotate this child again.
   parent.add(group);
 
   const rings=WALL_CENTRELINE_OFFSETS.map(offset=>({
