@@ -82,11 +82,13 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
     const normalized = (position - 0.5) * 2;
     return rise * Math.sqrt(Math.max(0, 1 - normalized * normalized));
   };
-  // The longitudinal barrel uses the same arch aspect ratio as the doorway
-  // and spans only the clear radial distance between the wall faces.
-  const meanWidth = (innerWidth + outerWidth) * 0.5;
+  // The longitudinal barrel uses the same spring-to-crown rise as the
+  // receiving doorway arches. Scaling that rise by passageLength / opening
+  // width made the narrow vomitoria climb above the 13 m wall datum (and
+  // forced the top infill to cut through the extrados at the four corners).
+  // Keep the longitudinal profile at the documented arch rise instead.
   const meanRise = (innerRise + outerRise) * 0.5;
-  const longitudinalRise = passageLength * meanRise / meanWidth;
+  const longitudinalRise = meanRise;
 
   // Two orthogonal elliptical barrels define the vault. Their upper envelope
   // creates four concave webs; the equality curve is the diagonal groin.
