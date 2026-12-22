@@ -5,12 +5,10 @@ on:
     branches: [development]
     paths:
       - "blender/**"
-      - ".github/workflows/blender-build.yml"
   pull_request:
     branches: [development]
     paths:
       - "blender/**"
-      - ".github/workflows/blender-build.yml"
   workflow_dispatch:
     inputs:
       profile:
