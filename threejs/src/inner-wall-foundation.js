@@ -146,45 +146,32 @@ function createInnerWallMaterials(materials) {
   return wallMaterials;
 }
 
+export function createArchitecturalGreyMaterial(source, color, seed, bumpScale = 0.045, roughness = 0.96) {
+  const material = source.clone();
+  const maps = createMasonrySurfaceMap(seed);
+  material.map = maps.colorMap;
+  material.bumpMap = maps.bumpMap;
+  material.bumpScale = bumpScale;
+  material.color.set(color);
+  material.roughness = roughness;
+  material.needsUpdate = true;
+  return material;
+}
+
 function createOuterFacadeMaterials(materials) {
-  // The monumental exterior keeps the archaeological material hierarchy:
-  // pale travertine for structural members and archivolts, warm tufa for
-  // wall fields, and red-brown brick reserved for later upper masonry. Do not
-  // inherit the inner wall's grey conservation-study palette.
-  const wallMaterials = { ...materials };
-  for (const [key, seed, bumpScale] of [
-    ["pale", 71, 0.035],
-    ["tufa", 83, 0.050],
-    ["brick", 97, 0.042]
-  ]) {
-    const material = materials[key].clone();
-    const maps = createMasonrySurfaceMap(seed);
-    material.map = maps.colorMap;
-    material.bumpMap = maps.bumpMap;
-    material.bumpScale = bumpScale;
-    material.roughness = 0.97;
-    material.needsUpdate = true;
-    wallMaterials[key] = material;
-  }
-  wallMaterials.pale.color.copy(materials.pale.color);
-  wallMaterials.tufa.color.copy(materials.tufa.color);
-  wallMaterials.brick.color.copy(materials.brick.color);
-  wallMaterials.pale.roughness = 0.94;
-  wallMaterials.tufa.roughness = 0.96;
-  wallMaterials.brick.roughness = 0.97;
-  return wallMaterials;
+  // Preserve a layered architectural-grey finish: pale dressed supports,
+  // medium ashlar wall fields and darker archivolts. Fine grain and shallow
+  // bump relief keep the masonry legible rather than looking spray-painted.
+  return {
+    ...materials,
+    pale: createArchitecturalGreyMaterial(materials.pale, 0x9da19d, 71, 0.052, 0.94),
+    tufa: createArchitecturalGreyMaterial(materials.tufa, 0x898e89, 83, 0.066, 0.97),
+    brick: createArchitecturalGreyMaterial(materials.brick, 0x777d79, 97, 0.058, 0.98)
+  };
 }
 
 export function createMiddleWallFootingMaterial(materials) {
-  const material = materials.pale.clone();
-  const maps = createMasonrySurfaceMap(109);
-  material.map = maps.colorMap;
-  material.bumpMap = maps.bumpMap;
-  material.bumpScale = 0.040;
-  material.color.copy(materials.tufa.color).lerp(materials.pale.color, 0.42);
-  material.roughness = 0.96;
-  material.needsUpdate = true;
-  return material;
+  return createArchitecturalGreyMaterial(materials.pale, 0x909590, 109, 0.052, 0.96);
 }
 
 export function createMiddleWallPavingMaterial(materials) {
@@ -192,44 +179,19 @@ export function createMiddleWallPavingMaterial(materials) {
   // concrete. A fine travertine grain and restrained mid-value tone keep both
   // corridor bands legible beside the pale wall bases without competing with
   // the dressed arch surrounds.
-  const material = materials.concrete.clone();
-  const maps = createMasonrySurfaceMap(127);
-  material.map = maps.colorMap;
-  material.bumpMap = maps.bumpMap;
-  material.bumpScale = 0.026;
-  material.color.copy(materials.concrete.color).lerp(materials.pale.color, 0.48);
-  material.roughness = 0.98;
-  material.needsUpdate = true;
-  return material;
+  return createArchitecturalGreyMaterial(materials.concrete, 0x777d79, 127, 0.034, 0.99);
 }
 
 function createMiddleWallMaterials(materials) {
-  // The intermediate wall is a load-bearing circulation arcade, not a
-  // second copy of the monumental travertine façade. Give it a warmer,
-  // darker tufa body, restrained pale-stone supports and fired-brick
-  // archivolts so it reads as a separate layer through the outer arches.
-  const wallMaterials = { ...materials };
-  for (const [key, seed, bumpScale] of [
-    ["pale", 109, 0.040],
-    ["tufa", 127, 0.060],
-    ["brick", 149, 0.048]
-  ]) {
-    const material = materials[key].clone();
-    const maps = createMasonrySurfaceMap(seed);
-    material.map = maps.colorMap;
-    material.bumpMap = maps.bumpMap;
-    material.bumpScale = bumpScale;
-    material.roughness = 0.98;
-    material.needsUpdate = true;
-    wallMaterials[key] = material;
-  }
-  wallMaterials.pale.color.copy(materials.tufa.color).lerp(materials.pale.color, 0.42);
-  wallMaterials.tufa.color.copy(materials.tufa.color).multiplyScalar(0.82);
-  wallMaterials.brick.color.copy(materials.brick.color).multiplyScalar(0.88);
-  wallMaterials.pale.roughness = 0.96;
-  wallMaterials.tufa.roughness = 0.99;
-  wallMaterials.brick.roughness = 0.98;
-  return wallMaterials;
+  // The intermediate arcade shares the grey family but remains tonally
+  // distinct: lighter engaged supports, a mid-grey masonry body and darker
+  // voussoirs/archivolts. Each role keeps its own grain and bump response.
+  return {
+    ...materials,
+    pale: createArchitecturalGreyMaterial(materials.pale, 0x969b96, 109, 0.056, 0.95),
+    tufa: createArchitecturalGreyMaterial(materials.tufa, 0x858b86, 127, 0.072, 0.98),
+    brick: createArchitecturalGreyMaterial(materials.brick, 0x747a76, 149, 0.062, 0.98)
+  };
 }
 
 function ellipseFrame(rx, ry, angle) {
