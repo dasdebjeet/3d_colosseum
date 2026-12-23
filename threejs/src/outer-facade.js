@@ -211,13 +211,21 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     if (isNorthArcAngle(moduleAngle)) moduleAngles.push(moduleAngle);
     if (isNorthArcAngle(pierAngle)) pierAngles.push(pierAngle);
   }
+  // Keep the arc in continuous architectural order across the 360° seam so
+  // grouped window bays do not break at north. Three window bays form a group,
+  // followed by five plain bays, matching the long blank masonry intervals.
+  const arcOrder = angle => (THREE.MathUtils.radToDeg(angle) - 165 + 360) % 360;
+  moduleAngles.sort((a, b) => arcOrder(a) - arcOrder(b));
+  pierAngles.sort((a, b) => arcOrder(a) - arcOrder(b));
   const bayCount = moduleAngles.length;
+  let windowBayCount = 0;
   for (let i = 0; i < moduleAngles.length; i++) {
     const angle = moduleAngles[i];
     const frame = makeFrame(angle);
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
     const bayWidth = tangentRadius * step - 0.16;
-    const windowBay = i % 2 === 0;
+    const windowBay = i % 8 < 3;
+    if (windowBay) windowBayCount++;
     const openingWidth = Math.min(1.45, bayWidth * 0.24);
     const openingBottom = 5.35;
     const openingTop = 7.15;
@@ -243,7 +251,7 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
       addOrientedBox("Outer attic | dressed window lintel", frame, 0, openingTop - 0.04,
         -depth / 2 - 0.08, openingWidth + 0.32, 0.16, 0.42, trim);
     } else {
-      addOrientedBox("Outer attic | solid shield-panel ashlar field", frame, 0, height / 2, 0,
+      addOrientedBox("Outer attic | plain blank ashlar field", frame, 0, height / 2, 0,
         bayWidth, height, depth, wall);
       // Blank travertine bay: retain the plain ashlar face, with no shield
       // relief or other applied ornament.
@@ -376,7 +384,8 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   level.userData.pilasterCount = pierAngles.length;
   level.userData.moduleRegister = "integer bay axes; grouped window openings alternate with plain blank ashlar bays";
   level.userData.pilasterRegister = "half-bay axes; every attic pilaster aligns above a lower outer-arcade pier";
-  level.userData.windowBays = Math.ceil(bayCount / 2);
+  level.userData.windowBays = windowBayCount;
+  level.userData.windowGrouping = "three adjacent window bays followed by five blank ashlar bays; continuous across north";
   level.userData.velariumCorbelsPerBay = 3;
   level.userData.velariumSocketsPerBay = 3;
   level.userData.pilasterOrder = "flattened Corinthian, seated on continuous projecting plinth course";
