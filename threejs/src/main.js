@@ -6,10 +6,10 @@ import { buildSouthernInterior } from "./southern-interior.js";
 import { buildArenaSystem } from "./arena-system.js";
 import { buildInnerWallFoundation } from "./inner-wall-foundation.js";
 import { OUTER_RECEIVING_DATUM, WALL_REGISTER } from "./wall-geometry-register.js";
-import { buildIntermediateArcade } from "./intermediate-arcade.js";
+import { buildIntermediateArcade, buildIntermediateArcadeSecondStorey } from "./intermediate-arcade.js";
 import { buildFirstStoreyRadialVaultWebs } from "./first-storey-radial-vault-webs.js";
 import { buildFirstStoreyAnnularVaults } from "./first-storey-annular-vaults.js";
-import { buildOuterFacadeFirstStorey, buildOuterFacadeSecondStorey, buildOuterFacadeThirdStorey } from "./outer-facade.js";
+import { buildOuterFacadeFirstStorey, buildOuterFacadeSecondStorey } from "./outer-facade.js";
 
 // Three.js expects every BufferGeometry to expose a morphAttributes map.
 // Some procedural geometry paths supply null; these meshes have no morph
@@ -925,13 +925,17 @@ function site() {
   buildInnerWallFoundation(innerWall, mats);
   buildOuterWallBase(outerWall, mats);
   middleWall = buildIntermediateArcade(outerFacade, mats, OUTER_RECEIVING_DATUM);
+  buildIntermediateArcadeSecondStorey(middleWall, mats, OUTER_RECEIVING_DATUM);
   // Keep both annular corridors open and complete their radial circulation
   // with continuous groin cross-vaults between inner-middle and middle-outer
   // walls. The vault builder matches each wall opening independently.
   buildFirstStoreyAnnularVaults(structuralVaults, mats, OUTER_RECEIVING_DATUM);
-  middleOuterCrossVault = buildFirstStoreyRadialVaultWebs(structural, mats, OUTER_RECEIVING_DATUM);
+  middleOuterCrossVault = new THREE.Group();
+  middleOuterCrossVault.name = "Both storeys | connected northern radial cross-vaults";
+  middleOuterCrossVault.add(buildFirstStoreyRadialVaultWebs(structural, mats, OUTER_RECEIVING_DATUM));
+  middleOuterCrossVault.add(buildFirstStoreyRadialVaultWebs(structural, mats, OUTER_RECEIVING_DATUM, { storey: 2, verticalOffset: 12 }));
   buildOuterFacadeFirstStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
-  buildOuterFacadeSecondStorey(outerWall, mats, OUTER_RECEIVING_DATUM);\n  buildOuterFacadeThirdStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
+  buildOuterFacadeSecondStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
   // The source 210° surviving arc faces -Z. The shared outerFacade parent
   // rotates it 180° so the complete outer and middle walls face project north (+Z).
   cavea();
