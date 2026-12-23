@@ -6,7 +6,7 @@ import { buildSouthernInterior } from "./southern-interior.js";
 import { buildArenaSystem } from "./arena-system.js";
 import { buildInnerWallFoundation } from "./inner-wall-foundation.js";
 import { OUTER_RECEIVING_DATUM, WALL_REGISTER } from "./wall-geometry-register.js";
-import { buildIntermediateArcade, buildIntermediateArcadeSecondStorey, buildIntermediateArcadeThirdStorey } from "./intermediate-arcade.js";
+import { buildIntermediateArcade, buildIntermediateArcadeSecondStorey, buildIntermediateArcadeThirdStorey, buildNorthernThirdStoreyPaving } from "./intermediate-arcade.js";
 import { buildFirstStoreyRadialVaultWebs } from "./first-storey-radial-vault-webs.js";
 import { buildFirstStoreyAnnularVaults } from "./first-storey-annular-vaults.js";
 import { buildOuterFacadeFirstStorey, buildOuterFacadeSecondStorey, buildOuterFacadeThirdStorey, buildOuterFacadeFourthStorey } from "./outer-facade.js";
@@ -926,6 +926,8 @@ function site() {
   buildOuterWallBase(outerWall, mats);
   middleWall = buildIntermediateArcade(outerFacade, mats, OUTER_RECEIVING_DATUM);
   buildIntermediateArcadeSecondStorey(middleWall, mats, OUTER_RECEIVING_DATUM);
+  // Copy the first-storey staggered ashlar floor onto the northern Storey 3 deck.
+  buildNorthernThirdStoreyPaving(middleWall, mats, OUTER_RECEIVING_DATUM);
   // Storey 3 middle-wall masonry is intentionally omitted; Storeys 1 and 2 remain.
   // Keep both annular corridors open and complete their radial circulation
   // with continuous groin cross-vaults between inner-middle and middle-outer
