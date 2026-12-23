@@ -183,7 +183,7 @@ function buildAnnularStonePavers(group, name, innerRx, innerRy, outerRx, outerRy
 
 
 
-function buildRadialPassageThresholds(group, materials, receivingDatum, pavingMaterial) {
+function buildRadialPassageThresholds(middleWallGroup, outerWallGroup, materials, receivingDatum, pavingMaterial) {
   // The wall builder already supplies the full-depth jamb panels, dressed
   // imposts and archivolts. These threshold stones finish their floor-level
   // returns without adding anything inside the clear doorway width.
@@ -227,7 +227,7 @@ function buildRadialPassageThresholds(group, materials, receivingDatum, pavingMa
   thresholdMaterial.color.copy(materials.tufa.color).lerp(materials.pale.color, 0.58);
   thresholdMaterial.roughness = 0.98;
 
-  const addThreshold = (wallLabel, rx, ry, axis, openingWidth, corridorSide) => {
+  const addThreshold = (targetGroup, wallLabel, rx, ry, axis, openingWidth, corridorSide) => {
     const point = new THREE.Vector3(rx * Math.cos(axis), thresholdCentreY, ry * Math.sin(axis));
     const normal = new THREE.Vector3(Math.cos(axis) / rx, 0, Math.sin(axis) / ry).normalize();
     const tangent = new THREE.Vector3(-rx * Math.sin(axis), 0, ry * Math.cos(axis)).normalize();
@@ -266,7 +266,7 @@ function buildRadialPassageThresholds(group, materials, receivingDatum, pavingMa
           recessedJoint: acrossJoint,
           preservesDoorwayClearWidth: true
         };
-        group.add(stone);
+        targetGroup.add(stone);
       }
     }
 
@@ -312,7 +312,7 @@ function buildRadialPassageThresholds(group, materials, receivingDatum, pavingMa
           recessedJoint: approachJoint,
           overlapsCorridorPaving: 0.025
         };
-        group.add(stone);
+        targetGroup.add(stone);
       }
     }
   };
@@ -322,14 +322,14 @@ function buildRadialPassageThresholds(group, materials, receivingDatum, pavingMa
   const outerRx = receivingDatum.rx + 19.5;
   const outerRy = receivingDatum.ry + 19.5;
   for (const passage of passages) {
-    addThreshold("middle wall", middleRx, middleRy, passage.axis,
+    addThreshold(middleWallGroup, "middle wall", middleRx, middleRy, passage.axis,
       passage.inner.openingWidth, "outer corridor");
-    addThreshold("outer wall", outerRx, outerRy, passage.axis,
+    addThreshold(outerWallGroup, "outer wall", outerRx, outerRy, passage.axis,
       passage.outer.openingWidth, "inner corridor");
   }
 }
 
-export function buildIntermediateArcade(parent, materials, receivingDatum) {
+export function buildIntermediateArcade(parent, materials, receivingDatum, outerWallGroup) {
   const group = new THREE.Group();
   group.name = "Middle wall | independent first-storey circulation arcade";
   const footingMaterial = createMiddleWallFootingMaterial(materials);
@@ -428,7 +428,7 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
   // brick archivolts. Paired engaged shafts face both annular corridors,
   // while the central pier core remains continuous. Its four cardinal
   // portals stay aligned; the southern 150 degrees remain collapsed.
-  buildRadialPassageThresholds(group, materials, receivingDatum, pavingMaterial);
+  buildRadialPassageThresholds(group, outerWallGroup, materials, receivingDatum, pavingMaterial);
   wall.userData.role = "intermediate structural and circulation wall";
   wall.userData.openingCharacter = "broad through-arches with full-depth springers and load-bearing jamb piers";
   wall.userData.materialHierarchy = "pale dressed-stone supports, warm dark tufa wall fields, fired-brick archivolts";
