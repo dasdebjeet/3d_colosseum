@@ -6,7 +6,7 @@ import { buildSouthernInterior } from "./southern-interior.js";
 import { buildArenaSystem } from "./arena-system.js";
 import { buildInnerWallFoundation } from "./inner-wall-foundation.js";
 import { OUTER_RECEIVING_DATUM, WALL_REGISTER } from "./wall-geometry-register.js";
-import { buildIntermediateArcade, buildIntermediateArcadeSecondStorey } from "./intermediate-arcade.js";
+import { buildIntermediateArcade, buildIntermediateArcadeSecondStorey, buildIntermediateArcadeThirdStorey } from "./intermediate-arcade.js";
 import { buildFirstStoreyRadialVaultWebs } from "./first-storey-radial-vault-webs.js";
 import { buildFirstStoreyAnnularVaults } from "./first-storey-annular-vaults.js";
 import { buildOuterFacadeFirstStorey, buildOuterFacadeSecondStorey, buildOuterFacadeThirdStorey } from "./outer-facade.js";
@@ -926,6 +926,7 @@ function site() {
   buildOuterWallBase(outerWall, mats);
   middleWall = buildIntermediateArcade(outerFacade, mats, OUTER_RECEIVING_DATUM);
   buildIntermediateArcadeSecondStorey(middleWall, mats, OUTER_RECEIVING_DATUM);
+  buildIntermediateArcadeThirdStorey(middleWall, mats, OUTER_RECEIVING_DATUM);
   // Keep both annular corridors open and complete their radial circulation
   // with continuous groin cross-vaults between inner-middle and middle-outer
   // walls. The vault builder matches each wall opening independently.
@@ -939,6 +940,13 @@ function site() {
     middleOuterCrossVault.add(mesh);
   }
   middleOuterCrossVault.userData.secondStorey = secondStoreyVaults.userData;
+  const thirdStoreyVaults = buildFirstStoreyRadialVaultWebs(structural, mats, OUTER_RECEIVING_DATUM, { storey: 3, verticalOffset: 24 });
+  structural.remove(thirdStoreyVaults);
+  for (const mesh of [...thirdStoreyVaults.children]) {
+    mesh.position.y += thirdStoreyVaults.position.y;
+    middleOuterCrossVault.add(mesh);
+  }
+  middleOuterCrossVault.userData.thirdStorey = thirdStoreyVaults.userData;
   buildOuterFacadeFirstStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
   buildOuterFacadeSecondStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
   // Storey 3 continues the established northern exterior order from the
