@@ -271,9 +271,10 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
   geometry.computeBoundingSphere();
 
   // A shallow masonry upstand fills the space above the extrados to the
-  // first-storey wall datum. Its top is level with the wall crown course;
-  // its underside follows the vault, so the cross-vault remains curved below.
-  const WALL_TOP_Y = 13.0; // PANEL_BOTTOM (1.0 m) + first-storey height (12.0 m)
+  // local wall-top datum for this storey. Its top is level with the wall
+  // bearing course; the second-storey group's +12 m parent offset places
+  // this same local datum at world Y=25 m without changing the vault profile.
+  const WALL_TOP_Y = 13.0; // PANEL_BOTTOM (1.0 m) + one storey height (12.0 m)
   const infillVertices = [];
   const infillIndices = [];
   const infillLayerSize = (angularSteps + 1) * (radialSteps + 1);
