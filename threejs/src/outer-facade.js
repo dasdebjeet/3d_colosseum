@@ -373,8 +373,8 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     for (const row of [
       // Broad lower acanthus leaves establish the Corinthian crown silhouette;
       // the smaller upper tier fills the capital beneath its projecting abacus.
-      { y: height - 1.00, width: pilasterWidth * 0.34, leafHeight: 0.72 },
-      { y: height - 0.77, width: pilasterWidth * 0.30, leafHeight: 0.60 }
+      { y: height - 1.22, width: pilasterWidth * 0.40, leafHeight: 0.82 },
+      { y: height - 0.98, width: pilasterWidth * 0.36, leafHeight: 0.68 }
     ]) {
       for (const leaf of [
         { x: -pilasterWidth * 0.30, rotation: -0.42 },
@@ -383,12 +383,12 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
         { x: pilasterWidth * 0.15, rotation: 0.20 },
         { x: pilasterWidth * 0.30, rotation: 0.42 }
       ]) {
-        addAcanthusLeaf(frame, leaf.x, row.y, -depth / 2 - 0.505,
+        addAcanthusLeaf(frame, leaf.x, row.y, -depth / 2 - 0.82,
           row.width, row.leafHeight, leaf.rotation);
         // A narrow raised midrib catches the light and gives each leaf
         // the incised, carved-stone definition of a Corinthian crown.
         addOrientedEllipsoid("Outer attic | raised acanthus leaf central vein", frame,
-          leaf.x, row.y, -depth / 2 - 0.535,
+          leaf.x, row.y, -depth / 2 - 0.87,
           Math.max(0.045, row.width * 0.15), row.leafHeight * 0.82, 0.055,
           stone, leaf.rotation);
       }
