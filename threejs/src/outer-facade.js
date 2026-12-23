@@ -75,7 +75,7 @@ export function buildOuterFacadeThirdStorey(parent, materials, receivingDatum) {
     storey: 3,
     datum: "24 m above the first-storey base datum",
     structuralAlignment: "same ellipse, 80-bay register and pier centrelines as storeys 1 and 2",
-    architecturalOrder: "continues the restrained exterior pier and crown language established by storeys 1 and 2",
+    architecturalOrder: "third exterior arcade uses the Corinthian order, with fluted engaged shafts and acanthus-enriched capitals",
     survivingArcDegrees: SURVIVING_ARC,
     southernSector: "excluded; no third-storey geometry generated"
   };
@@ -85,8 +85,8 @@ export function buildOuterFacadeThirdStorey(parent, materials, receivingDatum) {
     name: "Outer wall | third-storey exterior arcade",
     survivingArc: SURVIVING_ARC,
     materialStyle: "outer-facade",
-    columnOrder: "doric",
-    columnLabel: "Outer wall | third-storey exterior order",
+    columnOrder: "corinthian",
+    columnLabel: "Outer wall | third-storey Corinthian exterior order",
     restoreFirstStoreyPierBase: true,
     pierWidth: 2.4,
     profiledOuterFace: true,
@@ -98,6 +98,6 @@ export function buildOuterFacadeThirdStorey(parent, materials, receivingDatum) {
     storeyLabel: "outer-third-storey"
   });
   arcade.userData.stage = "storey 3";
-  arcade.userData.architecturalOrder = "matches outer first- and second-storey Tuscan/Doric exterior treatment";
+  arcade.userData.architecturalOrder = "Corinthian third exterior order, distinct from the lower-storey orders";
   return level;
 }
