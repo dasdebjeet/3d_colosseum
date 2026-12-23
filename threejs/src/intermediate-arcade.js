@@ -278,24 +278,43 @@ function buildRadialPassageThresholds(group, materials, receivingDatum, pavingMa
     const approachCentre = point.clone().addScaledVector(
       normal, sideSign * (wallDepth / 2 + approachDepth / 2 - 0.025)
     );
-    const approach = new THREE.Mesh(
-      new THREE.BoxGeometry(clearWidth, 0.10, approachDepth),
-      pavingMaterial
-    );
-    approach.name = `First storey | ${wallLabel} | ${corridorSide} | ${passages.find(p => p.axis === axis)?.label ?? "radial passage"} | paving transition`;
-    approach.position.copy(approachCentre);
-    approach.position.y = floorTop + 0.025;
-    approach.quaternion.copy(rotation);
-    approach.castShadow = true;
-    approach.receiveShadow = true;
-    approach.userData = {
-      type: "annular-corridor-to-passage paving transition",
-      corridorSide,
-      clearWidth: openingWidth,
-      floorDatumY: floorTop,
-      overlapsCorridorPaving: 0.025
-    };
-    group.add(approach);
+    // Continue the corridor's ashlar bond through the doorway approach.
+    // The former single pale strip read as an unfinished blank threshold;
+    // six individually jointed slabs now bridge the corridor pavers to the
+    // dressed sill while keeping the passage width completely clear.
+    const approachCourses = 2;
+    const approachBlocks = 3;
+    const approachJoint = 0.018;
+    const blockWidth = (clearWidth - approachJoint * (approachBlocks - 1)) / approachBlocks;
+    const blockDepth = (approachDepth - approachJoint * (approachCourses - 1)) / approachCourses;
+    for (let course = 0; course < approachCourses; course++) {
+      for (let block = 0; block < approachBlocks; block++) {
+        const lateral = -clearWidth / 2 + blockWidth / 2 + block * (blockWidth + approachJoint);
+        const radial = -approachDepth / 2 + blockDepth / 2 + course * (blockDepth + approachJoint);
+        const stone = new THREE.Mesh(
+          new THREE.BoxGeometry(blockWidth, 0.08, blockDepth),
+          pavingMaterial.clone()
+        );
+        stone.material.color.multiplyScalar([0.94, 1.02, 0.98, 1.05, 0.96, 1.01][course * approachBlocks + block]);
+        stone.name = `First storey | ${wallLabel} | ${corridorSide} | ${passages.find(p => p.axis === axis)?.label ?? "radial passage"} | ashlar approach stone | course ${course + 1} block ${block + 1}`;
+        stone.position.copy(approachCentre)
+          .addScaledVector(tangent, lateral)
+          .addScaledVector(normal, radial);
+        stone.position.y = floorTop + 0.04;
+        stone.quaternion.copy(rotation);
+        stone.castShadow = true;
+        stone.receiveShadow = true;
+        stone.userData = {
+          type: "jointed annular-corridor-to-passage paving stone",
+          corridorSide,
+          clearWidth: openingWidth,
+          floorDatumY: floorTop,
+          recessedJoint: approachJoint,
+          overlapsCorridorPaving: 0.025
+        };
+        group.add(stone);
+      }
+    }
   };
 
   const middleRx = receivingDatum.rx + 10.5;
