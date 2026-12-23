@@ -285,14 +285,14 @@ function buildRadialPassageThresholds(group, materials, receivingDatum, pavingMa
     const approachCourses = 2;
     const approachBlocks = 3;
     const approachJoint = 0.018;
-    const blockWidth = (clearWidth - approachJoint * (approachBlocks - 1)) / approachBlocks;
+    const approachBlockWidth = (clearWidth - approachJoint * (approachBlocks - 1)) / approachBlocks;
     const blockDepth = (approachDepth - approachJoint * (approachCourses - 1)) / approachCourses;
     for (let course = 0; course < approachCourses; course++) {
       for (let block = 0; block < approachBlocks; block++) {
-        const lateral = -clearWidth / 2 + blockWidth / 2 + block * (blockWidth + approachJoint);
+        const lateral = -clearWidth / 2 + approachBlockWidth / 2 + block * (approachBlockWidth + approachJoint);
         const radial = -approachDepth / 2 + blockDepth / 2 + course * (blockDepth + approachJoint);
         const stone = new THREE.Mesh(
-          new THREE.BoxGeometry(blockWidth, 0.08, blockDepth),
+          new THREE.BoxGeometry(approachBlockWidth, 0.08, blockDepth),
           pavingMaterial.clone()
         );
         stone.material.color.multiplyScalar([0.94, 1.02, 0.98, 1.05, 0.96, 1.01][course * approachBlocks + block]);
