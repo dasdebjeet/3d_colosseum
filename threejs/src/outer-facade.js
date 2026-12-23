@@ -533,6 +533,21 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
       -depth / 2 - 0.20, bayWidth, 0.34, 0.62, trim);
   }
 
+  // Sweep the attic cornice courses around the north ellipse as continuous
+  // solids. Per-bay tangent boxes created small daylight seams on the curve.
+  addContinuousCurvedCourse("Outer attic | continuous molded cornice lower fascia",
+    height - 0.10, 0.30, -depth / 2 - 0.13, 0.58, corniceMaterial);
+  addContinuousCurvedCourse("Outer attic | continuous molded cornice transition",
+    height + 0.12, 0.20, -depth / 2 - 0.19, 0.72, corniceMaterial);
+  addContinuousCurvedCourse("Outer attic | continuous cornice lower astragal bead",
+    height - 0.25, 0.075, -depth / 2 - 0.405, 0.66, trim);
+  addContinuousCurvedCourse("Outer attic | continuous cornice fascia upper fillet",
+    height + 0.015, 0.065, -depth / 2 - 0.505, 0.76, stone);
+  addContinuousCurvedCourse("Outer attic | continuous cornice crown projecting bead",
+    height + 0.225, 0.065, -depth / 2 - 0.575, 0.86, trim);
+  addContinuousCurvedCourse("Outer attic | continuous solid upper coping",
+    height + 0.32, 0.30, -depth / 2 - 0.24, 0.90, corniceMaterial);
+
   // The bold molded cornice remains continuous. Velarium mast sockets are
   // mounted through the OUTER VERTICAL SIDE of the attic at its upper edge:
   // their mouths face outward and project beyond the wall, never upward
@@ -542,23 +557,7 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     const frame = makeFrame(angle);
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
     const bayWidth = tangentRadius * step + 0.04;
-    addOrientedBox("Outer attic | molded cornice lower fascia", frame, 0, height - 0.10,
-      -depth / 2 - 0.13, bayWidth, 0.30, 0.58, corniceMaterial);
-    addOrientedBox("Outer attic | molded cornice transition", frame, 0, height + 0.12,
-      -depth / 2 - 0.19, bayWidth + 0.08, 0.20, 0.72, corniceMaterial);
-    // Fine stepped mouldings articulate the cornice profile: a lower
-    // astragal-like bead, a narrow fascia fillet, and a projecting crown
-    // roll. These are additive surface courses, not changes to the wall
-    // height, coping footprint, or mast-socket positions.
-    addOrientedBox("Outer attic | cornice lower astragal bead", frame, 0, height - 0.25,
-      -depth / 2 - 0.405, bayWidth + 0.025, 0.075, 0.66, trim);
-    addOrientedBox("Outer attic | cornice fascia upper fillet", frame, 0, height + 0.015,
-      -depth / 2 - 0.505, bayWidth + 0.075, 0.065, 0.76, stone);
-    addOrientedBox("Outer attic | cornice crown projecting bead", frame, 0, height + 0.225,
-      -depth / 2 - 0.575, bayWidth + 0.11, 0.065, 0.86, trim);
-    // Uninterrupted coping: no mast holes are cut into its top face.
-    addOrientedBox("Outer attic | continuous solid upper coping", frame, 0, height + 0.32,
-      -depth / 2 - 0.24, bayWidth + 0.12, 0.30, 0.90, corniceMaterial);
+
 
     const socketXs = [-0.30, 0, 0.30].map(v => v * bayWidth);
     const socketWidth = Math.min(0.48, bayWidth * 0.12);
