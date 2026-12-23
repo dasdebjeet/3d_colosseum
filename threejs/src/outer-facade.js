@@ -298,11 +298,9 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
           side * (openingWidth / 2 + jambWidth / 2), (openingBottom + openingTop) / 2, 0,
           jambWidth, openingTop - openingBottom, depth, wall);
       }
-      // A dark recessed reveal sits behind the through-opening to make its
-      // depth legible without turning the attic into a row of open arcades.
-      addOrientedBox("Outer attic | recessed rectangular window shadow", frame, 0,
-        (openingBottom + openingTop) / 2, depth * 0.30,
-        openingWidth * 0.88, openingTop - openingBottom - 0.16, 0.08, recess);
+      // Leave the full wall thickness open: no dark backing panel or glazing
+      // is placed behind this aperture, so the attic window is genuinely
+      // see-through from the exterior to the interior.
       addOrientedBox("Outer attic | dressed window sill", frame, 0, openingBottom + 0.04,
         -depth / 2 - 0.08, openingWidth + 0.32, 0.16, 0.42, trim);
       addOrientedBox("Outer attic | dressed window lintel", frame, 0, openingTop - 0.04,
