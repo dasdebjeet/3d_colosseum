@@ -543,7 +543,7 @@ export function buildIntermediateArcadeThirdStorey(parent, materials, receivingD
   level.userData = {
     system: "middle wall",
     storey: 3,
-    datum: "12 m above the first-storey base datum",
+    datum: "24 m above the first-storey base datum",
     structuralAlignment: "same ellipse, 80-bay register and pier centrelines as the first storey",
     entranceTreatment: "each three-bay stair portal resolves into three regular one-bay arches with two aligned intermediate bearing piers",
     circulationFloor: "two fully paved northern annular corridors with staggered ashlar slabs, raised to the third-storey datum",
@@ -559,9 +559,9 @@ export function buildIntermediateArcadeThirdStorey(parent, materials, receivingD
 
   // Give the third-storey arcade the same two continuous annular walking
   // surfaces as the completed lower level. Geometry stays at the local
-  // floor datum (Y=1 m); the parent level's +12 m transform places it at
+  // floor datum (Y=1 m); the parent level's +24 m transform places it at
   // world Y=25 m, directly beneath the third-storey piers and arches.
-  // The top bearing course remains clear for the future third storey.
+  // The top bearing course remains clear for a future roof or attic-level treatment.
   const pavingMaterial = createMiddleWallPavingMaterial(materials);
   const innerWallRx = receivingDatum.rx + 1.5;
   const innerWallRy = receivingDatum.ry + 1.5;
@@ -623,8 +623,8 @@ export function buildIntermediateArcadeThirdStorey(parent, materials, receivingD
   wall.userData.role = "third-storey intermediate structural and circulation wall";
   wall.userData.openingCharacter = "three regular one-bay arches over each lower stair portal, plus aligned standard through-arches";
   wall.userData.columnTreatment = "paired smooth Tuscan engaged shafts on both corridor faces, aligned with first-storey piers";
-  level.userData.upperStoreys = "third storey built; third storey not started";
-  parent.userData.upperStoreys = "third storey built; third storey not started";
+  level.userData.upperStoreys = "third storey built";
+  parent.userData.upperStoreys = "third storey built";
   parent.userData.thirdStorey = level.userData;
   return level;
 }
