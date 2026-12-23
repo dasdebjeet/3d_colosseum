@@ -17,14 +17,6 @@ export function buildOuterFacadeFirstStorey(parent, materials, receivingDatum) {
     restoreFirstStoreyPierBase: true,
     profiledOuterFace: true,
     continuousBearingCourse: true,
-    terminalEndReturn: {
-      arc: SURVIVING_ARC,
-      width: 5.2,
-      depth: 5.0,
-      topWidth: 3.8,
-      topDepth: 3.6,
-      material: "pale"
-    },
     springerReveal: 0.02,
     standardOpeningRatio: 0.52,
     storeyLabel: "outer-first-storey"
