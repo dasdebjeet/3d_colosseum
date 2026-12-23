@@ -136,6 +136,28 @@ export function buildNorthernUpperDeckRooms(parent, materials, receivingDatum) {
 
   const centreRx = (outerFaceRx + innerFaceRx) / 2;
   const centreRy = (outerFaceRy + innerFaceRy) / 2;
+
+  // Continuous Storey 2-style four-course stepped plinth beneath the complete
+  // northern Storey 3 deck. It spans the full middle-to-outer clear width,
+  // not just the room walls or individual doorway piers. The existing lower
+  // floor slab seats directly on the top of this plinth.
+  const baseCourses = [
+    { label: "lower spread", height: 0.25, depth: ROOM_DEPTH, material: secondary },
+    { label: "second step", height: 0.25, depth: ROOM_DEPTH - 0.24, material: trim },
+    { label: "third step", height: 0.25, depth: ROOM_DEPTH - 0.48, material: secondary },
+    { label: "upper transition", height: 0.25, depth: ROOM_DEPTH - 0.72, material: trim }
+  ];
+  let baseY = BASE_Y - 1.32;
+  for (const course of baseCourses) {
+    const centreY = baseY + course.height / 2;
+    for (let i = 0; i < BAY_COUNT; i++) {
+      const angle = angles[i];
+      addBox(`Storey 3 base | ${course.label} | northern bay ${i + 1}`,
+        angle, centreRx, centreRy, centreY,
+        spanAt(angle) + 0.12, course.height, course.depth, course.material);
+    }
+    baseY += course.height;
+  }
   for (let i = 0; i < BAY_COUNT; i++) {
     const angle = angles[i];
     const span = spanAt(angle) + 0.12;
@@ -205,6 +227,7 @@ export function buildNorthernUpperDeckRooms(parent, materials, receivingDatum) {
     galleryRadialDepth: ROOM_DEPTH,
     remainingRadialClearance: clearance,
     totalHeightAboveDeck: LOWER_HEIGHT + UPPER_HEIGHT,
+    storeyThreeBase: { side: "north only", courseCount: 4, continuousAcrossAll13Bays: true, radialCoverage: "full middle-to-outer clear gap" },
     lowerLevel: { height: LOWER_HEIGHT, archedDoorwaysPerSide: BAY_COUNT, bothSidesOpen: true },
     upperLevel: { height: UPPER_HEIGHT, rooms: 1, stairsAtBothEnds: true },
     bayIndices: angles.map((_, i) => FIRST_NORTH_BAY + i),
