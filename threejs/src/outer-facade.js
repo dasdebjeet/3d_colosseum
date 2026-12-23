@@ -360,7 +360,7 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
 
       // Three substantial travertine corbels sit just above the window lintel,
       // leaving a narrow, visible strip of masonry between the window and supports.
-      const corbelY = 7.15 + 0.70 + 0.21;
+      const corbelY = 7.15 + 0.80 + 0.21;
       addOrientedBox("Outer attic | velarium travertine corbel", frame, x, corbelY,
         -depth / 2 - 0.34, Math.min(0.30, bayWidth * 0.075), 0.42, 0.72, stone);
       addOrientedBox("Outer attic | velarium corbel bearing cap", frame, x, corbelY + 0.22,
