@@ -776,7 +776,7 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
   // The exterior ground order uses a restrained Tuscan/Doric capital:
   // retain the flared stone neck and plain abacus above, but omit the inner
   // wall's Composite acanthus leaves and corner volutes.
-  if (options.columnOrder !== "doric") {
+  if (options.columnOrder !== "doric" && options.columnOrder !== "ionic") {
     // Roman Composite-inspired capital enrichment: two tiers of pointed
     // acanthus leaves, paired corner volutes and a layered projecting cornice.
     // The relief is repeated on both exposed faces of every engaged column.
@@ -2065,10 +2065,14 @@ export function buildInnerWallFirstStorey(parent, materials, rx, ry, options = {
     profiledOuterFace: options.materialStyle === "outer-facade",
     profiledBothFaces: options.materialStyle === "middle-wall",
     springerReveal: options.springerReveal,
-    continuousBearingCourse: options.continuousBearingCourse === true
+    continuousBearingCourse: options.continuousBearingCourse === true,
+    useStandardArchesAtEntrances: options.useStandardArchesAtEntrances === true,
+    upperCourseHeight: options.upperCourseHeight,
+    upperCourseOnTop: options.upperCourseOnTop === true
   });
   buildProjectingTravertinePiers(group, wallMaterials.pale, rx, ry, {
     survivingArc: options.survivingArc ?? null,
+    restoreEntranceIntermediatePiers: options.restoreEntranceIntermediatePiers === true,
     columnOrder: options.columnOrder,
     pierWidth: options.pierWidth,
     // Forward wall-specific bearing details into the shared pier builder.
