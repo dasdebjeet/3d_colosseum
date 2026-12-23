@@ -731,7 +731,7 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
     new THREE.CylinderGeometry(1.00, 0.80, 0.30, 48, 1, false),
     STORY_TOP - 0.53
   );
-  if (options.columnOrder === "ionic" || (options.columnOrder === "doric" && options.bothColumnFaces === true)) {
+  if (options.columnOrder === "ionic" || options.columnOrder === "doric" || options.bothColumnFaces === true) {
     // Ionic and paired Tuscan orders use a square bearing abacus. The Ionic
     // abacus sits over the paired volutes; the Tuscan abacus remains plain.
     const abacus = new THREE.InstancedMesh(
