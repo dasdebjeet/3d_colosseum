@@ -9,7 +9,7 @@ import { OUTER_RECEIVING_DATUM, WALL_REGISTER } from "./wall-geometry-register.j
 import { buildIntermediateArcade } from "./intermediate-arcade.js";
 import { buildFirstStoreyRadialVaultWebs } from "./first-storey-radial-vault-webs.js";
 import { buildFirstStoreyAnnularVaults } from "./first-storey-annular-vaults.js";
-import { buildOuterFacadeFirstStorey, buildOuterFacadeSecondStorey } from "./outer-facade.js";
+import { buildOuterFacadeFirstStorey, buildOuterFacadeSecondStorey, buildOuterFacadeThirdStorey } from "./outer-facade.js";
 
 // Three.js expects every BufferGeometry to expose a morphAttributes map.
 // Some procedural geometry paths supply null; these meshes have no morph
@@ -931,7 +931,7 @@ function site() {
   buildFirstStoreyAnnularVaults(structuralVaults, mats, OUTER_RECEIVING_DATUM);
   middleOuterCrossVault = buildFirstStoreyRadialVaultWebs(structural, mats, OUTER_RECEIVING_DATUM);
   buildOuterFacadeFirstStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
-  buildOuterFacadeSecondStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
+  buildOuterFacadeSecondStorey(outerWall, mats, OUTER_RECEIVING_DATUM);\n  buildOuterFacadeThirdStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
   // The source 210° surviving arc faces -Z. The shared outerFacade parent
   // rotates it 180° so the complete outer and middle walls face project north (+Z).
   cavea();
