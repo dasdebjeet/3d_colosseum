@@ -176,6 +176,23 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     level.add(mesh);
     return mesh;
   };
+  const addOrientedEllipsoid = (name, frame, x, y, z, width, height, depth, material, rotation = 0) => {
+    const geometry = new THREE.SphereGeometry(1, 20, 12);
+    geometry.scale(width / 2, height / 2, depth / 2);
+    geometry.rotateZ(rotation);
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.name = name;
+    const basis = new THREE.Matrix4().makeBasis(frame.tangent, new THREE.Vector3(0, 1, 0), frame.inward);
+    mesh.quaternion.setFromRotationMatrix(basis);
+    mesh.position.copy(frame.point)
+      .addScaledVector(frame.tangent, x)
+      .add(new THREE.Vector3(0, y, 0))
+      .addScaledVector(frame.inward, z);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    level.add(mesh);
+    return mesh;
+  };
   const addAcanthusLeaf = (frame, x, y, z, width, height, rotation) => {
     const shape = new THREE.Shape();
     shape.moveTo(0, -height / 2);
@@ -198,18 +215,18 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   };
 
   const addCorinthianFlower = (frame, x, y, z, radius) => {
-    // Eight carved, radiating petals form a readable floral rosette rather
-    // than a row of bead-like discs on the flattened capital face.
+    // Raised, rounded petals and a projecting centre make the floral crown
+    // legible in the exterior view rather than relying on a flat silhouette.
     for (let petal = 0; petal < 8; petal++) {
       const angle = petal * Math.PI / 4;
-      addAcanthusLeaf(frame,
+      addOrientedEllipsoid("Outer attic | raised Corinthian capital flower petal", frame,
         x + Math.cos(angle) * radius * 0.43,
         y + Math.sin(angle) * radius * 0.43,
         z,
-        radius * 0.48, radius * 0.88, angle - Math.PI / 2);
+        radius * 0.62, radius * 0.42, 0.095, trim, angle);
     }
-    addOrientedDisc("Outer attic | Corinthian capital flower centre", frame,
-      x, y, z + 0.025, radius * 0.27, 0.045, stone);
+    addOrientedDisc("Outer attic | raised Corinthian capital flower centre", frame,
+      x, y, z + 0.075, radius * 0.30, 0.12, stone);
   };
 
   // Lower arcade openings are centred on integer bay axes (i * 4.5°),
@@ -326,8 +343,8 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     }
     // Enlarge and lower the floral rosette so it reads clearly on the
     // visible face of the capital, immediately beneath the abacus.
-    addCorinthianFlower(frame, 0, height - 0.76, -depth / 2 - 0.62,
-      Math.min(0.26, pilasterWidth * 0.34));
+    addCorinthianFlower(frame, 0, height - 0.82, -depth / 2 - 0.78,
+      Math.min(0.34, pilasterWidth * 0.44));
     addOrientedBox("Outer attic | Corinthian pilaster base", frame, 0, 0.42,
       -depth / 2 - 0.21, pilasterWidth + 0.26, 0.30, 0.42, trim);
 
