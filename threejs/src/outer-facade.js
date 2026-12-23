@@ -426,6 +426,16 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
       -depth / 2 - 0.13, bayWidth, 0.30, 0.58, corniceMaterial);
     addOrientedBox("Outer attic | molded cornice transition", frame, 0, height + 0.12,
       -depth / 2 - 0.19, bayWidth + 0.08, 0.20, 0.72, corniceMaterial);
+    // Fine stepped mouldings articulate the cornice profile: a lower
+    // astragal-like bead, a narrow fascia fillet, and a projecting crown
+    // roll. These are additive surface courses, not changes to the wall
+    // height, coping footprint, or mast-socket positions.
+    addOrientedBox("Outer attic | cornice lower astragal bead", frame, 0, height - 0.25,
+      -depth / 2 - 0.405, bayWidth + 0.025, 0.075, 0.66, trim);
+    addOrientedBox("Outer attic | cornice fascia upper fillet", frame, 0, height + 0.015,
+      -depth / 2 - 0.505, bayWidth + 0.075, 0.065, 0.76, stone);
+    addOrientedBox("Outer attic | cornice crown projecting bead", frame, 0, height + 0.225,
+      -depth / 2 - 0.575, bayWidth + 0.11, 0.065, 0.86, trim);
     // Uninterrupted coping: no mast holes are cut into its top face.
     addOrientedBox("Outer attic | continuous solid upper coping", frame, 0, height + 0.32,
       -depth / 2 - 0.24, bayWidth + 0.12, 0.30, 0.90, corniceMaterial);
