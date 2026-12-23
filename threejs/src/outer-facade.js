@@ -64,3 +64,40 @@ export function buildOuterFacadeSecondStorey(parent, materials, receivingDatum) 
   arcade.userData.architecturalOrder = "matches outer first-storey Tuscan/Doric engaged-pier treatment";
   return level;
 }
+
+export function buildOuterFacadeThirdStorey(parent, materials, receivingDatum) {
+  const rx = receivingDatum.rx + 19.5;
+  const ry = receivingDatum.ry + 19.5;
+  const level = new THREE.Group();
+  level.name = "Outer wall | monumental third arcade | matching exterior order | north only";
+  level.position.y = STOREY_HEIGHT * 2;
+  level.userData = {
+    storey: 3,
+    datum: "24 m above the first-storey base datum",
+    structuralAlignment: "same ellipse, 80-bay register and pier centrelines as storeys 1 and 2",
+    architecturalOrder: "continues the restrained exterior pier and crown language established by storeys 1 and 2",
+    survivingArcDegrees: SURVIVING_ARC,
+    southernSector: "excluded; no third-storey geometry generated"
+  };
+
+  parent.add(level);
+  const arcade = buildInnerWallFirstStorey(level, materials, rx, ry, {
+    name: "Outer wall | third-storey exterior arcade",
+    survivingArc: SURVIVING_ARC,
+    materialStyle: "outer-facade",
+    columnOrder: "doric",
+    columnLabel: "Outer wall | third-storey exterior order",
+    restoreFirstStoreyPierBase: true,
+    pierWidth: 2.4,
+    profiledOuterFace: true,
+    continuousBearingCourse: true,
+    useStandardArchesAtEntrances: true,
+    restoreEntranceIntermediatePiers: true,
+    springerReveal: 0.02,
+    standardOpeningRatio: 0.52,
+    storeyLabel: "outer-third-storey"
+  });
+  arcade.userData.stage = "storey 3";
+  arcade.userData.architecturalOrder = "matches outer first- and second-storey Tuscan/Doric exterior treatment";
+  return level;
+}
