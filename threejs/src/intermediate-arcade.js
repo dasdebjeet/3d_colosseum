@@ -185,8 +185,8 @@ function buildAnnularStonePavers(group, name, innerRx, innerRy, outerRx, outerRy
 
 function buildRadialPassageThresholds(middleWallGroup, materials, receivingDatum, options = {}) {
   const storey = options.storey ?? 1;
-  const isSecondStorey = storey === 2;
-  // Storey 1 retains its broad cardinal portal sills. Storey 2 has three
+  const isSecondStorey = storey >= 2;
+  // Storey 1 retains its broad cardinal portal sills. Upper storeys have three
   // separate one-bay arches at each stair portal, so every surviving upper
   // bay receives its own threshold stone and the intermediate piers stay clear.
   let passages;
@@ -533,5 +533,98 @@ export function buildIntermediateArcadeSecondStorey(parent, materials, receiving
   level.userData.upperStoreys = "second storey built; third storey not started";
   parent.userData.upperStoreys = "second storey built; third storey not started";
   parent.userData.secondStorey = level.userData;
+  return level;
+}
+
+export function buildIntermediateArcadeThirdStorey(parent, materials, receivingDatum) {
+  const level = new THREE.Group();
+  level.name = "Middle wall | independent third-storey circulation arcade | north only";
+  level.position.y = 24;
+  level.userData = {
+    system: "middle wall",
+    storey: 3,
+    datum: "12 m above the first-storey base datum",
+    structuralAlignment: "same ellipse, 80-bay register and pier centrelines as the first storey",
+    entranceTreatment: "each three-bay stair portal resolves into three regular one-bay arches with two aligned intermediate bearing piers",
+    circulationFloor: "two fully paved northern annular corridors with staggered ashlar slabs, raised to the third-storey datum",
+    floorDatum: 25.0,
+    architecturalOrder: "continues the first-storey middle-wall tufa, brick archivolt and paired engaged-shaft treatment",
+    survivingArcDegrees: SURVIVING_ARC,
+    southernSector: "excluded; no third-storey geometry generated"
+  };
+  parent.add(level);
+
+  const rx = receivingDatum.rx + 10.5;
+  const ry = receivingDatum.ry + 10.5;
+
+  // Give the third-storey arcade the same two continuous annular walking
+  // surfaces as the completed lower level. Geometry stays at the local
+  // floor datum (Y=1 m); the parent level's +12 m transform places it at
+  // world Y=25 m, directly beneath the third-storey piers and arches.
+  // The top bearing course remains clear for the future third storey.
+  const pavingMaterial = createMiddleWallPavingMaterial(materials);
+  const innerWallRx = receivingDatum.rx + 1.5;
+  const innerWallRy = receivingDatum.ry + 1.5;
+  const outerWallRx = receivingDatum.rx + 19.5;
+  const outerWallRy = receivingDatum.ry + 19.5;
+  const halfMiddleDepth = WALL_REGISTER.wallDepth / 2;
+  const halfBearingDepth = WALL_REGISTER.wallDepth / 2;
+
+  annularCorridorFloor(
+    level,
+    "Middle wall | third-storey inner annular corridor | stone bed",
+    rx - halfMiddleDepth, ry - halfMiddleDepth,
+    innerWallRx + halfBearingDepth, innerWallRy + halfBearingDepth,
+    pavingMaterial
+  );
+  annularCorridorFloor(
+    level,
+    "Middle wall | third-storey outer annular corridor | stone bed",
+    outerWallRx - halfBearingDepth, outerWallRy - halfBearingDepth,
+    rx + halfMiddleDepth, ry + halfMiddleDepth,
+    pavingMaterial
+  );
+  buildAnnularStonePavers(
+    level,
+    "Middle wall | third-storey inner corridor | staggered ashlar floor tiles",
+    innerWallRx + halfBearingDepth, innerWallRy + halfBearingDepth,
+    rx - halfMiddleDepth, ry - halfMiddleDepth,
+    pavingMaterial
+  );
+  buildAnnularStonePavers(
+    level,
+    "Middle wall | third-storey outer corridor | staggered ashlar floor tiles",
+    rx + halfMiddleDepth, ry + halfMiddleDepth,
+    outerWallRx - halfBearingDepth, outerWallRy - halfBearingDepth,
+    pavingMaterial
+  );
+
+  // Dress every upper doorway threshold flush with the corridor paving.
+  buildRadialPassageThresholds(level, materials, receivingDatum, { storey: 3 });
+
+  const wall = buildInnerWallFirstStorey(level, materials, rx, ry, {
+    name: "Middle wall | third-storey circulation arcade",
+    survivingArc: SURVIVING_ARC,
+    materialStyle: "middle-wall",
+    suppressFirstStoreyPierBase: true,
+    stopPierShaftAtBearingDatum: true,
+    columnOrder: "doric",
+    pierWidth: 2.15,
+    standardOpeningRatio: 0.64,
+    bothColumnFaces: true,
+    profiledBothFaces: true,
+    continuousBearingCourse: true,
+    useStandardArchesAtEntrances: true,
+    restoreEntranceIntermediatePiers: true,
+    springerReveal: 0.02,
+    columnLabel: "Middle wall | third-storey paired circulation order",
+    storeyLabel: "middle-circulation-third-storey"
+  });
+  wall.userData.role = "third-storey intermediate structural and circulation wall";
+  wall.userData.openingCharacter = "three regular one-bay arches over each lower stair portal, plus aligned standard through-arches";
+  wall.userData.columnTreatment = "paired smooth Tuscan engaged shafts on both corridor faces, aligned with first-storey piers";
+  level.userData.upperStoreys = "third storey built; third storey not started";
+  parent.userData.upperStoreys = "third storey built; third storey not started";
+  parent.userData.thirdStorey = level.userData;
   return level;
 }
