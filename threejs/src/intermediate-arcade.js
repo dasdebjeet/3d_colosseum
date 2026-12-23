@@ -537,6 +537,53 @@ export function buildIntermediateArcadeSecondStorey(parent, materials, receiving
   return level;
 }
 
+/**
+ * Third-storey northern circulation paving, copied from the first-storey
+ * annular stone-floor construction. This adds only the floor beds and
+ * staggered ashlar pavers; it does not create or modify any wall geometry.
+ */
+export function buildNorthernThirdStoreyPaving(parent, materials, receivingDatum) {
+  const pavingMaterial = createMiddleWallPavingMaterial(materials);
+  const rx = receivingDatum.rx + 10.5;
+  const ry = receivingDatum.ry + 10.5;
+  const innerWallRx = receivingDatum.rx + 1.5;
+  const innerWallRy = receivingDatum.ry + 1.5;
+  const outerWallRx = receivingDatum.rx + 19.5;
+  const outerWallRy = receivingDatum.ry + 19.5;
+  const halfMiddleDepth = WALL_REGISTER.wallDepth / 2;
+  const halfBearingDepth = WALL_REGISTER.wallDepth / 2;
+  const verticalOffset = 24;
+
+  annularCorridorFloor(
+    parent,
+    "Middle wall | third-storey inner annular corridor | stone bed",
+    rx - halfMiddleDepth, ry - halfMiddleDepth,
+    innerWallRx + halfBearingDepth, innerWallRy + halfBearingDepth,
+    pavingMaterial, verticalOffset
+  );
+  annularCorridorFloor(
+    parent,
+    "Middle wall | third-storey outer annular corridor | stone bed",
+    outerWallRx - halfBearingDepth, outerWallRy - halfBearingDepth,
+    rx + halfMiddleDepth, ry + halfMiddleDepth,
+    pavingMaterial, verticalOffset
+  );
+  buildAnnularStonePavers(
+    parent,
+    "Middle wall | third-storey inner corridor | staggered ashlar floor tiles",
+    innerWallRx + halfBearingDepth, innerWallRy + halfBearingDepth,
+    rx - halfMiddleDepth, ry - halfMiddleDepth,
+    pavingMaterial, verticalOffset
+  );
+  buildAnnularStonePavers(
+    parent,
+    "Middle wall | third-storey outer corridor | staggered ashlar floor tiles",
+    rx + halfMiddleDepth, ry + halfMiddleDepth,
+    outerWallRx - halfBearingDepth, outerWallRy - halfBearingDepth,
+    pavingMaterial, verticalOffset
+  );
+}
+ 
 export function buildIntermediateArcadeThirdStorey(parent, materials, receivingDatum) {
   const level = new THREE.Group();
   level.name = "Middle wall | independent third-storey circulation arcade | north only";
