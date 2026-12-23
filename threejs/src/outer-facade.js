@@ -195,14 +195,30 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     return mesh;
   };
   const addAcanthusLeaf = (frame, x, y, z, width, height, rotation) => {
+    // Acanthus foliage has a pointed central blade and paired scalloped lobes.
+    // This carved outline reads as foliage at normal viewing distance, unlike
+    // the former smooth, narrow oval leaves.
     const shape = new THREE.Shape();
-    shape.moveTo(0, -height / 2);
-    shape.quadraticCurveTo(-width * 0.82, -height * 0.12, 0, height / 2);
-    shape.quadraticCurveTo(width * 0.82, -height * 0.12, 0, -height / 2);
-    const geometry = new THREE.ShapeGeometry(shape, 12);
+    const half = width / 2;
+    const bottom = -height / 2;
+    const top = height / 2;
+    shape.moveTo(0, bottom);
+    shape.quadraticCurveTo(-half * 0.18, bottom + height * 0.16, -half * 0.48, bottom + height * 0.27);
+    shape.quadraticCurveTo(-half * 0.34, bottom + height * 0.34, -half * 0.18, bottom + height * 0.39);
+    shape.quadraticCurveTo(-half * 0.43, bottom + height * 0.48, -half * 0.58, bottom + height * 0.59);
+    shape.quadraticCurveTo(-half * 0.35, bottom + height * 0.64, -half * 0.22, bottom + height * 0.70);
+    shape.quadraticCurveTo(-half * 0.48, bottom + height * 0.80, -half * 0.40, bottom + height * 0.86);
+    shape.quadraticCurveTo(-half * 0.18, bottom + height * 0.82, 0, top);
+    shape.quadraticCurveTo(half * 0.18, bottom + height * 0.82, half * 0.40, bottom + height * 0.86);
+    shape.quadraticCurveTo(half * 0.48, bottom + height * 0.80, half * 0.22, bottom + height * 0.70);
+    shape.quadraticCurveTo(half * 0.35, bottom + height * 0.64, half * 0.58, bottom + height * 0.59);
+    shape.quadraticCurveTo(half * 0.43, bottom + height * 0.48, half * 0.18, bottom + height * 0.39);
+    shape.quadraticCurveTo(half * 0.34, bottom + height * 0.34, half * 0.48, bottom + height * 0.27);
+    shape.quadraticCurveTo(half * 0.18, bottom + height * 0.16, 0, bottom);
+    const geometry = new THREE.ShapeGeometry(shape, 16);
     geometry.rotateZ(rotation);
     const leaf = new THREE.Mesh(geometry, trim);
-    leaf.name = "Outer attic | flattened Corinthian acanthus leaf";
+    leaf.name = "Outer attic | lobed Corinthian acanthus leaf";
     const basis = new THREE.Matrix4().makeBasis(frame.tangent, new THREE.Vector3(0, 1, 0), frame.inward);
     leaf.quaternion.setFromRotationMatrix(basis);
     leaf.position.copy(frame.point)
@@ -357,8 +373,8 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     for (const row of [
       // Broad lower acanthus leaves establish the Corinthian crown silhouette;
       // the smaller upper tier fills the capital beneath its projecting abacus.
-      { y: height - 0.91, width: pilasterWidth * 0.46, leafHeight: 0.42 },
-      { y: height - 0.69, width: pilasterWidth * 0.39, leafHeight: 0.36 }
+      { y: height - 1.00, width: pilasterWidth * 0.34, leafHeight: 0.72 },
+      { y: height - 0.77, width: pilasterWidth * 0.30, leafHeight: 0.60 }
     ]) {
       for (const leaf of [
         { x: -pilasterWidth * 0.30, rotation: -0.42 },
@@ -373,7 +389,7 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
         // the incised, carved-stone definition of a Corinthian crown.
         addOrientedEllipsoid("Outer attic | raised acanthus leaf central vein", frame,
           leaf.x, row.y, -depth / 2 - 0.535,
-          Math.max(0.035, row.width * 0.12), row.leafHeight * 0.76, 0.035,
+          Math.max(0.045, row.width * 0.15), row.leafHeight * 0.82, 0.055,
           stone, leaf.rotation);
       }
     }
