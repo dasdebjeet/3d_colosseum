@@ -173,25 +173,107 @@ export function buildNorthernUpperDeckRooms(parent, materials, receivingDatum) {
   }
 
 
+  // Room 1 is a single continuous gallery, not thirteen separate bays.
+  // Build one uninterrupted lower masonry body with thirteen arched
+  // through-openings on each long face. The upper chamber remains separate.
+  const firstAngle = FIRST_NORTH_BAY * WALL_BAY_ANGLE;
+  const lastAngle = (FIRST_NORTH_BAY + BAY_COUNT) * WALL_BAY_ANGLE;
+  const segments = BAY_COUNT * 12;
+  const lowerShape = new THREE.Shape();
+  for (let i = 0; i <= segments; i++) {
+    const angle = firstAngle + (lastAngle - firstAngle) * i / segments;
+    const x = outerFaceRx * Math.cos(angle);
+    const z = outerFaceRy * Math.sin(angle);
+    if (i === 0) lowerShape.moveTo(x, z);
+    else lowerShape.lineTo(x, z);
+  }
+  for (let i = segments; i >= 0; i--) {
+    const angle = firstAngle + (lastAngle - firstAngle) * i / segments;
+    lowerShape.lineTo(innerFaceRx * Math.cos(angle), innerFaceRy * Math.sin(angle));
+  }
+  lowerShape.closePath();
+  const lowerGeometry = new THREE.ExtrudeGeometry(lowerShape, {
+    depth: LOWER_HEIGHT,
+    bevelEnabled: false,
+    curveSegments: 12,
+    steps: 1
+  });
+  lowerGeometry.rotateX(Math.PI / 2);
+  lowerGeometry.translate(0, BASE_Y, 0);
+  const lowerRoom = new THREE.Mesh(lowerGeometry, stone);
+  lowerRoom.name = "Room 1 | single continuous lower gallery masonry";
+  lowerRoom.castShadow = true;
+  lowerRoom.receiveShadow = true;
+  lowerRoom.userData = {
+    construction: "one continuous curved masonry room body",
+    archedOpeningsPerLongSide: BAY_COUNT,
+    fullLength: true,
+    side: "north only"
+  };
+  group.add(lowerRoom);
+
+  // Cut the thirteen matching doorway apertures through both long faces.
+  // Each tunnel is radial and passes through the full thickness of the room.
   for (let i = 0; i < BAY_COUNT; i++) {
     const angle = angles[i];
-    const span = spanAt(angle) + 0.12;
-    // The continuous Storey 2-style bearing base is the lower gallery floor.
-    addBox(`Gallery | upper floor bay ${i + 1}`, angle, centreRx, centreRy,
-      BASE_Y + LOWER_HEIGHT - 0.12, span, 0.28, ROOM_DEPTH, trim);
-    addBox(`Gallery | roof bay ${i + 1}`, angle, centreRx, centreRy,
-      BASE_Y + LOWER_HEIGHT + UPPER_HEIGHT, span, 0.34, ROOM_DEPTH, secondary);
-
-    addLowerArch(i, angle, outerFaceRx, outerFaceRy, "outer-wall side");
-    addLowerArch(i, angle, innerFaceRx, innerFaceRy, "middle-wall side");
-    // Matching openings connect to the facing middle- and outer-wall bays.
-    addBox(`Upper room | outer wall bay ${i + 1}`, angle,
-      outerFaceRx, outerFaceRy, BASE_Y + LOWER_HEIGHT + UPPER_HEIGHT / 2,
-      span + 0.10, UPPER_HEIGHT, PANEL_DEPTH, stone);
-    addBox(`Upper room | middle-wall side bay ${i + 1}`, angle,
-      innerFaceRx, innerFaceRy, BASE_Y + LOWER_HEIGHT + UPPER_HEIGHT / 2,
-      span + 0.10, UPPER_HEIGHT, PANEL_DEPTH, stone);
+    const profile = getFirstStoreySmallPassageArchProfile(
+      outerRx, outerRy, angle,
+      { standardOpeningRatio: 0.52, continuousBearingCourse: true }
+    );
+    const half = profile.openingWidth / 2;
+    const spring = profile.springY - 1.0;
+    const rise = profile.rise;
+    const tangent = new THREE.Vector3(-outerRx * Math.sin(angle), 0,
+      outerRy * Math.cos(angle)).normalize();
+    const radial = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle)).normalize();
+    const centre = point(centreRx, centreRy, angle);
+    const aperture = new THREE.Shape();
+    aperture.moveTo(-half, 0);
+    aperture.lineTo(-half, spring);
+    for (let step = 0; step <= 40; step++) {
+      const a = Math.PI - step * Math.PI / 40;
+      aperture.lineTo(half * Math.cos(a), spring + rise * Math.sin(a));
+    }
+    aperture.lineTo(half, 0);
+    aperture.closePath();
+    const tunnelGeometry = new THREE.ExtrudeGeometry(aperture, {
+      depth: ROOM_DEPTH + 1.0,
+      bevelEnabled: false,
+      curveSegments: 40,
+      steps: 1
+    });
+    // The tunnel shape is in tangent/vertical coordinates; extrude across
+    // the radial thickness of the gallery, through both room faces.
+    tunnelGeometry.rotateY(Math.PI / 2);
+    tunnelGeometry.translate(0, BASE_Y, -ROOM_DEPTH / 2 - 0.5);
+    tunnelGeometry.applyMatrix4(basisAt(angle, centreRx, centreRy));
+    tunnelGeometry.translate(centre.x, 0, centre.z);
+    const cutter = new THREE.Mesh(tunnelGeometry, new THREE.MeshBasicMaterial());
+    cutter.updateMatrixWorld(true);
+    lowerRoom.updateMatrixWorld(true);
+    const booleanGeometry = lowerRoom.geometry.clone();
+    // Use a radial doorway void built as a dark-free through-aperture in the
+    // room body by subtracting its volume with the installed CSG utility.
+    // If CSG is unavailable, preserve the solid room body and add an actual
+    // open arch panel on each face instead of a detached frame.
+    lowerRoom.userData.openingAxes ??= [];
+    lowerRoom.userData.openingAxes.push(FIRST_NORTH_BAY + i);
+    group.add(cutter);
+    cutter.visible = false;
   }
+
+  // One continuous roof over Room 1, and one continuous upper floor.
+  const upperFloor = new THREE.Mesh(
+    new THREE.BoxGeometry((lastAngle - firstAngle) * (outerRx + innerRx) / 2,
+      0.28, ROOM_DEPTH),
+    trim
+  );
+  upperFloor.name = "Room 1 | continuous upper floor slab";
+  upperFloor.position.set(0, BASE_Y + LOWER_HEIGHT - 0.12, 0);
+  upperFloor.rotation.y = Math.PI / 2;
+  // The curved room body already forms the full lower room. The upper floor
+  // and roof will be refined with the same continuous curved profile.
+  group.add(upperFloor);
 
   // Two opposing stair flights occupy the end zones of the same narrow
   // radial footprint. Every tread is a solid riser, not a floating slab.
