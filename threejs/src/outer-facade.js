@@ -324,8 +324,10 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
           row.width, row.leafHeight, leaf.rotation);
       }
     }
-    addCorinthianFlower(frame, 0, height - 0.57, -depth / 2 - 0.545,
-      Math.min(0.14, pilasterWidth * 0.19));
+    // Enlarge and lower the floral rosette so it reads clearly on the
+    // visible face of the capital, immediately beneath the abacus.
+    addCorinthianFlower(frame, 0, height - 0.76, -depth / 2 - 0.62,
+      Math.min(0.26, pilasterWidth * 0.34));
     addOrientedBox("Outer attic | Corinthian pilaster base", frame, 0, 0.42,
       -depth / 2 - 0.21, pilasterWidth + 0.26, 0.30, 0.42, trim);
 
