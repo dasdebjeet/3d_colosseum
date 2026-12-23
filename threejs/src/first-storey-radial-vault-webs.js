@@ -59,10 +59,12 @@ function ellipsePoint(rx, ry, angle, y, normalOffset = 0) {
   return point;
 }
 
-function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerArch, openingBayCount) {
+function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerArch, openingBayCount, resolution = 1) {
+  const angularSteps = Math.max(24, Math.round(ANGULAR_STEPS * resolution));
+  const radialSteps = Math.max(24, Math.round(RADIAL_STEPS * resolution));
   const vertices = [];
   const indices = [];
-  const layerSize = (ANGULAR_STEPS + 1) * (RADIAL_STEPS + 1);
+  const layerSize = (angularSteps + 1) * (radialSteps + 1);
 
   // Work in the passage's own rectangular plan, not in a curved annular
   // sector. The bay opening is measured on each wall face, while the radial
@@ -232,10 +234,10 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
   };
 
   for (let layer = 0; layer < 2; layer++) {
-    for (let uIndex = 0; uIndex <= ANGULAR_STEPS; uIndex++) {
-      const u = uIndex / ANGULAR_STEPS;
-      for (let tIndex = 0; tIndex <= RADIAL_STEPS; tIndex++) {
-        const t = tIndex / RADIAL_STEPS;
+    for (let uIndex = 0; uIndex <= angularSteps; uIndex++) {
+      const u = uIndex / angularSteps;
+      for (let tIndex = 0; tIndex <= radialSteps; tIndex++) {
+        const t = tIndex / radialSteps;
         const point = layer === 0 ? intradosPoint(u, t) : extradosPoint(u, t);
         vertices.push(point.x, point.y, point.z);
       }
@@ -243,23 +245,23 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
   }
 
   const index = (layer, u, t) =>
-    layer * layerSize + u * (RADIAL_STEPS + 1) + t;
+    layer * layerSize + u * (radialSteps + 1) + t;
   const quad = (a, b, c, d) => indices.push(a, b, c, a, c, d);
-  for (let u = 0; u < ANGULAR_STEPS; u++) {
-    for (let t = 0; t < RADIAL_STEPS; t++) {
+  for (let u = 0; u < angularSteps; u++) {
+    for (let t = 0; t < radialSteps; t++) {
       quad(index(0, u, t), index(0, u + 1, t), index(0, u + 1, t + 1), index(0, u, t + 1));
       quad(index(1, u, t + 1), index(1, u + 1, t + 1), index(1, u + 1, t), index(1, u, t));
     }
   }
-  for (let u = 0; u < ANGULAR_STEPS; u++) {
+  for (let u = 0; u < angularSteps; u++) {
     quad(index(0, u, 0), index(1, u, 0), index(1, u + 1, 0), index(0, u + 1, 0));
-    quad(index(0, u + 1, RADIAL_STEPS), index(1, u + 1, RADIAL_STEPS),
-      index(1, u, RADIAL_STEPS), index(0, u, RADIAL_STEPS));
+    quad(index(0, u + 1, radialSteps), index(1, u + 1, radialSteps),
+      index(1, u, radialSteps), index(0, u, radialSteps));
   }
-  for (let t = 0; t < RADIAL_STEPS; t++) {
+  for (let t = 0; t < radialSteps; t++) {
     quad(index(0, 0, t + 1), index(1, 0, t + 1), index(1, 0, t), index(0, 0, t));
-    quad(index(0, ANGULAR_STEPS, t), index(1, ANGULAR_STEPS, t),
-      index(1, ANGULAR_STEPS, t + 1), index(0, ANGULAR_STEPS, t + 1));
+    quad(index(0, angularSteps, t), index(1, angularSteps, t),
+      index(1, angularSteps, t + 1), index(0, angularSteps, t + 1));
   }
 
   const geometry = new THREE.BufferGeometry();
@@ -274,19 +276,19 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
   const WALL_TOP_Y = 13.0; // PANEL_BOTTOM (1.0 m) + first-storey height (12.0 m)
   const infillVertices = [];
   const infillIndices = [];
-  const infillLayerSize = (ANGULAR_STEPS + 1) * (RADIAL_STEPS + 1);
-  for (let uIndex = 0; uIndex <= ANGULAR_STEPS; uIndex++) {
-    const u = uIndex / ANGULAR_STEPS;
-    for (let tIndex = 0; tIndex <= RADIAL_STEPS; tIndex++) {
-      const t = tIndex / RADIAL_STEPS;
+  const infillLayerSize = (angularSteps + 1) * (radialSteps + 1);
+  for (let uIndex = 0; uIndex <= angularSteps; uIndex++) {
+    const u = uIndex / angularSteps;
+    for (let tIndex = 0; tIndex <= radialSteps; tIndex++) {
+      const t = tIndex / radialSteps;
       const lower = extradosPoint(u, t);
       infillVertices.push(lower.x, lower.y, lower.z);
     }
   }
-  for (let uIndex = 0; uIndex <= ANGULAR_STEPS; uIndex++) {
-    const u = uIndex / ANGULAR_STEPS;
-    for (let tIndex = 0; tIndex <= RADIAL_STEPS; tIndex++) {
-      const t = tIndex / RADIAL_STEPS;
+  for (let uIndex = 0; uIndex <= angularSteps; uIndex++) {
+    const u = uIndex / angularSteps;
+    for (let tIndex = 0; tIndex <= radialSteps; tIndex++) {
+      const t = tIndex / radialSteps;
       const upper = surfacePoint(u, t);
       // Keep the extrados covered by a continuous, level bearing crown.
       // Intrados masonry joints provide the visible block articulation;
@@ -296,12 +298,12 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
     }
   }
   const infillIndex = (layer, u, t) =>
-    layer * infillLayerSize + u * (RADIAL_STEPS + 1) + t;
+    layer * infillLayerSize + u * (radialSteps + 1) + t;
   // The upper layer is the flat, level masonry finish. The lower layer is
   // intentionally omitted: it is already the continuous extrados of the
   // vault shell, avoiding coincident faces and z-fighting.
-  for (let u = 0; u < ANGULAR_STEPS; u++) {
-    for (let t = 0; t < RADIAL_STEPS; t++) {
+  for (let u = 0; u < angularSteps; u++) {
+    for (let t = 0; t < radialSteps; t++) {
       const a = infillIndex(1, u, t);
       const b = infillIndex(1, u + 1, t);
       const c = infillIndex(1, u + 1, t + 1);
@@ -311,24 +313,24 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
   }
   // Close the four exposed perimeter faces from the curved extrados up to
   // the flat wall-level top. These edges key into the two wall bearing zones.
-  for (let u = 0; u < ANGULAR_STEPS; u++) {
+  for (let u = 0; u < angularSteps; u++) {
     infillIndices.push(
       infillIndex(0, u, 0), infillIndex(1, u, 0), infillIndex(1, u + 1, 0),
       infillIndex(0, u, 0), infillIndex(1, u + 1, 0), infillIndex(0, u + 1, 0),
-      infillIndex(0, u + 1, RADIAL_STEPS), infillIndex(1, u + 1, RADIAL_STEPS),
-      infillIndex(1, u, RADIAL_STEPS),
-      infillIndex(0, u + 1, RADIAL_STEPS), infillIndex(1, u, RADIAL_STEPS),
-      infillIndex(0, u, RADIAL_STEPS)
+      infillIndex(0, u + 1, radialSteps), infillIndex(1, u + 1, radialSteps),
+      infillIndex(1, u, radialSteps),
+      infillIndex(0, u + 1, radialSteps), infillIndex(1, u, radialSteps),
+      infillIndex(0, u, radialSteps)
     );
   }
-  for (let t = 0; t < RADIAL_STEPS; t++) {
+  for (let t = 0; t < radialSteps; t++) {
     infillIndices.push(
       infillIndex(0, 0, t + 1), infillIndex(1, 0, t + 1), infillIndex(1, 0, t),
       infillIndex(0, 0, t + 1), infillIndex(1, 0, t), infillIndex(0, 0, t),
-      infillIndex(0, ANGULAR_STEPS, t), infillIndex(1, ANGULAR_STEPS, t),
-      infillIndex(1, ANGULAR_STEPS, t + 1),
-      infillIndex(0, ANGULAR_STEPS, t), infillIndex(1, ANGULAR_STEPS, t + 1),
-      infillIndex(0, ANGULAR_STEPS, t + 1)
+      infillIndex(0, angularSteps, t), infillIndex(1, angularSteps, t),
+      infillIndex(1, angularSteps, t + 1),
+      infillIndex(0, angularSteps, t), infillIndex(1, angularSteps, t + 1),
+      infillIndex(0, angularSteps, t + 1)
     );
   }
   const topInfillGeometry = new THREE.BufferGeometry();
@@ -382,7 +384,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   const infillGeometries = [];
   const moduleMetadata = [];
   const addVault = (span, axis, innerArch, outerArch, label, passageType, openingBayCount) => {
-    const built = createCrossVaultGeometry(span.inner, span.outer, axis, innerArch, outerArch, openingBayCount);
+    const built = createCrossVaultGeometry(span.inner, span.outer, axis, innerArch, outerArch, openingBayCount, isSecondStorey ? 0.5 : 1);
     shellGeometries.push(built.geometry);
     infillGeometries.push(built.topInfillGeometry);
     moduleMetadata.push({
@@ -498,9 +500,9 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     lateralPierBearingExtension: "full bay-pitch width at both wall bearings; original arch curve retained with spring-line shoulders extended over the piers",
     passageClearLength: PASSAGE_CLEAR_LENGTH,
     // Source axes are rotated by the group's half-turn into the wall register.
-    sourcePassageAxes: [...stairSpans.flatMap(() => STAIR_AXES), ...SMALL_PASSAGE_AXES],
-    worldPassageAxes: [...stairSpans.flatMap(() => STAIR_AXES.map(axis => axis + Math.PI)), ...SMALL_PASSAGE_AXES.map(axis => axis + Math.PI)]
-      .map(axis => (axis % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2)),
+    sourcePassageAxes: isSecondStorey ? upperStoreyBayAxes : [...stairSpans.flatMap(() => STAIR_AXES), ...SMALL_PASSAGE_AXES],
+    worldPassageAxes: (isSecondStorey ? upperStoreyBayAxes : [...stairSpans.flatMap(() => STAIR_AXES), ...SMALL_PASSAGE_AXES])
+      .map(axis => (axis + Math.PI) % (Math.PI * 2)),
     mainDoorwayVaultCount: isSecondStorey ? 0 : stairVaults.length,
     stairPassageCount: isSecondStorey ? survivingStairAxes.length : stairVaults.length,
     stairPortalBayVaultCount: isSecondStorey ? moduleMetadata.filter(item => item.passageType === "stair-portal-bay").length : 0,
