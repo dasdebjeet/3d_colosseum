@@ -101,14 +101,17 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
     shape.lineTo(-roomDepth / 2 - 0.06, WALL_HEIGHT);
     shape.closePath();
 
-    const half = profile.openingWidth / 2;
-    const spring = profile.springY - 1.0;
+    // Room 2 is only 6 m high, so scale the doorway to its smaller end wall.
+    const openingWidth = Math.min(profile.openingWidth * 0.75, roomDepth * 0.46);
+    const half = openingWidth / 2;
+    const spring = WALL_HEIGHT * 0.48;
+    const rise = Math.min(openingWidth * 0.5, WALL_HEIGHT - spring - 0.45);
     const opening = new THREE.Path();
     opening.moveTo(-half, 0);
     opening.lineTo(-half, spring);
     for (let step = 0; step <= 48; step++) {
       const a = Math.PI - step * Math.PI / 48;
-      opening.lineTo(half * Math.cos(a), spring + profile.rise * Math.sin(a));
+      opening.lineTo(half * Math.cos(a), spring + rise * Math.sin(a));
     }
     opening.lineTo(half, 0);
     opening.closePath();
@@ -133,9 +136,11 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
     mesh.receiveShadow = true;
     mesh.userData = {
       entrance: "arched opening matching Room 1",
-      openingWidth: profile.openingWidth,
+      openingWidth,
       springHeight: spring,
-      archRise: profile.rise,
+      archRise: rise,
+      totalOpeningHeight: spring + rise,
+      scaledToRoomTwoEndWall: true,
       openingProfile: "getFirstStoreySmallPassageArchProfile",
       onlyEndWallOpening: true
     };
