@@ -115,7 +115,7 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   const depth = 4.2;
   const start = THREE.MathUtils.degToRad(165);
   const end = THREE.MathUtils.degToRad(375);
-  const step = Math.PI * 2 / 80;
+  const step = (end - start) / 47; // exactly tessellate the 210-degree northern surviving arc
   const level = new THREE.Group();
   level.name = "Outer wall | fourth-storey solid attic | north only";
   level.position.y = baseY;
