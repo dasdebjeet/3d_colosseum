@@ -926,13 +926,13 @@ function site() {
   buildOuterWallBase(outerWall, mats);
   middleWall = buildIntermediateArcade(outerFacade, mats, OUTER_RECEIVING_DATUM);
   buildIntermediateArcadeSecondStorey(middleWall, mats, OUTER_RECEIVING_DATUM);
-  buildIntermediateArcadeThirdStorey(middleWall, mats, OUTER_RECEIVING_DATUM);
+  // Storey 3 middle-wall masonry is intentionally omitted; Storeys 1 and 2 remain.
   // Keep both annular corridors open and complete their radial circulation
   // with continuous groin cross-vaults between inner-middle and middle-outer
   // walls. The vault builder matches each wall opening independently.
   buildFirstStoreyAnnularVaults(structuralVaults, mats, OUTER_RECEIVING_DATUM);
   middleOuterCrossVault = buildFirstStoreyRadialVaultWebs(structural, mats, OUTER_RECEIVING_DATUM);
-  middleOuterCrossVault.name = "Both storeys | connected northern radial cross-vaults";
+  middleOuterCrossVault.name = "Storeys 1–2 | connected northern radial cross-vaults";
   const secondStoreyVaults = buildFirstStoreyRadialVaultWebs(structural, mats, OUTER_RECEIVING_DATUM, { storey: 2, verticalOffset: 12 });
   structural.remove(secondStoreyVaults);
   for (const mesh of [...secondStoreyVaults.children]) {
@@ -940,13 +940,7 @@ function site() {
     middleOuterCrossVault.add(mesh);
   }
   middleOuterCrossVault.userData.secondStorey = secondStoreyVaults.userData;
-  const thirdStoreyVaults = buildFirstStoreyRadialVaultWebs(structural, mats, OUTER_RECEIVING_DATUM, { storey: 3, verticalOffset: 24 });
-  structural.remove(thirdStoreyVaults);
-  for (const mesh of [...thirdStoreyVaults.children]) {
-    mesh.position.y += thirdStoreyVaults.position.y;
-    middleOuterCrossVault.add(mesh);
-  }
-  middleOuterCrossVault.userData.thirdStorey = thirdStoreyVaults.userData;
+  // Storey 3 connecting cross-vaults and their top infill are intentionally omitted.
   buildOuterFacadeFirstStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
   buildOuterFacadeSecondStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
   // Storey 3 continues the established northern exterior order from the
