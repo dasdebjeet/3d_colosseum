@@ -270,51 +270,10 @@ function buildRadialPassageThresholds(middleWallGroup, outerWallGroup, materials
       }
     }
 
-    // A matching approach strip sits only on the corridor side of the wall.
-    // It overlaps the annular paving slightly, preventing a visible floor
-    // seam while leaving the opposite side and passage throat unobstructed.
-    const sideSign = corridorSide === "outer corridor" ? 1 : -1;
-    const approachDepth = 0.34;
-    const approachCentre = point.clone().addScaledVector(
-      normal, sideSign * (wallDepth / 2 + approachDepth / 2 - 0.025)
-    );
-    // Continue the corridor's ashlar bond through the doorway approach.
-    // The former single pale strip read as an unfinished blank threshold;
-    // six individually jointed slabs now bridge the corridor pavers to the
-    // dressed sill while keeping the passage width completely clear.
-    const approachCourses = 2;
-    const approachBlocks = 3;
-    const approachJoint = 0.018;
-    const approachBlockWidth = (clearWidth - approachJoint * (approachBlocks - 1)) / approachBlocks;
-    const blockDepth = (approachDepth - approachJoint * (approachCourses - 1)) / approachCourses;
-    for (let course = 0; course < approachCourses; course++) {
-      for (let block = 0; block < approachBlocks; block++) {
-        const lateral = -clearWidth / 2 + approachBlockWidth / 2 + block * (approachBlockWidth + approachJoint);
-        const radial = -approachDepth / 2 + blockDepth / 2 + course * (blockDepth + approachJoint);
-        const stone = new THREE.Mesh(
-          new THREE.BoxGeometry(approachBlockWidth, 0.08, blockDepth),
-          pavingMaterial.clone()
-        );
-        stone.material.color.multiplyScalar([0.94, 1.02, 0.98, 1.05, 0.96, 1.01][course * approachBlocks + block]);
-        stone.name = `First storey | ${wallLabel} | ${corridorSide} | ${passages.find(p => p.axis === axis)?.label ?? "radial passage"} | ashlar approach stone | course ${course + 1} block ${block + 1}`;
-        stone.position.copy(approachCentre)
-          .addScaledVector(tangent, lateral)
-          .addScaledVector(normal, radial);
-        stone.position.y = floorTop + 0.04;
-        stone.quaternion.copy(rotation);
-        stone.castShadow = true;
-        stone.receiveShadow = true;
-        stone.userData = {
-          type: "jointed annular-corridor-to-passage paving stone",
-          corridorSide,
-          clearWidth: openingWidth,
-          floorDatumY: floorTop,
-          recessedJoint: approachJoint,
-          overlapsCorridorPaving: 0.025
-        };
-        targetGroup.add(stone);
-      }
-    }
+    // No projecting approach pads are used on either side of either wall.
+    // The annular ashlar paving terminates cleanly at the wall face; only
+    // the dressed sill stones remain within the actual doorway opening.
+
   };
 
   const middleRx = receivingDatum.rx + 10.5;
