@@ -1659,11 +1659,7 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
 
 
 
-// Storey 3 of the inner wall ends at the same absolute bearing level as
-// the outer wall's third arcade crown (24 m parent offset + 13 m local top).
-// Preserve the inner wall's existing base datum and reduce only this storey's
-// height to meet that shared elevation.
-const ATTIC_HEIGHT = PANEL_BOTTOM + STOREY_HEIGHT * 3 - ATTIC_WALL_BOTTOM;
+const ATTIC_HEIGHT = 12;
 const SECOND_STOREY_TOP_COURSE_EXTRA_HEIGHT = 0.8;
 const SECOND_STOREY_COMBINED_PADDING_HEIGHT = SECOND_STOREY_PADDING_HEIGHT + SECOND_STOREY_TOP_COURSE_EXTRA_HEIGHT;
 const ATTIC_WALL_BOTTOM = PANEL_BOTTOM + STOREY_HEIGHT * 2 + SECOND_STOREY_COMBINED_PADDING_HEIGHT;
@@ -1990,16 +1986,21 @@ function buildInnerWallAttic(group, materials, rx, ry) {
   ]);
 
   const lowerWallHeight = ATTIC_LEVEL_ONE_TOP - ATTIC_BODY_BOTTOM;
-  const upperWallHeight = ATTIC_BODY_TOP - ATTIC_LEVEL_TWO_BOTTOM;
   const lowerWindowBottom = ATTIC_BODY_BOTTOM
     + (lowerWallHeight - ATTIC_LEVEL_ONE_WINDOW_HEIGHT) / 2;
-  const upperWindowBottom = ATTIC_LEVEL_TWO_BOTTOM
-    + (upperWallHeight - ATTIC_LEVEL_TWO_WINDOW_HEIGHT) / 2;
+  // Lower only the north-side inner third storey to the outer third-storey
+  // crown. The south-side inner wall keeps its existing height and geometry.
+  const northStoreyTop = PANEL_BOTTOM + STOREY_HEIGHT * 3;
+  const northArc = [165, 375];
 
   // Keep the two opening rows, but cut both into one uninterrupted storey panel.
   for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
     if (omittedNorthernOpeningBays.has(bay)) continue;
     const angle = bay * BAY_ANGLE;
+    const top = isWithinSurvivingArc(angle, northArc) ? northStoreyTop : ATTIC_BODY_TOP;
+    const upperWallHeight = top - ATTIC_LEVEL_TWO_BOTTOM;
+    const upperWindowBottom = ATTIC_LEVEL_TWO_BOTTOM
+      + (upperWallHeight - ATTIC_LEVEL_TWO_WINDOW_HEIGHT) / 2;
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
     const baySpan = tangentRadius * BAY_ANGLE + 0.14;
     if (openingBoundaryWalls.has(bay)) continue;
@@ -2020,7 +2021,7 @@ function buildInnerWallAttic(group, materials, rx, ry) {
     });
     buildThirdStoreyBay(group, materials, rx, ry, bay, {
       bottom: ATTIC_BODY_BOTTOM,
-      top: ATTIC_BODY_TOP,
+      top,
       openings,
       level: 3
     });
@@ -2028,9 +2029,11 @@ function buildInnerWallAttic(group, materials, rx, ry) {
 
   // Each broken-opening boundary is part of the continuous third-storey wall.
   for (const [bay, triangleSide] of openingBoundaryWalls) {
+    const angle = bay * BAY_ANGLE;
+    const top = isWithinSurvivingArc(angle, northArc) ? northStoreyTop : ATTIC_BODY_TOP;
     buildThirdStoreyBay(group, materials, rx, ry, bay, {
       bottom: ATTIC_BODY_BOTTOM,
-      top: ATTIC_BODY_TOP,
+      top,
       triangleSide,
       level: 3
     });
