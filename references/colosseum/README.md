@@ -4,6 +4,25 @@
 
 > **Storage note:** GitHub Markdown embeds the source-hosted images below. The image binaries have not been copied into this repository. Each entry links to its publisher/source page; check the stated rights before reuse. These are for architectural study, not redistribution.
 
+## Primary user-supplied reference — classical orders across the four Colosseum levels
+
+**Source image:** user-supplied comparative architectural plate showing three column capitals and the corresponding four-storey order assignment. The image is the governing visual reference for the exterior order hierarchy. Keep the original image alongside this description when reviewing the reference gallery.
+
+**Exact floor-to-order mapping shown in the source:**
+
+1. **Ground floor — Tuscan columns.** Use the plain, robust Tuscan order: a simple capital and restrained mouldings, with a vertically fluted shaft as drawn in this particular reference plate. Preserve the simple, unornamented character; do not add Ionic volutes or Corinthian foliage.
+2. **Second floor — Ionic columns.** Use a clearly recognisable Ionic capital with paired spiral volutes, an echinus decorated with the reference's restrained egg-and-dart / foliate detail, and a fluted shaft. The volutes must read clearly from the exterior.
+3. **Third floor — Corinthian columns.** Use a richly carved Corinthian capital dominated by layered acanthus leaves and smaller vegetal details, above a fluted shaft. The capital must be visibly more elaborate than the Ionic order.
+4. **Fourth floor — Corinthian pilasters.** Use flat, wall-attached Corinthian pilasters rather than free-standing columns. Their capitals must carry the Corinthian acanthus-leaf crown; continue the pilaster treatment across the attic wall, including blank masonry bays, as specified in the project.
+
+**Modelling and review requirements:**
+- Apply the correct order to the correct storey throughout the exterior façade; do not interchange the second- and third-storey capitals.
+- Preserve the visual hierarchy in the source: Tuscan is simplest, Ionic is identified by volutes, Corinthian by acanthus foliage, and the attic repeats the Corinthian foliage in a flat pilaster form.
+- Match the reference's capital silhouette, shaft fluting, proportions, and entablature transitions as closely as the available façade geometry allows. Do not reduce the capitals to generic decorative blocks or shallow, indistinct relief.
+- The fourth-storey treatment is specifically **Corinthian pilasters**, not Composite capitals and not free-standing Corinthian columns.
+- Treat this plate as an architectural-order reference, not a measured dimensional drawing. Derive dimensions from the Colosseum façade and the other measured/contextual references in this gallery.
+- This reference defines the intended architectural vocabulary only; it does not authorise changes to any protected façade sector. The southern side remains untouched unless separately authorised.
+
 ## Exterior, massing and completed reconstruction
 
 ### 01 — Exterior façade overview
