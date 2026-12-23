@@ -302,6 +302,13 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
         surroundFace - 0.035, openingWidth + 0.66, 0.14, 0.34, trim);
       addOrientedBox("Outer attic | window hood upper fillet", frame, 0, openingTop + 0.27,
         surroundFace - 0.045, openingWidth + 0.78, 0.07, 0.38, stone);
+      // Projecting sill course completes the four-sided stone architrave.
+      // Keep both mouldings below the clear opening so the window dimensions
+      // and reveal remain unchanged.
+      addOrientedBox("Outer attic | window sill projecting bed mould", frame, 0, openingBottom - 0.13,
+        surroundFace - 0.045, openingWidth + 0.78, 0.14, 0.42, trim);
+      addOrientedBox("Outer attic | window sill upper fillet", frame, 0, openingBottom - 0.035,
+        surroundFace - 0.055, openingWidth + 0.62, 0.065, 0.38, stone);
     } else {
       addOrientedBox("Outer attic | plain blank ashlar field", frame, 0, height / 2, 0,
         bayWidth, height, depth, wall);
