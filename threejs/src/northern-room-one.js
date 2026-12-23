@@ -6,7 +6,7 @@ import { getFirstStoreySmallPassageArchProfile } from "./inner-wall-foundation.j
 const BAY_COUNT = 13;
 const FIRST_NORTH_BAY = 54;
 const BASE_Y = 25.0;
-const WALL_HEIGHT = 6.0;
+const WALL_HEIGHT = 12.0; // matches the full 12 m outer Storey 3 arcade wall height
 const WALL_DEPTH = 0.48;
 const ROOF_THICKNESS = 0.34;
 
@@ -137,7 +137,7 @@ export function buildNorthernRoomOne(parent, materials, receivingDatum) {
     construction: "one merged continuous four-sided arched masonry body",
     longSideDoorways: 13,
     endDoorways: 2,
-    openingProfile: "copied from outer Storey 2 one-bay arched doorway",
+    openingProfile: "copied from the outer arcade one-bay arched doorway profile",
     clearThroughOpenings: true,
     internalPartitions: 0
   };
@@ -181,6 +181,8 @@ export function buildNorthernRoomOne(parent, materials, receivingDatum) {
     side: "north only",
     baseY: BASE_Y,
     wallHeight: WALL_HEIGHT,
+    topY: BASE_Y + WALL_HEIGHT,
+    heightReference: "matches outer wall Storey 3: world Y 25.0 m to 37.0 m",
     radialDepth: roomDepth,
     longSideDoorwaysPerFace: BAY_COUNT,
     endDoorways: 2,
