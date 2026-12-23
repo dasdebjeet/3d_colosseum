@@ -283,6 +283,25 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
         -depth / 2 - 0.08, openingWidth + 0.32, 0.16, 0.42, trim);
       addOrientedBox("Outer attic | dressed window lintel", frame, 0, openingTop - 0.04,
         -depth / 2 - 0.08, openingWidth + 0.32, 0.16, 0.42, trim);
+      // Fine dressed architrave around the rectangular attic window. The
+      // narrow jamb strips and projecting hood moulding articulate the opening
+      // without changing its clear width, height, or position.
+      const surroundFace = -depth / 2 - 0.17;
+      const surroundWidth = 0.14;
+      for (const side of [-1, 1]) {
+        addOrientedBox("Outer attic | window architrave vertical moulded jamb", frame,
+          side * (openingWidth / 2 + surroundWidth / 2 + 0.13),
+          (openingBottom + openingTop) / 2, surroundFace,
+          surroundWidth, openingTop - openingBottom + 0.28, 0.22, trim);
+        addOrientedBox("Outer attic | window architrave jamb inner fillet", frame,
+          side * (openingWidth / 2 + 0.035),
+          (openingBottom + openingTop) / 2, surroundFace - 0.015,
+          0.055, openingTop - openingBottom + 0.12, 0.24, stone);
+      }
+      addOrientedBox("Outer attic | window hood moulding", frame, 0, openingTop + 0.17,
+        surroundFace - 0.035, openingWidth + 0.66, 0.14, 0.34, trim);
+      addOrientedBox("Outer attic | window hood upper fillet", frame, 0, openingTop + 0.27,
+        surroundFace - 0.045, openingWidth + 0.78, 0.07, 0.38, stone);
     } else {
       addOrientedBox("Outer attic | plain blank ashlar field", frame, 0, height / 2, 0,
         bayWidth, height, depth, wall);
