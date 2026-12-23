@@ -582,6 +582,65 @@ export function buildNorthernThirdStoreyPaving(parent, materials, receivingDatum
     outerWallRx - halfBearingDepth, outerWallRy - halfBearingDepth,
     pavingMaterial, verticalOffset
   );
+
+  // A single continuous pale-stone threshold ribbon follows the middle-wall
+  // doorway line. It replaces the isolated white threshold blocks used at
+  // individual Storey 1 openings, and is visible through the Storey 3 arches
+  // between the staggered grey corridor pavers.
+  const stripTop = 1.08 + verticalOffset;
+  const stripThickness = 0.12;
+  const stripInnerRx = rx - WALL_REGISTER.wallDepth / 2 - 0.04;
+  const stripInnerRy = ry - WALL_REGISTER.wallDepth / 2 - 0.04;
+  const stripOuterRx = rx + WALL_REGISTER.wallDepth / 2 + 0.04;
+  const stripOuterRy = ry + WALL_REGISTER.wallDepth / 2 + 0.04;
+  const startAngle = THREE.MathUtils.degToRad(SURVIVING_ARC[0]);
+  const endAngle = THREE.MathUtils.degToRad(SURVIVING_ARC[1]);
+  const segments = Math.ceil((endAngle - startAngle) / THREE.MathUtils.degToRad(0.5));
+  const vertices = [];
+  const indices = [];
+  for (let i = 0; i <= segments; i++) {
+    const angle = startAngle + (endAngle - startAngle) * i / segments;
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+    const innerX = stripInnerRx * cos;
+    const innerZ = stripInnerRy * sin;
+    const outerX = stripOuterRx * cos;
+    const outerZ = stripOuterRy * sin;
+    const bottom = stripTop - stripThickness;
+    vertices.push(
+      innerX, bottom, innerZ, outerX, bottom, outerZ,
+      innerX, stripTop, innerZ, outerX, stripTop, outerZ
+    );
+    if (i < segments) {
+      const a = i * 4;
+      const b = a + 4;
+      // top, bottom, inner edge and outer edge
+      indices.push(a + 2, b + 2, b + 3, a + 2, b + 3, a + 3);
+      indices.push(a, b + 1, b, a, a + 1, b + 1);
+      indices.push(a, a + 2, b + 2, a, b + 2, b);
+      indices.push(a + 1, b + 3, a + 3, a + 1, b + 1, b + 3);
+    }
+  }
+  const stripGeometry = new THREE.BufferGeometry();
+  stripGeometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
+  stripGeometry.setIndex(indices);
+  stripGeometry.computeVertexNormals();
+  const stripMaterial = materials.pale.clone();
+  stripMaterial.color.set(0xd9dcd6);
+  stripMaterial.roughness = 0.96;
+  const continuousThreshold = new THREE.Mesh(stripGeometry, stripMaterial);
+  continuousThreshold.name = "Middle wall | third-storey | continuous pale stone doorway threshold strip";
+  continuousThreshold.castShadow = true;
+  continuousThreshold.receiveShadow = true;
+  continuousThreshold.userData = {
+    type: "single continuous pale-stone annular threshold strip",
+    storey: 3,
+    topY: stripTop,
+    thickness: stripThickness,
+    construction: "one uninterrupted curved stone ribbon following the northern middle-wall doorway line; not divided into individual sill tiles",
+    survivingArcDegrees: SURVIVING_ARC
+  };
+  parent.add(continuousThreshold);
 }
  
 export function buildIntermediateArcadeThirdStorey(parent, materials, receivingDatum) {
