@@ -1991,7 +1991,10 @@ function buildInnerWallAttic(group, materials, rx, ry) {
   // Lower only the north-side inner third storey to the outer third-storey
   // crown. The south-side inner wall keeps its existing height and geometry.
   const northStoreyTop = PANEL_BOTTOM + STOREY_HEIGHT * 3;
-  const northArc = [165, 375];
+  // The inner wall is built directly in world orientation (unlike the
+  // outerFacade parent, which is rotated 180 degrees). Its northern half is
+  // therefore angles 0–180 degrees, centred on +Z.
+  const northArc = [0, 180];
 
   // Keep the two opening rows, but cut both into one uninterrupted storey panel.
   for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
