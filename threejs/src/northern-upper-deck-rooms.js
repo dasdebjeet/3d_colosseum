@@ -4,15 +4,15 @@ import { WALL_BAY_ANGLE, WALL_REGISTER } from "./wall-geometry-register.js";
 const BAY_COUNT = 13;
 const FIRST_NORTH_BAY = 54;
 const BASE_Y = 25.0;
-const LOWER_HEIGHT = 4.15;
-const UPPER_HEIGHT = 3.55;
+const LOWER_HEIGHT = 6.0;
+const UPPER_HEIGHT = 5.66;
 const PANEL_DEPTH = 0.48;
-const ROOM_DEPTH = 5.45;
+const ROOM_DEPTH = 9.0 - WALL_REGISTER.wallDepth;
 
 /**
  * Two-level room gallery on the northern upper deck. The thirteen lower
- * arched openings follow thirteen consecutive outer-wall bay axes and face
- * inward. The radial footprint is constrained to the 6.2 m clear gap.
+ * arched openings are repeated on both long sides, registered to the same
+ * thirteen bay axes. The footprint fills the complete clear middle-to-outer gap.
  */
 export function buildNorthernUpperDeckRooms(parent, materials, receivingDatum) {
   const group = new THREE.Group();
@@ -25,7 +25,7 @@ export function buildNorthernUpperDeckRooms(parent, materials, receivingDatum) {
   const outerRx = receivingDatum.rx + 19.5;
   const outerRy = receivingDatum.ry + 19.5;
   const clearGap = 9.0 - WALL_REGISTER.wallDepth;
-  const clearance = (clearGap - ROOM_DEPTH) / 2;
+  const clearance = 0;
   const outerFaceRx = outerRx - WALL_REGISTER.wallDepth / 2 - clearance;
   const outerFaceRy = outerRy - WALL_REGISTER.wallDepth / 2 - clearance;
   const innerFaceRx = outerFaceRx - ROOM_DEPTH;
@@ -64,7 +64,7 @@ export function buildNorthernUpperDeckRooms(parent, materials, receivingDatum) {
     return mesh;
   }
 
-  function addLowerArch(index, angle) {
+  function addLowerArch(index, angle, faceRx, faceRy, sideLabel) {
     const span = spanAt(angle) + 0.08;
     const openingWidth = span * 0.52 + 0.48;
     const spring = 2.35;
@@ -91,20 +91,21 @@ export function buildNorthernUpperDeckRooms(parent, materials, receivingDatum) {
       depth: PANEL_DEPTH, bevelEnabled: false, curveSegments: 40, steps: 1
     });
     geometry.translate(0, BASE_Y, -PANEL_DEPTH / 2);
-    geometry.applyMatrix4(basisAt(angle));
-    const centre = point(outerFaceRx, outerFaceRy, angle);
+    geometry.applyMatrix4(basisAt(angle, faceRx, faceRy));
+    const centre = point(faceRx, faceRy, angle);
     geometry.translate(centre.x, 0, centre.z);
     geometry.computeVertexNormals();
     geometry.computeBoundingSphere();
 
     const panel = new THREE.Mesh(geometry, stone);
-    panel.name = `Lower gallery | arched doorway ${index + 1} of 13`;
+    panel.name = `Lower gallery | ${sideLabel} arched doorway ${index + 1} of 13`;
     panel.castShadow = true;
     panel.receiveShadow = true;
     panel.userData = {
       outerWallBay: FIRST_NORTH_BAY + index,
       sourceAxisDegrees: angle * 180 / Math.PI,
-      facesInward: true,
+      facesTowardAdjacentWall: true,
+      gallerySide: sideLabel,
       clearOpeningWidth: openingWidth,
       throughOpening: true
     };
@@ -115,11 +116,11 @@ export function buildNorthernUpperDeckRooms(parent, materials, receivingDatum) {
     for (const side of [-1, 1]) {
       const jamb = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.24, 0.66), trim);
       jamb.name = `Doorway ${index + 1} | impost ${side}`;
-      jamb.position.copy(point(outerFaceRx, outerFaceRy, angle));
+      jamb.position.copy(point(faceRx, faceRy, angle));
       jamb.position.y = BASE_Y + spring;
       jamb.position.addScaledVector(new THREE.Vector3(-Math.cos(angle), 0, -Math.sin(angle)), PANEL_DEPTH / 2 + 0.08);
       jamb.position.addScaledVector(new THREE.Vector3(-outerRx * Math.sin(angle), 0, outerRy * Math.cos(angle)).normalize(), side * (half + 0.28));
-      jamb.quaternion.setFromRotationMatrix(basisAt(angle));
+      jamb.quaternion.setFromRotationMatrix(basisAt(angle, faceRx, faceRy));
       jamb.castShadow = true;
       jamb.receiveShadow = true;
       group.add(jamb);
@@ -140,18 +141,18 @@ export function buildNorthernUpperDeckRooms(parent, materials, receivingDatum) {
     addBox(`Gallery | roof bay ${i + 1}`, angle, centreRx, centreRy,
       BASE_Y + LOWER_HEIGHT + UPPER_HEIGHT, span, 0.34, ROOM_DEPTH, secondary);
 
-    addLowerArch(i, angle);
-    addBox(`Lower room | inner rear wall bay ${i + 1}`, angle,
-      innerFaceRx + 0.18, innerFaceRy + 0.18, BASE_Y + LOWER_HEIGHT / 2,
-      span + 0.10, LOWER_HEIGHT, 0.42, stone);
-    addBox(`Upper room | inner rear wall bay ${i + 1}`, angle,
-      innerFaceRx + 0.18, innerFaceRy + 0.18,
-      BASE_Y + LOWER_HEIGHT + UPPER_HEIGHT / 2,
-      span + 0.10, UPPER_HEIGHT, 0.42, stone);
+    addLowerArch(i, angle, outerFaceRx, outerFaceRy, "outer-wall side");
+    addLowerArch(i, angle, innerFaceRx, innerFaceRy, "middle-wall side");
+    // Both long sides of the lower gallery are pierced with matching arches;
+    // the openings connect directly to the facing middle- and outer-wall bays.
+    // The upper chamber remains a single enclosed room above the gallery.
     // The upper room is one continuous enclosed chamber above the lower
     // gallery; unlike the lower storey it has no repeated doorway openings.
     addBox(`Upper room | outer wall bay ${i + 1}`, angle,
       outerFaceRx, outerFaceRy, BASE_Y + LOWER_HEIGHT + UPPER_HEIGHT / 2,
+      span + 0.10, UPPER_HEIGHT, PANEL_DEPTH, stone);
+    addBox(`Upper room | middle-wall side bay ${i + 1}`, angle,
+      innerFaceRx, innerFaceRy, BASE_Y + LOWER_HEIGHT + UPPER_HEIGHT / 2,
       span + 0.10, UPPER_HEIGHT, PANEL_DEPTH, stone);
   }
 
@@ -196,11 +197,12 @@ export function buildNorthernUpperDeckRooms(parent, materials, receivingDatum) {
     clearMiddleToOuterGap: clearGap,
     galleryRadialDepth: ROOM_DEPTH,
     remainingRadialClearance: clearance,
-    lowerLevel: { height: LOWER_HEIGHT, archedDoorways: BAY_COUNT },
+    totalHeightAboveDeck: LOWER_HEIGHT + UPPER_HEIGHT,
+    lowerLevel: { height: LOWER_HEIGHT, archedDoorwaysPerSide: BAY_COUNT, bothSidesOpen: true },
     upperLevel: { height: UPPER_HEIGHT, rooms: 1, stairsAtBothEnds: true },
     bayIndices: angles.map((_, i) => FIRST_NORTH_BAY + i),
     doorwaysAlignedWithOuterWall: true,
-    doorwayDirection: "inward toward middle wall"
+    doorwayDirection: "matching openings on outer-wall and middle-wall sides"
   };
   return group;
 }
