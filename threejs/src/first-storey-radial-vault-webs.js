@@ -402,7 +402,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     return normalized >= 165 || normalized <= 15;
   });
   const stairVaults = stairSpans.flatMap(({ span, innerRing, outerRing, label }) =>
-    survivingStairAxes.map(axis => {
+    survivingStairAxes.map((axis, index) => {
       const innerArch = getFirstStoreyCardinalEntranceArchProfile(
         rings[innerRing].rx, rings[innerRing].ry, axis, { continuousBearingCourse: true }
       );
