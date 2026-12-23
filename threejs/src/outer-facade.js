@@ -1,3 +1,4 @@
+import * as THREE from "three";
 import { buildInnerWallFirstStorey } from "./inner-wall-foundation.js";
 
 // Both outer-wall levels share the exact first-storey ellipse and bay register.
@@ -29,7 +30,7 @@ export function buildOuterFacadeFirstStorey(parent, materials, receivingDatum) {
 export function buildOuterFacadeSecondStorey(parent, materials, receivingDatum) {
   const rx = receivingDatum.rx + 19.5;
   const ry = receivingDatum.ry + 19.5;
-  const level = new (parent.constructor)();
+  const level = new THREE.Group();
   level.name = "Outer wall | monumental second arcade | Ionic order | north only";
   level.position.y = STOREY_HEIGHT;
   level.userData = {
