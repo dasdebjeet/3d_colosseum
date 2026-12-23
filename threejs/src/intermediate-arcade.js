@@ -124,12 +124,14 @@ function buildAnnularStonePavers(group, name, innerRx, innerRy, outerRx, outerRy
   pavers.instanceMatrix.setUsage(THREE.StaticDrawUsage);
   const dummy = new THREE.Object3D();
   const up = new THREE.Vector3(0, 1, 0);
+  // Slightly varied cool-grey ashlar blocks preserve individual stone
+  // identity and joints instead of flattening the corridor into one tint.
   const colors = [
-    new THREE.Color(0xe6ddcb),
-    new THREE.Color(0xd4c9b5),
-    new THREE.Color(0xeee5d4),
-    new THREE.Color(0xc9bea9),
-    new THREE.Color(0xded3c0)
+    new THREE.Color(0xa0a49f),
+    new THREE.Color(0x929792),
+    new THREE.Color(0xa7aaa5),
+    new THREE.Color(0x858b86),
+    new THREE.Color(0x989d98)
   ];
   let count = 0;
   for (let bay = 0; bay < bayCount; bay++) {
@@ -240,7 +242,7 @@ function buildRadialPassageThresholds(middleWallGroup, materials, receivingDatum
   const thresholdTop = 1.08;
   const thresholdCentreY = thresholdTop - thresholdHeight / 2;
   const up = new THREE.Vector3(0, 1, 0);
-  const stoneTones = [0xe4dac8, 0xd7cbb7, 0xeee4d2, 0xd0c4af, 0xe0d5c2];
+  const stoneTones = [0xa0a49f, 0x929792, 0xa7aaa5, 0x858b86, 0x989d98];
   const addThreshold = (targetGroup, wallLabel, rx, ry, axis, openingWidth, corridorSide, passageLabel) => {
     // Use the ellipse's exact local tangent and surface normal. The sill is
     // centred on the registered wall centreline and spans the full wall depth.
@@ -261,7 +263,6 @@ function buildRadialPassageThresholds(middleWallGroup, materials, receivingDatum
         .addScaledVector(normal, radial);
       const material = materials.pale.clone();
       material.color.set(stoneTones[(Math.round(axis / WALL_BAY_ANGLE) * 3 + course * 2 + block) % stoneTones.length]);
-      material.color.lerp(materials.tufa.color, 0.12);
       material.roughness = 0.96;
       const stone = new THREE.Mesh(
         new THREE.BoxGeometry(blockWidth, thresholdHeight, courseDepth - joint),
@@ -414,7 +415,7 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
   buildRadialPassageThresholds(group, materials, receivingDatum);
   wall.userData.role = "intermediate structural and circulation wall";
   wall.userData.openingCharacter = "broad through-arches with full-depth springers and load-bearing jamb piers";
-  wall.userData.materialHierarchy = "pale dressed-stone supports, warm dark tufa wall fields, fired-brick archivolts";
+  wall.userData.materialHierarchy = "light grey dressed-stone supports, mid-grey ashlar wall fields, darker grey archivolts with textured stone relief";
   wall.userData.columnTreatment = "paired smooth Tuscan engaged shafts on inner and outer circulation faces";
   group.userData = {
     system: "middle wall",
