@@ -393,15 +393,23 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     });
     return built;
   };
+  // The source axis is rotated by the group's half-turn into project space.
+  // Exclude the south-facing cardinal portal (source 90 degrees): it lies in
+  // the collapsed southern sector and must not receive a floating vault.
+  const survivingStairAxes = STAIR_AXES.filter(axis => {
+    const degrees = THREE.MathUtils.radToDeg(axis);
+    const normalized = (degrees % 360 + 360) % 360;
+    return normalized >= 165 || normalized <= 15;
+  });
   const stairVaults = stairSpans.flatMap(({ span, innerRing, outerRing, label }) =>
-    STAIR_AXES.map((axis, index) => {
+    survivingStairAxes.map(axis => {
       const innerArch = getFirstStoreyCardinalEntranceArchProfile(
         rings[innerRing].rx, rings[innerRing].ry, axis, { continuousBearingCourse: true }
       );
       const outerArch = getFirstStoreyCardinalEntranceArchProfile(
         rings[outerRing].rx, rings[outerRing].ry, axis, { continuousBearingCourse: true }
       );
-      const cardinalLabel = ["south", "east", "north", "west"][index];
+      const cardinalLabel = ["east", "north", "west"][index];
       return addVault(span, axis, innerArch, outerArch,
         cardinalLabel + " " + label + " three-bay stair passage",
         "stair", 3);
@@ -462,7 +470,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   group.add(continuousInfill);
 
   group.userData = {
-    construction: "one combined continuous northern first-storey cross-vault assembly spanning inner-to-middle and middle-to-outer passages: four cardinal three-bay stair-portal vaults plus one small one-bay vault at every remaining doorway in each passage; both passages are merged into one shell geometry and one upper masonry geometry",
+    construction: "one combined continuous northern first-storey cross-vault assembly spanning inner-to-middle and middle-to-outer passages: three surviving cardinal three-bay stair-portal vaults plus one small one-bay vault at every remaining doorway in each passage; both passages are merged into one shell geometry and one upper masonry geometry",
     storey: 1,
     shellThickness: WEB_THICKNESS,
     bearingOverlapPerSide: BEARING_OVERLAP,
@@ -477,6 +485,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     stairPassageCount: stairVaults.length,
     smallPassageCount: smallVaults.length,
     northernSurvivingArcDegrees: [165, 375],
+    excludedSouthernStairAxisDegrees: 90,
     lateralModulesMeetAtCorridorMidspan: true,
     unifiedGeometry: true,
     unifiedShellMeshCount: 1,
