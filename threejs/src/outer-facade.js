@@ -213,9 +213,8 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     if (isNorthArcAngle(moduleAngle)) moduleAngles.push(moduleAngle);
     if (isNorthArcAngle(pierAngle)) pierAngles.push(pierAngle);
   }
-  // Keep the arc in continuous architectural order across the 360° seam so
-  // grouped window bays do not break at north. Three window bays form a group,
-  // followed by five plain bays, matching the long blank masonry intervals.
+  // Keep the arc in continuous architectural order across the 360° seam.
+  // Windows alternate one bay on, one complete plain ashlar bay off.
   const arcOrder = angle => (THREE.MathUtils.radToDeg(angle) - 165 + 360) % 360;
   moduleAngles.sort((a, b) => arcOrder(a) - arcOrder(b));
   pierAngles.sort((a, b) => arcOrder(a) - arcOrder(b));
@@ -226,7 +225,7 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     const frame = makeFrame(angle);
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
     const bayWidth = tangentRadius * step - 0.16;
-    const windowBay = i % 8 < 3;
+    const windowBay = i % 2 === 0;
     if (windowBay) windowBayCount++;
     const openingWidth = Math.min(1.45, bayWidth * 0.24);
     const openingBottom = 5.35;
@@ -384,10 +383,10 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
 
   level.userData.generatedBays = bayCount;
   level.userData.pilasterCount = pierAngles.length;
-  level.userData.moduleRegister = "integer bay axes; grouped window openings alternate with plain blank ashlar bays";
+  level.userData.moduleRegister = "integer bay axes; one window bay alternates with one plain blank ashlar bay";
   level.userData.pilasterRegister = "half-bay axes; every attic pilaster aligns above a lower outer-arcade pier";
   level.userData.windowBays = windowBayCount;
-  level.userData.windowGrouping = "three adjacent window bays followed by five blank ashlar bays; continuous across north";
+  level.userData.windowGrouping = "one window bay followed by one blank ashlar bay, repeating continuously across the generated attic wall";
   level.userData.velariumCorbelsPerBay = 3;
   level.userData.velariumSocketsPerBay = 3;
   level.userData.pilasterOrder = "flattened Corinthian, seated on continuous projecting plinth course";
