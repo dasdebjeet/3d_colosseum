@@ -171,9 +171,9 @@ export function buildNorthernRoomOne(parent, materials, receivingDatum) {
   stairMaterial.color.set(0x858b86);
   stairMaterial.roughness = 0.98;
   const stairCount = 3;
-  const stairRunHalf = 3.0;
-  const stairRise = 0.34;
-  const stairStepsPerSide = 5;
+  const stairRunHalf = 4.5;
+  const stairStepsPerSide = 15;
+  const stairRise = (WALL_HEIGHT / 2) / stairStepsPerSide;
   const stairDepth = 2.6;
   const centralLandingHalf = 0.62;
   const stairShape = new THREE.Shape();
@@ -211,16 +211,18 @@ export function buildNorthernRoomOne(parent, materials, receivingDatum) {
     const tangent = new THREE.Vector3(
       -outerRx * Math.sin(angle), 0, outerRy * Math.cos(angle)
     ).normalize();
-    const outward = new THREE.Vector3(
-      Math.cos(angle) / outerRx, 0, Math.sin(angle) / outerRy
+    // The arena is radially inward from Room 1, so the stairs sit on the
+    // inner face and project away from the room toward the arena.
+    const towardArena = new THREE.Vector3(
+      -Math.cos(angle) / outerRx, 0, -Math.sin(angle) / outerRy
     ).normalize();
-    // Keep the basis right-handed while orienting the stair front outward.
+    // Keep the basis right-handed while aiming the stair front toward the arena.
     const alongFront = tangent.clone().negate();
-    const basis = new THREE.Matrix4().makeBasis(alongFront, up, outward);
+    const basis = new THREE.Matrix4().makeBasis(alongFront, up, towardArena);
     const geometry = stairGeometry.clone();
     geometry.applyMatrix4(basis);
-    const wallPoint = point(outerFaceRx, outerFaceRy, angle);
-    const centre = wallPoint.clone().addScaledVector(outward, stairDepth / 2 + 0.35);
+    const wallPoint = point(innerFaceRx, innerFaceRy, angle);
+    const centre = wallPoint.clone().addScaledVector(towardArena, stairDepth / 2 + 0.35);
     geometry.translate(centre.x, BASE_Y, centre.z);
     geometry.computeVertexNormals();
     geometry.computeBoundingSphere();
@@ -232,6 +234,9 @@ export function buildNorthernRoomOne(parent, materials, receivingDatum) {
       type: "reverse-V twin-flight stair block",
       flights: 2,
       stepsPerFlight: stairStepsPerSide,
+      totalRise: WALL_HEIGHT / 2,
+      totalRiseMatchesHalfRoomWallHeight: true,
+      direction: "outward from Room 1 toward the arena",
       sharedCentralLanding: true,
       continuousSingleStoneMass: true,
       frontagePosition: fraction,
