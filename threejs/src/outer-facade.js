@@ -243,6 +243,7 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   }
 
   level.userData.generatedBays = bayCount;
+  level.userData.pilasterCount = bayCount + 1;
   level.userData.windowBays = Math.ceil(bayCount / 2);
   level.userData.shieldBays = Math.floor(bayCount / 2);
   return level;
