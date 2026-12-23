@@ -117,6 +117,19 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
     opening.closePath();
     shape.holes.push(opening);
 
+    // Reserve the triangular infill beside this doorway so its sloping
+    // hypotenuse is exposed instead of being buried inside solid end-wall
+    // masonry. The triangle itself is added as a separate matching solid.
+    const triangleSide = name === "left" ? "left" : "right";
+    const triangleJambX = triangleSide === "left" ? -half : half;
+    const triangleOuterX = triangleSide === "left" ? -roomDepth / 2 - 0.06 : roomDepth / 2 + 0.06;
+    const triangleCutout = new THREE.Path();
+    triangleCutout.moveTo(triangleJambX, 0);
+    triangleCutout.lineTo(triangleJambX, WALL_HEIGHT);
+    triangleCutout.lineTo(triangleOuterX, 0);
+    triangleCutout.closePath();
+    shape.holes.push(triangleCutout);
+
     const geometry = new THREE.ExtrudeGeometry(shape, {
       depth: WALL_DEPTH,
       bevelEnabled: false,
@@ -149,9 +162,9 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
   endWall("left", firstEdge);
   endWall("right", lastEdge);
 
-  // Add one flat triangular wall section at each end doorway. These remain
-  // coplanar with the end wall: the vertical leg meets the doorway jamb and
-  // the hypotenuse slopes away from the opening toward the outer wall edge.
+  // Matching triangular infills sit in the cut-outs beside the two end
+  // doorways. Their bottom bases meet Room 1's roof (Room 2's floor), their
+  // vertical legs meet the doorway jambs, and their hypotenuses remain exposed.
   function doorwayEdgeTriangle(name, angle, side) {
     const profile = getFirstStoreySmallPassageArchProfile(
       outerRx, outerRy, angle,
@@ -189,11 +202,11 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
     mesh.receiveShadow = true;
     mesh.userData = {
       side: "north only",
-      shape: "flat right-angled triangular wall section",
+      shape: "right-angled triangular wall infill",
+      base: "rests on Room 1 roof at Room 2 floor level",
+      verticalLeg: "joined to the side of the arched doorway",
+      hypotenuse: "exposed sloping outer edge",
       plane: "coplanar with Room 2 end wall",
-      verticalLeg: "directly against the arched doorway jamb",
-      hypotenuse: "slopes outward away from the doorway",
-      projectsTowardArena: false,
       southernGeometryChanged: false
     };
     group.add(mesh);
@@ -247,7 +260,7 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
     endEntrances: 2,
     endEntranceShape: "arched, matching Room 1",
     doorwayEdgeTriangularWalls: 2,
-    triangularWalls: "flat right-angled sections coplanar with end walls, vertical legs against doorway jambs",
+    triangularWalls: "exposed-hypotenuse infills; bases on Room 1 roof and vertical legs against doorway jambs",
     southernGeometryChanged: false
   };
   return group;
