@@ -129,7 +129,7 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     thicknessReference: "matches WALL_REGISTER.wallDepth used by outer storeys 1, 2 and 3",
     survivingArcDegrees: [165, 375],
     southernSector: "excluded; no fourth-storey geometry generated",
-    architecturalFeatures: "solid travertine curtain wall; shallow Corinthian pilasters on continuous projecting plinths; grouped recessed rectangular windows separated by blank ashlar bays; three individually detailed velarium corbels above every window bay, each aligned to a matching rectangular cornice socket; bold molded cornice; iron-clamp extraction pockmarks"
+    architecturalFeatures: "solid travertine curtain wall; shallow Corinthian pilasters on continuous projecting plinths; grouped recessed rectangular windows separated by blank ashlar bays; three individually detailed velarium corbels above every attic wall bay, including blank ashlar bays, each aligned to a matching rectangular cornice socket; bold molded cornice; iron-clamp extraction pockmarks"
   };
   parent.add(level);
 
@@ -316,8 +316,8 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   }
 
   // The bold molded cornice is assembled as a fascia, cyma-like transition,
-  // and broad coping. Mast sockets are provided only over window bays, with
-  // their three detailed supports sit consistently above every window bay with a 0.80 m clear gap.
+  // and broad coping. Every attic wall bay, including blank ashlar bays,
+  // receives the same three-socket and three-corbel velarium support rhythm.
   for (let bayIndex = 0; bayIndex < moduleAngles.length; bayIndex++) {
     const angle = moduleAngles[bayIndex];
     const frame = makeFrame(angle);
@@ -328,24 +328,16 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     addOrientedBox("Outer attic | molded cornice transition", frame, 0, height + 0.12,
       -depth / 2 - 0.19, bayWidth + 0.08, 0.20, 0.72, corniceMaterial);
 
-    // The alternate plain bay keeps an uninterrupted coping with no corbels
-    // or mast sockets; all three supports belong to the window bay below.
-    if (bayIndex % 2 !== 0) {
-      addOrientedBox("Outer attic | solid cornice coping over blank bay", frame, 0,
-        height + 0.32, -depth / 2 - 0.24, bayWidth, 0.30, 0.82, corniceMaterial);
-      continue;
-    }
-
     const socketXs = [-0.30, 0, 0.30].map(v => v * bayWidth);
-    const socketWidth = Math.min(0.22, bayWidth * 0.055);
-    const socketDepth = 0.28;
-    const copingDepth = 0.82;
+    const socketWidth = Math.min(0.26, bayWidth * 0.065);
+    const socketDepth = 0.34;
+    const copingDepth = 0.90;
     const copingZ = -depth / 2 - 0.24;
     let segmentStart = -bayWidth / 2;
     for (const x of socketXs) {
       const segmentEnd = x - socketWidth / 2;
       if (segmentEnd > segmentStart) {
-        addOrientedBox("Outer attic | cornice coping between mast sockets", frame,
+        addOrientedBox("Outer attic | cornice coping between velarium sockets", frame,
           (segmentStart + segmentEnd) / 2, height + 0.32, copingZ,
           segmentEnd - segmentStart, 0.30, copingDepth, corniceMaterial);
       }
@@ -358,29 +350,28 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
       addOrientedBox("Outer attic | rectangular velarium socket recess", frame, x, height + 0.17,
         copingZ, socketWidth, 0.035, socketDepth, recess);
 
-      // Every window bay receives three individually detailed corbels.
-      // Their consistent clear gap above the lintel is 0.80 m; blank bays stay plain.
-      const corbelY = 7.15 + 0.80 + 0.21;
-      const corbelWidth = Math.min(0.30, bayWidth * 0.075);
-      const corbelFace = -depth / 2 - 0.34;
+      // Three substantial, individually profiled travertine brackets repeat
+      // above every wall bay, whether the masonry below contains a window or
+      // remains a blank ashlar panel. The lowest bracket edge keeps a clear
+      // 0.80 m separation above the window lintel datum.
+      const corbelY = 7.15 + 0.80 + 0.28;
+      const corbelWidth = Math.min(0.48, bayWidth * 0.12);
+      const corbelFace = -depth / 2 - 0.38;
 
-      // Each of the three supports has a stepped travertine foot, bracket body,
-      // neck moulding, bearing cap and upper course. Repeat this detail at all
-      // three socket positions on every window bay for a consistent rhythm.
-      addOrientedBox("Outer attic | velarium corbel lower foot", frame, x, corbelY - 0.16,
-        corbelFace - 0.015, corbelWidth * 1.18, 0.10, 0.76, trim);
-      addOrientedBox("Outer attic | velarium travertine corbel", frame, x, corbelY,
-        corbelFace, corbelWidth, 0.42, 0.72, stone);
-      addOrientedBox("Outer attic | velarium corbel neck moulding", frame, x, corbelY + 0.16,
-        corbelFace - 0.035, corbelWidth * 1.12, 0.09, 0.78, trim);
-      addOrientedBox("Outer attic | velarium corbel bearing cap", frame, x, corbelY + 0.22,
-        -depth / 2 - 0.40, Math.min(0.42, bayWidth * 0.10), 0.12, 0.82, trim);
-      addOrientedBox("Outer attic | velarium corbel cap upper course", frame, x, corbelY + 0.29,
-        -depth / 2 - 0.405, Math.min(0.36, bayWidth * 0.09), 0.045, 0.76, stone);
+      addOrientedBox("Outer attic | velarium corbel stepped lower foot", frame, x, corbelY - 0.22,
+        corbelFace - 0.04, corbelWidth * 1.22, 0.12, 0.98, trim);
+      addOrientedBox("Outer attic | velarium corbel sloped bracket body", frame, x, corbelY,
+        corbelFace, corbelWidth, 0.56, 0.92, stone);
+      addOrientedBox("Outer attic | velarium corbel neck moulding", frame, x, corbelY + 0.20,
+        corbelFace - 0.055, corbelWidth * 1.12, 0.10, 1.02, trim);
+      addOrientedBox("Outer attic | velarium corbel bearing cap", frame, x, corbelY + 0.30,
+        -depth / 2 - 0.46, Math.min(0.60, bayWidth * 0.15), 0.14, 1.08, trim);
+      addOrientedBox("Outer attic | velarium corbel cap upper course", frame, x, corbelY + 0.39,
+        -depth / 2 - 0.47, Math.min(0.52, bayWidth * 0.13), 0.06, 0.98, stone);
       segmentStart = x + socketWidth / 2;
     }
     if (bayWidth / 2 > segmentStart) {
-      addOrientedBox("Outer attic | cornice coping between mast sockets", frame,
+      addOrientedBox("Outer attic | cornice coping between velarium sockets", frame,
         (segmentStart + bayWidth / 2) / 2, height + 0.32, copingZ,
         bayWidth / 2 - segmentStart, 0.30, copingDepth, corniceMaterial);
     }
@@ -410,6 +401,7 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   level.userData.windowBays = windowBayCount;
   level.userData.windowGrouping = "one window bay followed by one blank ashlar bay, repeating continuously across the generated attic wall";
   level.userData.velariumCorbelsPerBay = 3;
+  level.userData.velariumSupportCoverage = "every attic wall bay, including blank ashlar bays";
   level.userData.velariumSocketsPerBay = 3;
   level.userData.pilasterOrder = "flattened Corinthian, seated on continuous projecting plinth course";
   level.userData.masonryTexture = "shallow pockmarks representing extracted iron clamp locations";
