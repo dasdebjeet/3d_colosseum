@@ -171,12 +171,14 @@ export function buildNorthernRoomOne(parent, materials, receivingDatum) {
   stairMaterial.color.set(0x858b86);
   stairMaterial.roughness = 0.98;
   const stairCount = 3;
-  // The clear arched doorway is about 7 m high (spring + arch rise).
-  // Set the stair apex to half that height: 3.5 m. A 45-degree flight
-  // therefore needs 3.5 m of horizontal run on either side.
+  // Raise the previous 3.5 m stair profile by 2.5x to 8.75 m.
+  // Remove four upper steps from each flight (15 -> 11) and finish both
+  // flights at one level central landing, creating a flat-topped profile.
+  // Keep each flight at approximately 45 degrees by matching run to rise.
   const doorwayClearHeight = (4.26 + 2.74);
-  const stairTotalRise = doorwayClearHeight / 2;
-  const stairStepsPerSide = 15;
+  const previousStairRise = doorwayClearHeight / 2;
+  const stairTotalRise = previousStairRise * 2.5;
+  const stairStepsPerSide = 11;
   const stairRise = stairTotalRise / stairStepsPerSide;
   const centralLandingHalf = 0.24;
   const stairRunHalf = stairTotalRise + centralLandingHalf;
