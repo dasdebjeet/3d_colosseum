@@ -283,9 +283,9 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     const bayWidth = tangentRadius * step + 0.12;
     const windowBay = i % 2 === 0;
     if (windowBay) windowBayCount++;
-    const openingWidth = Math.min(1.45, bayWidth * 0.24);
+    const openingWidth = Math.min(1.65, bayWidth * 0.275);
     const openingBottom = 5.35;
-    const openingTop = 7.15;
+    const openingTop = 7.00;
 
     if (windowBay) {
       addOrientedBox("Outer attic | window-bay lower ashlar panel", frame, 0, openingBottom / 2, 0,
