@@ -1988,19 +1988,15 @@ function buildInnerWallAttic(group, materials, rx, ry) {
   const lowerWallHeight = ATTIC_LEVEL_ONE_TOP - ATTIC_BODY_BOTTOM;
   const lowerWindowBottom = ATTIC_BODY_BOTTOM
     + (lowerWallHeight - ATTIC_LEVEL_ONE_WINDOW_HEIGHT) / 2;
-  // Lower only the north-side inner third storey to the outer third-storey
-  // crown. The south-side inner wall keeps its existing height and geometry.
-  const northStoreyTop = PANEL_BOTTOM + STOREY_HEIGHT * 3;
-  // The inner wall is built directly in world orientation (unlike the
-  // outerFacade parent, which is rotated 180 degrees). Its northern half is
-  // therefore angles 0–180 degrees, centred on +Z.
-  const northArc = [0, 180];
+  // Lower the complete inner third-storey wall on both the northern and
+  // southern sides to the same crown elevation as outer Storey 3.
+  const storeyTop = PANEL_BOTTOM + STOREY_HEIGHT * 3;
 
   // Keep the two opening rows, but cut both into one uninterrupted storey panel.
   for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
     if (omittedNorthernOpeningBays.has(bay)) continue;
     const angle = bay * BAY_ANGLE;
-    const top = isWithinSurvivingArc(angle, northArc) ? northStoreyTop : ATTIC_BODY_TOP;
+    const top = storeyTop;
     const upperWallHeight = top - ATTIC_LEVEL_TWO_BOTTOM;
     const upperWindowBottom = ATTIC_LEVEL_TWO_BOTTOM
       + (upperWallHeight - ATTIC_LEVEL_TWO_WINDOW_HEIGHT) / 2;
@@ -2033,7 +2029,7 @@ function buildInnerWallAttic(group, materials, rx, ry) {
   // Each broken-opening boundary is part of the continuous third-storey wall.
   for (const [bay, triangleSide] of openingBoundaryWalls) {
     const angle = bay * BAY_ANGLE;
-    const top = isWithinSurvivingArc(angle, northArc) ? northStoreyTop : ATTIC_BODY_TOP;
+    const top = storeyTop;
     buildThirdStoreyBay(group, materials, rx, ry, bay, {
       bottom: ATTIC_BODY_BOTTOM,
       top,
