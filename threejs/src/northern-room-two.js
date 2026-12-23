@@ -124,9 +124,16 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
     const triangleJambX = triangleSide === "left" ? -half : half;
     const triangleOuterX = triangleSide === "left" ? -roomDepth / 2 - 0.06 : roomDepth / 2 + 0.06;
     const triangleCutout = new THREE.Path();
-    triangleCutout.moveTo(triangleJambX, 0);
-    triangleCutout.lineTo(triangleJambX, WALL_HEIGHT);
-    triangleCutout.lineTo(triangleOuterX, 0);
+    if (triangleSide === "left") {
+      // Hole paths must wind clockwise relative to the end-wall outline.
+      triangleCutout.moveTo(triangleJambX, 0);
+      triangleCutout.lineTo(triangleOuterX, 0);
+      triangleCutout.lineTo(triangleJambX, WALL_HEIGHT);
+    } else {
+      triangleCutout.moveTo(triangleJambX, 0);
+      triangleCutout.lineTo(triangleJambX, WALL_HEIGHT);
+      triangleCutout.lineTo(triangleOuterX, 0);
+    }
     triangleCutout.closePath();
     shape.holes.push(triangleCutout);
 
@@ -189,10 +196,13 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
       curveSegments: 1,
       steps: 1
     });
+    // Bring the infill very slightly toward the room-facing end-wall
+    // surface so it cannot be hidden by coplanar end-wall triangles.
     geometry.translate(0, BASE_Y, -WALL_DEPTH / 2);
     geometry.applyMatrix4(new THREE.Matrix4().makeBasis(radial, up, tangent));
     const centre = point(centreRx, centreRy, angle);
     geometry.translate(centre.x, 0, centre.z);
+    geometry.translate(tangent.x * 0.035, 0, tangent.z * 0.035);
     geometry.computeVertexNormals();
     geometry.computeBoundingSphere();
 
@@ -206,7 +216,7 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
       base: "rests on Room 1 roof at Room 2 floor level",
       verticalLeg: "joined to the side of the arched doorway",
       hypotenuse: "exposed sloping outer edge",
-      plane: "coplanar with Room 2 end wall",
+      plane: "same end-wall plane; slightly proud of the room-facing surface to remain visible",
       southernGeometryChanged: false
     };
     group.add(mesh);
