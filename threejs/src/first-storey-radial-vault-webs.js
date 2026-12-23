@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { WALL_BAY_ANGLE, WALL_REGISTER } from "./wall-geometry-register.js";
-import { getFirstStoreyCardinalEntranceArchProfile, getFirstStoreySmallPassageArchProfile } from "./inner-wall-foundation.js";
+import { getFirstStoreyCardinalEntranceArchProfile, getFirstStoreySmallPassageArchProfile, createArchitecturalGreyMaterial } from "./inner-wall-foundation.js";
 import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 
 // The wall assemblies and this vault group both apply a 180-degree parent
@@ -366,12 +366,10 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     { inner: { ...rings[1], normalOffset: WALL_HALF_DEPTH - BEARING_OVERLAP },
       outer: { ...rings[2], normalOffset: -WALL_HALF_DEPTH + BEARING_OVERLAP }, label: "Middle wall to outer wall" }
   ];
-  // Match the surrounding tufa masonry rather than using the dark generic
-  // concrete material; the vault should read as an integrated stone structure.
-  const webMaterial = materials.tufa.clone();
-  webMaterial.color.lerp(materials.pale.color, 0.10);
+  // Keep the cross-vaults in the same grey stone family, with a slightly
+  // darker, textured intrados so the groins and shell depth remain readable.
+  const webMaterial = createArchitecturalGreyMaterial(materials.tufa, 0x858b86, 241, 0.078, 0.98);
   webMaterial.side = THREE.DoubleSide;
-  webMaterial.roughness = 0.98;
 
   // Populate both surviving northern annular passages with the same
   // continuous groin-vault construction. Each receiving edge uses the
