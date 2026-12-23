@@ -105,9 +105,9 @@ export function buildOuterFacadeThirdStorey(parent, materials, receivingDatum) {
 
 
 // Storey 4 is the solid attic above the three exterior arcades. Its north-only
-// construction is deliberately independent of the lower arcade builder: the
-// attic is a continuous masonry band with flat pilasters, alternating small
-// openings and shield panels, and a continuous projecting cornice.
+// construction is independent of the lower arcade builder: a travertine curtain
+// wall with shallow Corinthian pilasters, alternating windows and clipei, and
+// the corbel-and-socket system for the velarium.
 export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) {
   const rx = receivingDatum.rx + 19.5;
   const ry = receivingDatum.ry + 19.5;
@@ -127,7 +127,7 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     height,
     survivingArcDegrees: [165, 375],
     southernSector: "excluded; no fourth-storey geometry generated",
-    architecturalFeatures: "solid masonry band, flat pilasters, alternating small rectangular windows and shield relief panels, continuous projecting cornice, and velarium mast sockets"
+    architecturalFeatures: "solid travertine curtain wall; shallow Corinthian pilasters on continuous projecting plinths; alternating recessed rectangular windows and gilded clipei; three velarium corbels per bay beneath matching rectangular cornice sockets; bold molded cornice; iron-clamp extraction pockmarks"
   };
   parent.add(level);
 
@@ -135,7 +135,7 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   const wall = materials.tufa;
   const trim = materials.pale;
   const recess = new THREE.MeshStandardMaterial({ color: 0x342d25, roughness: 1 });
-  const shieldMaterial = materials.brick;
+  const shieldMaterial = new THREE.MeshStandardMaterial({ color: 0xb58b3d, metalness: 0.78, roughness: 0.34 });
   const corniceMaterial = materials.pale;
 
   const makeFrame = angle => {
@@ -147,6 +147,22 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   };
   const addOrientedBox = (name, frame, x, y, z, sx, sy, sz, material) => {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), material);
+    mesh.name = name;
+    const basis = new THREE.Matrix4().makeBasis(frame.tangent, new THREE.Vector3(0, 1, 0), frame.inward);
+    mesh.quaternion.setFromRotationMatrix(basis);
+    mesh.position.copy(frame.point)
+      .addScaledVector(frame.tangent, x)
+      .add(new THREE.Vector3(0, y, 0))
+      .addScaledVector(frame.inward, z);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    level.add(mesh);
+    return mesh;
+  };
+  const addOrientedDisc = (name, frame, x, y, z, radius, thickness, material) => {
+    const geometry = new THREE.CylinderGeometry(radius, radius, thickness, 24);
+    geometry.rotateX(Math.PI / 2); // cylinder axis becomes the facade normal
+    const mesh = new THREE.Mesh(geometry, material);
     mesh.name = name;
     const basis = new THREE.Matrix4().makeBasis(frame.tangent, new THREE.Vector3(0, 1, 0), frame.inward);
     mesh.quaternion.setFromRotationMatrix(basis);
@@ -210,11 +226,15 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     } else {
       addOrientedBox("Outer attic | solid shield-panel ashlar field", frame, 0, height / 2, 0,
         bayWidth, height, depth, wall);
-      // A restrained low-relief shield plaque, not an extra opening or room.
-      addOrientedBox("Outer attic | shield-panel backing", frame, 0, 6.05,
-        -depth / 2 - 0.10, Math.min(1.8, bayWidth * 0.32), 2.2, 0.20, trim);
-      addOrientedBox("Outer attic | shield-panel inset", frame, 0, 6.05,
-        -depth / 2 - 0.22, Math.min(1.35, bayWidth * 0.24), 1.72, 0.08, shieldMaterial);
+      // The blank masonry interval carries a circular clipeus: a shallow
+      // bronze-gilt shield relief, centred within the solid bay.
+      const clipeusRadius = Math.min(0.88, bayWidth * 0.145);
+      addOrientedDisc("Outer attic | clipeus stone boss", frame, 0, 6.18,
+        -depth / 2 - 0.10, clipeusRadius + 0.12, 0.16, trim);
+      addOrientedDisc("Outer attic | gilded clipeus", frame, 0, 6.18,
+        -depth / 2 - 0.205, clipeusRadius, 0.09, shieldMaterial);
+      addOrientedDisc("Outer attic | clipeus central boss", frame, 0, 6.18,
+        -depth / 2 - 0.265, clipeusRadius * 0.19, 0.07, trim);
     }
 
     // Fine recessed ashlar joints break the attic's broad wall fields into
@@ -244,42 +264,93 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     const frame = makeFrame(angle);
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
     const pilasterWidth = Math.min(0.78, tangentRadius * step * 0.13);
-    addOrientedBox("Outer attic | flat travertine pilaster", frame, 0, height / 2,
-      -depth / 2 - 0.17, pilasterWidth, height - 0.75, 0.34, stone);
-    addOrientedBox("Outer attic | pilaster capital band", frame, 0, height - 0.52,
-      -depth / 2 - 0.22, pilasterWidth + 0.34, 0.34, 0.46, trim);
-    addOrientedBox("Outer attic | pilaster base band", frame, 0, 0.36,
-      -depth / 2 - 0.22, pilasterWidth + 0.28, 0.28, 0.44, trim);
+    addOrientedBox("Outer attic | shallow Corinthian pilaster shaft", frame, 0, height / 2,
+      -depth / 2 - 0.15, pilasterWidth, height - 0.92, 0.30, stone);
+    addOrientedBox("Outer attic | Corinthian pilaster capital abacus", frame, 0, height - 0.54,
+      -depth / 2 - 0.22, pilasterWidth + 0.38, 0.30, 0.44, trim);
+    addOrientedBox("Outer attic | Corinthian capital neck", frame, 0, height - 0.79,
+      -depth / 2 - 0.20, pilasterWidth + 0.18, 0.22, 0.38, stone);
+    // Three restrained acanthus-leaf bosses give the flattened capital a
+    // Corinthian identity without projecting a full engaged half-column.
+    for (const leafX of [-0.24, 0, 0.24]) {
+      addOrientedDisc("Outer attic | Corinthian capital acanthus boss", frame,
+        leafX * (pilasterWidth / 0.78), height - 0.48,
+        -depth / 2 - 0.455, 0.105, 0.07, trim);
+    }
+    addOrientedBox("Outer attic | Corinthian pilaster base", frame, 0, 0.42,
+      -depth / 2 - 0.21, pilasterWidth + 0.26, 0.30, 0.42, trim);
   }
 
-  // Continuous cornice assembled as closely fitted curved bay stones. Its
-  // two projecting courses form a strong cap above the solid attic wall.
+  // A continuous projecting plinth supports the flattened pilaster order.
+  // Closely fitted bay stones preserve the lower arcade's exact register.
   for (const angle of moduleAngles) {
     const frame = makeFrame(angle);
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
     const bayWidth = tangentRadius * step + 0.04;
-    addOrientedBox("Outer attic | lower cornice fascia", frame, 0, height - 0.12,
-      -depth / 2 - 0.12, bayWidth, 0.34, 0.56, corniceMaterial);
-    addOrientedBox("Outer attic | projecting cornice coping", frame, 0, height + 0.18,
-      -depth / 2 - 0.20, bayWidth, 0.28, 0.78, corniceMaterial);
+    addOrientedBox("Outer attic | continuous pilaster plinth course", frame, 0, 0.16,
+      -depth / 2 - 0.20, bayWidth, 0.34, 0.62, trim);
   }
 
-  // Velarium mast sockets: small stone blocks at a restrained, regular
-  // interval along the outer cornice, without adding speculative rooms.
-  for (let i = 2; i < pierAngles.length; i += 4) {
-    const angle = pierAngles[i];
+  // The bold molded cornice is assembled as a fascia, cyma-like transition,
+  // and broad coping. Three rectangular socket cut-outs are expressed as
+  // dark recessed apertures in each bay, matching the corbels below.
+  for (const angle of moduleAngles) {
     const frame = makeFrame(angle);
-    addOrientedBox("Outer attic | velarium mast socket", frame, 0, height + 0.53,
-      -depth / 2 - 0.22, 0.46, 0.42, 0.48, stone);
-    addOrientedBox("Outer attic | mast socket opening", frame, 0, height + 0.75,
-      -depth / 2 - 0.22, 0.18, 0.06, 0.20, recess);
+    const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
+    const bayWidth = tangentRadius * step + 0.04;
+    addOrientedBox("Outer attic | molded cornice lower fascia", frame, 0, height - 0.10,
+      -depth / 2 - 0.13, bayWidth, 0.30, 0.58, corniceMaterial);
+    addOrientedBox("Outer attic | molded cornice transition", frame, 0, height + 0.12,
+      -depth / 2 - 0.19, bayWidth + 0.08, 0.20, 0.72, corniceMaterial);
+    const socketXs = [-0.30, 0, 0.30].map(v => v * bayWidth);
+    const socketWidth = Math.min(0.22, bayWidth * 0.055);
+    for (const x of socketXs) {
+      const sideWidth = (bayWidth - socketWidth) / 2;
+      // Split the coping around each rectangular opening instead of placing
+      // a decorative mark on an uninterrupted top surface.
+      addOrientedBox("Outer attic | cornice coping socket-side stone", frame,
+        x - socketWidth / 2 - sideWidth / 2, height + 0.32,
+        -depth / 2 - 0.24, sideWidth, 0.30, 0.82, corniceMaterial);
+      addOrientedBox("Outer attic | cornice coping socket-side stone", frame,
+        x + socketWidth / 2 + sideWidth / 2, height + 0.32,
+        -depth / 2 - 0.24, sideWidth, 0.30, 0.82, corniceMaterial);
+      addOrientedBox("Outer attic | rectangular velarium socket recess", frame, x, height + 0.475,
+        -depth / 2 - 0.24, socketWidth, 0.035, 0.28, recess);
+      // Three substantial travertine corbels per bay, directly beneath their
+      // corresponding sockets, project from the upper wall face.
+      addOrientedBox("Outer attic | velarium travertine corbel", frame, x, height - 0.58,
+        -depth / 2 - 0.34, Math.min(0.30, bayWidth * 0.075), 0.42, 0.72, stone);
+      addOrientedBox("Outer attic | velarium corbel bearing cap", frame, x, height - 0.36,
+        -depth / 2 - 0.40, Math.min(0.42, bayWidth * 0.10), 0.12, 0.82, trim);
+    }
+  }
+
+  // Small, irregularly spaced clamp-extraction scars in the exposed
+  // travertine faces. These are shallow dark pockmarks, not through-holes.
+  const scarMaterial = new THREE.MeshStandardMaterial({ color: 0x51483e, roughness: 1 });
+  for (let i = 0; i < moduleAngles.length; i++) {
+    const angle = moduleAngles[i];
+    const frame = makeFrame(angle);
+    const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
+    const bayWidth = tangentRadius * step;
+    for (const scar of [
+      { x: -bayWidth * 0.31, y: 1.65 + (i % 3) * 0.13, r: 0.045 },
+      { x: bayWidth * 0.27, y: 8.05 + (i % 4) * 0.11, r: 0.052 }
+    ]) {
+      addOrientedDisc("Outer attic | iron-clamp extraction pockmark", frame,
+        scar.x, scar.y, -depth / 2 - 0.035, scar.r, 0.025, scarMaterial);
+    }
   }
 
   level.userData.generatedBays = bayCount;
   level.userData.pilasterCount = pierAngles.length;
-  level.userData.moduleRegister = "integer bay axes; opening/window/shield centres match the lower arcade openings";
+  level.userData.moduleRegister = "integer bay axes; window and gilded clipeus centres alternate over the lower arcade openings";
   level.userData.pilasterRegister = "half-bay axes; every attic pilaster aligns above a lower outer-arcade pier";
   level.userData.windowBays = Math.ceil(bayCount / 2);
-  level.userData.shieldBays = Math.floor(bayCount / 2);
+  level.userData.clipeusBays = Math.floor(bayCount / 2);
+  level.userData.velariumCorbelsPerBay = 3;
+  level.userData.velariumSocketsPerBay = 3;
+  level.userData.pilasterOrder = "flattened Corinthian, seated on continuous projecting plinth course";
+  level.userData.masonryTexture = "shallow pockmarks representing extracted iron clamp locations";
   return level;
 }
