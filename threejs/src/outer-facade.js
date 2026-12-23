@@ -106,7 +106,7 @@ export function buildOuterFacadeThirdStorey(parent, materials, receivingDatum) {
 
 // Storey 4 is the solid attic above the three exterior arcades. Its north-only
 // construction is independent of the lower arcade builder: a travertine curtain
-// wall with shallow Corinthian pilasters, alternating windows and clipei, and
+// wall with shallow Corinthian pilasters, grouped rectangular windows, and
 // the corbel-and-socket system for the velarium.
 export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) {
   const rx = receivingDatum.rx + 19.5;
@@ -127,7 +127,7 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     height,
     survivingArcDegrees: [165, 375],
     southernSector: "excluded; no fourth-storey geometry generated",
-    architecturalFeatures: "solid travertine curtain wall; shallow Corinthian pilasters on continuous projecting plinths; alternating recessed rectangular windows and gilded clipei; three velarium corbels per bay beneath matching rectangular cornice sockets; bold molded cornice; iron-clamp extraction pockmarks"
+    architecturalFeatures: "solid travertine curtain wall; shallow Corinthian pilasters on continuous projecting plinths; grouped recessed rectangular windows separated by blank ashlar bays; three velarium corbels per bay beneath matching rectangular cornice sockets; bold molded cornice; iron-clamp extraction pockmarks"
   };
   parent.add(level);
 
@@ -135,7 +135,6 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   const wall = materials.tufa;
   const trim = materials.pale;
   const recess = new THREE.MeshStandardMaterial({ color: 0x342d25, roughness: 1 });
-  const shieldMaterial = new THREE.MeshStandardMaterial({ color: 0xb58b3d, metalness: 0.78, roughness: 0.34 });
   const corniceMaterial = materials.pale;
 
   const makeFrame = angle => {
@@ -246,20 +245,13 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     } else {
       addOrientedBox("Outer attic | solid shield-panel ashlar field", frame, 0, height / 2, 0,
         bayWidth, height, depth, wall);
-      // The blank masonry interval carries a circular clipeus: a shallow
-      // bronze-gilt shield relief, centred within the solid bay.
-      const clipeusRadius = Math.min(0.88, bayWidth * 0.145);
-      addOrientedDisc("Outer attic | clipeus stone boss", frame, 0, 6.18,
-        -depth / 2 - 0.10, clipeusRadius + 0.12, 0.16, trim);
-      addOrientedDisc("Outer attic | gilded clipeus", frame, 0, 6.18,
-        -depth / 2 - 0.205, clipeusRadius, 0.09, shieldMaterial);
-      addOrientedDisc("Outer attic | clipeus central boss", frame, 0, 6.18,
-        -depth / 2 - 0.265, clipeusRadius * 0.19, 0.07, trim);
+      // Blank travertine bay: retain the plain ashlar face, with no shield
+      // relief or other applied ornament.
     }
 
     // Fine recessed ashlar joints break the attic's broad wall fields into
     // readable masonry courses. Bed joints remain clear of the window reveals;
-    // staggered perpends stay outside each opening and shield plaque.
+    // staggered perpends stay outside each opening.
     const jointMaterial = materials.tufa.clone();
     jointMaterial.color.set(0x6f5c49);
     jointMaterial.roughness = 1;
@@ -382,10 +374,9 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
 
   level.userData.generatedBays = bayCount;
   level.userData.pilasterCount = pierAngles.length;
-  level.userData.moduleRegister = "integer bay axes; window and gilded clipeus centres alternate over the lower arcade openings";
+  level.userData.moduleRegister = "integer bay axes; grouped window openings alternate with plain blank ashlar bays";
   level.userData.pilasterRegister = "half-bay axes; every attic pilaster aligns above a lower outer-arcade pier";
   level.userData.windowBays = Math.ceil(bayCount / 2);
-  level.userData.clipeusBays = Math.floor(bayCount / 2);
   level.userData.velariumCorbelsPerBay = 3;
   level.userData.velariumSocketsPerBay = 3;
   level.userData.pilasterOrder = "flattened Corinthian, seated on continuous projecting plinth course";
