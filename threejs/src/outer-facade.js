@@ -369,8 +369,9 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     const pilasterWidth = 2.4; // exact width of the lower-storey supporting piers
     addOrientedBox("Outer attic | shallow Corinthian pilaster shaft", frame, 0, height / 2,
       -depth / 2 - 0.15, pilasterWidth, height - 0.92, 0.30, stone);
-    addOrientedBox("Outer attic | Corinthian pilaster capital abacus", frame, 0, height - 0.54,
-      -depth / 2 - 0.22, pilasterWidth + 0.38, 0.30, 0.44, trim);
+    // The individual capital abacus is replaced by the continuous cap course
+    // below, which ties every north-side pilaster together without changing
+    // the Corinthian foliage or the capital's bearing elevation.
     addOrientedBox("Outer attic | Corinthian capital neck", frame, 0, height - 0.79,
       -depth / 2 - 0.20, pilasterWidth + 0.18, 0.22, 0.38, stone);
     // The Colosseum's fourth-storey order is Corinthian: build a compact
@@ -427,6 +428,25 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
       -depth / 2 - 0.30, pilasterWidth + 0.26, 0.075, 0.54, trim);
     addOrientedBox("Outer attic | pilaster capital crown fillet", frame, 0, height - 0.34,
       -depth / 2 - 0.30, pilasterWidth + 0.46, 0.075, 0.56, stone);
+  }
+
+  // Continuous travertine cap slabs unite the tops of the attic piers.
+  // Each tangent-plane segment overlaps its neighbours slightly so the
+  // curved north elevation reads as one unbroken horizontal bearing course.
+  for (const angle of moduleAngles) {
+    const frame = makeFrame(angle);
+    const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
+    const slabWidth = tangentRadius * step + 0.14;
+    const slabY = height - 0.54;
+    const slabFace = -depth / 2 - 0.22;
+    addOrientedBox("Outer attic | continuous Corinthian pier-top cap slab", frame, 0, slabY,
+      slabFace, slabWidth, 0.30, 0.44, trim);
+    // Fine upper and lower arrises give the continuous slab a dressed,
+    // moulded finish while keeping its top surface level and uninterrupted.
+    addOrientedBox("Outer attic | continuous pier-cap lower fillet", frame, 0, slabY - 0.125,
+      slabFace - 0.035, slabWidth + 0.035, 0.045, 0.50, stone);
+    addOrientedBox("Outer attic | continuous pier-cap upper fillet", frame, 0, slabY + 0.125,
+      slabFace - 0.035, slabWidth + 0.035, 0.045, 0.50, stone);
   }
 
   // A continuous projecting plinth supports the flattened pilaster order.
