@@ -256,7 +256,8 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     const angle = moduleAngles[i];
     const frame = makeFrame(angle);
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
-    const bayWidth = tangentRadius * step - 0.16;
+    // Slightly overlap adjacent tangent-plane masonry panels so the attic curtain wall has no vertical seams or daylight gaps between bays.
+    const bayWidth = tangentRadius * step + 0.12;
     const windowBay = i % 2 === 0;
     if (windowBay) windowBayCount++;
     const openingWidth = Math.min(1.45, bayWidth * 0.24);
