@@ -456,9 +456,10 @@ export function buildIntermediateArcadeSecondStorey(parent, materials, receiving
   const ry = receivingDatum.ry + 10.5;
 
   // Give the second-storey arcade the same two continuous annular walking
-  // surfaces as the completed lower level. The 12 m datum is applied to both
-  // the stone bed and the individually jointed ashlar pavers; only the
-  // northern surviving arc is generated.
+  // surfaces as the completed lower level. Geometry stays at the local
+  // floor datum (Y=1 m); the parent level's +12 m transform places it at
+  // world Y=13 m, directly beneath the second-storey piers and arches.
+  // The top bearing course remains clear for the future third storey.
   const pavingMaterial = createMiddleWallPavingMaterial(materials);
   const innerWallRx = receivingDatum.rx + 1.5;
   const innerWallRy = receivingDatum.ry + 1.5;
@@ -466,39 +467,34 @@ export function buildIntermediateArcadeSecondStorey(parent, materials, receiving
   const outerWallRy = receivingDatum.ry + 19.5;
   const halfMiddleDepth = WALL_REGISTER.wallDepth / 2;
   const halfBearingDepth = WALL_REGISTER.wallDepth / 2;
-  const floorOffset = level.position.y;
 
   annularCorridorFloor(
     level,
     "Middle wall | second-storey inner annular corridor | stone bed",
     rx - halfMiddleDepth, ry - halfMiddleDepth,
     innerWallRx + halfBearingDepth, innerWallRy + halfBearingDepth,
-    pavingMaterial,
-    floorOffset
+    pavingMaterial
   );
   annularCorridorFloor(
     level,
     "Middle wall | second-storey outer annular corridor | stone bed",
     outerWallRx - halfBearingDepth, outerWallRy - halfBearingDepth,
     rx + halfMiddleDepth, ry + halfMiddleDepth,
-    pavingMaterial,
-    floorOffset
+    pavingMaterial
   );
   buildAnnularStonePavers(
     level,
     "Middle wall | second-storey inner corridor | staggered ashlar floor tiles",
     innerWallRx + halfBearingDepth, innerWallRy + halfBearingDepth,
     rx - halfMiddleDepth, ry - halfMiddleDepth,
-    pavingMaterial,
-    floorOffset
+    pavingMaterial
   );
   buildAnnularStonePavers(
     level,
     "Middle wall | second-storey outer corridor | staggered ashlar floor tiles",
     rx + halfMiddleDepth, ry + halfMiddleDepth,
     outerWallRx - halfBearingDepth, outerWallRy - halfBearingDepth,
-    pavingMaterial,
-    floorOffset
+    pavingMaterial
   );
 
   const wall = buildInnerWallFirstStorey(level, materials, rx, ry, {
