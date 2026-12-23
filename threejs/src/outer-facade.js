@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { buildInnerWallFirstStorey } from "./inner-wall-foundation.js";
+import { buildInnerWallFirstStorey, createArchitecturalGreyMaterial } from "./inner-wall-foundation.js";
 import { WALL_BAY_ANGLE, WALL_REGISTER } from "./wall-geometry-register.js";
 
 // Both outer-wall levels share the exact first-storey ellipse and bay register.
@@ -134,11 +134,14 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   };
   parent.add(level);
 
-  const stone = materials.pale;
-  const wall = materials.travertine; // pale travertine field, distinct from darker tufa/concrete interior masonry
-  const trim = materials.pale;
-  const recess = new THREE.MeshStandardMaterial({ color: 0x342d25, roughness: 1 });
-  const corniceMaterial = materials.pale;
+  // The attic uses the same architectural-grey family as the lower outer
+  // arcade, but retains a clear hierarchy of dressed trim, ashlar fields and
+  // darker reveals. Fine stone grain and bump relief keep the finish tactile.
+  const stone = createArchitecturalGreyMaterial(materials.pale, 0xa0a49f, 171, 0.052, 0.94);
+  const wall = createArchitecturalGreyMaterial(materials.travertine, 0x898e89, 183, 0.066, 0.97);
+  const trim = createArchitecturalGreyMaterial(materials.pale, 0x969b96, 195, 0.058, 0.95);
+  const corniceMaterial = createArchitecturalGreyMaterial(materials.pale, 0x929792, 207, 0.050, 0.95);
+  const recess = new THREE.MeshStandardMaterial({ color: 0x343a37, roughness: 1 });
 
   const makeFrame = angle => {
     const point = new THREE.Vector3(rx * Math.cos(angle), 0, ry * Math.sin(angle));
@@ -377,11 +380,9 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     // Fine recessed ashlar joints break the attic's broad wall fields into
     // readable masonry courses. Bed joints remain clear of the window reveals;
     // staggered perpends stay outside each opening.
-    const jointMaterial = materials.tufa.clone();
-    // Real travertine bed joints read as narrow, weathered recesses rather
-    // than dark graphic outlines. Keep the joint tone close to the stone.
-    jointMaterial.color.set(0x927b60);
-    jointMaterial.roughness = 1;
+    const jointMaterial = createArchitecturalGreyMaterial(materials.tufa, 0x737975, 219 + i, 0.022, 1);
+    // Fine recessed joints stay close to the stone family, but their darker
+    // value and physical recess make every ashlar course legible.
     const faceZ = -depth / 2 - 0.018;
     // Use shorter, more convincing travertine ashlar courses. The previous
     // 2.5 m course spacing made each attic block read as an oversized panel
@@ -713,7 +714,7 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
 
   // Small, irregularly spaced clamp-extraction scars in the exposed
   // travertine faces. These are shallow dark pockmarks, not through-holes.
-  const scarMaterial = new THREE.MeshStandardMaterial({ color: 0x51483e, roughness: 1 });
+  const scarMaterial = new THREE.MeshStandardMaterial({ color: 0x555b57, roughness: 1 });
   for (let i = 0; i < moduleAngles.length; i++) {
     const angle = moduleAngles[i];
     const frame = makeFrame(angle);
