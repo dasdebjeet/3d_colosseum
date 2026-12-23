@@ -731,16 +731,15 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
     new THREE.CylinderGeometry(1.00, 0.80, 0.30, 48, 1, false),
     STORY_TOP - 0.53
   );
-  if (options.columnOrder === "doric" && options.bothColumnFaces === true) {
-    // The exposed middle arcade uses a true square Tuscan abacus on each
-    // circulation face. Keep the echinus beneath it, but replace the round
-    // disc with a broad, shallow bearing slab that keys into the pier core.
+  if (options.columnOrder === "ionic" || (options.columnOrder === "doric" && options.bothColumnFaces === true)) {
+    // Ionic and paired Tuscan orders use a square bearing abacus. The Ionic
+    // abacus sits over the paired volutes; the Tuscan abacus remains plain.
     const abacus = new THREE.InstancedMesh(
       new THREE.BoxGeometry(2.22, 0.18, 0.82),
       columnMaterial,
       columnFaces.length
     );
-    abacus.name = columnLabel + " | paired square Tuscan abaci";
+    abacus.name = options.columnOrder === "ionic" ? columnLabel + " | Ionic square abaci" : columnLabel + " | paired square Tuscan abaci";
     columnFaces.forEach(({ frame, side }, slot) => {
       const faceNormal = frame.normal.clone().multiplyScalar(side);
       const faceTangent = frame.tangent.clone().multiplyScalar(side);
@@ -872,6 +871,81 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
     group.add(volutes);
   
     }
+
+  if (options.columnOrder === "ionic") {
+    // Paired spiral volutes distinguish the upper Ionic order from the
+    // smooth Tuscan ground tier and from the richer Composite inner order.
+    // Their planes face outward and their axes remain centred on each engaged
+    // shaft, so the capitals read correctly in elevation and oblique views.
+    const voluteGeometry = new THREE.TorusGeometry(0.30, 0.085, 12, 32);
+    const volutes = new THREE.InstancedMesh(
+      voluteGeometry,
+      columnMaterial,
+      columnFaces.length * 2
+    );
+    volutes.name = columnLabel + " | paired Ionic capital volutes";
+    let slot = 0;
+    for (const { frame, side } of columnFaces) {
+      const faceNormal = frame.normal.clone().multiplyScalar(side);
+      const faceTangent = frame.tangent.clone().multiplyScalar(side);
+      const basis = new THREE.Matrix4().makeBasis(
+        faceTangent,
+        new THREE.Vector3(0, 1, 0),
+        faceNormal
+      );
+      const quaternion = new THREE.Quaternion().setFromRotationMatrix(basis);
+      for (const corner of [-1, 1]) {
+        dummy.position.copy(frame.point)
+          .addScaledVector(frame.normal, side * (columnDepth + columnRadius + 0.10))
+          .addScaledVector(faceTangent, corner * 0.52);
+        dummy.position.y = STORY_TOP - 0.40;
+        dummy.quaternion.copy(quaternion);
+        dummy.scale.set(1, 1, 0.72);
+        dummy.updateMatrix();
+        volutes.setMatrixAt(slot++, dummy.matrix);
+      }
+    }
+    volutes.instanceMatrix.needsUpdate = true;
+    volutes.castShadow = true;
+    volutes.receiveShadow = true;
+    volutes.userData = {
+      type: "paired Ionic capital volutes",
+      count: columnFaces.length * 2,
+      construction: "two outward-facing spiral scrolls flank each Ionic capital beneath its square abacus"
+    };
+    group.add(volutes);
+
+    // A restrained torus-and-plinth base gives the Ionic shafts a proper
+    // Attic-style footing instead of the plain Tuscan cylinder used below.
+    const baseRingGeometry = new THREE.TorusGeometry(0.82, 0.075, 10, 40);
+    baseRingGeometry.rotateX(Math.PI / 2);
+    const baseRings = new THREE.InstancedMesh(
+      baseRingGeometry,
+      columnMaterial,
+      columnFaces.length * 2
+    );
+    baseRings.name = columnLabel + " | Attic base moulding rings";
+    let baseSlot = 0;
+    for (const { frame, side } of columnFaces) {
+      for (const offset of [0.10, 0.31]) {
+        dummy.position.copy(frame.point)
+          .addScaledVector(frame.normal, side * columnDepth);
+        dummy.position.y = columnBottomY + offset;
+        dummy.quaternion.identity();
+        dummy.updateMatrix();
+        baseRings.setMatrixAt(baseSlot++, dummy.matrix);
+      }
+    }
+    baseRings.instanceMatrix.needsUpdate = true;
+    baseRings.castShadow = true;
+    baseRings.receiveShadow = true;
+    baseRings.userData = {
+      type: "Attic-style Ionic column base moulding",
+      count: baseSlot,
+      construction: "paired torus mouldings seated on the upper-storey pier bearing"
+    };
+    group.add(baseRings);
+  }
 
   // The inner wall retains its engaged-column cornice. The monumental
   // exterior receives one continuous bay-spanning entablature from the
