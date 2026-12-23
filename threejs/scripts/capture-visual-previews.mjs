@@ -85,7 +85,33 @@ function shouldCapture(name) {
 
 async function openPreview(page) {
   await page.goto(baseURL, { waitUntil: "domcontentloaded", timeout: 180000 });
-  await page.locator("#viewport canvas").waitFor({ state: "visible", timeout: 20000 });
+  try {
+    await page.locator("#viewport canvas").waitFor({ state: "visible", timeout: 20000 });
+  } catch (error) {
+    const diagnostics = await page.evaluate(() => ({
+      title: document.title,
+      status: document.querySelector("#model-status")?.textContent || null,
+      loadingText: document.querySelector("#loading")?.textContent || null,
+      viewportFound: Boolean(document.querySelector("#viewport")),
+      canvasCount: document.querySelectorAll("#viewport canvas").length,
+      webgl: (() => {
+        const canvas = document.createElement("canvas");
+        return {
+          webgl2: Boolean(canvas.getContext("webgl2")),
+          webgl: Boolean(canvas.getContext("webgl"))
+        };
+      })(),
+      captureApi: Boolean(window.__colosseumVisualCapture?.camera)
+    }));
+    await page.screenshot({ path: `${out}/capture-canvas-failure.png`, fullPage: false }).catch(() => {});
+    await writeFile(`${out}/capture-canvas-diagnostics.json`, JSON.stringify({
+      ...diagnostics, error: error.message, pageErrors: errors
+    }, null, 2));
+    console.error("VISUAL CAPTURE CANVAS DIAGNOSTICS", JSON.stringify({
+      ...diagnostics, error: error.message, pageErrors: errors
+    }));
+    throw error;
+  }
   // The canvas is created before the model and deterministic capture controls
   // are fully initialized. Wait for the capture API rather than racing the
   // first camera/visibility operation against module initialization.
