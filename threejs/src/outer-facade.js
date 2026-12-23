@@ -135,7 +135,7 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   parent.add(level);
 
   const stone = materials.pale;
-  const wall = materials.tufa;
+  const wall = materials.travertine; // pale travertine field, distinct from darker tufa/concrete interior masonry
   const trim = materials.pale;
   const recess = new THREE.MeshStandardMaterial({ color: 0x342d25, roughness: 1 });
   const corniceMaterial = materials.pale;
