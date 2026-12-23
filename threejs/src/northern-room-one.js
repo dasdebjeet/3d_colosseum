@@ -171,11 +171,16 @@ export function buildNorthernRoomOne(parent, materials, receivingDatum) {
   stairMaterial.color.set(0x858b86);
   stairMaterial.roughness = 0.98;
   const stairCount = 3;
-  const stairRunHalf = 4.5;
+  // The clear arched doorway is about 7 m high (spring + arch rise).
+  // Set the stair apex to half that height: 3.5 m. A 45-degree flight
+  // therefore needs 3.5 m of horizontal run on either side.
+  const doorwayClearHeight = (4.26 + 2.74);
+  const stairTotalRise = doorwayClearHeight / 2;
   const stairStepsPerSide = 15;
-  const stairRise = (WALL_HEIGHT / 2) / stairStepsPerSide;
+  const stairRise = stairTotalRise / stairStepsPerSide;
+  const centralLandingHalf = 0.24;
+  const stairRunHalf = stairTotalRise + centralLandingHalf;
   const stairDepth = 2.6;
-  const centralLandingHalf = 0.62;
   const stairShape = new THREE.Shape();
   stairShape.moveTo(-stairRunHalf, 0);
   for (let step = 0; step < stairStepsPerSide; step++) {
@@ -205,9 +210,11 @@ export function buildNorthernRoomOne(parent, materials, receivingDatum) {
   stairGeometry.translate(0, 0, -stairDepth / 2);
   stairGeometry.computeVertexNormals();
 
+  const stairBayIndices = [3, 6, 9]; // three separated doorway bays, centred between their jamb pillars
   for (let index = 0; index < stairCount; index++) {
-    const fraction = (index + 1) / (stairCount + 1);
-    const angle = firstEdge + (lastEdge - firstEdge) * fraction;
+    const bayIndex = stairBayIndices[index];
+    const fraction = (bayIndex * 1.0 + 0.5) / BAY_COUNT;
+    const angle = angles[bayIndex];
     const tangent = new THREE.Vector3(
       -outerRx * Math.sin(angle), 0, outerRy * Math.cos(angle)
     ).normalize();
@@ -234,8 +241,11 @@ export function buildNorthernRoomOne(parent, materials, receivingDatum) {
       type: "reverse-V twin-flight stair block",
       flights: 2,
       stepsPerFlight: stairStepsPerSide,
-      totalRise: WALL_HEIGHT / 2,
-      totalRiseMatchesHalfRoomWallHeight: true,
+      totalRise: stairTotalRise,
+      totalRiseReference: "half the clear arched doorway height",
+      flightSlopeDegrees: 45,
+      rightIsoscelesProfile: true,
+      centredInDoorwayBay: bayIndex + 1,
       direction: "outward from Room 1 toward the arena",
       sharedCentralLanding: true,
       continuousSingleStoneMass: true,
