@@ -408,7 +408,7 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
   const pierFootCenterY = isFirstStorey
     ? RING_BASE_BOTTOM + pierFootHeight / 2
     : PANEL_BOTTOM + 0.34;
-  if (isFirstStorey && options.restoreFirstStoreyPierBase === true && options.suppressFirstStoreyPierBase !== true) {
+  if (options.restoreFirstStoreyPierBase === true && options.suppressFirstStoreyPierBase !== true) {
     // Restore the compact four-course dressed-stone base only where explicitly
     // requested. The intermediate arcade and inner receiving wall retain
     // their uninterrupted shaft-to-foundation treatment.
