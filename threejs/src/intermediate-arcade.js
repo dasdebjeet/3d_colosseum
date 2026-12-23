@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { buildInnerWallFirstStorey, createMiddleWallFootingMaterial, createMiddleWallPavingMaterial } from "./inner-wall-foundation.js";
-import { DOORWAY_AXES, WALL_REGISTER, WALL_BAY_ANGLE } from "./wall-geometry-register.js";
+import { DOORWAY_AXES, WALL_REGISTER, WALL_BAY_ANGLE, isInSouthernLossSector } from "./wall-geometry-register.js";
 import { getFirstStoreyCardinalEntranceArchProfile, getFirstStoreySmallPassageArchProfile } from "./inner-wall-foundation.js";
 
 // The middle wall uses the same completed first-storey assembly as the inner
@@ -279,8 +279,13 @@ function buildRadialPassageThresholds(middleWallGroup, materials, receivingDatum
   const middleRx = receivingDatum.rx + 10.5;
   const middleRy = receivingDatum.ry + 10.5;
   for (const passage of passages) {
-    // Threshold stones belong only beneath the middle-wall arched
-    // doorways. Do not add matching stones beneath outer-wall openings.
+    // The source-coordinate southern loss sector becomes project south after
+    // the shared 180-degree parent rotation. Never place threshold masonry
+    // in a doorway that belongs to the collapsed side of the middle wall.
+    if (isInSouthernLossSector(passage.axis)) continue;
+
+    // Keep sill stones beneath both surviving passage classes: the registered
+    // stair portals and the narrow one-bay vomitoria.
     addThreshold(middleWallGroup, "middle wall", middleRx, middleRy, passage.axis,
       passage.inner.openingWidth, "outer corridor");
   }
