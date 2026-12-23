@@ -52,7 +52,9 @@ const captureGroups = {
     "78-middle-wall-first-storey-plan", "79-outer-middle-first-storey-web-junction",
     "80-middle-wall-pier-foot-no-plinths", "81-outer-middle-first-storey-entablature",
     "130-second-storey-middle-wall-north-close", "131-second-storey-pier-bearing-base",
-    "132-second-storey-corridor-paving", "104-middle-wall-open-annular-corridors",
+    "132-second-storey-corridor-paving", "137-third-storey-middle-wall-north-close",
+    "138-third-storey-corridor-paving", "139-third-storey-cross-vault-underpass",
+    "104-middle-wall-open-annular-corridors",
     "111-small-vomitorium-east-end-on-underside", "112-small-vomitorium-west-end-on-underside",
     "113-small-vomitorium-east-top", "114-small-vomitorium-west-top",
     "115-small-vomitorium-east-side", "116-small-vomitorium-west-side"
@@ -155,7 +157,7 @@ async function openPreview(page) {
 
 async function capture(page, name, description) {
   if (!shouldCapture(name)) return;
-  const viewportOnly = /^(02-section-cut|03-section-oblique|36-south-interior-structure|39-south-structural-inspection|40-north-structure-only|41-south-structure-only|07-cavea-tiers|08-radial-vaults-circulation|09-seating-substructure-detail|12-reference14-annular-circulation|13-reference14-seating-load|14-reference12-northern-vomitorium-seating|15-secondary-vomitoria-seating-exit|16-secondary-vomitoria-gallery-junction|17-secondary-vomitorium-inward-stair|10-plan-reference20|11-elevation-reference20|19-top-cardinal-stairs-both-layers|20-top-cardinal-stairs-seating-only|21-top-cardinal-stairs-structure-only|22-top-cardinal-stairs-both-hidden|23-cardinal-east-stair-junction|24-cardinal-north-stair-junction|25-cardinal-west-stair-junction|26-cardinal-south-stair-junction|27-hypogeum-plan|42-top-ring-base-junctions-structure-only|28-hypogeum-side-section|29-hypogeum-oblique|30-arena-hypogeum-section|31-arena-interior-view|43-inner-wall-north-elevation|44-inner-wall-interior-oblique|45-inner-wall-plan|5[7-9]-middle-wall-[a-z-]+|6[0-7]-middle-wall-[a-z-]+|78-middle-wall-first-storey-plan|79-outer-middle-first-storey-web-junction|80-middle-wall-pier-foot-no-plinths|81-outer-middle-first-storey-entablature|130-second-storey-middle-wall-north-close|131-second-storey-pier-bearing-base|132-second-storey-corridor-paving|69-outer-middle-wall-junction|70-outer-middle-wall-passage|71-outer-middle-wall-oblique|72-middle-wall-pier-bases-north|73-middle-wall-pier-bases-east|74-middle-wall-pier-bases-south|75-middle-wall-pier-bases-west|76-middle-wall-pier-base-oblique|77-middle-wall-only-side|82-outer-wall-pier-bases-north|83-outer-wall-pier-base-oblique|84-outer-wall-pier-base-ground-closeup|85-outer-wall-full-pier-plinth-front|86-outer-wall-pier-plinth-side-junction|87-outer-wall-pier-plinth-oblique-junction|88-three-ring-radial-vault-junction|89-annular-radial-circulation-plan|90-inner-middle-radial-vault-cutaway|91-middle-outer-radial-vault-cutaway|92-inner-middle-vault-oblique|93-middle-outer-vault-oblique|94-radial-vault-webs-only|95-radial-supports-only|96-three-ring-structural-overlay|97-inner-middle-radial-stair-section|98-middle-outer-radial-stair-section|99-three-ring-radial-circulation-plan|100-middle-outer-cross-vault-isolated|101-middle-outer-cross-vault-integrated|102-middle-outer-cross-vault-plan|103-middle-outer-cross-vault-oblique|104-middle-wall-open-annular-corridors|105-small-vomitorium-vault-west-north|106-small-vomitorium-vault-west-south|107-small-vomitorium-east-underside|108-small-vomitorium-west-underside|109-small-vomitorium-east-integrated-underside|110-small-vomitorium-west-integrated-underside|111-small-vomitorium-east-end-on-underside|112-small-vomitorium-west-end-on-underside|113-small-vomitorium-east-top|114-small-vomitorium-west-top|115-small-vomitorium-east-side|116-small-vomitorium-west-side|117-first-storey-cross-vaults-plan|118-inner-middle-cross-vault-oblique|119-middle-outer-cross-vault-oblique|120-cross-vaults-integrated-oblique|133-second-storey-cross-vaults-plan|135-second-storey-inner-middle-vault-underpass|136-second-storey-middle-outer-vault-underpass)$/.test(name);
+  const viewportOnly = /^(02-section-cut|03-section-oblique|36-south-interior-structure|39-south-structural-inspection|40-north-structure-only|41-south-structure-only|07-cavea-tiers|08-radial-vaults-circulation|09-seating-substructure-detail|12-reference14-annular-circulation|13-reference14-seating-load|14-reference12-northern-vomitorium-seating|15-secondary-vomitoria-seating-exit|16-secondary-vomitoria-gallery-junction|17-secondary-vomitorium-inward-stair|10-plan-reference20|11-elevation-reference20|19-top-cardinal-stairs-both-layers|20-top-cardinal-stairs-seating-only|21-top-cardinal-stairs-structure-only|22-top-cardinal-stairs-both-hidden|23-cardinal-east-stair-junction|24-cardinal-north-stair-junction|25-cardinal-west-stair-junction|26-cardinal-south-stair-junction|27-hypogeum-plan|42-top-ring-base-junctions-structure-only|28-hypogeum-side-section|29-hypogeum-oblique|30-arena-hypogeum-section|31-arena-interior-view|43-inner-wall-north-elevation|44-inner-wall-interior-oblique|45-inner-wall-plan|5[7-9]-middle-wall-[a-z-]+|6[0-7]-middle-wall-[a-z-]+|78-middle-wall-first-storey-plan|79-outer-middle-first-storey-web-junction|80-middle-wall-pier-foot-no-plinths|81-outer-middle-first-storey-entablature|130-second-storey-middle-wall-north-close|131-second-storey-pier-bearing-base|132-second-storey-corridor-paving|137-third-storey-middle-wall-north-close|138-third-storey-corridor-paving|139-third-storey-cross-vault-underpass|69-outer-middle-wall-junction|70-outer-middle-wall-passage|71-outer-middle-wall-oblique|72-middle-wall-pier-bases-north|73-middle-wall-pier-bases-east|74-middle-wall-pier-bases-south|75-middle-wall-pier-bases-west|76-middle-wall-pier-base-oblique|77-middle-wall-only-side|82-outer-wall-pier-bases-north|83-outer-wall-pier-base-oblique|84-outer-wall-pier-base-ground-closeup|85-outer-wall-full-pier-plinth-front|86-outer-wall-pier-plinth-side-junction|87-outer-wall-pier-plinth-oblique-junction|88-three-ring-radial-vault-junction|89-annular-radial-circulation-plan|90-inner-middle-radial-vault-cutaway|91-middle-outer-radial-vault-cutaway|92-inner-middle-vault-oblique|93-middle-outer-vault-oblique|94-radial-vault-webs-only|95-radial-supports-only|96-three-ring-structural-overlay|97-inner-middle-radial-stair-section|98-middle-outer-radial-stair-section|99-three-ring-radial-circulation-plan|100-middle-outer-cross-vault-isolated|101-middle-outer-cross-vault-integrated|102-middle-outer-cross-vault-plan|103-middle-outer-cross-vault-oblique|104-middle-wall-open-annular-corridors|105-small-vomitorium-vault-west-north|106-small-vomitorium-vault-west-south|107-small-vomitorium-east-underside|108-small-vomitorium-west-underside|109-small-vomitorium-east-integrated-underside|110-small-vomitorium-west-integrated-underside|111-small-vomitorium-east-end-on-underside|112-small-vomitorium-west-end-on-underside|113-small-vomitorium-east-top|114-small-vomitorium-west-top|115-small-vomitorium-east-side|116-small-vomitorium-west-side|117-first-storey-cross-vaults-plan|118-inner-middle-cross-vault-oblique|119-middle-outer-cross-vault-oblique|120-cross-vaults-integrated-oblique|133-second-storey-cross-vaults-plan|135-second-storey-inner-middle-vault-underpass|136-second-storey-middle-outer-vault-underpass)$/.test(name);
   if (viewportOnly) {
     await page.locator("#viewport").screenshot({
       path: `${out}/${name}.png`,
@@ -1414,6 +1416,74 @@ try {
     await desktop.waitForTimeout(450);
     await capture(desktop, "132-second-storey-corridor-paving",
       "Elevated north view of the second-storey annular corridor paving at the base datum, with the upper arcade visible for alignment");
+
+    // Dedicated Storey 3 evidence. The arcade and corridor paving sit at
+    // +24 m and +25 m respectively; the connected groin webs spring from
+    // the Storey 3 bearing crown at approximately +37 m. All views remain
+    // on the northern surviving arc only.
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.outerWall.visible = false;
+      v.middleWall.visible = true;
+      v.groundMesh.visible = false;
+      for (const child of v.middleWall.children) {
+        if (child.name.includes("annular corridor") || child.name.includes("radial corridor partition") || child.name.includes("radial vault rib")) child.visible = false;
+      }
+      v.camera.up.set(0, 1, 0);
+      v.camera.fov = 30;
+      v.controls.enabled = false;
+      v.controls.target.set(0, 30.5, 91);
+      v.camera.position.set(0, 40.5, 145);
+      v.camera.lookAt(0, 30.5, 91);
+      v.controls.update(); v.camera.updateProjectionMatrix(); v.controls.dispatchEvent({ type: "change" });
+    });
+    await desktop.waitForTimeout(450);
+    await capture(desktop, "137-third-storey-middle-wall-north-close",
+      "Close north elevation isolating the third-storey middle arcade at its +24 m base datum and continuous upper bearing course");
+
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      for (const child of v.middleWall.children) {
+        if (child.name.includes("annular corridor")) child.visible = true;
+      }
+      v.camera.fov = 34;
+      v.controls.target.set(0, 25.2, 91);
+      v.camera.position.set(0, 38, 125);
+      v.camera.lookAt(0, 25.2, 91);
+      v.controls.update(); v.camera.updateProjectionMatrix(); v.controls.dispatchEvent({ type: "change" });
+    });
+    await desktop.waitForTimeout(450);
+    await capture(desktop, "138-third-storey-corridor-paving",
+      "Elevated north view checking Storey 3 annular corridor paving at world Y=25 m, below the arcade rather than on its top");
+
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.architecture.visible = true;
+      v.seating.visible = false;
+      v.structural.visible = true;
+      v.structuralVaults.visible = false;
+      v.radialSupports.visible = false;
+      v.southernInterior.visible = false;
+      v.middleOuterCrossVault.visible = true;
+      v.innerWall.visible = false;
+      v.outerFacade.visible = false;
+      v.outerWall.visible = false;
+      v.middleWall.visible = true;
+      v.arena.visible = false;
+      v.podium.visible = false;
+      v.hypogeum.visible = false;
+      v.groundMesh.visible = false;
+      v.camera.up.set(0, 1, 0);
+      v.camera.fov = 42;
+      v.controls.enabled = false;
+      v.controls.target.set(0, 34.5, 90);
+      v.camera.position.set(34, 53, 126);
+      v.camera.lookAt(0, 34.5, 90);
+      v.controls.update(); v.camera.updateProjectionMatrix(); v.controls.dispatchEvent({ type: "change" });
+    });
+    await desktop.waitForTimeout(550);
+    await capture(desktop, "139-third-storey-cross-vault-underpass",
+      "North-only oblique underside inspection of the Storey 3 groin vaults, showing the +37 m springing and bearing engagement against the upper arcade");
 
     // Combined three-ring structural junction: reveal the inner receiving
     // wall, middle arcade, outer façade and radial vault/support system together.
