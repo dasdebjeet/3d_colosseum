@@ -183,7 +183,7 @@ function buildAnnularStonePavers(group, name, innerRx, innerRy, outerRx, outerRy
 
 
 
-function buildRadialPassageThresholds(middleWallGroup, outerWallGroup, materials, receivingDatum, pavingMaterial) {
+function buildRadialPassageThresholds(middleWallGroup, materials, receivingDatum) {
   // The wall builder already supplies the full-depth jamb panels, dressed
   // imposts and archivolts. These threshold stones finish their floor-level
   // returns without adding anything inside the clear doorway width.
@@ -278,8 +278,6 @@ function buildRadialPassageThresholds(middleWallGroup, outerWallGroup, materials
 
   const middleRx = receivingDatum.rx + 10.5;
   const middleRy = receivingDatum.ry + 10.5;
-  const outerRx = receivingDatum.rx + 19.5;
-  const outerRy = receivingDatum.ry + 19.5;
   for (const passage of passages) {
     // Threshold stones belong only beneath the middle-wall arched
     // doorways. Do not add matching stones beneath outer-wall openings.
@@ -288,7 +286,7 @@ function buildRadialPassageThresholds(middleWallGroup, outerWallGroup, materials
   }
 }
 
-export function buildIntermediateArcade(parent, materials, receivingDatum, outerWallGroup) {
+export function buildIntermediateArcade(parent, materials, receivingDatum) {
   const group = new THREE.Group();
   group.name = "Middle wall | independent first-storey circulation arcade";
   const footingMaterial = createMiddleWallFootingMaterial(materials);
@@ -387,7 +385,7 @@ export function buildIntermediateArcade(parent, materials, receivingDatum, outer
   // brick archivolts. Paired engaged shafts face both annular corridors,
   // while the central pier core remains continuous. Its four cardinal
   // portals stay aligned; the southern 150 degrees remain collapsed.
-  buildRadialPassageThresholds(group, outerWallGroup, materials, receivingDatum, pavingMaterial);
+  buildRadialPassageThresholds(group, materials, receivingDatum);
   wall.userData.role = "intermediate structural and circulation wall";
   wall.userData.openingCharacter = "broad through-arches with full-depth springers and load-bearing jamb piers";
   wall.userData.materialHierarchy = "pale dressed-stone supports, warm dark tufa wall fields, fired-brick archivolts";
