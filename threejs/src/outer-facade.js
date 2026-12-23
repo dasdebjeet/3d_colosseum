@@ -129,7 +129,7 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     thicknessReference: "matches WALL_REGISTER.wallDepth used by outer storeys 1, 2 and 3",
     survivingArcDegrees: [165, 375],
     southernSector: "excluded; no fourth-storey geometry generated",
-    architecturalFeatures: "solid travertine curtain wall; shallow Corinthian pilasters on continuous projecting plinths; grouped recessed rectangular windows separated by blank ashlar bays; three individually detailed velarium corbels above every attic wall bay; three projecting mast-socket bosses per bay, with rectangular mouths facing outward from the upper vertical exterior side of the attic wall; bold molded cornice; iron-clamp extraction pockmarks"
+    architecturalFeatures: "solid travertine curtain wall; shallow Composite pilasters with paired Ionic volutes and Corinthian acanthus capitals on continuous projecting plinths; grouped recessed rectangular windows separated by blank ashlar bays; three individually detailed velarium corbels above every attic wall bay; three projecting mast-socket bosses per bay, with rectangular mouths facing outward from the upper vertical exterior side of the attic wall; bold molded cornice; iron-clamp extraction pockmarks"
   };
   parent.add(level);
 
@@ -195,6 +195,36 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     leaf.receiveShadow = true;
     level.add(leaf);
     return leaf;
+  };
+
+  const addCompositeVolute = (frame, x, y, z, radius, handedness) => {
+    // A shallow carved scroll in the facade plane: the paired Ionic volutes
+    // are the defining addition that makes this capital Composite, not merely
+    // Corinthian. The tube stays close to the capital face.
+    const points = [];
+    const turns = 1.55;
+    for (let i = 0; i <= 36; i++) {
+      const t = i / 36;
+      const angle = handedness * (Math.PI * 0.15 + t * turns * Math.PI * 2);
+      const r = radius * (1 - 0.78 * t);
+      points.push(new THREE.Vector3(
+        x + Math.cos(angle) * r,
+        y + Math.sin(angle) * r,
+        0
+      ));
+    }
+    const curve = new THREE.CatmullRomCurve3(points, false, "centripetal");
+    const geometry = new THREE.TubeGeometry(curve, 64, 0.038, 8, false);
+    const scroll = new THREE.Mesh(geometry, trim);
+    scroll.name = "Outer attic | Composite capital Ionic volute scroll";
+    const basis = new THREE.Matrix4().makeBasis(frame.tangent, new THREE.Vector3(0, 1, 0), frame.inward);
+    scroll.quaternion.setFromRotationMatrix(basis);
+    scroll.position.copy(frame.point).addScaledVector(frame.inward, z);
+    scroll.castShadow = true;
+    scroll.receiveShadow = true;
+    level.add(scroll);
+    addOrientedDisc("Outer attic | Composite volute central eye", frame, x, y, z + 0.012,
+      0.052, 0.035, stone);
   };
 
   // Lower arcade openings are centred on integer bay axes (i * 4.5°),
@@ -291,15 +321,19 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
       -depth / 2 - 0.22, pilasterWidth + 0.38, 0.30, 0.44, trim);
     addOrientedBox("Outer attic | Corinthian capital neck", frame, 0, height - 0.79,
       -depth / 2 - 0.20, pilasterWidth + 0.18, 0.22, 0.38, stone);
-    // Three pointed acanthus leaves articulate the shallow capital while
-    // keeping the order flattened against the curtain wall.
+    // Corinthian foliage remains at the heart of the capital; paired Ionic
+    // volutes are added at its shoulders to form the Roman Composite order.
     for (const leaf of [
-      { x: -pilasterWidth * 0.27, rotation: -0.34 },
+      { x: -pilasterWidth * 0.22, rotation: -0.28 },
       { x: 0, rotation: 0 },
-      { x: pilasterWidth * 0.27, rotation: 0.34 }
+      { x: pilasterWidth * 0.22, rotation: 0.28 }
     ]) {
-      addAcanthusLeaf(frame, leaf.x, height - 0.55, -depth / 2 - 0.455,
-        pilasterWidth * 0.31, 0.30, leaf.rotation);
+      addAcanthusLeaf(frame, leaf.x, height - 0.66, -depth / 2 - 0.455,
+        pilasterWidth * 0.29, 0.27, leaf.rotation);
+    }
+    for (const side of [-1, 1]) {
+      addCompositeVolute(frame, side * pilasterWidth * 0.34, height - 0.49,
+        -depth / 2 - 0.49, 0.17, side);
     }
     addOrientedBox("Outer attic | Corinthian pilaster base", frame, 0, 0.42,
       -depth / 2 - 0.21, pilasterWidth + 0.26, 0.30, 0.42, trim);
@@ -436,7 +470,7 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   level.userData.velariumSupportCoverage = "every attic wall bay, including blank ashlar bays";
   level.userData.velariumSocketsPerBay = 3;
   level.userData.velariumSocketPlacement = "three outward-facing rectangular socket mouths projecting from the upper vertical exterior side face; the horizontal coping remains solid and unperforated";
-  level.userData.pilasterOrder = "flattened Corinthian, seated on continuous projecting plinth course";
+  level.userData.pilasterOrder = "flat Roman Composite: Corinthian acanthus foliage with paired Ionic volute scrolls, seated on the existing continuous projecting plinth course";
   level.userData.masonryTexture = "shallow pockmarks representing extracted iron clamp locations";
   return level;
 }
