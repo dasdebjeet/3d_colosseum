@@ -175,7 +175,7 @@ export function buildNorthernRoomOne(parent, materials, receivingDatum) {
   // Remove three upper steps from each side of the current 11-step profile
   // and raise the apex slightly from 8.75 m to 9.0 m.
   const stairTotalRise = 9.0;
-  const stairStepsPerSide = 8;
+  const stairStepsPerSide = 6;
   const stairRise = stairTotalRise / stairStepsPerSide;
   const stairRunHalf = stairTotalRise;
   const stairDepth = 2.6;
