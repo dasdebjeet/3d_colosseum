@@ -10,6 +10,7 @@ import { buildIntermediateArcade, buildIntermediateArcadeSecondStorey, buildInte
 import { buildFirstStoreyRadialVaultWebs } from "./first-storey-radial-vault-webs.js";
 import { buildFirstStoreyAnnularVaults } from "./first-storey-annular-vaults.js";
 import { buildOuterFacadeFirstStorey, buildOuterFacadeSecondStorey, buildOuterFacadeThirdStorey, buildOuterFacadeFourthStorey } from "./outer-facade.js";
+import { buildNorthernRoomOne } from "./northern-room-one.js";
 
 // Three.js expects every BufferGeometry to expose a morphAttributes map.
 // Some procedural geometry paths supply null; these meshes have no morph
@@ -928,6 +929,8 @@ function site() {
   buildIntermediateArcadeSecondStorey(middleWall, mats, OUTER_RECEIVING_DATUM);
   // Copy the first-storey staggered ashlar floor onto the northern Storey 3 deck.
   buildNorthernThirdStoreyPaving(middleWall, mats, OUTER_RECEIVING_DATUM);
+  // Room 1 is a single continuous northern enclosure with matching arched openings on all four faces.
+  buildNorthernRoomOne(architecture, mats, OUTER_RECEIVING_DATUM);
   // Storey 3 middle-wall masonry is intentionally omitted; Storeys 1 and 2 remain.
   // Keep both annular corridors open and complete their radial circulation
   // with continuous groin cross-vaults between inner-middle and middle-outer
