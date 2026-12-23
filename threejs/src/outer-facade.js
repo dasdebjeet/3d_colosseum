@@ -365,6 +365,12 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
       ]) {
         addAcanthusLeaf(frame, leaf.x, row.y, -depth / 2 - 0.505,
           row.width, row.leafHeight, leaf.rotation);
+        // A narrow raised midrib catches the light and gives each leaf
+        // the incised, carved-stone definition of a Corinthian crown.
+        addOrientedEllipsoid("Outer attic | raised acanthus leaf central vein", frame,
+          leaf.x, row.y, -depth / 2 - 0.535,
+          Math.max(0.035, row.width * 0.12), row.leafHeight * 0.76, 0.035,
+          stone, leaf.rotation);
       }
     }
     // Enlarge and lower the floral rosette so it reads clearly on the
