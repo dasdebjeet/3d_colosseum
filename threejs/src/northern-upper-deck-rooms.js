@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { WALL_BAY_ANGLE, WALL_REGISTER } from "./wall-geometry-register.js";
+import { getFirstStoreySmallPassageArchProfile } from "./inner-wall-foundation.js";
 
 const BAY_COUNT = 13;
 const FIRST_NORTH_BAY = 54;
@@ -65,10 +66,16 @@ export function buildNorthernUpperDeckRooms(parent, materials, receivingDatum) {
   }
 
   function addLowerArch(index, angle, faceRx, faceRy, sideLabel) {
-    const span = spanAt(angle) + 0.08;
-    const openingWidth = span * 0.52 + 0.48;
-    const spring = 2.35;
-    const rise = Math.min(openingWidth * 0.5, 2.05);
+    // Reuse the outer Storey 2 one-bay arch profile verbatim: same bay-axis
+    // width calculation, 0.52 opening ratio, spring height and arch rise.
+    const outerProfile = getFirstStoreySmallPassageArchProfile(
+      outerRx, outerRy, angle,
+      { standardOpeningRatio: 0.52, continuousBearingCourse: true }
+    );
+    const span = outerProfile.span;
+    const openingWidth = outerProfile.openingWidth;
+    const spring = outerProfile.springY - 1.0;
+    const rise = outerProfile.rise;
     const half = openingWidth / 2;
     const shape = new THREE.Shape();
     shape.moveTo(-span / 2, 0);
