@@ -171,32 +171,27 @@ export function buildNorthernRoomOne(parent, materials, receivingDatum) {
   stairMaterial.color.set(0x858b86);
   stairMaterial.roughness = 0.98;
   const stairCount = 3;
-  // Raise the previous 3.5 m stair profile by 2.5x to 8.75 m.
-  // Remove four upper steps from each flight (15 -> 11) and finish both
-  // flights at one level central landing, creating a flat-topped profile.
-  // Keep each flight at approximately 45 degrees by matching run to rise.
-  const doorwayClearHeight = (4.26 + 2.74);
-  const previousStairRise = doorwayClearHeight / 2;
-  const stairTotalRise = previousStairRise * 2.5;
-  const stairStepsPerSide = 11;
+  // Keep the original pointed reverse-V silhouette (no flat landing).
+  // Remove three upper steps from each side of the current 11-step profile
+  // and raise the apex slightly from 8.75 m to 9.0 m.
+  const stairTotalRise = 9.0;
+  const stairStepsPerSide = 8;
   const stairRise = stairTotalRise / stairStepsPerSide;
-  const centralLandingHalf = 0.24;
-  const stairRunHalf = stairTotalRise + centralLandingHalf;
+  const stairRunHalf = stairTotalRise;
   const stairDepth = 2.6;
   const stairShape = new THREE.Shape();
   stairShape.moveTo(-stairRunHalf, 0);
   for (let step = 0; step < stairStepsPerSide; step++) {
-    const x = -stairRunHalf + step * (stairRunHalf - centralLandingHalf) / stairStepsPerSide;
-    const nextX = -stairRunHalf + (step + 1) * (stairRunHalf - centralLandingHalf) / stairStepsPerSide;
+    const x = -stairRunHalf + step * stairRunHalf / stairStepsPerSide;
+    const nextX = -stairRunHalf + (step + 1) * stairRunHalf / stairStepsPerSide;
     const y = (step + 1) * stairRise;
     stairShape.lineTo(x, y);
     stairShape.lineTo(nextX, y);
   }
-  const landingTop = stairStepsPerSide * stairRise;
-  stairShape.lineTo(centralLandingHalf, landingTop);
+  // The two flights meet at one pointed apex, preserving the reverse-V form.
   for (let step = stairStepsPerSide - 1; step >= 0; step--) {
-    const x = centralLandingHalf + (stairStepsPerSide - step - 1) * (stairRunHalf - centralLandingHalf) / stairStepsPerSide;
-    const nextX = centralLandingHalf + (stairStepsPerSide - step) * (stairRunHalf - centralLandingHalf) / stairStepsPerSide;
+    const x = (stairStepsPerSide - step - 1) * stairRunHalf / stairStepsPerSide;
+    const nextX = (stairStepsPerSide - step) * stairRunHalf / stairStepsPerSide;
     const y = step * stairRise;
     stairShape.lineTo(x, y);
     stairShape.lineTo(nextX, y);
@@ -212,7 +207,7 @@ export function buildNorthernRoomOne(parent, materials, receivingDatum) {
   stairGeometry.translate(0, 0, -stairDepth / 2);
   stairGeometry.computeVertexNormals();
 
-  const stairBayIndices = [3, 6, 9]; // three separated doorway bays, centred between their jamb pillars
+  const stairBayIndices = [2, 6, 10]; // stair centres separated by four doorway bays
   for (let index = 0; index < stairCount; index++) {
     const bayIndex = stairBayIndices[index];
     const fraction = (bayIndex * 1.0 + 0.5) / BAY_COUNT;
@@ -249,7 +244,7 @@ export function buildNorthernRoomOne(parent, materials, receivingDatum) {
       rightIsoscelesProfile: true,
       centredInDoorwayBay: bayIndex + 1,
       direction: "outward from Room 1 toward the arena",
-      sharedCentralLanding: true,
+      sharedCentralLanding: false,
       continuousSingleStoneMass: true,
       frontagePosition: fraction,
       clearGapBetweenRoomWallAndStair: 0.35
