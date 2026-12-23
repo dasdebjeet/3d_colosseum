@@ -149,6 +149,52 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
   endWall("left", firstEdge);
   endWall("right", lastEdge);
 
+  // Right-angled triangular masonry returns project from the arena-facing
+  // (inner) side at both ends, joined to the inner long wall and end wall.
+  function arenaFacingEndTriangle(name, angle, alongDirection) {
+    const tangent = new THREE.Vector3(
+      -innerFaceRx * Math.sin(angle), 0, innerFaceRy * Math.cos(angle)
+    ).normalize().multiplyScalar(alongDirection);
+    const inward = new THREE.Vector3(-Math.cos(angle), 0, -Math.sin(angle)).normalize();
+    const anchor = point(innerFaceRx, innerFaceRy, angle);
+    const triangleLength = 3.0;
+    const triangleProjection = 3.0;
+    const shape = new THREE.Shape();
+    shape.moveTo(0, 0);
+    shape.lineTo(triangleLength, 0);
+    shape.lineTo(0, triangleProjection);
+    shape.closePath();
+
+    const geometry = new THREE.ExtrudeGeometry(shape, {
+      depth: WALL_HEIGHT,
+      bevelEnabled: false,
+      curveSegments: 1,
+      steps: 1
+    });
+    geometry.applyMatrix4(new THREE.Matrix4().makeBasis(tangent, inward, up));
+    geometry.translate(anchor.x, BASE_Y, anchor.z);
+    geometry.computeVertexNormals();
+    geometry.computeBoundingSphere();
+
+    const mesh = new THREE.Mesh(geometry, masonry);
+    mesh.name = "Room 2 | " + name + " arena-facing right-angle triangular wall";
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    mesh.userData = {
+      side: "north only",
+      shape: "right-angled vertical triangular masonry wall",
+      attachment: "joined to the arena-facing inner wall and end wall",
+      projectsToward: "arena",
+      height: WALL_HEIGHT,
+      alongWallLength: triangleLength,
+      arenaProjection: triangleProjection,
+      southernGeometryChanged: false
+    };
+    group.add(mesh);
+  }
+  arenaFacingEndTriangle("left", firstEdge, 1);
+  arenaFacingEndTriangle("right", lastEdge, -1);
+
   // Room 1's continuous roof is Room 2's floor; add only the new top cap.
   const roofShape = new THREE.Shape();
   const segments = BAY_COUNT * 16;
@@ -193,6 +239,8 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
     frontAndBackWalls: "solid, no openings",
     endEntrances: 2,
     endEntranceShape: "arched, matching Room 1",
+    arenaFacingTriangularEndWalls: 2,
+    triangularWalls: "right-angled masonry returns joined to inner long wall and end walls",
     southernGeometryChanged: false
   };
   return group;
