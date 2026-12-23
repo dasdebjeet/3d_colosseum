@@ -13,7 +13,7 @@ const ROOF_THICKNESS = 0.34;
 /**
  * Room 1: one continuous northern masonry enclosure with thirteen matching
  * arched openings on each long face, one matching opening in each end face,
- * and a single uninterrupted roof slab. No internal partitions or floor slab.
+ * a single uninterrupted roof slab, and a continuous stone base floor. No internal partitions.
  */
 export function buildNorthernRoomOne(parent, materials, receivingDatum) {
   const group = new THREE.Group();
@@ -123,6 +123,46 @@ export function buildNorthernRoomOne(parent, materials, receivingDatum) {
       `${endName} end face`);
   }
 
+  // A continuous curved stone base closes the Room 1 footprint at the
+  // existing Storey 3 walking datum. The Storey 3 ashlar paving remains the
+  // visible finish above it; this is the structural base, not a second tile
+  // pattern or a new intermediate floor.
+  const floorShape = new THREE.Shape();
+  const floorSegments = BAY_COUNT * 16;
+  for (let i = 0; i <= floorSegments; i++) {
+    const angle = firstEdge + (lastEdge - firstEdge) * i / floorSegments;
+    const x = outerFaceRx * Math.cos(angle);
+    const z = outerFaceRy * Math.sin(angle);
+    if (i === 0) floorShape.moveTo(x, z);
+    else floorShape.lineTo(x, z);
+  }
+  for (let i = floorSegments; i >= 0; i--) {
+    const angle = firstEdge + (lastEdge - firstEdge) * i / floorSegments;
+    floorShape.lineTo(innerFaceRx * Math.cos(angle), innerFaceRy * Math.sin(angle));
+  }
+  floorShape.closePath();
+  const floorThickness = 0.28;
+  const floorGeometry = new THREE.ExtrudeGeometry(floorShape, {
+    depth: floorThickness,
+    bevelEnabled: false,
+    curveSegments: floorSegments,
+    steps: 1
+  });
+  floorGeometry.rotateX(Math.PI / 2);
+  const baseFloor = new THREE.Mesh(floorGeometry, roofMaterial);
+  baseFloor.name = "Room 1 | continuous curved stone base floor";
+  baseFloor.position.y = BASE_Y;
+  baseFloor.castShadow = true;
+  baseFloor.receiveShadow = true;
+  baseFloor.userData = {
+    construction: "one continuous curved annular-sector stone floor slab",
+    thickness: floorThickness,
+    topY: BASE_Y,
+    spansAllThirteenBays: true,
+    visibleFinish: "existing Storey 3 staggered ashlar paving"
+  };
+  group.add(baseFloor);
+
   // Merge all four faces into one mesh: no separately placed arch blocks,
   // detached jambs, piers, partitions, or bay-by-bay wall objects.
   const continuousWalls = mergeGeometries(wallGeometries, false);
@@ -189,7 +229,7 @@ export function buildNorthernRoomOne(parent, materials, receivingDatum) {
     totalDoorways: BAY_COUNT * 2 + 2,
     continuousMasonryBody: true,
     continuousRoofSlab: true,
-    floor: "uses the existing Storey 3 deck; no additional floor slab",
+    floor: "continuous 0.28 m curved stone base slab at world Y 24.72–25.00 m, beneath the existing Storey 3 ashlar paving",
     southernGeometryChanged: false
   };
   return group;
