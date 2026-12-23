@@ -358,13 +358,25 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
       addOrientedBox("Outer attic | rectangular velarium socket recess", frame, x, height + 0.17,
         copingZ, socketWidth, 0.035, socketDepth, recess);
 
-      // Three substantial travertine corbels sit just above the window lintel,
-      // leaving a narrow, visible strip of masonry between the window and supports.
-      const corbelY = 7.15 + 0.80 + 0.21;
+      // Every window bay receives the same tenfold 0.70 m clear gap above
+      // its lintel. The alternating blank bays remain plain and have no supports.
+      const corbelY = 7.15 + 0.70 + 0.21;
+      const corbelWidth = Math.min(0.30, bayWidth * 0.075);
+      const corbelFace = -depth / 2 - 0.34;
+
+      // A compact, stepped travertine bracket: lower foot, projecting body,
+      // neck moulding and broad bearing cap. The layered profiles add depth
+      // without changing the three-support rhythm or the clear lintel gap.
+      addOrientedBox("Outer attic | velarium corbel lower foot", frame, x, corbelY - 0.16,
+        corbelFace - 0.015, corbelWidth * 1.18, 0.10, 0.76, trim);
       addOrientedBox("Outer attic | velarium travertine corbel", frame, x, corbelY,
-        -depth / 2 - 0.34, Math.min(0.30, bayWidth * 0.075), 0.42, 0.72, stone);
+        corbelFace, corbelWidth, 0.42, 0.72, stone);
+      addOrientedBox("Outer attic | velarium corbel neck moulding", frame, x, corbelY + 0.16,
+        corbelFace - 0.035, corbelWidth * 1.12, 0.09, 0.78, trim);
       addOrientedBox("Outer attic | velarium corbel bearing cap", frame, x, corbelY + 0.22,
         -depth / 2 - 0.40, Math.min(0.42, bayWidth * 0.10), 0.12, 0.82, trim);
+      addOrientedBox("Outer attic | velarium corbel cap upper course", frame, x, corbelY + 0.29,
+        -depth / 2 - 0.405, Math.min(0.36, bayWidth * 0.09), 0.045, 0.76, stone);
       segmentStart = x + socketWidth / 2;
     }
     if (bayWidth / 2 > segmentStart) {
