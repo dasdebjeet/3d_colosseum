@@ -163,21 +163,25 @@ export function buildNorthernRoomOne(parent, materials, receivingDatum) {
   };
   group.add(baseFloor);
 
-  // Three reverse-V stair blocks stand in front of Room 1. Each is one
-  // continuous stepped stone mass: both flights rise inward to a shared
-  // central landing. Their centres are evenly distributed with clear margins
-  // at both ends of the thirteen-bay frontage.
+  // Three broad-topped stair blocks stand in front of Room 1. The upper
+  // three risers on each side are removed and replaced by a wider level top;
+  // overall height, outer footprint, and placement remain unchanged.
   const stairMaterial = materials.tufa.clone();
   stairMaterial.color.set(0x858b86);
   stairMaterial.roughness = 0.98;
   const stairCount = 3;
-  // Add five steps per flight (6 -> 11), keep the 9 m overall height,
-  // and introduce only a short flat crown between the two rising flights.
+  // Remove three upper steps from each side (11 -> 8). Their former
+  // horizontal span becomes a broad, level top. Keep the 9 m height and
+  // the original outer footprint unchanged.
   const stairTotalRise = 9.0;
-  const stairStepsPerSide = 11;
+  const previousStepsPerSide = 11;
+  const stairStepsPerSide = previousStepsPerSide - 3;
   const stairRise = stairTotalRise / stairStepsPerSide;
-  const centralLandingHalf = 0.24;
-  const stairRunHalf = stairTotalRise + centralLandingHalf;
+  const originalLandingHalf = 0.24;
+  const originalRunHalf = stairTotalRise + originalLandingHalf;
+  const removedStepRun = stairTotalRise / previousStepsPerSide;
+  const centralLandingHalf = originalLandingHalf + 3 * removedStepRun;
+  const stairRunHalf = originalRunHalf;
   const stairDepth = 2.6;
   const stairShape = new THREE.Shape();
   stairShape.moveTo(-stairRunHalf, 0);
@@ -232,17 +236,17 @@ export function buildNorthernRoomOne(parent, materials, receivingDatum) {
     geometry.computeVertexNormals();
     geometry.computeBoundingSphere();
     const stair = new THREE.Mesh(geometry, stairMaterial);
-    stair.name = `Room 1 | reverse-V stair block ${index + 1} of 3`;
+    stair.name = `Room 1 | broad flat-top stair block ${index + 1} of 3`;
     stair.castShadow = true;
     stair.receiveShadow = true;
     stair.userData = {
-      type: "reverse-V twin-flight stair block",
+      type: "twin-flight stair block with broad flat top",
       flights: 2,
       stepsPerFlight: stairStepsPerSide,
+      removedUpperStepsPerFlight: 3,
+      flatTopWidth: centralLandingHalf * 2,
       totalRise: stairTotalRise,
-      totalRiseReference: "half the clear arched doorway height",
-      flightSlopeDegrees: 45,
-      rightIsoscelesProfile: true,
+      totalRiseReference: "kept unchanged at 9 m",
       centredInDoorwayBay: bayIndex + 1,
       direction: "outward from Room 1 toward the arena",
       sharedCentralLanding: true,
