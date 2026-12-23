@@ -216,8 +216,8 @@ export function buildNorthernRoomOne(parent, materials, receivingDatum) {
     const towardArena = new THREE.Vector3(
       -Math.cos(angle) / outerRx, 0, -Math.sin(angle) / outerRy
     ).normalize();
-    // Keep the basis right-handed while aiming the stair front toward the arena.
-    const alongFront = tangent.clone().negate();
+    // Tangent × up points radially inward, keeping this arena-facing basis right-handed.
+    const alongFront = tangent.clone();
     const basis = new THREE.Matrix4().makeBasis(alongFront, up, towardArena);
     const geometry = stairGeometry.clone();
     geometry.applyMatrix4(basis);
