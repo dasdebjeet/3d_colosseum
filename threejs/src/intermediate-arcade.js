@@ -71,6 +71,7 @@ function annularCorridorFloor(group, name, outerRx, outerRy, innerRx, innerRy, m
   shape.closePath();
 
   const floorBottom = 0.72;
+  const floorTop = 1.0;
   const geometry = new THREE.ExtrudeGeometry(shape, {
     depth: floorTop - floorBottom,
     bevelEnabled: false,
@@ -227,16 +228,11 @@ function buildRadialPassageThresholds(middleWallGroup, materials, receivingDatum
   ];
   const wallDepth = WALL_REGISTER.wallDepth;
   const thresholdHeight = 0.12;
-  const floorTop = 1.0;
   // Match the finished ashlar paving exactly: no proud lip or recessed step.
   const thresholdTop = 1.08;
   const thresholdCentreY = thresholdTop - thresholdHeight / 2;
   const up = new THREE.Vector3(0, 1, 0);
   const stoneTones = [0xe4dac8, 0xd7cbb7, 0xeee4d2, 0xd0c4af, 0xe0d5c2];
-  const mortarMaterial = new THREE.MeshStandardMaterial({
-    color: 0x786f61, roughness: 1, metalness: 0
-  });
-
   const addThreshold = (targetGroup, wallLabel, rx, ry, axis, openingWidth, corridorSide, passageLabel) => {
     // Use the ellipse's exact local tangent and surface normal. The sill is
     // centred on the registered wall centreline and spans the full wall depth.
