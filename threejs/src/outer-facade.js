@@ -347,15 +347,21 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     jointMaterial.color.set(0x6f5c49);
     jointMaterial.roughness = 1;
     const faceZ = -depth / 2 - 0.026;
-    for (const y of [2.55, 5.05, 7.55, 10.05]) {
+    // Use shorter, more convincing travertine ashlar courses. The previous
+    // 2.5 m course spacing made each attic block read as an oversized panel
+    // compared with the surviving north-side masonry.
+    for (let joint = 1; joint < 10; joint++) {
+      const y = joint * 1.25 + 0.05;
       if (windowBay && y > openingBottom - 0.18 && y < openingTop + 0.18) continue;
       addOrientedBox("Outer attic | horizontal ashlar bed joint", frame, 0, y,
         faceZ, bayWidth - 0.18, 0.032, 0.026, jointMaterial);
     }
-    for (let course = 0; course < 5; course++) {
+    // Stagger one vertical perpend through each shorter course, alternating
+    // sides so adjacent rows read as bonded ashlar rather than a grid.
+    for (let course = 0; course < 10; course++) {
       const x = (course % 2 === 0 ? 1 : -1) * bayWidth * 0.25;
-      const y0 = course * 2.5 + 0.10;
-      const y1 = (course + 1) * 2.5 - 0.10;
+      const y0 = course * 1.25 + 0.08;
+      const y1 = (course + 1) * 1.25 - 0.08;
       addOrientedBox("Outer attic | staggered ashlar perpend", frame, x, (y0 + y1) / 2,
         faceZ, 0.034, y1 - y0, 0.026, jointMaterial);
     }
