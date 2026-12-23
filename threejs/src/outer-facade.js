@@ -303,6 +303,28 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     }
     addOrientedBox("Outer attic | Corinthian pilaster base", frame, 0, 0.42,
       -depth / 2 - 0.21, pilasterWidth + 0.26, 0.30, 0.42, trim);
+
+    // Additive reference-led detailing: narrow vertical recessed flutes,
+    // raised edge fillets, and layered base/capital mouldings. These sit on
+    // the existing pilaster faces and do not alter their size or placement.
+    const pilasterFace = -depth / 2 - 0.315;
+    for (const x of [-pilasterWidth * 0.30, 0, pilasterWidth * 0.30]) {
+      addOrientedBox("Outer attic | pilaster recessed vertical flute", frame, x, 5.90,
+        pilasterFace - 0.012, 0.026, 9.55, 0.024, recess);
+    }
+    for (const side of [-1, 1]) {
+      addOrientedBox("Outer attic | pilaster raised arris fillet", frame,
+        side * (pilasterWidth * 0.43), 5.90, pilasterFace - 0.035,
+        0.055, 9.62, 0.065, trim);
+    }
+    addOrientedBox("Outer attic | pilaster base lower torus", frame, 0, 0.24,
+      -depth / 2 - 0.27, pilasterWidth + 0.34, 0.10, 0.52, stone);
+    addOrientedBox("Outer attic | pilaster base upper fillet", frame, 0, 0.61,
+      -depth / 2 - 0.285, pilasterWidth + 0.30, 0.075, 0.54, stone);
+    addOrientedBox("Outer attic | pilaster capital lower neck moulding", frame, 0, height - 0.92,
+      -depth / 2 - 0.30, pilasterWidth + 0.26, 0.075, 0.54, trim);
+    addOrientedBox("Outer attic | pilaster capital crown fillet", frame, 0, height - 0.34,
+      -depth / 2 - 0.30, pilasterWidth + 0.46, 0.075, 0.56, stone);
   }
 
   // A continuous projecting plinth supports the flattened pilaster order.
@@ -349,6 +371,29 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
       }
       addOrientedBox("Outer attic | rectangular velarium socket recess", frame, x, height + 0.17,
         copingZ, socketWidth, 0.035, socketDepth, recess);
+
+      // Raised travertine arris around the mouth makes each mast socket read
+      // as a separate opening in the uppermost coping, not as a window corbel.
+      const socketRim = 0.055;
+      const copingTop = height + 0.47;
+      for (const side of [-1, 1]) {
+        addOrientedBox("Outer attic | velarium socket raised coping rim", frame,
+          x + side * (socketWidth / 2 + socketRim / 2), copingTop,
+          copingZ, socketRim, 0.075, socketDepth + socketRim * 2, trim);
+        addOrientedBox("Outer attic | velarium socket end rim", frame, x, copingTop,
+          copingZ + side * (socketDepth / 2 + socketRim / 2),
+          socketWidth, 0.075, socketRim, trim);
+      }
+      // Dark inner reveals descend into the coping to give the mast holes
+      // visible depth while leaving the top aperture open.
+      for (const side of [-1, 1]) {
+        addOrientedBox("Outer attic | velarium socket inner side reveal", frame,
+          x + side * (socketWidth / 2 - 0.012), height + 0.30,
+          copingZ, 0.024, 0.24, socketDepth - 0.025, recess);
+        addOrientedBox("Outer attic | velarium socket inner end reveal", frame, x,
+          height + 0.30, copingZ + side * (socketDepth / 2 - 0.012),
+          socketWidth - 0.025, 0.24, 0.024, recess);
+      }
 
       // Three substantial, individually profiled travertine brackets repeat
       // above every wall bay, whether the masonry below contains a window or
