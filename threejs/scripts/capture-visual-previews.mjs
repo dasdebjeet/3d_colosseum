@@ -81,7 +81,7 @@ function shouldCapture(name) {
 }
 
 async function openPreview(page) {
-  await page.goto(baseURL, { waitUntil: "domcontentloaded", timeout: 30000 });
+  await page.goto(baseURL, { waitUntil: "domcontentloaded", timeout: 180000 });
   await page.locator("#viewport canvas").waitFor({ state: "visible", timeout: 20000 });
   // The canvas is created before the model and deterministic capture controls
   // are fully initialized. Wait for the capture API rather than racing the
