@@ -1,6 +1,5 @@
 import * as THREE from "three";
 import { buildInnerWallFirstStorey } from "./inner-wall-foundation.js";
-import { WALL_BAY_ANGLE, WALL_REGISTER } from "./wall-geometry-register.js";
 
 // Both outer-wall levels share the exact first-storey ellipse and bay register.
 // The source 210-degree arc is rotated by the outerFacade parent so it faces
@@ -116,7 +115,7 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   const depth = 4.2;
   const start = THREE.MathUtils.degToRad(165);
   const end = THREE.MathUtils.degToRad(375);
-  const step = WALL_BAY_ANGLE; // same 4.5-degree structural register as the lower outer piers
+  const step = (end - start) / 47; // exactly tessellate the 210-degree northern surviving arc
   const level = new THREE.Group();
   level.name = "Outer wall | fourth-storey solid attic | north only";
   level.position.y = baseY;
@@ -160,17 +159,11 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     return mesh;
   };
 
-  // Each module and pilaster uses the lower façade's exact half-bay pier
-  // centreline: (i + 0.5) * WALL_BAY_ANGLE. This avoids a separate 47-piece
-  // approximation that drifts away from the piers below.
-  const bayAngles = [];
-  let bayCount = 0;
-  for (let i = 0; i < WALL_REGISTER.bays; i++) {
-    const angle = (i + 0.5) * step;
-    const degrees = (angle * 180 / Math.PI % 360 + 360) % 360;
-    if (degrees < 165 && degrees > 15) continue;
-    bayAngles.push(angle);
-    bayCount++;
+  // Each bay is a shallow curved-wall module. The short tangent width and
+  // common ellipse centreline keep the north arc visually continuous.
+  const bayCount = Math.round((end - start) / step);
+  for (let i = 0; i < bayCount; i++) {
+    const angle = start + (i + 0.5) * step;
     const frame = makeFrame(angle);
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
     const bayWidth = tangentRadius * step - 0.16;
@@ -212,7 +205,8 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
 
   // Flat pilasters mark the attic bay rhythm and align with the arcade
   // supports below. They remain shallow wall strips, not another column order.
-  for (const angle of bayAngles) {
+  for (let i = 0; i <= bayCount; i++) {
+    const angle = start + i * step;
     const frame = makeFrame(angle);
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
     const pilasterWidth = Math.min(0.78, tangentRadius * step * 0.13);
@@ -226,7 +220,8 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
 
   // Continuous cornice assembled as closely fitted curved bay stones. Its
   // two projecting courses form a strong cap above the solid attic wall.
-  for (const angle of bayAngles) {
+  for (let i = 0; i < bayCount; i++) {
+    const angle = start + (i + 0.5) * step;
     const frame = makeFrame(angle);
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
     const bayWidth = tangentRadius * step + 0.04;
@@ -238,8 +233,8 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
 
   // Velarium mast sockets: small stone blocks at a restrained, regular
   // interval along the outer cornice, without adding speculative rooms.
-  for (let i = 2; i < bayAngles.length; i += 4) {
-    const angle = bayAngles[i];
+  for (let i = 2; i < bayCount; i += 4) {
+    const angle = start + (i + 0.5) * step;
     const frame = makeFrame(angle);
     addOrientedBox("Outer attic | velarium mast socket", frame, 0, height + 0.53,
       -depth / 2 - 0.22, 0.46, 0.42, 0.48, stone);
