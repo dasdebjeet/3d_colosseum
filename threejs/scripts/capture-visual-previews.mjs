@@ -38,7 +38,7 @@ const captureGroups = {
     "55-outer-wall-low", "56-outer-wall-top",
     "82-outer-wall-pier-bases-north", "83-outer-wall-pier-base-oblique",
     "84-outer-wall-pier-base-ground-closeup", "85-outer-wall-full-pier-plinth-front",
-    "86-outer-wall-pier-plinth-side-junction", "87-outer-wall-pier-plinth-oblique-junction"],
+    "86-outer-wall-pier-plinth-side-junction", "87-outer-wall-pier-plinth-oblique-junction", "88-fourth-storey-attic-north", "89-fourth-storey-attic-oblique", "90-fourth-storey-attic-cornice"],
   "middle-wall": [
     "57-middle-wall-north", "58-middle-wall-north-east", "59-middle-wall-east",
     "60-middle-wall-south-east", "61-middle-wall-south", "62-middle-wall-south-west",
@@ -327,6 +327,50 @@ try {
     await desktop.waitForTimeout(350);
     await capture(desktop, "87-outer-wall-pier-plinth-oblique-junction",
       "Oblique detail verifying the wider four-course travertine plinth remains visible around the full structural pier and engaged column");
+
+    // Storey 4 attic acceptance views: inspect the solid north elevation,
+    // alternating window/shield fields, pilaster rhythm and projecting cap.
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.camera.fov = 34;
+      v.controls.target.set(0, 43.5, 0);
+      v.camera.position.set(0, 53, 222);
+      v.camera.lookAt(0, 43.5, 0);
+      v.controls.update();
+      v.camera.updateProjectionMatrix();
+      v.controls.dispatchEvent({ type: "change" });
+    });
+    await desktop.waitForTimeout(350);
+    await capture(desktop, "88-fourth-storey-attic-north",
+      "North elevation of the new solid fourth-storey attic above the three exterior arcades");
+
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.camera.fov = 28;
+      v.controls.target.set(18, 43.8, 79);
+      v.camera.position.set(52, 53, 145);
+      v.camera.lookAt(18, 43.8, 79);
+      v.controls.update();
+      v.camera.updateProjectionMatrix();
+      v.controls.dispatchEvent({ type: "change" });
+    });
+    await desktop.waitForTimeout(350);
+    await capture(desktop, "89-fourth-storey-attic-oblique",
+      "North-east oblique close-up of the solid attic, flat pilasters, alternating rectangular windows and shield panels");
+
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.camera.fov = 24;
+      v.controls.target.set(12, 49.1, 79);
+      v.camera.position.set(34, 56, 119);
+      v.camera.lookAt(12, 49.1, 79);
+      v.controls.update();
+      v.camera.updateProjectionMatrix();
+      v.controls.dispatchEvent({ type: "change" });
+    });
+    await desktop.waitForTimeout(350);
+    await capture(desktop, "90-fourth-storey-attic-cornice",
+      "Close-up of the attic projecting cornice and regularly spaced velarium mast sockets");
   }
   if (!requestedGroups.includes("outer-wall") || requestedGroups.includes("integration")) {
     await capture(desktop, "01-exterior-front", "Full-HD viewport exterior camera, desktop");
