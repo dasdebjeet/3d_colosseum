@@ -282,21 +282,20 @@ function buildRadialPassageThresholds(middleWallGroup, materials, receivingDatum
       targetGroup.add(stone);
     };
 
-    // Two full-depth courses with staggered joints: three blocks on the
-    // lower course and two wider voussoir-like sill blocks above.
+    // Two full-depth courses with genuinely staggered joints. The upper
+    // course uses half-width end stones and one central stretcher, keeping
+    // every block inside the jambs without overlap or clipped edge pieces.
     for (let course = 0; course < 2; course++) {
-      const blocks = course === 0 ? 3 : 2;
-      const blockWidth = (clearWidth - joint * (blocks - 1)) / blocks;
-      const offset = course === 0 ? 0 : blockWidth / 2;
-      for (let block = 0; block < blocks; block++) {
-        let lateralCentre = -clearWidth / 2 + blockWidth / 2 + block * (blockWidth + joint);
-        if (course === 1) lateralCentre += offset;
-        // Keep the staggered upper course within the jamb faces.
-        const half = blockWidth / 2;
-        lateralCentre = THREE.MathUtils.clamp(
-          lateralCentre, -clearWidth / 2 + half, clearWidth / 2 - half
-        );
-        addStone(course, block, blocks, lateralCentre, blockWidth);
+      const usable = clearWidth - joint * 2;
+      const widths = course === 0
+        ? [usable / 3, usable / 3, usable / 3]
+        : [usable / 4, usable / 2, usable / 4];
+      let cursor = -clearWidth / 2;
+      for (let block = 0; block < widths.length; block++) {
+        const blockWidth = widths[block];
+        const lateralCentre = cursor + blockWidth / 2;
+        addStone(course, block, widths.length, lateralCentre, blockWidth);
+        cursor += blockWidth + joint;
       }
     }
   };
