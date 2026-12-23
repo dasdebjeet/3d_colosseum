@@ -1659,7 +1659,11 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
 
 
 
-const ATTIC_HEIGHT = 12;
+// Storey 3 of the inner wall ends at the same absolute bearing level as
+// the outer wall's third arcade crown (24 m parent offset + 13 m local top).
+// Preserve the inner wall's existing base datum and reduce only this storey's
+// height to meet that shared elevation.
+const ATTIC_HEIGHT = PANEL_BOTTOM + STOREY_HEIGHT * 3 - ATTIC_WALL_BOTTOM;
 const SECOND_STOREY_TOP_COURSE_EXTRA_HEIGHT = 0.8;
 const SECOND_STOREY_COMBINED_PADDING_HEIGHT = SECOND_STOREY_PADDING_HEIGHT + SECOND_STOREY_TOP_COURSE_EXTRA_HEIGHT;
 const ATTIC_WALL_BOTTOM = PANEL_BOTTOM + STOREY_HEIGHT * 2 + SECOND_STOREY_COMBINED_PADDING_HEIGHT;
