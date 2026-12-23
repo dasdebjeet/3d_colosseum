@@ -431,22 +431,23 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   }
 
   // Continuous travertine cap slabs unite the tops of the attic piers.
-  // Each tangent-plane segment overlaps its neighbours slightly so the
-  // curved north elevation reads as one unbroken horizontal bearing course.
-  for (const angle of moduleAngles) {
+  // Use the HALF-BAY pier register (not the wall-module register) so every
+  // segment is centred directly over a Corinthian pilaster. Generous overlap
+  // bridges the changing tangent planes around the elliptical north elevation.
+  for (const angle of pierAngles) {
     const frame = makeFrame(angle);
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
-    const slabWidth = tangentRadius * step + 0.14;
+    const slabWidth = tangentRadius * step + 0.72;
     const slabY = height - 0.54;
     const slabFace = -depth / 2 - 0.22;
     addOrientedBox("Outer attic | continuous Corinthian pier-top cap slab", frame, 0, slabY,
       slabFace, slabWidth, 0.30, 0.44, trim);
-    // Fine upper and lower arrises give the continuous slab a dressed,
-    // moulded finish while keeping its top surface level and uninterrupted.
+    // Matching moulded fillets use the same extended footprint so their
+    // joints cannot open up where the cap-slab segments meet on the curve.
     addOrientedBox("Outer attic | continuous pier-cap lower fillet", frame, 0, slabY - 0.125,
-      slabFace - 0.035, slabWidth + 0.035, 0.045, 0.50, stone);
+      slabFace - 0.035, slabWidth + 0.16, 0.045, 0.50, stone);
     addOrientedBox("Outer attic | continuous pier-cap upper fillet", frame, 0, slabY + 0.125,
-      slabFace - 0.035, slabWidth + 0.035, 0.045, 0.50, stone);
+      slabFace - 0.035, slabWidth + 0.16, 0.045, 0.50, stone);
   }
 
   // A continuous projecting plinth supports the flattened pilaster order.
