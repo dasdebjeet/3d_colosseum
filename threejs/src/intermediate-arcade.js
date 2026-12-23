@@ -621,9 +621,7 @@ export function buildNorthernThirdStoreyPaving(parent, materials, receivingDatum
     const bayStart = startAngle + bay * WALL_BAY_ANGLE;
     const bayEnd = Math.min(endAngle, bayStart + WALL_BAY_ANGLE);
     for (let course = 0; course < radialCourses; course++) {
-      const stagger = course % 2 ? 0.5 : 0;
       for (let block = 0; block < blocksPerBay; block++) {
-        const blockIndex = block + stagger;
         const a0 = bayStart + (bayEnd - bayStart) * block / blocksPerBay;
         const a1 = bayStart + (bayEnd - bayStart) * (block + 1) / blocksPerBay;
         const angle = (a0 + a1) * 0.5;
@@ -641,7 +639,7 @@ export function buildNorthernThirdStoreyPaving(parent, materials, receivingDatum
           stripOuterRx * Math.cos(angle), stripTop - stripThickness / 2,
           stripOuterRy * Math.sin(angle)
         ).addScaledVector(inward, radialCentre);
-        dummy.position.copy(centre).addScaledVector(tangent, course % 2 ? 0.025 : -0.025);
+        dummy.position.copy(centre).addScaledVector(tangent, course % 2 ? arcLength * 0.5 : 0);
         dummy.quaternion.copy(rotation);
         dummy.scale.set(tileLength, stripThickness, courseWidth - joint);
         dummy.updateMatrix();
