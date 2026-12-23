@@ -355,8 +355,10 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     // double crown of acanthus foliage and a central floral finial. Do not
     // use the large paired Ionic volutes of a later Composite capital.
     for (const row of [
-      { y: height - 0.91, width: pilasterWidth * 0.27, leafHeight: 0.25 },
-      { y: height - 0.72, width: pilasterWidth * 0.23, leafHeight: 0.22 }
+      // Broad lower acanthus leaves establish the Corinthian crown silhouette;
+      // the smaller upper tier fills the capital beneath its projecting abacus.
+      { y: height - 0.91, width: pilasterWidth * 0.46, leafHeight: 0.42 },
+      { y: height - 0.69, width: pilasterWidth * 0.39, leafHeight: 0.36 }
     ]) {
       for (const leaf of [
         { x: -pilasterWidth * 0.30, rotation: -0.42 },
@@ -377,8 +379,8 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     }
     // Enlarge and lower the floral rosette so it reads clearly on the
     // visible face of the capital, immediately beneath the abacus.
-    addCorinthianFlower(frame, 0, height - 0.82, -depth / 2 - 0.78,
-      Math.min(0.34, pilasterWidth * 0.44));
+    addCorinthianFlower(frame, 0, height - 0.80, -depth / 2 - 0.80,
+      Math.min(0.46, pilasterWidth * 0.44));
     addOrientedBox("Outer attic | Corinthian pilaster base", frame, 0, 0.42,
       -depth / 2 - 0.21, pilasterWidth + 0.26, 0.30, 0.42, trim);
 
