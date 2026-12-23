@@ -1,9 +1,10 @@
 import { buildInnerWallFirstStorey } from "./inner-wall-foundation.js";
 
-// The monumental outer wall starts from the exact finished inner-wall
-// first-storey assembly. Its source 210° arc is rotated with the shared
-// outerFacade parent, placing the complete wall on project north (+Z).
+// Both outer-wall levels share the exact first-storey ellipse and bay register.
+// The source 210-degree arc is rotated by the outerFacade parent so it faces
+// project north (+Z); the southern loss sector remains excluded.
 const SURVIVING_ARC = Object.freeze([165, 375]);
+const STOREY_HEIGHT = 12;
 
 export function buildOuterFacadeFirstStorey(parent, materials, receivingDatum) {
   const rx = receivingDatum.rx + 19.5;
@@ -23,4 +24,41 @@ export function buildOuterFacadeFirstStorey(parent, materials, receivingDatum) {
   });
   wall.userData.orientationCorrection = "inherits 180-degree outerFacade parent rotation; complete 210-degree arc faces project north (+Z)";
   return wall;
+}
+
+export function buildOuterFacadeSecondStorey(parent, materials, receivingDatum) {
+  const rx = receivingDatum.rx + 19.5;
+  const ry = receivingDatum.ry + 19.5;
+  const level = new (parent.constructor)();
+  level.name = "Outer wall | monumental second arcade | Ionic order | north only";
+  level.position.y = STOREY_HEIGHT;
+  level.userData = {
+    storey: 2,
+    datum: "12 m above the first-storey base datum",
+    structuralAlignment: "same ellipse, 80-bay register and pier centrelines as storey 1",
+    entranceTreatment: "three regular upper arches over each wide lower entrance; intermediate piers bear above the lower entrance shoulders",
+    architecturalOrder: "Ionic",
+    survivingArcDegrees: SURVIVING_ARC,
+    southernSector: "excluded; no second-storey geometry generated"
+  };
+
+  parent.add(level);
+  const arcade = buildInnerWallFirstStorey(level, materials, rx, ry, {
+    name: "Outer wall | second-storey Ionic arcade",
+    survivingArc: SURVIVING_ARC,
+    materialStyle: "outer-facade",
+    columnOrder: "ionic",
+    columnLabel: "Outer wall | Ionic second order",
+    pierWidth: 2.4,
+    profiledOuterFace: true,
+    continuousBearingCourse: true,
+    useStandardArchesAtEntrances: true,
+    restoreEntranceIntermediatePiers: true,
+    springerReveal: 0.02,
+    standardOpeningRatio: 0.52,
+    storeyLabel: "outer-second-storey"
+  });
+  arcade.userData.stage = "storey 2";
+  arcade.userData.architecturalOrder = "Ionic";
+  return level;
 }
