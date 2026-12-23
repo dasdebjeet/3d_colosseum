@@ -491,6 +491,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
       ? "one combined continuous northern second-storey cross-vault assembly spanning both annular passages; every upper-storey arch is served by an individual one-bay groin vault, including the three regular arches over each stair portal"
       : "one combined continuous northern first-storey cross-vault assembly spanning inner-to-middle and middle-to-outer passages: three surviving cardinal three-bay stair-portal vaults plus one small one-bay vault at every remaining doorway in each passage; both passages are merged into one shell geometry and one upper masonry geometry",
     storey,
+    verticalOffset,
     shellThickness: WEB_THICKNESS,
     bearingOverlapPerSide: BEARING_OVERLAP,
     lateralJunctionOverlapDegrees: 0,
@@ -502,8 +503,10 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
       .map(axis => (axis % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2)),
     mainDoorwayVaultCount: isSecondStorey ? 0 : stairVaults.length,
     stairPassageCount: isSecondStorey ? survivingStairAxes.length : stairVaults.length,
-    stairPortalBayVaultCount: isSecondStorey ? smallVaults.filter(item => item && false).length : 0,
-    smallPassageCount: smallVaults.length,
+    stairPortalBayVaultCount: isSecondStorey ? moduleMetadata.filter(item => item.passageType === "stair-portal-bay").length : 0,
+    smallPassageCount: isSecondStorey
+      ? moduleMetadata.filter(item => item.passageType === "small-vomitorium").length
+      : smallVaults.length,
     northernSurvivingArcDegrees: [165, 375],
     excludedSouthernStairAxisDegrees: 90,
     lateralModulesMeetAtCorridorMidspan: true,
