@@ -185,19 +185,11 @@ export function buildNorthernUpperDeckRooms(parent, materials, receivingDatum) {
     side: "north only"
   };
   group.add(deckBase);
-  for (let i = 0; i < BAY_COUNT; i++) {
-      const angle = angles[i];
-      addBox(`Storey 3 base | ${course.label} | northern bay ${i + 1}`,
-        angle, centreRx, centreRy, centreY,
-        spanAt(angle) + 0.12, course.height, course.depth, course.material);
-    }
-    baseY += course.height;
-  }
+
   for (let i = 0; i < BAY_COUNT; i++) {
     const angle = angles[i];
     const span = spanAt(angle) + 0.12;
-    // Narrow slabs are tangent-aligned and meet at the bay edges to form
-      BASE_Y - 0.16, span, 0.32, ROOM_DEPTH, secondary);
+    // The continuous Storey 2-style bearing base is the lower gallery floor.
     addBox(`Gallery | upper floor bay ${i + 1}`, angle, centreRx, centreRy,
       BASE_Y + LOWER_HEIGHT - 0.12, span, 0.28, ROOM_DEPTH, trim);
     addBox(`Gallery | roof bay ${i + 1}`, angle, centreRx, centreRy,
@@ -205,11 +197,7 @@ export function buildNorthernUpperDeckRooms(parent, materials, receivingDatum) {
 
     addLowerArch(i, angle, outerFaceRx, outerFaceRy, "outer-wall side");
     addLowerArch(i, angle, innerFaceRx, innerFaceRy, "middle-wall side");
-    // Both long sides of the lower gallery are pierced with matching arches;
-    // the openings connect directly to the facing middle- and outer-wall bays.
-    // The upper chamber remains a single enclosed room above the gallery.
-    // The upper room is one continuous enclosed chamber above the lower
-    // gallery; unlike the lower storey it has no repeated doorway openings.
+    // Matching openings connect to the facing middle- and outer-wall bays.
     addBox(`Upper room | outer wall bay ${i + 1}`, angle,
       outerFaceRx, outerFaceRy, BASE_Y + LOWER_HEIGHT + UPPER_HEIGHT / 2,
       span + 0.10, UPPER_HEIGHT, PANEL_DEPTH, stone);
