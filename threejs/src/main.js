@@ -932,8 +932,9 @@ function site() {
   buildFirstStoreyAnnularVaults(structuralVaults, mats, OUTER_RECEIVING_DATUM);
   middleOuterCrossVault = new THREE.Group();
   middleOuterCrossVault.name = "Both storeys | connected northern radial cross-vaults";
-  middleOuterCrossVault.add(buildFirstStoreyRadialVaultWebs(structural, mats, OUTER_RECEIVING_DATUM));
-  middleOuterCrossVault.add(buildFirstStoreyRadialVaultWebs(structural, mats, OUTER_RECEIVING_DATUM, { storey: 2, verticalOffset: 12 }));
+  structural.add(middleOuterCrossVault);
+  buildFirstStoreyRadialVaultWebs(middleOuterCrossVault, mats, OUTER_RECEIVING_DATUM);
+  buildFirstStoreyRadialVaultWebs(middleOuterCrossVault, mats, OUTER_RECEIVING_DATUM, { storey: 2, verticalOffset: 12 });
   buildOuterFacadeFirstStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
   buildOuterFacadeSecondStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
   // The source 210° surviving arc faces -Z. The shared outerFacade parent
