@@ -932,7 +932,8 @@ function site() {
   buildNorthernThirdStoreyPaving(middleWall, mats, OUTER_RECEIVING_DATUM);
   // Room 1 is a single continuous northern enclosure with matching arched openings on all four faces.
   buildNorthernRoomOne(architecture, mats, OUTER_RECEIVING_DATUM);
-  // Room 2 is a 6 m high north-only open enclosure, carried by Room 1.\n  buildNorthernRoomTwo(architecture, mats, OUTER_RECEIVING_DATUM);
+  // Room 2 is a 6 m high north-only open enclosure, carried by Room 1.
+  buildNorthernRoomTwo(architecture, mats, OUTER_RECEIVING_DATUM);
   // Storey 3 middle-wall masonry is intentionally omitted; Storeys 1 and 2 remain.
   // Keep both annular corridors open and complete their radial circulation
   // with continuous groin cross-vaults between inner-middle and middle-outer
