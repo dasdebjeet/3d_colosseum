@@ -1,0 +1,194 @@
+import * as THREE from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { WALL_BAY_ANGLE, WALL_REGISTER } from "./wall-geometry-register.js";
+import { getFirstStoreySmallPassageArchProfile } from "./inner-wall-foundation.js";
+
+const BAY_COUNT = 13;
+const FIRST_NORTH_BAY = 54;
+const BASE_Y = 25.0;
+const WALL_HEIGHT = 6.0;
+const WALL_DEPTH = 0.48;
+const ROOF_THICKNESS = 0.34;
+
+/**
+ * Room 1: one continuous northern masonry enclosure with thirteen matching
+ * arched openings on each long face, one matching opening in each end face,
+ * and a single uninterrupted roof slab. No internal partitions or floor slab.
+ */
+export function buildNorthernRoomOne(parent, materials, receivingDatum) {
+  const group = new THREE.Group();
+  group.name = "Northern upper deck | Room 1 | continuous four-sided arched enclosure";
+  // The source bay range 54–66 maps to the northern side with this correction.
+  // Keep this group a sibling of outerFacade under the unrotated architecture root.
+  group.rotation.y = Math.PI;
+  parent.add(group);
+
+  const outerRx = receivingDatum.rx + 19.5;
+  const outerRy = receivingDatum.ry + 19.5;
+  const roomDepth = 9.0 - WALL_REGISTER.wallDepth;
+  const outerFaceRx = outerRx - WALL_REGISTER.wallDepth / 2;
+  const outerFaceRy = outerRy - WALL_REGISTER.wallDepth / 2;
+  const innerFaceRx = outerFaceRx - roomDepth;
+  const innerFaceRy = outerFaceRy - roomDepth;
+  const centreRx = (outerFaceRx + innerFaceRx) / 2;
+  const centreRy = (outerFaceRy + innerFaceRy) / 2;
+  const angles = Array.from({ length: BAY_COUNT }, (_, i) => (FIRST_NORTH_BAY + i) * WALL_BAY_ANGLE);
+  const firstEdge = (FIRST_NORTH_BAY - 0.5) * WALL_BAY_ANGLE;
+  const lastEdge = (FIRST_NORTH_BAY + BAY_COUNT - 0.5) * WALL_BAY_ANGLE;
+
+  const masonry = materials.pale.clone();
+  masonry.color.set(0x969b96);
+  masonry.roughness = 0.96;
+  masonry.side = THREE.DoubleSide;
+  const roofMaterial = materials.tufa.clone();
+  roofMaterial.color.set(0x858b86);
+  roofMaterial.roughness = 0.98;
+
+  const point = (rx, ry, angle) => new THREE.Vector3(rx * Math.cos(angle), 0, ry * Math.sin(angle));
+  const up = new THREE.Vector3(0, 1, 0);
+  const wallGeometries = [];
+
+  function archedWallPanel(width, centre, xAxis, zAxis, openingWidth, spring, rise, label) {
+    const half = openingWidth / 2;
+    const shape = new THREE.Shape();
+    shape.moveTo(-width / 2, 0);
+    shape.lineTo(width / 2, 0);
+    shape.lineTo(width / 2, WALL_HEIGHT);
+    shape.lineTo(-width / 2, WALL_HEIGHT);
+    shape.closePath();
+
+    const aperture = new THREE.Path();
+    aperture.moveTo(-half, 0);
+    aperture.lineTo(-half, spring);
+    for (let step = 0; step <= 48; step++) {
+      const a = Math.PI - step * Math.PI / 48;
+      aperture.lineTo(half * Math.cos(a), spring + rise * Math.sin(a));
+    }
+    aperture.lineTo(half, 0);
+    aperture.closePath();
+    shape.holes.push(aperture);
+
+    const geometry = new THREE.ExtrudeGeometry(shape, {
+      depth: WALL_DEPTH,
+      bevelEnabled: false,
+      curveSegments: 48,
+      steps: 1
+    });
+    geometry.translate(0, BASE_Y, -WALL_DEPTH / 2);
+    const basis = new THREE.Matrix4().makeBasis(xAxis, up, zAxis);
+    geometry.applyMatrix4(basis);
+    geometry.translate(centre.x, 0, centre.z);
+    geometry.computeVertexNormals();
+    geometry.computeBoundingSphere();
+    geometry.userData = { label };
+    wallGeometries.push(geometry);
+  }
+
+  // Both long faces use the exact Storey 2 outer-wall one-bay arch profile.
+  for (let i = 0; i < BAY_COUNT; i++) {
+    const angle = angles[i];
+    const profile = getFirstStoreySmallPassageArchProfile(
+      outerRx, outerRy, angle,
+      { standardOpeningRatio: 0.52, continuousBearingCourse: true }
+    );
+    const tangent = new THREE.Vector3(
+      -outerRx * Math.sin(angle), 0, outerRy * Math.cos(angle)
+    ).normalize();
+    const inward = new THREE.Vector3(-Math.cos(angle), 0, -Math.sin(angle)).normalize();
+    const width = profile.span + 0.12;
+    const spring = profile.springY - 1.0;
+    const rise = profile.rise;
+
+    const outerCentre = point(outerFaceRx, outerFaceRy, angle);
+    archedWallPanel(width, outerCentre, tangent, inward,
+      profile.openingWidth, spring, rise, `outer face bay ${i + 1}`);
+
+    const innerCentre = point(innerFaceRx, innerFaceRy, angle);
+    archedWallPanel(width, innerCentre, tangent, inward,
+      profile.openingWidth, spring, rise, `middle face bay ${i + 1}`);
+  }
+
+  // The two end faces close the enclosure continuously. Their clear openings
+  // use the same width, spring height and rise as the long-side doorways.
+  for (const [endName, angle] of [["left", firstEdge], ["right", lastEdge]]) {
+    const profile = getFirstStoreySmallPassageArchProfile(
+      outerRx, outerRy, angle,
+      { standardOpeningRatio: 0.52, continuousBearingCourse: true }
+    );
+    const radial = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle)).normalize();
+    const tangent = new THREE.Vector3(-Math.sin(angle), 0, Math.cos(angle)).normalize();
+    const centre = point(centreRx, centreRy, angle);
+    archedWallPanel(roomDepth + 0.12, centre, radial, tangent,
+      profile.openingWidth, profile.springY - 1.0, profile.rise,
+      `${endName} end face`);
+  }
+
+  // Merge all four faces into one mesh: no separately placed arch blocks,
+  // detached jambs, piers, partitions, or bay-by-bay wall objects.
+  const continuousWalls = mergeGeometries(wallGeometries, false);
+  for (const geometry of wallGeometries) geometry.dispose();
+  continuousWalls.computeVertexNormals();
+  continuousWalls.computeBoundingSphere();
+  const wallMesh = new THREE.Mesh(continuousWalls, masonry);
+  wallMesh.name = "Room 1 | single continuous masonry body | 28 long-side arches + 2 end arches";
+  wallMesh.castShadow = true;
+  wallMesh.receiveShadow = true;
+  wallMesh.userData = {
+    construction: "one merged continuous four-sided arched masonry body",
+    longSideDoorways: 13,
+    endDoorways: 2,
+    openingProfile: "copied from outer Storey 2 one-bay arched doorway",
+    clearThroughOpenings: true,
+    internalPartitions: 0
+  };
+  group.add(wallMesh);
+
+  // One continuous curved slab spans the complete footprint and all 13 bays.
+  const roofShape = new THREE.Shape();
+  const segments = BAY_COUNT * 16;
+  for (let i = 0; i <= segments; i++) {
+    const angle = firstEdge + (lastEdge - firstEdge) * i / segments;
+    const x = outerFaceRx * Math.cos(angle);
+    const z = outerFaceRy * Math.sin(angle);
+    if (i === 0) roofShape.moveTo(x, z);
+    else roofShape.lineTo(x, z);
+  }
+  for (let i = segments; i >= 0; i--) {
+    const angle = firstEdge + (lastEdge - firstEdge) * i / segments;
+    roofShape.lineTo(innerFaceRx * Math.cos(angle), innerFaceRy * Math.sin(angle));
+  }
+  roofShape.closePath();
+  const roofGeometry = new THREE.ExtrudeGeometry(roofShape, {
+    depth: ROOF_THICKNESS,
+    bevelEnabled: false,
+    curveSegments: segments,
+    steps: 1
+  });
+  roofGeometry.rotateX(Math.PI / 2);
+  const roof = new THREE.Mesh(roofGeometry, roofMaterial);
+  roof.name = "Room 1 | one uninterrupted continuous roof slab";
+  roof.position.y = BASE_Y + WALL_HEIGHT;
+  roof.castShadow = true;
+  roof.receiveShadow = true;
+  roof.userData = {
+    construction: "single continuous extruded curved slab",
+    thickness: ROOF_THICKNESS,
+    spansAllThirteenBays: true
+  };
+  group.add(roof);
+
+  group.userData = {
+    side: "north only",
+    baseY: BASE_Y,
+    wallHeight: WALL_HEIGHT,
+    radialDepth: roomDepth,
+    longSideDoorwaysPerFace: BAY_COUNT,
+    endDoorways: 2,
+    totalDoorways: BAY_COUNT * 2 + 2,
+    continuousMasonryBody: true,
+    continuousRoofSlab: true,
+    floor: "uses the existing Storey 3 deck; no additional floor slab",
+    southernGeometryChanged: false
+  };
+  return group;
+}
