@@ -435,55 +435,84 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   // curved wall, even when their ends overlap; a swept mesh has no bay joints.
   const addContinuousCurvedCourse = (name, y, courseHeight, faceOffset, radialDepth, material) => {
     const segments = 280;
-    const positions = [];
-    const pushQuad = (a, b, c, d) => {
-      positions.push(...a, ...b, ...c, ...a, ...c, ...d);
-    };
+    const course = new THREE.Group();
+    course.name = name;
     const sectionPoint = (angle, radialOffset, verticalOffset) => {
       const frame = makeFrame(angle);
       const p = frame.point.clone()
         .addScaledVector(frame.inward, faceOffset + radialOffset);
-      return [p.x, y + verticalOffset, p.z];
+      return new THREE.Vector3(p.x, y + verticalOffset, p.z);
     };
-    for (let i = 0; i < segments; i++) {
-      const a0 = start + (end - start) * i / segments;
-      const a1 = start + (end - start) * (i + 1) / segments;
-      const innerBottom0 = sectionPoint(a0, radialDepth / 2, -courseHeight / 2);
-      const outerBottom0 = sectionPoint(a0, -radialDepth / 2, -courseHeight / 2);
-      const innerTop0 = sectionPoint(a0, radialDepth / 2, courseHeight / 2);
-      const outerTop0 = sectionPoint(a0, -radialDepth / 2, courseHeight / 2);
-      const innerBottom1 = sectionPoint(a1, radialDepth / 2, -courseHeight / 2);
-      const outerBottom1 = sectionPoint(a1, -radialDepth / 2, -courseHeight / 2);
-      const innerTop1 = sectionPoint(a1, radialDepth / 2, courseHeight / 2);
-      const outerTop1 = sectionPoint(a1, -radialDepth / 2, courseHeight / 2);
-      pushQuad(innerTop0, outerTop0, outerTop1, innerTop1);
-      pushQuad(innerBottom0, innerBottom1, outerBottom1, outerBottom0);
-      pushQuad(outerBottom0, outerBottom1, outerTop1, outerTop0);
-      pushQuad(innerBottom0, innerTop0, innerTop1, innerBottom1);
-    }
-    // Close both ends of the north-only run; the southern sector is not built.
-    const startInnerBottom = sectionPoint(start, radialDepth / 2, -courseHeight / 2);
-    const startOuterBottom = sectionPoint(start, -radialDepth / 2, -courseHeight / 2);
-    const startInnerTop = sectionPoint(start, radialDepth / 2, courseHeight / 2);
-    const startOuterTop = sectionPoint(start, -radialDepth / 2, courseHeight / 2);
-    const endInnerBottom = sectionPoint(end, radialDepth / 2, -courseHeight / 2);
-    const endOuterBottom = sectionPoint(end, -radialDepth / 2, -courseHeight / 2);
-    const endInnerTop = sectionPoint(end, radialDepth / 2, courseHeight / 2);
-    const endOuterTop = sectionPoint(end, -radialDepth / 2, courseHeight / 2);
-    pushQuad(startInnerBottom, startOuterBottom, startOuterTop, startInnerTop);
-    pushQuad(endInnerBottom, endInnerTop, endOuterTop, endOuterBottom);
-
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-    geometry.computeVertexNormals();
-    const courseMaterial = material.clone();
-    courseMaterial.side = THREE.DoubleSide;
-    const mesh = new THREE.Mesh(geometry, courseMaterial);
-    mesh.name = name;
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    level.add(mesh);
-    return mesh;
+    // Build each longitudinal face as an indexed strip. Shared vertices
+    // between adjacent samples let Three.js calculate continuous normals;
+    // the previous triangle soup gave every segment a hard lighting seam.
+    const addStrip = (suffix, samplePair) => {
+      const positions = [];
+      const indices = [];
+      for (let i = 0; i <= segments; i++) {
+        const angle = start + (end - start) * i / segments;
+        const [a, b] = samplePair(angle);
+        positions.push(a.x, a.y, a.z, b.x, b.y, b.z);
+        if (i < segments) {
+          const v = i * 2;
+          indices.push(v, v + 2, v + 3, v, v + 3, v + 1);
+        }
+      }
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+      geometry.setIndex(indices);
+      geometry.computeVertexNormals();
+      const stripMaterial = material.clone();
+      stripMaterial.side = THREE.DoubleSide;
+      const mesh = new THREE.Mesh(geometry, stripMaterial);
+      mesh.name = name + " | " + suffix;
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      course.add(mesh);
+    };
+    const halfDepth = radialDepth / 2;
+    const halfHeight = courseHeight / 2;
+    addStrip("upper continuous face", angle => [
+      sectionPoint(angle, halfDepth, halfHeight),
+      sectionPoint(angle, -halfDepth, halfHeight)
+    ]);
+    addStrip("lower continuous face", angle => [
+      sectionPoint(angle, -halfDepth, -halfHeight),
+      sectionPoint(angle, halfDepth, -halfHeight)
+    ]);
+    addStrip("outer continuous face", angle => [
+      sectionPoint(angle, -halfDepth, -halfHeight),
+      sectionPoint(angle, -halfDepth, halfHeight)
+    ]);
+    addStrip("inner continuous face", angle => [
+      sectionPoint(angle, halfDepth, halfHeight),
+      sectionPoint(angle, halfDepth, -halfHeight)
+    ]);
+    const addEndCap = (angle, suffix, reverse = false) => {
+      const points = [
+        sectionPoint(angle, -halfDepth, -halfHeight),
+        sectionPoint(angle, halfDepth, -halfHeight),
+        sectionPoint(angle, halfDepth, halfHeight),
+        sectionPoint(angle, -halfDepth, halfHeight)
+      ];
+      const ordered = reverse ? [points[0], points[3], points[2], points[1]] : points;
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute("position", new THREE.Float32BufferAttribute(
+        ordered.flatMap(point => [point.x, point.y, point.z]), 3));
+      geometry.setIndex([0, 1, 2, 0, 2, 3]);
+      geometry.computeVertexNormals();
+      const capMaterial = material.clone();
+      capMaterial.side = THREE.DoubleSide;
+      const cap = new THREE.Mesh(geometry, capMaterial);
+      cap.name = name + " | " + suffix;
+      cap.castShadow = true;
+      cap.receiveShadow = true;
+      course.add(cap);
+    };
+    addEndCap(start, "closed north-west end");
+    addEndCap(end, "closed north-east end", true);
+    level.add(course);
+    return course;
   };
   const slabY = height - 0.54;
   const slabFace = -depth / 2 - 0.22;
