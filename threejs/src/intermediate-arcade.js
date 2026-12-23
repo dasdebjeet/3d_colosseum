@@ -183,49 +183,57 @@ function buildAnnularStonePavers(group, name, innerRx, innerRy, outerRx, outerRy
 
 
 
-function buildRadialPassageThresholds(middleWallGroup, materials, receivingDatum) {
-  // The wall builder already supplies the full-depth jamb panels, dressed
-  // imposts and archivolts. These threshold stones finish their floor-level
-  // returns without adding anything inside the clear doorway width.
-  // Every ordinary one-bay arch in the middle wall is a small doorway,
-  // not just the two named vomitoria. Build a matching sill beneath each
-  // surviving standard arch, while leaving the three-bay stair portals to
-  // their existing larger thresholds.
-  const entranceBaySet = new Set();
-  for (const axis of DOORWAY_AXES) {
-    const centreBay = Math.round(axis / WALL_BAY_ANGLE) % WALL_REGISTER.bays;
-    for (const offset of [-1, 0, 1]) {
-      entranceBaySet.add((centreBay + offset + WALL_REGISTER.bays) % WALL_REGISTER.bays);
-    }
-  }
-  const smallAxes = Array.from({ length: WALL_REGISTER.bays }, (_, bay) => bay * WALL_BAY_ANGLE)
-    .filter((axis, bay) => !entranceBaySet.has(bay) && !isInSouthernLossSector(axis));
-  const passages = [
-    ...DOORWAY_AXES.map((axis, index) => ({
+function buildRadialPassageThresholds(middleWallGroup, materials, receivingDatum, options = {}) {
+  const storey = options.storey ?? 1;
+  const isSecondStorey = storey === 2;
+  // Storey 1 retains its broad cardinal portal sills. Storey 2 has three
+  // separate one-bay arches at each stair portal, so every surviving upper
+  // bay receives its own threshold stone and the intermediate piers stay clear.
+  let passages;
+  if (isSecondStorey) {
+    const upperAxes = Array.from({ length: WALL_REGISTER.bays }, (_, bay) => bay * WALL_BAY_ANGLE)
+      .filter(axis => {
+        const arcAxis = axis < THREE.MathUtils.degToRad(165) ? axis + Math.PI * 2 : axis;
+        return arcAxis >= THREE.MathUtils.degToRad(165) - 1e-6 &&
+          arcAxis <= THREE.MathUtils.degToRad(375) + 1e-6;
+      });
+    passages = upperAxes.map((axis, index) => ({
       axis,
-      label: `cardinal entrance ${index + 1}`,
-      inner: getFirstStoreyCardinalEntranceArchProfile(
-        receivingDatum.rx + 10.5, receivingDatum.ry + 10.5, axis,
-        { continuousBearingCourse: true }
-      ),
-      outer: getFirstStoreyCardinalEntranceArchProfile(
-        receivingDatum.rx + 19.5, receivingDatum.ry + 19.5, axis,
-        { continuousBearingCourse: true }
-      )
-    })),
-    ...smallAxes.map((axis, index) => ({
-      axis,
-      label: `small vomitorium ${index + 1}`,
+      label: `upper one-bay opening ${index + 1}`,
       inner: getFirstStoreySmallPassageArchProfile(
         receivingDatum.rx + 10.5, receivingDatum.ry + 10.5, axis,
         { standardOpeningRatio: 0.64, continuousBearingCourse: true }
-      ),
-      outer: getFirstStoreySmallPassageArchProfile(
-        receivingDatum.rx + 19.5, receivingDatum.ry + 19.5, axis,
-        { standardOpeningRatio: 0.52, continuousBearingCourse: true }
       )
-    }))
-  ];
+    }));
+  } else {
+    const entranceBaySet = new Set();
+    for (const axis of DOORWAY_AXES) {
+      const centreBay = Math.round(axis / WALL_BAY_ANGLE) % WALL_REGISTER.bays;
+      for (const offset of [-1, 0, 1]) {
+        entranceBaySet.add((centreBay + offset + WALL_REGISTER.bays) % WALL_REGISTER.bays);
+      }
+    }
+    const smallAxes = Array.from({ length: WALL_REGISTER.bays }, (_, bay) => bay * WALL_BAY_ANGLE)
+      .filter((axis, bay) => !entranceBaySet.has(bay) && !isInSouthernLossSector(axis));
+    passages = [
+      ...DOORWAY_AXES.map((axis, index) => ({
+        axis,
+        label: `cardinal entrance ${index + 1}`,
+        inner: getFirstStoreyCardinalEntranceArchProfile(
+          receivingDatum.rx + 10.5, receivingDatum.ry + 10.5, axis,
+          { continuousBearingCourse: true }
+        )
+      })),
+      ...smallAxes.map((axis, index) => ({
+        axis,
+        label: `small vomitorium ${index + 1}`,
+        inner: getFirstStoreySmallPassageArchProfile(
+          receivingDatum.rx + 10.5, receivingDatum.ry + 10.5, axis,
+          { standardOpeningRatio: 0.64, continuousBearingCourse: true }
+        )
+      }))
+    ];
+  }
   const wallDepth = WALL_REGISTER.wallDepth;
   const thresholdHeight = 0.12;
   // Match the finished ashlar paving exactly: no proud lip or recessed step.
@@ -303,8 +311,8 @@ function buildRadialPassageThresholds(middleWallGroup, materials, receivingDatum
     // in a doorway that belongs to the collapsed side of the middle wall.
     if (isInSouthernLossSector(passage.axis)) continue;
 
-    // Keep sill stones beneath both surviving passage classes: the registered
-    // stair portals and the narrow one-bay vomitoria.
+    // Keep each sill inside its own arch opening. On Storey 2 this is critical:
+    // three individual sills sit between the two aligned intermediate piers.
     addThreshold(middleWallGroup, "middle wall", middleRx, middleRy, passage.axis,
       passage.inner.openingWidth, "outer corridor", passage.label);
   }
@@ -496,6 +504,9 @@ export function buildIntermediateArcadeSecondStorey(parent, materials, receiving
     outerWallRx - halfBearingDepth, outerWallRy - halfBearingDepth,
     pavingMaterial
   );
+
+  // Dress every upper doorway threshold flush with the corridor paving.
+  buildRadialPassageThresholds(level, materials, receivingDatum, { storey: 2 });
 
   const wall = buildInnerWallFirstStorey(level, materials, rx, ry, {
     name: "Middle wall | second-storey circulation arcade",
