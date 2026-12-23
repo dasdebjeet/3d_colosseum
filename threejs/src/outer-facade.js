@@ -175,6 +175,26 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     level.add(mesh);
     return mesh;
   };
+  const addAcanthusLeaf = (frame, x, y, z, width, height, rotation) => {
+    const shape = new THREE.Shape();
+    shape.moveTo(0, -height / 2);
+    shape.quadraticCurveTo(-width * 0.82, -height * 0.12, 0, height / 2);
+    shape.quadraticCurveTo(width * 0.82, -height * 0.12, 0, -height / 2);
+    const geometry = new THREE.ShapeGeometry(shape, 12);
+    geometry.rotateZ(rotation);
+    const leaf = new THREE.Mesh(geometry, trim);
+    leaf.name = "Outer attic | flattened Corinthian acanthus leaf";
+    const basis = new THREE.Matrix4().makeBasis(frame.tangent, new THREE.Vector3(0, 1, 0), frame.inward);
+    leaf.quaternion.setFromRotationMatrix(basis);
+    leaf.position.copy(frame.point)
+      .addScaledVector(frame.tangent, x)
+      .add(new THREE.Vector3(0, y, 0))
+      .addScaledVector(frame.inward, z);
+    leaf.castShadow = true;
+    leaf.receiveShadow = true;
+    level.add(leaf);
+    return leaf;
+  };
 
   // Lower arcade openings are centred on integer bay axes (i * 4.5°),
   // while their supporting piers sit on the half-bay axes ((i + 0.5) * 4.5°).
@@ -270,12 +290,15 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
       -depth / 2 - 0.22, pilasterWidth + 0.38, 0.30, 0.44, trim);
     addOrientedBox("Outer attic | Corinthian capital neck", frame, 0, height - 0.79,
       -depth / 2 - 0.20, pilasterWidth + 0.18, 0.22, 0.38, stone);
-    // Three restrained acanthus-leaf bosses give the flattened capital a
-    // Corinthian identity without projecting a full engaged half-column.
-    for (const leafX of [-0.24, 0, 0.24]) {
-      addOrientedDisc("Outer attic | Corinthian capital acanthus boss", frame,
-        leafX * (pilasterWidth / 0.78), height - 0.48,
-        -depth / 2 - 0.455, 0.105, 0.07, trim);
+    // Three pointed acanthus leaves articulate the shallow capital while
+    // keeping the order flattened against the curtain wall.
+    for (const leaf of [
+      { x: -pilasterWidth * 0.27, rotation: -0.34 },
+      { x: 0, rotation: 0 },
+      { x: pilasterWidth * 0.27, rotation: 0.34 }
+    ]) {
+      addAcanthusLeaf(frame, leaf.x, height - 0.55, -depth / 2 - 0.455,
+        pilasterWidth * 0.31, 0.30, leaf.rotation);
     }
     addOrientedBox("Outer attic | Corinthian pilaster base", frame, 0, 0.42,
       -depth / 2 - 0.21, pilasterWidth + 0.26, 0.30, 0.42, trim);
