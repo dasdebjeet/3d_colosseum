@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { buildInnerWallFirstStorey } from "./inner-wall-foundation.js";
+import { WALL_BAY_ANGLE, WALL_REGISTER } from "./wall-geometry-register.js";
 
 // Both outer-wall levels share the exact first-storey ellipse and bay register.
 // The source 210-degree arc is rotated by the outerFacade parent so it faces
@@ -115,7 +116,7 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   const depth = 4.2;
   const start = THREE.MathUtils.degToRad(165);
   const end = THREE.MathUtils.degToRad(375);
-  const step = (end - start) / 47; // exactly tessellate the 210-degree northern surviving arc
+  const step = WALL_BAY_ANGLE; // exact 4.5-degree register shared by the lower outer façade
   const level = new THREE.Group();
   level.name = "Outer wall | fourth-storey solid attic | north only";
   level.position.y = baseY;
@@ -159,11 +160,25 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     return mesh;
   };
 
-  // Each bay is a shallow curved-wall module. The short tangent width and
-  // common ellipse centreline keep the north arc visually continuous.
-  const bayCount = Math.round((end - start) / step);
-  for (let i = 0; i < bayCount; i++) {
-    const angle = start + (i + 0.5) * step;
+  // Lower arcade openings are centred on integer bay axes (i * 4.5°),
+  // while their supporting piers sit on the half-bay axes ((i + 0.5) * 4.5°).
+  // Keep those two registers separate: attic masonry panels occupy the bays,
+  // and attic pilasters sit directly above the piers.
+  const isNorthArcAngle = angle => {
+    const degrees = (angle * 180 / Math.PI % 360 + 360) % 360;
+    return degrees >= 165 || degrees <= 15;
+  };
+  const moduleAngles = [];
+  const pierAngles = [];
+  for (let i = 0; i < WALL_REGISTER.bays; i++) {
+    const moduleAngle = i * WALL_BAY_ANGLE;
+    const pierAngle = (i + 0.5) * WALL_BAY_ANGLE;
+    if (isNorthArcAngle(moduleAngle)) moduleAngles.push(moduleAngle);
+    if (isNorthArcAngle(pierAngle)) pierAngles.push(pierAngle);
+  }
+  const bayCount = moduleAngles.length;
+  for (let i = 0; i < moduleAngles.length; i++) {
+    const angle = moduleAngles[i];
     const frame = makeFrame(angle);
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
     const bayWidth = tangentRadius * step - 0.16;
@@ -205,8 +220,7 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
 
   // Flat pilasters mark the attic bay rhythm and align with the arcade
   // supports below. They remain shallow wall strips, not another column order.
-  for (let i = 0; i <= bayCount; i++) {
-    const angle = start + i * step;
+  for (const angle of pierAngles) {
     const frame = makeFrame(angle);
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
     const pilasterWidth = Math.min(0.78, tangentRadius * step * 0.13);
@@ -220,8 +234,7 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
 
   // Continuous cornice assembled as closely fitted curved bay stones. Its
   // two projecting courses form a strong cap above the solid attic wall.
-  for (let i = 0; i < bayCount; i++) {
-    const angle = start + (i + 0.5) * step;
+  for (const angle of moduleAngles) {
     const frame = makeFrame(angle);
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
     const bayWidth = tangentRadius * step + 0.04;
@@ -233,8 +246,8 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
 
   // Velarium mast sockets: small stone blocks at a restrained, regular
   // interval along the outer cornice, without adding speculative rooms.
-  for (let i = 2; i < bayCount; i += 4) {
-    const angle = start + (i + 0.5) * step;
+  for (let i = 2; i < pierAngles.length; i += 4) {
+    const angle = pierAngles[i];
     const frame = makeFrame(angle);
     addOrientedBox("Outer attic | velarium mast socket", frame, 0, height + 0.53,
       -depth / 2 - 0.22, 0.46, 0.42, 0.48, stone);
@@ -243,7 +256,9 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   }
 
   level.userData.generatedBays = bayCount;
-  level.userData.pilasterCount = bayCount + 1;
+  level.userData.pilasterCount = pierAngles.length;
+  level.userData.moduleRegister = "integer bay axes; opening/window/shield centres match the lower arcade openings";
+  level.userData.pilasterRegister = "half-bay axes; every attic pilaster aligns above a lower outer-arcade pier";
   level.userData.windowBays = Math.ceil(bayCount / 2);
   level.userData.shieldBays = Math.floor(bayCount / 2);
   return level;
