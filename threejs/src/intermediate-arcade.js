@@ -71,7 +71,6 @@ function annularCorridorFloor(group, name, outerRx, outerRy, innerRx, innerRy, m
   shape.closePath();
 
   const floorBottom = 0.72;
-  const floorTop = 1.0;
   const geometry = new THREE.ExtrudeGeometry(shape, {
     depth: floorTop - floorBottom,
     bevelEnabled: false,
@@ -251,7 +250,7 @@ function buildRadialPassageThresholds(middleWallGroup, materials, receivingDatum
     const totalDepth = wallDepth + 0.08;
     const courseDepth = totalDepth / 2;
     const joint = 0.018;
-    const addStone = (course, block, blocks, lateralCentre, blockWidth) => {
+    const addStone = (course, block, lateralCentre, blockWidth) => {
       const radial = (course === 0 ? -1 : 1) * courseDepth / 2;
       const centre = point.clone()
         .addScaledVector(tangent, lateralCentre)
@@ -294,7 +293,7 @@ function buildRadialPassageThresholds(middleWallGroup, materials, receivingDatum
       for (let block = 0; block < widths.length; block++) {
         const blockWidth = widths[block];
         const lateralCentre = cursor + blockWidth / 2;
-        addStone(course, block, widths.length, lateralCentre, blockWidth);
+        addStone(course, block, lateralCentre, blockWidth);
         cursor += blockWidth + joint;
       }
     }
