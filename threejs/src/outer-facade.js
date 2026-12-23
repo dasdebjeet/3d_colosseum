@@ -161,6 +161,42 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     level.add(mesh);
     return mesh;
   };
+
+  // The bay masonry is assembled from tangent-plane solids for accurate
+  // openings and exterior details. Add a continuous, smoothly curved inner
+  // facing over those solids so the arena-side wall follows the ellipse rather
+  // than exposing a sequence of flat panel facets.
+  const addCurvedInnerPatch = (name, angleStart, angleEnd, yBottom, yTop) => {
+    if (angleEnd - angleStart < 1e-5 || yTop - yBottom < 1e-5) return;
+    const angularSegments = Math.max(3, Math.ceil((angleEnd - angleStart) / (step / 24)));
+    const positions = [];
+    const normals = [];
+    const indices = [];
+    const innerOffset = depth / 2 + 0.018;
+    for (let i = 0; i <= angularSegments; i++) {
+      const angle = angleStart + (angleEnd - angleStart) * i / angularSegments;
+      const frame = makeFrame(angle);
+      const point = frame.point.clone().addScaledVector(frame.inward, innerOffset);
+      positions.push(point.x, yBottom, point.z, point.x, yTop, point.z);
+      normals.push(frame.inward.x, 0, frame.inward.z, frame.inward.x, 0, frame.inward.z);
+      if (i < angularSegments) {
+        const v = i * 2;
+        indices.push(v, v + 2, v + 3, v, v + 3, v + 1);
+      }
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+    geometry.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
+    geometry.setIndex(indices);
+    const innerMaterial = wall.clone();
+    innerMaterial.side = THREE.DoubleSide;
+    const mesh = new THREE.Mesh(geometry, innerMaterial);
+    mesh.name = name;
+    mesh.castShadow = false;
+    mesh.receiveShadow = true;
+    level.add(mesh);
+    return mesh;
+  };
   const addOrientedDisc = (name, frame, x, y, z, radius, thickness, material) => {
     const geometry = new THREE.CylinderGeometry(radius, radius, thickness, 24);
     geometry.rotateX(Math.PI / 2); // cylinder axis becomes the facade normal
@@ -367,6 +403,33 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
       addOrientedBox("Outer attic | staggered ashlar perpend", frame, x, (y0 + y1) / 2,
         faceZ, 0.022, y1 - y0, 0.012, jointMaterial);
     }
+  }
+
+  // Smooth arena-facing lining. Each bay shares the same elliptical
+  // surface, while the four patch regions around each square window preserve
+  // the true through-opening instead of placing a backing sheet across it.
+  for (let i = 0; i < moduleAngles.length; i++) {
+    const angle = moduleAngles[i];
+    const bayStart = Math.max(start, angle - step / 2);
+    const bayEnd = Math.min(end, angle + step / 2);
+    const frame = makeFrame(angle);
+    const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
+    const bayWidth = tangentRadius * step + 0.12;
+    const windowBay = i % 2 === 0;
+    if (!windowBay) {
+      addCurvedInnerPatch("Outer attic | continuous smooth inner ashlar face", bayStart, bayEnd, 0, height);
+      continue;
+    }
+    const openingWidth = Math.min(1.65, bayWidth * 0.275);
+    const openingBottom = 5.35;
+    const openingTop = 7.00;
+    const halfOpeningAngle = openingWidth / (2 * tangentRadius);
+    const openingStart = angle - halfOpeningAngle;
+    const openingEnd = angle + halfOpeningAngle;
+    addCurvedInnerPatch("Outer attic | inner window-bay left return", bayStart, openingStart, 0, height);
+    addCurvedInnerPatch("Outer attic | inner window-bay right return", openingEnd, bayEnd, 0, height);
+    addCurvedInnerPatch("Outer attic | inner window-bay lower return", openingStart, openingEnd, 0, openingBottom);
+    addCurvedInnerPatch("Outer attic | inner window-bay upper return", openingStart, openingEnd, openingTop, height);
   }
 
   // Flat pilasters mark the attic bay rhythm and align with the arcade
