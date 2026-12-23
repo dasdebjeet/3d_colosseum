@@ -434,9 +434,9 @@ try {
       v.outerWall.visible = false;
       v.camera.up.set(0, 1, 0);
       v.camera.fov = 48;
-      v.camera.position.set(20, 15.5, 103);
-      v.controls.target.set(8, 16.8, 81);
-      v.camera.lookAt(8, 16.8, 81);
+      v.camera.position.set(0, 15.5, 81);
+      v.controls.target.set(20, 17.0, 79);
+      v.camera.lookAt(20, 17.0, 79);
       v.controls.update(); v.camera.updateProjectionMatrix(); v.controls.dispatchEvent({ type: "change" });
     });
     await desktop.waitForTimeout(450);
@@ -449,9 +449,9 @@ try {
       v.middleWall.visible = true;
       v.outerWall.visible = true;
       v.camera.up.set(0, 1, 0);
-      v.camera.position.set(25, 15.5, 112);
-      v.controls.target.set(10, 16.8, 90);
-      v.camera.lookAt(10, 16.8, 90);
+      v.camera.position.set(0, 15.5, 90);
+      v.controls.target.set(20, 17.0, 88);
+      v.camera.lookAt(20, 17.0, 88);
       v.controls.update(); v.camera.updateProjectionMatrix(); v.controls.dispatchEvent({ type: "change" });
     });
     await desktop.waitForTimeout(450);
