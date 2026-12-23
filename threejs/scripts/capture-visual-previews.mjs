@@ -89,14 +89,13 @@ async function openPreview(page) {
   await page.goto(baseURL, { waitUntil: "domcontentloaded", timeout: 180000 });
   try {
     await page.waitForFunction(() => {
+      // The renderer may append its canvas before assigning its drawing
+      // buffer size or before the viewport layout settles. This gate only
+      // confirms that the canvas element exists; the capture API and loading
+      // overlay checks below are responsible for waiting for a ready scene.
       const canvas = document.querySelector("#viewport canvas");
-      if (!canvas) return false;
-      const rect = canvas.getBoundingClientRect();
-      const style = getComputedStyle(canvas);
-      return canvas.width > 0 && canvas.height > 0 &&
-        rect.width > 0 && rect.height > 0 &&
-        style.display !== "none" && style.visibility !== "hidden";
-    }, null, { timeout: 20000 });
+      return Boolean(canvas);
+    }, null, { timeout: 60000 });
   } catch (error) {
     const diagnostics = await page.evaluate(() => ({
       title: document.title,
