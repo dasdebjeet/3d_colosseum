@@ -15,6 +15,10 @@
 3. **Third floor — Corinthian columns.** Use a richly carved Corinthian capital dominated by layered acanthus leaves and smaller vegetal details, above a fluted shaft. The capital must be visibly more elaborate than the Ionic order.
 4. **Fourth floor — Corinthian pilasters.** Use flat, wall-attached Corinthian pilasters rather than free-standing columns. Their capitals must carry the Corinthian acanthus-leaf crown; continue the pilaster treatment across the attic wall, including blank masonry bays, as specified in the project.
 
+**Attic pier / pilaster specification — implementation detail:**
+
+Each fourth-storey supporting pier is expressed on the exterior as a full-height, flat Corinthian pilaster attached directly to the continuous attic masonry. The pilaster centreline must coincide with the half-bay centreline of the supporting pier below; its width must follow the supporting pier width rather than an arbitrary decorative spacing. Keep the shaft planar and wall-bound (never a free-standing column), with vertical flutes and restrained raised arrises. Give it a distinct moulded base seated on the continuous attic plinth, and a recognisable Corinthian capital: a neck, two compact tiers of carved acanthus leaves, a central floral rosette/finial, and a projecting abacus. The foliage and flower must read clearly from the exterior, while remaining proportionate to the 2.4 m pier. Do not substitute Ionic volutes or a Composite capital. Repeat this treatment consistently over every surviving north-side attic pier, including piers adjacent to blank ashlar bays; preserve all window openings and the continuous wall between them. This order assignment does not extend construction into the protected southern sector.
+
 **Modelling and review requirements:**
 - Apply the correct order to the correct storey throughout the exterior façade; do not interchange the second- and third-storey capitals.
 - Preserve the visual hierarchy in the source: Tuscan is simplest, Ionic is identified by volutes, Corinthian by acanthus foliage, and the attic repeats the Corinthian foliage in a flat pilaster form.
