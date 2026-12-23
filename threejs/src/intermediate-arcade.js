@@ -187,10 +187,19 @@ function buildRadialPassageThresholds(middleWallGroup, materials, receivingDatum
   // The wall builder already supplies the full-depth jamb panels, dressed
   // imposts and archivolts. These threshold stones finish their floor-level
   // returns without adding anything inside the clear doorway width.
-  const smallAxes = [
-    8 * WALL_BAY_ANGLE + Math.PI,
-    32 * WALL_BAY_ANGLE + Math.PI
-  ];
+  // Every ordinary one-bay arch in the middle wall is a small doorway,
+  // not just the two named vomitoria. Build a matching sill beneath each
+  // surviving standard arch, while leaving the three-bay stair portals to
+  // their existing larger thresholds.
+  const entranceBaySet = new Set();
+  for (const axis of DOORWAY_AXES) {
+    const centreBay = Math.round(axis / WALL_BAY_ANGLE) % WALL_REGISTER.bays;
+    for (const offset of [-1, 0, 1]) {
+      entranceBaySet.add((centreBay + offset + WALL_REGISTER.bays) % WALL_REGISTER.bays);
+    }
+  }
+  const smallAxes = Array.from({ length: WALL_REGISTER.bays }, (_, bay) => bay * WALL_BAY_ANGLE)
+    .filter((axis, bay) => !entranceBaySet.has(bay) && !isInSouthernLossSector(axis));
   const passages = [
     ...DOORWAY_AXES.map((axis, index) => ({
       axis,
