@@ -316,9 +316,10 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   }
 
   // The bold molded cornice is assembled as a fascia, cyma-like transition,
-  // and broad coping. Three rectangular socket cut-outs are expressed as
-  // dark recessed apertures in each bay, matching the corbels below.
-  for (const angle of moduleAngles) {
+  // and broad coping. Mast sockets are provided only over window bays, with
+  // their three supports lowered to sit just above each window with a small gap.
+  for (let bayIndex = 0; bayIndex < moduleAngles.length; bayIndex++) {
+    const angle = moduleAngles[bayIndex];
     const frame = makeFrame(angle);
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
     const bayWidth = tangentRadius * step + 0.04;
@@ -326,13 +327,20 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
       -depth / 2 - 0.13, bayWidth, 0.30, 0.58, corniceMaterial);
     addOrientedBox("Outer attic | molded cornice transition", frame, 0, height + 0.12,
       -depth / 2 - 0.19, bayWidth + 0.08, 0.20, 0.72, corniceMaterial);
+
+    // The alternate plain bay keeps an uninterrupted coping with no corbels
+    // or mast sockets; all three supports belong to the window bay below.
+    if (bayIndex % 2 !== 0) {
+      addOrientedBox("Outer attic | solid cornice coping over blank bay", frame, 0,
+        height + 0.32, -depth / 2 - 0.24, bayWidth, 0.30, 0.82, corniceMaterial);
+      continue;
+    }
+
     const socketXs = [-0.30, 0, 0.30].map(v => v * bayWidth);
     const socketWidth = Math.min(0.22, bayWidth * 0.055);
     const socketDepth = 0.28;
     const copingDepth = 0.82;
     const copingZ = -depth / 2 - 0.24;
-    // Build the coping top as stone intervals between the three true gaps.
-    // This avoids drawing a solid slab over the mast sockets.
     let segmentStart = -bayWidth / 2;
     for (const x of socketXs) {
       const segmentEnd = x - socketWidth / 2;
@@ -349,11 +357,13 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
       }
       addOrientedBox("Outer attic | rectangular velarium socket recess", frame, x, height + 0.17,
         copingZ, socketWidth, 0.035, socketDepth, recess);
-      // Three substantial travertine corbels per bay, directly beneath their
-      // corresponding sockets, project from the upper wall face.
-      addOrientedBox("Outer attic | velarium travertine corbel", frame, x, height - 0.58,
+
+      // Three substantial travertine corbels sit just above the window lintel,
+      // leaving a narrow, visible strip of masonry between the window and supports.
+      const corbelY = 7.15 + 0.07 + 0.21;
+      addOrientedBox("Outer attic | velarium travertine corbel", frame, x, corbelY,
         -depth / 2 - 0.34, Math.min(0.30, bayWidth * 0.075), 0.42, 0.72, stone);
-      addOrientedBox("Outer attic | velarium corbel bearing cap", frame, x, height - 0.36,
+      addOrientedBox("Outer attic | velarium corbel bearing cap", frame, x, corbelY + 0.22,
         -depth / 2 - 0.40, Math.min(0.42, bayWidth * 0.10), 0.12, 0.82, trim);
       segmentStart = x + socketWidth / 2;
     }
