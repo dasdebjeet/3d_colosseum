@@ -267,13 +267,14 @@ function buildRadialPassageThresholds(middleWallGroup, materials, receivingDatum
         new THREE.BoxGeometry(blockWidth, thresholdHeight, courseDepth - joint),
         material
       );
-      stone.name = `First storey | ${wallLabel} | ${passageLabel} | ${corridorSide} sill | course ${course + 1} block ${block + 1}`;
+      stone.name = `Storey ${storey} | ${wallLabel} | ${passageLabel} | ${corridorSide} sill | course ${course + 1} block ${block + 1}`;
       stone.position.copy(centre);
       stone.quaternion.copy(rotation);
       stone.castShadow = true;
       stone.receiveShadow = true;
       stone.userData = {
         type: "dressed ashlar middle-wall doorway sill",
+        storey,
         course: course + 1,
         block: block + 1,
         clearOpeningWidth: openingWidth,
