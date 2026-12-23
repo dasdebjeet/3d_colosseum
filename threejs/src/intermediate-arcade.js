@@ -432,3 +432,47 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
   };
   return group;
 }
+
+
+export function buildIntermediateArcadeSecondStorey(parent, materials, receivingDatum) {
+  const level = new THREE.Group();
+  level.name = "Middle wall | independent second-storey circulation arcade | north only";
+  level.position.y = 12;
+  level.userData = {
+    system: "middle wall",
+    storey: 2,
+    datum: "12 m above the first-storey base datum",
+    structuralAlignment: "same ellipse, 80-bay register and pier centrelines as the first storey",
+    entranceTreatment: "each three-bay stair portal resolves into three regular one-bay arches with two aligned intermediate bearing piers",
+    architecturalOrder: "continues the first-storey middle-wall tufa, brick archivolt and paired engaged-shaft treatment",
+    survivingArcDegrees: SURVIVING_ARC,
+    southernSector: "excluded; no second-storey geometry generated"
+  };
+  parent.add(level);
+
+  const rx = receivingDatum.rx + 10.5;
+  const ry = receivingDatum.ry + 10.5;
+  const wall = buildInnerWallFirstStorey(level, materials, rx, ry, {
+    name: "Middle wall | second-storey circulation arcade",
+    survivingArc: SURVIVING_ARC,
+    materialStyle: "middle-wall",
+    suppressFirstStoreyPierBase: true,
+    stopPierShaftAtBearingDatum: true,
+    columnOrder: "doric",
+    pierWidth: 2.15,
+    standardOpeningRatio: 0.64,
+    bothColumnFaces: true,
+    profiledBothFaces: true,
+    continuousBearingCourse: true,
+    useStandardArchesAtEntrances: true,
+    restoreEntranceIntermediatePiers: true,
+    springerReveal: 0.02,
+    columnLabel: "Middle wall | second-storey paired circulation order",
+    storeyLabel: "middle-circulation-second-storey"
+  });
+  wall.userData.role = "second-storey intermediate structural and circulation wall";
+  wall.userData.openingCharacter = "three regular one-bay arches over each lower stair portal, plus aligned standard through-arches";
+  wall.userData.columnTreatment = "paired smooth Tuscan engaged shafts on both corridor faces, aligned with first-storey piers";
+  level.userData.upperStoreys = "second storey built; third storey not started";
+  return level;
+}
