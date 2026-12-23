@@ -564,7 +564,10 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     const socketHeight = 0.38;
     const mouthWidth = Math.min(0.25, socketWidth * 0.58);
     const mouthHeight = 0.20;
-    const socketY = height + 0.18;
+    // Keep the socket mouths on the upper vertical wall face, just below
+    // the cornice fascia. The previous elevation intersected the coping and
+    // made the apertures read as dark interruptions across its top surface.
+    const socketY = height - 0.48;
     const wallSide = -depth / 2 - 0.34;
     const mouthZ = -depth / 2 - 0.66;
     const rim = 0.075;
