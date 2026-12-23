@@ -31,25 +31,26 @@ export function buildOuterFacadeSecondStorey(parent, materials, receivingDatum) 
   const rx = receivingDatum.rx + 19.5;
   const ry = receivingDatum.ry + 19.5;
   const level = new THREE.Group();
-  level.name = "Outer wall | monumental second arcade | Ionic order | north only";
+  level.name = "Outer wall | monumental second arcade | matching exterior order | north only";
   level.position.y = STOREY_HEIGHT;
   level.userData = {
     storey: 2,
     datum: "12 m above the first-storey base datum",
     structuralAlignment: "same ellipse, 80-bay register and pier centrelines as storey 1",
     entranceTreatment: "three regular upper arches over each wide lower entrance; intermediate piers bear above the lower entrance shoulders",
-    architecturalOrder: "Ionic",
+    architecturalOrder: "same exterior pier order and crown language as storey 1",
     survivingArcDegrees: SURVIVING_ARC,
     southernSector: "excluded; no second-storey geometry generated"
   };
 
   parent.add(level);
   const arcade = buildInnerWallFirstStorey(level, materials, rx, ry, {
-    name: "Outer wall | second-storey Ionic arcade",
+    name: "Outer wall | second-storey exterior arcade",
     survivingArc: SURVIVING_ARC,
     materialStyle: "outer-facade",
-    columnOrder: "ionic",
-    columnLabel: "Outer wall | Ionic second order",
+    columnOrder: "doric",
+    columnLabel: "Outer wall | second-storey exterior order",
+    restoreFirstStoreyPierBase: true,
     pierWidth: 2.4,
     profiledOuterFace: true,
     continuousBearingCourse: true,
@@ -60,6 +61,6 @@ export function buildOuterFacadeSecondStorey(parent, materials, receivingDatum) 
     storeyLabel: "outer-second-storey"
   });
   arcade.userData.stage = "storey 2";
-  arcade.userData.architecturalOrder = "Ionic";
+  arcade.userData.architecturalOrder = "matches outer first-storey Tuscan/Doric engaged-pier treatment";
   return level;
 }
