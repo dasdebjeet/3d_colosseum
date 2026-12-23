@@ -583,10 +583,9 @@ export function buildNorthernThirdStoreyPaving(parent, materials, receivingDatum
     pavingMaterial, verticalOffset
   );
 
-  // A single continuous pale-stone threshold ribbon follows the middle-wall
-  // doorway line. It replaces the isolated white threshold blocks used at
-  // individual Storey 1 openings, and is visible through the Storey 3 arches
-  // between the staggered grey corridor pavers.
+  // A continuous curved pale-stone band, finished as staggered ashlar
+  // tiles like the Storey 1/2 corridor paving. The joints articulate the
+  // surface, while the full band remains uninterrupted along the north arc.
   const stripTop = 1.08 + verticalOffset;
   const stripThickness = 0.12;
   const stripInnerRx = rx - WALL_REGISTER.wallDepth / 2 - 0.04;
@@ -595,52 +594,77 @@ export function buildNorthernThirdStoreyPaving(parent, materials, receivingDatum
   const stripOuterRy = ry + WALL_REGISTER.wallDepth / 2 + 0.04;
   const startAngle = THREE.MathUtils.degToRad(SURVIVING_ARC[0]);
   const endAngle = THREE.MathUtils.degToRad(SURVIVING_ARC[1]);
-  const segments = Math.ceil((endAngle - startAngle) / THREE.MathUtils.degToRad(0.5));
-  const vertices = [];
-  const indices = [];
-  for (let i = 0; i <= segments; i++) {
-    const angle = startAngle + (endAngle - startAngle) * i / segments;
-    const cos = Math.cos(angle);
-    const sin = Math.sin(angle);
-    const innerX = stripInnerRx * cos;
-    const innerZ = stripInnerRy * sin;
-    const outerX = stripOuterRx * cos;
-    const outerZ = stripOuterRy * sin;
-    const bottom = stripTop - stripThickness;
-    vertices.push(
-      innerX, bottom, innerZ, outerX, bottom, outerZ,
-      innerX, stripTop, innerZ, outerX, stripTop, outerZ
-    );
-    if (i < segments) {
-      const a = i * 4;
-      const b = a + 4;
-      // top, bottom, inner edge and outer edge
-      indices.push(a + 2, b + 2, b + 3, a + 2, b + 3, a + 3);
-      indices.push(a, b + 1, b, a, a + 1, b + 1);
-      indices.push(a, a + 2, b + 2, a, b + 2, b);
-      indices.push(a + 1, b + 3, a + 3, a + 1, b + 1, b + 3);
+  const bayCount = Math.ceil((endAngle - startAngle) / WALL_BAY_ANGLE);
+  const blocksPerBay = 3;
+  const radialCourses = 2;
+  const joint = 0.035;
+  const bandWidth = (stripOuterRx - stripInnerRx + stripOuterRy - stripInnerRy) * 0.5;
+  const courseWidth = bandWidth / radialCourses;
+  const capacity = bayCount * blocksPerBay * radialCourses;
+  const tileGeometry = new THREE.BoxGeometry(1, 1, 1);
+  const paleTiles = new THREE.InstancedMesh(tileGeometry, materials.pale.clone(), capacity);
+  paleTiles.name = "Middle wall | third-storey | continuous pale-stone band | staggered ashlar tiles";
+  paleTiles.castShadow = true;
+  paleTiles.receiveShadow = true;
+  paleTiles.instanceMatrix.setUsage(THREE.StaticDrawUsage);
+  const dummy = new THREE.Object3D();
+  const up = new THREE.Vector3(0, 1, 0);
+  const tileTones = [
+    new THREE.Color(0xd9dcd6),
+    new THREE.Color(0xc9cec8),
+    new THREE.Color(0xe0e2dc),
+    new THREE.Color(0xbfc5bf),
+    new THREE.Color(0xd2d6d0)
+  ];
+  let tileCount = 0;
+  for (let bay = 0; bay < bayCount; bay++) {
+    const bayStart = startAngle + bay * WALL_BAY_ANGLE;
+    const bayEnd = Math.min(endAngle, bayStart + WALL_BAY_ANGLE);
+    for (let course = 0; course < radialCourses; course++) {
+      const stagger = course % 2 ? 0.5 : 0;
+      for (let block = 0; block < blocksPerBay; block++) {
+        const blockIndex = block + stagger;
+        const a0 = bayStart + (bayEnd - bayStart) * block / blocksPerBay;
+        const a1 = bayStart + (bayEnd - bayStart) * (block + 1) / blocksPerBay;
+        const angle = (a0 + a1) * 0.5;
+        const midRx = (stripInnerRx + stripOuterRx) * 0.5;
+        const midRy = (stripInnerRy + stripOuterRy) * 0.5;
+        const tangentRadius = Math.hypot(midRx * Math.sin(angle), midRy * Math.cos(angle));
+        const tangent = new THREE.Vector3(-midRx * Math.sin(angle), 0, midRy * Math.cos(angle)).normalize();
+        const inward = tangent.clone().cross(up).normalize();
+        const basis = new THREE.Matrix4().makeBasis(tangent, up, inward);
+        const rotation = new THREE.Quaternion().setFromRotationMatrix(basis);
+        const arcLength = tangentRadius * (a1 - a0);
+        const tileLength = Math.max(0.16, arcLength - joint);
+        const radialCentre = (course + 0.5) * courseWidth;
+        const centre = new THREE.Vector3(
+          stripOuterRx * Math.cos(angle), stripTop - stripThickness / 2,
+          stripOuterRy * Math.sin(angle)
+        ).addScaledVector(inward, radialCentre);
+        dummy.position.copy(centre).addScaledVector(tangent, course % 2 ? 0.025 : -0.025);
+        dummy.quaternion.copy(rotation);
+        dummy.scale.set(tileLength, stripThickness, courseWidth - joint);
+        dummy.updateMatrix();
+        paleTiles.setMatrixAt(tileCount, dummy.matrix);
+        paleTiles.setColorAt(tileCount, tileTones[(bay * 3 + block + course * 2) % tileTones.length]);
+        tileCount++;
+      }
     }
   }
-  const stripGeometry = new THREE.BufferGeometry();
-  stripGeometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
-  stripGeometry.setIndex(indices);
-  stripGeometry.computeVertexNormals();
-  const stripMaterial = materials.pale.clone();
-  stripMaterial.color.set(0xd9dcd6);
-  stripMaterial.roughness = 0.96;
-  const continuousThreshold = new THREE.Mesh(stripGeometry, stripMaterial);
-  continuousThreshold.name = "Middle wall | third-storey | continuous pale stone doorway threshold strip";
-  continuousThreshold.castShadow = true;
-  continuousThreshold.receiveShadow = true;
-  continuousThreshold.userData = {
-    type: "single continuous pale-stone annular threshold strip",
+  paleTiles.count = tileCount;
+  paleTiles.instanceMatrix.needsUpdate = true;
+  if (paleTiles.instanceColor) paleTiles.instanceColor.needsUpdate = true;
+  paleTiles.userData = {
+    type: "continuous pale-stone annular band with staggered ashlar tile joints",
     storey: 3,
     topY: stripTop,
     thickness: stripThickness,
-    construction: "one uninterrupted curved stone ribbon following the northern middle-wall doorway line; not divided into individual sill tiles",
+    construction: "uninterrupted curved northern band, dressed as two staggered courses of individually jointed pale-stone tiles",
+    tileCount,
+    jointWidth: joint,
     survivingArcDegrees: SURVIVING_ARC
   };
-  parent.add(continuousThreshold);
+  parent.add(paleTiles);
 }
  
 export function buildIntermediateArcadeThirdStorey(parent, materials, receivingDatum) {
