@@ -129,7 +129,7 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     thicknessReference: "matches WALL_REGISTER.wallDepth used by outer storeys 1, 2 and 3",
     survivingArcDegrees: [165, 375],
     southernSector: "excluded; no fourth-storey geometry generated",
-    architecturalFeatures: "solid travertine curtain wall; shallow Corinthian pilasters on continuous projecting plinths; grouped recessed rectangular windows separated by blank ashlar bays; three individually detailed velarium corbels above every attic wall bay, including blank ashlar bays, each aligned to a matching rectangular cornice socket; bold molded cornice; iron-clamp extraction pockmarks"
+    architecturalFeatures: "solid travertine curtain wall; shallow Corinthian pilasters on continuous projecting plinths; grouped recessed rectangular windows separated by blank ashlar bays; three individually detailed velarium corbels above every attic wall bay; three separate open-top mast sockets per bay, cut into the horizontal coping beside the exterior wall edge; bold molded cornice; iron-clamp extraction pockmarks"
   };
   parent.add(level);
 
@@ -355,6 +355,15 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     const socketDepth = 0.34;
     const copingDepth = 0.90;
     const copingZ = -depth / 2 - 0.24;
+    // Mast sockets sit in the horizontal top surface, shifted toward the
+    // exterior edge of the coping beside the wall, rather than on its fascia.
+    const socketZ = -depth / 2 - 0.49;
+    const copingOuterZ = copingZ - copingDepth / 2;
+    const copingInnerZ = copingZ + copingDepth / 2;
+    const socketOuterZ = socketZ - socketDepth / 2;
+    const socketInnerZ = socketZ + socketDepth / 2;
+    const outerRailDepth = socketOuterZ - copingOuterZ;
+    const innerRailDepth = copingInnerZ - socketInnerZ;
     let segmentStart = -bayWidth / 2;
     for (const x of socketXs) {
       const segmentEnd = x - socketWidth / 2;
@@ -363,14 +372,14 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
           (segmentStart + segmentEnd) / 2, height + 0.32, copingZ,
           segmentEnd - segmentStart, 0.30, copingDepth, corniceMaterial);
       }
-      const railDepth = (copingDepth - socketDepth) / 2;
-      for (const side of [-1, 1]) {
-        addOrientedBox("Outer attic | cornice coping socket-end rail", frame, x, height + 0.32,
-          copingZ + side * (socketDepth / 2 + railDepth / 2),
-          socketWidth, 0.30, railDepth, corniceMaterial);
-      }
-      addOrientedBox("Outer attic | rectangular velarium socket recess", frame, x, height + 0.17,
-        copingZ, socketWidth, 0.035, socketDepth, recess);
+      addOrientedBox("Outer attic | cornice coping outer-side socket rail", frame, x, height + 0.32,
+        (copingOuterZ + socketOuterZ) / 2,
+        socketWidth, 0.30, outerRailDepth, corniceMaterial);
+      addOrientedBox("Outer attic | cornice coping inner-side socket rail", frame, x, height + 0.32,
+        (socketInnerZ + copingInnerZ) / 2,
+        socketWidth, 0.30, innerRailDepth, corniceMaterial);
+      addOrientedBox("Outer attic | open-top velarium mast socket recess", frame, x, height + 0.17,
+        socketZ, socketWidth, 0.035, socketDepth, recess);
 
       // Raised travertine arris around the mouth makes each mast socket read
       // as a separate opening in the uppermost coping, not as a window corbel.
@@ -379,9 +388,9 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
       for (const side of [-1, 1]) {
         addOrientedBox("Outer attic | velarium socket raised coping rim", frame,
           x + side * (socketWidth / 2 + socketRim / 2), copingTop,
-          copingZ, socketRim, 0.075, socketDepth + socketRim * 2, trim);
+          socketZ, socketRim, 0.075, socketDepth + socketRim * 2, trim);
         addOrientedBox("Outer attic | velarium socket end rim", frame, x, copingTop,
-          copingZ + side * (socketDepth / 2 + socketRim / 2),
+          socketZ + side * (socketDepth / 2 + socketRim / 2),
           socketWidth, 0.075, socketRim, trim);
       }
       // Dark inner reveals descend into the coping to give the mast holes
@@ -389,9 +398,9 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
       for (const side of [-1, 1]) {
         addOrientedBox("Outer attic | velarium socket inner side reveal", frame,
           x + side * (socketWidth / 2 - 0.012), height + 0.30,
-          copingZ, 0.024, 0.24, socketDepth - 0.025, recess);
+          socketZ, 0.024, 0.24, socketDepth - 0.025, recess);
         addOrientedBox("Outer attic | velarium socket inner end reveal", frame, x,
-          height + 0.30, copingZ + side * (socketDepth / 2 - 0.012),
+          height + 0.30, socketZ + side * (socketDepth / 2 - 0.012),
           socketWidth - 0.025, 0.24, 0.024, recess);
       }
 
@@ -448,6 +457,7 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   level.userData.velariumCorbelsPerBay = 3;
   level.userData.velariumSupportCoverage = "every attic wall bay, including blank ashlar bays";
   level.userData.velariumSocketsPerBay = 3;
+  level.userData.velariumSocketPlacement = "open rectangular apertures in the horizontal top surface of the coping, offset toward the exterior edge alongside the attic wall; not on the vertical fascia";
   level.userData.pilasterOrder = "flattened Corinthian, seated on continuous projecting plinth course";
   level.userData.masonryTexture = "shallow pockmarks representing extracted iron clamp locations";
   return level;
