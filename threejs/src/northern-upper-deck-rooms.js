@@ -137,20 +137,55 @@ export function buildNorthernUpperDeckRooms(parent, materials, receivingDatum) {
   const centreRx = (outerFaceRx + innerFaceRx) / 2;
   const centreRy = (outerFaceRy + innerFaceRy) / 2;
 
-  // Continuous Storey 2-style four-course stepped plinth beneath the complete
-  // northern Storey 3 deck. It spans the full middle-to-outer clear width,
-  // not just the room walls or individual doorway piers. The existing lower
-  // floor slab seats directly on the top of this plinth.
-  const baseCourses = [
-    { label: "lower spread", height: 0.25, depth: ROOM_DEPTH, material: secondary },
-    { label: "second step", height: 0.25, depth: ROOM_DEPTH - 0.24, material: trim },
-    { label: "third step", height: 0.25, depth: ROOM_DEPTH - 0.48, material: secondary },
-    { label: "upper transition", height: 0.25, depth: ROOM_DEPTH - 0.72, material: trim }
-  ];
-  let baseY = BASE_Y - 1.32;
-  for (const course of baseCourses) {
-    const centreY = baseY + course.height / 2;
-    for (let i = 0; i < BAY_COUNT; i++) {
+  // Copy the full-depth Storey 2 crown-bearing construction and place it
+  // at the top of Storey 2 to form the actual structural base of the
+  // northern uppermost deck. One continuous extruded annular sector avoids
+  // the gaps that appeared between the earlier per-bay blocks.
+  const deckBaseThickness = 0.84;
+  const deckBaseSegments = BAY_COUNT * 12;
+  const firstAngle = FIRST_NORTH_BAY * WALL_BAY_ANGLE;
+  const lastAngle = (FIRST_NORTH_BAY + BAY_COUNT) * WALL_BAY_ANGLE;
+  const deckBaseShape = new THREE.Shape();
+  for (let i = 0; i <= deckBaseSegments; i++) {
+    const angle = firstAngle + (lastAngle - firstAngle) * i / deckBaseSegments;
+    const x = outerFaceRx * Math.cos(angle);
+    const z = outerFaceRy * Math.sin(angle);
+    if (i === 0) deckBaseShape.moveTo(x, z);
+    else deckBaseShape.lineTo(x, z);
+  }
+  for (let i = deckBaseSegments; i >= 0; i--) {
+    const angle = firstAngle + (lastAngle - firstAngle) * i / deckBaseSegments;
+    deckBaseShape.lineTo(innerFaceRx * Math.cos(angle), innerFaceRy * Math.sin(angle));
+  }
+  deckBaseShape.closePath();
+  const deckBaseGeometry = new THREE.ExtrudeGeometry(deckBaseShape, {
+    depth: deckBaseThickness,
+    bevelEnabled: false,
+    curveSegments: 12,
+    steps: 1
+  });
+  // Match the Storey 2 bearing course: extrusion runs down from the deck top.
+  deckBaseGeometry.rotateX(Math.PI / 2);
+  const deckBaseMaterial = secondary.clone();
+  deckBaseMaterial.map = null;
+  deckBaseMaterial.bumpMap = null;
+  deckBaseMaterial.bumpScale = 0;
+  deckBaseMaterial.needsUpdate = true;
+  const deckBase = new THREE.Mesh(deckBaseGeometry, deckBaseMaterial);
+  deckBase.name = "Northern uppermost deck | copied Storey 2 full-depth continuous bearing base";
+  deckBase.position.y = BASE_Y;
+  deckBase.castShadow = true;
+  deckBase.receiveShadow = true;
+  deckBase.userData = {
+    type: "continuous full-depth Storey 2-style bearing base",
+    copiedProfile: "continuous annular travertine crown bearing course",
+    thickness: deckBaseThickness,
+    radialCoverage: "entire middle-to-outer clear gap",
+    bayCoverage: [FIRST_NORTH_BAY, FIRST_NORTH_BAY + BAY_COUNT],
+    side: "north only"
+  };
+  group.add(deckBase);
+  for (let i = 0; i < BAY_COUNT; i++) {
       const angle = angles[i];
       addBox(`Storey 3 base | ${course.label} | northern bay ${i + 1}`,
         angle, centreRx, centreRy, centreY,
@@ -162,8 +197,6 @@ export function buildNorthernUpperDeckRooms(parent, materials, receivingDatum) {
     const angle = angles[i];
     const span = spanAt(angle) + 0.12;
     // Narrow slabs are tangent-aligned and meet at the bay edges to form
-    // continuous lower/upper floors and a single roof over the gallery.
-    addBox(`Gallery | lower floor bay ${i + 1}`, angle, centreRx, centreRy,
       BASE_Y - 0.16, span, 0.32, ROOM_DEPTH, secondary);
     addBox(`Gallery | upper floor bay ${i + 1}`, angle, centreRx, centreRy,
       BASE_Y + LOWER_HEIGHT - 0.12, span, 0.28, ROOM_DEPTH, trim);
@@ -227,7 +260,7 @@ export function buildNorthernUpperDeckRooms(parent, materials, receivingDatum) {
     galleryRadialDepth: ROOM_DEPTH,
     remainingRadialClearance: clearance,
     totalHeightAboveDeck: LOWER_HEIGHT + UPPER_HEIGHT,
-    storeyThreeBase: { side: "north only", courseCount: 4, continuousAcrossAll13Bays: true, radialCoverage: "full middle-to-outer clear gap" },
+    storeyThreeBase: { side: "north only", construction: "copied Storey 2 continuous bearing course", thickness: 0.84, continuousAcrossAll13Bays: true, radialCoverage: "full middle-to-outer clear gap" },
     lowerLevel: { height: LOWER_HEIGHT, archedDoorwaysPerSide: BAY_COUNT, bothSidesOpen: true },
     upperLevel: { height: UPPER_HEIGHT, rooms: 1, stairsAtBothEnds: true },
     bayIndices: angles.map((_, i) => FIRST_NORTH_BAY + i),
