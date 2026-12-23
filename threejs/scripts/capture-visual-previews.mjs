@@ -88,7 +88,15 @@ function shouldCapture(name) {
 async function openPreview(page) {
   await page.goto(baseURL, { waitUntil: "domcontentloaded", timeout: 180000 });
   try {
-    await page.locator("#viewport canvas").waitFor({ state: "visible", timeout: 20000 });
+    await page.waitForFunction(() => {
+      const canvas = document.querySelector("#viewport canvas");
+      if (!canvas) return false;
+      const rect = canvas.getBoundingClientRect();
+      const style = getComputedStyle(canvas);
+      return canvas.width > 0 && canvas.height > 0 &&
+        rect.width > 0 && rect.height > 0 &&
+        style.display !== "none" && style.visibility !== "hidden";
+    }, null, { timeout: 20000 });
   } catch (error) {
     const diagnostics = await page.evaluate(() => ({
       title: document.title,
