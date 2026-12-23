@@ -102,18 +102,22 @@ function annularCorridorFloor(group, name, outerRx, outerRy, innerRx, innerRy, m
 
 
 function buildAnnularStonePavers(group, name, innerRx, innerRy, outerRx, outerRy, material) {
-  // Individually jointed ashlar slabs sit on the continuous corridor bed.
-  // Two staggered blocks per wall bay and four radial courses create a
-  // readable Roman paving bond without filling the open southern ruin.
+  // Full-coverage dressed ashlar paving runs continuously beneath the large
+  // stair-vault axes and the smaller vomitoria as well as between them.
+  // The two corridor fields are independent, one on each face of the middle
+  // arcade. A tighter three-block bay bond and five radial courses make the
+  // floor read as individual stone slabs rather than a lightly scored sheet.
   const start = THREE.MathUtils.degToRad(SURVIVING_ARC[0]);
   const end = THREE.MathUtils.degToRad(SURVIVING_ARC[1]);
   const bayStep = WALL_BAY_ANGLE;
-  const angularSubdivisions = 2;
-  const radialCourses = 4;
+  const angularSubdivisions = 3;
+  const radialCourses = 5;
   const corridorWidth = (outerRx - innerRx + outerRy - innerRy) * 0.5;
   const rowWidth = corridorWidth / radialCourses;
+  const bayCount = Math.ceil((end - start) / bayStep);
+  const capacity = bayCount * angularSubdivisions * radialCourses;
   const geometry = new THREE.BoxGeometry(1, 1, 1);
-  const pavers = new THREE.InstancedMesh(geometry, material.clone(), 640);
+  const pavers = new THREE.InstancedMesh(geometry, material.clone(), capacity);
   pavers.name = name;
   pavers.castShadow = true;
   pavers.receiveShadow = true;
@@ -121,19 +125,19 @@ function buildAnnularStonePavers(group, name, innerRx, innerRy, outerRx, outerRy
   const dummy = new THREE.Object3D();
   const up = new THREE.Vector3(0, 1, 0);
   const colors = [
-    new THREE.Color(0xe0d8c7),
-    new THREE.Color(0xd5cbb8),
-    new THREE.Color(0xe8dfcf),
-    new THREE.Color(0xcfc5b2)
+    new THREE.Color(0xe6ddcb),
+    new THREE.Color(0xd4c9b5),
+    new THREE.Color(0xeee5d4),
+    new THREE.Color(0xc9bea9),
+    new THREE.Color(0xded3c0)
   ];
   let count = 0;
-  const bayCount = Math.ceil((end - start) / bayStep);
   for (let bay = 0; bay < bayCount; bay++) {
     const bayStart = start + bay * bayStep;
     const bayEnd = Math.min(end, bayStart + bayStep);
-    for (let half = 0; half < angularSubdivisions; half++) {
-      const a0 = bayStart + (bayEnd - bayStart) * half / angularSubdivisions;
-      const a1 = bayStart + (bayEnd - bayStart) * (half + 1) / angularSubdivisions;
+    for (let block = 0; block < angularSubdivisions; block++) {
+      const a0 = bayStart + (bayEnd - bayStart) * block / angularSubdivisions;
+      const a1 = bayStart + (bayEnd - bayStart) * (block + 1) / angularSubdivisions;
       const angle = (a0 + a1) * 0.5;
       const midRx = (innerRx + outerRx) * 0.5;
       const midRy = (innerRy + outerRy) * 0.5;
@@ -143,19 +147,19 @@ function buildAnnularStonePavers(group, name, innerRx, innerRy, outerRx, outerRy
       const basis = new THREE.Matrix4().makeBasis(tangent, up, inward);
       const rotation = new THREE.Quaternion().setFromRotationMatrix(basis);
       const arcLength = tangentRadius * (a1 - a0);
-      const tileLength = Math.max(0.25, arcLength - 0.045);
+      const tileLength = Math.max(0.22, arcLength - 0.055);
       for (let row = 0; row < radialCourses; row++) {
         const rowOffset = rowWidth * (row + 0.5);
-        const stagger = (bay + row) % 2 ? 0.035 : -0.035;
+        const stagger = (bay + row + block) % 2 ? 0.035 : -0.035;
         const centre = new THREE.Vector3(
-          outerRx * Math.cos(angle), 1.0275, outerRy * Math.sin(angle)
+          outerRx * Math.cos(angle), 1.04, outerRy * Math.sin(angle)
         ).addScaledVector(inward, rowOffset);
         dummy.position.copy(centre).addScaledVector(tangent, stagger);
         dummy.quaternion.copy(rotation);
-        dummy.scale.set(tileLength, 0.055, rowWidth - 0.035);
+        dummy.scale.set(tileLength, 0.08, rowWidth - 0.045);
         dummy.updateMatrix();
         pavers.setMatrixAt(count, dummy.matrix);
-        pavers.setColorAt(count, colors[(bay * 3 + row * 2 + half) % colors.length]);
+        pavers.setColorAt(count, colors[(bay * 3 + row * 2 + block) % colors.length]);
         count++;
       }
     }
@@ -165,17 +169,17 @@ function buildAnnularStonePavers(group, name, innerRx, innerRy, outerRx, outerRy
   if (pavers.instanceColor) pavers.instanceColor.needsUpdate = true;
   pavers.userData = {
     type: "staggered dressed-stone annular corridor paving",
-    construction: "four radial courses of individually jointed ashlar slabs with alternating half-bay bond",
+    construction: "five full-width radial courses of individually jointed ashlar slabs; three blocks per wall bay with alternating running bond",
+    coverage: "continuous across both middle-wall corridors, including floor beneath the large stair-vault and small vomitorium alignments",
     tileCount: count,
-    jointWidth: 0.035,
-    topY: 1.055,
+    jointWidth: 0.045,
+    topY: 1.08,
     survivingArcDegrees: SURVIVING_ARC,
     southernRuin: "150-degree collapsed sector intentionally remains unpaved"
   };
   group.add(pavers);
   return pavers;
 }
-
 
 
 
