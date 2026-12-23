@@ -227,62 +227,78 @@ function buildRadialPassageThresholds(middleWallGroup, materials, receivingDatum
     }))
   ];
   const wallDepth = WALL_REGISTER.wallDepth;
-  const thresholdHeight = 0.16;
+  const thresholdHeight = 0.12;
   const floorTop = 1.0;
-  const thresholdTop = floorTop + 0.10;
+  // Match the finished ashlar paving exactly: no proud lip or recessed step.
+  const thresholdTop = 1.08;
   const thresholdCentreY = thresholdTop - thresholdHeight / 2;
   const up = new THREE.Vector3(0, 1, 0);
-  const thresholdMaterial = materials.pale.clone();
-  thresholdMaterial.color.copy(materials.tufa.color).lerp(materials.pale.color, 0.58);
-  thresholdMaterial.roughness = 0.98;
+  const stoneTones = [0xe4dac8, 0xd7cbb7, 0xeee4d2, 0xd0c4af, 0xe0d5c2];
+  const mortarMaterial = new THREE.MeshStandardMaterial({
+    color: 0x786f61, roughness: 1, metalness: 0
+  });
 
-  const addThreshold = (targetGroup, wallLabel, rx, ry, axis, openingWidth, corridorSide) => {
+  const addThreshold = (targetGroup, wallLabel, rx, ry, axis, openingWidth, corridorSide, passageLabel) => {
+    // Use the ellipse's exact local tangent and surface normal. The sill is
+    // centred on the registered wall centreline and spans the full wall depth.
     const point = new THREE.Vector3(rx * Math.cos(axis), thresholdCentreY, ry * Math.sin(axis));
     const normal = new THREE.Vector3(Math.cos(axis) / rx, 0, Math.sin(axis) / ry).normalize();
     const tangent = new THREE.Vector3(-rx * Math.sin(axis), 0, ry * Math.cos(axis)).normalize();
     const inward = tangent.clone().cross(up).normalize();
     const basis = new THREE.Matrix4().makeBasis(tangent, up, inward);
     const rotation = new THREE.Quaternion().setFromRotationMatrix(basis);
-    const clearWidth = Math.max(0.5, openingWidth - 0.025);
-    const acrossJoint = 0.012;
-    const blockWidth = (clearWidth - acrossJoint * 2) / 3;
-    const depth = wallDepth + 0.12;
-    const courseDepth = (depth - 0.012) / 2;
+    const clearWidth = Math.max(0.5, openingWidth - 0.06);
+    const totalDepth = wallDepth + 0.08;
+    const courseDepth = totalDepth / 2;
+    const joint = 0.018;
+    const addStone = (course, block, blocks, lateralCentre, blockWidth) => {
+      const radial = (course === 0 ? -1 : 1) * courseDepth / 2;
+      const centre = point.clone()
+        .addScaledVector(tangent, lateralCentre)
+        .addScaledVector(normal, radial);
+      const material = materials.pale.clone();
+      material.color.set(stoneTones[(Math.round(axis / WALL_BAY_ANGLE) * 3 + course * 2 + block) % stoneTones.length]);
+      material.color.lerp(materials.tufa.color, 0.12);
+      material.roughness = 0.96;
+      const stone = new THREE.Mesh(
+        new THREE.BoxGeometry(blockWidth, thresholdHeight, courseDepth - joint),
+        material
+      );
+      stone.name = `First storey | ${wallLabel} | ${passageLabel} | ${corridorSide} sill | course ${course + 1} block ${block + 1}`;
+      stone.position.copy(centre);
+      stone.quaternion.copy(rotation);
+      stone.castShadow = true;
+      stone.receiveShadow = true;
+      stone.userData = {
+        type: "dressed ashlar middle-wall doorway sill",
+        course: course + 1,
+        block: block + 1,
+        clearOpeningWidth: openingWidth,
+        finishedThresholdTopY: thresholdTop,
+        flushWithCorridorPavers: true,
+        recessedMortarJoint: joint,
+        preservesDoorwayClearWidth: true
+      };
+      targetGroup.add(stone);
+    };
 
-    // Six dressed sill stones form a shallow two-course threshold. The
-    // 12 mm joints are recessed; the overall width remains inside the
-    // receiving arch's exact clear opening.
+    // Two full-depth courses with staggered joints: three blocks on the
+    // lower course and two wider voussoir-like sill blocks above.
     for (let course = 0; course < 2; course++) {
-      for (let block = 0; block < 3; block++) {
-        const lateral = -clearWidth / 2 + blockWidth / 2 + block * (blockWidth + acrossJoint);
-        const radial = (course === 0 ? -1 : 1) * (courseDepth / 2 + 0.006);
-        const centre = point.clone()
-          .addScaledVector(tangent, lateral)
-          .addScaledVector(normal, radial);
-        const stone = new THREE.Mesh(
-          new THREE.BoxGeometry(blockWidth, thresholdHeight, courseDepth),
-          thresholdMaterial
+      const blocks = course === 0 ? 3 : 2;
+      const blockWidth = (clearWidth - joint * (blocks - 1)) / blocks;
+      const offset = course === 0 ? 0 : blockWidth / 2;
+      for (let block = 0; block < blocks; block++) {
+        let lateralCentre = -clearWidth / 2 + blockWidth / 2 + block * (blockWidth + joint);
+        if (course === 1) lateralCentre += offset;
+        // Keep the staggered upper course within the jamb faces.
+        const half = blockWidth / 2;
+        lateralCentre = THREE.MathUtils.clamp(
+          lateralCentre, -clearWidth / 2 + half, clearWidth / 2 - half
         );
-        stone.name = `First storey | ${wallLabel} | ${passages.find(p => p.axis === axis)?.label ?? "radial passage"} | ${corridorSide} threshold stone | course ${course + 1} block ${block + 1}`;
-        stone.position.copy(centre);
-        stone.quaternion.copy(rotation);
-        stone.castShadow = true;
-        stone.receiveShadow = true;
-        stone.userData = {
-          type: "dressed radial-passage threshold stone",
-          clearOpeningWidth: openingWidth,
-          finishedThresholdTopY: thresholdTop,
-          recessedJoint: acrossJoint,
-          preservesDoorwayClearWidth: true
-        };
-        targetGroup.add(stone);
+        addStone(course, block, blocks, lateralCentre, blockWidth);
       }
     }
-
-    // No projecting approach pads are used on either side of either wall.
-    // The annular ashlar paving terminates cleanly at the wall face; only
-    // the dressed sill stones remain within the actual doorway opening.
-
   };
 
   const middleRx = receivingDatum.rx + 10.5;
@@ -296,7 +312,7 @@ function buildRadialPassageThresholds(middleWallGroup, materials, receivingDatum
     // Keep sill stones beneath both surviving passage classes: the registered
     // stair portals and the narrow one-bay vomitoria.
     addThreshold(middleWallGroup, "middle wall", middleRx, middleRy, passage.axis,
-      passage.inner.openingWidth, "outer corridor");
+      passage.inner.openingWidth, "outer corridor", passage.label);
   }
 }
 
