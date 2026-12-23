@@ -731,7 +731,7 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
     new THREE.CylinderGeometry(1.00, 0.80, 0.30, 48, 1, false),
     STORY_TOP - 0.53
   );
-  if (options.columnOrder === "ionic" || options.columnOrder === "doric" || options.bothColumnFaces === true) {
+  if (options.columnOrder === "ionic" || options.columnOrder === "doric" || options.columnOrder === "corinthian" || options.bothColumnFaces === true) {
     // Ionic and paired Tuscan orders use a square bearing abacus. The Ionic
     // abacus sits over the paired volutes; the Tuscan abacus remains plain.
     const abacus = new THREE.InstancedMesh(
@@ -739,7 +739,7 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
       columnMaterial,
       columnFaces.length
     );
-    abacus.name = options.columnOrder === "ionic" ? columnLabel + " | Ionic square abaci" : columnLabel + " | paired square Tuscan abaci";
+    abacus.name = options.columnOrder === "ionic" ? columnLabel + " | Ionic square abaci" : options.columnOrder === "corinthian" ? columnLabel + " | Corinthian square abaci" : columnLabel + " | paired square Tuscan abaci";
     columnFaces.forEach(({ frame, side }, slot) => {
       const faceNormal = frame.normal.clone().multiplyScalar(side);
       const faceTangent = frame.tangent.clone().multiplyScalar(side);
@@ -759,9 +759,9 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
     abacus.castShadow = true;
     abacus.receiveShadow = true;
     abacus.userData = {
-      type: "square Tuscan column abacus",
+      type: options.columnOrder === "corinthian" ? "square Corinthian column abacus" : "square Tuscan column abacus",
       count: columnFaces.length,
-      construction: "shallow square travertine bearing slab over the smooth flared echinus, repeated on both exposed faces of the intermediate circulation arcade"
+      construction: options.columnOrder === "corinthian" ? "square travertine abacus above the acanthus-enriched Corinthian capital" : "shallow square travertine bearing slab over the smooth flared echinus, repeated on both exposed faces of the intermediate circulation arcade"
     };
     group.add(abacus);
   } else {
@@ -776,8 +776,8 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
   // retain the flared stone neck and plain abacus above, but omit the inner
   // wall's Composite acanthus leaves and corner volutes.
   if (options.columnOrder !== "doric" && options.columnOrder !== "ionic") {
-    // Roman Composite-inspired capital enrichment: two tiers of pointed
-    // acanthus leaves, paired corner volutes and a layered projecting cornice.
+    // Corinthian/Composite capital enrichment: two tiers of pointed
+    // acanthus leaves with small corner volutes beneath the square abacus.
     // The relief is repeated on both exposed faces of every engaged column.
     const leafShape = new THREE.Shape();
     leafShape.moveTo(0, 0);
@@ -800,7 +800,7 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
       columnMaterial,
       columnFaces.length * 10
     );
-    leafInstances.name = "Inner wall | paired tiers of carved acanthus capital leaves";
+    leafInstances.name = columnLabel + " | paired tiers of carved acanthus capital leaves";
     let leafSlot = 0;
     for (const { frame, side } of columnFaces) {
       const faceNormal = frame.normal.clone().multiplyScalar(side);
@@ -843,7 +843,7 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
       columnMaterial,
       columnFaces.length * 2
     );
-    volutes.name = "Inner wall | paired Composite capital corner volutes";
+    volutes.name = columnLabel + " | paired capital corner volutes";
     let voluteSlot = 0;
     for (const { frame, side } of columnFaces) {
       const faceNormal = frame.normal.clone().multiplyScalar(side);
