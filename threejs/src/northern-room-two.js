@@ -1,0 +1,182 @@
+import * as THREE from "three";
+import { WALL_BAY_ANGLE, WALL_REGISTER } from "./wall-geometry-register.js";
+
+const BAY_COUNT = 13;
+const FIRST_NORTH_BAY = 54;
+const BASE_Y = 37.0; // Room 1 roof top
+const WALL_HEIGHT = 6.0; // exactly half the 12 m Room 1 wall height
+const WALL_DEPTH = 0.48;
+const ROOF_THICKNESS = 0.34;
+const SECTION_COUNT = 7;
+const END_DOOR_WIDTH = 2.4;
+const END_DOOR_HEIGHT = 3.2;
+
+/**
+ * Room 2 is a single open northern enclosure carried by the Room 1 roof.
+ * Seven connected masonry sections articulate each long wall; they are not
+ * partitions. The front and back remain solid, with rectangular doors only
+ * in the two end walls.
+ */
+export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
+  const group = new THREE.Group();
+  group.name = "Northern upper deck | Room 2 | seven connected sections";
+  group.rotation.y = Math.PI;
+  parent.add(group);
+
+  const outerRx = receivingDatum.rx + 19.5;
+  const outerRy = receivingDatum.ry + 19.5;
+  const roomDepth = 9.0 - WALL_REGISTER.wallDepth;
+  const outerFaceRx = outerRx - WALL_REGISTER.wallDepth / 2;
+  const outerFaceRy = outerRy - WALL_REGISTER.wallDepth / 2;
+  const innerFaceRx = outerFaceRx - roomDepth;
+  const innerFaceRy = outerFaceRy - roomDepth;
+  const centreRx = (outerFaceRx + innerFaceRx) / 2;
+  const centreRy = (outerFaceRy + innerFaceRy) / 2;
+  const firstEdge = (FIRST_NORTH_BAY - 0.5) * WALL_BAY_ANGLE;
+  const lastEdge = (FIRST_NORTH_BAY + BAY_COUNT - 0.5) * WALL_BAY_ANGLE;
+  const angleAt = fraction => firstEdge + (lastEdge - firstEdge) * fraction;
+
+  const masonry = materials.pale.clone();
+  masonry.color.set(0x969b96);
+  masonry.roughness = 0.96;
+  masonry.side = THREE.DoubleSide;
+  const roofMaterial = materials.tufa.clone();
+  roofMaterial.color.set(0x858b86);
+  roofMaterial.roughness = 0.98;
+
+  const point = (rx, ry, angle) => new THREE.Vector3(rx * Math.cos(angle), 0, ry * Math.sin(angle));
+  const up = new THREE.Vector3(0, 1, 0);
+  const wallMeshes = [];
+
+  // Seven substantial connected blocks form each long wall. Slight overlap
+  // prevents hairline gaps while preserving the visible seven-part rhythm.
+  for (const [faceName, rx, ry] of [
+    ["front", outerFaceRx, outerFaceRy],
+    ["back", innerFaceRx, innerFaceRy]
+  ]) {
+    for (let section = 0; section < SECTION_COUNT; section++) {
+      const start = section / SECTION_COUNT;
+      const end = (section + 1) / SECTION_COUNT;
+      const middle = (start + end) / 2;
+      const angle = angleAt(middle);
+      const p0 = point(rx, ry, angleAt(start));
+      const p1 = point(rx, ry, angleAt(end));
+      const tangent = new THREE.Vector3(
+        -rx * Math.sin(angle), 0, ry * Math.cos(angle)
+      ).normalize();
+      const inward = new THREE.Vector3(-Math.cos(angle), 0, -Math.sin(angle)).normalize();
+      const arcWidth = p0.distanceTo(p1) + 0.08;
+      const geometry = new THREE.BoxGeometry(arcWidth, WALL_HEIGHT, WALL_DEPTH);
+      const basis = new THREE.Matrix4().makeBasis(tangent, up, inward);
+      geometry.applyMatrix4(basis);
+      const centre = point(rx, ry, angle);
+      geometry.translate(centre.x, BASE_Y + WALL_HEIGHT / 2, centre.z);
+      geometry.computeVertexNormals();
+      geometry.computeBoundingSphere();
+      const mesh = new THREE.Mesh(geometry, masonry);
+      mesh.name = `Room 2 | ${faceName} wall | connected section ${section + 1} of 7`;
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      mesh.userData = {
+        section: section + 1,
+        sectionCount: SECTION_COUNT,
+        construction: "connected solid wall section; not an interior partition",
+        continuousOpenInterior: true
+      };
+      wallMeshes.push(mesh);
+      group.add(mesh);
+    }
+  }
+
+  // End walls are solid masonry with one plain rectangular doorway each.
+  function endWall(name, angle) {
+    const radial = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle)).normalize();
+    const tangent = new THREE.Vector3(-Math.sin(angle), 0, Math.cos(angle)).normalize();
+    const shape = new THREE.Shape();
+    shape.moveTo(-roomDepth / 2, 0);
+    shape.lineTo(roomDepth / 2, 0);
+    shape.lineTo(roomDepth / 2, WALL_HEIGHT);
+    shape.lineTo(-roomDepth / 2, WALL_HEIGHT);
+    shape.closePath();
+
+    const opening = new THREE.Path();
+    opening.moveTo(-END_DOOR_WIDTH / 2, 0);
+    opening.lineTo(-END_DOOR_WIDTH / 2, END_DOOR_HEIGHT);
+    opening.lineTo(END_DOOR_WIDTH / 2, END_DOOR_HEIGHT);
+    opening.lineTo(END_DOOR_WIDTH / 2, 0);
+    opening.closePath();
+    shape.holes.push(opening);
+
+    const geometry = new THREE.ExtrudeGeometry(shape, {
+      depth: WALL_DEPTH,
+      bevelEnabled: false,
+      curveSegments: 1,
+      steps: 1
+    });
+    geometry.translate(0, BASE_Y, -WALL_DEPTH / 2);
+    const basis = new THREE.Matrix4().makeBasis(radial, up, tangent);
+    geometry.applyMatrix4(basis);
+    const centre = point(centreRx, centreRy, angle);
+    geometry.translate(centre.x, 0, centre.z);
+    geometry.computeVertexNormals();
+    geometry.computeBoundingSphere();
+    const mesh = new THREE.Mesh(geometry, masonry);
+    mesh.name = `Room 2 | ${name} end wall | rectangular entrance`;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    mesh.userData = {
+      entrance: "plain rectangular opening",
+      openingWidth: END_DOOR_WIDTH,
+      openingHeight: END_DOOR_HEIGHT,
+      onlyEndWallOpening: true
+    };
+    group.add(mesh);
+  }
+  endWall("left", firstEdge);
+  endWall("right", lastEdge);
+
+  // Room 1's continuous roof is Room 2's floor; add only the new top cap.
+  const roofShape = new THREE.Shape();
+  const segments = BAY_COUNT * 16;
+  for (let i = 0; i <= segments; i++) {
+    const angle = firstEdge + (lastEdge - firstEdge) * i / segments;
+    const x = outerFaceRx * Math.cos(angle);
+    const z = outerFaceRy * Math.sin(angle);
+    if (i === 0) roofShape.moveTo(x, z);
+    else roofShape.lineTo(x, z);
+  }
+  for (let i = segments; i >= 0; i--) {
+    const angle = firstEdge + (lastEdge - firstEdge) * i / segments;
+    roofShape.lineTo(innerFaceRx * Math.cos(angle), innerFaceRy * Math.sin(angle));
+  }
+  roofShape.closePath();
+  const roofGeometry = new THREE.ExtrudeGeometry(roofShape, {
+    depth: ROOF_THICKNESS,
+    bevelEnabled: false,
+    curveSegments: segments,
+    steps: 1
+  });
+  roofGeometry.rotateX(Math.PI / 2);
+  const roof = new THREE.Mesh(roofGeometry, roofMaterial);
+  roof.name = "Room 2 | continuous curved roof slab";
+  roof.position.y = BASE_Y + WALL_HEIGHT;
+  roof.castShadow = true;
+  roof.receiveShadow = true;
+  group.add(roof);
+
+  group.userData = {
+    side: "north only",
+    baseY: BASE_Y,
+    wallHeight: WALL_HEIGHT,
+    topY: BASE_Y + WALL_HEIGHT,
+    heightReference: "6 m, exactly half of Room 1's 12 m height",
+    connectedSectionsPerLongWall: SECTION_COUNT,
+    longWallSectionsAreNotPartitions: true,
+    interior: "one continuous open space",
+    frontAndBackWalls: "solid, no openings",
+    endEntrances: 2,
+    endEntranceShape: "rectangular, no arches",
+    southernGeometryChanged: false
+  };
+  return group;
+}
