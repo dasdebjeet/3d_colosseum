@@ -9,7 +9,7 @@ import { OUTER_RECEIVING_DATUM, WALL_REGISTER } from "./wall-geometry-register.j
 import { buildIntermediateArcade, buildIntermediateArcadeSecondStorey, buildIntermediateArcadeThirdStorey } from "./intermediate-arcade.js";
 import { buildFirstStoreyRadialVaultWebs } from "./first-storey-radial-vault-webs.js";
 import { buildFirstStoreyAnnularVaults } from "./first-storey-annular-vaults.js";
-import { buildOuterFacadeFirstStorey, buildOuterFacadeSecondStorey, buildOuterFacadeThirdStorey } from "./outer-facade.js";
+import { buildOuterFacadeFirstStorey, buildOuterFacadeSecondStorey, buildOuterFacadeThirdStorey, buildOuterFacadeFourthStorey } from "./outer-facade.js";
 
 // Three.js expects every BufferGeometry to expose a morphAttributes map.
 // Some procedural geometry paths supply null; these meshes have no morph
@@ -952,6 +952,8 @@ function site() {
   // Storey 3 continues the established northern exterior order from the
   // Storey 2 bearing course; the southern surviving arc remains excluded.
   buildOuterFacadeThirdStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
+  // Storey 4 is the solid north-only attic, carried directly by the Storey 3 crown.
+  buildOuterFacadeFourthStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
   // The source 210° surviving arc faces -Z. The shared outerFacade parent
   // rotates it 180° so the complete outer and middle walls face project north (+Z).
   cavea();
