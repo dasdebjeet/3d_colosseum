@@ -924,7 +924,7 @@ function site() {
   buildSouthernInterior(southernInterior, mats);
   buildInnerWallFoundation(innerWall, mats);
   buildOuterWallBase(outerWall, mats);
-  middleWall = buildIntermediateArcade(outerFacade, mats, OUTER_RECEIVING_DATUM, outerWall);
+  middleWall = buildIntermediateArcade(outerFacade, mats, OUTER_RECEIVING_DATUM);
   // Keep both annular corridors open and complete their radial circulation
   // with continuous groin cross-vaults between inner-middle and middle-outer
   // walls. The vault builder matches each wall opening independently.
