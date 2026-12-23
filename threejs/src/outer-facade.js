@@ -198,17 +198,18 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   };
 
   const addCorinthianFlower = (frame, x, y, z, radius) => {
-    // A small central fleurón/rosette crowns the acanthus foliage, a common
-    // floral accent on Roman Corinthian capitals.
+    // Eight carved, radiating petals form a readable floral rosette rather
+    // than a row of bead-like discs on the flattened capital face.
     for (let petal = 0; petal < 8; petal++) {
       const angle = petal * Math.PI / 4;
-      addOrientedDisc("Outer attic | Corinthian capital flower petal", frame,
-        x + Math.cos(angle) * radius * 0.58,
-        y + Math.sin(angle) * radius * 0.58,
-        z, radius * 0.34, 0.035, trim);
+      addAcanthusLeaf(frame,
+        x + Math.cos(angle) * radius * 0.43,
+        y + Math.sin(angle) * radius * 0.43,
+        z,
+        radius * 0.48, radius * 0.88, angle - Math.PI / 2);
     }
     addOrientedDisc("Outer attic | Corinthian capital flower centre", frame,
-      x, y, z + 0.012, radius * 0.31, 0.04, stone);
+      x, y, z + 0.025, radius * 0.27, 0.045, stone);
   };
 
   // Lower arcade openings are centred on integer bay axes (i * 4.5°),
@@ -309,8 +310,8 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     // double crown of acanthus foliage and a central floral finial. Do not
     // use the large paired Ionic volutes of a later Composite capital.
     for (const row of [
-      { y: height - 0.69, width: pilasterWidth * 0.24, leafHeight: 0.22 },
-      { y: height - 0.49, width: pilasterWidth * 0.20, leafHeight: 0.19 }
+      { y: height - 0.91, width: pilasterWidth * 0.27, leafHeight: 0.25 },
+      { y: height - 0.72, width: pilasterWidth * 0.23, leafHeight: 0.22 }
     ]) {
       for (const leaf of [
         { x: -pilasterWidth * 0.30, rotation: -0.42 },
@@ -319,12 +320,12 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
         { x: pilasterWidth * 0.15, rotation: 0.20 },
         { x: pilasterWidth * 0.30, rotation: 0.42 }
       ]) {
-        addAcanthusLeaf(frame, leaf.x, row.y, -depth / 2 - 0.49,
+        addAcanthusLeaf(frame, leaf.x, row.y, -depth / 2 - 0.505,
           row.width, row.leafHeight, leaf.rotation);
       }
     }
-    addCorinthianFlower(frame, 0, height - 0.43, -depth / 2 - 0.515,
-      Math.min(0.105, pilasterWidth * 0.15));
+    addCorinthianFlower(frame, 0, height - 0.57, -depth / 2 - 0.545,
+      Math.min(0.14, pilasterWidth * 0.19));
     addOrientedBox("Outer attic | Corinthian pilaster base", frame, 0, 0.42,
       -depth / 2 - 0.21, pilasterWidth + 0.26, 0.30, 0.42, trim);
 
