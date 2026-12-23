@@ -101,3 +101,149 @@ export function buildOuterFacadeThirdStorey(parent, materials, receivingDatum) {
   arcade.userData.architecturalOrder = "Corinthian third exterior order, distinct from the lower-storey orders";
   return level;
 }
+
+
+// Storey 4 is the solid attic above the three exterior arcades. Its north-only
+// construction is deliberately independent of the lower arcade builder: the
+// attic is a continuous masonry band with flat pilasters, alternating small
+// openings and shield panels, and a continuous projecting cornice.
+export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) {
+  const rx = receivingDatum.rx + 19.5;
+  const ry = receivingDatum.ry + 19.5;
+  const baseY = 37.0; // Storey 3 bearing crown: 24 m parent + 13 m local top
+  const height = 12.5;
+  const depth = 4.2;
+  const start = THREE.MathUtils.degToRad(165);
+  const end = THREE.MathUtils.degToRad(375);
+  const step = Math.PI * 2 / 80;
+  const level = new THREE.Group();
+  level.name = "Outer wall | fourth-storey solid attic | north only";
+  level.position.y = baseY;
+  level.userData = {
+    storey: 4,
+    type: "solid attic storey, not an arcade",
+    datum: "37.0 m above the first-storey base datum",
+    height,
+    survivingArcDegrees: [165, 375],
+    southernSector: "excluded; no fourth-storey geometry generated",
+    architecturalFeatures: "solid masonry band, flat pilasters, alternating small rectangular windows and shield relief panels, continuous projecting cornice, and velarium mast sockets"
+  };
+  parent.add(level);
+
+  const stone = materials.pale;
+  const wall = materials.tufa;
+  const trim = materials.pale;
+  const recess = new THREE.MeshStandardMaterial({ color: 0x342d25, roughness: 1 });
+  const shieldMaterial = materials.brick;
+  const corniceMaterial = materials.pale;
+
+  const makeFrame = angle => {
+    const point = new THREE.Vector3(rx * Math.cos(angle), 0, ry * Math.sin(angle));
+    const normal = new THREE.Vector3(Math.cos(angle) / rx, 0, Math.sin(angle) / ry).normalize();
+    const tangent = new THREE.Vector3(-rx * Math.sin(angle), 0, ry * Math.cos(angle)).normalize();
+    const inward = tangent.clone().cross(new THREE.Vector3(0, 1, 0)).normalize();
+    return { point, normal, tangent, inward };
+  };
+  const addOrientedBox = (name, frame, x, y, z, sx, sy, sz, material) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), material);
+    mesh.name = name;
+    const basis = new THREE.Matrix4().makeBasis(frame.tangent, new THREE.Vector3(0, 1, 0), frame.inward);
+    mesh.quaternion.setFromRotationMatrix(basis);
+    mesh.position.copy(frame.point)
+      .addScaledVector(frame.tangent, x)
+      .add(new THREE.Vector3(0, y, 0))
+      .addScaledVector(frame.inward, z);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    level.add(mesh);
+    return mesh;
+  };
+
+  // Each bay is a shallow curved-wall module. The short tangent width and
+  // common ellipse centreline keep the north arc visually continuous.
+  const bayCount = Math.round((end - start) / step);
+  for (let i = 0; i < bayCount; i++) {
+    const angle = start + (i + 0.5) * step;
+    const frame = makeFrame(angle);
+    const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
+    const bayWidth = tangentRadius * step - 0.16;
+    const windowBay = i % 2 === 0;
+    const openingWidth = Math.min(1.45, bayWidth * 0.24);
+    const openingBottom = 5.35;
+    const openingTop = 7.15;
+
+    if (windowBay) {
+      addOrientedBox("Outer attic | window-bay lower ashlar panel", frame, 0, openingBottom / 2, 0,
+        bayWidth, openingBottom, depth, wall);
+      addOrientedBox("Outer attic | window-bay upper ashlar panel", frame, 0, (openingTop + height) / 2, 0,
+        bayWidth, height - openingTop, depth, wall);
+      const jambWidth = (bayWidth - openingWidth) / 2;
+      for (const side of [-1, 1]) {
+        addOrientedBox("Outer attic | rectangular window jamb", frame,
+          side * (openingWidth / 2 + jambWidth / 2), (openingBottom + openingTop) / 2, 0,
+          jambWidth, openingTop - openingBottom, depth, wall);
+      }
+      // A dark recessed reveal sits behind the through-opening to make its
+      // depth legible without turning the attic into a row of open arcades.
+      addOrientedBox("Outer attic | recessed rectangular window shadow", frame, 0,
+        (openingBottom + openingTop) / 2, depth * 0.30,
+        openingWidth * 0.88, openingTop - openingBottom - 0.16, 0.08, recess);
+      addOrientedBox("Outer attic | dressed window sill", frame, 0, openingBottom + 0.04,
+        -depth / 2 - 0.08, openingWidth + 0.32, 0.16, 0.42, trim);
+      addOrientedBox("Outer attic | dressed window lintel", frame, 0, openingTop - 0.04,
+        -depth / 2 - 0.08, openingWidth + 0.32, 0.16, 0.42, trim);
+    } else {
+      addOrientedBox("Outer attic | solid shield-panel ashlar field", frame, 0, height / 2, 0,
+        bayWidth, height, depth, wall);
+      // A restrained low-relief shield plaque, not an extra opening or room.
+      addOrientedBox("Outer attic | shield-panel backing", frame, 0, 6.05,
+        -depth / 2 - 0.10, Math.min(1.8, bayWidth * 0.32), 2.2, 0.20, trim);
+      addOrientedBox("Outer attic | shield-panel inset", frame, 0, 6.05,
+        -depth / 2 - 0.22, Math.min(1.35, bayWidth * 0.24), 1.72, 0.08, shieldMaterial);
+    }
+  }
+
+  // Flat pilasters mark the attic bay rhythm and align with the arcade
+  // supports below. They remain shallow wall strips, not another column order.
+  for (let i = 0; i <= bayCount; i++) {
+    const angle = start + i * step;
+    const frame = makeFrame(angle);
+    const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
+    const pilasterWidth = Math.min(0.78, tangentRadius * step * 0.13);
+    addOrientedBox("Outer attic | flat travertine pilaster", frame, 0, height / 2,
+      -depth / 2 - 0.17, pilasterWidth, height - 0.75, 0.34, stone);
+    addOrientedBox("Outer attic | pilaster capital band", frame, 0, height - 0.52,
+      -depth / 2 - 0.22, pilasterWidth + 0.34, 0.34, 0.46, trim);
+    addOrientedBox("Outer attic | pilaster base band", frame, 0, 0.36,
+      -depth / 2 - 0.22, pilasterWidth + 0.28, 0.28, 0.44, trim);
+  }
+
+  // Continuous cornice assembled as closely fitted curved bay stones. Its
+  // two projecting courses form a strong cap above the solid attic wall.
+  for (let i = 0; i < bayCount; i++) {
+    const angle = start + (i + 0.5) * step;
+    const frame = makeFrame(angle);
+    const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
+    const bayWidth = tangentRadius * step + 0.04;
+    addOrientedBox("Outer attic | lower cornice fascia", frame, 0, height - 0.12,
+      -depth / 2 - 0.12, bayWidth, 0.34, 0.56, corniceMaterial);
+    addOrientedBox("Outer attic | projecting cornice coping", frame, 0, height + 0.18,
+      -depth / 2 - 0.20, bayWidth, 0.28, 0.78, corniceMaterial);
+  }
+
+  // Velarium mast sockets: small stone blocks at a restrained, regular
+  // interval along the outer cornice, without adding speculative rooms.
+  for (let i = 2; i < bayCount; i += 4) {
+    const angle = start + (i + 0.5) * step;
+    const frame = makeFrame(angle);
+    addOrientedBox("Outer attic | velarium mast socket", frame, 0, height + 0.53,
+      -depth / 2 - 0.22, 0.46, 0.42, 0.48, stone);
+    addOrientedBox("Outer attic | mast socket opening", frame, 0, height + 0.75,
+      -depth / 2 - 0.22, 0.18, 0.06, 0.20, recess);
+  }
+
+  level.userData.generatedBays = bayCount;
+  level.userData.windowBays = Math.ceil(bayCount / 2);
+  level.userData.shieldBays = Math.floor(bayCount / 2);
+  return level;
+}
