@@ -930,11 +930,15 @@ function site() {
   // with continuous groin cross-vaults between inner-middle and middle-outer
   // walls. The vault builder matches each wall opening independently.
   buildFirstStoreyAnnularVaults(structuralVaults, mats, OUTER_RECEIVING_DATUM);
-  middleOuterCrossVault = new THREE.Group();
+  middleOuterCrossVault = buildFirstStoreyRadialVaultWebs(structural, mats, OUTER_RECEIVING_DATUM);
   middleOuterCrossVault.name = "Both storeys | connected northern radial cross-vaults";
-  structural.add(middleOuterCrossVault);
-  buildFirstStoreyRadialVaultWebs(middleOuterCrossVault, mats, OUTER_RECEIVING_DATUM);
-  buildFirstStoreyRadialVaultWebs(middleOuterCrossVault, mats, OUTER_RECEIVING_DATUM, { storey: 2, verticalOffset: 12 });
+  const secondStoreyVaults = buildFirstStoreyRadialVaultWebs(structural, mats, OUTER_RECEIVING_DATUM, { storey: 2, verticalOffset: 12 });
+  structural.remove(secondStoreyVaults);
+  for (const mesh of [...secondStoreyVaults.children]) {
+    mesh.position.y += secondStoreyVaults.position.y;
+    middleOuterCrossVault.add(mesh);
+  }
+  middleOuterCrossVault.userData.secondStorey = secondStoreyVaults.userData;
   buildOuterFacadeFirstStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
   buildOuterFacadeSecondStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
   // The source 210° surviving arc faces -Z. The shared outerFacade parent
