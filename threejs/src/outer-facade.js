@@ -316,7 +316,7 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   for (const angle of pierAngles) {
     const frame = makeFrame(angle);
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
-    const pilasterWidth = Math.min(0.78, tangentRadius * step * 0.13);
+    const pilasterWidth = 2.4; // exact width of the lower-storey supporting piers
     addOrientedBox("Outer attic | shallow Corinthian pilaster shaft", frame, 0, height / 2,
       -depth / 2 - 0.15, pilasterWidth, height - 0.92, 0.30, stone);
     addOrientedBox("Outer attic | Corinthian pilaster capital abacus", frame, 0, height - 0.54,
