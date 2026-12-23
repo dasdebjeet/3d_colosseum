@@ -149,51 +149,58 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
   endWall("left", firstEdge);
   endWall("right", lastEdge);
 
-  // Right-angled triangular masonry returns project from the arena-facing
-  // (inner) side at both ends, joined to the inner long wall and end wall.
-  function arenaFacingEndTriangle(name, angle, alongDirection) {
-    const tangent = new THREE.Vector3(
-      -innerFaceRx * Math.sin(angle), 0, innerFaceRy * Math.cos(angle)
-    ).normalize().multiplyScalar(alongDirection);
-    const inward = new THREE.Vector3(-Math.cos(angle), 0, -Math.sin(angle)).normalize();
-    const anchor = point(innerFaceRx, innerFaceRy, angle);
-    const triangleLength = 3.0;
-    const triangleProjection = 3.0;
+  // Add one flat triangular wall section at each end doorway. These remain
+  // coplanar with the end wall: the vertical leg meets the doorway jamb and
+  // the hypotenuse slopes away from the opening toward the outer wall edge.
+  function doorwayEdgeTriangle(name, angle, side) {
+    const profile = getFirstStoreySmallPassageArchProfile(
+      outerRx, outerRy, angle,
+      { standardOpeningRatio: 0.52, continuousBearingCourse: true }
+    );
+    const openingWidth = Math.min(profile.openingWidth * 0.75, roomDepth * 0.46);
+    const half = openingWidth / 2;
+    const radial = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle)).normalize();
+    const tangent = new THREE.Vector3(-Math.sin(angle), 0, Math.cos(angle)).normalize();
+    const outerLimit = roomDepth / 2 + 0.06;
+    const jambX = side === "left" ? -half : half;
+    const outerX = side === "left" ? -outerLimit : outerLimit;
     const shape = new THREE.Shape();
-    shape.moveTo(0, 0);
-    shape.lineTo(triangleLength, 0);
-    shape.lineTo(0, triangleProjection);
+    shape.moveTo(jambX, 0);
+    shape.lineTo(jambX, WALL_HEIGHT);
+    shape.lineTo(outerX, 0);
     shape.closePath();
 
     const geometry = new THREE.ExtrudeGeometry(shape, {
-      depth: WALL_HEIGHT,
+      depth: WALL_DEPTH,
       bevelEnabled: false,
       curveSegments: 1,
       steps: 1
     });
-    geometry.applyMatrix4(new THREE.Matrix4().makeBasis(tangent, inward, up));
-    geometry.translate(anchor.x, BASE_Y, anchor.z);
+    geometry.translate(0, BASE_Y, -WALL_DEPTH / 2);
+    geometry.applyMatrix4(new THREE.Matrix4().makeBasis(radial, up, tangent));
+    const centre = point(centreRx, centreRy, angle);
+    geometry.translate(centre.x, 0, centre.z);
     geometry.computeVertexNormals();
     geometry.computeBoundingSphere();
 
     const mesh = new THREE.Mesh(geometry, masonry);
-    mesh.name = "Room 2 | " + name + " arena-facing right-angle triangular wall";
+    mesh.name = "Room 2 | " + name + " doorway-edge right-angled triangular wall";
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     mesh.userData = {
       side: "north only",
-      shape: "right-angled vertical triangular masonry wall",
-      attachment: "joined to the arena-facing inner wall and end wall",
-      projectsToward: "arena",
-      height: WALL_HEIGHT,
-      alongWallLength: triangleLength,
-      arenaProjection: triangleProjection,
+      shape: "flat right-angled triangular wall section",
+      plane: "coplanar with Room 2 end wall",
+      verticalLeg: "directly against the arched doorway jamb",
+      hypotenuse: "slopes outward away from the doorway",
+      projectsTowardArena: false,
       southernGeometryChanged: false
     };
     group.add(mesh);
   }
-  arenaFacingEndTriangle("left", firstEdge, 1);
-  arenaFacingEndTriangle("right", lastEdge, -1);
+  doorwayEdgeTriangle("left door", firstEdge, "left");
+  doorwayEdgeTriangle("right door", lastEdge, "right");
+
 
   // Room 1's continuous roof is Room 2's floor; add only the new top cap.
   const roofShape = new THREE.Shape();
@@ -239,8 +246,8 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
     frontAndBackWalls: "solid, no openings",
     endEntrances: 2,
     endEntranceShape: "arched, matching Room 1",
-    arenaFacingTriangularEndWalls: 2,
-    triangularWalls: "right-angled masonry returns joined to inner long wall and end walls",
+    doorwayEdgeTriangularWalls: 2,
+    triangularWalls: "flat right-angled sections coplanar with end walls, vertical legs against doorway jambs",
     southernGeometryChanged: false
   };
   return group;
