@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { WALL_BAY_ANGLE, WALL_REGISTER } from "./wall-geometry-register.js";
+import { getFirstStoreySmallPassageArchProfile } from "./inner-wall-foundation.js";
 
 const BAY_COUNT = 7;
 const FIRST_NORTH_BAY = 57; // centred over Room 1's 13 bays: omit 3 bays at each end
@@ -8,15 +9,13 @@ const WALL_HEIGHT = 6.0; // exactly half the 12 m Room 1 wall height
 const WALL_DEPTH = 0.48;
 const ROOF_THICKNESS = 0.34;
 const SECTION_COUNT = 7;
-const END_DOOR_WIDTH = 2.4;
-const END_DOOR_HEIGHT = 3.2;
 
 /**
  * Room 2 is a compact, seven-bay-wide northern enclosure centred over Room 1.
  * It uses only the central seven bays; its blocks are not stretched across
  * Room 1's full thirteen-bay footprint. The seven sections in each long wall
  * are connected masonry, not partitions. Front and back walls are solid,
- * with rectangular entrances only in the two end walls.
+ * with arched entrances at both end walls matching Room 1.
  */
 export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
   const group = new THREE.Group();
@@ -87,29 +86,38 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
     }
   }
 
-  // End walls are solid masonry with one plain rectangular doorway each.
+  // Both end walls use the same arched doorway profile as Room 1.
   function endWall(name, angle) {
+    const profile = getFirstStoreySmallPassageArchProfile(
+      outerRx, outerRy, angle,
+      { standardOpeningRatio: 0.52, continuousBearingCourse: true }
+    );
     const radial = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle)).normalize();
     const tangent = new THREE.Vector3(-Math.sin(angle), 0, Math.cos(angle)).normalize();
     const shape = new THREE.Shape();
-    shape.moveTo(-roomDepth / 2, 0);
-    shape.lineTo(roomDepth / 2, 0);
-    shape.lineTo(roomDepth / 2, WALL_HEIGHT);
-    shape.lineTo(-roomDepth / 2, WALL_HEIGHT);
+    shape.moveTo(-roomDepth / 2 - 0.06, 0);
+    shape.lineTo(roomDepth / 2 + 0.06, 0);
+    shape.lineTo(roomDepth / 2 + 0.06, WALL_HEIGHT);
+    shape.lineTo(-roomDepth / 2 - 0.06, WALL_HEIGHT);
     shape.closePath();
 
+    const half = profile.openingWidth / 2;
+    const spring = profile.springY - 1.0;
     const opening = new THREE.Path();
-    opening.moveTo(-END_DOOR_WIDTH / 2, 0);
-    opening.lineTo(-END_DOOR_WIDTH / 2, END_DOOR_HEIGHT);
-    opening.lineTo(END_DOOR_WIDTH / 2, END_DOOR_HEIGHT);
-    opening.lineTo(END_DOOR_WIDTH / 2, 0);
+    opening.moveTo(-half, 0);
+    opening.lineTo(-half, spring);
+    for (let step = 0; step <= 48; step++) {
+      const a = Math.PI - step * Math.PI / 48;
+      opening.lineTo(half * Math.cos(a), spring + profile.rise * Math.sin(a));
+    }
+    opening.lineTo(half, 0);
     opening.closePath();
     shape.holes.push(opening);
 
     const geometry = new THREE.ExtrudeGeometry(shape, {
       depth: WALL_DEPTH,
       bevelEnabled: false,
-      curveSegments: 1,
+      curveSegments: 48,
       steps: 1
     });
     geometry.translate(0, BASE_Y, -WALL_DEPTH / 2);
@@ -120,13 +128,15 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
     geometry.computeVertexNormals();
     geometry.computeBoundingSphere();
     const mesh = new THREE.Mesh(geometry, masonry);
-    mesh.name = `Room 2 | ${name} end wall | rectangular entrance`;
+    mesh.name = `Room 2 | ${name} end wall | Room 1 matching arched doorway`;
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     mesh.userData = {
-      entrance: "plain rectangular opening",
-      openingWidth: END_DOOR_WIDTH,
-      openingHeight: END_DOOR_HEIGHT,
+      entrance: "arched opening matching Room 1",
+      openingWidth: profile.openingWidth,
+      springHeight: spring,
+      archRise: profile.rise,
+      openingProfile: "getFirstStoreySmallPassageArchProfile",
       onlyEndWallOpening: true
     };
     group.add(mesh);
@@ -177,7 +187,7 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
     interior: "one continuous open space",
     frontAndBackWalls: "solid, no openings",
     endEntrances: 2,
-    endEntranceShape: "rectangular, no arches",
+    endEntranceShape: "arched, matching Room 1",
     southernGeometryChanged: false
   };
   return group;
