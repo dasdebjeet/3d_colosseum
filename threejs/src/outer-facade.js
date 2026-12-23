@@ -430,25 +430,69 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
       -depth / 2 - 0.30, pilasterWidth + 0.46, 0.075, 0.56, stone);
   }
 
-  // Continuous travertine cap slabs unite the tops of the attic piers.
-  // Use the HALF-BAY pier register (not the wall-module register) so every
-  // segment is centred directly over a Corinthian pilaster. Generous overlap
-  // bridges the changing tangent planes around the elliptical north elevation.
-  for (const angle of pierAngles) {
-    const frame = makeFrame(angle);
-    const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
-    const slabWidth = tangentRadius * step + 0.72;
-    const slabY = height - 0.54;
-    const slabFace = -depth / 2 - 0.22;
-    addOrientedBox("Outer attic | continuous Corinthian pier-top cap slab", frame, 0, slabY,
-      slabFace, slabWidth, 0.30, 0.44, trim);
-    // Matching moulded fillets use the same extended footprint so their
-    // joints cannot open up where the cap-slab segments meet on the curve.
-    addOrientedBox("Outer attic | continuous pier-cap lower fillet", frame, 0, slabY - 0.125,
-      slabFace - 0.035, slabWidth + 0.16, 0.045, 0.50, stone);
-    addOrientedBox("Outer attic | continuous pier-cap upper fillet", frame, 0, slabY + 0.125,
-      slabFace - 0.035, slabWidth + 0.16, 0.045, 0.50, stone);
-  }
+  // Sweep each cap course as one curved solid along the complete surviving
+  // north ellipse. Tangent-plane boxes leave wedge-shaped daylight seams on a
+  // curved wall, even when their ends overlap; a swept mesh has no bay joints.
+  const addContinuousCurvedCourse = (name, y, courseHeight, faceOffset, radialDepth, material) => {
+    const segments = 280;
+    const positions = [];
+    const pushQuad = (a, b, c, d) => {
+      positions.push(...a, ...b, ...c, ...a, ...c, ...d);
+    };
+    const sectionPoint = (angle, radialOffset, verticalOffset) => {
+      const frame = makeFrame(angle);
+      const p = frame.point.clone()
+        .addScaledVector(frame.inward, faceOffset + radialOffset);
+      return [p.x, y + verticalOffset, p.z];
+    };
+    for (let i = 0; i < segments; i++) {
+      const a0 = start + (end - start) * i / segments;
+      const a1 = start + (end - start) * (i + 1) / segments;
+      const innerBottom0 = sectionPoint(a0, radialDepth / 2, -courseHeight / 2);
+      const outerBottom0 = sectionPoint(a0, -radialDepth / 2, -courseHeight / 2);
+      const innerTop0 = sectionPoint(a0, radialDepth / 2, courseHeight / 2);
+      const outerTop0 = sectionPoint(a0, -radialDepth / 2, courseHeight / 2);
+      const innerBottom1 = sectionPoint(a1, radialDepth / 2, -courseHeight / 2);
+      const outerBottom1 = sectionPoint(a1, -radialDepth / 2, -courseHeight / 2);
+      const innerTop1 = sectionPoint(a1, radialDepth / 2, courseHeight / 2);
+      const outerTop1 = sectionPoint(a1, -radialDepth / 2, courseHeight / 2);
+      pushQuad(innerTop0, outerTop0, outerTop1, innerTop1);
+      pushQuad(innerBottom0, innerBottom1, outerBottom1, outerBottom0);
+      pushQuad(outerBottom0, outerBottom1, outerTop1, outerTop0);
+      pushQuad(innerBottom0, innerTop0, innerTop1, innerBottom1);
+    }
+    // Close both ends of the north-only run; the southern sector is not built.
+    const startInnerBottom = sectionPoint(start, radialDepth / 2, -courseHeight / 2);
+    const startOuterBottom = sectionPoint(start, -radialDepth / 2, -courseHeight / 2);
+    const startInnerTop = sectionPoint(start, radialDepth / 2, courseHeight / 2);
+    const startOuterTop = sectionPoint(start, -radialDepth / 2, courseHeight / 2);
+    const endInnerBottom = sectionPoint(end, radialDepth / 2, -courseHeight / 2);
+    const endOuterBottom = sectionPoint(end, -radialDepth / 2, -courseHeight / 2);
+    const endInnerTop = sectionPoint(end, radialDepth / 2, courseHeight / 2);
+    const endOuterTop = sectionPoint(end, -radialDepth / 2, courseHeight / 2);
+    pushQuad(startInnerBottom, startOuterBottom, startOuterTop, startInnerTop);
+    pushQuad(endInnerBottom, endInnerTop, endOuterTop, endOuterBottom);
+
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+    geometry.computeVertexNormals();
+    const courseMaterial = material.clone();
+    courseMaterial.side = THREE.DoubleSide;
+    const mesh = new THREE.Mesh(geometry, courseMaterial);
+    mesh.name = name;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    level.add(mesh);
+    return mesh;
+  };
+  const slabY = height - 0.54;
+  const slabFace = -depth / 2 - 0.22;
+  addContinuousCurvedCourse("Outer attic | continuous Corinthian pier-top cap slab",
+    slabY, 0.30, slabFace, 0.44, trim);
+  addContinuousCurvedCourse("Outer attic | continuous pier-cap lower fillet",
+    slabY - 0.125, 0.045, slabFace - 0.035, 0.50, stone);
+  addContinuousCurvedCourse("Outer attic | continuous pier-cap upper fillet",
+    slabY + 0.125, 0.045, slabFace - 0.035, 0.50, stone);
 
   // A continuous projecting plinth supports the flattened pilaster order.
   // Closely fitted bay stones preserve the lower arcade's exact register.
