@@ -163,6 +163,84 @@ export function buildNorthernRoomOne(parent, materials, receivingDatum) {
   };
   group.add(baseFloor);
 
+  // Three reverse-V stair blocks stand in front of Room 1. Each is one
+  // continuous stepped stone mass: both flights rise inward to a shared
+  // central landing. Their centres are evenly distributed with clear margins
+  // at both ends of the thirteen-bay frontage.
+  const stairMaterial = materials.tufa.clone();
+  stairMaterial.color.set(0x858b86);
+  stairMaterial.roughness = 0.98;
+  const stairCount = 3;
+  const stairRunHalf = 3.0;
+  const stairRise = 0.34;
+  const stairStepsPerSide = 5;
+  const stairDepth = 2.6;
+  const centralLandingHalf = 0.62;
+  const stairShape = new THREE.Shape();
+  stairShape.moveTo(-stairRunHalf, 0);
+  for (let step = 0; step < stairStepsPerSide; step++) {
+    const x = -stairRunHalf + step * (stairRunHalf - centralLandingHalf) / stairStepsPerSide;
+    const nextX = -stairRunHalf + (step + 1) * (stairRunHalf - centralLandingHalf) / stairStepsPerSide;
+    const y = (step + 1) * stairRise;
+    stairShape.lineTo(x, y);
+    stairShape.lineTo(nextX, y);
+  }
+  const landingTop = stairStepsPerSide * stairRise;
+  stairShape.lineTo(centralLandingHalf, landingTop);
+  for (let step = stairStepsPerSide - 1; step >= 0; step--) {
+    const x = centralLandingHalf + (stairStepsPerSide - step - 1) * (stairRunHalf - centralLandingHalf) / stairStepsPerSide;
+    const nextX = centralLandingHalf + (stairStepsPerSide - step) * (stairRunHalf - centralLandingHalf) / stairStepsPerSide;
+    const y = step * stairRise;
+    stairShape.lineTo(x, y);
+    stairShape.lineTo(nextX, y);
+  }
+  stairShape.lineTo(stairRunHalf, 0);
+  stairShape.closePath();
+  const stairGeometry = new THREE.ExtrudeGeometry(stairShape, {
+    depth: stairDepth,
+    bevelEnabled: false,
+    curveSegments: 1,
+    steps: 1
+  });
+  stairGeometry.translate(0, 0, -stairDepth / 2);
+  stairGeometry.computeVertexNormals();
+
+  for (let index = 0; index < stairCount; index++) {
+    const fraction = (index + 1) / (stairCount + 1);
+    const angle = firstEdge + (lastEdge - firstEdge) * fraction;
+    const tangent = new THREE.Vector3(
+      -outerRx * Math.sin(angle), 0, outerRy * Math.cos(angle)
+    ).normalize();
+    const outward = new THREE.Vector3(
+      Math.cos(angle) / outerRx, 0, Math.sin(angle) / outerRy
+    ).normalize();
+    // Keep the basis right-handed while orienting the stair front outward.
+    const alongFront = tangent.clone().negate();
+    const basis = new THREE.Matrix4().makeBasis(alongFront, up, outward);
+    const geometry = stairGeometry.clone();
+    geometry.applyMatrix4(basis);
+    const wallPoint = point(outerFaceRx, outerFaceRy, angle);
+    const centre = wallPoint.clone().addScaledVector(outward, stairDepth / 2 + 0.35);
+    geometry.translate(centre.x, BASE_Y, centre.z);
+    geometry.computeVertexNormals();
+    geometry.computeBoundingSphere();
+    const stair = new THREE.Mesh(geometry, stairMaterial);
+    stair.name = `Room 1 | reverse-V stair block ${index + 1} of 3`;
+    stair.castShadow = true;
+    stair.receiveShadow = true;
+    stair.userData = {
+      type: "reverse-V twin-flight stair block",
+      flights: 2,
+      stepsPerFlight: stairStepsPerSide,
+      sharedCentralLanding: true,
+      continuousSingleStoneMass: true,
+      frontagePosition: fraction,
+      clearGapBetweenRoomWallAndStair: 0.35
+    };
+    group.add(stair);
+  }
+  stairGeometry.dispose();
+
   // Merge all four faces into one mesh: no separately placed arch blocks,
   // detached jambs, piers, partitions, or bay-by-bay wall objects.
   const continuousWalls = mergeGeometries(wallGeometries, false);
