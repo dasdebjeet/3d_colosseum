@@ -347,7 +347,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   const group = new THREE.Group();
   const storey = options.storey ?? 1;
   const verticalOffset = options.verticalOffset ?? (storey - 1) * 12;
-  const isSecondStorey = storey === 2;
+  const isSecondStorey = storey >= 2;
   group.name = `Storey ${storey} | inner-to-middle and middle-to-outer groin cross-vaults`;
   group.position.y = verticalOffset;
   // This group is parented directly to the Structure layer rather than to
@@ -491,7 +491,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
 
   group.userData = {
     construction: isSecondStorey
-      ? "one combined continuous northern second-storey cross-vault assembly spanning both annular passages; every upper-storey arch is served by an individual one-bay groin vault, including the three regular arches over each stair portal"
+      ? "one combined continuous northern upper-storey cross-vault assembly spanning both annular passages; every upper-storey arch is served by an individual one-bay groin vault, including the three regular arches over each stair portal"
       : "one combined continuous northern first-storey cross-vault assembly spanning inner-to-middle and middle-to-outer passages: three surviving cardinal three-bay stair-portal vaults plus one small one-bay vault at every remaining doorway in each passage; both passages are merged into one shell geometry and one upper masonry geometry",
     storey,
     verticalOffset,
