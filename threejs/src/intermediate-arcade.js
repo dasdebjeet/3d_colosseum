@@ -474,5 +474,7 @@ export function buildIntermediateArcadeSecondStorey(parent, materials, receiving
   wall.userData.openingCharacter = "three regular one-bay arches over each lower stair portal, plus aligned standard through-arches";
   wall.userData.columnTreatment = "paired smooth Tuscan engaged shafts on both corridor faces, aligned with first-storey piers";
   level.userData.upperStoreys = "second storey built; third storey not started";
+  parent.userData.upperStoreys = "second storey built; third storey not started";
+  parent.userData.secondStorey = level.userData;
   return level;
 }
