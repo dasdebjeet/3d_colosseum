@@ -1,8 +1,8 @@
 import * as THREE from "three";
 import { WALL_BAY_ANGLE, WALL_REGISTER } from "./wall-geometry-register.js";
 
-const BAY_COUNT = 13;
-const FIRST_NORTH_BAY = 54;
+const BAY_COUNT = 7;
+const FIRST_NORTH_BAY = 57; // centred over Room 1's 13 bays: omit 3 bays at each end
 const BASE_Y = 37.0; // Room 1 roof top
 const WALL_HEIGHT = 6.0; // exactly half the 12 m Room 1 wall height
 const WALL_DEPTH = 0.48;
@@ -12,14 +12,15 @@ const END_DOOR_WIDTH = 2.4;
 const END_DOOR_HEIGHT = 3.2;
 
 /**
- * Room 2 is a single open northern enclosure carried by the Room 1 roof.
- * Seven connected masonry sections articulate each long wall; they are not
- * partitions. The front and back remain solid, with rectangular doors only
- * in the two end walls.
+ * Room 2 is a compact, seven-bay-wide northern enclosure centred over Room 1.
+ * It uses only the central seven bays; its blocks are not stretched across
+ * Room 1's full thirteen-bay footprint. The seven sections in each long wall
+ * are connected masonry, not partitions. Front and back walls are solid,
+ * with rectangular entrances only in the two end walls.
  */
 export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
   const group = new THREE.Group();
-  group.name = "Northern upper deck | Room 2 | seven connected sections";
+  group.name = "Northern upper deck | Room 2 | centred seven-bay footprint";
   group.rotation.y = Math.PI;
   parent.add(group);
 
@@ -46,10 +47,9 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
 
   const point = (rx, ry, angle) => new THREE.Vector3(rx * Math.cos(angle), 0, ry * Math.sin(angle));
   const up = new THREE.Vector3(0, 1, 0);
-  const wallMeshes = [];
 
-  // Seven substantial connected blocks form each long wall. Slight overlap
-  // prevents hairline gaps while preserving the visible seven-part rhythm.
+  // Seven connected sections form each long wall within the central seven bays.
+  // They are full-size blocks: no stretching to Room 1's thirteen-bay width.
   for (const [faceName, rx, ry] of [
     ["front", outerFaceRx, outerFaceRy],
     ["back", innerFaceRx, innerFaceRy]
@@ -83,7 +83,6 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
         construction: "connected solid wall section; not an interior partition",
         continuousOpenInterior: true
       };
-      wallMeshes.push(mesh);
       group.add(mesh);
     }
   }
@@ -166,6 +165,9 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
 
   group.userData = {
     side: "north only",
+    footprint: "central 7 of Room 1's 13 bays; 3 bays remain uncovered at each end",
+    bayCount: BAY_COUNT,
+    firstBay: FIRST_NORTH_BAY,
     baseY: BASE_Y,
     wallHeight: WALL_HEIGHT,
     topY: BASE_Y + WALL_HEIGHT,
