@@ -502,6 +502,14 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
           socketY + side * (mouthHeight / 2 - 0.012),
           wallSide - 0.025, mouthWidth - 0.025, 0.024, 0.24, recess);
       }
+      // A subtle drip hood and projecting sill articulate the socket mouth
+      // without narrowing its clear opening or piercing the coping above.
+      addOrientedBox("Outer attic | velarium socket upper drip hood", frame, x,
+        socketY + mouthHeight / 2 + rim + 0.025,
+        mouthZ - 0.055, mouthWidth + 0.22, 0.055, 0.20, stone);
+      addOrientedBox("Outer attic | velarium socket lower sill course", frame, x,
+        socketY - mouthHeight / 2 - rim - 0.035,
+        mouthZ - 0.075, mouthWidth + 0.24, 0.075, 0.24, trim);
 
       // Three substantial travertine brackets remain below the sockets,
       // aligned to their respective mast positions in every attic bay.
@@ -518,6 +526,21 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
         -depth / 2 - 0.46, Math.min(0.60, bayWidth * 0.15), 0.14, 1.08, trim);
       addOrientedBox("Outer attic | velarium corbel cap upper course", frame, x, corbelY + 0.39,
         -depth / 2 - 0.47, Math.min(0.52, bayWidth * 0.13), 0.06, 0.98, stone);
+      // Small carved boss and four-petal rosette enrich the exposed face of
+      // each bracket; these sit clear of the bearing cap and do not alter load geometry.
+      const corbelFaceDetail = corbelFace - 0.50;
+      addOrientedEllipsoid("Outer attic | velarium corbel central carved boss", frame,
+        x, corbelY - 0.015, corbelFaceDetail, 0.13, 0.13, 0.055, trim);
+      for (const petal of [
+        { dx: -0.075, dy: 0, rotation: -0.35 },
+        { dx: 0.075, dy: 0, rotation: 0.35 },
+        { dx: 0, dy: -0.075, rotation: Math.PI / 2 },
+        { dx: 0, dy: 0.075, rotation: Math.PI / 2 }
+      ]) {
+        addOrientedEllipsoid("Outer attic | velarium corbel rosette petal", frame,
+          x + petal.dx, corbelY - 0.015 + petal.dy, corbelFaceDetail - 0.018,
+          0.075, 0.12, 0.045, stone, petal.rotation);
+      }
     }
   }
 
