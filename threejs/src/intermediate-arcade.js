@@ -281,10 +281,10 @@ function buildRadialPassageThresholds(middleWallGroup, outerWallGroup, materials
   const outerRx = receivingDatum.rx + 19.5;
   const outerRy = receivingDatum.ry + 19.5;
   for (const passage of passages) {
+    // Threshold stones belong only beneath the middle-wall arched
+    // doorways. Do not add matching stones beneath outer-wall openings.
     addThreshold(middleWallGroup, "middle wall", middleRx, middleRy, passage.axis,
       passage.inner.openingWidth, "outer corridor");
-    addThreshold(outerWallGroup, "outer wall", outerRx, outerRy, passage.axis,
-      passage.outer.openingWidth, "inner corridor");
   }
 }
 
