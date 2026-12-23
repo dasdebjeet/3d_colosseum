@@ -113,7 +113,7 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   const ry = receivingDatum.ry + 19.5;
   const baseY = 37.0; // Storey 3 bearing crown: 24 m parent + 13 m local top
   const height = 12.5;
-  const depth = 4.2;
+  const depth = WALL_REGISTER.wallDepth; // same 2.8 m structural thickness as outer storeys 1–3
   const start = THREE.MathUtils.degToRad(165);
   const end = THREE.MathUtils.degToRad(375);
   const step = WALL_BAY_ANGLE; // exact 4.5-degree register shared by the lower outer façade
@@ -125,6 +125,8 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     type: "solid attic storey, not an arcade",
     datum: "37.0 m above the first-storey base datum",
     height,
+    wallThickness: depth,
+    thicknessReference: "matches WALL_REGISTER.wallDepth used by outer storeys 1, 2 and 3",
     survivingArcDegrees: [165, 375],
     southernSector: "excluded; no fourth-storey geometry generated",
     architecturalFeatures: "solid travertine curtain wall; shallow Corinthian pilasters on continuous projecting plinths; grouped recessed rectangular windows separated by blank ashlar bays; three velarium corbels per bay beneath matching rectangular cornice sockets; bold molded cornice; iron-clamp extraction pockmarks"
