@@ -216,6 +216,26 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
       addOrientedBox("Outer attic | shield-panel inset", frame, 0, 6.05,
         -depth / 2 - 0.22, Math.min(1.35, bayWidth * 0.24), 1.72, 0.08, shieldMaterial);
     }
+
+    // Fine recessed ashlar joints break the attic's broad wall fields into
+    // readable masonry courses. Bed joints remain clear of the window reveals;
+    // staggered perpends stay outside each opening and shield plaque.
+    const jointMaterial = materials.tufa.clone();
+    jointMaterial.color.set(0x6f5c49);
+    jointMaterial.roughness = 1;
+    const faceZ = -depth / 2 - 0.026;
+    for (const y of [2.55, 5.05, 7.55, 10.05]) {
+      if (windowBay && y > openingBottom - 0.18 && y < openingTop + 0.18) continue;
+      addOrientedBox("Outer attic | horizontal ashlar bed joint", frame, 0, y,
+        faceZ, bayWidth - 0.18, 0.032, 0.026, jointMaterial);
+    }
+    for (let course = 0; course < 5; course++) {
+      const x = (course % 2 === 0 ? 1 : -1) * bayWidth * 0.25;
+      const y0 = course * 2.5 + 0.10;
+      const y1 = (course + 1) * 2.5 - 0.10;
+      addOrientedBox("Outer attic | staggered ashlar perpend", frame, x, (y0 + y1) / 2,
+        faceZ, 0.034, y1 - y0, 0.026, jointMaterial);
+    }
   }
 
   // Flat pilasters mark the attic bay rhythm and align with the arcade
