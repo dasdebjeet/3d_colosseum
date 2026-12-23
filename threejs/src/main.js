@@ -10,6 +10,7 @@ import { buildIntermediateArcade, buildIntermediateArcadeSecondStorey, buildInte
 import { buildFirstStoreyRadialVaultWebs } from "./first-storey-radial-vault-webs.js";
 import { buildFirstStoreyAnnularVaults } from "./first-storey-annular-vaults.js";
 import { buildOuterFacadeFirstStorey, buildOuterFacadeSecondStorey, buildOuterFacadeThirdStorey, buildOuterFacadeFourthStorey } from "./outer-facade.js";
+import { buildNorthernUpperDeckRooms } from "./northern-upper-deck-rooms.js";
 
 // Three.js expects every BufferGeometry to expose a morphAttributes map.
 // Some procedural geometry paths supply null; these meshes have no morph
@@ -926,6 +927,8 @@ function site() {
   buildOuterWallBase(outerWall, mats);
   middleWall = buildIntermediateArcade(outerFacade, mats, OUTER_RECEIVING_DATUM);
   buildIntermediateArcadeSecondStorey(middleWall, mats, OUTER_RECEIVING_DATUM);
+  // Northern upper deck: 13 inward-facing arches aligned with the outer-wall second-storey bays.
+  buildNorthernUpperDeckRooms(architecture, mats, OUTER_RECEIVING_DATUM);
   // Storey 3 middle-wall masonry is intentionally omitted; Storeys 1 and 2 remain.
   // Keep both annular corridors open and complete their radial circulation
   // with continuous groin cross-vaults between inner-middle and middle-outer
