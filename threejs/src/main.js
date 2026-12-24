@@ -42,6 +42,14 @@ renderer.localClippingEnabled = true;
 renderer.setPixelRatio(visualCapture ? 1 : Math.min(devicePixelRatio, 1.8));
 renderer.shadowMap.enabled = !quickCapture;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+// The architectural scene and sun are static during normal interaction.
+// Cache the directional shadow map while orbiting; invalidate it only when a
+// UI action changes scene visibility or section clipping. Automated visual
+// captures retain Three.js' default per-render shadow updates.
+if (!visualCapture) {
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.needsUpdate = true;
+}
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.12;
@@ -1412,7 +1420,12 @@ if(visualCapture){
   // Scene visibility, section, theme, and toolbar actions all mutate the scene
   // from UI events. Delegate invalidation rather than adding render calls to
   // every existing button handler.
-  document.addEventListener("click", requestRender, true);
+  document.addEventListener("click", () => {
+    // Wall/structure visibility and section controls can change which objects
+    // cast shadows. Refresh once for that state change, not on every orbit frame.
+    renderer.shadowMap.needsUpdate = true;
+    requestRender();
+  }, true);
   document.addEventListener("keydown", requestRender, true);
   renderer.domElement.addEventListener("wheel", requestRender, { passive: true });
   renderer.domElement.addEventListener("pointerdown", requestRender, { passive: true });
