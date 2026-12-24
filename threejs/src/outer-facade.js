@@ -1176,9 +1176,8 @@ export function buildSouthernOuterTriangleFirstStorey(parent, materials, receivi
     base: "curved base follows the existing outer-wall elliptical bearing base",
     outerWallSideChanged: false
   };
-  addSouthernOuterTriangleJunctionClosure(returnWall, materials, rx, rz, startAngle, 0, storeyHeight, depth);
   returnWall.add(mesh);
-  parent.add(returnWall);  returnWall.add(mesh);
+  addSouthernOuterTriangleJunctionClosure(returnWall, materials, rx, rz, startAngle, 0, storeyHeight, depth);
   parent.add(returnWall);
   return returnWall;
 }
