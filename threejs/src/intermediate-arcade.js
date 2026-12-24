@@ -532,6 +532,7 @@ export function buildIntermediateArcadeSecondStorey(parent, materials, receiving
     profiledBothFaces: true,
     continuousBearingCourse: true,
     useStandardArchesAtEntrances: true,
+    excludedStandardArchAxes: [THREE.MathUtils.degToRad(157.5)],
     restoreEntranceIntermediatePiers: true,
     springerReveal: 0.02,
     columnLabel: "Middle wall | second-storey paired circulation order",
