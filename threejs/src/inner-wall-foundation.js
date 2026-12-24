@@ -1174,13 +1174,12 @@ function buildUpperStringcourse(
       const [x, z] = pointAt(angle, halfDepth);
       if (i === 0) shape.moveTo(x, z); else shape.lineTo(x, z);
     }
-    {
-      for (let i = segments; i >= 0; i--) {
-        const angle = start + (end - start) * i / segments;
-        const [x, z] = pointAt(angle, -halfDepth);
-        shape.lineTo(x, z);
-      }
-      shape.closePath();
+    for (let i = segments; i >= 0; i--) {
+      const angle = start + (end - start) * i / segments;
+      const [x, z] = pointAt(angle, -halfDepth);
+      shape.lineTo(x, z);
+    }
+    shape.closePath();
     const geometry = new THREE.ExtrudeGeometry(shape, {
       depth: height,
       bevelEnabled: false,
