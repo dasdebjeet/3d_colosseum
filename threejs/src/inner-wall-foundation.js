@@ -1646,7 +1646,10 @@ function isAtticLowerArchBay(bay) {
 // follows the masonry legibility in the repository's interior/cutaway and
 // structural-section references without changing the established wall geometry.
 function addAtticAshlarJoints(group, rx, ry, bay, options) {
-  const frame = ellipseFrame(rx, ry, bay * BAY_ANGLE);
+  const frame = options.sharedJointFrameAngle === undefined
+    ? ellipseFrame(rx, ry, bay * BAY_ANGLE)
+    : ellipseFrame(rx, ry, options.sharedJointFrameAngle);
+  const sharedJointOffset = options.sharedJointOffset ?? 0;
   const span = options.span;
   const bottom = options.bottom;
   const wallHeight = options.top - bottom;
@@ -1778,7 +1781,9 @@ function addAtticAshlarJoints(group, rx, ry, bay, options) {
       geometry.computeVertexNormals();
       const joints = new THREE.Mesh(geometry, material);
       joints.quaternion.setFromRotationMatrix(basis);
-      joints.position.copy(frame.point).addScaledVector(frame.normal, WALL_DEPTH / 2);
+      joints.position.copy(frame.point)
+        .addScaledVector(frame.normal, WALL_DEPTH / 2)
+        .addScaledVector(frame.tangent, sharedJointOffset);
       joints.position.y = bottom;
       joints.name = `Inner wall | attic ashlar ${kind} joints | bay ${bay + 1} | ${side > 0 ? "outer" : "inner"} face`;
       joints.userData = {
@@ -1803,7 +1808,11 @@ function buildThirdStoreyBay(group, materials, rx, ry, bay, options = {}) {
   // nominal bay spans. Do not apply the normal masonry oversail at these four
   // panels: it would push their end faces into one another at the opening.
   const span = tangentRadius * BAY_ANGLE + (options.flushTriangleJoint ? 0 : 0.14);
-  const frame = ellipseFrame(rx, ry, angle);
+  const frame = ellipseFrame(
+    rx, ry,
+    options.sharedJointFrameAngle === undefined ? angle : options.sharedJointFrameAngle
+  );
+  const sharedJointOffset = options.sharedJointOffset ?? 0;
   const bottom = options.bottom;
   const top = options.top;
   const wallHeight = top - bottom;
@@ -1873,7 +1882,17 @@ function buildThirdStoreyBay(group, materials, rx, ry, bay, options = {}) {
   if (panelMaterial.color) panelMaterial.color.multiplyScalar(tone);
   panelMaterial.roughness = 0.94;
   const panel = new THREE.Mesh(geometry, panelMaterial);
-  orientOnEllipse(panel, frame, WALL_DEPTH);
+  if (options.sharedJointFrameAngle === undefined) {
+    orientOnEllipse(panel, frame, WALL_DEPTH);
+  } else {
+    const basis = new THREE.Matrix4().makeBasis(
+      frame.tangent, new THREE.Vector3(0, 1, 0), frame.inward
+    );
+    panel.quaternion.setFromRotationMatrix(basis);
+    panel.position.copy(frame.point)
+      .addScaledVector(frame.normal, WALL_DEPTH / 2)
+      .addScaledVector(frame.tangent, sharedJointOffset);
+  }
   panel.position.y = bottom;
   panel.name = options.triangleSide
     ? `Inner wall | northern broken-opening triangular end wall | bay ${bay + 1} | storey ${options.level}`
@@ -1909,7 +1928,9 @@ function buildThirdStoreyBay(group, materials, rx, ry, bay, options = {}) {
     bottom,
     top,
     openings,
-    triangleSide: options.triangleSide
+    triangleSide: options.triangleSide,
+    sharedJointFrameAngle: options.sharedJointFrameAngle,
+    sharedJointOffset
   });
 
   for (const [windowIndex, window] of openings.entries()) {
@@ -1927,7 +1948,9 @@ function buildThirdStoreyBay(group, materials, rx, ry, bay, options = {}) {
         frame.tangent, new THREE.Vector3(0, 1, 0), frame.inward
       );
       trim.quaternion.setFromRotationMatrix(basis);
-      trim.position.copy(frame.point);
+      trim.position.copy(frame.point)
+        .addScaledVector(frame.normal, WALL_DEPTH / 2)
+        .addScaledVector(frame.tangent, sharedJointOffset);
       trim.position.y = y;
       trim.name = `Inner wall | third-storey ${label} | bay ${bay + 1} | window ${windowIndex + 1}`;
       trim.castShadow = true;
@@ -1991,6 +2014,8 @@ function buildInnerWallAttic(group, materials, rx, ry) {
       windowBottom: upperWindowBottom,
       archTop: false
     });
+    const isLeftJunctionNeighbour = bay === northernOpeningStart - 2;
+    const leftJunctionFrameAngle = (northernOpeningStart - 1.5) * BAY_ANGLE;
     buildThirdStoreyBay(group, materials, rx, ry, bay, {
       bottom: ATTIC_BODY_BOTTOM,
       top,
@@ -1998,7 +2023,11 @@ function buildInnerWallAttic(group, materials, rx, ry) {
       level: 3,
       flushTriangleJoint: [northernOpeningStart - 2, northernOpeningStart - 1,
         northernOpeningStart + northernOpeningBayCount,
-        northernOpeningStart + northernOpeningBayCount + 1].includes(bay)
+        northernOpeningStart + northernOpeningBayCount + 1].includes(bay),
+      ...(isLeftJunctionNeighbour ? {
+        sharedJointFrameAngle: leftJunctionFrameAngle,
+        sharedJointOffset: -baySpan / 2
+      } : {})
     });
   }
 
@@ -2011,7 +2040,14 @@ function buildInnerWallAttic(group, materials, rx, ry) {
       top,
       triangleSide,
       level: 3,
-      flushTriangleJoint: true
+      flushTriangleJoint: true,
+      ...(bay === northernOpeningStart - 1 ? {
+        sharedJointFrameAngle: (northernOpeningStart - 1.5) * BAY_ANGLE,
+        sharedJointOffset: (
+          Math.hypot(rx * Math.sin((bay * BAY_ANGLE)), ry * Math.cos((bay * BAY_ANGLE)))
+          * BAY_ANGLE
+        ) / 2
+      } : {})
     });
   }
 
