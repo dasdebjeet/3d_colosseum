@@ -749,16 +749,16 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
 // four-storey profile: its ground edge follows the same ellipse and centreline
 // as the outer-wall bearing base; its sloping outer edge is reserved for the
 // continuous alignment of storeys 2–4.
-export function buildSouthernRightOuterTriangleFirstStorey(parent, materials, receivingDatum) {
+export function buildSouthernOuterTriangleFirstStorey(parent, materials, receivingDatum) {
   const rx = receivingDatum.rx + 19.5;
   const rz = receivingDatum.ry + 19.5;
-  const startAngle = THREE.MathUtils.degToRad(165);
+  const startAngle = THREE.MathUtils.degToRad(375);
   const storeyHeight = STOREY_HEIGHT;
   const fullProfileHeight = 49.5;
   const fullExtension = 24.0;
   const depth = WALL_REGISTER.wallDepth;
   const meanRadius = (rx + rz) / 2;
-  const angularSpan = -fullExtension / meanRadius;
+  const angularSpan = fullExtension / meanRadius;
   const endAngle = startAngle + angularSpan;
   const segments = Math.max(64, Math.ceil(Math.abs(angularSpan) / THREE.MathUtils.degToRad(0.25)));
   const stone = createArchitecturalGreyMaterial(materials.travertine, 0x858b86, 241, 0.055, 0.98);
@@ -772,11 +772,11 @@ export function buildSouthernRightOuterTriangleFirstStorey(parent, materials, re
   );
   const topAt = t => Math.min(storeyHeight, fullProfileHeight * (1 - t));
   const returnWall = new THREE.Group();
-  returnWall.name = "Outer wall | southern right-hand triangular return | storey 1";
+  returnWall.name = "Outer wall | southern southern triangular return | storey 1";
   returnWall.userData = {
     side: "southern",
-    endpoint: "right-hand terminal of the outer wall",
-    sourceEndpointDegrees: 165,
+    endpoint: "opposite southern terminal of the outer wall",
+    sourceEndpointDegrees: 375,
     storey: 1,
     totalStoreys: 4,
     baseY: 0,
