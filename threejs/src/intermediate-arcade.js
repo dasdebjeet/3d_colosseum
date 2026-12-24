@@ -612,7 +612,7 @@ export function buildNorthernThirdStoreyPaving(parent, materials, receivingDatum
   const courseWidth = bandWidth / radialCourses;
   const capacity = bayCount * blocksPerBay * radialCourses;
   const tileGeometry = new THREE.BoxGeometry(1, 1, 1);
-  const paleTiles = new THREE.InstancedMesh(tileGeometry, materials.pale.clone(), capacity);
+  const paleTiles = new THREE.InstancedMesh(tileGeometry, pavingMaterial.clone(), capacity);
   paleTiles.name = "Middle wall | third-storey | continuous pale-stone band | staggered ashlar tiles";
   paleTiles.castShadow = true;
   paleTiles.receiveShadow = true;
@@ -620,11 +620,11 @@ export function buildNorthernThirdStoreyPaving(parent, materials, receivingDatum
   const dummy = new THREE.Object3D();
   const up = new THREE.Vector3(0, 1, 0);
   const tileTones = [
-    new THREE.Color(0xd9dcd6),
-    new THREE.Color(0xc9cec8),
-    new THREE.Color(0xe0e2dc),
-    new THREE.Color(0xbfc5bf),
-    new THREE.Color(0xd2d6d0)
+    new THREE.Color(0xa0a49f),
+    new THREE.Color(0x929792),
+    new THREE.Color(0xa7aaa5),
+    new THREE.Color(0x858b86),
+    new THREE.Color(0x989d98)
   ];
   let tileCount = 0;
   for (let bay = 0; bay < bayCount; bay++) {
