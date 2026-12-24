@@ -467,7 +467,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   combinedInfill.computeBoundingSphere();
 
   const continuousShell = new THREE.Mesh(combinedShell, webMaterial);
-  continuousShell.name = `Storey ${storey} | inner-to-middle and middle-to-outer | continuous northern cross-vault shell`;
+  continuousShell.name = `Storey ${storey} | ${activeStairSpans.map(item => item.label).join(" and ")} | continuous northern cross-vault shell`;
   continuousShell.castShadow = true;
   continuousShell.receiveShadow = true;
   continuousShell.userData = {
@@ -481,7 +481,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   group.add(continuousShell);
 
   const continuousInfill = new THREE.Mesh(combinedInfill, webMaterial);
-  continuousInfill.name = `Storey ${storey} | inner-to-middle and middle-to-outer | continuous northern masonry top`;
+  continuousInfill.name = `Storey ${storey} | ${activeStairSpans.map(item => item.label).join(" and ")} | continuous northern masonry top`;
   continuousInfill.castShadow = true;
   continuousInfill.receiveShadow = true;
   continuousInfill.userData = {
@@ -494,7 +494,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   group.userData = {
     construction: isSecondStorey
       ? "one combined continuous northern upper-storey cross-vault assembly spanning both annular passages; every upper-storey arch is served by an individual one-bay groin vault, including the three regular arches over each stair portal"
-      : "one combined continuous northern first-storey cross-vault assembly spanning inner-to-middle and middle-to-outer passages: three surviving cardinal three-bay stair-portal vaults plus one small one-bay vault at every remaining doorway in each passage; both passages are merged into one shell geometry and one upper masonry geometry",
+      : `one combined continuous northern first-storey cross-vault assembly spanning ${activeStairSpans.map(item => item.label).join(" and ")} passages; the retained modules are merged into one shell geometry and one upper masonry geometry`,
     storey,
     verticalOffset,
     shellThickness: WEB_THICKNESS,
@@ -503,7 +503,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     lateralPierBearingExtension: "full bay-pitch width at both wall bearings; original arch curve retained with spring-line shoulders extended over the piers",
     passageClearLength: PASSAGE_CLEAR_LENGTH,
     // Source axes are rotated by the group's half-turn into the wall register.
-    sourcePassageAxes: isSecondStorey ? upperStoreyBayAxes : [...stairSpans.flatMap(() => STAIR_AXES), ...SMALL_PASSAGE_AXES],
+    sourcePassageAxes: isSecondStorey ? upperStoreyBayAxes : [...activeStairSpans.flatMap(() => STAIR_AXES), ...SMALL_PASSAGE_AXES],
     worldPassageAxes: (isSecondStorey ? upperStoreyBayAxes : [...stairSpans.flatMap(() => STAIR_AXES), ...SMALL_PASSAGE_AXES])
       .map(axis => (axis + Math.PI) % (Math.PI * 2)),
     mainDoorwayVaultCount: isSecondStorey ? 0 : stairVaults.length,
@@ -528,7 +528,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
       ? "continuous assembly of repeated smooth one-bay groin cross vaults with solid masonry top infill and recessed intrados masonry joints"
       : "continuous assembly of repeated smooth groin cross vaults with solid masonry top infill and recessed intrados masonry joints; one-bay and three-bay profiles retained in one combined geometry",
     doorwayOpeningsKeptClear: true,
-    spans: spans.map(span => span.label),
+    spans: activeStairSpans.map(item => item.span.label),
     smallPassageProfile: "one-bay standard open arch; inner/middle/outer opening ratios 0.74/0.64/0.52 respectively; each vault bearing matches its receiving wall spring and rise",
     stairPassageAxes: [...STAIR_AXES],
     smallPassageAxes: [...SMALL_PASSAGE_AXES]
