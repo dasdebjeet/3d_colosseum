@@ -243,6 +243,151 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
   arenaSideTriangle("first end", true);
   arenaSideTriangle("last end", false);
 
+  // Fine architectural depth on Room 2: framed wall panels, engaged piers,
+  // moulded plinth/cornice courses and deep surrounds at both entrances.
+  const reliefMaterial = materials.tufa.clone();
+  reliefMaterial.color.set(0xb0b3ad);
+  reliefMaterial.roughness = 0.94;
+  const panelMaterial = materials.pale.clone();
+  panelMaterial.color.set(0x858b86);
+  panelMaterial.roughness = 0.98;
+
+  function reliefBox(name, rx, ry, angle, faceSign, width, height, depth, y, xOffset = 0, material = reliefMaterial) {
+    const tangent = new THREE.Vector3(-rx * Math.sin(angle), 0, ry * Math.cos(angle)).normalize();
+    const inward = new THREE.Vector3(-Math.cos(angle), 0, -Math.sin(angle)).normalize();
+    const geometry = new THREE.BoxGeometry(width, height, depth);
+    geometry.applyMatrix4(new THREE.Matrix4().makeBasis(tangent, up, inward));
+    const centre = point(rx, ry, angle)
+      .addScaledVector(tangent, xOffset)
+      .addScaledVector(inward, faceSign * (WALL_DEPTH / 2 + depth / 2 - 0.018));
+    geometry.translate(centre.x, y, centre.z);
+    geometry.computeVertexNormals();
+    geometry.computeBoundingSphere();
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.name = name;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    group.add(mesh);
+  }
+
+  function endArchivolt(name, centre, xAxis, faceAxis, faceSign, openingWidth, spring, rise) {
+    const outerHalf = openingWidth / 2 + 0.20;
+    const outerSpring = spring + 0.16;
+    const outerRise = rise + 0.16;
+    const shape = new THREE.Shape();
+    shape.moveTo(-outerHalf, 0);
+    shape.lineTo(-outerHalf, outerSpring);
+    for (let step = 0; step <= 40; step++) {
+      const a = Math.PI - step * Math.PI / 40;
+      shape.lineTo(outerHalf * Math.cos(a), outerSpring + outerRise * Math.sin(a));
+    }
+    shape.lineTo(outerHalf, 0);
+    shape.closePath();
+    const innerHalf = openingWidth / 2 + 0.025;
+    const opening = new THREE.Path();
+    opening.moveTo(-innerHalf, 0);
+    opening.lineTo(-innerHalf, spring);
+    for (let step = 0; step <= 40; step++) {
+      const a = Math.PI - step * Math.PI / 40;
+      opening.lineTo(innerHalf * Math.cos(a), spring + rise * Math.sin(a));
+    }
+    opening.lineTo(innerHalf, 0);
+    opening.closePath();
+    shape.holes.push(opening);
+    const depth = 0.10;
+    const geometry = new THREE.ExtrudeGeometry(shape, {
+      depth, bevelEnabled: false, curveSegments: 40, steps: 1
+    });
+    geometry.translate(0, BASE_Y, -depth / 2);
+    geometry.applyMatrix4(new THREE.Matrix4().makeBasis(xAxis, up, faceAxis));
+    const frameCentre = centre.clone().addScaledVector(faceAxis,
+      faceSign * (WALL_DEPTH / 2 + depth / 2 - 0.012));
+    geometry.translate(frameCentre.x, 0, frameCentre.z);
+    geometry.computeVertexNormals();
+    geometry.computeBoundingSphere();
+    const mesh = new THREE.Mesh(geometry, reliefMaterial);
+    mesh.name = name;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    group.add(mesh);
+  }
+
+  // Each solid long-wall bay gets a framed recessed panel on both faces.
+  for (const [faceName, rx, ry, faceSign] of [
+    ["outer", outerFaceRx, outerFaceRy, -1],
+    ["arena", innerFaceRx, innerFaceRy, 1]
+  ]) {
+    for (let section = 0; section < SECTION_COUNT; section++) {
+      const start = section / SECTION_COUNT;
+      const end = (section + 1) / SECTION_COUNT;
+      const angle = angleAt((start + end) / 2);
+      const p0 = point(rx, ry, angleAt(start));
+      const p1 = point(rx, ry, angleAt(end));
+      const arcWidth = p0.distanceTo(p1) + 0.08;
+      const panelWidth = arcWidth * 0.56;
+      const panelBottom = BASE_Y + 1.25;
+      const panelTop = BASE_Y + WALL_HEIGHT - 1.15;
+      const panelHeight = panelTop - panelBottom;
+      const panelMid = (panelTop + panelBottom) / 2;
+
+      // The dark field sits behind the projecting four-sided stone frame.
+      reliefBox(`Room 2 | ${faceName} face | recessed panel field ${section + 1}`,
+        rx, ry, angle, faceSign, panelWidth - 0.16, panelHeight - 0.16, 0.035,
+        panelMid, 0, panelMaterial);
+      reliefBox(`Room 2 | ${faceName} face | panel left moulding ${section + 1}`,
+        rx, ry, angle, faceSign, 0.14, panelHeight, 0.12,
+        panelMid, -panelWidth / 2, reliefMaterial);
+      reliefBox(`Room 2 | ${faceName} face | panel right moulding ${section + 1}`,
+        rx, ry, angle, faceSign, 0.14, panelHeight, 0.12,
+        panelMid, panelWidth / 2, reliefMaterial);
+      reliefBox(`Room 2 | ${faceName} face | panel lower moulding ${section + 1}`,
+        rx, ry, angle, faceSign, panelWidth + 0.14, 0.14, 0.12,
+        panelBottom, 0, reliefMaterial);
+      reliefBox(`Room 2 | ${faceName} face | panel upper moulding ${section + 1}`,
+        rx, ry, angle, faceSign, panelWidth + 0.14, 0.14, 0.12,
+        panelTop, 0, reliefMaterial);
+
+      reliefBox(`Room 2 | ${faceName} face | lower string course ${section + 1}`,
+        rx, ry, angle, faceSign, arcWidth + 0.10, 0.24, 0.16,
+        BASE_Y + 0.18, 0);
+      reliefBox(`Room 2 | ${faceName} face | upper cornice ${section + 1}`,
+        rx, ry, angle, faceSign, arcWidth + 0.12, 0.30, 0.20,
+        BASE_Y + WALL_HEIGHT - 0.20, 0);
+    }
+
+    // Engaged piers sit exactly on the seven section joints.
+    for (let boundary = 0; boundary <= SECTION_COUNT; boundary++) {
+      const angle = angleAt(boundary / SECTION_COUNT);
+      reliefBox(`Room 2 | ${faceName} face | engaged pier ${boundary + 1}`,
+        rx, ry, angle, faceSign, 0.34, WALL_HEIGHT - 0.62, 0.16,
+        BASE_Y + WALL_HEIGHT / 2, 0);
+      reliefBox(`Room 2 | ${faceName} face | pier base ${boundary + 1}`,
+        rx, ry, angle, faceSign, 0.52, 0.34, 0.22,
+        BASE_Y + 0.22, 0);
+      reliefBox(`Room 2 | ${faceName} face | pier capital ${boundary + 1}`,
+        rx, ry, angle, faceSign, 0.56, 0.38, 0.24,
+        BASE_Y + WALL_HEIGHT - 0.32, 0);
+    }
+  }
+
+  // Match the smaller end-door proportions with a raised archivolt on each face.
+  for (const [endName, angle] of [["left", firstEdge], ["right", lastEdge]]) {
+    const profile = getFirstStoreySmallPassageArchProfile(
+      outerRx, outerRy, angle,
+      { standardOpeningRatio: 0.52, continuousBearingCourse: true }
+    );
+    const openingWidth = Math.min(profile.openingWidth * 0.75, roomDepth * 0.46);
+    const spring = WALL_HEIGHT * 0.48;
+    const rise = Math.min(openingWidth * 0.5, WALL_HEIGHT - spring - 0.45);
+    const radial = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle)).normalize();
+    const tangent = new THREE.Vector3(-Math.sin(angle), 0, Math.cos(angle)).normalize();
+    const centre = point(centreRx, centreRy, angle);
+    for (const faceSign of [-1, 1]) {
+      endArchivolt(`Room 2 | ${endName} entrance | deep projecting archivolt | face ${faceSign}`,
+        centre, radial, tangent, faceSign, openingWidth, spring, rise);
+    }
+  }
+
   // Room 1's continuous roof is Room 2's floor; add only the new top cap.
   const roofShape = new THREE.Shape();
   const segments = BAY_COUNT * 16;
