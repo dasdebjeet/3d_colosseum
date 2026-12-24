@@ -753,15 +753,15 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
 export function buildNorthernOuterEndButtress(parent, materials, receivingDatum) {
   const rx = receivingDatum.rx + 19.5;
   const rz = receivingDatum.ry + 19.5;
-  // The 375° endpoint is the opposite end of the surviving northern arc.
-  // After the shared 180° parent rotation this is the right-hand end in the
-  // standard north-facing exterior view.
-  const startAngle = THREE.MathUtils.degToRad(375);
+  // The 165° endpoint becomes the right-hand end in the standard north-facing
+  // exterior view after the shared 180° parent rotation. Sweep back beyond
+  // that endpoint so the triangular wall grows outward from the right end.
+  const startAngle = THREE.MathUtils.degToRad(165);
   const height = 49.5;
   const extension = 24;
   const depth = WALL_REGISTER.wallDepth + 0.8;
   const meanRadius = (rx + rz) / 2;
-  const angularSpan = extension / meanRadius;
+  const angularSpan = -extension / meanRadius;
   const segments = Math.max(24, Math.ceil(angularSpan / THREE.MathUtils.degToRad(0.35)));
   const positions = [];
   const indices = [];
