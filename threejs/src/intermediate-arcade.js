@@ -602,8 +602,8 @@ export function buildNorthernThirdStoreyPaving(parent, materials, receivingDatum
   const stripInnerRy = ry - WALL_REGISTER.wallDepth / 2 - 0.04;
   const stripOuterRx = rx + WALL_REGISTER.wallDepth / 2 + 0.04;
   const stripOuterRy = ry + WALL_REGISTER.wallDepth / 2 + 0.04;
-  const startAngle = THREE.MathUtils.degToRad(SURVIVING_ARC[0]);
-  const endAngle = THREE.MathUtils.degToRad(SURVIVING_ARC[1]);
+  const startAngle = THREE.MathUtils.degToRad(MIDDLE_WALL_ARC[0]);
+  const endAngle = THREE.MathUtils.degToRad(MIDDLE_WALL_ARC[1]);
   const bayCount = Math.ceil((endAngle - startAngle) / WALL_BAY_ANGLE);
   const blocksPerBay = 3;
   const radialCourses = 2;
@@ -670,7 +670,7 @@ export function buildNorthernThirdStoreyPaving(parent, materials, receivingDatum
     construction: "uninterrupted curved northern band, dressed as two staggered courses of individually jointed pale-stone tiles",
     tileCount,
     jointWidth: joint,
-    survivingArcDegrees: SURVIVING_ARC
+    survivingArcDegrees: MIDDLE_WALL_ARC
   };
   parent.add(paleTiles);
 }
