@@ -825,6 +825,7 @@ export function buildSouthernOuterTriangleSecondStorey(parent, materials, receiv
     outerWallSideChanged: false
   };
   group.add(mesh);
+  addSouthernOuterTriangleJunctionClosure(group, materials, rx, rz, startAngle, baseY, storeyTop, depth);
   parent.add(group);
   return group;
 }
@@ -857,6 +858,43 @@ function getSouthernOuterWallTerminalAngle(rx, rz) {
     else high = middle;
   }
   return (low + high) / 2;
+}
+
+
+function addSouthernOuterTriangleJunctionClosure(group, materials, rx, rz, startAngle, baseY, topY, depth) {
+  const terminalAngle = THREE.MathUtils.degToRad(13.5);
+  const tangentRadius = Math.hypot(rx * Math.sin(terminalAngle), rz * Math.cos(terminalAngle));
+  const terminalSpan = tangentRadius * WALL_BAY_ANGLE + 0.12;
+  const terminalPoint = new THREE.Vector3(rx * Math.cos(terminalAngle), 0, rz * Math.sin(terminalAngle));
+  const tangent = new THREE.Vector3(-rx * Math.sin(terminalAngle), 0, rz * Math.cos(terminalAngle)).normalize();
+  const inward = tangent.clone().cross(new THREE.Vector3(0, 1, 0)).normalize();
+  const targetCentre = terminalPoint.clone().addScaledVector(tangent, terminalSpan / 2);
+  const normal = new THREE.Vector3(Math.cos(startAngle) / rx, 0, Math.sin(startAngle) / rz).normalize();
+  const sourceCentre = new THREE.Vector3(rx * Math.cos(startAngle), 0, rz * Math.sin(startAngle));
+  const source = [], target = [];
+  const offsets = [-depth / 2, depth / 2, depth / 2, -depth / 2];
+  const heights = [baseY, baseY, topY, topY];
+  for (let i = 0; i < 4; i++) {
+    const a = sourceCentre.clone().addScaledVector(normal, offsets[i]); a.y = heights[i]; source.push(a);
+    const b = targetCentre.clone().addScaledVector(inward, -offsets[i]); b.y = heights[i]; target.push(b);
+  }
+  const positions = [], indices = [];
+  for (let i = 0; i < 4; i++) {
+    const j = (i + 1) % 4, base = positions.length / 3;
+    for (const p of [source[i], source[j], target[j], target[i]]) positions.push(p.x, p.y, p.z);
+    indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices); geometry.computeVertexNormals();
+  const material = createArchitecturalGreyMaterial(materials.travertine, 0x858b86, 241, 0.055, 0.98);
+  material.side = THREE.DoubleSide;
+  const closure = new THREE.Mesh(geometry, material);
+  closure.name = "Outer wall | triangular-return exact two-face terminal junction closure";
+  closure.castShadow = true; closure.receiveShadow = true;
+  closure.userData = { type: "terminal masonry closure", alignment: "independently joins inner and outer thickness-face endpoints", baseY, topY, thickness: depth };
+  group.add(closure);
+  return closure;
 }
 
 // Upper slices continue the same global triangle and share its ellipse and slope.
@@ -938,6 +976,7 @@ export function buildSouthernOuterTriangleThirdStorey(parent, materials, receivi
     thickness:depth,continuousSlope:true,outerWallSideChanged:false
   };
   group.add(mesh);
+  addSouthernOuterTriangleJunctionClosure(group, materials, rx, rz, startAngle, baseY, storeyTop, depth);
   parent.add(group);
   return group;
 }
@@ -1019,6 +1058,7 @@ export function buildSouthernOuterTriangleFourthStorey(parent, materials, receiv
     thickness:depth,continuousSlope:true,outerWallSideChanged:false
   };
   group.add(mesh);
+  addSouthernOuterTriangleJunctionClosure(group, materials, rx, rz, startAngle, baseY, storeyTop, depth);
   parent.add(group);
   return group;
 }
@@ -1136,7 +1176,9 @@ export function buildSouthernOuterTriangleFirstStorey(parent, materials, receivi
     base: "curved base follows the existing outer-wall elliptical bearing base",
     outerWallSideChanged: false
   };
+  addSouthernOuterTriangleJunctionClosure(returnWall, materials, rx, rz, startAngle, 0, storeyHeight, depth);
   returnWall.add(mesh);
+  parent.add(returnWall);  returnWall.add(mesh);
   parent.add(returnWall);
   return returnWall;
 }
