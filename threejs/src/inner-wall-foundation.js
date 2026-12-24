@@ -1149,10 +1149,20 @@ function buildUpperStringcourse(
   const corniceFrames = [];
   if (continuousBearingCourse) {
     const halfDepth = (WALL_DEPTH + 0.18) / 2;
-    const segments = Math.max(320, Math.ceil(WALL_REGISTER.bays * 8 *
-      ((survivingArc ? survivingArc[1] - survivingArc[0] : 360) / 360)));
-    const start = THREE.MathUtils.degToRad(survivingArc?.[0] ?? 0);
-    const end = THREE.MathUtils.degToRad(survivingArc?.[1] ?? 360);
+    // Continuous outer/middle bearing courses must follow the wall's surviving
+    // arc. Never silently turn a missing/invalid partial-arc datum into a
+    // 360-degree ring; retain the established 210-degree arcade as fallback.
+    const courseArc = Array.isArray(survivingArc) &&
+      Number.isFinite(survivingArc[0]) &&
+      Number.isFinite(survivingArc[1]) &&
+      survivingArc[1] > survivingArc[0] &&
+      survivingArc[1] - survivingArc[0] < 300
+      ? survivingArc
+      : [165, 375];
+    const arcSpan = courseArc[1] - courseArc[0];
+    const segments = Math.max(320, Math.ceil(WALL_REGISTER.bays * 8 * arcSpan / 360));
+    const start = THREE.MathUtils.degToRad(courseArc[0]);
+    const end = THREE.MathUtils.degToRad(courseArc[1]);
     const pointAt = (angle, offset) => {
       const frame = ellipseFrame(rx, ry, angle);
       return [frame.point.x + frame.normal.x * offset,
@@ -1164,7 +1174,7 @@ function buildUpperStringcourse(
       const [x, z] = pointAt(angle, halfDepth);
       if (i === 0) shape.moveTo(x, z); else shape.lineTo(x, z);
     }
-    if (survivingArc) {
+    {
       for (let i = segments; i >= 0; i--) {
         const angle = start + (end - start) * i / segments;
         const [x, z] = pointAt(angle, -halfDepth);
@@ -1211,7 +1221,7 @@ function buildUpperStringcourse(
       type: "continuous annular travertine crown bearing course",
       height,
       radialDepth: WALL_DEPTH + 0.18,
-      survivingArcDegrees: survivingArc ?? [0, 360],
+      survivingArcDegrees: courseArc,
       construction: "single closed extruded bearing strip with uninterrupted top surface and radial end faces"
     };
     group.add(course);
