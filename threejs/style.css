@@ -1,0 +1,43 @@
+:root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,sans-serif;background:#171916;color:#eee9df;font-synthesis:none;text-rendering:optimizeLegibility}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 25%,#302b22 0,#171916 62%);color:#eee9df}
+button,a{-webkit-tap-highlight-color:transparent}button:focus-visible,a:focus-visible{outline:2px solid #d8c39a;outline-offset:3px}
+.topbar{height:64px;padding:0 clamp(16px,4vw,54px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff1a;background:#171916dd}
+.wordmark{font-size:12px;letter-spacing:.14em;color:#eee9df;text-decoration:none;font-weight:700}.wordmark span{color:#c5a978;font-weight:500}
+.top-actions,.view-actions{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;color:#eee9df;background:#292820;border:1px solid #ffffff30;border-radius:8px;padding:10px 14px;min-height:40px;cursor:pointer}
+button:hover{background:#39352c}button[aria-pressed=true]{border-color:#c5a978;color:#e4c995}
+main{width:min(1500px,100%);margin:0 auto;padding:clamp(20px,4vw,54px)}
+.intro{max-width:850px;margin:0 0 26px}.eyebrow{font:11px ui-monospace,monospace;letter-spacing:.16em;color:#c5a978}
+h1{font-size:clamp(38px,6vw,72px);font-weight:500;letter-spacing:-.055em;line-height:1.02;margin:14px 0 18px}
+p{color:#b9b5aa;line-height:1.7}.viewport-wrap{border:1px solid #ffffff2a;border-radius:16px;overflow:hidden;background:#211f1a;box-shadow:0 24px 80px #0006}
+#viewport{height:min(74svh,820px);min-height:440px;position:relative;background:radial-gradient(ellipse at 50% 45%,#544833,#27251f 66%,#171916)}
+#viewport canvas{display:block;width:100%;height:100%;touch-action:none}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:#d7c6a4;font-size:13px;letter-spacing:.08em;pointer-events:none}
+.model-toolbar{min-height:58px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #ffffff1b}
+#model-status,.meta{font:11px ui-monospace,monospace;color:#b2a58d}.notes{max-width:850px;padding:28px 4px 60px}.notes h2{font-size:20px;font-weight:500}.notes p{font-size:14px}
+#viewport:fullscreen{width:100vw;height:100vh;max-height:none;border:0;border-radius:0}
+@media(max-width:700px){.topbar{height:auto;min-height:60px;padding:10px 14px;gap:10px}.top-actions button{font-size:12px;padding:8px 10px}main{padding:22px 12px 40px}#viewport{height:66svh;min-height:360px}.model-toolbar{align-items:flex-start;flex-direction:column}.view-actions{width:100%}.view-actions button{flex:1;font-size:12px}}
+
+
+/* Keep the theme control compact; the theme itself is confined to the WebGL model. */
+.toolbar-leading{display:flex;align-items:center;gap:12px;min-width:0}
+#toggle-theme{white-space:nowrap;border-color:#c5a978;color:#e4c995;background:#343128}
+@media(max-width:700px){.toolbar-leading{width:100%;justify-content:space-between}#toggle-theme{min-height:38px;padding:8px 11px;font-size:12px}}
+
+/* Detail inspection controls */
+#zoom-in,#zoom-out{min-width:84px}
+@media(max-width:700px){.top-actions{gap:5px}.top-actions button{padding:8px 9px}}
+
+
+/* Dedicated outer-façade inspection and image capture panel. */
+.capture-panel{padding:14px;border-top:1px solid #ffffff1b;background:#1d1c18}
+.capture-panel[hidden]{display:none}
+.capture-panel-heading{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:12px}
+.capture-panel-heading strong,.capture-panel-heading span{display:block}
+.capture-panel-heading strong{font-size:13px;font-weight:650;color:#e8d7b5}
+.capture-panel-heading span{font-size:11px;color:#a9a397;margin-top:4px}
+.capture-view-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+.capture-view-grid button{font-size:11px;padding:9px 8px;min-height:38px}
+.capture-save{border-color:#c5a978;color:#f0d7a7;background:#393328}
+@media(max-width:900px){.capture-view-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:600px){.capture-panel-heading{align-items:flex-start;flex-direction:column}.capture-view-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.capture-view-grid button{font-size:12px}}

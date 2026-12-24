@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#171916">
+  <title>Colosseum — Three.js reconstruction</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="wordmark" href="../">3D COLOSSEUM <span>/ THREE.JS</span></a>
+    <div class="top-actions">
+      <button id="zoom-in" type="button" aria-label="Zoom in">＋ Zoom</button>
+      <button id="zoom-out" type="button" aria-label="Zoom out">− Zoom</button>
+      <button id="reset-view" type="button">Reset view</button>
+      <button id="fullscreen" type="button">Full screen</button>
+    </div>
+  </header>
+  <main>
+    <section class="intro">
+      <p class="eyebrow">NATIVE WEBGL / PROCEDURAL GEOMETRY</p>
+      <h1>The Flavian Amphitheatre.</h1>
+      <p>Explore the façade, cavea and hypogeum in a native Three.js reconstruction. Switch to the architectural section to inspect the building from its outer stone shell down to the underground service network.</p>
+    </section>
+    <section class="viewport-wrap" aria-label="Interactive Colosseum model">
+      <div id="viewport">
+        <div id="loading">Building the Colosseum geometry…</div>
+      </div>
+      <div class="model-toolbar">
+        <div class="toolbar-leading"><span id="model-status">Initialising renderer</span><button id="toggle-theme" type="button" aria-pressed="false" aria-label="Switch to white theme">☼ White theme</button></div>
+        <div class="view-actions">
+          <button id="toggle-wireframe" type="button" aria-pressed="false">Wireframe</button>
+          <button id="toggle-seating" type="button" aria-pressed="true">Seating</button>
+          <button id="toggle-structure" type="button" aria-pressed="true">Structure</button>
+          <button id="toggle-inner-wall" type="button" aria-pressed="true">Inner wall</button>
+          <button id="toggle-middle-wall" type="button" aria-pressed="true">Middle wall</button>
+          <button id="toggle-outer-wall" type="button" aria-pressed="true">Outer wall</button>
+          <button id="view-arena-interior" type="button" aria-pressed="false">Inside arena</button>
+          <button id="view-structural-inspection" type="button">Structural inspection</button>
+          <button id="inner-wall-capture" type="button" aria-pressed="false">Inner wall capture</button>
+          <button id="middle-wall-capture" type="button" aria-pressed="false">Middle wall capture</button>
+          <button id="outer-wall-capture" type="button" aria-pressed="false">Outer wall capture</button>
+          <button id="toggle-section" type="button" aria-pressed="false">Section view</button>
+        </div>
+      </div>
+      <div id="inner-wall-capture-panel" class="capture-panel" hidden aria-label="Inner wall capture views">
+        <div class="capture-panel-heading">
+          <div><strong>Inner wall · capture views</strong><span>Isolated wall · choose an angle, then save the current view as a PNG.</span></div>
+          <button id="exit-inner-wall-capture" type="button">Exit capture mode</button>
+        </div>
+        <div class="capture-view-grid">
+          <button type="button" data-wall-capture-view="north">North · front</button>
+          <button type="button" data-wall-capture-view="north-east">North-east</button>
+          <button type="button" data-wall-capture-view="east">East · side</button>
+          <button type="button" data-wall-capture-view="south-east">South-east</button>
+          <button type="button" data-wall-capture-view="south">South · broken side</button>
+          <button type="button" data-wall-capture-view="south-west">South-west</button>
+          <button type="button" data-wall-capture-view="west">West · side</button>
+          <button type="button" data-wall-capture-view="north-west">North-west</button>
+          <button type="button" data-wall-capture-view="aerial">Aerial · high angle</button>
+          <button type="button" data-wall-capture-view="low">Low · eye level</button>
+          <button type="button" data-wall-capture-view="top">Top · plan</button>
+          <button type="button" class="capture-save" id="capture-inner-wall-image">Save current view · PNG</button>
+        </div>
+      </div>
+      <div id="middle-wall-capture-panel" class="capture-panel" hidden aria-label="Middle wall capture views">
+        <div class="capture-panel-heading">
+          <div><strong>Middle wall · capture views</strong><span>Isolated wall · choose an angle, then save the current view as a PNG.</span></div>
+          <button id="exit-middle-wall-capture" type="button">Exit capture mode</button>
+        </div>
+        <div class="capture-view-grid">
+          <button type="button" data-wall-capture-view="north">North · front</button>
+          <button type="button" data-wall-capture-view="north-east">North-east</button>
+          <button type="button" data-wall-capture-view="east">East · side</button>
+          <button type="button" data-wall-capture-view="south-east">South-east</button>
+          <button type="button" data-wall-capture-view="south">South · broken side</button>
+          <button type="button" data-wall-capture-view="south-west">South-west</button>
+          <button type="button" data-wall-capture-view="west">West · side</button>
+          <button type="button" data-wall-capture-view="north-west">North-west</button>
+          <button type="button" data-wall-capture-view="aerial">Aerial · high angle</button>
+          <button type="button" data-wall-capture-view="low">Low · eye level</button>
+          <button type="button" data-wall-capture-view="top">Top · plan</button>
+          <button type="button" class="capture-save" id="capture-middle-wall-image">Save current view · PNG</button>
+        </div>
+      </div>
+      <div id="outer-wall-capture-panel" class="capture-panel" hidden aria-label="Outer wall capture views">
+        <div class="capture-panel-heading">
+          <div><strong>Outer wall · capture views</strong><span>Choose an angle, then save the current view as a PNG.</span></div>
+          <button id="exit-outer-wall-capture" type="button">Exit capture mode</button>
+        </div>
+        <div class="capture-view-grid">
+          <button type="button" data-wall-capture-view="north">North · front</button>
+          <button type="button" data-wall-capture-view="north-east">North-east</button>
+          <button type="button" data-wall-capture-view="east">East · side</button>
+          <button type="button" data-wall-capture-view="south-east">South-east</button>
+          <button type="button" data-wall-capture-view="south">South · broken side</button>
+          <button type="button" data-wall-capture-view="south-west">South-west</button>
+          <button type="button" data-wall-capture-view="west">West · side</button>
+          <button type="button" data-wall-capture-view="north-west">North-west</button>
+          <button type="button" data-wall-capture-view="aerial">Aerial · high angle</button>
+          <button type="button" data-wall-capture-view="low">Low · eye level</button>
+          <button type="button" data-wall-capture-view="top">Top · plan</button>
+          <button type="button" class="capture-save" id="capture-outer-wall-image">Save current view · PNG</button>
+        </div>
+      </div>
+    </section>
+    <section class="notes">
+      <h2>Reconstruction status</h2>
+      <p>The Three.js port is being developed against the existing Blender model and its dimensional parameters as the reference baseline. The Blender branch remains untouched. This preview will be promoted only after geometry parity and visual inspection.</p>
+      <p class="meta">FEATURE BRANCH: feature/threejs-colosseum</p>
+    </section>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

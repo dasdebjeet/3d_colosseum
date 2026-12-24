@@ -5,12 +5,10 @@ on:
     branches: [development]
     paths:
       - "blender/**"
-      - ".github/workflows/blender-build.yml"
   pull_request:
     branches: [development]
     paths:
       - "blender/**"
-      - ".github/workflows/blender-build.yml"
   workflow_dispatch:
     inputs:
       profile:
@@ -32,7 +30,7 @@ concurrency:
 jobs:
   blender-preview:
     name: Build and validate Blender preview
-    if: github.ref == 'refs/heads/development' || github.event_name == 'pull_request'
+    if: (github.ref == 'refs/heads/development' || github.event_name == 'pull_request') && (github.event_name != 'push' || !startsWith(github.event.head_commit.message || '', 'docs:'))
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:

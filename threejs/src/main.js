@@ -1,0 +1,1365 @@
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { buildInnerStructure } from "./inner-structure.js";
+import { buildRadialSupports } from "./radial-supports.js";
+import { buildSouthernInterior } from "./southern-interior.js";
+import { buildArenaSystem } from "./arena-system.js";
+import { buildInnerWallFoundation } from "./inner-wall-foundation.js";
+import { OUTER_RECEIVING_DATUM, WALL_REGISTER } from "./wall-geometry-register.js";
+import { buildIntermediateArcade, buildIntermediateArcadeSecondStorey, buildIntermediateArcadeThirdStorey, buildNorthernThirdStoreyPaving } from "./intermediate-arcade.js";
+import { buildFirstStoreyRadialVaultWebs } from "./first-storey-radial-vault-webs.js";
+import { buildFirstStoreyAnnularVaults } from "./first-storey-annular-vaults.js";
+import { buildOuterFacadeFirstStorey, buildOuterFacadeSecondStorey, buildOuterFacadeThirdStorey, buildOuterFacadeFourthStorey, buildSouthernOuterTriangleFirstStorey, buildSouthernOuterTriangleSecondStorey, buildSouthernOuterTriangleThirdStorey, buildSouthernOuterTriangleFourthStorey } from "./outer-facade.js";
+import { buildNorthernRoomOne } from "./northern-room-one.js";
+import { buildNorthernRoomTwo } from "./northern-room-two.js";
+
+// Three.js expects every BufferGeometry to expose a morphAttributes map.
+// Some procedural geometry paths supply null; these meshes have no morph
+// targets, so normalise that empty map before the Mesh constructor inspects it.
+const updateMorphTargets = THREE.Mesh.prototype.updateMorphTargets;
+THREE.Mesh.prototype.updateMorphTargets = function () {
+  if (this.geometry && this.geometry.morphAttributes == null) {
+    this.geometry.morphAttributes = {};
+  }
+  return updateMorphTargets.call(this);
+};
+
+const captureParams = new URLSearchParams(window.location.search);
+const visualCapture = captureParams.has("visual-capture");
+const quickCapture = visualCapture && captureParams.get("capture-scope") === "quick";
+const viewport = document.querySelector("#viewport");
+const status = document.querySelector("#model-status");
+const loading = document.querySelector("#loading");
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("#24231f");
+scene.fog = new THREE.Fog("#24231f", 260, 620);
+let activeTheme = "dark";
+
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 1400);
+camera.position.set(0, 180, 440);
+const renderer = new THREE.WebGLRenderer({ antialias: !visualCapture, powerPreference: "high-performance", preserveDrawingBuffer: true });
+renderer.localClippingEnabled = true;
+renderer.setPixelRatio(visualCapture ? 1 : Math.min(devicePixelRatio, 1.8));
+renderer.shadowMap.enabled = !quickCapture;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+viewport.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = !visualCapture;
+controls.dampingFactor = 0.055;
+controls.target.set(0, 18, 0);
+controls.minDistance = 14;
+controls.maxDistance = 800;
+controls.maxPolarAngle = Math.PI * 0.49;
+
+scene.add(new THREE.HemisphereLight(0xf4e7cf, 0x4c4030, 2.0));
+const sun = new THREE.DirectionalLight(0xffe2b4, 3.1);
+sun.position.set(-150, 230, 120);
+sun.castShadow = !quickCapture;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -180; sun.shadow.camera.right = 180;
+sun.shadow.camera.top = 180; sun.shadow.camera.bottom = -180;
+scene.add(sun);
+const fill = new THREE.DirectionalLight(0xb5c6e0, 0.75);
+fill.position.set(140, 90, -160); scene.add(fill);
+
+const architecture = new THREE.Group(); architecture.name = "Colosseum architecture";
+const seating = new THREE.Group(); seating.name = "Cavea circulation and landings";
+const caveaCourses = new THREE.Group(); caveaCourses.name = "Cavea seating courses";
+const caveaAisles = new THREE.Group(); caveaAisles.name = "Cavea praecinctiones | retained circulation landings";
+seating.add(caveaCourses, caveaAisles);
+// Restore the seating courses around the dedicated radial vomitoria openings.
+caveaCourses.visible = true;
+const structural = new THREE.Group(); structural.name = "Structural system";
+const structuralVaults = new THREE.Group(); structuralVaults.name = "Annular galleries and radial vault webs";
+const radialSupports = new THREE.Group(); radialSupports.name = "Cavea radial support masonry";
+const southernInterior = new THREE.Group(); southernInterior.name = "Southern exposed radial structure";
+structural.add(structuralVaults, radialSupports, southernInterior);
+const outerFacade = new THREE.Group(); outerFacade.name = "Outer wall assembly";
+// North is the complete architectural side (+Z). The source wall builders' 210°
+// surviving arc faces -Z, so rotate this shared parent by 180° to place both the
+// middle arcade and monumental outer façade on the complete northern side.
+// Their 150° unfinished/collapsed sector consequently faces south (-Z).
+outerFacade.rotation.y = Math.PI;
+outerFacade.userData = {
+  northSide: "complete infrastructure (+Z)",
+  southSide: "unfinished and broken infrastructure (-Z)",
+  sharedSurvivingArcCorrection: "180-degree parent rotation"
+};
+const outerWall = new THREE.Group(); outerWall.name = "Monumental outer wall and bearing base";
+outerFacade.add(outerWall);
+const innerWall = new THREE.Group(); innerWall.name = "Inner receiving wall";
+architecture.add(outerFacade);
+scene.add(innerWall);
+let groundMesh, hypogeum, arenaMesh, podiumMesh, middleWall, middleOuterCrossVault;
+scene.add(architecture, seating, structural);
+// Publish capture handles before the expensive procedural geometry build.
+// The groups are populated in-place by site(), so references remain valid.
+if (visualCapture) {
+  window.__colosseumVisualCapture = {
+    camera, controls, renderer, architecture, seating, caveaCourses, caveaAisles, structural, structuralVaults, radialSupports, southernInterior, outerFacade, outerWall, innerWall,
+    get firstStoreyArcades() { return structuralVaults.userData.firstStoreyArcades; },
+    get firstStoreyVaults() { return structuralVaults.userData.firstStoreyVaults; },
+    get firstStoreyAnnularVaults() { return structuralVaults.getObjectByName("First storey | cross vaults between inner, middle and outer walls"); },
+    get upperStoreys() { return structuralVaults.userData.upperStoreys; },
+    get middleWall() { return middleWall; },
+    get middleOuterCrossVault() { return middleOuterCrossVault; },
+    get groundMesh() { return groundMesh; },
+    get hypogeum() { return hypogeum; },
+    get arena() { return arenaMesh; },
+    get podium() { return podiumMesh; }
+  };
+}
+
+const mats = {
+  travertine: new THREE.MeshStandardMaterial({ color: 0xb89a6b, roughness: 0.88 }),
+  pale: new THREE.MeshStandardMaterial({ color: 0xd0b68a, roughness: 0.82 }),
+  tufa: new THREE.MeshStandardMaterial({ color: 0x766653, roughness: 0.96 }),
+  concrete: new THREE.MeshStandardMaterial({ color: 0x655744, roughness: 0.94 }),
+  brick: new THREE.MeshStandardMaterial({ color: 0x98583c, roughness: 0.94 }),
+  wood: new THREE.MeshStandardMaterial({ color: 0x65452b, roughness: 0.9 }),
+  dark: new THREE.MeshStandardMaterial({ color: 0x30271d, roughness: 1 }),
+  ground: new THREE.MeshStandardMaterial({ color: 0x625039, roughness: 1 })
+};
+
+const P = {
+  outerRx: 99, outerRy: 83, arenaRx: 43, arenaRy: 27,
+  bays: 80, facadeDepth: 4.2, facadeLevels: [0, 12, 24, 36],
+  levelHeights: [12, 12, 12, 12.5],
+  caveaRows: 48, seatStart: 0, seatEnd: 48, seatRadialSpan: 45,
+  seatStartSoffit: 1.84, seatEndTop: 24.66, seatRows: 48,
+  ringWall1Crown: 7.30, ringWall2Head: 17.21,
+  ringWallSpacingExtra: 1.25
+};
+
+function ellipsePoint(rx, ry, a, y=0) {
+  return new THREE.Vector3(rx * Math.cos(a), y, ry * Math.sin(a));
+}
+
+// Measure vomitorium clear width in the local tangent plane of the elliptical
+// seating course. This keeps every course opening exactly registered to the
+// 2.30 m passage, including the oblique east/west branches.
+// Secondary vomitoria are deliberately splayed outward in plan: the
+// right-hand branch turns toward +X, while the left-hand branch turns toward
+// -X. Apply the same yaw to the tunnel axis and the seating-course cut axis.
+const SMALL_VOMITORIA_SPLAY = THREE.MathUtils.degToRad(8);
+function smallVomitoriumBasis(rx, ry, angle) {
+  const yaw = Math.cos(angle) >= 0 ? SMALL_VOMITORIA_SPLAY : -SMALL_VOMITORIA_SPLAY;
+  const tangent = new THREE.Vector3(-rx * Math.sin(angle), 0, ry * Math.cos(angle)).normalize();
+  const radial = new THREE.Vector3(Math.cos(angle) / rx, 0, Math.sin(angle) / ry).normalize();
+  tangent.applyAxisAngle(new THREE.Vector3(0,1,0), yaw).normalize();
+  radial.applyAxisAngle(new THREE.Vector3(0,1,0), yaw).normalize();
+  return { tangent, radial };
+}
+
+function ellipseAngleBoundsForTangentWidth(rx, ry, angle, halfWidth, referenceTangent=null) {
+  const center = ellipsePoint(rx, ry, angle);
+  // Every row cut must use the same parallel side planes as its passage.
+  // Recomputing the tangent from each row's ellipse creates a small angular
+  // drift because the row radii differ from the tunnel's centreline radii.
+  const tangent = (referenceTangent || new THREE.Vector3(-rx * Math.sin(angle), 0, ry * Math.cos(angle))).clone().normalize();
+  const solve = direction => {
+    let lo = 0, hi = Math.min(Math.PI / 3, halfWidth / Math.min(rx, ry) * 2);
+    for (let i = 0; i < 36; i++) {
+      const mid = (lo + hi) / 2;
+      const point = ellipsePoint(rx, ry, angle + direction * mid);
+      const projected = point.clone().sub(center).dot(tangent) * direction;
+      if (projected < halfWidth) lo = mid;
+      else hi = mid;
+    }
+    return (lo + hi) / 2;
+  };
+  // An ellipse is not locally symmetric around its angular parameter.
+  // Solve each side independently so the opening stays centred on the
+  // actual doorway axis in the tangent plane.
+  return [solve(-1), solve(1)];
+}
+
+// The two uppermost small vomitoria (row 36) and their descending stairs
+// are omitted with the removed Ring Wall 3 Level 1 outer base.
+const SMALL_VOMITORIA_DOORWAYS = [0, 12, 24].flatMap(rowStart =>
+  [.62, 2.50].map(angle => ({ angle, rowStart }))
+);
+function addMesh(group, geometry, material, name, position) {
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.name = name;
+  if (position) mesh.position.copy(position);
+  mesh.castShadow = true; mesh.receiveShadow = true;
+  group.add(mesh); return mesh;
+}
+function box(group, name, x, y, z, sx, sy, sz, material) {
+  const mesh = addMesh(group, new THREE.BoxGeometry(sx, sy, sz), material, name);
+  mesh.position.set(x, y, z); return mesh;
+}
+function annularWall(group, name, rx, ry, thickness, z0, z1, material, segments=640) {
+  const shape = new THREE.Shape();
+  for (let i=0;i<=segments;i++) {
+    const a = i/segments*Math.PI*2;
+    const x=rx*Math.cos(a), z=ry*Math.sin(a);
+    if (!i) shape.moveTo(x,z); else shape.lineTo(x,z);
+  }
+  const hole = new THREE.Path();
+  for (let i=segments;i>=0;i--) {
+    const a=i/segments*Math.PI*2;
+    const x=(rx-thickness)*Math.cos(a), z=(ry-thickness)*Math.sin(a);
+    if (i===segments) hole.moveTo(x,z); else hole.lineTo(x,z);
+  }
+  shape.holes.push(hole);
+  const geometry = new THREE.ExtrudeGeometry(shape,{depth:z1-z0,bevelEnabled:false,curveSegments:segments});
+  geometry.rotateX(-Math.PI/2);
+  const mesh=addMesh(group,geometry,material,name);
+  mesh.position.y=z0;
+  return mesh;
+}
+function buildOuterWallBase(group, materials) {
+  // Match the existing inner receiving-wall base: 3.0 m radial width,
+  // 1.2 m height, and the same site datum. Keep a 15.0 m clear gap
+  // between the two continuous elliptical bearing rings.
+  const baseWidth = WALL_REGISTER.wallDepth + 0.20;
+  const clearGap = baseWidth * 5;
+  const innerWallCenterRx = OUTER_RECEIVING_DATUM.rx + 1.5;
+  const innerWallCenterRy = OUTER_RECEIVING_DATUM.ry + 1.5;
+  const innerBaseOuterRx = innerWallCenterRx + baseWidth / 2;
+  const innerBaseOuterRy = innerWallCenterRy + baseWidth / 2;
+  const outerBaseOuterRx = innerBaseOuterRx + clearGap + baseWidth;
+  const outerBaseOuterRy = innerBaseOuterRy + clearGap + baseWidth;
+  const baseBottom = -0.2;
+  const baseTop = 1.0;
+
+  const base = annularWall(
+    group,
+    "Outer wall | continuous elliptical ground-bearing base",
+    outerBaseOuterRx,
+    outerBaseOuterRy,
+    baseWidth,
+    baseBottom,
+    baseTop,
+    materials.pale,
+    640
+  );
+  base.userData = {
+    type: "continuous elliptical outer-wall bearing base",
+    construction: "one uninterrupted annular masonry footing; no detached pads",
+    baseWidth,
+    clearGapToInnerWallBase: clearGap,
+    bottomY: baseBottom,
+    topY: baseTop,
+    innerBoundary: {
+      rx: outerBaseOuterRx - baseWidth,
+      ry: outerBaseOuterRy - baseWidth
+    },
+    outerBoundary: {
+      rx: outerBaseOuterRx,
+      ry: outerBaseOuterRy
+    },
+    alignment: "same ground datum and bearing height as the existing inner-wall ring base"
+  };
+  return base;
+}
+// The triangular return shares the existing continuous outer-wall ellipse
+// footing. Its junction is the right-hand terminal of the southern façade arc
+// (source angle 165° before the outerFacade's 180° rotation). No second,
+ // offset or overlapping foundation mesh is created.
+
+function makeArch(group, name, center, tangent, normal, width, rise, springY, depth, material, steps=24) {
+  const verts=[], indices=[];
+  const half=width/2;
+  for (const d of [-depth/2,depth/2]) {
+    for (const r of [0,1]) {
+      const hw=half+r*0.48, h=rise+r*0.48;
+      for(let i=0;i<=steps;i++){
+        const a=Math.PI*i/steps, u=hw*Math.cos(a);
+        const v=springY+h*Math.sin(a);
+        verts.push(center.x+tangent.x*u+normal.x*d,v,center.z+tangent.z*u+normal.z*d);
+      }
+    }
+  }
+  const n=steps+1, layer=n*2;
+  for(let side=0;side<2;side++){
+    const base=side*layer;
+    for(let i=0;i<steps;i++){
+      const a=base+i,b=a+1,c=base+n+i+1,d=base+n+i;
+      indices.push(a,b,c,a,c,d);
+    }
+  }
+  const geometry=new THREE.BufferGeometry();
+  geometry.setAttribute("position",new THREE.Float32BufferAttribute(verts,3));
+  geometry.setIndex(indices); geometry.computeVertexNormals();
+  return addMesh(group,geometry,material,name);
+}
+function makeVomitoriumPortal(group,name,center,tangent,radial,material){
+  // A true masonry portal surround: one solid wall panel with a real arched
+  // aperture, rather than a floating arch trim and detached jamb blocks.
+  const clearWidth=2.20,jambHeight=1.90,archRise=.85;
+  const wallWidth=4.10,wallHeight=3.20,wallDepth=.72,half=clearWidth/2;
+  const shape=new THREE.Shape();
+  shape.moveTo(-wallWidth/2,0);shape.lineTo(wallWidth/2,0);
+  shape.lineTo(wallWidth/2,wallHeight);shape.lineTo(-wallWidth/2,wallHeight);
+  shape.closePath();
+  const opening=new THREE.Path();
+  opening.moveTo(-half,0);opening.lineTo(-half,jambHeight);
+  for(let i=0;i<=48;i++){
+    const a=Math.PI-i*Math.PI/48;
+    opening.lineTo(half*Math.cos(a),jambHeight+archRise*Math.sin(a));
+  }
+  opening.lineTo(half,0);opening.closePath();
+  shape.holes.push(opening);
+  const geometry=new THREE.ExtrudeGeometry(shape,{
+    depth:wallDepth,bevelEnabled:false,curveSegments:48,steps:1
+  });
+  geometry.translate(0,0,-wallDepth/2);
+  const up=new THREE.Vector3(0,1,0);
+  const inward=radial.clone().negate();
+  const basis=new THREE.Matrix4().makeBasis(tangent,up,inward);
+  geometry.applyMatrix4(basis);
+  geometry.translate(center.x,center.y,center.z);
+  geometry.computeVertexNormals();geometry.computeBoundingSphere();
+  const panel=addMesh(group,geometry,material,name);
+  panel.userData={clearWidth,clearHeight:jambHeight+archRise,wallWidth,wallHeight,
+    wallDepth,opening:"arched through-aperture",integratedMasonry:true};
+  return panel;
+}
+function makeSmallSeatingDoorway(group,name,center,tangent,radial,material){
+  // A real short radial branch tunnel through the seating block, not a
+  // freestanding doorway panel. Seating courses are removed around this
+  // entire volume; the floor, cheeks and barrel roof define the passage.
+  const inward=radial.clone().negate();
+  const basis=new THREE.Matrix4().makeBasis(tangent,new THREE.Vector3(0,1,0),inward);
+  const length=3.75, halfWidth=1.15, wallThickness=.18, spring=1.20, roofRise=1.21;
+  const tunnel=new THREE.Group();
+  tunnel.name=name+" | recessed radial branch passage";
+  tunnel.position.copy(center);
+  tunnel.quaternion.setFromRotationMatrix(basis);
+  group.add(tunnel);
+
+  // Five solid stepped blocks create four real risers across the five-course opening.
+  // Each block is filled down to a common sub-floor: no floating treads or voids.
+  const treadCount=5, treadDepth=length/treadCount, treadRise=.48, baseThickness=.18;
+  for(let i=0;i<treadCount;i++){
+    const top=baseThickness+i*treadRise;
+    const blockHeight=baseThickness+i*treadRise;
+    const tread=new THREE.Mesh(new THREE.BoxGeometry(2*halfWidth,blockHeight,treadDepth+.025),mats.concrete);
+    tread.name=name+" | solid stair step "+(i+1)+" of 5";
+    tread.position.set(0,top-blockHeight/2,length/2-(i+.5)*treadDepth);
+    tread.castShadow=true;tread.receiveShadow=true;tunnel.add(tread);
+  }
+
+  // Cheeks follow the four-riser stair profile without obstructing the route.
+  const cheekRise=treadRise*(treadCount-1);
+  for(const side of [-1,1]){
+    const cheekGeometry=new THREE.BoxGeometry(wallThickness,spring,length);
+    const positions=cheekGeometry.attributes.position;
+    for(let vertex=0;vertex<positions.count;vertex++){
+      const z=positions.getZ(vertex);
+      positions.setY(vertex,positions.getY(vertex)+spring/2+cheekRise*(.5-z/length));
+    }
+    positions.needsUpdate=true;cheekGeometry.computeVertexNormals();cheekGeometry.computeBoundingSphere();
+    const cheek=new THREE.Mesh(cheekGeometry,material);
+    cheek.name=name+" | continuous floor-following passage cheek "+(side<0?"left":"right");
+    cheek.position.set(side*(halfWidth-wallThickness/2),0,0);
+    cheek.castShadow=true;cheek.receiveShadow=true;tunnel.add(cheek);
+  }
+
+  // Continuous curved barrel roof, extruded along the radial passage axis.
+  const steps=40, along=12, vertices=[],indices=[];
+  for(let layer=0;layer<2;layer++){
+    const radius=layer===0?halfWidth:halfWidth-wallThickness;
+    for(let z=0;z<=along;z++){
+      const longitudinal=-length/2+length*z/along;
+      for(let i=0;i<=steps;i++){
+        const theta=Math.PI*i/steps;
+        const x=radius*Math.cos(theta);
+        const verticalRadius=layer===0?roofRise:roofRise-wallThickness;
+        const stairDatum=cheekRise*(0.5-longitudinal/length);
+        // The concentric profiles differ by the actual 180 mm masonry thickness.
+        const y=spring+verticalRadius*Math.sin(theta)+stairDatum;
+        vertices.push(x,y,longitudinal);
+      }
+    }
+  }
+  const stride=steps+1, layerSize=(along+1)*stride;
+  const quad=(a,b,c,d)=>indices.push(a,b,c,a,c,d);
+  for(let z=0;z<along;z++){
+    for(let i=0;i<steps;i++){
+      const a=z*stride+i,b=(z+1)*stride+i;
+      quad(a,a+1,b+1,b);
+      const c=layerSize+z*stride+i,d=layerSize+(z+1)*stride+i;
+      quad(c,d,d+1,c+1);
+    }
+  }
+  // Leave both longitudinal ends open: these are the actual vomitorium
+  // mouths through the seating masonry. Capping the curved shell here turns
+  // the passage into a sealed box and prevents any spectator circulation.
+  const roofGeometry=new THREE.BufferGeometry();
+  roofGeometry.setAttribute("position",new THREE.Float32BufferAttribute(vertices,3));
+  roofGeometry.setIndex(indices);roofGeometry.computeVertexNormals();roofGeometry.computeBoundingSphere();
+  const roofMaterial=material.clone();roofMaterial.side=THREE.DoubleSide;
+  const roof=new THREE.Mesh(roofGeometry,roofMaterial);
+  roof.name=name+" | continuous barrel-vault roof";
+  roof.castShadow=true;roof.receiveShadow=true;tunnel.add(roof);
+
+  // Solid masonry crown infill closes the sightline above the small
+  // vomitorium vault. It follows the same rising stair datum as the vault,
+  // while staying above the barrel shell so the walking passage and both
+  // arched mouths remain open.
+  const crownHeight=1.20;
+  const crownGeometry=new THREE.BoxGeometry(2*halfWidth,crownHeight,length);
+  const crownPositions=crownGeometry.attributes.position;
+  for(let vertex=0;vertex<crownPositions.count;vertex++){
+    const z=crownPositions.getZ(vertex);
+    const roofCrown=spring+roofRise+cheekRise*(0.5-z/length);
+    crownPositions.setY(vertex,crownPositions.getY(vertex)+roofCrown+crownHeight/2);
+  }
+  crownPositions.needsUpdate=true;
+  crownGeometry.computeVertexNormals();crownGeometry.computeBoundingSphere();
+  const crown=new THREE.Mesh(crownGeometry,material);
+  crown.name=name+" | solid masonry crown infill above barrel vault";
+  crown.castShadow=true;crown.receiveShadow=true;tunnel.add(crown);
+
+  // A real arched stone portal marks the branch mouth at the annular-aisle
+  // end. The aperture matches the tunnel's clear width and remains open.
+  const portalWidth=2*halfWidth,portalHeight=2.45,clearWidth=2*halfWidth-2*wallThickness;
+  const jambHeight=1.45,archRise=.60,portalDepth=.34;
+  const portalShape=new THREE.Shape();
+  portalShape.moveTo(-portalWidth/2,0);
+  portalShape.lineTo(portalWidth/2,0);
+  portalShape.lineTo(portalWidth/2,portalHeight);
+  portalShape.lineTo(-portalWidth/2,portalHeight);
+  portalShape.closePath();
+  const portalOpening=new THREE.Path();
+  portalOpening.moveTo(-clearWidth/2,0);
+  portalOpening.lineTo(-clearWidth/2,jambHeight);
+  for(let i=0;i<=40;i++){
+    const theta=Math.PI-i*Math.PI/40;
+    portalOpening.lineTo(clearWidth/2*Math.cos(theta),jambHeight+archRise*Math.sin(theta));
+  }
+  portalOpening.lineTo(clearWidth/2,0);
+  portalOpening.closePath();
+  portalShape.holes.push(portalOpening);
+  const portalGeometry=new THREE.ExtrudeGeometry(portalShape,{
+    depth:portalDepth,bevelEnabled:false,curveSegments:40
+  });
+  portalGeometry.translate(0,0,-portalDepth/2);
+  const portal=new THREE.Mesh(portalGeometry,material);
+  portal.name=name+" | open arched portal to annular aisle";
+  portal.castShadow=true;portal.receiveShadow=true;
+  // The inner portal opens onto a continuous annular gallery: the three
+  // upper registers use their praecinctiones, while register one meets the
+  // inner ambulatory that is joined to the extended radial access routes.
+  // The outer portal rises to the final tread and opens directly into seats.
+  portal.position.set(0,.18,length/2);
+  tunnel.add(portal);
+  const seatingPortal=portal.clone();
+  seatingPortal.name=name+" | open arched portal into seating";
+  seatingPortal.position.set(0,.18+cheekRise,-length/2);
+  tunnel.add(seatingPortal);
+
+  tunnel.userData={type:"stepped seating vomitorium branch",clearWidth,
+    clearHeight:2.05,passageLength:length,stairTreads:treadCount,risers:treadCount-1,
+    risePerTread:treadRise,throughSeating:true,
+    innerEnd:"arched portal to annular aisle",outerEnd:"raised arched portal into seating"};
+  return tunnel;
+}
+function cavea() {
+  // Complete 48-row cavea: lower, middle and upper seating tiers extend
+  // across the full radial seating envelope, with praecinctiones at rows
+  // 12, 24 and 36. Every tread is a full-depth stone course.
+  const rows=P.caveaRows, rx0=P.arenaRx+3, ry0=P.arenaRy+3;
+  const rx1=P.outerRx-8, ry1=P.outerRy-8;
+  const ellipse=(rx,rz,a,y)=>new THREE.Vector3(rx*Math.cos(a),y,rz*Math.sin(a));
+  const addSectorSolid=(group,name,rx0,rz0,rx1,rz1,y0,y1,a0,a1,material,steps=20)=>{
+    const verts=[],idx=[],stride=steps+1;
+    for(const y of [y0,y1]) for(const [rx,rz] of [[rx0,rz0],[rx1,rz1]])
+      for(let j=0;j<=steps;j++){const a=a0+(a1-a0)*j/steps;verts.push(rx*Math.cos(a),y,rz*Math.sin(a));}
+    const face=(a,b,c,d)=>idx.push(a,b,c,a,c,d);
+    for(let j=0;j<steps;j++){const k=j+1;
+      face(2*stride+j,2*stride+k,3*stride+k,3*stride+j);
+      face(k,j,stride+j,stride+k);
+      face(j,k,2*stride+k,2*stride+j);
+      face(stride+k,stride+j,3*stride+j,3*stride+k);
+    }
+    face(0,stride,3*stride,2*stride);const e=steps;
+    face(e,2*stride+e,3*stride+e,stride+e);
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
+    g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();
+    return addMesh(group,g,material,name);
+  };
+  // Build each seating course as one efficient mesh, but divide it into
+  // the 80 radial bay modules of the amphitheatre. Narrow construction joints
+  // break the former uninterrupted concentric bands into actual stone units.
+  const addBayCourse=(name,rxInner,ryInner,rxOuter,ryOuter,yBottom,yTop,intervals,material)=>{
+    const verts=[],idx=[],steps=3,stride=steps+1;
+    const face=(a,b,c,d,offset)=>idx.push(offset+a,offset+b,offset+c,offset+a,offset+c,offset+d);
+    for(const [a0,a1] of intervals){
+      const offset=verts.length/3;
+      for(const y of [yBottom,yTop]) for(const [rx,ry] of [[rxInner,ryInner],[rxOuter,ryOuter]])
+        for(let j=0;j<=steps;j++){
+          const a=a0+(a1-a0)*j/steps;
+          verts.push(rx*Math.cos(a),y,ry*Math.sin(a));
+        }
+      for(let j=0;j<steps;j++){
+        const k=j+1;
+        face(2*stride+j,2*stride+k,3*stride+k,3*stride+j,offset);
+        face(k,j,stride+j,stride+k,offset);
+        face(j,k,2*stride+k,2*stride+j,offset);
+        face(stride+k,stride+j,3*stride+j,3*stride+k,offset);
+      }
+      face(0,stride,3*stride,2*stride,offset);
+      const e=steps;
+      face(e,2*stride+e,3*stride+e,stride+e,offset);
+    }
+    const geometry=new THREE.BufferGeometry();
+    geometry.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
+    geometry.setIndex(idx);geometry.computeVertexNormals();geometry.computeBoundingSphere();
+    return addMesh(caveaCourses,geometry,material,name);
+  };
+  for(let row=P.seatStart;row<P.seatEnd;row++){
+    const seatIndex=row-P.seatStart;
+    // Four distinct cavea registers: twelve rows per seating block,
+    // separated by full 3.0 m praecinctiones. The row depth is compressed
+    // slightly so all four blocks and all three aisles fit the same envelope.
+    const aisleDepth=3.0,seatRowDepth=(P.seatRadialSpan-3*aisleDepth)/rows;
+    const register=Math.floor(seatIndex/12);
+    const t0=(seatRowDepth*seatIndex+aisleDepth*register)/P.seatRadialSpan;
+    const t1=(seatRowDepth*(seatIndex+1)+aisleDepth*register)/P.seatRadialSpan;
+    const innerRx=rx0+(rx1-rx0)*t0,innerRy=ry0+(ry1-ry0)*t0;
+    const outerRx=rx0+(rx1-rx0)*t1,outerRy=ry0+(ry1-ry0)*t1;
+    const topStart=P.seatStartSoffit+.26;
+    const top=topStart+(P.seatEndTop-topStart)*seatIndex/(P.seatRows-1),bottom=top-.26;
+    const damageT=row/Math.max(1,rows-1),wear=2.6*Math.sin(row*1.71)+1.4*Math.sin(row*.63+1.2);
+    const collapseStart=THREE.MathUtils.degToRad(195);
+    const collapseEnd=THREE.MathUtils.degToRad(345);
+    const bayAngle=Math.PI*2/P.bays,jointGap=.0018,intervals=[];
+    // Keep the three surviving radial vomitoria open through every seating
+    // course. Clear 5.7 m around the full corridor envelope: the 4.1 m
+    // passage, wall thickness and foundation shoes must not be buried by seats.
+    const meanRadius=Math.sqrt(((innerRx+outerRx)*.5)*((innerRy+outerRy)*.5));
+    const openingHalfAngle=Math.asin(2.85/meanRadius);
+    // Each radial vomitorium must remain open through every seating course,
+    // not merely at the three praecinctio bands. The same clear width is
+    // maintained from the lower to upper cavea so the passage is continuous.
+    const openingCenters=[-Math.PI*2,0,Math.PI/2,Math.PI,Math.PI*2];
+    for(let bay=0;bay<P.bays;bay++){
+      const a0=bay*bayAngle+jointGap,a1=(bay+1)*bayAngle-jointGap;
+      const mid=(a0+a1)*.5;
+      if(mid>collapseStart&&mid<collapseEnd)continue;
+      let pieces=[[a0,a1]];
+      for(const center of openingCenters){
+        const cut0=center-openingHalfAngle,cut1=center+openingHalfAngle;
+        pieces=pieces.flatMap(([lo,hi])=>{
+          if(cut1<=lo||cut0>=hi)return [[lo,hi]];
+          const remaining=[];
+          if(cut0>lo)remaining.push([lo,cut0]);
+          if(cut1<hi)remaining.push([cut1,hi]);
+          return remaining;
+        });
+      }
+      // Eight compact seating-block vomitoria: two openings in each of the
+      // four cavea registers. Their cut-outs repeat through five adjacent
+      // courses to form genuine short portals rather than surface decoration.
+      // All eight openings share one seating-course datum, creating a
+      // deliberate, continuous line across the upper northern seating arc.
+      const smallDoorways = SMALL_VOMITORIA_DOORWAYS;
+      for(const door of smallDoorways){
+        if(row<door.rowStart||row>=door.rowStart+5)continue;
+        const rowCenterRx=(innerRx+outerRx)*.5,rowCenterRy=(innerRy+outerRy)*.5;
+        const doorMidRow=door.rowStart+2.5,doorRegister=Math.floor(door.rowStart/12);
+        const doorMidT=(seatRowDepth*doorMidRow+aisleDepth*doorRegister)/P.seatRadialSpan;
+        const doorMidRx=rx0+(rx1-rx0)*doorMidT,doorMidRy=ry0+(ry1-ry0)*doorMidT;
+        const {tangent:doorTangent}=smallVomitoriumBasis(doorMidRx,doorMidRy,door.angle);
+        const [halfDoorNegative,halfDoorPositive]=ellipseAngleBoundsForTangentWidth(rowCenterRx,rowCenterRy,door.angle,1.15,doorTangent);
+        const cut0=door.angle-halfDoorNegative,cut1=door.angle+halfDoorPositive;
+        pieces=pieces.flatMap(([lo,hi])=>{
+          if(cut1<=lo||cut0>=hi)return [[lo,hi]];
+          const remaining=[];
+          if(cut0>lo)remaining.push([lo,cut0]);
+          if(cut1<hi)remaining.push([cut1,hi]);
+          return remaining;
+        });
+      }
+
+      // Continue each small vomitorium as a real radial seating aisle from
+      // its tunnel mouth to the next praecinctio (or the upper cavea edge).
+      // This removes the seating courses along the complete stair flight;
+      // otherwise the five-course tunnel would discharge into solid seats.
+      for(const door of smallDoorways){
+        if(row<door.rowStart+4||row>=door.rowStart+12)continue;
+        const rowCenterRx=(innerRx+outerRx)*.5,rowCenterRy=(innerRy+outerRy)*.5;
+        const doorMidRow=door.rowStart+2.5,doorRegister=Math.floor(door.rowStart/12);
+        const doorMidT=(seatRowDepth*doorMidRow+aisleDepth*doorRegister)/P.seatRadialSpan;
+        const doorMidRx=rx0+(rx1-rx0)*doorMidT,doorMidRy=ry0+(ry1-ry0)*doorMidT;
+        const {tangent:doorTangent}=smallVomitoriumBasis(doorMidRx,doorMidRy,door.angle);
+        const [halfAisleNegative,halfAislePositive]=ellipseAngleBoundsForTangentWidth(rowCenterRx,rowCenterRy,door.angle,1.15,doorTangent);
+        const cut0=door.angle-halfAisleNegative,cut1=door.angle+halfAislePositive;
+        pieces=pieces.flatMap(([lo,hi])=>{
+          if(cut1<=lo||cut0>=hi)return [[lo,hi]];
+          const remaining=[];
+          if(cut0>lo)remaining.push([lo,cut0]);
+          if(cut1<hi)remaining.push([cut1,hi]);
+          return remaining;
+        });
+      }
+      for(const piece of pieces){
+        if(piece[1]-piece[0]>.002)intervals.push(piece);
+      }
+    }
+    const seat=addBayCourse(
+      'Cavea | row '+(row+1)+' | 80-bay dressed-stone tread course',
+      innerRx,innerRy,outerRx,outerRy,bottom,top,intervals,
+      row>rows-7?mats.dark:mats.travertine
+    );
+    seat.castShadow=false;seat.receiveShadow=false;
+    seat.userData={rowIndex:row,bayModules:intervals.length,innerRx,innerRy,outerRx,outerRy,treadBottom:bottom,treadTop:top,vomitoriumPortalBand:true};
+    if(row>P.seatStart){
+      const previousTop=topStart+(P.seatEndTop-topStart)*(seatIndex-1)/(P.seatRows-1);
+      // A properly exposed vertical riser face at each bay front. The narrow
+      // masonry return is interrupted at the same joints as the tread blocks.
+      const riser=addBayCourse(
+        'Cavea | row '+(row+1)+' | 80-bay vertical stone risers',
+        innerRx-.025,innerRy-.025,innerRx+.105,innerRy+.105,
+        previousTop,top,intervals,mats.pale
+      );
+      riser.castShadow=false;riser.receiveShadow=false;
+      riser.userData={rowIndex:row,bayModules:intervals.length,riserBottom:previousTop,riserTop:top,detail:"130 mm exposed stone riser faces with open bay joints"};
+    }
+  }
+  // Build eight short branch passages inside the matching five-course
+  // voids. Each passage begins at an annular landing datum and opens through
+  // the seating block; two are repeated in each of the four registers.
+  const doorwaySpecs = SMALL_VOMITORIA_DOORWAYS;
+  const doorwayAisleDepth=3.0;
+  const doorwayRowDepth=(P.seatRadialSpan-3*doorwayAisleDepth)/rows;
+  for(let i=0;i<doorwaySpecs.length;i++){
+    const door=doorwaySpecs[i],midRow=door.rowStart+2.5;
+    const register=Math.floor(door.rowStart/12);
+    const seatT=(doorwayRowDepth*midRow+doorwayAisleDepth*register)/P.seatRadialSpan;
+    const rx=rx0+(rx1-rx0)*seatT,ry=ry0+(ry1-ry0)*seatT;
+    // The vomitorium must meet the elliptical annular galleries at their
+    // true surface normal. A circular radial/tangent basis is not orthogonal
+    // to an ellipse and skews the passage, portal and connector at oblique bays.
+    // Splay the left/right branches away from the central axis while
+    // keeping the passage, portal, connector and seating cut registered.
+    const {tangent,radial}=smallVomitoriumBasis(rx,ry,door.angle);
+    // Match the annular praecinctio top exactly; the tunnel floor slab
+    // rises 180 mm from this local datum to meet the walkway surface.
+    const aisleTop=2.10+door.rowStart*.48;
+    const center=new THREE.Vector3(rx*Math.cos(door.angle),aisleTop-.18,ry*Math.sin(door.angle));
+    makeSmallSeatingDoorway(caveaCourses,
+      'Cavea | small vomitoria doorway '+(i+1)+' | register '+(register+1),
+      center,tangent,radial,mats.pale);
+
+    // A short radial connector joins the inner mouth to the outer annular
+    // ambulatory. Its inner end overlaps the branch threshold; its outer end
+    // overlaps the gallery floor, so the route is physically continuous.
+    const registerStartT=(doorwayRowDepth*door.rowStart+doorwayAisleDepth*register)/P.seatRadialSpan;
+    // The upper-register branch must cross the inner corridor, the full
+    // annular bearing wall and the outer corridor before meeting the stair.
+    // The lower register instead begins at the outer edge of the inner
+    // ambulatory, so it uses a shorter outward landing and never projects
+    // into the arena.
+    const connectorLength=register===0?5.20:9.20;
+    const connectorStartT=register===0?registerStartT:registerStartT-4.60/P.seatRadialSpan;
+    const connectorT=connectorStartT+(connectorLength/2)/P.seatRadialSpan;
+    const connectorRx=rx0+(rx1-rx0)*connectorT;
+    const connectorRy=ry0+(ry1-ry0)*connectorT;
+    const connectorCenter=new THREE.Vector3(
+      connectorRx*Math.cos(door.angle),aisleTop-.18,connectorRy*Math.sin(door.angle));
+    const connector=new THREE.Mesh(new THREE.BoxGeometry(2.30,.36,connectorLength),mats.pale);
+    connector.name='Vomitoria network | annular gallery to branch connector '+(i+1);
+    connector.position.copy(connectorCenter);
+    connector.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(
+      tangent,new THREE.Vector3(0,1,0),radial.clone().negate()));
+    connector.castShadow=true;connector.receiveShadow=true;caveaAisles.add(connector);
+    connector.userData={networkEdge:true,from:'outer annular gallery',to:'secondary vomitorium branch',
+      clearWidth:2.30,continuousWalkingSurface:true,register:register+1};
+  }
+  // All four small-vomitorium registers descend from the BACK
+  // (seating-side) portal into the matching ring-wall bearing floors.
+  // The uppermost pair lands on the existing row-36 ring-wall level.
+  for(let doorIndex=0;doorIndex<doorwaySpecs.length;doorIndex++){
+    const door=doorwaySpecs[doorIndex];
+    const register=Math.floor(door.rowStart/12);
+    const midRow=door.rowStart+2.5;
+    const seatRowDepth=(P.seatRadialSpan-3*3.0)/rows;
+    const midT=(seatRowDepth*midRow+3.0*register)/P.seatRadialSpan;
+    const midRx=rx0+(rx1-rx0)*midT,midRy=ry0+(ry1-ry0)*midT;
+    const {radial}=smallVomitoriumBasis(midRx,midRy,door.angle);
+    const inward=radial.clone().negate().normalize();
+    const up=new THREE.Vector3(0,1,0);
+    const localTangent=up.clone().cross(inward).normalize();
+    const basis=new THREE.Matrix4().makeBasis(localTangent,up,inward);
+    const aisleTop=2.10+door.rowStart*.48;
+    const portalTop=aisleTop+1.92; // raised back/seating-side mouth of the stepped passage
+    const floorTop=1.84+door.rowStart*.48;
+    const center=new THREE.Vector3(midRx*Math.cos(door.angle),aisleTop-.18,midRy*Math.sin(door.angle));
+    const stairGroup=new THREE.Group();
+    stairGroup.name="Small vomitorium "+(doorIndex+1)+" | back-side stair descending into lower ring-wall floor";
+    stairGroup.position.copy(center);
+    stairGroup.quaternion.setFromRotationMatrix(basis);
+    caveaAisles.add(stairGroup);
+
+    // The bearing floors are the annular floors at rows 12, 24 and 36.
+    // The uppermost vomitoria connect back to the row-36 floor, not to a
+    // fictitious row-48 floor beyond the outer edge of the cavea.
+    const targetRow=door.rowStart>=36?36:door.rowStart+12;
+    const targetT=targetRow/P.caveaRows;
+    const ringOffset=targetRow===12?-1.25:targetRow===36?1.25:0;
+    const ringRx=P.arenaRx+3+(P.outerRx-8-(P.arenaRx+3))*targetT+ringOffset;
+    const ringRy=P.arenaRy+3+(P.outerRy-8-(P.arenaRy+3))*targetT+ringOffset;
+    const floorInnerRx=ringRx+.72-1.55;
+    const floorInnerRy=ringRy+.72-1.55;
+    const floorEdge=new THREE.Vector3(floorInnerRx*Math.cos(door.angle),floorTop,
+      floorInnerRy*Math.sin(door.angle));
+    const floorEdgeZ=floorEdge.clone().sub(center).dot(inward);
+    const startZ=-1.92; // first tread begins flush with the raised back portal
+    const endZ=floorEdgeZ-.35; // final tread overlaps the extended ring-wall floor
+    const run=Math.abs(endZ-startZ);
+    const stepCount=10;
+    const treadDepth=run/stepCount;
+    const rise=(portalTop-floorTop)/stepCount;
+    const stairWidth=2.30;
+
+    // Extend the bearing-floor deck outward at each receiving level,
+    // including both sides of the uppermost small-vomitorium pair. The slab
+    // overlaps the existing annular floor beneath the final stair treads.
+    const extensionLength=3.65;
+    const extension=new THREE.Mesh(
+      new THREE.BoxGeometry(3.10,1.06,extensionLength),mats.tufa);
+    extension.name="Ring-wall level "+(register+1)+" | radial floor extension for small vomitorium "+(doorIndex+1);
+    extension.position.copy(center).addScaledVector(inward,floorEdgeZ-extensionLength/2+.15);
+    extension.position.y=floorTop-.53;
+    extension.quaternion.setFromRotationMatrix(basis);
+    extension.castShadow=true;extension.receiveShadow=true;
+    structural.add(extension);
+    extension.userData={walkingSurfaceY:floorTop,radialFloorExtension:true,
+      ringWallLevel:register+1,doorwayIndex:doorIndex+1,overlapsAnnularBearingFloor:true};
+
+    for(let stepIndex=0;stepIndex<stepCount;stepIndex++){
+      const top=portalTop-(stepIndex+1)*rise;
+      const z=startZ-(stepIndex+.5)*treadDepth;
+      const tread=new THREE.Mesh(new THREE.BoxGeometry(stairWidth,rise+.06,treadDepth+.06),mats.pale);
+      tread.name="Small vomitorium "+(doorIndex+1)+" | descending ring-wall stair tread "+(stepIndex+1)+" of "+stepCount;
+      tread.position.set(0,top-(rise+.06)/2-(aisleTop-.18),z);
+      tread.castShadow=true;tread.receiveShadow=true;stairGroup.add(tread);
+      for(const side of [-1,1]){
+        const cheek=new THREE.Mesh(new THREE.BoxGeometry(.18,rise+.42,treadDepth+.06),mats.tufa);
+        cheek.name="Small vomitorium "+(doorIndex+1)+" | descending stair cheek "+(stepIndex+1)+" | "+(side<0?"left":"right");
+        cheek.position.set(side*(stairWidth/2-.09),top+.21-(aisleTop-.18),z);
+        cheek.castShadow=true;cheek.receiveShadow=true;stairGroup.add(cheek);
+      }
+    }
+    stairGroup.userData={networkEdge:true,from:"small vomitorium back/seating-side portal",
+      to:"extended lower ring-wall bearing floor",startElevation:portalTop,
+      endElevation:floorTop,ringWallLevel:register+1,doorwayIndex:doorIndex+1,
+      descendingFlight:true,continuousToExtendedFloor:true};
+  }
+
+  // Four radial vomitoria align with the 48 structural seating pitches.
+  // The southern route is progressively lost in the collapsed seating sector;
+  // the north, east and west flights remain continuous to the upper cavea.
+  const aisleDepth=3.0,seatRowDepth=(P.seatRadialSpan-3*aisleDepth)/rows;
+  for(let row=0;row<rows;row++){
+    // Stair treads follow the exact same compressed row-and-aisle mapping
+    // as the seating courses. Uniform radial spacing made the stairs drift
+    // out of their openings and appear to pierce the seating blocks.
+    const register=Math.floor(row/12);
+    const seatT=(seatRowDepth*(row+.5)+aisleDepth*register)/P.seatRadialSpan;
+    const rx=rx0+(rx1-rx0)*seatT,ry=ry0+(ry1-ry0)*seatT;
+    const treadTop=2.10+row*.48,stepY=treadTop-.24;
+    for(let lane=0;lane<4;lane++){
+      if(row>=30&&lane===3)continue;
+      const a=lane*Math.PI/2,p=ellipse(rx,ry,a,0);
+      // The four cardinal routes use the same full-rise tread pitch. Their
+      // continuous retaining walls are generated below, register by register.
+      // Widen the main cardinal flight to occupy the clear radial-passage throat.
+      // The tread remains just inside the paired retaining-wall faces.
+      const step=box(seating,'Primary radial stair | lane '+(lane+1)+' | full-rise tread '+(row+1),p.x,stepY,p.z,4.32,.48,.98,mats.pale);
+      step.rotation.y=-(a+Math.PI/2);
+    }
+  }
+  // The four cardinal radial stairways are built as matching stepped
+  // retaining-wall pairs. Each route follows the compressed cavea row datum;
+  // each pair stops at the praecinctiones so the annular landings stay open.
+  for(let lane=0;lane<4;lane++){
+    if(lane===3){} // the southern route terminates where the cavea is collapsed
+    // 4.32 m tread + 0.05 m clearance each side inside 4.42 m clear width.
+    // The 5.26 m outside wall envelope leaves a small margin within the
+    // approximately 5.7 m praecinctio throat.
+    const stairAngle=lane*Math.PI/2,wallThickness=.42,wallOffset=2.42;
+    const stairWalls=new THREE.Group();
+    stairWalls.name='Primary radial stair | lane '+(lane+1)+' | stepped retaining-wall pair';
+    stairWalls.rotation.y=-stairAngle;
+    seating.add(stairWalls);
+    // In each rotated stair group, local +X is the lane's radial axis.
+    // East/west routes therefore use the ellipse X radius; north/south
+    // routes must use its Y radius. Using rx for every lane displaced the
+    // north/south retaining walls away from their actual tread centre-lines.
+    const laneUsesXRadius=lane===0||lane===2;
+    const radialStart=laneUsesXRadius?rx0:ry0;
+    const radialEnd=laneUsesXRadius?rx1:ry1;
+    for(let register=0;register<4;register++){
+      if(lane===3&&register===3)continue;
+      const firstRow=register*12,lastRow=firstRow+11;
+      const profile=[];
+      for(let row=firstRow;row<=lastRow;row++){
+        const seatT=(seatRowDepth*(row+.5)+aisleDepth*Math.floor(row/12))/P.seatRadialSpan;
+        const radial=radialStart+(radialEnd-radialStart)*seatT;
+        const treadTop=2.10+row*.48;
+        profile.push([radial,treadTop+.20]);
+      }
+      const firstT=(seatRowDepth*firstRow+aisleDepth*register)/P.seatRadialSpan;
+      const lastT=(seatRowDepth*(lastRow+1)+aisleDepth*register)/P.seatRadialSpan;
+      const x0=radialStart+(radialEnd-radialStart)*firstT;
+      const x1=radialStart+(radialEnd-radialStart)*lastT;
+      for(const side of [-1,1]){
+        const shape=new THREE.Shape();
+        shape.moveTo(x0,1.84);
+        shape.lineTo(x1,1.84);
+        shape.lineTo(profile[profile.length-1][0],profile[profile.length-1][1]);
+        for(let i=profile.length-2;i>=0;i--)shape.lineTo(profile[i][0],profile[i][1]);
+        shape.lineTo(x0,1.84);
+        const geometry=new THREE.ExtrudeGeometry(shape,{depth:wallThickness,bevelEnabled:false,curveSegments:1});
+        geometry.translate(0,0,-wallThickness/2);
+        const wall=new THREE.Mesh(geometry,mats.tufa);
+        wall.name='Primary radial stair | lane '+(lane+1)+' | '+(side<0?'left':'right')+' continuous stepped retaining wall | register '+(register+1);
+        wall.position.z=side*wallOffset;
+        wall.castShadow=true;wall.receiveShadow=true;
+        stairWalls.add(wall);
+        wall.userData={primaryStair:true,axis:stairAngle,register:register+1,
+          followsCaveaRowPitch:true,terminatesAtPraecinctio:true};
+      }
+    }
+  }
+  // Restore a continuous walking deck across each of the three radial
+  // praecinctio crossings. The seating courses and retaining-wall flights
+  // intentionally stop at these 3 m circulation bands; without these local
+  // bridges the four primary stair routes have a visible break at every tier.
+  // Each landing is registered to the same compressed radial datum and top
+  // elevation as the adjoining stair treads and annular praecinctio floor.
+  for (const [registerIndex, row] of [12, 24, 36].entries()) {
+    const t = (seatRowDepth * row + aisleDepth * registerIndex) / P.seatRadialSpan
+      + (aisleDepth / P.seatRadialSpan) * 0.5;
+    const landingRx = rx0 + (rx1 - rx0) * t;
+    const landingRy = ry0 + (ry1 - ry0) * t;
+    const landingTop = 1.84 + .26 + row * .48;
+    for (let lane = 0; lane < 4; lane++) {
+      // The southern cavea is collapsed beyond the third register; do not
+      // invent a fourth landing where the historic seating and stair head are lost.
+      if (lane === 3 && row === 36) continue;
+      const angle = lane * Math.PI / 2;
+      const landing = new THREE.Mesh(
+        new THREE.BoxGeometry(4.32, .52, aisleDepth + .18), mats.concrete
+      );
+      landing.name = 'Primary radial stair | lane ' + (lane + 1)
+        + ' | praecinctio ' + registerIndex + ' continuous landing deck';
+      landing.position.set(
+        landingRx * Math.cos(angle),
+        landingTop - .26,
+        landingRy * Math.sin(angle)
+      );
+      landing.rotation.y = -angle;
+      landing.castShadow = true;
+      landing.receiveShadow = true;
+      landing.userData = {
+        primaryStair: true, radialLanding: true,
+        register: registerIndex + 1, walkingSurfaceY: landingTop,
+        clearWidth: 4.32, bridgesPraecinctio: true
+      };
+      caveaAisles.add(landing);
+    }
+  }
+
+  // Three full-depth praecinctiones separate the four 12-row seating
+  // registers. They follow the surviving northern arc, retain the collapsed
+  // southern void, and leave clear mouths at all three radial vomitoria.
+  for(const [index,row] of [12,24,36].entries()){
+    const aisleDepth=3.0,seatRowDepth=(P.seatRadialSpan-3*aisleDepth)/rows;
+    const t0=(seatRowDepth*row+aisleDepth*index)/P.seatRadialSpan;
+    const t1=t0+aisleDepth/P.seatRadialSpan;
+    const rxi=rx0+(rx1-rx0)*t0,ryi=ry0+(ry1-ry0)*t0;
+    const rxo=rx0+(rx1-rx0)*t1,ryo=ry0+(ry1-ry0)*t1;
+    const y=1.84+.26+row*.48;
+    const meanRadius=Math.sqrt(((rxi+rxo)*.5)*((ryi+ryo)*.5));
+    const halfOpen=Math.asin(2.85/meanRadius);
+    const collapseStart=THREE.MathUtils.degToRad(200-22*(row/rows));
+    const collapseEnd=THREE.MathUtils.degToRad(340+22*(row/rows));
+    let arcs=[[0.035,collapseStart],[collapseEnd,Math.PI*2-0.035]];
+    // Keep the cardinal radial stair mouths open through each praecinctio.
+    // The small vomitoria terminate at their seating-side portals.
+    for(const center of [0,Math.PI/2,Math.PI]){
+      arcs=arcs.flatMap(([lo,hi])=>{
+        const a0=center-halfOpen,a1=center+halfOpen;
+        if(a1<=lo||a0>=hi)return [[lo,hi]];
+        const out=[];if(a0>lo)out.push([lo,a0]);if(a1<hi)out.push([a1,hi]);return out;
+      });
+    }
+    for(const [a0,a1] of arcs){
+      if(a1-a0>.01)addSectorSolid(caveaAisles,
+        'Praecinctio | gallery '+(index+1)+' | continuous northern aisle',
+        rxi,ryi,rxo,ryo,y-.28,y,a0,a1,mats.concrete,Math.max(24,Math.ceil((a1-a0)*64)));
+    }
+    // Lateral arched gallery entrances are built in circulation.js as real
+    // openings through the passage cheek walls. Do not place a transverse
+    // panel across the radial walking route at this landing.
+  }
+
+  // The uppermost vomitorium aisles discharge onto a surviving northern
+  // perimeter promenade. It meets the radial stair heads at the same top
+  // cavea datum, so the final register also has a continuous onward route.
+  const upperCollapseStart=THREE.MathUtils.degToRad(200-22*(36/rows));
+  const upperCollapseEnd=THREE.MathUtils.degToRad(340+22*(36/rows));
+  for(const [a0,a1] of [[.035,upperCollapseStart],[upperCollapseEnd,Math.PI*2-.035]]){
+    addSectorSolid(caveaAisles,
+      'Upper cavea | perimeter landing linking secondary aisles to radial stair heads',
+      rx1-.35,ry1-.35,rx1+2.65,ry1+2.65,
+      P.seatEndTop-.26,P.seatEndTop,a0,a1,mats.concrete,Math.max(48,Math.ceil((a1-a0)*96)));
+  }
+
+}
+function site() {
+  groundMesh=new THREE.Mesh(new THREE.CircleGeometry(132,160),mats.ground);
+  groundMesh.name="Site | ground plane";
+  groundMesh.rotation.x=-Math.PI/2; groundMesh.position.y=-.2; groundMesh.receiveShadow=true; architecture.add(groundMesh);
+  if (!quickCapture) {
+    buildInnerStructure(structuralVaults, mats);
+    // Keep the full radial-support and southern fragment systems in normal
+    // previews; the quick evidence build only needs the concentric wall rings.
+    buildRadialSupports(radialSupports, mats);
+    buildSouthernInterior(southernInterior, mats);
+  }
+  buildInnerWallFoundation(innerWall, mats);
+  buildOuterWallBase(outerWall, mats);
+  if (!quickCapture) {
+    buildSouthernOuterTriangleFirstStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
+    buildSouthernOuterTriangleSecondStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
+    buildSouthernOuterTriangleThirdStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
+    buildSouthernOuterTriangleFourthStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
+  }
+  middleWall = buildIntermediateArcade(outerFacade, mats, OUTER_RECEIVING_DATUM);
+  if (!quickCapture) {
+    buildIntermediateArcadeSecondStorey(middleWall, mats, OUTER_RECEIVING_DATUM);
+    buildNorthernThirdStoreyPaving(middleWall, mats, OUTER_RECEIVING_DATUM);
+    buildNorthernRoomOne(architecture, mats, OUTER_RECEIVING_DATUM);
+    buildNorthernRoomTwo(architecture, mats, OUTER_RECEIVING_DATUM);
+  }
+  // Storey 3 middle-wall masonry is intentionally omitted; Storeys 1 and 2 remain.
+  // Keep both annular corridors open and complete their radial circulation
+  // with continuous groin cross-vaults between inner-middle and middle-outer
+  // walls. The vault builder matches each wall opening independently.
+  buildFirstStoreyAnnularVaults(structuralVaults, mats, OUTER_RECEIVING_DATUM);
+  middleOuterCrossVault = buildFirstStoreyRadialVaultWebs(structural, mats, OUTER_RECEIVING_DATUM);
+  middleOuterCrossVault.name = "Storeys 1–2 | connected northern radial cross-vaults";
+  if (!quickCapture) {
+    const secondStoreyVaults = buildFirstStoreyRadialVaultWebs(structural, mats, OUTER_RECEIVING_DATUM, { storey: 2, verticalOffset: 12 });
+    structural.remove(secondStoreyVaults);
+    for (const mesh of [...secondStoreyVaults.children]) {
+      mesh.position.y += secondStoreyVaults.position.y;
+      middleOuterCrossVault.add(mesh);
+    }
+    middleOuterCrossVault.userData.secondStorey = secondStoreyVaults.userData;
+  }
+  // Storey 3 connecting cross-vaults and their top infill are intentionally omitted.
+  buildOuterFacadeFirstStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
+  buildOuterFacadeSecondStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
+  // Storey 3 continues the established northern exterior order from the
+  // Storey 2 bearing course; the southern surviving arc remains excluded.
+  buildOuterFacadeThirdStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
+  // Storey 4 is the solid north-only attic, carried directly by the Storey 3 crown.
+  buildOuterFacadeFourthStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
+  // The source 210° surviving arc faces -Z. The shared outerFacade parent
+  // rotates it 180° so the complete outer and middle walls face project north (+Z).
+  if (!quickCapture) {
+    cavea();
+    const arenaSystem=buildArenaSystem(architecture,mats);
+    hypogeum=arenaSystem.hypogeum;
+    arenaMesh=arenaSystem.deck;
+    podiumMesh=arenaSystem.podium;
+  }
+}
+site();
+
+// Procedural meshes from the imported structural builders must have finite
+// bounds before the first render. Three.js frustum culling copies the geometry
+// bounding sphere; an absent sphere otherwise aborts the entire renderer.
+scene.traverse(object => {
+  if (!object.isMesh) return;
+  const geometry = object.geometry;
+  // The procedural scene contains custom and dynamically assembled geometry.
+  // Disable frustum culling for these meshes: renderer-side bounds inspection
+  // was still dereferencing a missing sphere before the first frame.
+  object.frustumCulled = quickCapture;
+  if (!geometry || typeof geometry.computeBoundingSphere !== "function") {
+    object.frustumCulled = false;
+    return;
+  }
+  if (!geometry.boundingBox && typeof geometry.computeBoundingBox === "function") geometry.computeBoundingBox();
+  if (!geometry.boundingSphere) geometry.computeBoundingSphere();
+  if (!geometry.boundingSphere) object.frustumCulled = false;
+});
+
+// Theme changes affect both the surrounding workspace and the rendered model.
+// Dark remains the default; white mode uses a cool neutral studio background and
+// lighter stone values so the architecture stays legible on phone screens.
+const themePalettes = {
+  dark: { background:"#24231f", ground:0x625039, travertine:0xb89a6b, pale:0xd0b68a, tufa:0x766653, concrete:0x655744, brick:0x98583c, wood:0x65452b, dark:0x30271d },
+  light:{ background:"#e8edf1", ground:0xc9c4b9, travertine:0xc9b38e, pale:0xe2d2b5, tufa:0x93816a, concrete:0x8d806e, brick:0xb9785a, wood:0x896746, dark:0x62584d }
+};
+function applyTheme(theme) {
+  activeTheme = theme === "light" ? "light" : "dark";
+  const palette = themePalettes[activeTheme];
+  scene.background.set(palette.background);
+  scene.fog.color.set(palette.background);
+  for (const key of ["ground","travertine","pale","tufa","concrete","brick","wood","dark"]) mats[key].color.setHex(palette[key]);
+  const toggle = document.querySelector("#toggle-theme");
+  toggle.textContent = activeTheme === "dark" ? "☼ White theme" : "☾ Dark theme";
+  toggle.setAttribute("aria-pressed", String(activeTheme === "light"));
+  toggle.setAttribute("aria-label", activeTheme === "dark" ? "Switch to white theme" : "Switch to dark theme");
+  // Do not render here: applyTheme("dark") runs before the scene bounds and
+  // capture setup are normalised. The first frame is rendered after setup.
+}
+const themeToggle = document.querySelector("#toggle-theme");
+themeToggle.addEventListener("click", () => applyTheme(activeTheme === "dark" ? "light" : "dark"));
+applyTheme("dark");
+
+const allMaterials=[];
+scene.traverse(o=>{if(o.isMesh){const ms=Array.isArray(o.material)?o.material:[o.material];allMaterials.push(...ms);}});
+const defaults=allMaterials.map(m=>m.wireframe);
+const sectionPlane = new THREE.Plane(new THREE.Vector3(1, 0, 0), 0);
+let savedSectionView = null;
+// Complete the capture API after the scene and clipping materials are built.
+if (visualCapture) {
+  Object.assign(window.__colosseumVisualCapture, { sectionPlane, allMaterials });
+}
+document.querySelector("#toggle-wireframe").addEventListener("click",e=>{
+  const active=e.currentTarget.getAttribute("aria-pressed")!=="true";
+  e.currentTarget.setAttribute("aria-pressed",String(active));
+  allMaterials.forEach(m=>m.wireframe=active); if(visualCapture)renderer.render(scene,camera);
+});
+document.querySelector("#toggle-seating").addEventListener("click",e=>{
+  const active=e.currentTarget.getAttribute("aria-pressed")!=="true";
+  e.currentTarget.setAttribute("aria-pressed",String(active)); seating.visible=active; if(visualCapture)renderer.render(scene,camera);
+});
+document.querySelector("#toggle-structure").addEventListener("click",e=>{
+  const active=e.currentTarget.getAttribute("aria-pressed")!=="true";
+  e.currentTarget.setAttribute("aria-pressed",String(active)); structural.visible=active; if(visualCapture)renderer.render(scene,camera);
+});
+document.querySelector("#toggle-inner-wall").addEventListener("click",e=>{
+  const active=e.currentTarget.getAttribute("aria-pressed")!=="true";
+  e.currentTarget.setAttribute("aria-pressed",String(active)); innerWall.visible=active; if(visualCapture)renderer.render(scene,camera);
+});
+document.querySelector("#toggle-middle-wall").addEventListener("click",e=>{
+  const active=e.currentTarget.getAttribute("aria-pressed")!=="true";
+  e.currentTarget.setAttribute("aria-pressed",String(active));
+  if(middleWall) middleWall.visible=active;
+  if(visualCapture)renderer.render(scene,camera);
+});
+document.querySelector("#toggle-outer-wall").addEventListener("click",e=>{
+  const active=e.currentTarget.getAttribute("aria-pressed")!=="true";
+  e.currentTarget.setAttribute("aria-pressed",String(active));
+  outerWall.visible=active;
+  if(visualCapture)renderer.render(scene,camera);
+});
+const narrowViewport = () => viewport.clientWidth < 700;
+const exteriorView = () => narrowViewport()
+  ? { position: new THREE.Vector3(0, 180, 440), target: new THREE.Vector3(0, 18, 0) }
+  : { position: new THREE.Vector3(0, 112, 245), target: new THREE.Vector3(0, 18, 0) };
+const sectionView = () => narrowViewport()
+  ? { position: new THREE.Vector3(205, 54, 0), target: new THREE.Vector3(0, 13, 0) }
+  : { position: new THREE.Vector3(44, 42, -105), target: new THREE.Vector3(0, 13, 0) };
+const structuralInspectionView = () => narrowViewport()
+  ? { position: new THREE.Vector3(150, 112, -205), target: new THREE.Vector3(0, 14, -12) }
+  : { position: new THREE.Vector3(132, 104, -178), target: new THREE.Vector3(0, 14, -12) };
+// The Inside arena control is a visibility toggle, like the other layer
+// controls. It exposes the hypogeum by hiding the site ground and arena deck;
+// it deliberately leaves the user's current camera position and target alone.
+let savedInteriorGroundVisibility = true;
+let savedInteriorArenaVisibility = true;
+let savedInteriorFoundationVisibility = true;
+let savedInteriorCameraPosition = null;
+let savedInteriorCameraTarget = null;
+let interiorViewActive = false;
+const interiorButton = document.querySelector("#view-arena-interior");
+// Used by Exit, Reset and Section transitions so every route out of the
+// interior view restores the exact layer visibility captured on entry.
+function restoreInteriorLayers() {
+  if (groundMesh) groundMesh.visible = savedInteriorGroundVisibility;
+  if (arenaMesh) arenaMesh.visible = savedInteriorArenaVisibility;
+  const foundation = hypogeum?.getObjectByName("Arena foundation | continuous elliptical bearing collar");
+  if (foundation) foundation.visible = savedInteriorFoundationVisibility;
+  savedInteriorCameraPosition = null;
+  savedInteriorCameraTarget = null;
+  savedInteriorGroundVisibility = true;
+  savedInteriorArenaVisibility = true;
+  savedInteriorFoundationVisibility = true;
+  interiorViewActive = false;
+  interiorButton.setAttribute("aria-pressed", "false");
+  interiorButton.textContent = "Inside arena";
+}
+// Used only by explicit view transitions; the Inside arena visibility
+// toggle itself never changes the camera.
+function applyCameraPose(position, target) {
+  const wasDamping = controls.enableDamping;
+  controls.enableDamping = false;
+  camera.position.copy(position);
+  controls.target.copy(target);
+  controls.update();
+  controls.enableDamping = wasDamping;
+}
+function setInteriorView(active) {
+  if (active) {
+    if (document.querySelector("#toggle-section").getAttribute("aria-pressed") === "true") {
+      document.querySelector("#toggle-section").click();
+    }
+    savedInteriorGroundVisibility = groundMesh ? groundMesh.visible : true;
+    savedInteriorArenaVisibility = arenaMesh ? arenaMesh.visible : true;
+    savedInteriorCameraPosition = camera.position.clone();
+    savedInteriorCameraTarget = controls.target.clone();
+    const foundation = hypogeum?.getObjectByName("Arena foundation | continuous elliptical bearing collar");
+    savedInteriorFoundationVisibility = foundation ? foundation.visible : true;
+    if (groundMesh) groundMesh.visible = false;
+    if (arenaMesh) arenaMesh.visible = false;
+    if (foundation) foundation.visible = false;
+    interiorViewActive = true;
+    interiorButton.setAttribute("aria-pressed", "true");
+    interiorButton.textContent = "Exit arena view";
+  } else {
+    const restorePosition = savedInteriorCameraPosition?.clone() || null;
+    const restoreTarget = savedInteriorCameraTarget?.clone() || null;
+    restoreInteriorLayers();
+    if (restorePosition && restoreTarget) {
+      applyCameraPose(restorePosition, restoreTarget);
+    }
+  }
+  if (visualCapture) renderer.render(scene, camera);
+}
+interiorButton.addEventListener("click", () => setInteriorView(!interiorViewActive));
+const structuralInspectionButton = document.querySelector("#view-structural-inspection");
+structuralInspectionButton.addEventListener("click", () => {
+  if (document.querySelector("#toggle-section").getAttribute("aria-pressed") === "true") {
+    document.querySelector("#toggle-section").click();
+  }
+  if (interiorViewActive) setInteriorView(false);
+  const view = structuralInspectionView();
+  applyCameraPose(view.position, view.target);
+  status.textContent = "Structural inspection · elevated south-east oblique view";
+});
+// Dedicated wall-inspection capture modes. Each mode isolates one wall,
+// provides repeatable compass/elevation views, and saves the current WebGL frame.
+const wallCaptureViews = {
+  north:        { direction: [0, 1], radius: 190, height: 12, targetY: 18 },
+  "north-east": { direction: [0.707, 0.707], radius: 205, height: 92, targetY: 18 },
+  east:         { direction: [1, 0], radius: 205, height: 92, targetY: 18 },
+  "south-east": { direction: [0.707, -0.707], radius: 205, height: 92, targetY: 18 },
+  south:        { direction: [0, -1], radius: 190, height: 12, targetY: 18 },
+  "south-west": { direction: [-0.707, -0.707], radius: 205, height: 92, targetY: 18 },
+  west:         { direction: [-1, 0], radius: 205, height: 92, targetY: 18 },
+  "north-west": { direction: [-0.707, 0.707], radius: 205, height: 92, targetY: 18 },
+  aerial:       { direction: [0.35, -0.45], radius: 245, height: 190, targetY: 10 },
+  low:          { direction: [0, 1], radius: 190, height: 28, targetY: 18 },
+  top:          { direction: [0.001, -0.001], radius: 12, height: 390, targetY: 0 }
+};
+const wallCaptureModes = {
+  inner: {
+    button: document.querySelector("#inner-wall-capture"),
+    panel: document.querySelector("#inner-wall-capture-panel"),
+    exit: document.querySelector("#exit-inner-wall-capture"),
+    save: document.querySelector("#capture-inner-wall-image"),
+    label: "Inner wall",
+    filePrefix: "colosseum-inner-wall"
+  },
+  middle: {
+    button: document.querySelector("#middle-wall-capture"),
+    panel: document.querySelector("#middle-wall-capture-panel"),
+    exit: document.querySelector("#exit-middle-wall-capture"),
+    save: document.querySelector("#capture-middle-wall-image"),
+    label: "Middle wall",
+    filePrefix: "colosseum-middle-wall"
+  },
+  outer: {
+    button: document.querySelector("#outer-wall-capture"),
+    panel: document.querySelector("#outer-wall-capture-panel"),
+    exit: document.querySelector("#exit-outer-wall-capture"),
+    save: document.querySelector("#capture-outer-wall-image"),
+    label: "Outer wall",
+    filePrefix: "colosseum-outer-wall"
+  }
+};
+let activeWallCapture = null;
+let wallCaptureRestore = null;
+
+function setWallCaptureView(kind, name) {
+  const view = wallCaptureViews[name];
+  if (!view) return;
+  const target = new THREE.Vector3(0, view.targetY, 0);
+  const position = new THREE.Vector3(
+    view.direction[0] * view.radius,
+    view.targetY + view.height,
+    view.direction[1] * view.radius
+  );
+  applyCameraPose(position, target);
+  status.textContent = wallCaptureModes[kind].label + " capture · " + name.replaceAll("-", " ") + " view";
+}
+
+function enterWallCaptureMode(kind) {
+  if (activeWallCapture === kind) return;
+  if (activeWallCapture) exitWallCaptureMode();
+  if (document.querySelector("#toggle-section").getAttribute("aria-pressed") === "true") {
+    document.querySelector("#toggle-section").click();
+  }
+  if (interiorViewActive) setInteriorView(false);
+
+  const visibility = [];
+  scene.traverse(object => visibility.push({ object, visible: object.visible }));
+  wallCaptureRestore = {
+    visibility,
+    camera: camera.position.clone(),
+    target: controls.target.clone()
+  };
+
+  // Keep the site ground and lighting, but hide every other architectural
+  // system. The middle arcade is nested inside the outer-wall assembly.
+  seating.visible = false;
+  structural.visible = false;
+  innerWall.visible = kind === "inner";
+  architecture.visible = true;
+  for (const child of architecture.children) {
+    child.visible = child === groundMesh || (child === outerFacade && kind !== "inner");
+  }
+  outerFacade.visible = kind !== "inner";
+  if (kind !== "inner") {
+    for (const child of outerFacade.children) {
+      child.visible = kind === "middle" ? child === middleWall : child === outerWall;
+    }
+  }
+  if (groundMesh) groundMesh.visible = true;
+
+  activeWallCapture = kind;
+  const config = wallCaptureModes[kind];
+  config.panel.hidden = false;
+  config.button.setAttribute("aria-pressed", "true");
+  status.textContent = config.label + " capture · isolated wall";
+  setWallCaptureView(kind, "north");
+  if (visualCapture) renderer.render(scene, camera);
+}
+
+function exitWallCaptureMode() {
+  if (!activeWallCapture || !wallCaptureRestore) return;
+  const kind = activeWallCapture;
+  const config = wallCaptureModes[kind];
+  for (const item of wallCaptureRestore.visibility) item.object.visible = item.visible;
+  applyCameraPose(wallCaptureRestore.camera, wallCaptureRestore.target);
+  wallCaptureRestore = null;
+  activeWallCapture = null;
+  config.panel.hidden = true;
+  config.button.setAttribute("aria-pressed", "false");
+  status.textContent = config.label + " capture closed";
+  if (visualCapture) renderer.render(scene, camera);
+}
+
+for (const [kind, config] of Object.entries(wallCaptureModes)) {
+  config.button.addEventListener("click", () => enterWallCaptureMode(kind));
+  config.exit.addEventListener("click", exitWallCaptureMode);
+  config.panel.querySelectorAll("[data-wall-capture-view]").forEach(button => {
+    button.addEventListener("click", () => setWallCaptureView(kind, button.dataset.wallCaptureView));
+  });
+  config.save.addEventListener("click", () => {
+    renderer.render(scene, camera);
+    renderer.domElement.toBlob(blob => {
+      if (!blob) {
+        status.textContent = config.label + " PNG capture failed · try another view";
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = config.filePrefix + "-" +
+        new Date().toISOString().replace(/[:.]/g, "-") + ".png";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      status.textContent = config.label + " view saved as PNG";
+    }, "image/png");
+  });
+}
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && activeWallCapture) exitWallCaptureMode();
+});
+
+const initial=exteriorView();
+camera.position.copy(initial.position);
+controls.target.copy(initial.target);
+controls.update();
+document.querySelector("#toggle-section").addEventListener("click",e=>{
+  const active=e.currentTarget.getAttribute("aria-pressed")!=="true";
+  e.currentTarget.setAttribute("aria-pressed",String(active));
+  if(active){
+    if(interiorViewActive){
+      // Section view takes over without inheriting the interior layer
+      // overrides. Restore ground, deck and foundation before applying the cut.
+      restoreInteriorLayers();
+    }
+    savedSectionView={position:camera.position.clone(),target:controls.target.clone()};
+    allMaterials.forEach(m=>{m.clippingPlanes=[sectionPlane];m.clipShadows=true;});
+    if(groundMesh)groundMesh.visible=false;
+    const view=sectionView();
+    camera.position.copy(view.position);controls.target.copy(view.target);
+    controls.minDistance=14;controls.maxDistance=850;
+    status.textContent="Architectural section · façade / cavea / hypogeum";
+  }else{
+    allMaterials.forEach(m=>{m.clippingPlanes=[];m.clipShadows=false;});
+    if(groundMesh)groundMesh.visible=true;
+    if(savedSectionView){camera.position.copy(savedSectionView.position);controls.target.copy(savedSectionView.target);}
+    status.textContent="Blender-derived architecture · section view off";
+  }
+  controls.update();
+  if(visualCapture)renderer.render(scene,camera);
+});
+function zoomBy(factor){
+  const offset=camera.position.clone().sub(controls.target);
+  const distance=THREE.MathUtils.clamp(offset.length()*factor,14,850);
+  offset.setLength(distance);
+  camera.position.copy(controls.target).add(offset);
+  controls.update();
+  if(visualCapture)renderer.render(scene,camera);
+}
+document.querySelector("#zoom-in").addEventListener("click",()=>zoomBy(.72));
+document.querySelector("#zoom-out").addEventListener("click",()=>zoomBy(1.38));
+document.querySelector("#reset-view").addEventListener("click",()=>{
+  if(interiorViewActive){
+    restoreInteriorLayers();
+  }
+  const sectionActive=document.querySelector("#toggle-section").getAttribute("aria-pressed")==="true";
+  if(sectionActive){const view=sectionView();applyCameraPose(view.position,view.target);}
+  else{const view=exteriorView();applyCameraPose(view.position,view.target);}
+});
+const full=document.querySelector("#fullscreen");
+full.addEventListener("click",async()=>{
+  try{if(document.fullscreenElement)await document.exitFullscreen();else await viewport.requestFullscreen();}
+  catch(error){status.textContent="Full-screen unavailable in this browser";}
+});
+document.addEventListener("fullscreenchange",()=>{full.textContent=document.fullscreenElement?"Exit full screen":"Full screen";resize();});
+function resize(){
+  const w=viewport.clientWidth,h=viewport.clientHeight;
+  if(!w||!h)return;
+  camera.aspect=w/h;
+  camera.fov=w<700?52:42;
+  camera.updateProjectionMatrix();renderer.setSize(w,h,false);
+  if(visualCapture)renderer.render(scene,camera);
+}
+new ResizeObserver(resize).observe(viewport);resize();
+loading.remove();
+status.textContent="Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress";
+if(visualCapture){
+  // Static screenshots do not need a permanent software-rendered animation loop.
+  controls.addEventListener("change",()=>renderer.render(scene,camera));
+  renderer.render(scene,camera);
+}else{
+  function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);}
+  animate();
+}
+
+// Preview rebuild trigger: geometry unchanged.
+
+// Build trigger: regenerate the Three.js preview for the reverted baseline.

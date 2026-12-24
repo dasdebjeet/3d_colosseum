@@ -1,0 +1,318 @@
+name: Colosseum — Three.js feature preview
+# Preserve the complete existing Pages site while refreshing /threejs/.
+# Rebuild trigger: publish the restored known-good revision for visual review.
+
+on:
+  push:
+    branches: [feature/threejs-colosseum]
+    paths:
+      - "threejs/**"
+      - "docs/THREEJS_PORT.md"
+  workflow_dispatch:
+    inputs:
+      capture_scope:
+        description: "Comma-separated capture modes (e.g. inner-wall,outer-wall); auto, integration, full, or build-only"
+        required: true
+        default: auto
+        type: string
+
+permissions:
+  contents: read
+
+# Keep only the newest preview run; obsolete captures should not queue.
+concurrency:
+  group: colosseum-threejs-preview
+  cancel-in-progress: true
+
+jobs:
+  select-captures:
+    if: github.event_name != 'push' || !startsWith(github.event.head_commit.message || '', 'docs:')
+    name: Select visual capture scope
+    runs-on: ubuntu-24.04
+    outputs:
+      capture_groups: ${{ steps.scope.outputs.capture_groups }}
+      capture_mode: ${{ steps.scope.outputs.capture_mode }}
+    steps:
+      - name: Check out feature branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Detect changed architectural groups or honor manual selection
+        id: scope
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [[ "${{ github.event_name }}" == "push" ]]; then
+            echo "capture_groups=quick" >> "$GITHUB_OUTPUT"
+            echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
+            echo "Automatic push capture: quick three-view smoke set."
+            exit 0
+          fi
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            requested="${{ inputs.capture_scope }}"
+            requested="$(printf '%s' "$requested" | tr -d '[:space:]')"
+            if [[ "$requested" == "auto" ]]; then
+              echo "capture_groups=quick" >> "$GITHUB_OUTPUT"
+              echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
+              echo "Manual auto capture: quick three-view smoke set."
+              exit 0
+            elif [[ "$requested" == "full" ]]; then
+              echo "capture_groups=full" >> "$GITHUB_OUTPUT"
+              echo "capture_mode=full" >> "$GITHUB_OUTPUT"
+              exit 0
+            elif [[ "$requested" == "build-only" ]]; then
+              echo "capture_groups=none" >> "$GITHUB_OUTPUT"
+              echo "capture_mode=build-only" >> "$GITHUB_OUTPUT"
+              exit 0
+            else
+              IFS=',' read -r -a modes <<< "$requested"
+              declare -A allowed=([quick]=1 [integration]=1 [inner-wall]=1 [middle-wall]=1 [arena]=1 [seating]=1 [exterior]=1 [outer-wall]=1 [cross-vaults]=1 )
+              declare -A selected=()
+              for mode in "${modes[@]}"; do
+                [[ -n "$mode" ]] || { echo "Empty capture mode in list: $requested" >&2; exit 1; }
+                [[ -n "${allowed[$mode]:-}" ]] || { echo "Unknown capture mode: $mode" >&2; exit 1; }
+                selected["$mode"]=1
+              done
+              selected_modes="$(printf '%s\n' "${!selected[@]}" | sort | paste -sd, -)"
+              echo "capture_groups=$selected_modes" >> "$GITHUB_OUTPUT"
+              echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          else
+            base="${{ github.event.before }}"
+          fi
+          if [[ -z "${base:-}" || "$base" =~ ^0+$ ]]; then
+            echo "capture_groups=integration" >> "$GITHUB_OUTPUT"
+            echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          changed="$(git diff --name-only "$base" "$GITHUB_SHA")"
+          printf 'Changed files:\n%s\n' "$changed"
+          declare -A groups=()
+          while IFS= read -r file; do
+            [[ -z "$file" ]] && continue
+            case "$file" in
+              threejs/src/inner-perimeter-wall.js|threejs/src/inner-structure.js|threejs/src/inner-structure-preserved.js|threejs/src/southern-interior.js)
+                groups[inner-wall]=1 ;;
+              threejs/src/inner-wall-foundation.js)
+                # Shared first-storey construction helpers feed all three arcades.
+                groups[inner-wall]=1
+                groups[middle-wall]=1
+                groups[outer-wall]=1 ;;
+              threejs/src/first-storey-radial-vault-webs.js)
+                groups[middle-wall]=1
+                groups[cross-vaults]=1 ;;
+              threejs/src/first-storey-annular-vaults.js)
+                groups[cross-vaults]=1 ;;
+              threejs/scripts/capture-visual-previews.mjs)
+                groups[middle-wall]=1
+                groups[cross-vaults]=1 ;;
+              threejs/src/intermediate-arcade.js)
+                groups[middle-wall]=1 ;;
+              threejs/src/arena-system.js|threejs/src/hypogeum.js)
+                groups[arena]=1 ;;
+              threejs/src/circulation.js|threejs/src/radial-supports.js)
+                groups[seating]=1 ;;
+              threejs/src/primary-facade.js|threejs/src/southern-exterior.js)
+                groups[exterior]=1 ;;
+              threejs/src/wall-geometry-register.js)
+                # Shared doorway/register geometry affects all three concentric wall systems.
+                groups[inner-wall]=1
+                groups[middle-wall]=1
+                groups[outer-wall]=1 ;;
+              threejs/src/outer-facade.js)
+                groups[outer-wall]=1 ;;
+              threejs/src/main.js)
+                # main.js is a composition root; classify its changed builder
+                # calls/imports rather than forcing every focused wall edit to full.
+                main_diff="$(git diff -U0 "$base" "$GITHUB_SHA" -- "$file")"
+                main_classified=false
+                if grep -Eq 'buildOuterFacadeFirstStorey|buildOuterWallBase' <<< "$main_diff"; then
+                  groups[outer-wall]=1
+                  main_classified=true
+                fi
+                if grep -q 'buildFirstStoreyAnnularVaults' <<< "$main_diff"; then
+                  groups[cross-vaults]=1
+                  main_classified=true
+                fi
+                if grep -Eq 'buildIntermediateArcade|buildFirstStoreyRadialVaultWebs|outerFacade.rotation.y' <<< "$main_diff"; then
+                  groups[middle-wall]=1
+                  main_classified=true
+                  if grep -q 'outerFacade.rotation.y' <<< "$main_diff"; then groups[outer-wall]=1; fi
+                fi
+                if grep -Eq 'buildInnerWallFoundation|buildInnerStructure|buildSouthernInterior' <<< "$main_diff"; then
+                  groups[inner-wall]=1
+                  main_classified=true
+                fi
+                if grep -Eq 'buildArenaSystem|buildHypogeum' <<< "$main_diff"; then
+                  groups[arena]=1
+                  main_classified=true
+                fi
+                # Unclassified composition-root edits get only the three-view
+                # integration set, never an automatic full-scene capture.
+                [[ "$main_classified" == true ]] || groups[integration]=1 ;;
+              .github/workflows/threejs-preview.yml)
+                groups[middle-wall]=1 ;;
+              *) groups[integration]=1 ;;
+            esac
+          done <<< "$changed"
+          if [[ ${#groups[@]} -eq 0 ]]; then
+            groups[integration]=1
+          fi
+          if [[ ${#groups[@]} -gt 0 ]]; then
+            selected="$(printf '%s\n' "${!groups[@]}" | sort | paste -sd, -)"
+            echo "capture_groups=$selected" >> "$GITHUB_OUTPUT"
+            echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
+          fi
+          echo "Selected capture groups: $(cat "$GITHUB_OUTPUT")"
+
+  build:
+    name: Build native Three.js preview
+    needs: select-captures
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out feature branch
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: threejs/package.json
+
+      - name: Cache Playwright Chromium
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-1.56.1-chromium
+      - name: Install dependencies
+        working-directory: threejs
+        run: npm install --prefer-offline --no-audit --no-fund
+
+      - name: Build production app
+        working-directory: threejs
+        run: npm run build
+
+      - name: Install headless browser for visual checks
+        if: needs.select-captures.outputs.capture_mode != 'build-only'
+        working-directory: threejs
+        run: |
+          npx playwright install chromium
+
+      - name: Capture selected visual previews
+        if: needs.select-captures.outputs.capture_mode != 'build-only'
+        working-directory: threejs
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/threejs-preview.log 2>&1 &
+          PREVIEW_PID=$!
+          trap 'kill "$PREVIEW_PID" 2>/dev/null || true' EXIT
+          for attempt in {1..20}; do
+            if curl --silent --fail http://127.0.0.1:4173/ > /dev/null; then break; fi
+            sleep 1
+          done
+          curl --silent --fail http://127.0.0.1:4173/ > /dev/null
+          CAPTURE_GROUPS='${{ needs.select-captures.outputs.capture_groups }}' PREVIEW_URL='http://127.0.0.1:4173/?visual-capture=1&capture-scope=quick' node scripts/capture-visual-previews.mjs
+
+      - name: Upload visual preview screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: colosseum-visual-previews-${{ github.sha }}
+          path: threejs/visual-previews/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Verify built preview
+        working-directory: threejs
+        run: |
+          test -s dist/index.html
+          find dist/assets -maxdepth 1 -type f -name '*.js' -size +0c | grep -q .
+          find dist/assets -maxdepth 1 -type f -name '*.css' -size +0c | grep -q .
+          grep -q "three" dist/index.html
+          echo "Three.js static build validated."
+
+      - name: Upload Three.js app artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: colosseum-threejs-${{ github.sha }}
+          path: threejs/dist/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Package isolated Three.js Pages route
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p site/threejs
+          cp -a threejs/dist/. site/threejs/
+          cat > site/index.html <<'HTML'
+          <!doctype html>
+          <html lang="en">
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <meta name="theme-color" content="#101820">
+            <title>3D Colosseum — Project Home</title>
+            <style>
+              :root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#101820;color:#edf2f5}
+              *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px}
+              main{width:min(760px,100%);padding:clamp(28px,6vw,56px);border:1px solid #344550;border-radius:22px;background:linear-gradient(145deg,#1b2a34,#111a21)}
+              .eyebrow{color:#70c5c0;letter-spacing:.14em;text-transform:uppercase;font-size:.76rem;font-weight:700}
+              h1{font-size:clamp(2.2rem,7vw,4.2rem);line-height:1.02;margin:16px 0}
+              p{color:#b9c7ce;line-height:1.7;max-width:58ch}
+              a{display:inline-flex;margin-top:20px;padding:14px 20px;border-radius:10px;background:#70c5c0;color:#102027;text-decoration:none;font-weight:750}
+              a:focus-visible{outline:3px solid white;outline-offset:4px}
+              .note{font-size:.88rem;margin-top:28px;color:#84969f}
+            </style>
+          </head>
+          <body>
+            <main>
+              <div class="eyebrow">Architectural reconstruction</div>
+              <h1>3D Colosseum</h1>
+              <p>An interactive reconstruction of the Flavian Amphitheatre, with a focus on its architecture, structural systems, arena and hypogeum.</p>
+              <a href="./threejs/">Open the interactive Three.js viewer ↗</a>
+              <p class="note">Development preview · Feature branch</p>
+            </main>
+          </body>
+          </html>
+          HTML
+          cat > site/threejs/build-info.json <<JSON
+          {"branch":"${GITHUB_REF_NAME}","commit":"${GITHUB_SHA}","engine":"Three.js","blender_runtime_required":false}
+          JSON
+
+      - name: Upload Three.js Pages route
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./site
+
+  deploy:
+    name: Publish Three.js preview route
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    needs: [build, select-captures]
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: colosseum-pages-development
+      cancel-in-progress: false
+    environment:
+      name: github-pages-development
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Deploy site with Three.js preview
+        id: deployment
+        uses: actions/deploy-pages@v4

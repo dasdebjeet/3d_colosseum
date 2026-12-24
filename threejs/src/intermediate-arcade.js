@@ -1,0 +1,771 @@
+import * as THREE from "three";
+import { buildInnerWallFirstStorey, createMiddleWallFootingMaterial, createMiddleWallPavingMaterial } from "./inner-wall-foundation.js";
+import { DOORWAY_AXES, WALL_REGISTER, WALL_BAY_ANGLE, isInSouthernLossSector } from "./wall-geometry-register.js";
+import { getFirstStoreyCardinalEntranceArchProfile, getFirstStoreySmallPassageArchProfile } from "./inner-wall-foundation.js";
+
+// The middle wall extends two bays farther around the flat terminal end so
+// its through-arches meet the added inner-to-middle cross-vaults at 157.5°
+// and 162°. The shared parent rotation places this 219° arc toward project
+// north; the unfinished 141° southern sector remains open.
+const SURVIVING_ARC = Object.freeze([165, 375]);
+const MIDDLE_WALL_ARC = Object.freeze([156, 375]);
+
+function annularFooting(group, rx, ry, depth, y0, y1, material) {
+  const segments = 640;
+  const shape = new THREE.Shape();
+  for (let i = 0; i <= segments; i++) {
+    const a = i / segments * Math.PI * 2;
+    const x = rx * Math.cos(a), z = ry * Math.sin(a);
+    if (i === 0) shape.moveTo(x, z); else shape.lineTo(x, z);
+  }
+  shape.closePath();
+
+  const hole = new THREE.Path();
+  for (let i = segments; i >= 0; i--) {
+    const a = i / segments * Math.PI * 2;
+    const x = (rx - depth) * Math.cos(a), z = (ry - depth) * Math.sin(a);
+    if (i === segments) hole.moveTo(x, z); else hole.lineTo(x, z);
+  }
+  hole.closePath();
+  shape.holes.push(hole);
+
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: y1 - y0, bevelEnabled: false, curveSegments: segments
+  });
+  geometry.rotateX(-Math.PI / 2);
+  const footing = new THREE.Mesh(geometry, material);
+  footing.name = "Middle wall | continuous elliptical bearing footing";
+  footing.position.y = y0;
+  footing.castShadow = true;
+  footing.receiveShadow = true;
+  footing.userData = {
+    type: "continuous annular middle-wall footing",
+    construction: "continuous below-ground bearing; southern wall above remains collapsed",
+    bottomY: y0,
+    topY: y1,
+    wallDepth: depth,
+    survivingArcDegrees: 210,
+    collapsedArcDegrees: 150
+  };
+  group.add(footing);
+  return footing;
+}
+
+function annularCorridorFloor(group, name, outerRx, outerRy, innerRx, innerRy, material, verticalOffset = 0, survivingArc = SURVIVING_ARC) {
+  // The corridor paving follows the selected surviving arc
+  // and meets the matching wall footprint. Its upper face meets the first-storey bearing
+  // datum, so the through-arches open directly onto a continuous walkable surface.
+  const start = THREE.MathUtils.degToRad(survivingArc[0]);
+  const end = THREE.MathUtils.degToRad(survivingArc[1]);
+  const segments = 320;
+  const shape = new THREE.Shape();
+
+  for (let i = 0; i <= segments; i++) {
+    const a = start + (end - start) * i / segments;
+    const x = outerRx * Math.cos(a), z = outerRy * Math.sin(a);
+    if (i === 0) shape.moveTo(x, z); else shape.lineTo(x, z);
+  }
+  for (let i = segments; i >= 0; i--) {
+    const a = start + (end - start) * i / segments;
+    shape.lineTo(innerRx * Math.cos(a), innerRy * Math.sin(a));
+  }
+  shape.closePath();
+
+  const floorBottom = 0.72 + verticalOffset;
+  const floorTop = 1.0 + verticalOffset;
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: floorTop - floorBottom,
+    bevelEnabled: false,
+    curveSegments: segments,
+    steps: 1
+  });
+  // The plan outline is authored in world X/Z coordinates. A +90-degree
+  // rotation preserves its north/south orientation while turning extrusion
+  // depth into the vertical interval below the walking surface.
+  geometry.rotateX(Math.PI / 2);
+
+  const floor = new THREE.Mesh(geometry, material);
+  floor.name = name;
+  floor.position.y = floorTop;
+  floor.castShadow = true;
+  floor.receiveShadow = true;
+  floor.userData = {
+    type: "partial elliptical annular circulation floor",
+    construction: "continuous stone paving between adjacent wall faces on the selected surviving arc",
+    bottomY: floorBottom,
+    topY: floorTop,
+    survivingArcDegrees: survivingArc,
+    collapsedArcDegrees: 360 - (survivingArc[1] - survivingArc[0])
+  };
+  group.add(floor);
+  return floor;
+}
+
+
+function buildAnnularStonePavers(group, name, innerRx, innerRy, outerRx, outerRy, material, verticalOffset = 0, survivingArc = SURVIVING_ARC) {
+  // Full-coverage dressed ashlar paving runs continuously beneath the large
+  // stair-vault axes and the smaller vomitoria as well as between them.
+  // The two corridor fields are independent, one on each face of the middle
+  // arcade. A tighter three-block bay bond and five radial courses make the
+  // floor read as individual stone slabs rather than a lightly scored sheet.
+  const start = THREE.MathUtils.degToRad(survivingArc[0]);
+  const end = THREE.MathUtils.degToRad(survivingArc[1]);
+  const bayStep = WALL_BAY_ANGLE;
+  const angularSubdivisions = 3;
+  const radialCourses = 5;
+  const corridorWidth = (outerRx - innerRx + outerRy - innerRy) * 0.5;
+  const rowWidth = corridorWidth / radialCourses;
+  const bayCount = Math.ceil((end - start) / bayStep);
+  const capacity = bayCount * angularSubdivisions * radialCourses;
+  const geometry = new THREE.BoxGeometry(1, 1, 1);
+  const pavers = new THREE.InstancedMesh(geometry, material.clone(), capacity);
+  pavers.name = name;
+  pavers.castShadow = true;
+  pavers.receiveShadow = true;
+  pavers.instanceMatrix.setUsage(THREE.StaticDrawUsage);
+  const dummy = new THREE.Object3D();
+  const up = new THREE.Vector3(0, 1, 0);
+  // Slightly varied cool-grey ashlar blocks preserve individual stone
+  // identity and joints instead of flattening the corridor into one tint.
+  const colors = [
+    new THREE.Color(0xa0a49f),
+    new THREE.Color(0x929792),
+    new THREE.Color(0xa7aaa5),
+    new THREE.Color(0x858b86),
+    new THREE.Color(0x989d98)
+  ];
+  let count = 0;
+  for (let bay = 0; bay < bayCount; bay++) {
+    const bayStart = start + bay * bayStep;
+    const bayEnd = Math.min(end, bayStart + bayStep);
+    for (let block = 0; block < angularSubdivisions; block++) {
+      const a0 = bayStart + (bayEnd - bayStart) * block / angularSubdivisions;
+      const a1 = bayStart + (bayEnd - bayStart) * (block + 1) / angularSubdivisions;
+      const angle = (a0 + a1) * 0.5;
+      const midRx = (innerRx + outerRx) * 0.5;
+      const midRy = (innerRy + outerRy) * 0.5;
+      const tangentRadius = Math.hypot(midRx * Math.sin(angle), midRy * Math.cos(angle));
+      const tangent = new THREE.Vector3(-midRx * Math.sin(angle), 0, midRy * Math.cos(angle)).normalize();
+      const inward = tangent.clone().cross(up).normalize();
+      const basis = new THREE.Matrix4().makeBasis(tangent, up, inward);
+      const rotation = new THREE.Quaternion().setFromRotationMatrix(basis);
+      const arcLength = tangentRadius * (a1 - a0);
+      const tileLength = Math.max(0.22, arcLength - 0.055);
+      for (let row = 0; row < radialCourses; row++) {
+        const rowOffset = rowWidth * (row + 0.5);
+        const stagger = (bay + row + block) % 2 ? 0.035 : -0.035;
+        const centre = new THREE.Vector3(
+          outerRx * Math.cos(angle), 1.04 + verticalOffset, outerRy * Math.sin(angle)
+        ).addScaledVector(inward, rowOffset);
+        dummy.position.copy(centre).addScaledVector(tangent, stagger);
+        dummy.quaternion.copy(rotation);
+        dummy.scale.set(tileLength, 0.08, rowWidth - 0.045);
+        dummy.updateMatrix();
+        pavers.setMatrixAt(count, dummy.matrix);
+        pavers.setColorAt(count, colors[(bay * 3 + row * 2 + block) % colors.length]);
+        count++;
+      }
+    }
+  }
+  pavers.count = count;
+  pavers.instanceMatrix.needsUpdate = true;
+  if (pavers.instanceColor) pavers.instanceColor.needsUpdate = true;
+  pavers.userData = {
+    type: "staggered dressed-stone annular corridor paving",
+    construction: "five full-width radial courses of individually jointed ashlar slabs; three blocks per wall bay with alternating running bond",
+    coverage: "continuous across both middle-wall corridors, including floor beneath the large stair-vault and small vomitorium alignments",
+    tileCount: count,
+    jointWidth: 0.045,
+    topY: 1.08 + verticalOffset,
+    survivingArcDegrees: survivingArc,
+    southernRuin: `${360 - (survivingArc[1] - survivingArc[0])}-degree collapsed sector intentionally remains unpaved`
+  };
+  group.add(pavers);
+  return pavers;
+}
+
+
+
+function buildRadialPassageThresholds(middleWallGroup, materials, receivingDatum, options = {}) {
+  const storey = options.storey ?? 1;
+  const isSecondStorey = storey >= 2;
+  const passageArc = storey <= 2 ? MIDDLE_WALL_ARC : SURVIVING_ARC;
+  const southernLossStart = passageArc[1] - 360;
+  const southernLossEnd = passageArc[0];
+  // Storey 1 retains its broad cardinal portal sills. Upper storeys have three
+  // separate one-bay arches at each stair portal, so every surviving upper
+  // bay receives its own threshold stone and the intermediate piers stay clear.
+  let passages;
+  if (isSecondStorey) {
+    const upperAxes = Array.from({ length: WALL_REGISTER.bays }, (_, bay) => bay * WALL_BAY_ANGLE)
+      .filter(axis => {
+        const arcAxis = axis < THREE.MathUtils.degToRad(passageArc[0]) ? axis + Math.PI * 2 : axis;
+        return arcAxis >= THREE.MathUtils.degToRad(passageArc[0]) - 1e-6 &&
+          arcAxis <= THREE.MathUtils.degToRad(passageArc[1]) + 1e-6;
+      });
+    passages = upperAxes.map((axis, index) => ({
+      axis,
+      label: `upper one-bay opening ${index + 1}`,
+      inner: getFirstStoreySmallPassageArchProfile(
+        receivingDatum.rx + 10.5, receivingDatum.ry + 10.5, axis,
+        { standardOpeningRatio: 0.64, continuousBearingCourse: true }
+      )
+    }));
+  } else {
+    const entranceBaySet = new Set();
+    for (const axis of DOORWAY_AXES) {
+      const centreBay = Math.round(axis / WALL_BAY_ANGLE) % WALL_REGISTER.bays;
+      for (const offset of [-1, 0, 1]) {
+        entranceBaySet.add((centreBay + offset + WALL_REGISTER.bays) % WALL_REGISTER.bays);
+      }
+    }
+    const smallAxes = Array.from({ length: WALL_REGISTER.bays }, (_, bay) => bay * WALL_BAY_ANGLE)
+      .filter((axis, bay) => {
+        const degrees = (THREE.MathUtils.radToDeg(axis) % 360 + 360) % 360;
+        const inExtendedSouthernLoss = degrees > southernLossStart && degrees < southernLossEnd;
+        return !entranceBaySet.has(bay) && !inExtendedSouthernLoss;
+      });
+    passages = [
+      ...DOORWAY_AXES.map((axis, index) => ({
+        axis,
+        label: `cardinal entrance ${index + 1}`,
+        inner: getFirstStoreyCardinalEntranceArchProfile(
+          receivingDatum.rx + 10.5, receivingDatum.ry + 10.5, axis,
+          { continuousBearingCourse: true }
+        )
+      })),
+      ...smallAxes.map((axis, index) => ({
+        axis,
+        label: `small vomitorium ${index + 1}`,
+        inner: getFirstStoreySmallPassageArchProfile(
+          receivingDatum.rx + 10.5, receivingDatum.ry + 10.5, axis,
+          { standardOpeningRatio: 0.64, continuousBearingCourse: true }
+        )
+      }))
+    ];
+  }
+  const wallDepth = WALL_REGISTER.wallDepth;
+  const thresholdHeight = 0.12;
+  // Match the finished ashlar paving exactly: no proud lip or recessed step.
+  const thresholdTop = 1.08;
+  const thresholdCentreY = thresholdTop - thresholdHeight / 2;
+  const up = new THREE.Vector3(0, 1, 0);
+  const stoneTones = [0xa0a49f, 0x929792, 0xa7aaa5, 0x858b86, 0x989d98];
+  const addThreshold = (targetGroup, wallLabel, rx, ry, axis, openingWidth, corridorSide, passageLabel) => {
+    // Use the ellipse's exact local tangent and surface normal. The sill is
+    // centred on the registered wall centreline and spans the full wall depth.
+    const point = new THREE.Vector3(rx * Math.cos(axis), thresholdCentreY, ry * Math.sin(axis));
+    const normal = new THREE.Vector3(Math.cos(axis) / rx, 0, Math.sin(axis) / ry).normalize();
+    const tangent = new THREE.Vector3(-rx * Math.sin(axis), 0, ry * Math.cos(axis)).normalize();
+    const inward = tangent.clone().cross(up).normalize();
+    const basis = new THREE.Matrix4().makeBasis(tangent, up, inward);
+    const rotation = new THREE.Quaternion().setFromRotationMatrix(basis);
+    const clearWidth = Math.max(0.5, openingWidth - 0.06);
+    const totalDepth = wallDepth + 0.08;
+    const courseDepth = totalDepth / 2;
+    const joint = 0.018;
+    const addStone = (course, block, lateralCentre, blockWidth) => {
+      const radial = (course === 0 ? -1 : 1) * courseDepth / 2;
+      const centre = point.clone()
+        .addScaledVector(tangent, lateralCentre)
+        .addScaledVector(normal, radial);
+      const material = materials.pale.clone();
+      material.color.set(stoneTones[(Math.round(axis / WALL_BAY_ANGLE) * 3 + course * 2 + block) % stoneTones.length]);
+      material.roughness = 0.96;
+      const stone = new THREE.Mesh(
+        new THREE.BoxGeometry(blockWidth, thresholdHeight, courseDepth - joint),
+        material
+      );
+      stone.name = `Storey ${storey} | ${wallLabel} | ${passageLabel} | ${corridorSide} sill | course ${course + 1} block ${block + 1}`;
+      stone.position.copy(centre);
+      stone.quaternion.copy(rotation);
+      stone.castShadow = true;
+      stone.receiveShadow = true;
+      stone.userData = {
+        type: "dressed ashlar middle-wall doorway sill",
+        storey,
+        course: course + 1,
+        block: block + 1,
+        clearOpeningWidth: openingWidth,
+        finishedThresholdTopY: thresholdTop,
+        flushWithCorridorPavers: true,
+        recessedMortarJoint: joint,
+        preservesDoorwayClearWidth: true
+      };
+      targetGroup.add(stone);
+    };
+
+    // Two full-depth courses with genuinely staggered joints. The upper
+    // course uses half-width end stones and one central stretcher, keeping
+    // every block inside the jambs without overlap or clipped edge pieces.
+    for (let course = 0; course < 2; course++) {
+      const usable = clearWidth - joint * 2;
+      const widths = course === 0
+        ? [usable / 3, usable / 3, usable / 3]
+        : [usable / 4, usable / 2, usable / 4];
+      let cursor = -clearWidth / 2;
+      for (let block = 0; block < widths.length; block++) {
+        const blockWidth = widths[block];
+        const lateralCentre = cursor + blockWidth / 2;
+        addStone(course, block, lateralCentre, blockWidth);
+        cursor += blockWidth + joint;
+      }
+    }
+  };
+
+  const middleRx = receivingDatum.rx + 10.5;
+  const middleRy = receivingDatum.ry + 10.5;
+  for (const passage of passages) {
+    // The source-coordinate southern loss sector becomes project south after
+    // the shared 180-degree parent rotation. Never place threshold masonry
+    // in a doorway that belongs to the collapsed side of the middle wall.
+    const passageDegrees = (THREE.MathUtils.radToDeg(passage.axis) % 360 + 360) % 360;
+    if (passageDegrees > southernLossStart && passageDegrees < southernLossEnd) continue;
+
+    // Keep each sill inside its own arch opening. On Storey 2 this is critical:
+    // three individual sills sit between the two aligned intermediate piers.
+    addThreshold(middleWallGroup, "middle wall", middleRx, middleRy, passage.axis,
+      passage.inner.openingWidth, "outer corridor", passage.label);
+  }
+}
+
+
+
+export function buildIntermediateArcade(parent, materials, receivingDatum) {
+  const group = new THREE.Group();
+  group.name = "Middle wall | independent first-storey circulation arcade";
+  const footingMaterial = createMiddleWallFootingMaterial(materials);
+  const pavingMaterial = createMiddleWallPavingMaterial(materials);
+  parent.add(group);
+
+  const rx = receivingDatum.rx + 10.5;
+  const ry = receivingDatum.ry + 10.5;
+  const wallDepth = 2.8;
+  annularFooting(
+    group, rx + wallDepth / 2, ry + wallDepth / 2,
+    wallDepth, -0.2, 1.0, footingMaterial
+  );
+
+  // The two annular corridors are real walkable spaces, not empty radial
+  // gaps. Their paving runs from the inner receiving wall to the middle wall,
+  // and from the middle wall to the outer façade. The southern 132-degree
+  // ruin remains unpaved and open.
+  const innerWallRx = receivingDatum.rx + 1.5;
+  const innerWallRy = receivingDatum.ry + 1.5;
+  const outerWallRx = receivingDatum.rx + 19.5;
+  const outerWallRy = receivingDatum.ry + 19.5;
+  const halfMiddleDepth = wallDepth / 2;
+  // All three first-storey wall rings use the shared 2.8 m register depth.
+  // Keep corridor paving flush with the same facing surfaces used by the
+  // annular vault shells; the former 1.5 m offsets left a 100 mm mismatch
+  // at both sides of each corridor.
+  const halfInnerBearingDepth = WALL_REGISTER.wallDepth / 2;
+  const halfOuterBearingDepth = WALL_REGISTER.wallDepth / 2;
+
+  annularCorridorFloor(
+    group,
+    "Middle wall | inner annular corridor | stone paving",
+    rx - halfMiddleDepth, ry - halfMiddleDepth,
+    innerWallRx + halfInnerBearingDepth, innerWallRy + halfInnerBearingDepth,
+    pavingMaterial, 0, MIDDLE_WALL_ARC
+  );
+  annularCorridorFloor(
+    group,
+    "Middle wall | outer annular corridor | stone paving",
+    outerWallRx - halfOuterBearingDepth, outerWallRy - halfOuterBearingDepth,
+    rx + halfMiddleDepth, ry + halfMiddleDepth,
+    pavingMaterial, 0, SURVIVING_ARC
+  );
+
+  // Finish both continuous corridor beds with a full run of detailed stone
+  // slabs, rather than leaving dressed paving only at doorway thresholds.
+  buildAnnularStonePavers(
+    group,
+    "Middle wall | inner corridor | staggered ashlar floor tiles",
+    innerWallRx + halfInnerBearingDepth, innerWallRy + halfInnerBearingDepth,
+    rx - halfMiddleDepth, ry - halfMiddleDepth,
+    pavingMaterial, 0, MIDDLE_WALL_ARC
+  );
+  buildAnnularStonePavers(
+    group,
+    "Middle wall | outer corridor | staggered ashlar floor tiles",
+    rx + halfMiddleDepth, ry + halfMiddleDepth,
+    outerWallRx - halfOuterBearingDepth, outerWallRy - halfOuterBearingDepth,
+    pavingMaterial, 0, SURVIVING_ARC
+  );
+
+
+  // Keep both annular corridors and radial passage throats open overhead.
+  // Middle-wall vault shells are intentionally omitted; circulation paving
+  // and the load-bearing through-arches remain part of the wall assembly.
+
+  const wall = buildInnerWallFirstStorey(group, materials, rx, ry, {
+    name: "Middle wall | independent circulation arcade | north-aligned",
+    survivingArc: MIDDLE_WALL_ARC,
+    materialStyle: "middle-wall",
+    // Keep the middle-gallery pier shafts flush at their feet: the long
+    // projecting plinths belong nowhere in this narrow circulation zone.
+    suppressFirstStoreyPierBase: true,
+    stopPierShaftAtBearingDatum: true,
+    columnOrder: "doric",
+    pierWidth: 2.15,
+    standardOpeningRatio: 0.64,
+    bothColumnFaces: true,
+    profiledBothFaces: true,
+    continuousBearingCourse: true,
+
+    springerReveal: 0.02,
+    columnLabel: "Middle wall",
+    storeyLabel: "middle-circulation-first-storey"
+  });
+  // This is an independent circulation arcade: broader openings than the
+  // outer façade, substantial half-bay piers, darker tufa wall fields and
+  // brick archivolts. Paired engaged shafts face both annular corridors,
+  // while the central pier core remains continuous. Its four cardinal
+  // portals stay aligned; the southern 141 degrees remain collapsed.
+  buildRadialPassageThresholds(group, materials, receivingDatum);
+  wall.userData.role = "intermediate structural and circulation wall";
+  wall.userData.openingCharacter = "broad through-arches with full-depth springers and load-bearing jamb piers";
+  wall.userData.materialHierarchy = "light grey dressed-stone supports, mid-grey ashlar wall fields, darker grey archivolts with textured stone relief";
+  wall.userData.columnTreatment = "paired smooth Tuscan engaged shafts on inner and outer circulation faces";
+  group.userData = {
+    system: "middle wall",
+    orientationCorrection: "inherits 180-degree outerFacade parent rotation; complete 210-degree arc faces project north (+Z)",
+    source: "independent intermediate arcade proportions and masonry finish using shared structural construction helpers",
+    centreline: { rx, ry },
+    footingTopY: 1.0,
+    circulation: {
+      innerCorridor: "paved annular passage between the inner receiving wall and middle wall",
+      outerCorridor: "paved annular passage between the middle wall and outer façade",
+      floorTopY: 1.0,
+      floorThickness: 0.28,
+      clearWidth: 9.0 - WALL_REGISTER.wallDepth,
+      wallFaceAlignment: "corridor paving edges coincide with the facing surfaces of the registered 2.8 m wall rings",
+      survivingArcDegrees: SURVIVING_ARC,
+      southernRuin: "150-degree sector remains open and without corridor paving"
+    },
+    survivingArcDegrees: MIDDLE_WALL_ARC,
+    collapsedArcDegrees: 141,
+    vaults: { owner: "none", status: "all middle-wall annular corridor and radial passage vault shells removed; corridors remain open overhead" },
+    radialPassages: { owner: "open circulation space", status: "radial passage throats remain unvaulted; wall through-arches and corridor paving are retained" },
+    upperStoreys: "not built",
+    orientationCorrection: "shared outerFacade parent rotates the source arc 180 degrees toward project north (+Z)"
+  };
+  return group;
+}
+
+
+export function buildIntermediateArcadeSecondStorey(parent, materials, receivingDatum) {
+  const level = new THREE.Group();
+  level.name = "Middle wall | independent second-storey circulation arcade | north only";
+  level.position.y = 12;
+  level.userData = {
+    system: "middle wall",
+    storey: 2,
+    datum: "12 m above the first-storey base datum",
+    structuralAlignment: "same ellipse, 80-bay register and pier centrelines as the first storey",
+    entranceTreatment: "each three-bay stair portal resolves into three regular one-bay arches with two aligned intermediate bearing piers",
+    circulationFloor: "two fully paved northern annular corridors with staggered ashlar slabs, raised to the second-storey datum",
+    floorDatum: 13.0,
+    architecturalOrder: "continues the first-storey middle-wall tufa, brick archivolt and paired engaged-shaft treatment",
+    survivingArcDegrees: MIDDLE_WALL_ARC,
+    southernSector: "unfinished; the middle-wall terminal end is extended only two bays to meet the added inner-to-middle vaults"
+  };
+  parent.add(level);
+
+  const rx = receivingDatum.rx + 10.5;
+  const ry = receivingDatum.ry + 10.5;
+
+  // Give the second-storey arcade the same two continuous annular walking
+  // surfaces as the completed lower level. Geometry stays at the local
+  // floor datum (Y=1 m); the parent level's +12 m transform places it at
+  // world Y=13 m, directly beneath the second-storey piers and arches.
+  // The top bearing course remains clear for the future third storey.
+  const pavingMaterial = createMiddleWallPavingMaterial(materials);
+  const innerWallRx = receivingDatum.rx + 1.5;
+  const innerWallRy = receivingDatum.ry + 1.5;
+  const outerWallRx = receivingDatum.rx + 19.5;
+  const outerWallRy = receivingDatum.ry + 19.5;
+  const halfMiddleDepth = WALL_REGISTER.wallDepth / 2;
+  const halfBearingDepth = WALL_REGISTER.wallDepth / 2;
+
+  annularCorridorFloor(
+    level,
+    "Middle wall | second-storey inner annular corridor | stone bed",
+    rx - halfMiddleDepth, ry - halfMiddleDepth,
+    innerWallRx + halfBearingDepth, innerWallRy + halfBearingDepth,
+    pavingMaterial, 0, MIDDLE_WALL_ARC
+  );
+  annularCorridorFloor(
+    level,
+    "Middle wall | second-storey outer annular corridor | stone bed",
+    outerWallRx - halfBearingDepth, outerWallRy - halfBearingDepth,
+    rx + halfMiddleDepth, ry + halfMiddleDepth,
+    pavingMaterial, 0, SURVIVING_ARC
+  );
+  buildAnnularStonePavers(
+    level,
+    "Middle wall | second-storey inner corridor | staggered ashlar floor tiles",
+    innerWallRx + halfBearingDepth, innerWallRy + halfBearingDepth,
+    rx - halfMiddleDepth, ry - halfMiddleDepth,
+    pavingMaterial, 0, MIDDLE_WALL_ARC
+  );
+  buildAnnularStonePavers(
+    level,
+    "Middle wall | second-storey outer corridor | staggered ashlar floor tiles",
+    rx + halfMiddleDepth, ry + halfMiddleDepth,
+    outerWallRx - halfBearingDepth, outerWallRy - halfBearingDepth,
+    pavingMaterial, 0, SURVIVING_ARC
+  );
+
+  // Dress every upper doorway threshold flush with the corridor paving.
+  buildRadialPassageThresholds(level, materials, receivingDatum, { storey: 2 });
+
+  const wall = buildInnerWallFirstStorey(level, materials, rx, ry, {
+    name: "Middle wall | second-storey circulation arcade",
+    survivingArc: MIDDLE_WALL_ARC,
+    materialStyle: "middle-wall",
+    suppressFirstStoreyPierBase: true,
+    stopPierShaftAtBearingDatum: true,
+    columnOrder: "doric",
+    pierWidth: 2.15,
+    standardOpeningRatio: 0.64,
+    bothColumnFaces: true,
+    profiledBothFaces: true,
+    continuousBearingCourse: true,
+    useStandardArchesAtEntrances: true,
+    excludedStandardArchAxes: [THREE.MathUtils.degToRad(157.5)],
+    restoreEntranceIntermediatePiers: true,
+    springerReveal: 0.02,
+    columnLabel: "Middle wall | second-storey paired circulation order",
+    storeyLabel: "middle-circulation-second-storey"
+  });
+  wall.userData.role = "second-storey intermediate structural and circulation wall";
+  wall.userData.openingCharacter = "three regular one-bay arches over each lower stair portal, plus aligned standard through-arches";
+  wall.userData.columnTreatment = "paired smooth Tuscan engaged shafts on both corridor faces, aligned with first-storey piers";
+  level.userData.upperStoreys = "second storey built; third storey not started";
+  parent.userData.upperStoreys = "second storey built; third storey not started";
+  parent.userData.secondStorey = level.userData;
+  return level;
+}
+
+/**
+ * Third-storey northern circulation paving, copied from the first-storey
+ * annular stone-floor construction. This adds only the floor beds and
+ * staggered ashlar pavers; it does not create or modify any wall geometry.
+ */
+export function buildNorthernThirdStoreyPaving(parent, materials, receivingDatum) {
+  const pavingMaterial = createMiddleWallPavingMaterial(materials);
+  const rx = receivingDatum.rx + 10.5;
+  const ry = receivingDatum.ry + 10.5;
+  const innerWallRx = receivingDatum.rx + 1.5;
+  const innerWallRy = receivingDatum.ry + 1.5;
+  const outerWallRx = receivingDatum.rx + 19.5;
+  const outerWallRy = receivingDatum.ry + 19.5;
+  const halfMiddleDepth = WALL_REGISTER.wallDepth / 2;
+  const halfBearingDepth = WALL_REGISTER.wallDepth / 2;
+  const verticalOffset = 24;
+
+  annularCorridorFloor(
+    parent,
+    "Middle wall | third-storey inner annular corridor | stone bed",
+    rx - halfMiddleDepth, ry - halfMiddleDepth,
+    innerWallRx + halfBearingDepth, innerWallRy + halfBearingDepth,
+    pavingMaterial, verticalOffset, SURVIVING_ARC
+  );
+  annularCorridorFloor(
+    parent,
+    "Middle wall | third-storey outer annular corridor | stone bed",
+    outerWallRx - halfBearingDepth, outerWallRy - halfBearingDepth,
+    rx + halfMiddleDepth, ry + halfMiddleDepth,
+    pavingMaterial, verticalOffset, SURVIVING_ARC
+  );
+  buildAnnularStonePavers(
+    parent,
+    "Middle wall | third-storey inner corridor | staggered ashlar floor tiles",
+    innerWallRx + halfBearingDepth, innerWallRy + halfBearingDepth,
+    rx - halfMiddleDepth, ry - halfMiddleDepth,
+    pavingMaterial, verticalOffset, SURVIVING_ARC
+  );
+  buildAnnularStonePavers(
+    parent,
+    "Middle wall | third-storey outer corridor | staggered ashlar floor tiles",
+    rx + halfMiddleDepth, ry + halfMiddleDepth,
+    outerWallRx - halfBearingDepth, outerWallRy - halfBearingDepth,
+    pavingMaterial, verticalOffset, SURVIVING_ARC
+  );
+
+  // A continuous curved pale-stone band, finished as staggered ashlar
+  // tiles like the Storey 1/2 corridor paving. The joints articulate the
+  // surface, while the full band remains uninterrupted along the north arc.
+  const stripTop = 1.08 + verticalOffset;
+  const stripThickness = 0.12;
+  const stripInnerRx = rx - WALL_REGISTER.wallDepth / 2 - 0.04;
+  const stripInnerRy = ry - WALL_REGISTER.wallDepth / 2 - 0.04;
+  const stripOuterRx = rx + WALL_REGISTER.wallDepth / 2 + 0.04;
+  const stripOuterRy = ry + WALL_REGISTER.wallDepth / 2 + 0.04;
+  const startAngle = THREE.MathUtils.degToRad(SURVIVING_ARC[0]);
+  const endAngle = THREE.MathUtils.degToRad(SURVIVING_ARC[1]);
+  const bayCount = Math.ceil((endAngle - startAngle) / WALL_BAY_ANGLE);
+  const blocksPerBay = 3;
+  const radialCourses = 2;
+  const joint = 0.035;
+  const bandWidth = (stripOuterRx - stripInnerRx + stripOuterRy - stripInnerRy) * 0.5;
+  const courseWidth = bandWidth / radialCourses;
+  const capacity = bayCount * blocksPerBay * radialCourses;
+  const tileGeometry = new THREE.BoxGeometry(1, 1, 1);
+  const paleTiles = new THREE.InstancedMesh(tileGeometry, pavingMaterial.clone(), capacity);
+  paleTiles.name = "Middle wall | third-storey | continuous pale-stone band | staggered ashlar tiles";
+  paleTiles.castShadow = true;
+  paleTiles.receiveShadow = true;
+  paleTiles.instanceMatrix.setUsage(THREE.StaticDrawUsage);
+  const dummy = new THREE.Object3D();
+  const up = new THREE.Vector3(0, 1, 0);
+  const tileTones = [
+    new THREE.Color(0xa0a49f),
+    new THREE.Color(0x929792),
+    new THREE.Color(0xa7aaa5),
+    new THREE.Color(0x858b86),
+    new THREE.Color(0x989d98)
+  ];
+  let tileCount = 0;
+  for (let bay = 0; bay < bayCount; bay++) {
+    const bayStart = startAngle + bay * WALL_BAY_ANGLE;
+    const bayEnd = Math.min(endAngle, bayStart + WALL_BAY_ANGLE);
+    for (let course = 0; course < radialCourses; course++) {
+      for (let block = 0; block < blocksPerBay; block++) {
+        const a0 = bayStart + (bayEnd - bayStart) * block / blocksPerBay;
+        const a1 = bayStart + (bayEnd - bayStart) * (block + 1) / blocksPerBay;
+        const angle = (a0 + a1) * 0.5;
+        const midRx = (stripInnerRx + stripOuterRx) * 0.5;
+        const midRy = (stripInnerRy + stripOuterRy) * 0.5;
+        const tangentRadius = Math.hypot(midRx * Math.sin(angle), midRy * Math.cos(angle));
+        const tangent = new THREE.Vector3(-midRx * Math.sin(angle), 0, midRy * Math.cos(angle)).normalize();
+        const inward = tangent.clone().cross(up).normalize();
+        const basis = new THREE.Matrix4().makeBasis(tangent, up, inward);
+        const rotation = new THREE.Quaternion().setFromRotationMatrix(basis);
+        const arcLength = tangentRadius * (a1 - a0);
+        const tileLength = Math.max(0.16, arcLength - joint);
+        const radialCentre = (course + 0.5) * courseWidth;
+        const centre = new THREE.Vector3(
+          stripOuterRx * Math.cos(angle), stripTop - stripThickness / 2,
+          stripOuterRy * Math.sin(angle)
+        ).addScaledVector(inward, radialCentre);
+        dummy.position.copy(centre).addScaledVector(tangent, course % 2 ? arcLength * 0.5 : 0);
+        dummy.quaternion.copy(rotation);
+        dummy.scale.set(tileLength, stripThickness, courseWidth - joint);
+        dummy.updateMatrix();
+        paleTiles.setMatrixAt(tileCount, dummy.matrix);
+        paleTiles.setColorAt(tileCount, tileTones[(bay * 3 + block + course * 2) % tileTones.length]);
+        tileCount++;
+      }
+    }
+  }
+  paleTiles.count = tileCount;
+  paleTiles.instanceMatrix.needsUpdate = true;
+  if (paleTiles.instanceColor) paleTiles.instanceColor.needsUpdate = true;
+  paleTiles.userData = {
+    type: "continuous pale-stone annular band with staggered ashlar tile joints",
+    storey: 3,
+    topY: stripTop,
+    thickness: stripThickness,
+    construction: "uninterrupted curved northern band, dressed as two staggered courses of individually jointed pale-stone tiles",
+    tileCount,
+    jointWidth: joint,
+    survivingArcDegrees: SURVIVING_ARC
+  };
+  parent.add(paleTiles);
+}
+ 
+export function buildIntermediateArcadeThirdStorey(parent, materials, receivingDatum) {
+  const level = new THREE.Group();
+  level.name = "Middle wall | independent third-storey circulation arcade | north only";
+  level.position.y = 24;
+  level.userData = {
+    system: "middle wall",
+    storey: 3,
+    datum: "24 m above the first-storey base datum",
+    structuralAlignment: "same ellipse, 80-bay register and pier centrelines as the first storey",
+    entranceTreatment: "each three-bay stair portal resolves into three regular one-bay arches with two aligned intermediate bearing piers",
+    circulationFloor: "two fully paved northern annular corridors with staggered ashlar slabs, raised to the third-storey datum",
+    floorDatum: 25.0,
+    architecturalOrder: "continues the first-storey middle-wall tufa, brick archivolt and paired engaged-shaft treatment",
+    survivingArcDegrees: SURVIVING_ARC,
+    southernSector: "excluded; no third-storey geometry generated"
+  };
+  parent.add(level);
+
+  const rx = receivingDatum.rx + 10.5;
+  const ry = receivingDatum.ry + 10.5;
+
+  // Give the third-storey arcade the same two continuous annular walking
+  // surfaces as the completed lower level. Geometry stays at the local
+  // floor datum (Y=1 m); the parent level's +24 m transform places it at
+  // world Y=25 m, directly beneath the third-storey piers and arches.
+  // The top bearing course remains clear for a future roof or attic-level treatment.
+  const pavingMaterial = createMiddleWallPavingMaterial(materials);
+  const innerWallRx = receivingDatum.rx + 1.5;
+  const innerWallRy = receivingDatum.ry + 1.5;
+  const outerWallRx = receivingDatum.rx + 19.5;
+  const outerWallRy = receivingDatum.ry + 19.5;
+  const halfMiddleDepth = WALL_REGISTER.wallDepth / 2;
+  const halfBearingDepth = WALL_REGISTER.wallDepth / 2;
+
+  annularCorridorFloor(
+    level,
+    "Middle wall | third-storey inner annular corridor | stone bed",
+    rx - halfMiddleDepth, ry - halfMiddleDepth,
+    innerWallRx + halfBearingDepth, innerWallRy + halfBearingDepth,
+    pavingMaterial
+  );
+  annularCorridorFloor(
+    level,
+    "Middle wall | third-storey outer annular corridor | stone bed",
+    outerWallRx - halfBearingDepth, outerWallRy - halfBearingDepth,
+    rx + halfMiddleDepth, ry + halfMiddleDepth,
+    pavingMaterial
+  );
+  buildAnnularStonePavers(
+    level,
+    "Middle wall | third-storey inner corridor | staggered ashlar floor tiles",
+    innerWallRx + halfBearingDepth, innerWallRy + halfBearingDepth,
+    rx - halfMiddleDepth, ry - halfMiddleDepth,
+    pavingMaterial
+  );
+  buildAnnularStonePavers(
+    level,
+    "Middle wall | third-storey outer corridor | staggered ashlar floor tiles",
+    rx + halfMiddleDepth, ry + halfMiddleDepth,
+    outerWallRx - halfBearingDepth, outerWallRy - halfBearingDepth,
+    pavingMaterial
+  );
+
+  // Dress every upper doorway threshold flush with the corridor paving.
+  buildRadialPassageThresholds(level, materials, receivingDatum, { storey: 3 });
+
+  const wall = buildInnerWallFirstStorey(level, materials, rx, ry, {
+    name: "Middle wall | third-storey circulation arcade",
+    survivingArc: SURVIVING_ARC,
+    materialStyle: "middle-wall",
+    suppressFirstStoreyPierBase: true,
+    stopPierShaftAtBearingDatum: true,
+    columnOrder: "doric",
+    pierWidth: 2.15,
+    standardOpeningRatio: 0.64,
+    bothColumnFaces: true,
+    profiledBothFaces: true,
+    continuousBearingCourse: true,
+    useStandardArchesAtEntrances: true,
+    restoreEntranceIntermediatePiers: true,
+    springerReveal: 0.02,
+    columnLabel: "Middle wall | third-storey paired circulation order",
+    storeyLabel: "middle-circulation-third-storey"
+  });
+  wall.userData.role = "third-storey intermediate structural and circulation wall";
+  wall.userData.openingCharacter = "three regular one-bay arches over each lower stair portal, plus aligned standard through-arches";
+  wall.userData.columnTreatment = "paired smooth Tuscan engaged shafts on both corridor faces, aligned with first-storey piers";
+  level.userData.upperStoreys = "third storey built";
+  parent.userData.upperStoreys = "third storey built";
+  parent.userData.thirdStorey = level.userData;
+  return level;
+}
