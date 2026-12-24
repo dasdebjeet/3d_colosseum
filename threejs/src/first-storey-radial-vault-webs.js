@@ -464,23 +464,12 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
         isStairPortalBay ? "stair-portal-bay" : "small-vomitorium");
     });
 
-    // Southern-side terminal run, on the inner-to-middle span only.
-    // The group applies a 180-degree Y rotation, so source axes 18°–31.5°
-    // land at project axes 198°–211.5° on the south-west (left-hand) side.
-    // These are the first four consecutive bays inward from the southern
-    // terminal end; the northern geometry and the middle-to-outer span stay
-    // untouched.
-    const southernTerminalVaults = spanIndex === 0
-      ? [18, 22.5, 27, 31.5].map(degrees => {
-          const axis = THREE.MathUtils.degToRad(degrees);
-          return buildOneBayVault(
-            axis,
-            `southern inner-to-middle terminal cross-vault | source ${degrees} degrees | Storey ${storey}`,
-            "southern-terminal-cross-vault"
-          );
-        })
-      : [];
-    return [...regularVaults, ...southernTerminalVaults];
+    // The four requested terminal modules belong on the northern side.
+    // Their source axes 198°–211.5° map through the group's half-turn to
+    // project axes 18°–31.5°. These four bays are already included in
+    // passageAxes/regularVaults; do not duplicate them or create southern
+    // geometry here.
+    return regularVaults;
   });
 
   // Assemble every northern module into one welded shell geometry and one
@@ -540,7 +529,6 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     smallPassageCount: isSecondStorey
       ? moduleMetadata.filter(item => item.passageType === "small-vomitorium").length
       : smallVaults.length,
-    southernTerminalCrossVaultCount: moduleMetadata.filter(item => item.passageType === "southern-terminal-cross-vault").length,
     northernSurvivingArcDegrees: [156, 384],
     excludedSouthernStairAxisDegrees: 90,
     lateralModulesMeetAtCorridorMidspan: true,
