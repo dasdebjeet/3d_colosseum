@@ -61,6 +61,7 @@ export function buildOuterFacadeFirstStorey(parent, materials, receivingDatum) {
     restoreFirstStoreyPierBase: true,
     profiledOuterFace: true,
     continuousBearingCourse: false,
+    terminalBearingCourseEnds: { startBayIndex: 37, startSpanExtra: 0.10, endBayIndex: 3, endSpanExtra: 0.12 },
     springerReveal: 0.02,
     standardOpeningRatio: 0.52,
     storeyLabel: "outer-first-storey"
@@ -100,6 +101,7 @@ export function buildOuterFacadeSecondStorey(parent, materials, receivingDatum) 
     pierWidth: 2.4,
     profiledOuterFace: true,
     continuousBearingCourse: false,
+    terminalBearingCourseEnds: { startBayIndex: 37, startSpanExtra: 0.10, endBayIndex: 3, endSpanExtra: 0.12 },
     useStandardArchesAtEntrances: true,
     restoreEntranceIntermediatePiers: true,
     springerReveal: 0.02,
@@ -141,6 +143,7 @@ export function buildOuterFacadeThirdStorey(parent, materials, receivingDatum) {
     pierWidth: 2.4,
     profiledOuterFace: true,
     continuousBearingCourse: false,
+    terminalBearingCourseEnds: { startBayIndex: 37, startSpanExtra: 0.10, endBayIndex: 3, endSpanExtra: 0.12 },
     useStandardArchesAtEntrances: true,
     restoreEntranceIntermediatePiers: true,
     springerReveal: 0.02,
