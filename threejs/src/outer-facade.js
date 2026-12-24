@@ -745,141 +745,151 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
 }
 
 
-// A single monumental triangular end-buttress closes the RIGHT-HAND end
-// of the northern outer façade (the 165° end in source-local coordinates).
-// The outerFacade parent rotates this geometry into project north. Its
-// vertical back edge bears against the full-height façade; the long sloping
-// face descends uninterrupted to ground. No southern geometry is touched.
+// Four-storey triangular return at the RIGHT-HAND end of the northern
+// outer façade. Each storey is a separate, properly dressed masonry mass;
+// the four trapezoidal courses meet on continuous horizontal bearing joints.
+// The return starts flush at the façade end and steps outward to the circular
+// base. It is not laid over the face of the existing outer wall.
 export function buildNorthernOuterEndButtress(parent, materials, receivingDatum) {
   const rx = receivingDatum.rx + 19.5;
   const rz = receivingDatum.ry + 19.5;
-  // The 165° endpoint becomes the right-hand end in the standard north-facing
-  // exterior view after the shared 180° parent rotation. Sweep back beyond
-  // that endpoint so the triangular wall grows outward from the right end.
   const startAngle = THREE.MathUtils.degToRad(165);
   const height = 49.5;
   const extension = 24;
-  const depth = WALL_REGISTER.wallDepth + 0.8;
+  const depth = WALL_REGISTER.wallDepth;
   const meanRadius = (rx + rz) / 2;
   const angularSpan = -extension / meanRadius;
-  const segments = Math.max(24, Math.ceil(angularSpan / THREE.MathUtils.degToRad(0.35)));
-  const positions = [];
-  const indices = [];
-  const pointAt = (angle, radialOffset, y) => {
-    const x = (rx + radialOffset) * Math.cos(angle);
-    const z = (rz + radialOffset) * Math.sin(angle);
-    return [x, y, z];
-  };
-  // Sweep a triangular elevation along the ellipse. Its ground edge is a
-  // continuous curved arc, while its upper edge falls smoothly to the toe.
-  // The inner and outer faces share the same curved footprint and thickness.
-  for (let side = 0; side < 2; side++) {
-    const radialOffset = side === 0 ? -depth / 2 : depth / 2;
-    for (let i = 0; i <= segments; i++) {
-      const t = i / segments;
-      const angle = startAngle + angularSpan * t;
-      const yTop = height * (1 - t);
-      positions.push(...pointAt(angle, radialOffset, 0));
-      positions.push(...pointAt(angle, radialOffset, yTop));
-    }
-  }
-  const row = (segments + 1) * 2;
-  // Curved inner and outer faces.
-  for (let side = 0; side < 2; side++) {
-    const base = side * row;
-    for (let i = 0; i < segments; i++) {
-      const a = base + i * 2;
-      const b = a + 2;
-      if (side === 0) indices.push(a, b, b + 1, a, b + 1, a + 1);
-      else indices.push(a, b + 1, b, a, a + 1, b + 1);
-    }
-  }
-  // Curved top slope, bottom bearing, and the two end caps.
-  for (let i = 0; i < segments; i++) {
-    const a = i * 2, b = a + 2, c = row + a, d = row + b;
-    indices.push(a + 1, b + 1, d + 1, a + 1, d + 1, c + 1);
-    indices.push(a, c, d, a, d, b);
-  }
-  indices.push(0, 1, row + 1, 0, row + 1, row);
-  const last = segments * 2;
-  indices.push(last, row + last, row + last + 1, last, row + last + 1, last + 1);
-
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-  geometry.setIndex(indices);
-  geometry.computeVertexNormals();
-  const material = createArchitecturalGreyMaterial(materials.travertine, 0x858b86, 241, 0.055, 0.98);
-  material.side = THREE.DoubleSide;
-  const buttress = new THREE.Mesh(geometry, material);
-  buttress.name = "Northern outer wall | curved triangular end buttress";
-  buttress.castShadow = true;
-  buttress.receiveShadow = true;
-
-  // Dress the exposed faces as continuous masonry, not a bare extruded wedge.
-  // Fine recessed bed joints follow the curved face and stop naturally at
-  // the sloping crown; staggered perpends subdivide the stone into ashlar.
-  const jointMaterial = new THREE.MeshStandardMaterial({
-    color: 0x555d58, roughness: 1, metalness: 0
-  });
-  const addFaceJoint = (side, points, radius = 0.032) => {
-    if (points.length < 2) return;
+  const storeyHeight = height / 4;
+  const stone = createArchitecturalGreyMaterial(materials.travertine, 0x858b86, 241, 0.055, 0.98);
+  const dressedStone = createArchitecturalGreyMaterial(materials.pale, 0x999e98, 251, 0.045, 0.96);
+  const joint = new THREE.MeshStandardMaterial({ color: 0x555d58, roughness: 1 });
+  const returnWall = new THREE.Group();
+  returnWall.name = "Northern outer wall | integrated four-storey triangular end return";
+  const angleAtHeight = y => startAngle + angularSpan * (1 - y / height);
+  const pointAt = (angle, radialOffset, y) => [
+    (rx + radialOffset) * Math.cos(angle),
+    y,
+    (rz + radialOffset) * Math.sin(angle)
+  ];
+  const addCurve = (name, points, radius, material, parentGroup = returnWall) => {
     const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)));
-    const line = new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(8, points.length * 2), radius, 5, false), jointMaterial);
-    line.name = "Northern outer wall | recessed ashlar joint";
-    line.castShadow = false;
-    line.receiveShadow = true;
-    buttress.add(line);
+    const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(16, points.length * 2), radius, 6, false), material);
+    mesh.name = name;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    parentGroup.add(mesh);
+    return mesh;
   };
-  for (const side of [-1, 1]) {
-    const faceOffset = side * (depth / 2 + 0.035);
-    for (let y = 6; y < height - 1; y += 6) {
-      const tEnd = 1 - y / height;
-      const line = [];
-      for (let i = 0; i <= 24; i++) {
-        const t = tEnd * i / 24;
-        line.push(pointAt(startAngle + angularSpan * t, faceOffset, y));
-      }
-      addFaceJoint(side, line, 0.035);
-    }
-    for (let i = 1; i <= 5; i++) {
-      const t = i / 6;
-      const line = [];
-      const yTop = height * (1 - t);
-      for (let j = 0; j <= 12; j++) {
-        const y = yTop * j / 12;
-        line.push(pointAt(startAngle + angularSpan * t, faceOffset, y));
-      }
-      addFaceJoint(side, line, 0.028);
-    }
-  }
-  // A dressed sloping coping course protects the exposed top edge and visually
-  // ties the triangular return into the monumental outer-wall masonry.
-  const copingPoints = [];
-  for (let i = 0; i <= 32; i++) {
-    const t = i / 32;
-    copingPoints.push(new THREE.Vector3(...pointAt(
-      startAngle + angularSpan * t, 0, height * (1 - t)
-    )));
-  }
-  const copingCurve = new THREE.CatmullRomCurve3(copingPoints);
-  const coping = new THREE.Mesh(
-    new THREE.TubeGeometry(copingCurve, 64, 0.17, 8, false),
-    createArchitecturalGreyMaterial(materials.pale, 0x9a9f99, 251, 0.045, 0.96)
-  );
-  coping.name = "Northern outer wall | sloping dressed-stone coping";
-  coping.castShadow = true;
-  coping.receiveShadow = true;
-  buttress.add(coping);
 
-  buttress.userData = {
+  // Construct four individual trapezoidal storey masses. The upper and lower
+  // outlines follow one uninterrupted diagonal, while each level has a real
+  // horizontal bearing interface and its own dressed masonry.
+  for (let storey = 0; storey < 4; storey++) {
+    const y0 = storey * storeyHeight;
+    const y1 = (storey + 1) * storeyHeight;
+    const a0 = angleAtHeight(y0);
+    const a1 = angleAtHeight(y1);
+    const vertices = [];
+    for (const radial of [-depth / 2, depth / 2]) {
+      vertices.push(
+        ...pointAt(startAngle, radial, y0),
+        ...pointAt(startAngle, radial, y1),
+        ...pointAt(a1, radial, y1),
+        ...pointAt(a0, radial, y0)
+      );
+    }
+    const faces = [
+      0,1,2, 0,2,3,       // first exposed face
+      4,6,5, 4,7,6,       // opposite exposed face
+      0,4,5, 0,5,1,       // vertical façade-end joint
+      3,2,6, 3,6,7,       // sloping end
+      0,3,7, 0,7,4,       // lower bearing
+      1,5,6, 1,6,2        // upper bearing
+    ];
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
+    geometry.setIndex(faces);
+    geometry.computeVertexNormals();
+    const levelMaterial = stone.clone();
+    levelMaterial.side = THREE.DoubleSide;
+    const mass = new THREE.Mesh(geometry, levelMaterial);
+    mass.name = `Northern outer return | storey ${storey + 1} masonry mass`;
+    mass.castShadow = true;
+    mass.receiveShadow = true;
+    mass.userData = { storey: storey + 1, totalStoreys: 4, baseY: y0, topY: y1 };
+    returnWall.add(mass);
+
+    // Two fine ashlar bed joints per storey on both faces, with staggered
+    // vertical joints. These are shallow, recessed-looking stone joints,
+    // not bright raised stripes.
+    for (const side of [-1, 1]) {
+      const faceOffset = side * (depth / 2 + 0.018);
+      for (const fraction of [0.34, 0.68]) {
+        const y = y0 + storeyHeight * fraction;
+        const a = angleAtHeight(y);
+        addCurve("Northern outer return | recessed horizontal ashlar bed joint",
+          [pointAt(startAngle, faceOffset, y), pointAt((startAngle + a) / 2, faceOffset, y), pointAt(a, faceOffset, y)],
+          0.026, joint);
+      }
+      const perpends = storey % 2 === 0 ? [0.32, 0.68] : [0.48];
+      for (const fraction of perpends) {
+        const y = y0 + storeyHeight * fraction;
+        const a = angleAtHeight(y);
+        addCurve("Northern outer return | staggered ashlar perpend",
+          [pointAt(a, faceOffset, y0 + 0.10), pointAt(a, faceOffset, (y0 + y1) / 2), pointAt(a, faceOffset, y1 - 0.10)],
+          0.022, joint);
+      }
+    }
+
+    // A continuous, restrained projecting stringcourse marks each storey
+    // without breaking the sloping silhouette or making a second wall layer.
+    if (storey > 0) {
+      const y = y0;
+      const a = angleAtHeight(y);
+      for (const side of [-1, 1]) {
+        const faceOffset = side * (depth / 2 + 0.045);
+        const points = [];
+        for (let i = 0; i <= 24; i++) {
+          const t = i / 24;
+          points.push(pointAt(startAngle + (a - startAngle) * t, faceOffset, y));
+        }
+        addCurve("Northern outer return | storey bearing stringcourse", points, 0.105, dressedStone);
+      }
+    }
+  }
+
+  // One dressed sloping coping, fitted to the diagonal edge of the four
+  // storeys. It is narrow and flush enough to read as the wall's own crown.
+  const copingPoints = [];
+  for (let i = 0; i <= 48; i++) {
+    const t = i / 48;
+    const y = height * (1 - t);
+    copingPoints.push(pointAt(startAngle + angularSpan * t, 0, y));
+  }
+  addCurve("Northern outer return | sloping dressed-stone coping", copingPoints, 0.13, dressedStone);
+
+  // The base bearing follows the receiving ellipse and meets the circular
+  // foundation continuously. A low plinth gives the return the same grounded
+  // masonry language as the outer façade.
+  const plinthPoints = [];
+  for (let i = 0; i <= 48; i++) {
+    const t = i / 48;
+    plinthPoints.push(pointAt(startAngle + angularSpan * t, 0, 0.16));
+  }
+  addCurve("Northern outer return | continuous curved base plinth", plinthPoints, 0.16, dressedStone);
+
+  returnWall.position.y = 0;
+  returnWall.userData = {
     side: "north",
-    position: "right-hand endpoint of northern outer façade after parent rotation",
-    profile: "right-triangular elevation swept along the outer elliptical base; continuous curved ground edge",
+    position: "right-hand endpoint at source-local 165 degrees after outerFacade 180-degree rotation",
+    profile: "four-storey triangular masonry return; four separate trapezoidal masses with continuous diagonal silhouette",
+    storeys: 4,
     height,
     horizontalExtension: extension,
     wallDepth: depth,
+    integration: "starts flush at the northern outer-façade end; matching wall thickness; no overlay across the façade face",
     southernGeometryChanged: false
   };
-  parent.add(buttress);
-  return buttress;
+  parent.add(returnWall);
+  return returnWall;
 }
