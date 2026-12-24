@@ -1949,7 +1949,6 @@ function buildThirdStoreyBay(group, materials, rx, ry, bay, options = {}) {
       );
       trim.quaternion.setFromRotationMatrix(basis);
       trim.position.copy(frame.point)
-        .addScaledVector(frame.normal, WALL_DEPTH / 2)
         .addScaledVector(frame.tangent, sharedJointOffset);
       trim.position.y = y;
       trim.name = `Inner wall | third-storey ${label} | bay ${bay + 1} | window ${windowIndex + 1}`;
