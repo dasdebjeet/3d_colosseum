@@ -1569,6 +1569,11 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
     if (!useStandardArchesAtEntrances && entranceBaySet.has(bay)) continue;
     const angle = bay * BAY_ANGLE;
     if (options.survivingArc && !isWithinSurvivingArc(angle, options.survivingArc)) continue;
+    // A removed radial-vault bay must not retain a matching middle-wall arch.
+    // The exclusion is opt-in so every other wall/storey keeps its register.
+    if (options.excludedStandardArchAxes?.some(axis =>
+      Math.abs(THREE.MathUtils.euclideanModulo(angle - axis + Math.PI, Math.PI * 2) - Math.PI) < 1e-6
+    )) continue;
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
     // A small positive overlap closes seams caused by tangent-oriented
     // panels following an ellipse rather than a perfect circle.
