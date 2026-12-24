@@ -175,7 +175,7 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
     const geometry = new THREE.ExtrudeGeometry(shape, {
       depth: WALL_DEPTH, bevelEnabled: false, curveSegments: 1, steps: 1
     });
-    geometry.translate(0, BASE_Y, WALL_DEPTH / 2 + 0.06);
+    geometry.translate(0, BASE_Y, WALL_DEPTH / 2 - 0.06);
     geometry.applyMatrix4(new THREE.Matrix4().makeBasis(radial, up, tangent));
     const centre = point(centreRx, centreRy, angle);
     geometry.translate(centre.x, 0, centre.z);
