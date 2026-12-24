@@ -2013,8 +2013,6 @@ function buildInnerWallAttic(group, materials, rx, ry) {
       windowBottom: upperWindowBottom,
       archTop: false
     });
-    const isLeftJunctionNeighbour = bay === northernOpeningStart - 2;
-    const leftJunctionFrameAngle = (northernOpeningStart - 1.5) * BAY_ANGLE;
     buildThirdStoreyBay(group, materials, rx, ry, bay, {
       bottom: ATTIC_BODY_BOTTOM,
       top,
@@ -2022,11 +2020,7 @@ function buildInnerWallAttic(group, materials, rx, ry) {
       level: 3,
       flushTriangleJoint: [northernOpeningStart - 2, northernOpeningStart - 1,
         northernOpeningStart + northernOpeningBayCount,
-        northernOpeningStart + northernOpeningBayCount + 1].includes(bay),
-      ...(isLeftJunctionNeighbour ? {
-        sharedJointFrameAngle: leftJunctionFrameAngle,
-        sharedJointOffset: -baySpan / 2
-      } : {})
+        northernOpeningStart + northernOpeningBayCount + 1].includes(bay)
     });
   }
 
@@ -2041,10 +2035,19 @@ function buildInnerWallAttic(group, materials, rx, ry) {
       level: 3,
       flushTriangleJoint: true,
       ...(bay === northernOpeningStart - 1 ? {
-        sharedJointFrameAngle: (northernOpeningStart - 1.5) * BAY_ANGLE,
+        // Keep bay 63 on its original ellipse frame so it still meets bay 62.
+        // Place only the triangle in that same frame, with its left end face
+        // exactly coincident with bay 63's right end face.
+        sharedJointFrameAngle: (northernOpeningStart - 2) * BAY_ANGLE,
         sharedJointOffset: (
-          Math.hypot(rx * Math.sin((bay * BAY_ANGLE)), ry * Math.cos((bay * BAY_ANGLE)))
-          * BAY_ANGLE
+          Math.hypot(
+            rx * Math.sin((northernOpeningStart - 2) * BAY_ANGLE),
+            ry * Math.cos((northernOpeningStart - 2) * BAY_ANGLE)
+          ) * BAY_ANGLE
+          + Math.hypot(
+            rx * Math.sin((northernOpeningStart - 1) * BAY_ANGLE),
+            ry * Math.cos((northernOpeningStart - 1) * BAY_ANGLE)
+          ) * BAY_ANGLE
         ) / 2
       } : {})
     });
