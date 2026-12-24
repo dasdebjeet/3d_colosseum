@@ -948,7 +948,7 @@ function site() {
   // with continuous groin cross-vaults between inner-middle and middle-outer
   // walls. The vault builder matches each wall opening independently.
   buildFirstStoreyAnnularVaults(structuralVaults, mats, OUTER_RECEIVING_DATUM);
-  middleOuterCrossVault = buildFirstStoreyRadialVaultWebs(structural, mats, OUTER_RECEIVING_DATUM, { excludeMiddleToOuterEndUnits: true });
+  middleOuterCrossVault = buildFirstStoreyRadialVaultWebs(structural, mats, OUTER_RECEIVING_DATUM, { excludeMiddleToOuterNorthUnits: true });
   middleOuterCrossVault.name = "Storeys 1–2 | connected northern radial cross-vaults";
   const secondStoreyVaults = buildFirstStoreyRadialVaultWebs(structural, mats, OUTER_RECEIVING_DATUM, { storey: 2, verticalOffset: 12 });
   structural.remove(secondStoreyVaults);
