@@ -439,13 +439,13 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     // bays and the separate triangular wall extensions remain unchanged.
     const cutawayVaultAxes = [157.5, 162, 18, 22.5]
       .map(degrees => THREE.MathUtils.degToRad(degrees));
-    // The outer-wall triangular return is on the southern side (source
-    // angle 13.5° before the shared half-turn). Put the four requested
-    // replacement bays on the opposite, triangle-free side: source axes
-    // 198°–211.5° become project axes 18°–31.5° after this group's half-turn.
-    // They connect INNER to MIDDLE only; never add them to middle-to-outer.
+    // The large triangular return occupies the source 13.5° terminal.
+    // The opposite, flat terminal is the 156° end of the surviving arc.
+    // Restore the four consecutive one-bay modules beside that flat end:
+    // 157.5°, 162°, 166.5° and 171°. After the group's half-turn these
+    // land opposite the triangle. Build them ONLY inner-to-middle.
     const requestedNorthernAxes = spanIndex === 0
-      ? [198, 202.5, 207, 211.5].map(degrees => THREE.MathUtils.degToRad(degrees))
+      ? [157.5, 162, 166.5, 171].map(degrees => THREE.MathUtils.degToRad(degrees))
       : [];
     const passageAxes = axes.filter(axis =>
       !cutawayVaultAxes.some(cutawayAxis =>
