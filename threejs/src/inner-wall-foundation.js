@@ -1993,10 +1993,9 @@ function buildInnerWallAttic(group, materials, rx, ry) {
     const upperWindowBottom = ATTIC_LEVEL_TWO_BOTTOM
       + (upperWallHeight - ATTIC_LEVEL_TWO_WINDOW_HEIGHT) / 2;
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
-    const joinsTriangle = [northernOpeningStart - 2, northernOpeningStart - 1,
-      northernOpeningStart + northernOpeningBayCount,
-      northernOpeningStart + northernOpeningBayCount + 1].includes(bay);
-    const baySpan = tangentRadius * BAY_ANGLE + (joinsTriangle ? 0 : 0.14);
+    // Keep the standard slight panel oversail at every attic bay joint.
+    // This closes curved tangent-panel seams around both triangular returns.
+    const baySpan = tangentRadius * BAY_ANGLE + 0.14;
     if (openingBoundaryWalls.has(bay)) continue;
     const openings = [];
     if (isAtticLowerArchBay(bay)) {
@@ -2017,10 +2016,7 @@ function buildInnerWallAttic(group, materials, rx, ry) {
       bottom: ATTIC_BODY_BOTTOM,
       top,
       openings,
-      level: 3,
-      flushTriangleJoint: [northernOpeningStart - 2, northernOpeningStart - 1,
-        northernOpeningStart + northernOpeningBayCount,
-        northernOpeningStart + northernOpeningBayCount + 1].includes(bay)
+      level: 3
     });
   }
 
@@ -2032,24 +2028,7 @@ function buildInnerWallAttic(group, materials, rx, ry) {
       bottom: ATTIC_BODY_BOTTOM,
       top,
       triangleSide,
-      level: 3,
-      flushTriangleJoint: true,
-      ...(bay === northernOpeningStart - 1 ? {
-        // Keep bay 63 on its original ellipse frame so it still meets bay 62.
-        // Place only the triangle in that same frame, with its left end face
-        // exactly coincident with bay 63's right end face.
-        sharedJointFrameAngle: (northernOpeningStart - 2) * BAY_ANGLE,
-        sharedJointOffset: (
-          Math.hypot(
-            rx * Math.sin((northernOpeningStart - 2) * BAY_ANGLE),
-            ry * Math.cos((northernOpeningStart - 2) * BAY_ANGLE)
-          ) * BAY_ANGLE
-          + Math.hypot(
-            rx * Math.sin((northernOpeningStart - 1) * BAY_ANGLE),
-            ry * Math.cos((northernOpeningStart - 1) * BAY_ANGLE)
-          ) * BAY_ANGLE
-        ) / 2
-      } : {})
+      level: 3
     });
   }
 
