@@ -36,6 +36,38 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
   const lastEdge = (FIRST_NORTH_BAY + BAY_COUNT - 0.5) * WALL_BAY_ANGLE;
   const angleAt = fraction => firstEdge + (lastEdge - firstEdge) * fraction;
 
+  // Solve the exact ellipse point where each terminal Room 2 panel's tangent
+  // end-face plane intersects the curved footprint. The terminal wall sections
+  // are boxes centred on their bay midpoints and include a 0.08 m width allowance.
+  // Using their actual end-face planes avoids burying the triangular extensions
+  // inside the long wall or leaving a gap at the junction.
+  function getTerminalPanelEndAngle(atStart) {
+    const section = atStart ? 0 : SECTION_COUNT - 1;
+    const sectionStart = section / SECTION_COUNT;
+    const sectionEnd = (section + 1) / SECTION_COUNT;
+    const sectionMiddle = (sectionStart + sectionEnd) / 2;
+    const panelAngle = angleAt(sectionMiddle);
+    const panelStart = point(innerFaceRx, innerFaceRy, angleAt(sectionStart));
+    const panelEnd = point(innerFaceRx, innerFaceRy, angleAt(sectionEnd));
+    const panelHalfWidth = (panelStart.distanceTo(panelEnd) + 0.08) / 2;
+    const panelCentre = point(innerFaceRx, innerFaceRy, panelAngle);
+    const panelTangent = new THREE.Vector3(
+      -innerFaceRx * Math.sin(panelAngle), 0, innerFaceRy * Math.cos(panelAngle)
+    ).normalize();
+    const targetRun = atStart ? -panelHalfWidth : panelHalfWidth;
+    let low = atStart ? firstEdge - THREE.MathUtils.degToRad(5) : lastEdge;
+    let high = atStart ? firstEdge : lastEdge + THREE.MathUtils.degToRad(5);
+
+    for (let i = 0; i < 48; i++) {
+      const middle = (low + high) / 2;
+      const candidate = point(innerFaceRx, innerFaceRy, middle);
+      const projectedRun = candidate.sub(panelCentre).dot(panelTangent);
+      if (projectedRun < targetRun) low = middle;
+      else high = middle;
+    }
+    return (low + high) / 2;
+  }
+
   const masonry = materials.pale.clone();
   masonry.color.set(0x969b96);
   masonry.roughness = 0.96;
@@ -157,14 +189,13 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
 
   // Two right-triangle extensions continue the arena-facing wall along the
   // curved footprint. Their bases follow the same elliptical arc as Room 2;
-  // each extension tapers from full wall height at its joint to floor level.
+  // each extension begins exactly at the adjoining terminal panel end-face plane
+  // and tapers from full wall height at its joint to floor level.
   function arenaSideTriangle(name, atStart) {
     const rx = innerFaceRx;
     const ry = innerFaceRy;
     const bayAngle = (lastEdge - firstEdge) / SECTION_COUNT;
-    const averageRadius = (rx + ry) / 2;
-    const overlapAngle = 0.04 / averageRadius;
-    const joinAngle = atStart ? firstEdge + overlapAngle : lastEdge - overlapAngle;
+    const joinAngle = getTerminalPanelEndAngle(atStart);
     const outerAngle = atStart ? firstEdge - bayAngle : lastEdge + bayAngle;
     const sampleCount = 16;
     const positions = [];
