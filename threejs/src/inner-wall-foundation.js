@@ -1566,7 +1566,11 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
     // A small positive overlap closes seams caused by tangent-oriented
     // panels following an ellipse rather than a perfect circle.
-    const span = tangentRadius * BAY_ANGLE + 0.10;
+    const terminalBay = bay === options.terminalBayIndex;
+    const terminalSpanExtra = terminalBay && Number.isFinite(options.terminalBaySpanExtra)
+      ? options.terminalBaySpanExtra
+      : 0.10;
+    const span = tangentRadius * BAY_ANGLE + terminalSpanExtra;
     const openingWidth = span * standardOpeningRatio + ARCH_OPENING_EXPANSION * 2;
     const bayTufa = materials.tufa.clone();
     const bayTone = 0.965 + ((bay * 7 + 2) % 9) * 0.009;
@@ -2147,6 +2151,8 @@ export function buildInnerWallFirstStorey(parent, materials, rx, ry, options = {
     profiledOuterFace: options.materialStyle === "outer-facade",
     profiledBothFaces: options.materialStyle === "middle-wall",
     springerReveal: options.springerReveal,
+    terminalBayIndex: options.terminalBayIndex,
+    terminalBaySpanExtra: options.terminalBaySpanExtra,
     continuousBearingCourse: options.continuousBearingCourse === true,
     useStandardArchesAtEntrances: options.useStandardArchesAtEntrances === true,
     upperCourseHeight: options.upperCourseHeight,
