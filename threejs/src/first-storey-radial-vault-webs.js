@@ -431,9 +431,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
       const arcAxis = axis < NORTHERN_ARC_START ? axis + Math.PI * 2 : axis;
       return arcAxis >= NORTHERN_ARC_START - 1e-6 && arcAxis <= NORTHERN_ARC_END + 1e-6;
     });
-  const smallVaults = activeStairSpans.map(({ span, innerRing, outerRing, label }) => ({ span, innerRing, outerRing, label })).map(({ span, innerRing, outerRing, label }, spanIndex) => {
-    const innerRing = spanIndex;
-    const outerRing = spanIndex + 1;
+  const smallVaults = activeStairSpans.flatMap(({ span, innerRing, outerRing, label }) => {
     const openingRatios = [0.74, 0.64, 0.52];
     const axes = isSecondStorey ? upperStoreyBayAxes : SMALL_PASSAGE_AXES;
     return axes.map((axis, index) => {
