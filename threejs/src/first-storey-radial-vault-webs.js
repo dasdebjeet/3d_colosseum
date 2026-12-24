@@ -436,7 +436,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     // Remove the four terminal cross-vault modules visible in the cutaway
     // from the middle-to-outer passage on BOTH storeys: two at each end
     // of the surviving arc. Keep every inner-to-middle module unchanged.
-    const cutawayVaultAxes = [156, 160.5, 19.5, 24]
+    const cutawayVaultAxes = [157.5, 162, 18, 22.5]
       .map(degrees => THREE.MathUtils.degToRad(degrees));
     const passageAxes = spanIndex === 1
       ? axes.filter(axis => !cutawayVaultAxes.some(cutawayAxis =>
