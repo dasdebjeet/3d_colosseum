@@ -1152,7 +1152,7 @@ function buildUpperStringcourse(
     const courseArc = bearingCourseArc ?? survivingArc;
     const halfDepth = (WALL_DEPTH + 0.18) / 2;
     const segments = Math.max(320, Math.ceil(WALL_REGISTER.bays * 8 *
-      ((courseArc ? courseArc[1] - courseArc[0] : 360) / 360)));
+      (courseArc ? (courseArc[1] - courseArc[0]) / (Math.PI * 2) : 1)));
     const start = courseArc?.[0] ?? 0;
     const end = courseArc?.[1] ?? Math.PI * 2;
     const pointAt = (angle, offset) => {
