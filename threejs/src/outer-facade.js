@@ -13,7 +13,6 @@ const STOREY_HEIGHT = 12;
 // Bay 3 is the extended terminal panel; the opposite terminal panel retains
 // the shared builder's standard 0.10 m seam allowance.
 function getOuterBearingCourseArc(rx, ry) {
-  const halfDepth = (2.4 + 0.18) / 2;
   const panelEndAngle = (bayIndex, side, extra) => {
     const centre = bayIndex * WALL_BAY_ANGLE * Math.PI / 180;
     const tangentRadius = Math.hypot(rx * Math.sin(centre), ry * Math.cos(centre));
@@ -33,7 +32,7 @@ function getOuterBearingCourseArc(rx, ry) {
     let hi = centre + 0.12;
     for (let i = 0; i < 64; i++) {
       const mid = (lo + hi) / 2;
-      if ((projection(mid) - target) * side < 0) lo = mid;
+      if (projection(mid) < target) lo = mid;
       else hi = mid;
     }
     return (lo + hi) / 2;
