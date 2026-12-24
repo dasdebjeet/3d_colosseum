@@ -324,6 +324,35 @@ export function buildNorthernRoomOne(parent, materials, receivingDatum) {
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     group.add(mesh);
+
+    // Fine radial joints divide the archivolt into individual voussoirs.
+    const jointPositions = [];
+    const visibleFace = faceSign * (WALL_DEPTH / 2 + depth - 0.014);
+    for (let division = 1; division < 12; division++) {
+      const a = Math.PI - division * Math.PI / 12;
+      const innerX = innerHalf * Math.cos(a);
+      const innerY = spring + rise * Math.sin(a);
+      const outerX = outerHalf * Math.cos(a);
+      const outerY = outerSpring + outerRise * Math.sin(a);
+      const innerPoint = centre.clone()
+        .addScaledVector(xAxis, innerX)
+        .addScaledVector(up, innerY)
+        .addScaledVector(faceAxis, visibleFace);
+      const outerPoint = centre.clone()
+        .addScaledVector(xAxis, outerX)
+        .addScaledVector(up, outerY)
+        .addScaledVector(faceAxis, visibleFace);
+      jointPositions.push(innerPoint.x, innerPoint.y, innerPoint.z,
+        outerPoint.x, outerPoint.y, outerPoint.z);
+    }
+    const jointGeometry = new THREE.BufferGeometry();
+    jointGeometry.setAttribute("position", new THREE.Float32BufferAttribute(jointPositions, 3));
+    const jointMaterial = new THREE.LineBasicMaterial({
+      color: 0x666c68, transparent: true, opacity: 0.58
+    });
+    const joints = new THREE.LineSegments(jointGeometry, jointMaterial);
+    joints.name = `${name} | individual voussoir joints`;
+    group.add(joints);
   }
 
   // Both faces of every long-side doorway receive a projecting archivolt.
