@@ -95,15 +95,31 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
     const radial = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle)).normalize();
     const tangent = new THREE.Vector3(-Math.sin(angle), 0, Math.cos(angle)).normalize();
     const shape = new THREE.Shape();
-    shape.moveTo(-roomDepth / 2 - 0.06, 0);
-    shape.lineTo(roomDepth / 2 + 0.06, 0);
-    shape.lineTo(roomDepth / 2 + 0.06, WALL_HEIGHT);
-    shape.lineTo(-roomDepth / 2 - 0.06, WALL_HEIGHT);
-    shape.closePath();
 
     // Room 2 is only 6 m high, so scale the doorway to its smaller end wall.
     const openingWidth = Math.min(profile.openingWidth * 0.75, roomDepth * 0.46);
     const half = openingWidth / 2;
+    const triangleSide = name === "left" ? "left" : "right";
+    const triangleJambX = triangleSide === "left" ? -half : half;
+    const triangleOuterX = triangleSide === "left" ? -roomDepth / 2 - 0.06 : roomDepth / 2 + 0.06;
+
+    // Make the end-wall outline itself follow the triangle's hypotenuse.
+    // This avoids a hole that touches the outer boundary (invalid for the
+    // triangulator) and guarantees the triangular masonry remains exposed.
+    if (triangleSide === "left") {
+      shape.moveTo(triangleOuterX, 0);
+      shape.lineTo(roomDepth / 2 + 0.06, 0);
+      shape.lineTo(roomDepth / 2 + 0.06, WALL_HEIGHT);
+      shape.lineTo(-roomDepth / 2 - 0.06, WALL_HEIGHT);
+      shape.lineTo(triangleJambX, WALL_HEIGHT);
+    } else {
+      shape.moveTo(-roomDepth / 2 - 0.06, 0);
+      shape.lineTo(triangleOuterX, 0);
+      shape.lineTo(triangleJambX, WALL_HEIGHT);
+      shape.lineTo(roomDepth / 2 + 0.06, WALL_HEIGHT);
+      shape.lineTo(-roomDepth / 2 - 0.06, WALL_HEIGHT);
+    }
+    shape.closePath();
     const spring = WALL_HEIGHT * 0.48;
     const rise = Math.min(openingWidth * 0.5, WALL_HEIGHT - spring - 0.45);
     const opening = new THREE.Path();
@@ -116,26 +132,6 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
     opening.lineTo(half, 0);
     opening.closePath();
     shape.holes.push(opening);
-
-    // Reserve the triangular infill beside this doorway so its sloping
-    // hypotenuse is exposed instead of being buried inside solid end-wall
-    // masonry. The triangle itself is added as a separate matching solid.
-    const triangleSide = name === "left" ? "left" : "right";
-    const triangleJambX = triangleSide === "left" ? -half : half;
-    const triangleOuterX = triangleSide === "left" ? -roomDepth / 2 - 0.06 : roomDepth / 2 + 0.06;
-    const triangleCutout = new THREE.Path();
-    if (triangleSide === "left") {
-      // Hole paths must wind clockwise relative to the end-wall outline.
-      triangleCutout.moveTo(triangleJambX, 0);
-      triangleCutout.lineTo(triangleOuterX, 0);
-      triangleCutout.lineTo(triangleJambX, WALL_HEIGHT);
-    } else {
-      triangleCutout.moveTo(triangleJambX, 0);
-      triangleCutout.lineTo(triangleJambX, WALL_HEIGHT);
-      triangleCutout.lineTo(triangleOuterX, 0);
-    }
-    triangleCutout.closePath();
-    shape.holes.push(triangleCutout);
 
     const geometry = new THREE.ExtrudeGeometry(shape, {
       depth: WALL_DEPTH,
@@ -196,13 +192,12 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
       curveSegments: 1,
       steps: 1
     });
-    // Bring the infill very slightly toward the room-facing end-wall
-    // surface so it cannot be hidden by coplanar end-wall triangles.
+    // The end-wall contour now excludes this triangle, so both pieces meet
+    // edge-to-edge in the same wall plane without z-fighting.
     geometry.translate(0, BASE_Y, -WALL_DEPTH / 2);
     geometry.applyMatrix4(new THREE.Matrix4().makeBasis(radial, up, tangent));
     const centre = point(centreRx, centreRy, angle);
     geometry.translate(centre.x, 0, centre.z);
-    geometry.translate(tangent.x * 0.035, 0, tangent.z * 0.035);
     geometry.computeVertexNormals();
     geometry.computeBoundingSphere();
 
