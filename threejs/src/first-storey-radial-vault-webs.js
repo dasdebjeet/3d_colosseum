@@ -433,7 +433,17 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     const outerRing = spanIndex + 1;
     const openingRatios = [0.74, 0.64, 0.52];
     const axes = isSecondStorey ? upperStoreyBayAxes : SMALL_PASSAGE_AXES;
-    return axes.map((axis, index) => {
+    // Remove only the four added terminal extensions from the northern
+    // middle-to-outer passage: the two end bays at each end of the open arc.
+    // All regular doorway bays, the inner-to-middle passage, and Storey 2
+    // remain unchanged.
+    const terminalExtensionAxes = [156, 160.5, 19.5, 24]
+      .map(degrees => THREE.MathUtils.degToRad(degrees));
+    const passageAxes = !isSecondStorey && spanIndex === 1
+      ? axes.filter(axis => !terminalExtensionAxes.some(terminalAxis =>
+        Math.abs(Math.atan2(Math.sin(axis - terminalAxis), Math.cos(axis - terminalAxis))) < 1e-6))
+      : axes;
+    return passageAxes.map((axis, index) => {
       const innerArch = getFirstStoreySmallPassageArchProfile(
         rings[innerRing].rx, rings[innerRing].ry, axis,
         { standardOpeningRatio: openingRatios[innerRing], continuousBearingCourse: true }
