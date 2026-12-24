@@ -203,13 +203,11 @@ jobs:
         if: needs.select-captures.outputs.capture_mode != 'build-only'
         working-directory: threejs
         run: |
-          npm install --no-save --package-lock=false --prefer-offline --no-audit --no-fund playwright@1.56.1
           npx playwright install chromium
 
       - name: Capture selected visual previews
         if: needs.select-captures.outputs.capture_mode != 'build-only'
         working-directory: threejs
-        timeout-minutes: 3
         run: |
           npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/threejs-preview.log 2>&1 &
           PREVIEW_PID=$!
@@ -219,7 +217,7 @@ jobs:
             sleep 1
           done
           curl --silent --fail http://127.0.0.1:4173/ > /dev/null
-          CAPTURE_GROUPS='${{ needs.select-captures.outputs.capture_groups }}' PREVIEW_URL=http://127.0.0.1:4173/?visual-capture=1 node scripts/capture-visual-previews.mjs
+          CAPTURE_GROUPS='${{ needs.select-captures.outputs.capture_groups }}' PREVIEW_URL='http://127.0.0.1:4173/?visual-capture=1&capture-scope=quick' node scripts/capture-visual-previews.mjs
 
       - name: Upload visual preview screenshots
         if: always()
