@@ -1141,7 +1141,8 @@ function buildUpperStringcourse(
   survivingArc = null,
   profiledOuterFace = false,
   profiledBothFaces = false,
-  continuousBearingCourse = false
+  continuousBearingCourse = false,
+  terminalBearingCourseEnds = null
 ) {
   // The wall crown is a full-depth bearing course. Use one continuous
   // extruded annular strip for the outer/middle arcades so the upper surface
@@ -1231,7 +1232,16 @@ function buildUpperStringcourse(
       const angle = bay * BAY_ANGLE;
       if (survivingArc && !isWithinSurvivingArc(angle, survivingArc)) continue;
       const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
-      const span = tangentRadius * BAY_ANGLE + 0.12;
+      let span = tangentRadius * BAY_ANGLE + 0.12;
+      // Match the two terminal bearing blocks to the exact tangent end-face
+      // planes of the outer arcade's terminal masonry panels. Only these two
+      // blocks receive the panel-specific oversail; the surviving arc remains
+      // open and no continuous annular ring is introduced.
+      if (terminalBearingCourseEnds?.startBayIndex === bay) {
+        span = tangentRadius * BAY_ANGLE + terminalBearingCourseEnds.startSpanExtra;
+      } else if (terminalBearingCourseEnds?.endBayIndex === bay) {
+        span = tangentRadius * BAY_ANGLE + terminalBearingCourseEnds.endSpanExtra;
+      }
       const frame = ellipseFrame(rx, ry, angle);
       const course = new THREE.Mesh(
         new THREE.BoxGeometry(span, height, WALL_DEPTH + 0.18),
@@ -1619,7 +1629,8 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
     options.upperCourseArc ?? options.survivingArc ?? null,
     options.profiledOuterFace === true,
     options.profiledBothFaces === true,
-    options.continuousBearingCourse === true
+    options.continuousBearingCourse === true,
+    options.terminalBearingCourseEnds ?? null
   );
 }
 
