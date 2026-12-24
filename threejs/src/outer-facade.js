@@ -757,13 +757,12 @@ export function buildNorthernOuterEndButtress(parent, materials, receivingDatum)
   const extension = 24;
   const depth = WALL_REGISTER.wallDepth;
   const meanRadius = (rx + rz) / 2;
-  // Visual inspection of the isolated east-end capture showed that the
-  // half-bay tangent estimate placed the return too far beyond the wall and
-  // opened a visible gap. The terminal return must key into the actual
-  // 165-degree end datum; keep only an 8 cm structural overlap at that seam.
+  // Keep the terminal anchor exactly where it is: the 165-degree datum
+  // with the same 8 cm keyed overlap. Only reverse the return's sweep so the
+  // triangular mass projects to the RIGHT-HAND side of that fixed anchor.
   const terminalBayEdge = THREE.MathUtils.degToRad(165);
   const startAngle = terminalBayEdge - 0.08 / meanRadius;
-  const angularSpan = -extension / meanRadius;
+  const angularSpan = extension / meanRadius;
   // Match the real outer-façade datums: lower arcade, second arcade,
   // third arcade/crown, then the solid attic. Equal 12.375 m bands drifted
   // away from the existing storey joints and made the return look misaligned.
@@ -1029,7 +1028,7 @@ export function buildNorthernOuterEndButtress(parent, materials, receivingDatum)
     horizontalExtension: extension,
     wallDepth: depth,
     terminalStartAngleDegrees: THREE.MathUtils.radToDeg(startAngle),
-    integration: "keys into the terminal 165-degree outer-façade datum with an 8 cm structural overlap to close the end joint; extends outward beyond the wall end without covering the façade face",
+    integration: "fixed at the terminal 165-degree outer-façade datum with the original 8 cm structural overlap; triangular sweep reversed to project to the right-hand side without moving the anchor",
     southernGeometryChanged: false
   };
   parent.add(returnWall);
