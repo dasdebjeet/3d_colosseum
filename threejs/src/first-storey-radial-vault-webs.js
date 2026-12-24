@@ -31,13 +31,18 @@ const SMALL_PASSAGE_AXES = Object.freeze(
     })
 );
 
-// The four newly added terminal extensions: two one-bay modules at
-// each end of the northern middle-to-outer passage. Keep the continuous
-// modules around the north stair opening and the inner-to-middle passage.
-const NORTHERN_END_EXTENSION_AXES = Object.freeze([
-  ...SMALL_PASSAGE_AXES.slice(0, 2),
-  ...SMALL_PASSAGE_AXES.slice(-2)
-]);
+// Four regular one-bay modules nearest the north cardinal opening. The
+// central three-bay stair portal itself is excluded from SMALL_PASSAGE_AXES.
+const NORTH_PASSAGE_REMOVAL_AXES = Object.freeze(
+  [...SMALL_PASSAGE_AXES]
+    .sort((a, b) => {
+      const northAxis = Math.PI * 1.5;
+      const distanceA = Math.abs(Math.atan2(Math.sin(a - northAxis), Math.cos(a - northAxis)));
+      const distanceB = Math.abs(Math.atan2(Math.sin(b - northAxis), Math.cos(b - northAxis)));
+      return distanceA - distanceB;
+    })
+    .slice(0, 4)
+);
 
 // Capture routing: changes in this builder must run the focused cross-vault preview set.
 // First-storey groin/cross vaults over the clear passages between the three independent wall rings.
@@ -387,8 +392,8 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     { span: spans[0], innerRing: 0, outerRing: 1, label: "inner-to-middle" },
     { span: spans[1], innerRing: 1, outerRing: 2, label: "middle-to-outer" }
   ];
-  // Keep the continuous northern runs intact. The four newly added
-  // terminal extensions are filtered from the middle-to-outer span only.
+  // Keep both passages intact; only the two terminal one-bay modules
+  // in the middle-to-outer passage may be omitted on Storey 1.
   const activeStairSpans = stairSpans;
   const shellGeometries = [];
   const infillGeometries = [];
@@ -441,17 +446,17 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     const outerRing = spanIndex + 1;
     const openingRatios = [0.74, 0.64, 0.52];
     const axes = isSecondStorey ? upperStoreyBayAxes : SMALL_PASSAGE_AXES;
-    // Remove only the two added terminal extensions at each end of the
-    // northern middle-to-outer passage. Do not remove the continuous units
-    // beside the north stair opening or anything in the inner-to-middle span.
-    const isExcludedNorthernEndExtension = axis =>
+    // The four small-vault bays nearest the north cardinal stair opening
+    // are omitted only from the outward middle-to-outer passage on Storey 1.
+    // The two terminal bays beside the southern opening remain restored.
+    const isExcludedNorthernBay = axis =>
       !isSecondStorey &&
-      options.excludeMiddleToOuterEndExtensions === true &&
+      options.excludeMiddleToOuterNorthUnits === true &&
       spanIndex === 1 &&
-      NORTHERN_END_EXTENSION_AXES.some(endAxis => Math.abs(
-        Math.atan2(Math.sin(axis - endAxis), Math.cos(axis - endAxis))
+      NORTH_PASSAGE_REMOVAL_AXES.some(northAxis => Math.abs(
+        Math.atan2(Math.sin(axis - northAxis), Math.cos(axis - northAxis))
       ) < 1e-8);
-    return axes.filter(axis => !isExcludedNorthernEndExtension(axis)).map((axis, index) => {
+    return axes.filter(axis => !isExcludedNorthernBay(axis)).map((axis, index) => {
       const innerArch = getFirstStoreySmallPassageArchProfile(
         rings[innerRing].rx, rings[innerRing].ry, axis,
         { standardOpeningRatio: openingRatios[innerRing], continuousBearingCourse: true }
