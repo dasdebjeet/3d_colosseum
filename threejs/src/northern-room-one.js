@@ -212,7 +212,7 @@ export function buildNorthernRoomOne(parent, materials, receivingDatum) {
   stairGeometry.translate(0, 0, -stairDepth / 2);
   stairGeometry.computeVertexNormals();
 
-  const stairBayIndices = [2, 6, 10]; // stair centres separated by four doorway bays
+  const stairBayIndices = [1, 6, 11]; // stair centres separated by five doorway bays
   for (let index = 0; index < stairCount; index++) {
     const bayIndex = stairBayIndices[index];
     const fraction = (bayIndex * 1.0 + 0.5) / BAY_COUNT;
