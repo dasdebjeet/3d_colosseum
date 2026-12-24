@@ -257,75 +257,20 @@ function buildOuterWallBase(group, materials) {
   };
   return base;
 }
-// Ground-bearing footing for the northern outer-wall terminal return.
-// It is a curved annular-sector block: its inner and outer faces share the
-// outer wall ellipse and its 2.8 m radial thickness, so it keys directly into
-// the existing continuous elliptical bearing ring. Only the right-hand
-// terminal end is built; the opposite/southern sector is untouched.
-function buildNorthernOuterTerminalFooting(group, materials, receivingDatum) {
-  const rx = receivingDatum.rx + 19.5;
-  const ry = receivingDatum.ry + 19.5;
-  const wallDepth = WALL_REGISTER.wallDepth;
-  const extension = 24.0;
-  const meanRadius = (rx + ry) / 2;
-  const startAngle = THREE.MathUtils.degToRad(165);
-  const endAngle = startAngle + extension / meanRadius;
-  const baseBottom = -0.2;
-  const baseTop = 1.0;
-  const segments = 48;
-
-  // The return sits against the outside face of the outer wall. Shift the
-  // footing outward by one wall thickness so its inner edge meets the existing
-  // outer bearing ring's outside boundary instead of duplicating that ring.
-  const footingCenterRx = rx + wallDepth;
-  const footingCenterRy = ry + wallDepth;
-  const outerRx = footingCenterRx + wallDepth / 2;
-  const outerRy = footingCenterRy + wallDepth / 2;
-  const innerRx = footingCenterRx - wallDepth / 2;
-  const innerRy = footingCenterRy - wallDepth / 2;
-  const footprint = new THREE.Shape();
-
-  // ExtrudeGeometry is drawn in XY and rotated onto the XZ ground plane.
-  // Negating the local Y coordinate before rotation preserves the intended
-  // increasing-angle sweep in the scene's XZ coordinates.
-  for (let i = 0; i <= segments; i++) {
-    const angle = startAngle + (endAngle - startAngle) * i / segments;
-    const x = outerRx * Math.cos(angle);
-    const z = -outerRy * Math.sin(angle);
-    if (i === 0) footprint.moveTo(x, z);
-    else footprint.lineTo(x, z);
-  }
-  for (let i = segments; i >= 0; i--) {
-    const angle = startAngle + (endAngle - startAngle) * i / segments;
-    footprint.lineTo(innerRx * Math.cos(angle), -innerRy * Math.sin(angle));
-  }
-  footprint.closePath();
-
-  const geometry = new THREE.ExtrudeGeometry(footprint, {
-    depth: baseTop - baseBottom,
-    bevelEnabled: false,
-    curveSegments: segments
-  });
-  geometry.rotateX(-Math.PI / 2);
-  const footing = addMesh(
-    group,
-    geometry,
-    materials.pale,
-    "Outer wall | right-hand northern terminal return | curved ground footing"
-  );
-  footing.position.y = baseBottom;
-  footing.userData = {
-    type: "curved terminal-return ground footing",
-    side: "right-hand outside-facing end of the northern outer wall",
-    construction: "single continuous curved masonry block, keyed into the outer elliptical bearing base",
-    radialThickness: wallDepth,
-    extensionAlongWall: extension,
-    bottomY: baseBottom,
-    topY: baseTop,
-    sourceArcDegrees: [165, THREE.MathUtils.radToDeg(endAngle)],
-    southernGeometryChanged: false
+// The triangular return shares the existing continuous outer-wall ellipse
+// footing. Its junction is the right-hand terminal of the southern façade arc
+// (source angle 165° before the outerFacade's 180° rotation). No second,
+ // offset or overlapping foundation mesh is created.
+function registerSouthernRightTriangleFoundation(sharedBase) {
+  sharedBase.userData.triangleReturnFoundation = {
+    construction: "shared continuous elliptical outer-wall bearing base",
+    side: "southern side, right-hand terminal end",
+    sourceArcEndpointDegrees: 165,
+    placement: "starts immediately beyond the outer-wall façade endpoint",
+    separateFooting: false,
+    radialOffset: 0
   };
-  return footing;
+  return sharedBase;
 }
 
 function makeArch(group, name, center, tangent, normal, width, rise, springY, depth, material, steps=24) {
@@ -996,8 +941,8 @@ function site() {
   buildRadialSupports(radialSupports, mats);
   buildSouthernInterior(southernInterior, mats);
   buildInnerWallFoundation(innerWall, mats);
-  buildOuterWallBase(outerWall, mats);
-  buildNorthernOuterTerminalFooting(outerWall, mats, OUTER_RECEIVING_DATUM);
+  const outerBearingBase = buildOuterWallBase(outerWall, mats);
+  registerSouthernRightTriangleFoundation(outerBearingBase);
   middleWall = buildIntermediateArcade(outerFacade, mats, OUTER_RECEIVING_DATUM);
   buildIntermediateArcadeSecondStorey(middleWall, mats, OUTER_RECEIVING_DATUM);
   // Copy the first-storey staggered ashlar floor onto the northern Storey 3 deck.
