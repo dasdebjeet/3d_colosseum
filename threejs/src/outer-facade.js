@@ -751,7 +751,7 @@ export function buildSouthernOuterTriangleSecondStorey(parent, materials, receiv
   const rz = receivingDatum.ry + 19.5;
   const startAngle = THREE.MathUtils.degToRad(375);
   const totalHeight = 49.5;
-  const fullExtension = totalHeight / Math.tan(THREE.MathUtils.degToRad(60));
+  const fullExtension = totalHeight / Math.tan(THREE.MathUtils.degToRad(80));
   const depth = WALL_REGISTER.wallDepth;
   const baseY = STOREY_HEIGHT;
   const storeyTop = STOREY_HEIGHT * 2;
@@ -772,8 +772,8 @@ export function buildSouthernOuterTriangleSecondStorey(parent, materials, receiv
   group.name = "Outer wall | southern triangular return | storey 2";
   group.userData = {
     side: "southern", sourceEndpointDegrees: 375, storey: 2, totalStoreys: 4,
-    shape: "12–24 m slice of one continuous 30-60-90 curved triangular return",
-    triangleAngles: { apex: 30, farBase: 60, wallJunctionBase: 90 },
+    shape: "12–24 m slice of one continuous 10-80-90 curved triangular return",
+    triangleAngles: { apex: 10, farBase: 80, wallJunctionBase: 90 },
     totalTriangleHeight: totalHeight, totalTriangleBase: fullExtension,
     storeyHeight: STOREY_HEIGHT, storeyTwoBaseY: baseY,
     storeyTwoEndRun: fullExtension * lastT, thickness: depth,
@@ -817,8 +817,8 @@ export function buildSouthernOuterTriangleSecondStorey(parent, materials, receiv
   mesh.receiveShadow = true;
   mesh.userData = {
     side: "southern outer-wall terminal",
-    shape: "second-storey slice of the shared four-storey 30-60-90 triangular profile",
-    triangleAngles: { apex: 30, farBase: 60, wallJunctionBase: 90 },
+    shape: "second-storey slice of the shared four-storey 10-80-90 triangular profile",
+    triangleAngles: { apex: 10, farBase: 80, wallJunctionBase: 90 },
     width: fullExtension * lastT, baseY, height: STOREY_HEIGHT,
     totalTriangleHeight: totalHeight, thickness: depth,
     construction: "full-depth curved masonry shell sharing Storey 1 ellipse and global hypotenuse",
@@ -836,7 +836,7 @@ export function buildSouthernOuterTriangleThirdStorey(parent, materials, receivi
   const rz = receivingDatum.ry + 19.5;
   const startAngle = THREE.MathUtils.degToRad(375);
   const totalHeight = 49.5;
-  const fullExtension = totalHeight / Math.tan(THREE.MathUtils.degToRad(60));
+  const fullExtension = totalHeight / Math.tan(THREE.MathUtils.degToRad(80));
   const depth = WALL_REGISTER.wallDepth;
   const baseY = STOREY_HEIGHT * 2;
   const storeyTop = 37;
@@ -857,8 +857,8 @@ export function buildSouthernOuterTriangleThirdStorey(parent, materials, receivi
   group.name = "Outer wall | southern triangular return | storey 3";
   group.userData = {
     side: "southern", sourceEndpointDegrees: 375, storey: 3, totalStoreys: 4,
-    shape: "continuous 30-60-90 curved triangular return; storey 3 slice",
-    triangleAngles: { apex: 30, farBase: 60, wallJunctionBase: 90 },
+    shape: "continuous 10-80-90 curved triangular return; storey 3 slice",
+    triangleAngles: { apex: 10, farBase: 80, wallJunctionBase: 90 },
     totalTriangleHeight: totalHeight, totalTriangleBase: fullExtension,
     storeyHeight: STOREY_HEIGHT, baseY, storeyTop,
     storeyStartRun: fullExtension * firstT, storeyEndRun: fullExtension * lastT,
@@ -902,8 +902,8 @@ export function buildSouthernOuterTriangleThirdStorey(parent, materials, receivi
   mesh.castShadow=true; mesh.receiveShadow=true;
   mesh.userData={
     side:"southern outer-wall terminal",
-    shape:"storey 3 slice of the shared four-storey 30-60-90 triangular profile",
-    triangleAngles:{apex:30,farBase:60,wallJunctionBase:90},
+    shape:"storey 3 slice of the shared four-storey 10-80-90 triangular profile",
+    triangleAngles:{apex:10,farBase:80,wallJunctionBase:90},
     baseY,height:STOREY_HEIGHT,totalTriangleHeight:totalHeight,
     thickness:depth,continuousSlope:true,outerWallSideChanged:false
   };
@@ -917,7 +917,7 @@ export function buildSouthernOuterTriangleFourthStorey(parent, materials, receiv
   const rz = receivingDatum.ry + 19.5;
   const startAngle = THREE.MathUtils.degToRad(375);
   const totalHeight = 49.5;
-  const fullExtension = totalHeight / Math.tan(THREE.MathUtils.degToRad(60));
+  const fullExtension = totalHeight / Math.tan(THREE.MathUtils.degToRad(80));
   const depth = WALL_REGISTER.wallDepth;
   const baseY = 37;
   const storeyTop = 49.5;
@@ -938,8 +938,8 @@ export function buildSouthernOuterTriangleFourthStorey(parent, materials, receiv
   group.name = "Outer wall | southern triangular return | storey 4";
   group.userData = {
     side: "southern", sourceEndpointDegrees: 375, storey: 4, totalStoreys: 4,
-    shape: "continuous 30-60-90 curved triangular return; storey 4 slice",
-    triangleAngles: { apex: 30, farBase: 60, wallJunctionBase: 90 },
+    shape: "continuous 10-80-90 curved triangular return; storey 4 slice",
+    triangleAngles: { apex: 10, farBase: 80, wallJunctionBase: 90 },
     totalTriangleHeight: totalHeight, totalTriangleBase: fullExtension,
     storeyHeight: STOREY_HEIGHT, baseY, storeyTop,
     storeyStartRun: fullExtension * firstT, storeyEndRun: fullExtension * lastT,
@@ -983,8 +983,8 @@ export function buildSouthernOuterTriangleFourthStorey(parent, materials, receiv
   mesh.castShadow=true; mesh.receiveShadow=true;
   mesh.userData={
     side:"southern outer-wall terminal",
-    shape:"storey 4 slice of the shared four-storey 30-60-90 triangular profile",
-    triangleAngles:{apex:30,farBase:60,wallJunctionBase:90},
+    shape:"storey 4 slice of the shared four-storey 10-80-90 triangular profile",
+    triangleAngles:{apex:10,farBase:80,wallJunctionBase:90},
     baseY,height:STOREY_HEIGHT,totalTriangleHeight:totalHeight,
     thickness:depth,continuousSlope:true,outerWallSideChanged:false
   };
@@ -994,7 +994,7 @@ export function buildSouthernOuterTriangleFourthStorey(parent, materials, receiv
 }
 
 // Storey 1 is the bottom 12 m slice of one continuous four-storey
-// 30°–60°–90° southern triangular return. The complete profile is 48 m high:
+// 10°–80°–90° southern triangular return. The complete profile is 48 m high:
 // 90° at the outer-wall junction, 60° at the far end of the base, and 30° at
 // the apex. Each storey is clipped from this same global slope so the four
 // levels will meet without changing the overall triangular silhouette.
@@ -1003,7 +1003,7 @@ export function buildSouthernOuterTriangleFirstStorey(parent, materials, receivi
   const rz = receivingDatum.ry + 19.5;
   const startAngle = THREE.MathUtils.degToRad(375);
   const totalHeight = 49.5;
-  const fullExtension = totalHeight / Math.tan(THREE.MathUtils.degToRad(60));
+  const fullExtension = totalHeight / Math.tan(THREE.MathUtils.degToRad(80));
   const depth = WALL_REGISTER.wallDepth;
   const storeyHeight = STOREY_HEIGHT;
   const meanRadius = (rx + rz) / 2;
@@ -1027,8 +1027,8 @@ export function buildSouthernOuterTriangleFirstStorey(parent, materials, receivi
     sourceEndpointDegrees: 375,
     storey: 1,
     totalStoreys: 4,
-    shape: "bottom 12 m slice of one continuous 30-60-90 curved triangular return",
-    triangleAngles: { apex: 30, farBase: 60, wallJunctionBase: 90 },
+    shape: "bottom 12 m slice of one continuous 10-80-90 curved triangular return",
+    triangleAngles: { apex: 10, farBase: 80, wallJunctionBase: 90 },
     totalTriangleHeight: totalHeight,
     totalTriangleBase: fullExtension,
     storeyHeight,
@@ -1096,8 +1096,8 @@ export function buildSouthernOuterTriangleFirstStorey(parent, materials, receivi
   mesh.receiveShadow = true;
   mesh.userData = {
     side: "southern outer-wall terminal",
-    shape: "bottom storey slice of the shared four-storey 30-60-90 triangular profile",
-    triangleAngles: { apex: 30, farBase: 60, wallJunctionBase: 90 },
+    shape: "bottom storey slice of the shared four-storey 10-80-90 triangular profile",
+    triangleAngles: { apex: 10, farBase: 80, wallJunctionBase: 90 },
     width: fullExtension,
     height: storeyHeight,
     totalTriangleHeight: totalHeight,
