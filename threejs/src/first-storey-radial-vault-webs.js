@@ -11,8 +11,8 @@ import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometr
 // Every regular one-bay doorway on that northern arc receives a small vault.
 // The three cardinal stair portals occupy three bays each and are handled by
 // the larger doorway-vault template below.
-const NORTHERN_ARC_START = THREE.MathUtils.degToRad(160.5);
-const NORTHERN_ARC_END = THREE.MathUtils.degToRad(379.5);
+const NORTHERN_ARC_START = THREE.MathUtils.degToRad(156);
+const NORTHERN_ARC_END = THREE.MathUtils.degToRad(384);
 const STAIR_AXES = Object.freeze([
   Math.PI * 0.5,
   Math.PI,
@@ -404,7 +404,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   const survivingStairAxes = STAIR_AXES.filter(axis => {
     const degrees = THREE.MathUtils.radToDeg(axis);
     const normalized = (degrees % 360 + 360) % 360;
-    return normalized >= 160.5 || normalized <= 19.5;
+    return normalized >= 156 || normalized <= 24;
   });
   const stairVaults = isSecondStorey ? [] : stairSpans.flatMap(({ span, innerRing, outerRing, label }) =>
     survivingStairAxes.map((axis, index) => {
@@ -508,7 +508,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     smallPassageCount: isSecondStorey
       ? moduleMetadata.filter(item => item.passageType === "small-vomitorium").length
       : smallVaults.length,
-    northernSurvivingArcDegrees: [160.5, 379.5],
+    northernSurvivingArcDegrees: [156, 384],
     excludedSouthernStairAxisDegrees: 90,
     lateralModulesMeetAtCorridorMidspan: true,
     unifiedGeometry: true,
