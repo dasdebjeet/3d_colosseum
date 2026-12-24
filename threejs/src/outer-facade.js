@@ -743,3 +743,60 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   level.userData.masonryTexture = "shallow pockmarks representing extracted iron clamp locations";
   return level;
 }
+
+
+// A single monumental triangular end-buttress closes the RIGHT-HAND end
+// of the northern outer façade (the 165° end in source-local coordinates).
+// The outerFacade parent rotates this geometry into project north. Its
+// vertical back edge bears against the full-height façade; the long sloping
+// face descends uninterrupted to ground. No southern geometry is touched.
+export function buildNorthernOuterEndButtress(parent, materials, receivingDatum) {
+  const rx = receivingDatum.rx + 19.5;
+  const rz = receivingDatum.ry + 19.5;
+  const angle = THREE.MathUtils.degToRad(165);
+  const height = 49.5;
+  const extension = 24;
+  const depth = WALL_REGISTER.wallDepth + 0.8;
+  const point = new THREE.Vector3(rx * Math.cos(angle), 0, rz * Math.sin(angle));
+  const tangent = new THREE.Vector3(-rx * Math.sin(angle), 0, rz * Math.cos(angle)).normalize();
+  const outward = tangent.clone().negate();
+  const normal = new THREE.Vector3(Math.cos(angle) / rx, 0, Math.sin(angle) / rz).normalize();
+  const backBottom = point.clone();
+  const backTop = point.clone(); backTop.y = height;
+  const toe = point.clone().addScaledVector(outward, extension);
+  const vertices = [];
+  for (const side of [-1, 1]) {
+    const offset = normal.clone().multiplyScalar(side * depth / 2);
+    for (const p of [backBottom, toe, backTop]) {
+      const v = p.clone().add(offset);
+      vertices.push(v.x, v.y, v.z);
+    }
+  }
+  const indices = [
+    0,1,2, 5,4,3,
+    0,3,4, 0,4,1,
+    1,4,5, 1,5,2,
+    2,5,3, 2,3,0
+  ];
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  const material = createArchitecturalGreyMaterial(materials.travertine, 0x858b86, 241, 0.055, 0.98);
+  material.side = THREE.DoubleSide;
+  const buttress = new THREE.Mesh(geometry, material);
+  buttress.name = "Northern outer wall | monumental 30-60-90 triangular end buttress";
+  buttress.castShadow = true;
+  buttress.receiveShadow = true;
+  buttress.userData = {
+    side: "north",
+    position: "right-hand endpoint of northern outer façade",
+    profile: "right triangle; vertical back edge; uninterrupted sharp sloping face",
+    height,
+    horizontalExtension: extension,
+    wallDepth: depth,
+    southernGeometryChanged: false
+  };
+  parent.add(buttress);
+  return buttress;
+}
