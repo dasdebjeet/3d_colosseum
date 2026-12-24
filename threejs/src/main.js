@@ -40,7 +40,7 @@ camera.position.set(0, 180, 440);
 const renderer = new THREE.WebGLRenderer({ antialias: !visualCapture, powerPreference: "high-performance", preserveDrawingBuffer: true });
 renderer.localClippingEnabled = true;
 renderer.setPixelRatio(visualCapture ? 1 : Math.min(devicePixelRatio, 1.8));
-renderer.shadowMap.enabled = !visualCapture;
+renderer.shadowMap.enabled = !quickCapture;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -58,7 +58,7 @@ controls.maxPolarAngle = Math.PI * 0.49;
 scene.add(new THREE.HemisphereLight(0xf4e7cf, 0x4c4030, 2.0));
 const sun = new THREE.DirectionalLight(0xffe2b4, 3.1);
 sun.position.set(-150, 230, 120);
-sun.castShadow = !visualCapture;
+sun.castShadow = !quickCapture;
 sun.shadow.mapSize.set(2048, 2048);
 sun.shadow.camera.left = -180; sun.shadow.camera.right = 180;
 sun.shadow.camera.top = 180; sun.shadow.camera.bottom = -180;
@@ -990,7 +990,7 @@ scene.traverse(object => {
   // The procedural scene contains custom and dynamically assembled geometry.
   // Disable frustum culling for these meshes: renderer-side bounds inspection
   // was still dereferencing a missing sphere before the first frame.
-  object.frustumCulled = !visualCapture;
+  object.frustumCulled = quickCapture;
   if (!geometry || typeof geometry.computeBoundingSphere !== "function") {
     object.frustumCulled = false;
     return;
