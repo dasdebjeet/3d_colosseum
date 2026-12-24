@@ -1340,13 +1340,61 @@ full.addEventListener("click",async()=>{
   catch(error){status.textContent="Full-screen unavailable in this browser";}
 });
 document.addEventListener("fullscreenchange",()=>{full.textContent=document.fullscreenElement?"Exit full screen":"Full screen";resize();});
+// Demand-driven rendering: the complete scene is rendered at full quality when
+// the camera, viewport, or UI state changes, but idle devices do not redraw it
+// continuously. OrbitControls' change event schedules the next frame while
+// damping is still moving, then the render loop naturally goes idle.
+let renderFrameId = 0;
+let perfHud = null;
+if (captureParams.has("perf")) {
+  perfHud = document.createElement("output");
+  perfHud.setAttribute("aria-live", "off");
+  Object.assign(perfHud.style, {
+    position: "absolute", top: "10px", left: "10px", zIndex: "5",
+    padding: "8px 10px", borderRadius: "6px",
+    background: "rgba(0,0,0,.78)", color: "#f5f1e8",
+    font: "11px/1.5 ui-monospace,monospace", whiteSpace: "pre",
+    pointerEvents: "none"
+  });
+  perfHud.textContent = "Performance metrics initialising…";
+  viewport.appendChild(perfHud);
+}
+
+function renderFrame() {
+  renderFrameId = 0;
+  const startedAt = performance.now();
+  controls.update();
+  renderer.render(scene, camera);
+  if (perfHud) {
+    const elapsed = performance.now() - startedAt;
+    const info = renderer.info;
+    perfHud.textContent = [
+      "CPU submit: " + elapsed.toFixed(1) + " ms",
+      "Draw calls: " + info.render.calls.toLocaleString(),
+      "Triangles: " + info.render.triangles.toLocaleString(),
+      "Geometries: " + info.memory.geometries.toLocaleString(),
+      "Textures: " + info.memory.textures.toLocaleString(),
+      "Pixel ratio: " + renderer.getPixelRatio().toFixed(2)
+    ].join("\\n");
+  }
+}
+
+function requestRender() {
+  if (visualCapture) {
+    renderer.render(scene, camera);
+    return;
+  }
+  if (renderFrameId) return;
+  renderFrameId = requestAnimationFrame(renderFrame);
+}
+
 function resize(){
   const w=viewport.clientWidth,h=viewport.clientHeight;
   if(!w||!h)return;
   camera.aspect=w/h;
   camera.fov=w<700?52:42;
   camera.updateProjectionMatrix();renderer.setSize(w,h,false);
-  if(visualCapture)renderer.render(scene,camera);
+  requestRender();
 }
 new ResizeObserver(resize).observe(viewport);resize();
 loading.remove();
@@ -1356,8 +1404,19 @@ if(visualCapture){
   controls.addEventListener("change",()=>renderer.render(scene,camera));
   renderer.render(scene,camera);
 }else{
-  function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);}
-  animate();
+  // A control change schedules a frame. If damping is active, controls.update()
+  // emits another change and schedules the next frame until motion settles.
+  controls.addEventListener("change", requestRender);
+  controls.addEventListener("start", requestRender);
+  controls.addEventListener("end", requestRender);
+  // Scene visibility, section, theme, and toolbar actions all mutate the scene
+  // from UI events. Delegate invalidation rather than adding render calls to
+  // every existing button handler.
+  document.addEventListener("click", requestRender, true);
+  document.addEventListener("keydown", requestRender, true);
+  renderer.domElement.addEventListener("wheel", requestRender, { passive: true });
+  renderer.domElement.addEventListener("pointerdown", requestRender, { passive: true });
+  requestRender();
 }
 
 // Preview rebuild trigger: geometry unchanged.
