@@ -16,7 +16,7 @@ const requestedGroups = (process.env.CAPTURE_GROUPS || "integration")
   .split(",").map(group => group.trim()).filter(Boolean);
 const captureGroups = {
   // A small shared integration set is included with every selective capture.
-  "quick": ["01-exterior-front", "02-section-cut", "118-inner-middle-cross-vault-oblique"],
+  "quick": ["01-exterior-front", "92-inner-middle-vault-oblique", "93-middle-outer-vault-oblique"],
   "integration": ["01-exterior-front", "02-section-cut", "03-section-oblique"],
   "inner-wall": ["36-south-interior-structure", "40-north-structure-only", "41-south-structure-only",
     "42-top-ring-base-junctions-structure-only", "43-inner-wall-north-elevation",
@@ -196,6 +196,49 @@ desktop.on("requestfailed", request => {
 
 try {
   await openPreview(desktop);
+
+  if (requestedGroups.includes("quick")) {
+    await capture(desktop, "01-exterior-front", "Quick capture: complete northern exterior overview");
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.architecture.visible = true;
+      v.seating.visible = false;
+      v.structural.visible = true;
+      v.innerWall.visible = true;
+      v.middleWall.visible = true;
+      v.outerWall.visible = false;
+      v.outerFacade.visible = false;
+      v.groundMesh.visible = false;
+      v.camera.up.set(0, 1, 0);
+      v.camera.fov = 36;
+      v.controls.enabled = false;
+      v.controls.target.set(42, 6, 42);
+      v.camera.position.set(105, 28, 103);
+      v.camera.lookAt(42, 6, 42);
+      v.controls.update();
+      v.camera.updateProjectionMatrix();
+      v.controls.dispatchEvent({ type: "change" });
+    });
+    await capture(desktop, "92-inner-middle-vault-oblique",
+      "Quick capture: first-storey inner-to-middle radial vault webs and bearing contact");
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.innerWall.visible = false;
+      v.middleWall.visible = true;
+      v.outerWall.visible = true;
+      v.outerFacade.visible = true;
+      v.camera.up.set(0, 1, 0);
+      v.camera.fov = 36;
+      v.controls.target.set(67, 6, 67);
+      v.camera.position.set(135, 28, 128);
+      v.camera.lookAt(67, 6, 67);
+      v.controls.update();
+      v.camera.updateProjectionMatrix();
+      v.controls.dispatchEvent({ type: "change" });
+    });
+    await capture(desktop, "93-middle-outer-vault-oblique",
+      "Quick capture: first-storey middle-to-outer radial vault webs and bearing contact");
+  } else {
   if (requestedGroups.includes("outer-wall")) {
     // Match the viewer's dedicated Outer wall capture mode: show only the
     // outer façade group and site ground, hiding all inner architectural systems.
@@ -2722,6 +2765,8 @@ try {
   }
 
 
+
+  }
 
   }
 
