@@ -9,7 +9,7 @@ import { OUTER_RECEIVING_DATUM, WALL_REGISTER } from "./wall-geometry-register.j
 import { buildIntermediateArcade, buildIntermediateArcadeSecondStorey, buildIntermediateArcadeThirdStorey, buildNorthernThirdStoreyPaving } from "./intermediate-arcade.js";
 import { buildFirstStoreyRadialVaultWebs } from "./first-storey-radial-vault-webs.js";
 import { buildFirstStoreyAnnularVaults } from "./first-storey-annular-vaults.js";
-import { buildOuterFacadeFirstStorey, buildOuterFacadeSecondStorey, buildOuterFacadeThirdStorey, buildOuterFacadeFourthStorey, buildSouthernRightOuterTriangleFirstStorey } from "./outer-facade.js";
+import { buildOuterFacadeFirstStorey, buildOuterFacadeSecondStorey, buildOuterFacadeThirdStorey, buildOuterFacadeFourthStorey, buildSouthernOuterTriangleFirstStorey } from "./outer-facade.js";
 import { buildNorthernRoomOne } from "./northern-room-one.js";
 import { buildNorthernRoomTwo } from "./northern-room-two.js";
 
@@ -943,7 +943,7 @@ function site() {
   buildInnerWallFoundation(innerWall, mats);
   const outerBearingBase = buildOuterWallBase(outerWall, mats);
   registerSouthernRightTriangleFoundation(outerBearingBase);
-  buildSouthernRightOuterTriangleFirstStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
+  buildSouthernOuterTriangleFirstStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
   middleWall = buildIntermediateArcade(outerFacade, mats, OUTER_RECEIVING_DATUM);
   buildIntermediateArcadeSecondStorey(middleWall, mats, OUTER_RECEIVING_DATUM);
   // Copy the first-storey staggered ashlar floor onto the northern Storey 3 deck.
