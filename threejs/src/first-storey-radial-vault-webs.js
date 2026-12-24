@@ -379,12 +379,9 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     { span: spans[0], innerRing: 0, outerRing: 1, label: "inner-to-middle" },
     { span: spans[1], innerRing: 1, outerRing: 2, label: "middle-to-outer" }
   ];
-  // For the first storey only, allow the outward middle-to-outer passage
-  // modules to be omitted while preserving the complete inner-to-middle run.
-  // The second-storey call does not set this option and remains unchanged.
-  const activeStairSpans = !isSecondStorey && options.excludeMiddleToOuter
-    ? stairSpans.filter(item => item.label !== "middle-to-outer")
-    : stairSpans;
+  // Keep both passages intact; only the two terminal one-bay modules
+  // in the middle-to-outer passage may be omitted on Storey 1.
+  const activeStairSpans = stairSpans;
   const shellGeometries = [];
   const infillGeometries = [];
   const moduleMetadata = [];
@@ -431,10 +428,21 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
       const arcAxis = axis < NORTHERN_ARC_START ? axis + Math.PI * 2 : axis;
       return arcAxis >= NORTHERN_ARC_START - 1e-6 && arcAxis <= NORTHERN_ARC_END + 1e-6;
     });
-  const smallVaults = activeStairSpans.flatMap(({ span, innerRing, outerRing, label }) => {
+  const smallVaults = spans.flatMap((span, spanIndex) => {
+    const innerRing = spanIndex;
+    const outerRing = spanIndex + 1;
     const openingRatios = [0.74, 0.64, 0.52];
     const axes = isSecondStorey ? upperStoreyBayAxes : SMALL_PASSAGE_AXES;
-    return axes.map((axis, index) => {
+    // The two bays directly beside the open southern gap are the first and
+    // last surviving one-bay modules. Omit only those two in the outward
+    // middle-to-outer passage on Storey 1; retain every other module.
+    const isExcludedTerminalBay = axis =>
+      !isSecondStorey &&
+      options.excludeMiddleToOuterEndUnits === true &&
+      spanIndex === 1 &&
+      (Math.abs(axis - SMALL_PASSAGE_AXES[0]) < 1e-8 ||
+        Math.abs(axis - SMALL_PASSAGE_AXES[SMALL_PASSAGE_AXES.length - 1]) < 1e-8);
+    return axes.filter(axis => !isExcludedTerminalBay(axis)).map((axis, index) => {
       const innerArch = getFirstStoreySmallPassageArchProfile(
         rings[innerRing].rx, rings[innerRing].ry, axis,
         { standardOpeningRatio: openingRatios[innerRing], continuousBearingCourse: true }
