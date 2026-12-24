@@ -875,14 +875,24 @@ function addSouthernOuterTriangleJunctionClosure(group, materials, rx, rz, start
   const tangent = new THREE.Vector3(-rx * Math.sin(terminalAngle), 0, rz * Math.cos(terminalAngle)).normalize();
   const inward = tangent.clone().cross(new THREE.Vector3(0, 1, 0)).normalize();
   const targetCentre = terminalPoint.clone().addScaledVector(tangent, terminalSpan / 2);
-  const normal = new THREE.Vector3(Math.cos(startAngle) / rx, 0, Math.sin(startAngle) / rz).normalize();
+  const terminalNormal = new THREE.Vector3(
+    Math.cos(terminalAngle) / rx, 0, Math.sin(terminalAngle) / rz
+  ).normalize();
+  const terminalOuterFace = targetCentre.clone().addScaledVector(terminalNormal, depth / 2);
+  const terminalInnerFace = terminalOuterFace.clone().addScaledVector(inward, depth);
+  const sourceNormal = new THREE.Vector3(
+    Math.cos(startAngle) / rx, 0, Math.sin(startAngle) / rz
+  ).normalize();
   const sourceCentre = new THREE.Vector3(rx * Math.cos(startAngle), 0, rz * Math.sin(startAngle));
   const source = [], target = [];
-  const offsets = [-depth / 2, depth / 2, depth / 2, -depth / 2];
+  const sourceOffsets = [-depth / 2, depth / 2, depth / 2, -depth / 2];
+  const targetFaces = [terminalInnerFace, terminalOuterFace, terminalOuterFace, terminalInnerFace];
   const heights = [baseY, baseY, topY, topY];
   for (let i = 0; i < 4; i++) {
-    const a = sourceCentre.clone().addScaledVector(normal, offsets[i]); a.y = heights[i]; source.push(a);
-    const b = targetCentre.clone().addScaledVector(inward, -offsets[i]); b.y = heights[i]; target.push(b);
+    const a = sourceCentre.clone().addScaledVector(sourceNormal, sourceOffsets[i]);
+    a.y = heights[i]; source.push(a);
+    const b = targetFaces[i].clone();
+    b.y = heights[i]; target.push(b);
   }
   const positions = [], indices = [];
   for (let i = 0; i < 4; i++) {
