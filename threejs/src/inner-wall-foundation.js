@@ -1799,7 +1799,10 @@ function addAtticAshlarJoints(group, rx, ry, bay, options) {
 function buildThirdStoreyBay(group, materials, rx, ry, bay, options = {}) {
   const angle = bay * BAY_ANGLE;
   const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
-  const span = tangentRadius * BAY_ANGLE + 0.14;
+  // The two attic triangles and their immediate neighbour bays share exact
+  // nominal bay spans. Do not apply the normal masonry oversail at these four
+  // panels: it would push their end faces into one another at the opening.
+  const span = tangentRadius * BAY_ANGLE + (options.flushTriangleJoint ? 0 : 0.14);
   const frame = ellipseFrame(rx, ry, angle);
   const bottom = options.bottom;
   const top = options.top;
@@ -1963,7 +1966,10 @@ function buildInnerWallAttic(group, materials, rx, ry) {
     const upperWindowBottom = ATTIC_LEVEL_TWO_BOTTOM
       + (upperWallHeight - ATTIC_LEVEL_TWO_WINDOW_HEIGHT) / 2;
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
-    const baySpan = tangentRadius * BAY_ANGLE + 0.14;
+    const joinsTriangle = [northernOpeningStart - 2, northernOpeningStart - 1,
+      northernOpeningStart + northernOpeningBayCount,
+      northernOpeningStart + northernOpeningBayCount + 1].includes(bay);
+    const baySpan = tangentRadius * BAY_ANGLE + (joinsTriangle ? 0 : 0.14);
     if (openingBoundaryWalls.has(bay)) continue;
     const openings = [];
     if (isAtticLowerArchBay(bay)) {
@@ -1984,7 +1990,10 @@ function buildInnerWallAttic(group, materials, rx, ry) {
       bottom: ATTIC_BODY_BOTTOM,
       top,
       openings,
-      level: 3
+      level: 3,
+      flushTriangleJoint: [northernOpeningStart - 2, northernOpeningStart - 1,
+        northernOpeningStart + northernOpeningBayCount,
+        northernOpeningStart + northernOpeningBayCount + 1].includes(bay)
     });
   }
 
@@ -1996,7 +2005,8 @@ function buildInnerWallAttic(group, materials, rx, ry) {
       bottom: ATTIC_BODY_BOTTOM,
       top,
       triangleSide,
-      level: 3
+      level: 3,
+      flushTriangleJoint: true
     });
   }
 
