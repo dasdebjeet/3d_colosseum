@@ -376,6 +376,33 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
         rx, ry, angle, faceSign, panelWidth + 0.14, 0.14, 0.12,
         panelTop, 0, reliefMaterial);
 
+      // Fine recessed joints break the panel field into individual ashlar courses.
+      const tangent = new THREE.Vector3(-rx * Math.sin(angle), 0, ry * Math.cos(angle)).normalize();
+      const inward = new THREE.Vector3(-Math.cos(angle), 0, -Math.sin(angle)).normalize();
+      const panelCentre = point(rx, ry, angle).addScaledVector(
+        inward, faceSign * (WALL_DEPTH / 2 + 0.035 / 2 - 0.018)
+      );
+      const jointPositions = [];
+      for (const fraction of [1 / 3, 2 / 3]) {
+        const y = panelBottom + panelHeight * fraction;
+        const left = panelCentre.clone()
+          .addScaledVector(tangent, -panelWidth / 2 + 0.10)
+          .addScaledVector(up, y)
+          .addScaledVector(inward, faceSign * (0.035 / 2 + 0.002));
+        const right = panelCentre.clone()
+          .addScaledVector(tangent, panelWidth / 2 - 0.10)
+          .addScaledVector(up, y)
+          .addScaledVector(inward, faceSign * (0.035 / 2 + 0.002));
+        jointPositions.push(left.x, left.y, left.z, right.x, right.y, right.z);
+      }
+      const jointGeometry = new THREE.BufferGeometry();
+      jointGeometry.setAttribute("position", new THREE.Float32BufferAttribute(jointPositions, 3));
+      const panelJoints = new THREE.LineSegments(jointGeometry, new THREE.LineBasicMaterial({
+        color: 0x646a66, transparent: true, opacity: 0.48
+      }));
+      panelJoints.name = `Room 2 | ${faceName} face | ashlar panel joints ${section + 1}`;
+      group.add(panelJoints);
+
       reliefBox(`Room 2 | ${faceName} face | lower string course ${section + 1}`,
         rx, ry, angle, faceSign, arcWidth + 0.10, 0.24, 0.16,
         BASE_Y + 0.18, 0);
