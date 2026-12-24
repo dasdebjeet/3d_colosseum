@@ -1889,6 +1889,9 @@ function buildThirdStoreyBay(group, materials, rx, ry, bay, options = {}) {
         ? "full-depth third-storey masonry panel with through-window openings"
         : "full-depth solid brick masonry panel",
     hypotenuseFacing: options.triangleSide === "opening-right" ? "northern broken opening, toward increasing bay angle" : options.triangleSide === "opening-left" ? "northern broken opening, toward decreasing bay angle" : undefined,
+    rightAngleDegrees: options.triangleSide ? 90 : undefined,
+    rightAngleVertex: options.triangleSide === "opening-right" ? "lower-left corner" : options.triangleSide === "opening-left" ? "lower-right corner" : undefined,
+    perpendicularLegs: options.triangleSide ? ["vertical wall leg", "horizontal base leg"] : undefined,
     level: options.level,
     windows: openings.map(window => ({
       shape: window.archTop ? "arched" : "rectangular",
