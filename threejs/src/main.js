@@ -24,7 +24,9 @@ THREE.Mesh.prototype.updateMorphTargets = function () {
   return updateMorphTargets.call(this);
 };
 
-const visualCapture = new URLSearchParams(window.location.search).has("visual-capture");
+const captureParams = new URLSearchParams(window.location.search);
+const visualCapture = captureParams.has("visual-capture");
+const quickCapture = visualCapture && captureParams.get("capture-scope") === "quick";
 const viewport = document.querySelector("#viewport");
 const status = document.querySelector("#model-status");
 const loading = document.querySelector("#loading");
@@ -38,7 +40,7 @@ camera.position.set(0, 180, 440);
 const renderer = new THREE.WebGLRenderer({ antialias: !visualCapture, powerPreference: "high-performance", preserveDrawingBuffer: true });
 renderer.localClippingEnabled = true;
 renderer.setPixelRatio(visualCapture ? 1 : Math.min(devicePixelRatio, 1.8));
-renderer.shadowMap.enabled = true;
+renderer.shadowMap.enabled = !visualCapture;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -56,7 +58,7 @@ controls.maxPolarAngle = Math.PI * 0.49;
 scene.add(new THREE.HemisphereLight(0xf4e7cf, 0x4c4030, 2.0));
 const sun = new THREE.DirectionalLight(0xffe2b4, 3.1);
 sun.position.set(-150, 230, 120);
-sun.castShadow = true;
+sun.castShadow = !visualCapture;
 sun.shadow.mapSize.set(2048, 2048);
 sun.shadow.camera.left = -180; sun.shadow.camera.right = 180;
 sun.shadow.camera.top = 180; sun.shadow.camera.bottom = -180;
@@ -921,28 +923,28 @@ function site() {
   groundMesh=new THREE.Mesh(new THREE.CircleGeometry(132,160),mats.ground);
   groundMesh.name="Site | ground plane";
   groundMesh.rotation.x=-Math.PI/2; groundMesh.position.y=-.2; groundMesh.receiveShadow=true; architecture.add(groundMesh);
-  const innerStructureParts = buildInnerStructure(structuralVaults, mats);
-  // The first-storey annular bearing arcades include the small arched
-  // passage mouths and their supporting masonry. They are structural fabric,
-  // so keep them inside structuralVaults and let the Structure toggle own them.
-  // Do not reparent any part of this assembly into the always-visible
-  // architecture group: with Structure OFF, none of this masonry should remain.
-  buildRadialSupports(radialSupports, mats);
-  buildSouthernInterior(southernInterior, mats);
+  if (!quickCapture) {
+    buildInnerStructure(structuralVaults, mats);
+    // Keep the full radial-support and southern fragment systems in normal
+    // previews; the quick evidence build only needs the concentric wall rings.
+    buildRadialSupports(radialSupports, mats);
+    buildSouthernInterior(southernInterior, mats);
+  }
   buildInnerWallFoundation(innerWall, mats);
   buildOuterWallBase(outerWall, mats);
-  buildSouthernOuterTriangleFirstStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
-  buildSouthernOuterTriangleSecondStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
-  buildSouthernOuterTriangleThirdStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
-  buildSouthernOuterTriangleFourthStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
+  if (!quickCapture) {
+    buildSouthernOuterTriangleFirstStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
+    buildSouthernOuterTriangleSecondStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
+    buildSouthernOuterTriangleThirdStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
+    buildSouthernOuterTriangleFourthStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
+  }
   middleWall = buildIntermediateArcade(outerFacade, mats, OUTER_RECEIVING_DATUM);
-  buildIntermediateArcadeSecondStorey(middleWall, mats, OUTER_RECEIVING_DATUM);
-  // Copy the first-storey staggered ashlar floor onto the northern Storey 3 deck.
-  buildNorthernThirdStoreyPaving(middleWall, mats, OUTER_RECEIVING_DATUM);
-  // Room 1 is a single continuous northern enclosure with matching arched openings on all four faces.
-  buildNorthernRoomOne(architecture, mats, OUTER_RECEIVING_DATUM);
-  // Room 2 is a 6 m high north-only open enclosure, carried by Room 1.
-  buildNorthernRoomTwo(architecture, mats, OUTER_RECEIVING_DATUM);
+  if (!quickCapture) {
+    buildIntermediateArcadeSecondStorey(middleWall, mats, OUTER_RECEIVING_DATUM);
+    buildNorthernThirdStoreyPaving(middleWall, mats, OUTER_RECEIVING_DATUM);
+    buildNorthernRoomOne(architecture, mats, OUTER_RECEIVING_DATUM);
+    buildNorthernRoomTwo(architecture, mats, OUTER_RECEIVING_DATUM);
+  }
   // Storey 3 middle-wall masonry is intentionally omitted; Storeys 1 and 2 remain.
   // Keep both annular corridors open and complete their radial circulation
   // with continuous groin cross-vaults between inner-middle and middle-outer
@@ -950,13 +952,15 @@ function site() {
   buildFirstStoreyAnnularVaults(structuralVaults, mats, OUTER_RECEIVING_DATUM);
   middleOuterCrossVault = buildFirstStoreyRadialVaultWebs(structural, mats, OUTER_RECEIVING_DATUM);
   middleOuterCrossVault.name = "Storeys 1–2 | connected northern radial cross-vaults";
-  const secondStoreyVaults = buildFirstStoreyRadialVaultWebs(structural, mats, OUTER_RECEIVING_DATUM, { storey: 2, verticalOffset: 12 });
-  structural.remove(secondStoreyVaults);
-  for (const mesh of [...secondStoreyVaults.children]) {
-    mesh.position.y += secondStoreyVaults.position.y;
-    middleOuterCrossVault.add(mesh);
+  if (!quickCapture) {
+    const secondStoreyVaults = buildFirstStoreyRadialVaultWebs(structural, mats, OUTER_RECEIVING_DATUM, { storey: 2, verticalOffset: 12 });
+    structural.remove(secondStoreyVaults);
+    for (const mesh of [...secondStoreyVaults.children]) {
+      mesh.position.y += secondStoreyVaults.position.y;
+      middleOuterCrossVault.add(mesh);
+    }
+    middleOuterCrossVault.userData.secondStorey = secondStoreyVaults.userData;
   }
-  middleOuterCrossVault.userData.secondStorey = secondStoreyVaults.userData;
   // Storey 3 connecting cross-vaults and their top infill are intentionally omitted.
   buildOuterFacadeFirstStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
   buildOuterFacadeSecondStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
@@ -967,11 +971,13 @@ function site() {
   buildOuterFacadeFourthStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
   // The source 210° surviving arc faces -Z. The shared outerFacade parent
   // rotates it 180° so the complete outer and middle walls face project north (+Z).
-  cavea();
-  const arenaSystem=buildArenaSystem(architecture,mats);
-  hypogeum=arenaSystem.hypogeum;
-  arenaMesh=arenaSystem.deck;
-  podiumMesh=arenaSystem.podium;
+  if (!quickCapture) {
+    cavea();
+    const arenaSystem=buildArenaSystem(architecture,mats);
+    hypogeum=arenaSystem.hypogeum;
+    arenaMesh=arenaSystem.deck;
+    podiumMesh=arenaSystem.podium;
+  }
 }
 site();
 
@@ -984,10 +990,14 @@ scene.traverse(object => {
   // The procedural scene contains custom and dynamically assembled geometry.
   // Disable frustum culling for these meshes: renderer-side bounds inspection
   // was still dereferencing a missing sphere before the first frame.
-  object.frustumCulled = false;
-  if (!geometry || typeof geometry.computeBoundingSphere !== "function") return;
+  object.frustumCulled = !visualCapture;
+  if (!geometry || typeof geometry.computeBoundingSphere !== "function") {
+    object.frustumCulled = false;
+    return;
+  }
   if (!geometry.boundingBox && typeof geometry.computeBoundingBox === "function") geometry.computeBoundingBox();
   if (!geometry.boundingSphere) geometry.computeBoundingSphere();
+  if (!geometry.boundingSphere) object.frustumCulled = false;
 });
 
 // Theme changes affect both the surrounding workspace and the rendered model.
