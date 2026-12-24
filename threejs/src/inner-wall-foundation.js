@@ -1616,7 +1616,7 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
     options.upperCourseHeight ?? CROWN_COURSE_HEIGHT,
     options.upperCourseOnTop === true,
     options.storeyLabel ?? "first-storey",
-    options.survivingArc ?? null,
+    options.upperCourseArc ?? options.survivingArc ?? null,
     options.profiledOuterFace === true,
     options.profiledBothFaces === true,
     options.continuousBearingCourse === true
