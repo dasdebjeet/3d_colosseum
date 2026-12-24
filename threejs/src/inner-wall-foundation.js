@@ -19,6 +19,20 @@ const STANDARD_RISE = 2.50;
 const ENTRANCE_SPRING = 4.26;
 const ENTRANCE_RISE = 4.21;
 const WALL_DEPTH = WALL_REGISTER.wallDepth;
+
+// Repeated springer blocks and window reveals share exact dimensions. Keep
+// separate meshes/transforms for architectural placement, but share immutable
+// BoxGeometry buffers to reduce CPU allocations and GPU geometry memory.
+const sharedBoxGeometries = new Map();
+function getSharedBoxGeometry(width, height, depth) {
+  const key = [width, height, depth].join("|");
+  let geometry = sharedBoxGeometries.get(key);
+  if (!geometry) {
+    geometry = new THREE.BoxGeometry(width, height, depth);
+    sharedBoxGeometries.set(key, geometry);
+  }
+  return geometry;
+}
 // Expand the clear intrados toward the red-brick boundary while keeping the
 // archivolt outer silhouette fixed. The brick ring becomes correspondingly
 // slimmer instead of pushing the whole arch farther into the surrounding wall.
@@ -1108,7 +1122,7 @@ function addTravertineImposts(group, material, rx, ry, angle, openingWidth, spri
         blockFrame.tangent, new THREE.Vector3(0, 1, 0), blockFrame.inward
       );
       const block = new THREE.Mesh(
-        new THREE.BoxGeometry(course.width, course.height, WALL_DEPTH + 0.12),
+        getSharedBoxGeometry(course.width, course.height, WALL_DEPTH + 0.12),
         material
       );
       block.quaternion.setFromRotationMatrix(basis);
@@ -1957,7 +1971,7 @@ function buildThirdStoreyBay(group, materials, rx, ry, bay, options = {}) {
     }
     for (const [label, y] of trims) {
       const trim = new THREE.Mesh(
-        new THREE.BoxGeometry(window.windowWidth + 0.22, 0.18, WALL_DEPTH + 0.18),
+        getSharedBoxGeometry(window.windowWidth + 0.22, 0.18, WALL_DEPTH + 0.18),
         materials.pale
       );
       const basis = new THREE.Matrix4().makeBasis(
