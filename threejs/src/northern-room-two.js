@@ -155,65 +155,93 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
   endWall("left", firstEdge);
   endWall("right", lastEdge);
 
-  // Two triangular end sections continue the arena-facing long wall as one
-  // connected run. Their bases and thickness are aligned to the adjoining
-  // seventh/first wall sections, with a small shared overlap to avoid seams.
+  // Two right-triangle extensions continue the arena-facing wall along the
+  // curved footprint. Their bases follow the same elliptical arc as Room 2;
+  // each extension tapers from full wall height at its joint to floor level.
   function arenaSideTriangle(name, atStart) {
     const rx = innerFaceRx;
     const ry = innerFaceRy;
-    const sectionIndex = atStart ? 0 : SECTION_COUNT - 1;
-    const sectionStart = sectionIndex / SECTION_COUNT;
-    const sectionEnd = (sectionIndex + 1) / SECTION_COUNT;
-    const middle = (sectionStart + sectionEnd) / 2;
-    const middleAngle = angleAt(middle);
-    const startPoint = point(rx, ry, angleAt(sectionStart));
-    const endPoint = point(rx, ry, angleAt(sectionEnd));
-    const tangent = new THREE.Vector3(-rx * Math.sin(middleAngle), 0, ry * Math.cos(middleAngle)).normalize();
-    const inward = new THREE.Vector3(-Math.cos(middleAngle), 0, -Math.sin(middleAngle)).normalize();
-    const sectionWidth = startPoint.distanceTo(endPoint) + 0.08;
-    const halfSection = sectionWidth / 2;
-    const anchor = atStart
-      ? startPoint.clone().addScaledVector(tangent, -0.04)
-      : endPoint.clone().addScaledVector(tangent, 0.04);
-    const shape = new THREE.Shape();
-    if (atStart) {
-      shape.moveTo(0, 0);
-      shape.lineTo(-sectionWidth, 0);
-      shape.lineTo(0, WALL_HEIGHT);
-    } else {
-      shape.moveTo(0, 0);
-      shape.lineTo(sectionWidth, 0);
-      shape.lineTo(0, WALL_HEIGHT);
+    const bayAngle = (lastEdge - firstEdge) / SECTION_COUNT;
+    const averageRadius = (rx + ry) / 2;
+    const overlapAngle = 0.04 / averageRadius;
+    const joinAngle = atStart ? firstEdge + overlapAngle : lastEdge - overlapAngle;
+    const outerAngle = atStart ? firstEdge - bayAngle : lastEdge + bayAngle;
+    const sampleCount = 16;
+    const positions = [];
+    const addTriangle = (a, b, c) => positions.push(
+      a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z
+    );
+    const radialPoint = (angle, offset, y) => {
+      const radial = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle));
+      const centre = point(rx, ry, angle).addScaledVector(radial, offset);
+      centre.y = y;
+      return centre;
+    };
+
+    for (let i = 0; i < sampleCount; i++) {
+      const t0 = i / sampleCount;
+      const t1 = (i + 1) / sampleCount;
+      const a0 = joinAngle + (outerAngle - joinAngle) * t0;
+      const a1 = joinAngle + (outerAngle - joinAngle) * t1;
+      const y0 = BASE_Y + WALL_HEIGHT * (1 - t0);
+      const y1 = BASE_Y + WALL_HEIGHT * (1 - t1);
+      const ob0 = radialPoint(a0, -WALL_DEPTH / 2, BASE_Y);
+      const ob1 = radialPoint(a1, -WALL_DEPTH / 2, BASE_Y);
+      const ot0 = radialPoint(a0, -WALL_DEPTH / 2, y0);
+      const ot1 = radialPoint(a1, -WALL_DEPTH / 2, y1);
+      const ib0 = radialPoint(a0, WALL_DEPTH / 2, BASE_Y);
+      const ib1 = radialPoint(a1, WALL_DEPTH / 2, BASE_Y);
+      const it0 = radialPoint(a0, WALL_DEPTH / 2, y0);
+      const it1 = radialPoint(a1, WALL_DEPTH / 2, y1);
+
+      // Arena-facing and room-facing sloped triangular surfaces.
+      addTriangle(ob0, ob1, ot1);
+      addTriangle(ob0, ot1, ot0);
+      addTriangle(ib0, it1, ib1);
+      addTriangle(ib0, it0, it1);
+      // Curved base and sloping top thickness.
+      addTriangle(ob0, ib1, ob1);
+      addTriangle(ob0, ib0, ib1);
+      addTriangle(ot0, ot1, it1);
+      addTriangle(ot0, it1, it0);
     }
-    shape.closePath();
-    const geometry = new THREE.ExtrudeGeometry(shape, {
-      depth: WALL_DEPTH, bevelEnabled: false, curveSegments: 1, steps: 1
-    });
-    geometry.translate(0, BASE_Y, -WALL_DEPTH / 2);
-    geometry.applyMatrix4(new THREE.Matrix4().makeBasis(tangent, up, inward));
-    geometry.translate(anchor.x, 0, anchor.z);
+
+    // Close the vertical joint at the existing wall and the pointed outer end.
+    const join = joinAngle;
+    const tip = outerAngle;
+    const joinOb = radialPoint(join, -WALL_DEPTH / 2, BASE_Y);
+    const joinOt = radialPoint(join, -WALL_DEPTH / 2, BASE_Y + WALL_HEIGHT);
+    const joinIb = radialPoint(join, WALL_DEPTH / 2, BASE_Y);
+    const joinIt = radialPoint(join, WALL_DEPTH / 2, BASE_Y + WALL_HEIGHT);
+    addTriangle(joinOb, joinOt, joinIt);
+    addTriangle(joinOb, joinIt, joinIb);
+    const tipOb = radialPoint(tip, -WALL_DEPTH / 2, BASE_Y);
+    const tipIb = radialPoint(tip, WALL_DEPTH / 2, BASE_Y);
+    addTriangle(tipOb, tipIb, radialPoint(tip, 0, BASE_Y));
+
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
     geometry.computeVertexNormals();
     geometry.computeBoundingSphere();
     const mesh = new THREE.Mesh(geometry, masonry);
-    mesh.name = 'Room 2 | arena-side ' + name + ' | continuous triangular wall extension';
+    mesh.name = `Room 2 | arena-side ${name} | curved triangular wall extension`;
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     mesh.userData = {
-      side: 'arena-facing long wall only',
-      shape: 'right-angled triangular continuation of the side wall',
-      width: sectionWidth,
+      side: "arena-facing long wall only",
+      shape: "right-angled triangular continuation following the curved Room 2 footprint",
+      width: "one bay along the elliptical base",
       height: WALL_HEIGHT,
       thickness: WALL_DEPTH,
-      base: 'flush with Room 2 floor and adjoining side-wall base',
-      alignment: 'same tangent, wall plane, thickness, material and height as adjoining wall section',
-      joint: 'slight shared overlap with adjoining section to eliminate visible gap',
+      base: "curved base follows the Room 2 circular/elliptical footprint at floor level",
+      alignment: "curved to match the adjoining arena-facing wall and circular base",
       outerWallSideChanged: false,
       southernGeometryChanged: false
     };
     group.add(mesh);
   }
-  arenaSideTriangle('first end', true);
-  arenaSideTriangle('last end', false);
+  arenaSideTriangle("first end", true);
+  arenaSideTriangle("last end", false);
 
   // Room 1's continuous roof is Room 2's floor; add only the new top cap.
   const roofShape = new THREE.Shape();
