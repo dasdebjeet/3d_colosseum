@@ -336,11 +336,11 @@ export function buildNorthernRoomOne(parent, materials, receivingDatum) {
       const outerY = outerSpring + outerRise * Math.sin(a);
       const innerPoint = centre.clone()
         .addScaledVector(xAxis, innerX)
-        .addScaledVector(up, innerY)
+        .addScaledVector(up, BASE_Y + innerY)
         .addScaledVector(faceAxis, visibleFace);
       const outerPoint = centre.clone()
         .addScaledVector(xAxis, outerX)
-        .addScaledVector(up, outerY)
+        .addScaledVector(up, BASE_Y + outerY)
         .addScaledVector(faceAxis, visibleFace);
       jointPositions.push(innerPoint.x, innerPoint.y, innerPoint.z,
         outerPoint.x, outerPoint.y, outerPoint.z);
