@@ -758,11 +758,11 @@ export function buildNorthernOuterEndButtress(parent, materials, receivingDatum)
   const depth = WALL_REGISTER.wallDepth;
   const meanRadius = (rx + rz) / 2;
   // Keep the terminal anchor exactly where it is: the 165-degree datum
-  // with the same 8 cm keyed overlap. Only reverse the return's sweep so the
-  // triangular mass projects to the RIGHT-HAND side of that fixed anchor.
+  // with the same 8 cm keyed overlap. Reverse the diagonal sweep so the
+  // return moves to the opposite (right-hand) side of the fixed terminal.
   const terminalBayEdge = THREE.MathUtils.degToRad(165);
   const startAngle = terminalBayEdge - 0.08 / meanRadius;
-  const angularSpan = extension / meanRadius;
+  const angularSpan = -extension / meanRadius;
   // Match the real outer-façade datums: lower arcade, second arcade,
   // third arcade/crown, then the solid attic. Equal 12.375 m bands drifted
   // away from the existing storey joints and made the return look misaligned.
@@ -777,10 +777,13 @@ export function buildNorthernOuterEndButtress(parent, materials, receivingDatum)
   const returnWall = new THREE.Group();
   returnWall.name = "Northern outer wall | integrated four-storey triangular end return";
   const angleAtHeight = y => startAngle + angularSpan * (1 - y / height);
+  // The return is an exterior buttress: shift its full thickness outward
+  // so its inner broad face keys directly against the outer façade's exterior
+  // face, rather than straddling the wall centreline or projecting into the arena.
   const pointAt = (angle, radialOffset, y) => [
-    (rx + radialOffset) * Math.cos(angle),
+    (rx + depth + radialOffset) * Math.cos(angle),
     y,
-    (rz + radialOffset) * Math.sin(angle)
+    (rz + depth + radialOffset) * Math.sin(angle)
   ];
   const addCurve = (name, points, radius, material, parentGroup = returnWall) => {
     const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)));
@@ -1028,7 +1031,7 @@ export function buildNorthernOuterEndButtress(parent, materials, receivingDatum)
     horizontalExtension: extension,
     wallDepth: depth,
     terminalStartAngleDegrees: THREE.MathUtils.radToDeg(startAngle),
-    integration: "fixed at the terminal 165-degree outer-façade datum with the original 8 cm structural overlap; triangular sweep reversed to project to the right-hand side without moving the anchor",
+    integration: "fixed at the terminal 165-degree outer-façade datum with the original 8 cm structural overlap; full wall thickness shifted outward so the inner broad face keys against the exterior façade face; diagonal sweep reversed to the right-hand side without moving the anchor",
     southernGeometryChanged: false
   };
   parent.add(returnWall);
