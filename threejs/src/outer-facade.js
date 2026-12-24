@@ -14,6 +14,8 @@ export function buildOuterFacadeFirstStorey(parent, materials, receivingDatum) {
   const wall = buildInnerWallFirstStorey(parent, materials, rx, ry, {
     name: "Outer wall | monumental first arcade | north-aligned",
     survivingArc: SURVIVING_ARC,
+    terminalBayIndex: 3,
+    terminalBaySpanExtra: 0.12,
     materialStyle: "outer-facade",
     columnOrder: "doric",
     pierWidth: 2.4,
@@ -48,6 +50,8 @@ export function buildOuterFacadeSecondStorey(parent, materials, receivingDatum) 
   const arcade = buildInnerWallFirstStorey(level, materials, rx, ry, {
     name: "Outer wall | second-storey exterior arcade",
     survivingArc: SURVIVING_ARC,
+    terminalBayIndex: 3,
+    terminalBaySpanExtra: 0.12,
     materialStyle: "outer-facade",
     columnOrder: "doric",
     columnLabel: "Outer wall | second-storey exterior order",
@@ -85,6 +89,8 @@ export function buildOuterFacadeThirdStorey(parent, materials, receivingDatum) {
   const arcade = buildInnerWallFirstStorey(level, materials, rx, ry, {
     name: "Outer wall | third-storey exterior arcade",
     survivingArc: SURVIVING_ARC,
+    terminalBayIndex: 3,
+    terminalBaySpanExtra: 0.12,
     materialStyle: "outer-facade",
     columnOrder: "corinthian",
     columnLabel: "Outer wall | third-storey Corinthian exterior order",
