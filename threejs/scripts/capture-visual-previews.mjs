@@ -207,7 +207,7 @@ try {
       v.innerWall.visible = true;
       v.middleWall.visible = true;
       v.outerWall.visible = false;
-      v.outerFacade.visible = false;
+      v.outerFacade.visible = true;
       v.groundMesh.visible = false;
       v.camera.up.set(0, 1, 0);
       v.camera.fov = 36;
