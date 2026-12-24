@@ -465,10 +465,13 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     });
 
     // Southern-side terminal run, on the inner-to-middle span only.
-    // Use the opposite source half from the previously misplaced run so these
-    // four modules render on the southern (-Z) side in the assembled scene.
+    // The group applies a 180-degree Y rotation, so source axes 18°–31.5°
+    // land at project axes 198°–211.5° on the south-west (left-hand) side.
+    // These are the first four consecutive bays inward from the southern
+    // terminal end; the northern geometry and the middle-to-outer span stay
+    // untouched.
     const southernTerminalVaults = spanIndex === 0
-      ? [198, 202.5, 207, 211.5].map(degrees => {
+      ? [18, 22.5, 27, 31.5].map(degrees => {
           const axis = THREE.MathUtils.degToRad(degrees);
           return buildOneBayVault(
             axis,
