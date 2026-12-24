@@ -9,7 +9,7 @@ import { OUTER_RECEIVING_DATUM, WALL_REGISTER } from "./wall-geometry-register.j
 import { buildIntermediateArcade, buildIntermediateArcadeSecondStorey, buildIntermediateArcadeThirdStorey, buildNorthernThirdStoreyPaving } from "./intermediate-arcade.js";
 import { buildFirstStoreyRadialVaultWebs } from "./first-storey-radial-vault-webs.js";
 import { buildFirstStoreyAnnularVaults } from "./first-storey-annular-vaults.js";
-import { buildOuterFacadeFirstStorey, buildOuterFacadeSecondStorey, buildOuterFacadeThirdStorey, buildOuterFacadeFourthStorey } from "./outer-facade.js";
+import { buildOuterFacadeFirstStorey, buildOuterFacadeSecondStorey, buildOuterFacadeThirdStorey, buildOuterFacadeFourthStorey, buildNorthernOuterEndButtress } from "./outer-facade.js";
 import { buildNorthernRoomOne } from "./northern-room-one.js";
 import { buildNorthernRoomTwo } from "./northern-room-two.js";
 
@@ -956,6 +956,7 @@ function site() {
   buildOuterFacadeThirdStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
   // Storey 4 is the solid north-only attic, carried directly by the Storey 3 crown.
   buildOuterFacadeFourthStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
+  buildNorthernOuterEndButtress(outerWall, mats, OUTER_RECEIVING_DATUM);
   // The source 210° surviving arc faces -Z. The shared outerFacade parent
   // rotates it 180° so the complete outer and middle walls face project north (+Z).
   cavea();
