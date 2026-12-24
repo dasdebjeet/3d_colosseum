@@ -745,295 +745,119 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
 }
 
 
-// Four-storey triangular return at the RIGHT-HAND end of the northern
-// outer façade. Each storey is a separate, properly dressed masonry mass;
-// the four trapezoidal courses meet on continuous horizontal bearing joints.
-// The return starts flush at the façade end and steps outward to the circular
-// base. It is not laid over the face of the existing outer wall.
-export function buildNorthernOuterEndButtress(parent, materials, receivingDatum) {
+// Clean parametric rebuild of the northern outer-wall terminal return.
+// The wall is generated from one shared tapered footprint and split only at
+// the four real storey datums. Its inner face keys to the outside of the
+// existing façade; the plan footprint follows the same elliptical register.
+export function buildNorthernOuterEndWall(parent, materials, receivingDatum) {
   const rx = receivingDatum.rx + 19.5;
   const rz = receivingDatum.ry + 19.5;
   const height = 49.5;
   const extension = 24;
   const depth = WALL_REGISTER.wallDepth;
   const meanRadius = (rx + rz) / 2;
-  // Keep the terminal anchor exactly where it is: the 165-degree datum
-  // with the same 8 cm keyed overlap. Reverse the diagonal sweep so the
-  // return moves to the opposite (right-hand) side of the fixed terminal.
-  const terminalBayEdge = THREE.MathUtils.degToRad(165);
-  const startAngle = terminalBayEdge - 0.08 / meanRadius;
-  const angularSpan = -extension / meanRadius;
-  // Match the real outer-façade datums: lower arcade, second arcade,
-  // third arcade/crown, then the solid attic. Equal 12.375 m bands drifted
-  // away from the existing storey joints and made the return look misaligned.
+  const topAngle = THREE.MathUtils.degToRad(165);
+  const baseAngle = topAngle + extension / meanRadius;
   const storeyBreaks = [0, 12, 24, 37, height];
-  // Reuse the exact exterior-façade masonry recipes: identical source
-  // materials, colour values, procedural grain seeds, bump response and
-  // roughness to the adjoining outer-wall piers and ashlar fields.
-  const stone = createArchitecturalGreyMaterial(materials.tufa, 0x898e89, 83, 0.066, 0.97);
-  const dressedStone = createArchitecturalGreyMaterial(materials.pale, 0x9da19d, 71, 0.052, 0.94);
-  const archivoltStone = createArchitecturalGreyMaterial(materials.brick, 0x777d79, 97, 0.058, 0.98);
-  const joint = new THREE.MeshStandardMaterial({ color: 0x626762, roughness: 1 });
-  const returnWall = new THREE.Group();
-  returnWall.name = "Northern outer wall | integrated four-storey triangular end return";
-  const angleAtHeight = y => startAngle + angularSpan * (1 - y / height);
-  // The return is an exterior buttress: shift its full thickness outward
-  // so its inner broad face keys directly against the outer façade's exterior
-  // face, rather than straddling the wall centreline or projecting into the arena.
+  const wall = new THREE.Group();
+  wall.name = "Northern outer wall | rebuilt four-storey tapered terminal return";
+
+  // Use a single radial offset convention for the complete wall. The inner
+  // broad face is keyed to the exterior edge of the existing façade; the
+  // outer broad face is exactly one wall thickness farther out.
   const pointAt = (angle, radialOffset, y) => [
     (rx + depth + radialOffset) * Math.cos(angle),
     y,
     (rz + depth + radialOffset) * Math.sin(angle)
   ];
-  const addCurve = (name, points, radius, material, parentGroup = returnWall) => {
-    const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)));
-    const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(16, points.length * 2), radius, 6, false), material);
-    mesh.name = name;
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    parentGroup.add(mesh);
-    return mesh;
-  };
+  const angleAtHeight = y => baseAngle + (topAngle - baseAngle) * (y / height);
+  const stone = createArchitecturalGreyMaterial(materials.tufa, 0x898e89, 83, 0.066, 0.97);
+  const dressedStone = createArchitecturalGreyMaterial(materials.pale, 0x9da19d, 71, 0.052, 0.94);
 
-  // The return is a solid end wall, but its two broad faces still carry the
-  // same arcade rhythm as the adjoining façade. Recessed blind arches, dark
-  // archivolts, pale imposts and keystones prevent the triangular mass from
-  // reading as a smooth featureless wedge.
-  const recess = new THREE.MeshStandardMaterial({
-    color: 0x4d5551,
-    roughness: 1,
-    side: THREE.DoubleSide
-  });
-  const facePoint = (side, x, y, extra = 0.055) => {
-    const centreAngle = (startAngle + angleAtHeight(y)) / 2;
-    return pointAt(centreAngle + x / meanRadius, side * (depth / 2 + extra), y);
-  };
-  const addFaceBlock = (name, side, x, y, width, blockHeight, blockDepth, material) => {
-    const centreAngle = (startAngle + angleAtHeight(y)) / 2 + x / meanRadius;
-    const tangent = new THREE.Vector3(-rx * Math.sin(centreAngle), 0, rz * Math.cos(centreAngle)).normalize();
-    const inward = tangent.clone().cross(new THREE.Vector3(0, 1, 0)).normalize();
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, blockHeight, blockDepth), material);
-    mesh.name = name;
-    mesh.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(
-      tangent, new THREE.Vector3(0, 1, 0), inward
-    ));
-    mesh.position.set(...facePoint(side, x, y, 0.11));
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    returnWall.add(mesh);
-    return mesh;
-  };
-  const addBlindArch = (side, storey, centreX, sillY, springY, halfWidth) => {
-    const shape = new THREE.Shape();
-    shape.moveTo(-halfWidth, sillY);
-    shape.lineTo(halfWidth, sillY);
-    shape.lineTo(halfWidth, springY);
-    for (let i = 0; i <= 28; i++) {
-      const theta = i / 28 * Math.PI;
-      shape.lineTo(halfWidth * Math.cos(theta), springY + halfWidth * Math.sin(theta));
-    }
-    shape.closePath();
-
-    const panelGeometry = new THREE.ShapeGeometry(shape, 28);
-    const positions = panelGeometry.attributes.position;
-    for (let i = 0; i < positions.count; i++) {
-      const x = positions.getX(i) + centreX;
-      const y = positions.getY(i);
-      const p = facePoint(side, x, y, 0.065);
-      positions.setXYZ(i, p[0], p[1], p[2]);
-    }
-    positions.needsUpdate = true;
-    panelGeometry.computeVertexNormals();
-    const panel = new THREE.Mesh(panelGeometry, recess);
-    panel.name = `Northern outer return | storey ${storey} | recessed blind arch panel`;
-    panel.castShadow = false;
-    panel.receiveShadow = true;
-    returnWall.add(panel);
-
-    const jambPoints = [];
-    for (let i = 0; i <= 8; i++) {
-      const y = sillY + (springY - sillY) * i / 8;
-      jambPoints.push(facePoint(side, centreX - halfWidth, y, 0.14));
-    }
-    addCurve(`Northern outer return | storey ${storey} | blind-arch left jamb`, jambPoints, 0.085, archivoltStone);
-    addCurve(`Northern outer return | storey ${storey} | blind-arch right jamb`,
-      jambPoints.map((_, i) => facePoint(side, centreX + halfWidth, sillY + (springY - sillY) * i / 8, 0.14)),
-      0.085, archivoltStone);
-
-    const archPoints = [];
-    for (let i = 0; i <= 32; i++) {
-      const theta = Math.PI - i / 32 * Math.PI;
-      archPoints.push(facePoint(side,
-        centreX + halfWidth * Math.cos(theta),
-        springY + halfWidth * Math.sin(theta),
-        0.15));
-    }
-    addCurve(`Northern outer return | storey ${storey} | dressed blind-arch archivolt`,
-      archPoints, 0.115, archivoltStone);
-
-    addFaceBlock(`Northern outer return | storey ${storey} | left arch impost`,
-      side, centreX - halfWidth, springY, 0.42, 0.28, 0.24, dressedStone);
-    addFaceBlock(`Northern outer return | storey ${storey} | right arch impost`,
-      side, centreX + halfWidth, springY, 0.42, 0.28, 0.24, dressedStone);
-    addFaceBlock(`Northern outer return | storey ${storey} | carved arch keystone`,
-      side, centreX, springY + halfWidth - 0.04, 0.44, 0.54, 0.25, dressedStone);
-  };
-
-  // Construct four individual trapezoidal storey masses. The upper and lower
-  // outlines follow one uninterrupted diagonal, while each level has a real
-  // horizontal bearing interface and its own dressed masonry.
+  // Four clean masonry lifts share precisely coincident edges. No independent
+  // angular guesses, overlapping decorative panels, or second wall layers.
   for (let storey = 0; storey < 4; storey++) {
     const y0 = storeyBreaks[storey];
     const y1 = storeyBreaks[storey + 1];
-    const storeyHeight = y1 - y0;
     const a0 = angleAtHeight(y0);
     const a1 = angleAtHeight(y1);
     const vertices = [];
-    for (const radial of [-depth / 2, depth / 2]) {
+    for (const radial of [0, depth]) {
       vertices.push(
-        ...pointAt(startAngle, radial, y0),
-        ...pointAt(startAngle, radial, y1),
+        ...pointAt(baseAngle, radial, y0),
+        ...pointAt(baseAngle, radial, y1),
         ...pointAt(a1, radial, y1),
         ...pointAt(a0, radial, y0)
       );
     }
-    const faces = [
-      0,1,2, 0,2,3,       // first exposed face
-      4,6,5, 4,7,6,       // opposite exposed face
-      0,4,5, 0,5,1,       // vertical façade-end joint
-      3,2,6, 3,6,7,       // sloping end
-      0,3,7, 0,7,4,       // lower bearing
-      1,5,6, 1,6,2        // upper bearing
-    ];
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
-    geometry.setIndex(faces);
+    geometry.setIndex([
+      0,1,2, 0,2,3,
+      4,6,5, 4,7,6,
+      0,4,5, 0,5,1,
+      3,2,6, 3,6,7,
+      0,3,7, 0,7,4,
+      1,5,6, 1,6,2
+    ]);
     geometry.computeVertexNormals();
-    const levelMaterial = stone.clone();
-    levelMaterial.side = THREE.DoubleSide;
-    const mass = new THREE.Mesh(geometry, levelMaterial);
-    mass.name = `Northern outer return | storey ${storey + 1} masonry mass`;
-    mass.castShadow = true;
-    mass.receiveShadow = true;
-    mass.userData = { storey: storey + 1, totalStoreys: 4, baseY: y0, topY: y1 };
-    returnWall.add(mass);
+    const level = new THREE.Mesh(geometry, stone.clone());
+    level.name = `Northern outer return | storey ${storey + 1} | clean tapered masonry lift`;
+    level.castShadow = true;
+    level.receiveShadow = true;
+    level.userData = { storey: storey + 1, baseY: y0, topY: y1 };
+    wall.add(level);
 
-    // Match the terminal wall's arcade language with three lower arches,
-    // three second-storey arches, two third-storey arches and one attic arch.
-    // The opening count reduces with the taper so every recess stays inside
-    // the actual triangular face rather than hanging over its sloping edge.
-    const archCounts = [3, 3, 2, 1];
-    const archSpringY = y0 + storeyHeight * 0.56;
-    const availableWidth = Math.abs(angleAtHeight(archSpringY) - startAngle) * meanRadius;
-    const archWidth = Math.min(2.6, availableWidth * 0.58);
-    const halfArchWidth = archWidth / 2;
-    const archSillY = y0 + Math.min(1.15, storeyHeight * 0.12);
-    const count = archCounts[storey];
-    const centreOffsets = count === 3
-      ? [-availableWidth * 0.29, 0, availableWidth * 0.29]
-      : count === 2
-        ? [-availableWidth * 0.22, availableWidth * 0.22]
-        : [0];
-    for (const side of [-1, 1]) {
-      for (const centreX of centreOffsets) {
-        addBlindArch(side, storey + 1, centreX, archSillY, archSpringY, halfArchWidth);
-      }
-    }
-
-    // Two fine ashlar bed joints per storey on both faces, with staggered
-    // vertical joints. These are shallow, recessed-looking stone joints,
-    // not bright raised stripes.
-    for (const side of [-1, 1]) {
-      const faceOffset = side * (depth / 2 + 0.018);
-      for (const fraction of [0.34, 0.68]) {
-        const y = y0 + storeyHeight * fraction;
-        const a = angleAtHeight(y);
-        addCurve("Northern outer return | recessed horizontal ashlar bed joint",
-          [pointAt(startAngle, faceOffset, y), pointAt((startAngle + a) / 2, faceOffset, y), pointAt(a, faceOffset, y)],
-          0.026, joint);
-      }
-      const perpends = storey % 2 === 0 ? [0.32, 0.68] : [0.48];
-      for (const fraction of perpends) {
-        const y = y0 + storeyHeight * fraction;
-        const a = angleAtHeight(y);
-        addCurve("Northern outer return | staggered ashlar perpend",
-          [pointAt(a, faceOffset, y0 + 0.10), pointAt(a, faceOffset, (y0 + y1) / 2), pointAt(a, faceOffset, y1 - 0.10)],
-          0.022, joint);
-      }
-    }
-
-    // Dressed end quoins and a narrow darker shadow fillet carry the
-    // same pale-support / darker-joint hierarchy as the outer arcade.
-    // Keep these details confined to the exposed return, never laid over
-    // the adjoining outer-wall face.
-    const endFrameA = pointAt(startAngle, depth / 2 + 0.035, y0);
-    const endFrameB = pointAt(startAngle, depth / 2 + 0.035, y1);
-    addCurve("Northern outer return | dressed terminal edge quoin", [
-      endFrameA,
-      pointAt(startAngle, depth / 2 + 0.035, (y0 + y1) / 2),
-      endFrameB
-    ], 0.115, dressedStone);
-
-    // A continuous, restrained projecting stringcourse marks each storey
-    // without breaking the sloping silhouette or making a second wall layer.
+    // A narrow dressed bearing course marks each real storey joint. These
+    // are the only details in this first approval pass; arch and ashlar
+    // detailing will be added only after the plain wall silhouette is right.
     if (storey > 0) {
       const y = y0;
-      const a = angleAtHeight(y);
-      for (const side of [-1, 1]) {
-        const faceOffset = side * (depth / 2 + 0.045);
-        const points = [];
-        for (let i = 0; i <= 24; i++) {
-          const t = i / 24;
-          points.push(pointAt(startAngle + (a - startAngle) * t, faceOffset, y));
-        }
-        addCurve("Northern outer return | storey bearing stringcourse", points, 0.105, dressedStone);
+      const points = [];
+      for (let i = 0; i <= 40; i++) {
+        const t = i / 40;
+        const angle = baseAngle + (a0 - baseAngle) * t;
+        points.push(pointAt(angle, depth + 0.045, y));
       }
+      const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)));
+      const course = new THREE.Mesh(new THREE.TubeGeometry(curve, 64, 0.075, 6, false), dressedStone);
+      course.name = `Northern outer return | storey ${storey + 1} | continuous bearing course`;
+      course.castShadow = true;
+      course.receiveShadow = true;
+      wall.add(course);
     }
   }
 
-  // A subtle darker stone fillet sits immediately below the pale coping,
-  // matching the shadow-line treatment used around the exterior arcade.
-  const filletPoints = [];
-  for (let i = 0; i <= 48; i++) {
-    const t = i / 48;
-    filletPoints.push(pointAt(startAngle + angularSpan * t, 0, height * (1 - t) - 0.18));
-  }
-  addCurve("Northern outer return | sloping attic shadow fillet", filletPoints, 0.045, archivoltStone);
-
-  // One dressed sloping coping, fitted to the diagonal edge of the four
-  // storeys. It is narrow and flush enough to read as the wall's own crown.
+  // A continuous sloping coping makes the diagonal edge read as one wall,
+  // not four stacked independent triangles.
   const copingPoints = [];
   for (let i = 0; i <= 48; i++) {
     const t = i / 48;
     const y = height * (1 - t);
-    copingPoints.push(pointAt(startAngle + angularSpan * t, 0, y));
+    copingPoints.push(pointAt(baseAngle + (topAngle - baseAngle) * t, depth / 2, y));
   }
-  addCurve("Northern outer return | sloping dressed-stone coping", copingPoints, 0.13, dressedStone);
+  const copingCurve = new THREE.CatmullRomCurve3(copingPoints.map(p => new THREE.Vector3(...p)));
+  const coping = new THREE.Mesh(new THREE.TubeGeometry(copingCurve, 72, 0.12, 8, false), dressedStone);
+  coping.name = "Northern outer return | continuous sloping dressed-stone coping";
+  coping.castShadow = true;
+  coping.receiveShadow = true;
+  wall.add(coping);
 
-  // The base bearing follows the receiving ellipse and meets the circular
-  // foundation continuously. A low plinth gives the return the same grounded
-  // masonry language as the outer façade.
-  const plinthPoints = [];
-  for (let i = 0; i <= 48; i++) {
-    const t = i / 48;
-    plinthPoints.push(pointAt(startAngle + angularSpan * t, 0, 0.16));
-  }
-  addCurve("Northern outer return | continuous curved base plinth", plinthPoints, 0.16, dressedStone);
-
-  returnWall.position.y = 0;
-  returnWall.userData = {
+  wall.userData = {
     side: "north",
-    position: "right-hand terminal end at source-local 165-degree datum after outerFacade 180-degree rotation",
-    profile: "four-storey triangular masonry return; four separate trapezoidal masses with continuous diagonal silhouette",
+    face: "outside-facing",
+    placement: "right-hand terminal side of the northern outer façade",
+    profile: "single tapered triangular wall, split into four aligned masonry storeys",
     storeys: 4,
     storeyBreaks,
     height,
-    horizontalExtension: extension,
+    extension,
     wallDepth: depth,
-    terminalStartAngleDegrees: THREE.MathUtils.radToDeg(startAngle),
-    integration: "fixed at the terminal 165-degree outer-façade datum with the original 8 cm structural overlap; full wall thickness shifted outward so the inner broad face keys against the exterior façade face; diagonal sweep reversed to the right-hand side without moving the anchor",
+    topAngleDegrees: 165,
+    baseAngleDegrees: THREE.MathUtils.radToDeg(baseAngle),
+    detailStage: "plain structural wall for placement approval; architectural detailing intentionally deferred",
     southernGeometryChanged: false
   };
-  parent.add(returnWall);
-  return returnWall;
+  parent.add(wall);
+  return wall;
 }
