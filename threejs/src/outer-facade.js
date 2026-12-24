@@ -8,51 +8,12 @@ import { WALL_BAY_ANGLE, WALL_REGISTER } from "./wall-geometry-register.js";
 const SURVIVING_ARC = Object.freeze([165, 375]);
 const STOREY_HEIGHT = 12;
 
-// The bearing course must terminate on the actual tangent end-face planes of
-// the two terminal arcade panels, not on the nominal surviving-arc angles.
-// Bay 3 is the extended terminal panel; the opposite terminal panel retains
-// the shared builder's standard 0.10 m seam allowance.
-function getOuterBearingCourseArc(rx, ry) {
-  const panelEndAngle = (bayIndex, side, extra) => {
-    const centre = bayIndex * WALL_BAY_ANGLE * Math.PI / 180;
-    const tangentRadius = Math.hypot(rx * Math.sin(centre), ry * Math.cos(centre));
-    const span = tangentRadius * WALL_BAY_ANGLE * Math.PI / 180 + extra;
-    const target = side * span / 2;
-    const centrePoint = { x: rx * Math.cos(centre), z: ry * Math.sin(centre) };
-    const tangent = {
-      x: -rx * Math.sin(centre) / tangentRadius,
-      z: ry * Math.cos(centre) / tangentRadius
-    };
-    const projection = angle => {
-      const x = rx * Math.cos(angle) - centrePoint.x;
-      const z = ry * Math.sin(angle) - centrePoint.z;
-      return x * tangent.x + z * tangent.z;
-    };
-    let lo = centre - 0.12;
-    let hi = centre + 0.12;
-    for (let i = 0; i < 64; i++) {
-      const mid = (lo + hi) / 2;
-      if (projection(mid) < target) lo = mid;
-      else hi = mid;
-    }
-    return (lo + hi) / 2;
-  };
-
-  // The surviving arc starts at the left end face of bay 37 and finishes at
-  // the right end face of bay 3 (unwrapped through 360 degrees).
-  const start = panelEndAngle(37, -1, 0.10);
-  const end = panelEndAngle(3, 1, 0.12) + Math.PI * 2;
-  return [start * 180 / Math.PI, end * 180 / Math.PI];
-}
-
 export function buildOuterFacadeFirstStorey(parent, materials, receivingDatum) {
   const rx = receivingDatum.rx + 19.5;
   const ry = receivingDatum.ry + 19.5;
-  const upperCourseArc = getOuterBearingCourseArc(rx, ry);
   const wall = buildInnerWallFirstStorey(parent, materials, rx, ry, {
     name: "Outer wall | monumental first arcade | north-aligned",
     survivingArc: SURVIVING_ARC,
-    upperCourseArc,
     terminalBayIndex: 3,
     terminalBaySpanExtra: 0.12,
     materialStyle: "outer-facade",
@@ -60,8 +21,7 @@ export function buildOuterFacadeFirstStorey(parent, materials, receivingDatum) {
     pierWidth: 2.4,
     restoreFirstStoreyPierBase: true,
     profiledOuterFace: true,
-    continuousBearingCourse: false,
-    terminalBearingCourseEnds: { startBayIndex: 37, startSpanExtra: 0.10, endBayIndex: 3, endSpanExtra: 0.12 },
+    continuousBearingCourse: true,
     springerReveal: 0.02,
     standardOpeningRatio: 0.52,
     storeyLabel: "outer-first-storey"
@@ -73,7 +33,6 @@ export function buildOuterFacadeFirstStorey(parent, materials, receivingDatum) {
 export function buildOuterFacadeSecondStorey(parent, materials, receivingDatum) {
   const rx = receivingDatum.rx + 19.5;
   const ry = receivingDatum.ry + 19.5;
-  const upperCourseArc = getOuterBearingCourseArc(rx, ry);
   const level = new THREE.Group();
   level.name = "Outer wall | monumental second arcade | matching exterior order | north only";
   level.position.y = STOREY_HEIGHT;
@@ -91,7 +50,6 @@ export function buildOuterFacadeSecondStorey(parent, materials, receivingDatum) 
   const arcade = buildInnerWallFirstStorey(level, materials, rx, ry, {
     name: "Outer wall | second-storey exterior arcade",
     survivingArc: SURVIVING_ARC,
-    upperCourseArc,
     terminalBayIndex: 3,
     terminalBaySpanExtra: 0.12,
     materialStyle: "outer-facade",
@@ -100,8 +58,7 @@ export function buildOuterFacadeSecondStorey(parent, materials, receivingDatum) 
     restoreFirstStoreyPierBase: true,
     pierWidth: 2.4,
     profiledOuterFace: true,
-    continuousBearingCourse: false,
-    terminalBearingCourseEnds: { startBayIndex: 37, startSpanExtra: 0.10, endBayIndex: 3, endSpanExtra: 0.12 },
+    continuousBearingCourse: true,
     useStandardArchesAtEntrances: true,
     restoreEntranceIntermediatePiers: true,
     springerReveal: 0.02,
@@ -116,7 +73,6 @@ export function buildOuterFacadeSecondStorey(parent, materials, receivingDatum) 
 export function buildOuterFacadeThirdStorey(parent, materials, receivingDatum) {
   const rx = receivingDatum.rx + 19.5;
   const ry = receivingDatum.ry + 19.5;
-  const upperCourseArc = getOuterBearingCourseArc(rx, ry);
   const level = new THREE.Group();
   level.name = "Outer wall | monumental third arcade | matching exterior order | north only";
   level.position.y = STOREY_HEIGHT * 2;
@@ -133,7 +89,6 @@ export function buildOuterFacadeThirdStorey(parent, materials, receivingDatum) {
   const arcade = buildInnerWallFirstStorey(level, materials, rx, ry, {
     name: "Outer wall | third-storey exterior arcade",
     survivingArc: SURVIVING_ARC,
-    upperCourseArc,
     terminalBayIndex: 3,
     terminalBaySpanExtra: 0.12,
     materialStyle: "outer-facade",
@@ -142,8 +97,7 @@ export function buildOuterFacadeThirdStorey(parent, materials, receivingDatum) {
     restoreFirstStoreyPierBase: true,
     pierWidth: 2.4,
     profiledOuterFace: true,
-    continuousBearingCourse: false,
-    terminalBearingCourseEnds: { startBayIndex: 37, startSpanExtra: 0.10, endBayIndex: 3, endSpanExtra: 0.12 },
+    continuousBearingCourse: true,
     useStandardArchesAtEntrances: true,
     restoreEntranceIntermediatePiers: true,
     springerReveal: 0.02,

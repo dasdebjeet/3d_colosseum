@@ -1141,8 +1141,7 @@ function buildUpperStringcourse(
   survivingArc = null,
   profiledOuterFace = false,
   profiledBothFaces = false,
-  continuousBearingCourse = false,
-  terminalBearingCourseEnds = null
+  continuousBearingCourse = false
 ) {
   // The wall crown is a full-depth bearing course. Use one continuous
   // extruded annular strip for the outer/middle arcades so the upper surface
@@ -1232,16 +1231,7 @@ function buildUpperStringcourse(
       const angle = bay * BAY_ANGLE;
       if (survivingArc && !isWithinSurvivingArc(angle, survivingArc)) continue;
       const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
-      let span = tangentRadius * BAY_ANGLE + 0.12;
-      // Match the two terminal bearing blocks to the exact tangent end-face
-      // planes of the outer arcade's terminal masonry panels. Only these two
-      // blocks receive the panel-specific oversail; the surviving arc remains
-      // open and no continuous annular ring is introduced.
-      if (terminalBearingCourseEnds?.startBayIndex === bay) {
-        span = tangentRadius * BAY_ANGLE + terminalBearingCourseEnds.startSpanExtra;
-      } else if (terminalBearingCourseEnds?.endBayIndex === bay) {
-        span = tangentRadius * BAY_ANGLE + terminalBearingCourseEnds.endSpanExtra;
-      }
+      const span = tangentRadius * BAY_ANGLE + 0.12;
       const frame = ellipseFrame(rx, ry, angle);
       const course = new THREE.Mesh(
         new THREE.BoxGeometry(span, height, WALL_DEPTH + 0.18),
@@ -1629,8 +1619,7 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
     options.upperCourseArc ?? options.survivingArc ?? null,
     options.profiledOuterFace === true,
     options.profiledBothFaces === true,
-    options.continuousBearingCourse === true,
-    options.terminalBearingCourseEnds ?? null
+    options.continuousBearingCourse === true
   );
 }
 
@@ -2154,7 +2143,6 @@ export function buildInnerWallFirstStorey(parent, materials, rx, ry, options = {
       : createInnerWallMaterials(materials);
   buildFirstStoreyArches(group, wallMaterials, rx, ry, {
     survivingArc: options.survivingArc ?? null,
-    upperCourseArc: options.upperCourseArc ?? null,
     storeyLabel: options.storeyLabel ?? "outer-first-storey",
     upperCourseMaterial: wallMaterials.pale,
     archivoltMaterial: options.materialStyle === "outer-facade" ? wallMaterials.pale : wallMaterials.brick,
@@ -2165,7 +2153,6 @@ export function buildInnerWallFirstStorey(parent, materials, rx, ry, options = {
     springerReveal: options.springerReveal,
     terminalBayIndex: options.terminalBayIndex,
     terminalBaySpanExtra: options.terminalBaySpanExtra,
-    terminalBearingCourseEnds: options.terminalBearingCourseEnds ?? null,
     continuousBearingCourse: options.continuousBearingCourse === true,
     useStandardArchesAtEntrances: options.useStandardArchesAtEntrances === true,
     upperCourseHeight: options.upperCourseHeight,
