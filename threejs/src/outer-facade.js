@@ -744,151 +744,109 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   return level;
 }
 
-// Storey 1 of the 30°–60°–90° triangular return at the right-hand
-// southern terminal. This is the lower trapezoidal course of the full
-// four-storey profile: its ground edge follows the same ellipse and centreline
-// as the outer-wall bearing base; its sloping outer edge is reserved for the
-// continuous alignment of storeys 2–4.
+// Storey 1 of the southern triangular return. Its mesh construction follows
+// the proven Room 2 arena-side triangle: a segmented, curved, full-depth
+// triangular shell with explicit face triangles and closed end caps.
 export function buildSouthernOuterTriangleFirstStorey(parent, materials, receivingDatum) {
   const rx = receivingDatum.rx + 19.5;
   const rz = receivingDatum.ry + 19.5;
   const startAngle = THREE.MathUtils.degToRad(375);
-  const storeyHeight = STOREY_HEIGHT;
-  const fullProfileHeight = 49.5;
   const fullExtension = 24.0;
   const depth = WALL_REGISTER.wallDepth;
+  const storeyHeight = STOREY_HEIGHT;
   const meanRadius = (rx + rz) / 2;
   const angularSpan = fullExtension / meanRadius;
   const endAngle = startAngle + angularSpan;
-  const segments = Math.max(64, Math.ceil(Math.abs(angularSpan) / THREE.MathUtils.degToRad(0.25)));
-  const stone = createArchitecturalGreyMaterial(materials.travertine, 0x858b86, 241, 0.055, 0.98);
-  const dressedStone = createArchitecturalGreyMaterial(materials.pale, 0x999e98, 251, 0.045, 0.96);
-  const joint = new THREE.MeshStandardMaterial({ color: 0x555d58, roughness: 1, metalness: 0 });
+  const sampleCount = 16;
+  const masonry = createArchitecturalGreyMaterial(materials.travertine, 0x858b86, 241, 0.055, 0.98);
 
-  const pointAt = (angle, radialOffset, y) => new THREE.Vector3(
-    (rx + radialOffset) * Math.cos(angle),
-    y,
-    (rz + radialOffset) * Math.sin(angle)
-  );
-  const topAt = t => Math.min(storeyHeight, fullProfileHeight * (1 - t));
+  const radialPoint = (angle, offset, y) => {
+    const radial = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle));
+    const centre = new THREE.Vector3(rx * Math.cos(angle), 0, rz * Math.sin(angle))
+      .addScaledVector(radial, offset);
+    centre.y = y;
+    return centre;
+  };
+
   const returnWall = new THREE.Group();
-  returnWall.name = "Outer wall | southern southern triangular return | storey 1";
+  returnWall.name = "Outer wall | southern triangular return | storey 1";
   returnWall.userData = {
     side: "southern",
-    endpoint: "opposite southern terminal of the outer wall",
     sourceEndpointDegrees: 375,
     storey: 1,
     totalStoreys: 4,
-    baseY: 0,
-    topY: storeyHeight,
-    profile: "lower trapezoidal course of a 30°–60°–90° triangular return",
-    wallThickness: depth,
+    shape: "curved right-triangle shell, matching the Room 2 arena-side triangular wall construction",
+    width: fullExtension,
+    height: storeyHeight,
+    thickness: depth,
     baseAlignment: "same elliptical centreline and footprint as the continuous outer-wall bearing base",
-    slopeAlignment: "reserved continuous diagonal for storeys 2–4; no change to the existing outer-wall openings"
+    outerWallOpeningsChanged: false
   };
 
-  // Sample the curved footprint densely so the return follows the ellipse
-  // without faceted edges. The top boundary is level at 12 m beside the
-  // façade, then descends along the 30-degree profile to the ground toe.
   const positions = [];
-  for (const side of [-1, 1]) {
-    const radial = side * depth / 2;
-    for (let i = 0; i <= segments; i++) {
-      const t = i / segments;
-      const angle = startAngle + angularSpan * t;
-      const bottom = pointAt(angle, radial, 0);
-      const top = pointAt(angle, radial, topAt(t));
-      positions.push(bottom.x, bottom.y, bottom.z, top.x, top.y, top.z);
-    }
+  const addTriangle = (a, b, c) => positions.push(
+    a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z
+  );
+
+  for (let i = 0; i < sampleCount; i++) {
+    const t0 = i / sampleCount;
+    const t1 = (i + 1) / sampleCount;
+    const a0 = startAngle + (endAngle - startAngle) * t0;
+    const a1 = startAngle + (endAngle - startAngle) * t1;
+    const y0 = storeyHeight * (1 - t0);
+    const y1 = storeyHeight * (1 - t1);
+    const ob0 = radialPoint(a0, -depth / 2, 0);
+    const ob1 = radialPoint(a1, -depth / 2, 0);
+    const ot0 = radialPoint(a0, -depth / 2, y0);
+    const ot1 = radialPoint(a1, -depth / 2, y1);
+    const ib0 = radialPoint(a0, depth / 2, 0);
+    const ib1 = radialPoint(a1, depth / 2, 0);
+    const it0 = radialPoint(a0, depth / 2, y0);
+    const it1 = radialPoint(a1, depth / 2, y1);
+
+    // Exterior and interior faces, followed by the curved base and sloping top.
+    addTriangle(ob0, ob1, ot1);
+    addTriangle(ob0, ot1, ot0);
+    addTriangle(ib0, it1, ib1);
+    addTriangle(ib0, it0, it1);
+    addTriangle(ob0, ib1, ob1);
+    addTriangle(ob0, ib0, ib1);
+    addTriangle(ot0, ot1, it1);
+    addTriangle(ot0, it1, it0);
   }
-  const indices = [];
-  const row = (segments + 1) * 2;
-  const vertex = (side, i, top = false) => side * row + i * 2 + (top ? 1 : 0);
-  for (let i = 0; i < segments; i++) {
-    const b0 = vertex(0, i), t0 = vertex(0, i, true);
-    const b1 = vertex(0, i + 1), t1 = vertex(0, i + 1, true);
-    const B0 = vertex(1, i), T0 = vertex(1, i, true);
-    const B1 = vertex(1, i + 1), T1 = vertex(1, i + 1, true);
-    indices.push(b0, b1, t1, b0, t1, t0);
-    indices.push(B0, T1, B1, B0, T0, T1);
-    indices.push(t0, t1, T1, t0, T1, T0);
-    indices.push(b0, B0, B1, b0, B1, b1);
-  }
-  // Façade-end cap and the tapered ground toe.
-  indices.push(vertex(0, 0), vertex(0, 0, true), vertex(1, 0, true),
-    vertex(0, 0), vertex(1, 0, true), vertex(1, 0));
-  indices.push(vertex(0, segments), vertex(1, segments),
-    vertex(1, segments, true), vertex(0, segments),
-    vertex(1, segments, true), vertex(0, segments, true));
+
+  // Close the façade junction and the pointed end of the triangular shell.
+  const joinOb = radialPoint(startAngle, -depth / 2, 0);
+  const joinOt = radialPoint(startAngle, -depth / 2, storeyHeight);
+  const joinIb = radialPoint(startAngle, depth / 2, 0);
+  const joinIt = radialPoint(startAngle, depth / 2, storeyHeight);
+  addTriangle(joinOb, joinOt, joinIt);
+  addTriangle(joinOb, joinIt, joinIb);
+
+  const tipOb = radialPoint(endAngle, -depth / 2, 0);
+  const tipIb = radialPoint(endAngle, depth / 2, 0);
+  addTriangle(tipOb, tipIb, radialPoint(endAngle, 0, 0));
+
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-  geometry.setIndex(indices);
   geometry.computeVertexNormals();
-  stone.side = THREE.DoubleSide;
-  const mass = new THREE.Mesh(geometry, stone);
-  mass.name = "Outer wall | southern triangular return | first-storey masonry";
-  mass.castShadow = true;
-  mass.receiveShadow = true;
-  mass.userData = { storey: 1, baseY: 0, topY: storeyHeight, thickness: depth };
-  returnWall.add(mass);
+  geometry.computeBoundingSphere();
 
-  const addCurve = (name, points, radius, material) => {
-    if (points.length < 2) return;
-    const curve = new THREE.CatmullRomCurve3(points);
-    const mesh = new THREE.Mesh(
-      new THREE.TubeGeometry(curve, Math.max(24, points.length * 2), radius, 6, false),
-      material
-    );
-    mesh.name = name;
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    returnWall.add(mesh);
-    return mesh;
+  const mesh = new THREE.Mesh(geometry, masonry);
+  mesh.name = "Outer wall | southern triangular return | first-storey curved masonry";
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  mesh.userData = {
+    side: "southern outer-wall terminal",
+    shape: "right-angled triangular continuation following the curved outer-wall footprint",
+    width: fullExtension,
+    height: storeyHeight,
+    thickness: depth,
+    construction: "same segmented full-depth triangular shell method as Room 2 arena-side triangular walls",
+    base: "curved base follows the existing outer-wall elliptical bearing base",
+    outerWallSideChanged: false
   };
-
-  // Recessed bed joint and staggered perpends on both exposed faces.
-  const bedT = 1 - 6 / fullProfileHeight;
-  for (const side of [-1, 1]) {
-    const faceOffset = side * (depth / 2 + 0.025);
-    const bedPoints = [];
-    for (let i = 0; i <= 36; i++) {
-      const t = bedT * i / 36;
-      bedPoints.push(pointAt(startAngle + angularSpan * t, faceOffset, 6));
-    }
-    addCurve("Outer wall | triangular return | recessed first-storey bed joint",
-      bedPoints, 0.026, joint);
-
-    for (const t of [0.22, 0.48, 0.70]) {
-      const yTop = topAt(t);
-      if (yTop < 0.8) continue;
-      const angle = startAngle + angularSpan * t;
-      addCurve("Outer wall | triangular return | staggered ashlar perpend",
-        [pointAt(angle, faceOffset, 0.22), pointAt(angle, faceOffset, yTop - 0.22)],
-        0.022, joint);
-    }
-
-    // A continuous dressed plinth follows the shared elliptical base edge.
-    const plinthPoints = [];
-    for (let i = 0; i <= 48; i++) {
-      const t = i / 48;
-      plinthPoints.push(pointAt(startAngle + angularSpan * t, faceOffset, 0.16));
-    }
-    addCurve("Outer wall | triangular return | curved first-storey base plinth",
-      plinthPoints, 0.105, dressedStone);
-  }
-
-  // The level top is capped with a continuous stone course; it meets the
-  // existing façade end flush and does not cover or alter any arch opening.
-  const topT = 1 - storeyHeight / fullProfileHeight;
-  const copingPoints = [];
-  for (let i = 0; i <= 48; i++) {
-    const t = topT * i / 48;
-    copingPoints.push(pointAt(startAngle + angularSpan * t, 0, storeyHeight + 0.08));
-  }
-  addCurve("Outer wall | triangular return | first-storey top coping",
-    copingPoints, 0.12, dressedStone);
-
+  returnWall.add(mesh);
   parent.add(returnWall);
   return returnWall;
 }
-
