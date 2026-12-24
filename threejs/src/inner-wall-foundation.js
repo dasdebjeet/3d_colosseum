@@ -1149,7 +1149,11 @@ function buildUpperStringcourse(
   // has no 80-bay box seams, overlaps or patchwork gaps.
   const corniceFrames = [];
   if (continuousBearingCourse) {
-    const courseArc = bearingCourseArc ?? survivingArc;
+    // bearingCourseArc is supplied in radians for the outer arcade extension.
+    // The legacy survivingArc used by the inner wall is expressed in degrees.
+    const courseArc = bearingCourseArc ?? (survivingArc
+      ? survivingArc.map(angle => THREE.MathUtils.degToRad(angle))
+      : null);
     const halfDepth = (WALL_DEPTH + 0.18) / 2;
     const segments = Math.max(320, Math.ceil(WALL_REGISTER.bays * 8 *
       (courseArc ? (courseArc[1] - courseArc[0]) / (Math.PI * 2) : 1)));
