@@ -258,6 +258,136 @@ export function buildNorthernRoomOne(parent, materials, receivingDatum) {
   }
   stairGeometry.dispose();
 
+  // Fine architectural relief: engaged piers, moulded capitals and deep archivolts.
+  // These are surface details only; the existing openings and room footprint stay unchanged.
+  const reliefMaterial = materials.tufa.clone();
+  reliefMaterial.color.set(0xb0b3ad);
+  reliefMaterial.roughness = 0.94;
+
+  function reliefBox(name, rx, ry, angle, faceSign, width, height, depth, y, xOffset = 0) {
+    const tangent = new THREE.Vector3(-rx * Math.sin(angle), 0, ry * Math.cos(angle)).normalize();
+    const inward = new THREE.Vector3(-Math.cos(angle), 0, -Math.sin(angle)).normalize();
+    const geometry = new THREE.BoxGeometry(width, height, depth);
+    geometry.applyMatrix4(new THREE.Matrix4().makeBasis(tangent, up, inward));
+    const centre = point(rx, ry, angle)
+      .addScaledVector(tangent, xOffset)
+      .addScaledVector(inward, faceSign * (WALL_DEPTH / 2 + depth / 2 - 0.018));
+    geometry.translate(centre.x, y, centre.z);
+    geometry.computeVertexNormals();
+    geometry.computeBoundingSphere();
+    const mesh = new THREE.Mesh(geometry, reliefMaterial);
+    mesh.name = name;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    group.add(mesh);
+  }
+
+  function archArchivolt(name, centre, xAxis, faceAxis, faceSign, openingWidth, spring, rise) {
+    const outerHalf = openingWidth / 2 + 0.22;
+    const outerSpring = spring + 0.18;
+    const outerRise = rise + 0.18;
+    const shape = new THREE.Shape();
+    shape.moveTo(-outerHalf, 0);
+    shape.lineTo(-outerHalf, outerSpring);
+    for (let step = 0; step <= 40; step++) {
+      const a = Math.PI - step * Math.PI / 40;
+      shape.lineTo(outerHalf * Math.cos(a), outerSpring + outerRise * Math.sin(a));
+    }
+    shape.lineTo(outerHalf, 0);
+    shape.closePath();
+
+    const innerHalf = openingWidth / 2 + 0.025;
+    const opening = new THREE.Path();
+    opening.moveTo(-innerHalf, 0);
+    opening.lineTo(-innerHalf, spring);
+    for (let step = 0; step <= 40; step++) {
+      const a = Math.PI - step * Math.PI / 40;
+      opening.lineTo(innerHalf * Math.cos(a), spring + rise * Math.sin(a));
+    }
+    opening.lineTo(innerHalf, 0);
+    opening.closePath();
+    shape.holes.push(opening);
+
+    const depth = 0.10;
+    const geometry = new THREE.ExtrudeGeometry(shape, {
+      depth, bevelEnabled: false, curveSegments: 40, steps: 1
+    });
+    geometry.translate(0, BASE_Y, -depth / 2);
+    geometry.applyMatrix4(new THREE.Matrix4().makeBasis(xAxis, up, faceAxis));
+    const frameCentre = centre.clone().addScaledVector(faceAxis,
+      faceSign * (WALL_DEPTH / 2 + depth / 2 - 0.012));
+    geometry.translate(frameCentre.x, 0, frameCentre.z);
+    geometry.computeVertexNormals();
+    geometry.computeBoundingSphere();
+    const mesh = new THREE.Mesh(geometry, reliefMaterial);
+    mesh.name = name;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    group.add(mesh);
+  }
+
+  // Both faces of every long-side doorway receive a projecting archivolt.
+  for (let i = 0; i < BAY_COUNT; i++) {
+    const angle = angles[i];
+    const profile = getFirstStoreySmallPassageArchProfile(
+      outerRx, outerRy, angle,
+      { standardOpeningRatio: 0.52, continuousBearingCourse: true }
+    );
+    const tangent = new THREE.Vector3(-Math.sin(angle), 0, Math.cos(angle)).normalize();
+    const inward = new THREE.Vector3(-Math.cos(angle), 0, -Math.sin(angle)).normalize();
+    const spring = profile.springY - 1.0;
+    for (const [faceName, rx, ry, faceSign] of [
+      ["outer", outerFaceRx, outerFaceRy, -1],
+      ["inner", innerFaceRx, innerFaceRy, 1]
+    ]) {
+      archArchivolt(`Room 1 | ${faceName} doorway ${i + 1} | projecting archivolt`,
+        point(rx, ry, angle), tangent, inward, faceSign,
+        profile.openingWidth, spring, profile.rise);
+    }
+  }
+
+  // The two end entrances receive matching deep stone surrounds on both faces.
+  for (const [endName, angle] of [["left", firstEdge], ["right", lastEdge]]) {
+    const profile = getFirstStoreySmallPassageArchProfile(
+      outerRx, outerRy, angle,
+      { standardOpeningRatio: 0.52, continuousBearingCourse: true }
+    );
+    const radial = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle)).normalize();
+    const tangent = new THREE.Vector3(-Math.sin(angle), 0, Math.cos(angle)).normalize();
+    const centre = point(centreRx, centreRy, angle);
+    for (const faceSign of [-1, 1]) {
+      archArchivolt(`Room 1 | ${endName} entrance | projecting archivolt | face ${faceSign}`,
+        centre, radial, tangent, faceSign,
+        profile.openingWidth, profile.springY - 1.0, profile.rise);
+    }
+  }
+
+  // Recessed-looking structural rhythm: engaged piers at every bay division,
+  // with projecting bases/capitals and a continuous upper cornice course.
+  for (const [faceName, rx, ry, faceSign] of [
+    ["outer", outerFaceRx, outerFaceRy, -1],
+    ["inner", innerFaceRx, innerFaceRy, 1]
+  ]) {
+    for (let boundary = 0; boundary <= BAY_COUNT; boundary++) {
+      const angle = firstEdge + (lastEdge - firstEdge) * boundary / BAY_COUNT;
+      reliefBox(`Room 1 | ${faceName} face | engaged pier ${boundary + 1}`,
+        rx, ry, angle, faceSign, 0.42, WALL_HEIGHT - 0.62, 0.16,
+        BASE_Y + WALL_HEIGHT / 2, 0);
+      reliefBox(`Room 1 | ${faceName} face | pier base ${boundary + 1}`,
+        rx, ry, angle, faceSign, 0.62, 0.34, 0.22, BASE_Y + 0.22, 0);
+      reliefBox(`Room 1 | ${faceName} face | pier capital ${boundary + 1}`,
+        rx, ry, angle, faceSign, 0.66, 0.42, 0.24, BASE_Y + WALL_HEIGHT - 0.34, 0);
+    }
+    for (let bay = 0; bay < BAY_COUNT; bay++) {
+      const angle = angles[bay];
+      const p0 = point(rx, ry, firstEdge + (lastEdge - firstEdge) * bay / BAY_COUNT);
+      const p1 = point(rx, ry, firstEdge + (lastEdge - firstEdge) * (bay + 1) / BAY_COUNT);
+      reliefBox(`Room 1 | ${faceName} face | upper cornice course ${bay + 1}`,
+        rx, ry, angle, faceSign, p0.distanceTo(p1) + 0.12, 0.34, 0.18,
+        BASE_Y + WALL_HEIGHT - 0.22, 0);
+    }
+  }
+
   // Merge all four faces into one mesh: no separately placed arch blocks,
   // detached jambs, piers, partitions, or bay-by-bay wall objects.
   const continuousWalls = mergeGeometries(wallGeometries, false);
