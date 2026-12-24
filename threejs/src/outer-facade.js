@@ -762,9 +762,9 @@ export function buildSouthernOuterTriangleSecondStorey(parent, materials, receiv
   const sampleCount = 32;
   const masonry = createArchitecturalGreyMaterial(materials.travertine, 0x858b86, 241, 0.055, 0.98);
   const radialPoint = (angle, offset, y) => {
-    const radial = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle));
-    const point = new THREE.Vector3(rx * Math.cos(angle), 0, rz * Math.sin(angle))
-      .addScaledVector(radial, offset);
+    const normal = new THREE.Vector3(Math.cos(angle) / rx, 0, Math.sin(angle) / rz).normalize();
+     const point = new THREE.Vector3(rx * Math.cos(angle), 0, rz * Math.sin(angle))
+       .addScaledVector(normal, offset);
     point.y = y;
     return point;
   };
@@ -847,9 +847,9 @@ export function buildSouthernOuterTriangleThirdStorey(parent, materials, receivi
   const sampleCount = 32;
   const masonry = createArchitecturalGreyMaterial(materials.travertine, 0x858b86, 241, 0.055, 0.98);
   const radialPoint = (angle, offset, y) => {
-    const radial = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle));
-    const point = new THREE.Vector3(rx * Math.cos(angle), 0, rz * Math.sin(angle))
-      .addScaledVector(radial, offset);
+    const normal = new THREE.Vector3(Math.cos(angle) / rx, 0, Math.sin(angle) / rz).normalize();
+     const point = new THREE.Vector3(rx * Math.cos(angle), 0, rz * Math.sin(angle))
+       .addScaledVector(normal, offset);
     point.y = y;
     return point;
   };
@@ -928,9 +928,9 @@ export function buildSouthernOuterTriangleFourthStorey(parent, materials, receiv
   const sampleCount = 32;
   const masonry = createArchitecturalGreyMaterial(materials.travertine, 0x858b86, 241, 0.055, 0.98);
   const radialPoint = (angle, offset, y) => {
-    const radial = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle));
-    const point = new THREE.Vector3(rx * Math.cos(angle), 0, rz * Math.sin(angle))
-      .addScaledVector(radial, offset);
+    const normal = new THREE.Vector3(Math.cos(angle) / rx, 0, Math.sin(angle) / rz).normalize();
+     const point = new THREE.Vector3(rx * Math.cos(angle), 0, rz * Math.sin(angle))
+       .addScaledVector(normal, offset);
     point.y = y;
     return point;
   };
@@ -994,8 +994,8 @@ export function buildSouthernOuterTriangleFourthStorey(parent, materials, receiv
 }
 
 // Storey 1 is the bottom 12 m slice of one continuous four-storey
-// 20°–70°–90° southern triangular return. The complete profile is 48 m high:
-// 90° at the outer-wall junction, 60° at the far end of the base, and 30° at
+// 20°–70°–90° southern triangular return. The complete profile is 49.5 m high:
+// 90° at the outer-wall junction, 70° at the far end of the base, and 20° at
 // the apex. Each storey is clipped from this same global slope so the four
 // levels will meet without changing the overall triangular silhouette.
 export function buildSouthernOuterTriangleFirstStorey(parent, materials, receivingDatum) {
@@ -1013,9 +1013,9 @@ export function buildSouthernOuterTriangleFirstStorey(parent, materials, receivi
   const masonry = createArchitecturalGreyMaterial(materials.travertine, 0x858b86, 241, 0.055, 0.98);
 
   const radialPoint = (angle, offset, y) => {
-    const radial = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle));
-    const centre = new THREE.Vector3(rx * Math.cos(angle), 0, rz * Math.sin(angle))
-      .addScaledVector(radial, offset);
+    const normal = new THREE.Vector3(Math.cos(angle) / rx, 0, Math.sin(angle) / rz).normalize();
+     const centre = new THREE.Vector3(rx * Math.cos(angle), 0, rz * Math.sin(angle))
+       .addScaledVector(normal, offset);
     centre.y = y;
     return centre;
   };
@@ -1034,7 +1034,7 @@ export function buildSouthernOuterTriangleFirstStorey(parent, materials, receivi
     storeyHeight,
     storeyOneTopRun: fullExtension * (1 - storeyHeight / totalHeight),
     thickness: depth,
-    baseAlignment: "same elliptical centreline and footprint as the continuous outer-wall bearing base",
+    baseAlignment: "same elliptical centreline and true ellipse-normal thickness offsets as the outer-wall bearing shell",
     outerWallOpeningsChanged: false
   };
 
