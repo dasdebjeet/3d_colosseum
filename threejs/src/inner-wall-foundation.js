@@ -1141,18 +1141,20 @@ function buildUpperStringcourse(
   survivingArc = null,
   profiledOuterFace = false,
   profiledBothFaces = false,
-  continuousBearingCourse = false
+  continuousBearingCourse = false,
+  bearingCourseArc = null
 ) {
   // The wall crown is a full-depth bearing course. Use one continuous
   // extruded annular strip for the outer/middle arcades so the upper surface
   // has no 80-bay box seams, overlaps or patchwork gaps.
   const corniceFrames = [];
   if (continuousBearingCourse) {
+    const courseArc = bearingCourseArc ?? survivingArc;
     const halfDepth = (WALL_DEPTH + 0.18) / 2;
     const segments = Math.max(320, Math.ceil(WALL_REGISTER.bays * 8 *
-      ((survivingArc ? survivingArc[1] - survivingArc[0] : 360) / 360)));
-    const start = THREE.MathUtils.degToRad(survivingArc?.[0] ?? 0);
-    const end = THREE.MathUtils.degToRad(survivingArc?.[1] ?? 360);
+      ((courseArc ? courseArc[1] - courseArc[0] : 360) / 360)));
+    const start = courseArc?.[0] ?? 0;
+    const end = courseArc?.[1] ?? Math.PI * 2;
     const pointAt = (angle, offset) => {
       const frame = ellipseFrame(rx, ry, angle);
       return [frame.point.x + frame.normal.x * offset,
@@ -1164,7 +1166,7 @@ function buildUpperStringcourse(
       const [x, z] = pointAt(angle, halfDepth);
       if (i === 0) shape.moveTo(x, z); else shape.lineTo(x, z);
     }
-    if (survivingArc) {
+    if (courseArc) {
       for (let i = segments; i >= 0; i--) {
         const angle = start + (end - start) * i / segments;
         const [x, z] = pointAt(angle, -halfDepth);
@@ -1211,7 +1213,7 @@ function buildUpperStringcourse(
       type: "continuous annular travertine crown bearing course",
       height,
       radialDepth: WALL_DEPTH + 0.18,
-      survivingArcDegrees: survivingArc ?? [0, 360],
+      survivingArcRadians: courseArc ?? [0, Math.PI * 2],
       construction: "single closed extruded bearing strip with uninterrupted top surface and radial end faces"
     };
     group.add(course);
@@ -1619,7 +1621,8 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
     options.upperCourseArc ?? options.survivingArc ?? null,
     options.profiledOuterFace === true,
     options.profiledBothFaces === true,
-    options.continuousBearingCourse === true
+    options.continuousBearingCourse === true,
+    options.bearingCourseArc ?? null
   );
 }
 
@@ -2154,6 +2157,7 @@ export function buildInnerWallFirstStorey(parent, materials, rx, ry, options = {
     terminalBayIndex: options.terminalBayIndex,
     terminalBaySpanExtra: options.terminalBaySpanExtra,
     continuousBearingCourse: options.continuousBearingCourse === true,
+    bearingCourseArc: options.bearingCourseArc ?? null,
     useStandardArchesAtEntrances: options.useStandardArchesAtEntrances === true,
     upperCourseHeight: options.upperCourseHeight,
     upperCourseOnTop: options.upperCourseOnTop === true

@@ -6,11 +6,48 @@ import { WALL_BAY_ANGLE, WALL_REGISTER } from "./wall-geometry-register.js";
 // The source 210-degree arc is rotated by the outerFacade parent so it faces
 // project north (+Z); the southern loss sector remains excluded.
 const SURVIVING_ARC = Object.freeze([165, 375]);
+
 const STOREY_HEIGHT = 12;
+
+// Extend only the three outer-arcade crown bearing courses to the actual
+// tangent end-face planes of their terminal masonry panels. The arc remains
+// open across the southern loss sector; it is not a closed 360-degree ring.
+function getOuterBearingCourseArc(rx, ry) {
+  const panelEndAngle = (bayIndex, side, extra) => {
+    const centre = bayIndex * WALL_BAY_ANGLE;
+    const tangentRadius = Math.hypot(rx * Math.sin(centre), ry * Math.cos(centre));
+    const span = tangentRadius * WALL_BAY_ANGLE + extra;
+    const target = side * span / 2;
+    const centrePoint = { x: rx * Math.cos(centre), z: ry * Math.sin(centre) };
+    const tangent = {
+      x: -rx * Math.sin(centre) / tangentRadius,
+      z: ry * Math.cos(centre) / tangentRadius
+    };
+    const projection = angle => {
+      const x = rx * Math.cos(angle) - centrePoint.x;
+      const z = ry * Math.sin(angle) - centrePoint.z;
+      return x * tangent.x + z * tangent.z;
+    };
+    let lo = centre - 0.12;
+    let hi = centre + 0.12;
+    for (let i = 0; i < 64; i++) {
+      const mid = (lo + hi) / 2;
+      if (projection(mid) < target) lo = mid;
+      else hi = mid;
+    }
+    return (lo + hi) / 2;
+  };
+
+  // Bay 37 is the start terminal; bay 3 is the end terminal after the seam.
+  const start = panelEndAngle(37, -1, 0.12);
+  const end = panelEndAngle(3, 1, 0.12) + Math.PI * 2;
+  return [start, end];
+}
 
 export function buildOuterFacadeFirstStorey(parent, materials, receivingDatum) {
   const rx = receivingDatum.rx + 19.5;
   const ry = receivingDatum.ry + 19.5;
+  const bearingCourseArc = getOuterBearingCourseArc(rx, ry);
   const wall = buildInnerWallFirstStorey(parent, materials, rx, ry, {
     name: "Outer wall | monumental first arcade | north-aligned",
     survivingArc: SURVIVING_ARC,
@@ -24,7 +61,8 @@ export function buildOuterFacadeFirstStorey(parent, materials, receivingDatum) {
     continuousBearingCourse: true,
     springerReveal: 0.02,
     standardOpeningRatio: 0.52,
-    storeyLabel: "outer-first-storey"
+    storeyLabel: "outer-first-storey",
+    bearingCourseArc
   });
   wall.userData.orientationCorrection = "inherits 180-degree outerFacade parent rotation; complete 210-degree arc faces project north (+Z)";
   return wall;
@@ -33,6 +71,7 @@ export function buildOuterFacadeFirstStorey(parent, materials, receivingDatum) {
 export function buildOuterFacadeSecondStorey(parent, materials, receivingDatum) {
   const rx = receivingDatum.rx + 19.5;
   const ry = receivingDatum.ry + 19.5;
+  const bearingCourseArc = getOuterBearingCourseArc(rx, ry);
   const level = new THREE.Group();
   level.name = "Outer wall | monumental second arcade | matching exterior order | north only";
   level.position.y = STOREY_HEIGHT;
@@ -63,7 +102,8 @@ export function buildOuterFacadeSecondStorey(parent, materials, receivingDatum) 
     restoreEntranceIntermediatePiers: true,
     springerReveal: 0.02,
     standardOpeningRatio: 0.52,
-    storeyLabel: "outer-second-storey"
+    storeyLabel: "outer-second-storey",
+    bearingCourseArc
   });
   arcade.userData.stage = "storey 2";
   arcade.userData.architecturalOrder = "matches outer first-storey Tuscan/Doric engaged-pier treatment";
@@ -73,6 +113,7 @@ export function buildOuterFacadeSecondStorey(parent, materials, receivingDatum) 
 export function buildOuterFacadeThirdStorey(parent, materials, receivingDatum) {
   const rx = receivingDatum.rx + 19.5;
   const ry = receivingDatum.ry + 19.5;
+  const bearingCourseArc = getOuterBearingCourseArc(rx, ry);
   const level = new THREE.Group();
   level.name = "Outer wall | monumental third arcade | matching exterior order | north only";
   level.position.y = STOREY_HEIGHT * 2;
@@ -102,7 +143,8 @@ export function buildOuterFacadeThirdStorey(parent, materials, receivingDatum) {
     restoreEntranceIntermediatePiers: true,
     springerReveal: 0.02,
     standardOpeningRatio: 0.52,
-    storeyLabel: "outer-third-storey"
+    storeyLabel: "outer-third-storey",
+    bearingCourseArc
   });
   arcade.userData.stage = "storey 3";
   arcade.userData.architecturalOrder = "Corinthian third exterior order, distinct from the lower-storey orders";
