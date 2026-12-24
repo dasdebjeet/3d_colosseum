@@ -155,51 +155,56 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
   endWall("left", firstEdge);
   endWall("right", lastEdge);
 
-  // Add one full-size triangular wall section after the seven-wall run at
-  // each end of Room 2. Each uses the same end-wall width, height and
-  // thickness, but has a right-triangle profile.
-  function endTriangleWall(name, angle, side) {
-    const radial = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle)).normalize();
-    const tangent = new THREE.Vector3(-Math.sin(angle), 0, Math.cos(angle)).normalize();
-    const halfWidth = roomDepth / 2 + 0.06;
+  // Add exactly two triangular sections to the arena-facing long wall only.
+  // They continue that side wall beyond its first and seventh sections;
+  // nothing is added on the outer-wall-facing side or at the doorways.
+  function arenaSideTriangle(name, angle, atStart) {
+    const rx = innerFaceRx;
+    const ry = innerFaceRy;
+    const tangent = new THREE.Vector3(-rx * Math.sin(angle), 0, ry * Math.cos(angle)).normalize();
+    const inward = new THREE.Vector3(-Math.cos(angle), 0, -Math.sin(angle)).normalize();
+    const bayStart = point(rx, ry, angleAt(0));
+    const bayEnd = point(rx, ry, angleAt(1 / BAY_COUNT));
+    const sectionWidth = bayStart.distanceTo(bayEnd) + 0.08;
     const shape = new THREE.Shape();
-    if (side === 'left') {
-      shape.moveTo(-halfWidth, 0);
-      shape.lineTo(halfWidth, 0);
-      shape.lineTo(-halfWidth, WALL_HEIGHT);
+    if (atStart) {
+      shape.moveTo(0, 0);
+      shape.lineTo(-sectionWidth, 0);
+      shape.lineTo(0, WALL_HEIGHT);
     } else {
-      shape.moveTo(-halfWidth, 0);
-      shape.lineTo(halfWidth, 0);
-      shape.lineTo(halfWidth, WALL_HEIGHT);
+      shape.moveTo(0, 0);
+      shape.lineTo(sectionWidth, 0);
+      shape.lineTo(0, WALL_HEIGHT);
     }
     shape.closePath();
     const geometry = new THREE.ExtrudeGeometry(shape, {
       depth: WALL_DEPTH, bevelEnabled: false, curveSegments: 1, steps: 1
     });
-    geometry.translate(0, BASE_Y, -WALL_DEPTH / 2);
-    geometry.applyMatrix4(new THREE.Matrix4().makeBasis(radial, up, tangent));
-    const centre = point(centreRx, centreRy, angle);
-    geometry.translate(centre.x, 0, centre.z);
+    geometry.translate(0, BASE_Y, 0);
+    geometry.applyMatrix4(new THREE.Matrix4().makeBasis(tangent, up, inward));
+    const anchor = point(rx, ry, angle);
+    geometry.translate(anchor.x, 0, anchor.z);
     geometry.computeVertexNormals();
     geometry.computeBoundingSphere();
     const mesh = new THREE.Mesh(geometry, masonry);
-    mesh.name = 'Room 2 | ' + name + ' | triangular 8th wall section';
+    mesh.name = 'Room 2 | arena-side ' + name + ' | triangular 8th wall section';
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     mesh.userData = {
-      side: 'north only',
+      side: 'arena-facing long wall only',
       shape: 'right-angled triangular wall section',
-      width: 'same as Room 2 end-wall span',
+      width: sectionWidth,
       height: WALL_HEIGHT,
       thickness: WALL_DEPTH,
-      base: 'rests directly on Room 2 base at Room 1 roof level',
-      construction: 'additional full-size wall section after the existing seven-wall run',
+      base: 'rests on Room 2 base at Room 1 roof level',
+      construction: 'extends the arena-facing side wall beyond its existing seven sections',
+      outerWallSideChanged: false,
       southernGeometryChanged: false
     };
     group.add(mesh);
   }
-  endTriangleWall('left end', firstEdge, 'left');
-  endTriangleWall('right end', lastEdge, 'right');
+  arenaSideTriangle('first end', firstEdge, true);
+  arenaSideTriangle('last end', lastEdge, false);
 
   // Room 1's continuous roof is Room 2's floor; add only the new top cap.
   const roofShape = new THREE.Shape();
@@ -246,7 +251,7 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
     endEntrances: 2,
     endEntranceShape: "arched, matching Room 1",
     triangularEndWallSections: 2,
-    triangularWalls: "two full-size right-triangle wall sections after the seven-wall run; same width, height and thickness as the end wall",
+    triangularWalls: "two full-size right-triangle sections extending only the arena-facing long wall, one beyond each end of its seven sections",
     southernGeometryChanged: false
   };
   return group;
