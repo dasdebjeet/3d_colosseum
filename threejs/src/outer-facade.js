@@ -744,6 +744,91 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   return level;
 }
 
+// Storey 2 is the 12–24 m slice of the shared global triangular profile.
+
+export function buildSouthernOuterTriangleSecondStorey(parent, materials, receivingDatum) {
+  const rx = receivingDatum.rx + 19.5;
+  const rz = receivingDatum.ry + 19.5;
+  const startAngle = THREE.MathUtils.degToRad(375);
+  const totalHeight = STOREY_HEIGHT * 4;
+  const fullExtension = totalHeight / Math.tan(THREE.MathUtils.degToRad(60));
+  const depth = WALL_REGISTER.wallDepth;
+  const baseY = STOREY_HEIGHT;
+  const storeyTop = STOREY_HEIGHT * 2;
+  const lastT = 1 - baseY / totalHeight;
+  const meanRadius = (rx + rz) / 2;
+  const angularSpan = fullExtension / meanRadius;
+  const endAngle = startAngle + angularSpan;
+  const sampleCount = 32;
+  const masonry = createArchitecturalGreyMaterial(materials.travertine, 0x858b86, 241, 0.055, 0.98);
+  const radialPoint = (angle, offset, y) => {
+    const radial = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle));
+    const point = new THREE.Vector3(rx * Math.cos(angle), 0, rz * Math.sin(angle))
+      .addScaledVector(radial, offset);
+    point.y = y;
+    return point;
+  };
+  const group = new THREE.Group();
+  group.name = "Outer wall | southern triangular return | storey 2";
+  group.userData = {
+    side: "southern", sourceEndpointDegrees: 375, storey: 2, totalStoreys: 4,
+    shape: "12–24 m slice of one continuous 30-60-90 curved triangular return",
+    triangleAngles: { apex: 30, farBase: 60, wallJunctionBase: 90 },
+    totalTriangleHeight: totalHeight, totalTriangleBase: fullExtension,
+    storeyHeight: STOREY_HEIGHT, storeyTwoBaseY: baseY,
+    storeyTwoEndRun: fullExtension * lastT, thickness: depth,
+    baseAlignment: "same ellipse and global slope as Storey 1",
+    outerWallOpeningsChanged: false
+  };
+  const positions = [];
+  const tri = (a, b, d) => positions.push(a.x,a.y,a.z,b.x,b.y,b.z,d.x,d.y,d.z);
+  for (let i = 0; i < sampleCount; i++) {
+    const t0 = lastT * i / sampleCount;
+    const t1 = lastT * (i + 1) / sampleCount;
+    const a0 = startAngle + (endAngle - startAngle) * t0;
+    const a1 = startAngle + (endAngle - startAngle) * t1;
+    const h0 = Math.min(storeyTop, totalHeight * (1 - t0));
+    const h1 = Math.min(storeyTop, totalHeight * (1 - t1));
+    const ob0 = radialPoint(a0,-depth/2,baseY), ob1 = radialPoint(a1,-depth/2,baseY);
+    const ot0 = radialPoint(a0,-depth/2,h0), ot1 = radialPoint(a1,-depth/2,h1);
+    const ib0 = radialPoint(a0,depth/2,baseY), ib1 = radialPoint(a1,depth/2,baseY);
+    const it0 = radialPoint(a0,depth/2,h0), it1 = radialPoint(a1,depth/2,h1);
+    tri(ob0,ob1,ot1); tri(ob0,ot1,ot0);
+    tri(ib0,it1,ib1); tri(ib0,it0,it1);
+    tri(ob0,ib1,ob1); tri(ob0,ib0,ib1);
+    tri(ot0,ot1,it1); tri(ot0,it1,it0);
+  }
+  const jo = radialPoint(startAngle,-depth/2,baseY);
+  const jt = radialPoint(startAngle,-depth/2,storeyTop);
+  const ji = radialPoint(startAngle,depth/2,baseY);
+  const jit = radialPoint(startAngle,depth/2,storeyTop);
+  tri(jo,jt,jit); tri(jo,jit,ji);
+  const tipAngle = startAngle + (endAngle - startAngle) * lastT;
+  const tipO = radialPoint(tipAngle,-depth/2,baseY);
+  const tipI = radialPoint(tipAngle,depth/2,baseY);
+  tri(tipO,tipI,radialPoint(tipAngle,0,baseY));
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
+  geometry.computeVertexNormals();
+  geometry.computeBoundingSphere();
+  const mesh = new THREE.Mesh(geometry,masonry);
+  mesh.name = "Outer wall | southern triangular return | second-storey curved masonry";
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  mesh.userData = {
+    side: "southern outer-wall terminal",
+    shape: "second-storey slice of the shared four-storey 30-60-90 triangular profile",
+    triangleAngles: { apex: 30, farBase: 60, wallJunctionBase: 90 },
+    width: fullExtension * lastT, baseY, height: STOREY_HEIGHT,
+    totalTriangleHeight: totalHeight, thickness: depth,
+    construction: "full-depth curved masonry shell sharing Storey 1 ellipse and global hypotenuse",
+    outerWallSideChanged: false
+  };
+  group.add(mesh);
+  parent.add(group);
+  return group;
+}
+
 // Storey 1 is the bottom 12 m slice of one continuous four-storey
 // 30°–60°–90° southern triangular return. The complete profile is 48 m high:
 // 90° at the outer-wall junction, 60° at the far end of the base, and 30° at
