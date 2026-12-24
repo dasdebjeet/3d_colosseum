@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { buildInnerWallFirstStorey, createMiddleWallFootingMaterial, createMiddleWallPavingMaterial, createArchitecturalGreyMaterial } from "./inner-wall-foundation.js";
+import { buildInnerWallFirstStorey, createMiddleWallFootingMaterial, createMiddleWallPavingMaterial } from "./inner-wall-foundation.js";
 import { DOORWAY_AXES, WALL_REGISTER, WALL_BAY_ANGLE, isInSouthernLossSector } from "./wall-geometry-register.js";
 import { getFirstStoreyCardinalEntranceArchProfile, getFirstStoreySmallPassageArchProfile } from "./inner-wall-foundation.js";
 
@@ -330,66 +330,6 @@ function buildRadialPassageThresholds(middleWallGroup, materials, receivingDatum
 }
 
 
-function addFirstStoreyTerminalDoorwayTriangle(group, materials, rx, ry) {
-  // The retained 162-degree inner-to-middle vault is at the flat terminal
-  // end. Add one masonry triangle beside that first-storey middle-wall arch,
-  // on the increasing-angle side (the side beyond the vault).
-  const axis = THREE.MathUtils.degToRad(162);
-  const profile = getFirstStoreySmallPassageArchProfile(rx, ry, axis, {
-    standardOpeningRatio: 0.64,
-    continuousBearingCourse: true
-  });
-  const baseY = profile.panelBottomY;
-  const height = profile.springY - baseY + profile.rise;
-  const triangleWidth = profile.openingWidth * 0.5;
-  const framePoint = new THREE.Vector3(rx * Math.cos(axis), 0, ry * Math.sin(axis));
-  const normal = new THREE.Vector3(Math.cos(axis) / rx, 0, Math.sin(axis) / ry).normalize();
-  const tangent = new THREE.Vector3(-rx * Math.sin(axis), 0, ry * Math.cos(axis)).normalize();
-  const inward = tangent.clone().cross(new THREE.Vector3(0, 1, 0)).normalize();
-
-  // Place the triangle at the FAR/end side of the doorway after the
-  // new vault, rather than at the near/start side. Its vertical leg sits
-  // against the terminal jamb; the base rests on the existing ring-base
-  // course and the hypotenuse slopes away from that jamb into the opening.
-  const shape = new THREE.Shape();
-  const jambX = -profile.openingWidth / 2;
-  shape.moveTo(jambX, 0);
-  shape.lineTo(jambX, height);
-  shape.lineTo(jambX + triangleWidth, 0);
-  shape.closePath();
-  const geometry = new THREE.ExtrudeGeometry(shape, {
-    depth: WALL_REGISTER.wallDepth,
-    bevelEnabled: false,
-    steps: 1
-  });
-  const material = createArchitecturalGreyMaterial(
-    materials.tufa, 0x858b86, 127, 0.072, 0.98
-  );
-  const triangle = new THREE.Mesh(geometry, material);
-  const basis = new THREE.Matrix4().makeBasis(
-    tangent, new THREE.Vector3(0, 1, 0), inward
-  );
-  triangle.quaternion.setFromRotationMatrix(basis);
-  triangle.position.copy(framePoint).addScaledVector(normal, WALL_REGISTER.wallDepth / 2);
-  triangle.position.y = baseY;
-  triangle.name = "Middle wall | first-storey terminal doorway | right-triangle side infill";
-  triangle.castShadow = true;
-  triangle.receiveShadow = true;
-  triangle.userData = {
-    type: "single full-depth right-angled masonry triangle",
-    storey: 1,
-    doorwayAxisDegrees: 162,
-    attachment: "inside one side of the 162-degree first-storey middle-wall doorway, at the flat terminal end",
-    baseY,
-    height,
-    width: triangleWidth,
-    widthRatioToDoorway: 0.5,
-    rightAngle: "lower corner at the far/end doorway-side vertical leg, within the clear opening",
-    hypotenuse: "slopes down and away from the far/end doorway jamb",
-    base: "rests on the existing continuous ring-base course"
-  };
-  group.add(triangle);
-}
 
 export function buildIntermediateArcade(parent, materials, receivingDatum) {
   const group = new THREE.Group();
@@ -478,7 +418,6 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
     columnLabel: "Middle wall",
     storeyLabel: "middle-circulation-first-storey"
   });
-  addFirstStoreyTerminalDoorwayTriangle(group, materials, rx, ry);
   // This is an independent circulation arcade: broader openings than the
   // outer façade, substantial half-bay piers, darker tufa wall fields and
   // brick archivolts. Paired engaged shafts face both annular corridors,
