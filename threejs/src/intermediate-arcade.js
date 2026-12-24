@@ -8,6 +8,9 @@ import { getFirstStoreyCardinalEntranceArchProfile, getFirstStoreySmallPassageAr
 // ellipse. The shared outerFacade parent rotates this 210° complete arc to
 // project north (+Z), leaving the 150° unfinished sector facing south (-Z).
 const SURVIVING_ARC = Object.freeze([165, 375]);
+// Extend only the Storey 1/2 middle-wall arcade by one complete bay at each end.
+// Existing corridor paving remains on the original northern arc.
+const MIDDLE_WALL_ARC = Object.freeze([160.5, 379.5]);
 
 function annularFooting(group, rx, ry, depth, y0, y1, material) {
   const segments = 640;
@@ -195,9 +198,9 @@ function buildRadialPassageThresholds(middleWallGroup, materials, receivingDatum
   if (isSecondStorey) {
     const upperAxes = Array.from({ length: WALL_REGISTER.bays }, (_, bay) => bay * WALL_BAY_ANGLE)
       .filter(axis => {
-        const arcAxis = axis < THREE.MathUtils.degToRad(165) ? axis + Math.PI * 2 : axis;
-        return arcAxis >= THREE.MathUtils.degToRad(165) - 1e-6 &&
-          arcAxis <= THREE.MathUtils.degToRad(375) + 1e-6;
+        const arcAxis = axis < THREE.MathUtils.degToRad(MIDDLE_WALL_ARC[0]) ? axis + Math.PI * 2 : axis;
+        return arcAxis >= THREE.MathUtils.degToRad(MIDDLE_WALL_ARC[0]) - 1e-6 &&
+          arcAxis <= THREE.MathUtils.degToRad(MIDDLE_WALL_ARC[1]) + 1e-6;
       });
     passages = upperAxes.map((axis, index) => ({
       axis,
@@ -216,7 +219,11 @@ function buildRadialPassageThresholds(middleWallGroup, materials, receivingDatum
       }
     }
     const smallAxes = Array.from({ length: WALL_REGISTER.bays }, (_, bay) => bay * WALL_BAY_ANGLE)
-      .filter((axis, bay) => !entranceBaySet.has(bay) && !isInSouthernLossSector(axis));
+      .filter((axis, bay) => {
+        const degrees = (THREE.MathUtils.radToDeg(axis) % 360 + 360) % 360;
+        const inExtendedSouthernLoss = degrees > 19.5 && degrees < 160.5;
+        return !entranceBaySet.has(bay) && !inExtendedSouthernLoss;
+      });
     passages = [
       ...DOORWAY_AXES.map((axis, index) => ({
         axis,
@@ -311,7 +318,8 @@ function buildRadialPassageThresholds(middleWallGroup, materials, receivingDatum
     // The source-coordinate southern loss sector becomes project south after
     // the shared 180-degree parent rotation. Never place threshold masonry
     // in a doorway that belongs to the collapsed side of the middle wall.
-    if (isInSouthernLossSector(passage.axis)) continue;
+    const passageDegrees = (THREE.MathUtils.radToDeg(passage.axis) % 360 + 360) % 360;
+    if (passageDegrees > 19.5 && passageDegrees < 160.5) continue;
 
     // Keep each sill inside its own arch opening. On Storey 2 this is critical:
     // three individual sills sit between the two aligned intermediate piers.
@@ -390,7 +398,7 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
 
   const wall = buildInnerWallFirstStorey(group, materials, rx, ry, {
     name: "Middle wall | independent circulation arcade | north-aligned",
-    survivingArc: SURVIVING_ARC,
+    survivingArc: MIDDLE_WALL_ARC,
     materialStyle: "middle-wall",
     // Keep the middle-gallery pier shafts flush at their feet: the long
     // projecting plinths belong nowhere in this narrow circulation zone.
@@ -433,8 +441,8 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
       survivingArcDegrees: SURVIVING_ARC,
       southernRuin: "150-degree sector remains open and without corridor paving"
     },
-    survivingArcDegrees: SURVIVING_ARC,
-    collapsedArcDegrees: 150,
+    survivingArcDegrees: MIDDLE_WALL_ARC,
+    collapsedArcDegrees: 141,
     vaults: { owner: "none", status: "all middle-wall annular corridor and radial passage vault shells removed; corridors remain open overhead" },
     radialPassages: { owner: "open circulation space", status: "radial passage throats remain unvaulted; wall through-arches and corridor paving are retained" },
     upperStoreys: "not built",
@@ -457,8 +465,8 @@ export function buildIntermediateArcadeSecondStorey(parent, materials, receiving
     circulationFloor: "two fully paved northern annular corridors with staggered ashlar slabs, raised to the second-storey datum",
     floorDatum: 13.0,
     architecturalOrder: "continues the first-storey middle-wall tufa, brick archivolt and paired engaged-shaft treatment",
-    survivingArcDegrees: SURVIVING_ARC,
-    southernSector: "excluded; no second-storey geometry generated"
+    survivingArcDegrees: MIDDLE_WALL_ARC,
+    southernSector: "unfinished beyond the two added terminal middle-wall bays"
   };
   parent.add(level);
 
@@ -512,7 +520,7 @@ export function buildIntermediateArcadeSecondStorey(parent, materials, receiving
 
   const wall = buildInnerWallFirstStorey(level, materials, rx, ry, {
     name: "Middle wall | second-storey circulation arcade",
-    survivingArc: SURVIVING_ARC,
+    survivingArc: MIDDLE_WALL_ARC,
     materialStyle: "middle-wall",
     suppressFirstStoreyPierBase: true,
     stopPierShaftAtBearingDatum: true,
