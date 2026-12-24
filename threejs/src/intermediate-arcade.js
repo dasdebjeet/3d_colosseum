@@ -342,20 +342,20 @@ function addFirstStoreyTerminalDoorwayTriangle(group, materials, rx, ry) {
   const baseY = profile.panelBottomY;
   const height = profile.springY - baseY + profile.rise;
   const triangleWidth = profile.openingWidth * 0.5;
-  const sideClearance = 0.42; // outside edge of the brick archivolt
   const framePoint = new THREE.Vector3(rx * Math.cos(axis), 0, ry * Math.sin(axis));
   const normal = new THREE.Vector3(Math.cos(axis) / rx, 0, Math.sin(axis) / ry).normalize();
   const tangent = new THREE.Vector3(-rx * Math.sin(axis), 0, ry * Math.cos(axis)).normalize();
   const inward = tangent.clone().cross(new THREE.Vector3(0, 1, 0)).normalize();
 
-  // The vertical leg touches the doorway's outer archivolt edge. The base
-  // rests on the existing ring-base course; the hypotenuse falls away from
-  // the doorway toward the next bay.
+  // Put the triangle INSIDE the clear doorway opening, not in the solid
+  // pier beside it. Its vertical leg sits on the doorway jamb; its base
+  // rests on the existing ring-base course and the hypotenuse slopes away
+  // from the jamb into the opening.
   const shape = new THREE.Shape();
-  const x0 = profile.openingWidth / 2 + sideClearance;
-  shape.moveTo(x0, 0);
-  shape.lineTo(x0, height);
-  shape.lineTo(x0 + triangleWidth, 0);
+  const jambX = profile.openingWidth / 2;
+  shape.moveTo(jambX - triangleWidth, 0);
+  shape.lineTo(jambX, height);
+  shape.lineTo(jambX, 0);
   shape.closePath();
   const geometry = new THREE.ExtrudeGeometry(shape, {
     depth: WALL_REGISTER.wallDepth,
@@ -379,12 +379,12 @@ function addFirstStoreyTerminalDoorwayTriangle(group, materials, rx, ry) {
     type: "single full-depth right-angled masonry triangle",
     storey: 1,
     doorwayAxisDegrees: 162,
-    attachment: "beside the 162-degree first-storey arch, beyond the flat terminal-end vault",
+    attachment: "inside one side of the 162-degree first-storey middle-wall doorway, at the flat terminal end",
     baseY,
     height,
     width: triangleWidth,
     widthRatioToDoorway: 0.5,
-    rightAngle: "lower corner at doorway-side vertical leg",
+    rightAngle: "lower corner at doorway-side vertical leg, within the clear opening",
     hypotenuse: "slopes down and away from the doorway",
     base: "rests on the existing continuous ring-base course"
   };
