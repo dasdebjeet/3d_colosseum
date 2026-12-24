@@ -749,7 +749,7 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
 export function buildSouthernOuterTriangleSecondStorey(parent, materials, receivingDatum) {
   const rx = receivingDatum.rx + 19.5;
   const rz = receivingDatum.ry + 19.5;
-  const startAngle = THREE.MathUtils.degToRad(375);
+  const startAngle = getSouthernOuterWallTerminalAngle(rx, rz);
   const totalHeight = 49.5;
   const fullExtension = totalHeight / Math.tan(THREE.MathUtils.degToRad(70));
   const depth = WALL_REGISTER.wallDepth;
@@ -829,12 +829,27 @@ export function buildSouthernOuterTriangleSecondStorey(parent, materials, receiv
   return group;
 }
 
+// The final north-side façade bay is centred at 13.5° after the 360° seam.
+// Its tangent-plane masonry extends beyond the nominal 375° arc datum. Start
+// the southern return just inside that actual terminal panel edge, with a
+// 0.18 m bearing overlap, so the full-height junction meets the attic corner.
+function getSouthernOuterWallTerminalAngle(rx, rz) {
+  const terminalBayAngle = THREE.MathUtils.degToRad(13.5);
+  const tangentRadius = Math.hypot(
+    rx * Math.sin(terminalBayAngle),
+    rz * Math.cos(terminalBayAngle)
+  );
+  const terminalPanelSpan = tangentRadius * WALL_BAY_ANGLE + 0.12;
+  const bearingOverlap = 0.18;
+  return terminalBayAngle + (terminalPanelSpan / 2 - bearingOverlap) / tangentRadius;
+}
+
 // Upper slices continue the same global triangle and share its ellipse and slope.
 
 export function buildSouthernOuterTriangleThirdStorey(parent, materials, receivingDatum) {
   const rx = receivingDatum.rx + 19.5;
   const rz = receivingDatum.ry + 19.5;
-  const startAngle = THREE.MathUtils.degToRad(375);
+  const startAngle = getSouthernOuterWallTerminalAngle(rx, rz);
   const totalHeight = 49.5;
   const fullExtension = totalHeight / Math.tan(THREE.MathUtils.degToRad(70));
   const depth = WALL_REGISTER.wallDepth;
@@ -915,7 +930,7 @@ export function buildSouthernOuterTriangleThirdStorey(parent, materials, receivi
 export function buildSouthernOuterTriangleFourthStorey(parent, materials, receivingDatum) {
   const rx = receivingDatum.rx + 19.5;
   const rz = receivingDatum.ry + 19.5;
-  const startAngle = THREE.MathUtils.degToRad(375);
+  const startAngle = getSouthernOuterWallTerminalAngle(rx, rz);
   const totalHeight = 49.5;
   const fullExtension = totalHeight / Math.tan(THREE.MathUtils.degToRad(70));
   const depth = WALL_REGISTER.wallDepth;
@@ -1001,7 +1016,7 @@ export function buildSouthernOuterTriangleFourthStorey(parent, materials, receiv
 export function buildSouthernOuterTriangleFirstStorey(parent, materials, receivingDatum) {
   const rx = receivingDatum.rx + 19.5;
   const rz = receivingDatum.ry + 19.5;
-  const startAngle = THREE.MathUtils.degToRad(375);
+  const startAngle = getSouthernOuterWallTerminalAngle(rx, rz);
   const totalHeight = 49.5;
   const fullExtension = totalHeight / Math.tan(THREE.MathUtils.degToRad(70));
   const depth = WALL_REGISTER.wallDepth;
