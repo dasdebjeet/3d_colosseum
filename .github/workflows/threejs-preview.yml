@@ -36,7 +36,9 @@ jobs:
       - name: Check out feature branch
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          # Push and manual capture selection do not diff commit history.
+          # A shallow checkout avoids fetching the full reconstruction history.
+          fetch-depth: 1
           persist-credentials: false
       - name: Detect changed architectural groups or honor manual selection
         id: scope
