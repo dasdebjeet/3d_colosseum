@@ -333,7 +333,7 @@ export function buildNorthernRoomOne(parent, materials, receivingDatum) {
       outerRx, outerRy, angle,
       { standardOpeningRatio: 0.52, continuousBearingCourse: true }
     );
-    const tangent = new THREE.Vector3(-Math.sin(angle), 0, Math.cos(angle)).normalize();
+    const tangent = new THREE.Vector3(-outerRx * Math.sin(angle), 0, outerRy * Math.cos(angle)).normalize();
     const inward = new THREE.Vector3(-Math.cos(angle), 0, -Math.sin(angle)).normalize();
     const spring = profile.springY - 1.0;
     for (const [faceName, rx, ry, faceSign] of [
