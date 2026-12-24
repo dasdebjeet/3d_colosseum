@@ -441,11 +441,12 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
       .map(degrees => THREE.MathUtils.degToRad(degrees));
     // The large triangular return occupies the source 13.5° terminal.
     // The opposite, flat terminal is the 156° end of the surviving arc.
-    // Restore the four consecutive one-bay modules beside that flat end:
-    // 157.5°, 162°, 166.5° and 171°. After the group's half-turn these
-    // land opposite the triangle. Build them ONLY inner-to-middle.
+    // The two added one-bay modules beside that flat end are 157.5° and
+    // 162°. After the group's half-turn these land opposite the triangle.
+    // Storey 1 keeps both; Storey 2 keeps only the second (162°) module.
+    // Build them ONLY inner-to-middle.
     const requestedNorthernAxes = spanIndex === 0
-      ? (isSecondStorey ? [157.5] : [157.5, 162, 166.5, 171])
+      ? (isSecondStorey ? [162] : [157.5, 162])
         .map(degrees => THREE.MathUtils.degToRad(degrees))
       : [];
     const passageAxes = axes.filter(axis =>
