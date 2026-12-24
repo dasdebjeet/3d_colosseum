@@ -379,6 +379,12 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     { span: spans[0], innerRing: 0, outerRing: 1, label: "inner-to-middle" },
     { span: spans[1], innerRing: 1, outerRing: 2, label: "middle-to-outer" }
   ];
+  // For the first storey only, allow the outward middle-to-outer passage
+  // modules to be omitted while preserving the complete inner-to-middle run.
+  // The second-storey call does not set this option and remains unchanged.
+  const activeStairSpans = !isSecondStorey && options.excludeMiddleToOuter
+    ? stairSpans.filter(item => item.label !== "middle-to-outer")
+    : stairSpans;
   const shellGeometries = [];
   const infillGeometries = [];
   const moduleMetadata = [];
@@ -406,7 +412,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     const normalized = (degrees % 360 + 360) % 360;
     return normalized >= 156 || normalized <= 24;
   });
-  const stairVaults = isSecondStorey ? [] : stairSpans.flatMap(({ span, innerRing, outerRing, label }) =>
+  const stairVaults = isSecondStorey ? [] : activeStairSpans.flatMap(({ span, innerRing, outerRing, label }) =>
     survivingStairAxes.map((axis, index) => {
       const innerArch = getFirstStoreyCardinalEntranceArchProfile(
         rings[innerRing].rx, rings[innerRing].ry, axis, { continuousBearingCourse: true }
@@ -425,7 +431,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
       const arcAxis = axis < NORTHERN_ARC_START ? axis + Math.PI * 2 : axis;
       return arcAxis >= NORTHERN_ARC_START - 1e-6 && arcAxis <= NORTHERN_ARC_END + 1e-6;
     });
-  const smallVaults = spans.flatMap((span, spanIndex) => {
+  const smallVaults = activeStairSpans.map(({ span, innerRing, outerRing, label }) => ({ span, innerRing, outerRing, label })).map(({ span, innerRing, outerRing, label }, spanIndex) => {
     const innerRing = spanIndex;
     const outerRing = spanIndex + 1;
     const openingRatios = [0.74, 0.64, 0.52];
@@ -518,8 +524,8 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     openSouthernRuin: true,
     panelCount: stairVaults.length + smallVaults.length,
     passageCount: stairVaults.length + smallVaults.length,
-    stairSpans: stairSpans.map(item => item.span.label),
-    smallPassageSpans: spans.map(span => span.label),
+    stairSpans: activeStairSpans.map(item => item.span.label),
+    smallPassageSpans: activeStairSpans.map(item => item.span.label),
     vaultType: isSecondStorey
       ? "continuous assembly of repeated smooth one-bay groin cross vaults with solid masonry top infill and recessed intrados masonry joints"
       : "continuous assembly of repeated smooth groin cross vaults with solid masonry top infill and recessed intrados masonry joints; one-bay and three-bay profiles retained in one combined geometry",
