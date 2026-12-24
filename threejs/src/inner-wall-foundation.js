@@ -1181,17 +1181,6 @@ function buildUpperStringcourse(
         shape.lineTo(x, z);
       }
       shape.closePath();
-    } else {
-      shape.closePath();
-      const inner = new THREE.Path();
-      for (let i = segments; i >= 0; i--) {
-        const angle = start + (end - start) * i / segments;
-        const [x, z] = pointAt(angle, -halfDepth);
-        if (i === segments) inner.moveTo(x, z); else inner.lineTo(x, z);
-      }
-      inner.closePath();
-      shape.holes.push(inner);
-    }
     const geometry = new THREE.ExtrudeGeometry(shape, {
       depth: height,
       bevelEnabled: false,
