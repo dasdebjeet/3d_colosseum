@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { buildInnerWallFirstStorey, createMiddleWallFootingMaterial, createMiddleWallPavingMaterial } from "./inner-wall-foundation.js";
+import { buildInnerWallFirstStorey, createMiddleWallFootingMaterial, createMiddleWallPavingMaterial, createArchitecturalGreyMaterial, getFirstStoreySmallPassageArchProfile } from "./inner-wall-foundation.js";
 import { DOORWAY_AXES, WALL_REGISTER, WALL_BAY_ANGLE, isInSouthernLossSector } from "./wall-geometry-register.js";
 import { getFirstStoreyCardinalEntranceArchProfile, getFirstStoreySmallPassageArchProfile } from "./inner-wall-foundation.js";
 
@@ -329,6 +329,68 @@ function buildRadialPassageThresholds(middleWallGroup, materials, receivingDatum
   }
 }
 
+
+function addFirstStoreyTerminalDoorwayTriangle(group, materials, rx, ry) {
+  // The retained 162-degree inner-to-middle vault is at the flat terminal
+  // end. Add one masonry triangle beside that first-storey middle-wall arch,
+  // on the increasing-angle side (the side beyond the vault).
+  const axis = THREE.MathUtils.degToRad(162);
+  const profile = getFirstStoreySmallPassageArchProfile(rx, ry, axis, {
+    standardOpeningRatio: 0.64,
+    continuousBearingCourse: true
+  });
+  const baseY = profile.panelBottomY;
+  const height = profile.springY - baseY + profile.rise;
+  const triangleWidth = profile.openingWidth * 0.5;
+  const sideClearance = 0.42; // outside edge of the brick archivolt
+  const framePoint = new THREE.Vector3(rx * Math.cos(axis), 0, ry * Math.sin(axis));
+  const normal = new THREE.Vector3(Math.cos(axis) / rx, 0, Math.sin(axis) / ry).normalize();
+  const tangent = new THREE.Vector3(-rx * Math.sin(axis), 0, ry * Math.cos(axis)).normalize();
+  const inward = tangent.clone().cross(new THREE.Vector3(0, 1, 0)).normalize();
+
+  // The vertical leg touches the doorway's outer archivolt edge. The base
+  // rests on the existing ring-base course; the hypotenuse falls away from
+  // the doorway toward the next bay.
+  const shape = new THREE.Shape();
+  const x0 = profile.openingWidth / 2 + sideClearance;
+  shape.moveTo(x0, 0);
+  shape.lineTo(x0, height);
+  shape.lineTo(x0 + triangleWidth, 0);
+  shape.closePath();
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: WALL_REGISTER.wallDepth,
+    bevelEnabled: false,
+    steps: 1
+  });
+  const material = createArchitecturalGreyMaterial(
+    materials.tufa, 0x858b86, 127, 0.072, 0.98
+  );
+  const triangle = new THREE.Mesh(geometry, material);
+  const basis = new THREE.Matrix4().makeBasis(
+    tangent, new THREE.Vector3(0, 1, 0), inward
+  );
+  triangle.quaternion.setFromRotationMatrix(basis);
+  triangle.position.copy(framePoint).addScaledVector(normal, WALL_REGISTER.wallDepth / 2);
+  triangle.position.y = baseY;
+  triangle.name = "Middle wall | first-storey terminal doorway | right-triangle side infill";
+  triangle.castShadow = true;
+  triangle.receiveShadow = true;
+  triangle.userData = {
+    type: "single full-depth right-angled masonry triangle",
+    storey: 1,
+    doorwayAxisDegrees: 162,
+    attachment: "beside the 162-degree first-storey arch, beyond the flat terminal-end vault",
+    baseY,
+    height,
+    width: triangleWidth,
+    widthRatioToDoorway: 0.5,
+    rightAngle: "lower corner at doorway-side vertical leg",
+    hypotenuse: "slopes down and away from the doorway",
+    base: "rests on the existing continuous ring-base course"
+  };
+  group.add(triangle);
+}
+
 export function buildIntermediateArcade(parent, materials, receivingDatum) {
   const group = new THREE.Group();
   group.name = "Middle wall | independent first-storey circulation arcade";
@@ -416,6 +478,7 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
     columnLabel: "Middle wall",
     storeyLabel: "middle-circulation-first-storey"
   });
+  addFirstStoreyTerminalDoorwayTriangle(group, materials, rx, ry);
   // This is an independent circulation arcade: broader openings than the
   // outer façade, substantial half-bay piers, darker tufa wall fields and
   // brick archivolts. Paired engaged shafts face both annular corridors,
