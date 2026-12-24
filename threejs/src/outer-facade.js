@@ -830,9 +830,9 @@ export function buildSouthernOuterTriangleSecondStorey(parent, materials, receiv
 }
 
 // The final north-side façade bay is centred at 13.5° after the 360° seam.
-// Its tangent-plane masonry extends beyond the nominal 375° arc datum. Start
-// the southern return just inside that actual terminal panel edge, with a
-// 0.18 m bearing overlap, so the full-height junction meets the attic corner.
+// Its tangent-plane masonry ends at half of the bay panel span. Solve for the
+// ellipse point whose projection lands exactly on that end-face plane: the
+// return meets the terminal panel flush, with no buried overlap or visible gap.
 function getSouthernOuterWallTerminalAngle(rx, rz) {
   const terminalBayAngle = THREE.MathUtils.degToRad(13.5);
   const tangentRadius = Math.hypot(
@@ -840,8 +840,23 @@ function getSouthernOuterWallTerminalAngle(rx, rz) {
     rz * Math.cos(terminalBayAngle)
   );
   const terminalPanelSpan = tangentRadius * WALL_BAY_ANGLE + 0.12;
-  const bearingOverlap = 0.18;
-  return terminalBayAngle + (terminalPanelSpan / 2 - bearingOverlap) / tangentRadius;
+  const terminalPoint = new THREE.Vector3(
+    rx * Math.cos(terminalBayAngle), 0, rz * Math.sin(terminalBayAngle)
+  );
+  const terminalTangent = new THREE.Vector3(
+    -rx * Math.sin(terminalBayAngle), 0, rz * Math.cos(terminalBayAngle)
+  ).normalize();
+  const target = terminalPanelSpan / 2;
+  let low = terminalBayAngle;
+  let high = terminalBayAngle + THREE.MathUtils.degToRad(5);
+  for (let i = 0; i < 48; i++) {
+    const middle = (low + high) / 2;
+    const point = new THREE.Vector3(rx * Math.cos(middle), 0, rz * Math.sin(middle));
+    const projectedRun = point.sub(terminalPoint).dot(terminalTangent);
+    if (projectedRun < target) low = middle;
+    else high = middle;
+  }
+  return (low + high) / 2;
 }
 
 // Upper slices continue the same global triangle and share its ellipse and slope.
