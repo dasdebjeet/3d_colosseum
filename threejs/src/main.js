@@ -274,10 +274,15 @@ function buildNorthernOuterTerminalFooting(group, materials, receivingDatum) {
   const baseTop = 1.0;
   const segments = 48;
 
-  const outerRx = rx + wallDepth / 2;
-  const outerRy = ry + wallDepth / 2;
-  const innerRx = rx - wallDepth / 2;
-  const innerRy = ry - wallDepth / 2;
+  // The return sits against the outside face of the outer wall. Shift the
+  // footing outward by one wall thickness so its inner edge meets the existing
+  // outer bearing ring's outside boundary instead of duplicating that ring.
+  const footingCenterRx = rx + wallDepth;
+  const footingCenterRy = ry + wallDepth;
+  const outerRx = footingCenterRx + wallDepth / 2;
+  const outerRy = footingCenterRy + wallDepth / 2;
+  const innerRx = footingCenterRx - wallDepth / 2;
+  const innerRy = footingCenterRy - wallDepth / 2;
   const footprint = new THREE.Shape();
 
   // ExtrudeGeometry is drawn in XY and rotated onto the XZ ground plane.
