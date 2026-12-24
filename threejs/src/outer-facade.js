@@ -760,9 +760,13 @@ export function buildNorthernOuterEndButtress(parent, materials, receivingDatum)
   const meanRadius = (rx + rz) / 2;
   const angularSpan = -extension / meanRadius;
   const storeyHeight = height / 4;
-  const stone = createArchitecturalGreyMaterial(materials.travertine, 0x858b86, 241, 0.055, 0.98);
-  const dressedStone = createArchitecturalGreyMaterial(materials.pale, 0x999e98, 251, 0.045, 0.96);
-  const joint = new THREE.MeshStandardMaterial({ color: 0x555d58, roughness: 1 });
+  // Reuse the exact exterior-façade masonry recipes: identical source
+  // materials, colour values, procedural grain seeds, bump response and
+  // roughness to the adjoining outer-wall piers and ashlar fields.
+  const stone = createArchitecturalGreyMaterial(materials.tufa, 0x898e89, 83, 0.066, 0.97);
+  const dressedStone = createArchitecturalGreyMaterial(materials.pale, 0x9da19d, 71, 0.052, 0.94);
+  const archivoltStone = createArchitecturalGreyMaterial(materials.brick, 0x777d79, 97, 0.058, 0.98);
+  const joint = new THREE.MeshStandardMaterial({ color: 0x626762, roughness: 1 });
   const returnWall = new THREE.Group();
   returnWall.name = "Northern outer wall | integrated four-storey triangular end return";
   const angleAtHeight = y => startAngle + angularSpan * (1 - y / height);
@@ -841,6 +845,18 @@ export function buildNorthernOuterEndButtress(parent, materials, receivingDatum)
       }
     }
 
+    // Dressed end quoins and a narrow darker shadow fillet carry the
+    // same pale-support / darker-joint hierarchy as the outer arcade.
+    // Keep these details confined to the exposed return, never laid over
+    // the adjoining outer-wall face.
+    const endFrameA = pointAt(startAngle, depth / 2 + 0.035, y0);
+    const endFrameB = pointAt(startAngle, depth / 2 + 0.035, y1);
+    addCurve("Northern outer return | dressed terminal edge quoin", [
+      endFrameA,
+      pointAt(startAngle, depth / 2 + 0.035, (y0 + y1) / 2),
+      endFrameB
+    ], 0.115, dressedStone);
+
     // A continuous, restrained projecting stringcourse marks each storey
     // without breaking the sloping silhouette or making a second wall layer.
     if (storey > 0) {
@@ -857,6 +873,15 @@ export function buildNorthernOuterEndButtress(parent, materials, receivingDatum)
       }
     }
   }
+
+  // A subtle darker stone fillet sits immediately below the pale coping,
+  // matching the shadow-line treatment used around the exterior arcade.
+  const filletPoints = [];
+  for (let i = 0; i <= 48; i++) {
+    const t = i / 48;
+    filletPoints.push(pointAt(startAngle + angularSpan * t, 0, height * (1 - t) - 0.18));
+  }
+  addCurve("Northern outer return | sloping attic shadow fillet", filletPoints, 0.045, archivoltStone);
 
   // One dressed sloping coping, fitted to the diagonal edge of the four
   // storeys. It is narrow and flush enough to read as the wall's own crown.
