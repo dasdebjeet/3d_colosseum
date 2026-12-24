@@ -11,14 +11,9 @@ const STOREY_HEIGHT = 12;
 export function buildOuterFacadeFirstStorey(parent, materials, receivingDatum) {
   const rx = receivingDatum.rx + 19.5;
   const ry = receivingDatum.ry + 19.5;
-  const upperCourseArc = [
-    SURVIVING_ARC[0],
-    THREE.MathUtils.radToDeg(getSouthernOuterWallTerminalAngle(rx, ry))
-  ];
   const wall = buildInnerWallFirstStorey(parent, materials, rx, ry, {
     name: "Outer wall | monumental first arcade | north-aligned",
     survivingArc: SURVIVING_ARC,
-    upperCourseArc,
     terminalBayIndex: 3,
     terminalBaySpanExtra: 0.12,
     materialStyle: "outer-facade",
@@ -38,10 +33,6 @@ export function buildOuterFacadeFirstStorey(parent, materials, receivingDatum) {
 export function buildOuterFacadeSecondStorey(parent, materials, receivingDatum) {
   const rx = receivingDatum.rx + 19.5;
   const ry = receivingDatum.ry + 19.5;
-  const upperCourseArc = [
-    SURVIVING_ARC[0],
-    THREE.MathUtils.radToDeg(getSouthernOuterWallTerminalAngle(rx, ry))
-  ];
   const level = new THREE.Group();
   level.name = "Outer wall | monumental second arcade | matching exterior order | north only";
   level.position.y = STOREY_HEIGHT;
@@ -59,7 +50,6 @@ export function buildOuterFacadeSecondStorey(parent, materials, receivingDatum) 
   const arcade = buildInnerWallFirstStorey(level, materials, rx, ry, {
     name: "Outer wall | second-storey exterior arcade",
     survivingArc: SURVIVING_ARC,
-    upperCourseArc,
     terminalBayIndex: 3,
     terminalBaySpanExtra: 0.12,
     materialStyle: "outer-facade",
@@ -83,10 +73,6 @@ export function buildOuterFacadeSecondStorey(parent, materials, receivingDatum) 
 export function buildOuterFacadeThirdStorey(parent, materials, receivingDatum) {
   const rx = receivingDatum.rx + 19.5;
   const ry = receivingDatum.ry + 19.5;
-  const upperCourseArc = [
-    SURVIVING_ARC[0],
-    THREE.MathUtils.radToDeg(getSouthernOuterWallTerminalAngle(rx, ry))
-  ];
   const level = new THREE.Group();
   level.name = "Outer wall | monumental third arcade | matching exterior order | north only";
   level.position.y = STOREY_HEIGHT * 2;
@@ -103,7 +89,6 @@ export function buildOuterFacadeThirdStorey(parent, materials, receivingDatum) {
   const arcade = buildInnerWallFirstStorey(level, materials, rx, ry, {
     name: "Outer wall | third-storey exterior arcade",
     survivingArc: SURVIVING_ARC,
-    upperCourseArc,
     terminalBayIndex: 3,
     terminalBaySpanExtra: 0.12,
     materialStyle: "outer-facade",
@@ -136,9 +121,7 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   const height = 12.5;
   const depth = WALL_REGISTER.wallDepth; // same 2.8 m structural thickness as outer storeys 1–3
   const start = THREE.MathUtils.degToRad(165);
-  // Extend continuous attic cap and cornice courses to the exact ellipse
-  // angle shared by the terminal bay end face and triangular return.
-  const end = getSouthernOuterWallTerminalAngle(rx, ry);
+  const end = THREE.MathUtils.degToRad(375);
   const step = WALL_BAY_ANGLE; // exact 4.5-degree register shared by the lower outer façade
   const level = new THREE.Group();
   level.name = "Outer wall | fourth-storey solid attic | north only";
