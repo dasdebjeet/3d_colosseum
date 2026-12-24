@@ -814,6 +814,63 @@ export function buildNorthernOuterEndButtress(parent, materials, receivingDatum)
   buttress.name = "Northern outer wall | curved triangular end buttress";
   buttress.castShadow = true;
   buttress.receiveShadow = true;
+
+  // Dress the exposed faces as continuous masonry, not a bare extruded wedge.
+  // Fine recessed bed joints follow the curved face and stop naturally at
+  // the sloping crown; staggered perpends subdivide the stone into ashlar.
+  const jointMaterial = new THREE.MeshStandardMaterial({
+    color: 0x555d58, roughness: 1, metalness: 0
+  });
+  const addFaceJoint = (side, points, radius = 0.032) => {
+    if (points.length < 2) return;
+    const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)));
+    const line = new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(8, points.length * 2), radius, 5, false), jointMaterial);
+    line.name = "Northern outer wall | recessed ashlar joint";
+    line.castShadow = false;
+    line.receiveShadow = true;
+    buttress.add(line);
+  };
+  for (const side of [-1, 1]) {
+    const faceOffset = side * (depth / 2 + 0.035);
+    for (let y = 6; y < height - 1; y += 6) {
+      const tEnd = 1 - y / height;
+      const line = [];
+      for (let i = 0; i <= 24; i++) {
+        const t = tEnd * i / 24;
+        line.push(pointAt(startAngle + angularSpan * t, faceOffset, y));
+      }
+      addFaceJoint(side, line, 0.035);
+    }
+    for (let i = 1; i <= 5; i++) {
+      const t = i / 6;
+      const line = [];
+      const yTop = height * (1 - t);
+      for (let j = 0; j <= 12; j++) {
+        const y = yTop * j / 12;
+        line.push(pointAt(startAngle + angularSpan * t, faceOffset, y));
+      }
+      addFaceJoint(side, line, 0.028);
+    }
+  }
+  // A dressed sloping coping course protects the exposed top edge and visually
+  // ties the triangular return into the monumental outer-wall masonry.
+  const copingPoints = [];
+  for (let i = 0; i <= 32; i++) {
+    const t = i / 32;
+    copingPoints.push(new THREE.Vector3(...pointAt(
+      startAngle + angularSpan * t, 0, height * (1 - t)
+    )));
+  }
+  const copingCurve = new THREE.CatmullRomCurve3(copingPoints);
+  const coping = new THREE.Mesh(
+    new THREE.TubeGeometry(copingCurve, 64, 0.17, 8, false),
+    createArchitecturalGreyMaterial(materials.pale, 0x9a9f99, 251, 0.045, 0.96)
+  );
+  coping.name = "Northern outer wall | sloping dressed-stone coping";
+  coping.castShadow = true;
+  coping.receiveShadow = true;
+  buttress.add(coping);
+
   buttress.userData = {
     side: "north",
     position: "right-hand endpoint of northern outer façade after parent rotation",
