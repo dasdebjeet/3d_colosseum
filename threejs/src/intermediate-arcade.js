@@ -3,14 +3,12 @@ import { buildInnerWallFirstStorey, createMiddleWallFootingMaterial, createMiddl
 import { DOORWAY_AXES, WALL_REGISTER, WALL_BAY_ANGLE, isInSouthernLossSector } from "./wall-geometry-register.js";
 import { getFirstStoreyCardinalEntranceArchProfile, getFirstStoreySmallPassageArchProfile } from "./inner-wall-foundation.js";
 
-// The middle wall uses the same completed first-storey assembly as the inner
-// receiving wall. Its continuous footing remains at the intermediate bearing
-// ellipse. The shared outerFacade parent rotates this 210° complete arc to
-// project north (+Z), leaving the 150° unfinished sector facing south (-Z).
+// The middle wall extends two bays farther around the flat terminal end so
+// its through-arches meet the added inner-to-middle cross-vaults at 157.5°
+// and 162°. The shared parent rotation places this 219° arc toward project
+// north; the unfinished 141° southern sector remains open.
 const SURVIVING_ARC = Object.freeze([165, 375]);
-// Match the connected northern middle-wall arc. The shorter arc removes
-// the detached terminal wall and paving extensions at both northern ends.
-const MIDDLE_WALL_ARC = SURVIVING_ARC;
+const MIDDLE_WALL_ARC = Object.freeze([156, 375]);
 
 function annularFooting(group, rx, ry, depth, y0, y1, material) {
   const segments = 640;
@@ -374,7 +372,7 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
     "Middle wall | outer annular corridor | stone paving",
     outerWallRx - halfOuterBearingDepth, outerWallRy - halfOuterBearingDepth,
     rx + halfMiddleDepth, ry + halfMiddleDepth,
-    pavingMaterial, 0, MIDDLE_WALL_ARC
+    pavingMaterial, 0, SURVIVING_ARC
   );
 
   // Finish both continuous corridor beds with a full run of detailed stone
@@ -391,7 +389,7 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
     "Middle wall | outer corridor | staggered ashlar floor tiles",
     rx + halfMiddleDepth, ry + halfMiddleDepth,
     outerWallRx - halfOuterBearingDepth, outerWallRy - halfOuterBearingDepth,
-    pavingMaterial, 0, MIDDLE_WALL_ARC
+    pavingMaterial, 0, SURVIVING_ARC
   );
 
 
@@ -422,7 +420,7 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
   // outer façade, substantial half-bay piers, darker tufa wall fields and
   // brick archivolts. Paired engaged shafts face both annular corridors,
   // while the central pier core remains continuous. Its four cardinal
-  // portals stay aligned; the southern 150 degrees remain collapsed.
+  // portals stay aligned; the southern 141 degrees remain collapsed.
   buildRadialPassageThresholds(group, materials, receivingDatum);
   wall.userData.role = "intermediate structural and circulation wall";
   wall.userData.openingCharacter = "broad through-arches with full-depth springers and load-bearing jamb piers";
@@ -445,7 +443,7 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
       southernRuin: "150-degree sector remains open and without corridor paving"
     },
     survivingArcDegrees: MIDDLE_WALL_ARC,
-    collapsedArcDegrees: 132,
+    collapsedArcDegrees: 141,
     vaults: { owner: "none", status: "all middle-wall annular corridor and radial passage vault shells removed; corridors remain open overhead" },
     radialPassages: { owner: "open circulation space", status: "radial passage throats remain unvaulted; wall through-arches and corridor paving are retained" },
     upperStoreys: "not built",
@@ -469,7 +467,7 @@ export function buildIntermediateArcadeSecondStorey(parent, materials, receiving
     floorDatum: 13.0,
     architecturalOrder: "continues the first-storey middle-wall tufa, brick archivolt and paired engaged-shaft treatment",
     survivingArcDegrees: MIDDLE_WALL_ARC,
-    southernSector: "unfinished beyond the four added terminal middle-wall bays"
+    southernSector: "unfinished; the middle-wall terminal end is extended only two bays to meet the added inner-to-middle vaults"
   };
   parent.add(level);
 
@@ -501,7 +499,7 @@ export function buildIntermediateArcadeSecondStorey(parent, materials, receiving
     "Middle wall | second-storey outer annular corridor | stone bed",
     outerWallRx - halfBearingDepth, outerWallRy - halfBearingDepth,
     rx + halfMiddleDepth, ry + halfMiddleDepth,
-    pavingMaterial, 0, MIDDLE_WALL_ARC
+    pavingMaterial, 0, SURVIVING_ARC
   );
   buildAnnularStonePavers(
     level,
@@ -515,7 +513,7 @@ export function buildIntermediateArcadeSecondStorey(parent, materials, receiving
     "Middle wall | second-storey outer corridor | staggered ashlar floor tiles",
     rx + halfMiddleDepth, ry + halfMiddleDepth,
     outerWallRx - halfBearingDepth, outerWallRy - halfBearingDepth,
-    pavingMaterial, 0, MIDDLE_WALL_ARC
+    pavingMaterial, 0, SURVIVING_ARC
   );
 
   // Dress every upper doorway threshold flush with the corridor paving.
@@ -570,28 +568,28 @@ export function buildNorthernThirdStoreyPaving(parent, materials, receivingDatum
     "Middle wall | third-storey inner annular corridor | stone bed",
     rx - halfMiddleDepth, ry - halfMiddleDepth,
     innerWallRx + halfBearingDepth, innerWallRy + halfBearingDepth,
-    pavingMaterial, verticalOffset, MIDDLE_WALL_ARC
+    pavingMaterial, verticalOffset, SURVIVING_ARC
   );
   annularCorridorFloor(
     parent,
     "Middle wall | third-storey outer annular corridor | stone bed",
     outerWallRx - halfBearingDepth, outerWallRy - halfBearingDepth,
     rx + halfMiddleDepth, ry + halfMiddleDepth,
-    pavingMaterial, verticalOffset, MIDDLE_WALL_ARC
+    pavingMaterial, verticalOffset, SURVIVING_ARC
   );
   buildAnnularStonePavers(
     parent,
     "Middle wall | third-storey inner corridor | staggered ashlar floor tiles",
     innerWallRx + halfBearingDepth, innerWallRy + halfBearingDepth,
     rx - halfMiddleDepth, ry - halfMiddleDepth,
-    pavingMaterial, verticalOffset, MIDDLE_WALL_ARC
+    pavingMaterial, verticalOffset, SURVIVING_ARC
   );
   buildAnnularStonePavers(
     parent,
     "Middle wall | third-storey outer corridor | staggered ashlar floor tiles",
     rx + halfMiddleDepth, ry + halfMiddleDepth,
     outerWallRx - halfBearingDepth, outerWallRy - halfBearingDepth,
-    pavingMaterial, verticalOffset, MIDDLE_WALL_ARC
+    pavingMaterial, verticalOffset, SURVIVING_ARC
   );
 
   // A continuous curved pale-stone band, finished as staggered ashlar
@@ -603,8 +601,8 @@ export function buildNorthernThirdStoreyPaving(parent, materials, receivingDatum
   const stripInnerRy = ry - WALL_REGISTER.wallDepth / 2 - 0.04;
   const stripOuterRx = rx + WALL_REGISTER.wallDepth / 2 + 0.04;
   const stripOuterRy = ry + WALL_REGISTER.wallDepth / 2 + 0.04;
-  const startAngle = THREE.MathUtils.degToRad(MIDDLE_WALL_ARC[0]);
-  const endAngle = THREE.MathUtils.degToRad(MIDDLE_WALL_ARC[1]);
+  const startAngle = THREE.MathUtils.degToRad(SURVIVING_ARC[0]);
+  const endAngle = THREE.MathUtils.degToRad(SURVIVING_ARC[1]);
   const bayCount = Math.ceil((endAngle - startAngle) / WALL_BAY_ANGLE);
   const blocksPerBay = 3;
   const radialCourses = 2;
@@ -671,7 +669,7 @@ export function buildNorthernThirdStoreyPaving(parent, materials, receivingDatum
     construction: "uninterrupted curved northern band, dressed as two staggered courses of individually jointed pale-stone tiles",
     tileCount,
     jointWidth: joint,
-    survivingArcDegrees: MIDDLE_WALL_ARC
+    survivingArcDegrees: SURVIVING_ARC
   };
   parent.add(paleTiles);
 }
