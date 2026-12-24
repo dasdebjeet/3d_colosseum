@@ -347,15 +347,15 @@ function addFirstStoreyTerminalDoorwayTriangle(group, materials, rx, ry) {
   const tangent = new THREE.Vector3(-rx * Math.sin(axis), 0, ry * Math.cos(axis)).normalize();
   const inward = tangent.clone().cross(new THREE.Vector3(0, 1, 0)).normalize();
 
-  // Put the triangle INSIDE the clear doorway opening, not in the solid
-  // pier beside it. Its vertical leg sits on the doorway jamb; its base
-  // rests on the existing ring-base course and the hypotenuse slopes away
-  // from the jamb into the opening.
+  // Place the triangle at the FAR/end side of the doorway after the
+  // new vault, rather than at the near/start side. Its vertical leg sits
+  // against the terminal jamb; the base rests on the existing ring-base
+  // course and the hypotenuse slopes away from that jamb into the opening.
   const shape = new THREE.Shape();
-  const jambX = profile.openingWidth / 2;
-  shape.moveTo(jambX - triangleWidth, 0);
+  const jambX = -profile.openingWidth / 2;
+  shape.moveTo(jambX, 0);
   shape.lineTo(jambX, height);
-  shape.lineTo(jambX, 0);
+  shape.lineTo(jambX + triangleWidth, 0);
   shape.closePath();
   const geometry = new THREE.ExtrudeGeometry(shape, {
     depth: WALL_REGISTER.wallDepth,
@@ -384,8 +384,8 @@ function addFirstStoreyTerminalDoorwayTriangle(group, materials, rx, ry) {
     height,
     width: triangleWidth,
     widthRatioToDoorway: 0.5,
-    rightAngle: "lower corner at doorway-side vertical leg, within the clear opening",
-    hypotenuse: "slopes down and away from the doorway",
+    rightAngle: "lower corner at the far/end doorway-side vertical leg, within the clear opening",
+    hypotenuse: "slopes down and away from the far/end doorway jamb",
     base: "rests on the existing continuous ring-base course"
   };
   group.add(triangle);
