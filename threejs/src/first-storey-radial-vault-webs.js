@@ -343,6 +343,66 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
   return { geometry, topInfillGeometry, longitudinalRise };
 }
 
+
+function addThirdFirstStoreyPassageTriangle(group, materials, receivingDatum) {
+  // The two added inner-to-middle vault bays are 157.5° and 162°.
+  // Continue that sequence with the triangular third piece in the next bay.
+  const axis = THREE.MathUtils.degToRad(166.5);
+  const innerRx = receivingDatum.rx + WALL_CENTRELINE_OFFSETS[0];
+  const innerRy = receivingDatum.ry + WALL_CENTRELINE_OFFSETS[0];
+  const middleRx = receivingDatum.rx + WALL_CENTRELINE_OFFSETS[1];
+  const middleRy = receivingDatum.ry + WALL_CENTRELINE_OFFSETS[1];
+  const profile = getFirstStoreySmallPassageArchProfile(
+    middleRx, middleRy, axis,
+    { standardOpeningRatio: 0.64, continuousBearingCourse: true }
+  );
+  const baseY = profile.panelBottomY;
+  const height = profile.springY - baseY + profile.rise;
+  const triangleWidth = profile.openingWidth * 0.5;
+  const radial = new THREE.Vector3(Math.cos(axis), 0, Math.sin(axis)).normalize();
+  const tangent = new THREE.Vector3(-Math.sin(axis), 0, Math.cos(axis)).normalize();
+  const up = new THREE.Vector3(0, 1, 0);
+  const basis = new THREE.Matrix4().makeBasis(radial, up, tangent);
+  const shape = new THREE.Shape();
+  shape.moveTo(-triangleWidth, 0);
+  shape.lineTo(0, height);
+  shape.lineTo(0, 0);
+  shape.closePath();
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: triangleWidth,
+    bevelEnabled: false,
+    steps: 1
+  });
+  const material = createArchitecturalGreyMaterial(
+    materials.tufa, 0x858b86, 127, 0.072, 0.98
+  );
+  const triangle = new THREE.Mesh(geometry, material);
+  triangle.quaternion.setFromRotationMatrix(basis);
+  const centreRx = (innerRx + middleRx) * 0.5;
+  const centreRy = (innerRy + middleRy) * 0.5;
+  triangle.position.set(
+    centreRx * Math.cos(axis),
+    baseY,
+    centreRy * Math.sin(axis)
+  );
+  triangle.castShadow = true;
+  triangle.receiveShadow = true;
+  triangle.name = "Storey 1 | inner-to-middle passage | third piece after the two new vaults | right-angled triangle";
+  triangle.userData = {
+    type: "right-angled triangular masonry prism",
+    storey: 1,
+    sequence: 3,
+    followsVaultAxesDegrees: [157.5, 162],
+    axisDegrees: 166.5,
+    height,
+    width: triangleWidth,
+    widthRatioToDoorway: 0.5,
+    base: "rests at the existing first-storey passage base datum",
+    location: "inner-to-middle passage, in the next bay after the two added vaults"
+  };
+  group.add(triangle);
+}
+
 export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatum, options = {}) {
   const group = new THREE.Group();
   const storey = options.storey ?? 1;
@@ -355,6 +415,8 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   // source axis consequently lands on the walls' north-facing (+Z) side.
   group.rotation.y = Math.PI;
   parent.add(group);
+  if (!isSecondStorey) addThirdFirstStoreyPassageTriangle(group, materials, receivingDatum);
+
 
   const rings = WALL_CENTRELINE_OFFSETS.map(offset => ({
     rx: receivingDatum.rx + offset,
