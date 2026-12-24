@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { buildInnerWallFirstStorey, createMiddleWallFootingMaterial, createMiddleWallPavingMaterial, createArchitecturalGreyMaterial, getFirstStoreySmallPassageArchProfile } from "./inner-wall-foundation.js";
+import { buildInnerWallFirstStorey, createMiddleWallFootingMaterial, createMiddleWallPavingMaterial, createArchitecturalGreyMaterial } from "./inner-wall-foundation.js";
 import { DOORWAY_AXES, WALL_REGISTER, WALL_BAY_ANGLE, isInSouthernLossSector } from "./wall-geometry-register.js";
 import { getFirstStoreyCardinalEntranceArchProfile, getFirstStoreySmallPassageArchProfile } from "./inner-wall-foundation.js";
 
