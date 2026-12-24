@@ -2165,6 +2165,7 @@ export function buildInnerWallFirstStorey(parent, materials, rx, ry, options = {
     springerReveal: options.springerReveal,
     terminalBayIndex: options.terminalBayIndex,
     terminalBaySpanExtra: options.terminalBaySpanExtra,
+    terminalBearingCourseEnds: options.terminalBearingCourseEnds ?? null,
     continuousBearingCourse: options.continuousBearingCourse === true,
     useStandardArchesAtEntrances: options.useStandardArchesAtEntrances === true,
     upperCourseHeight: options.upperCourseHeight,
