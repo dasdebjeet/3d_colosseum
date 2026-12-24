@@ -464,22 +464,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
         isStairPortalBay ? "stair-portal-bay" : "small-vomitorium");
     });
 
-    // Four consecutive bays continue from the south-west terminal into the
-    // southern opening. The vault group applies a 180-degree turn, so source
-    // axes 18°, 22.5°, 27° and 31.5° land on the viewer's left-hand (south-west)
-    // side. Add them only to the inner-to-middle passage; the opposite
-    // terminal, northern triangle wall and middle-to-outer passage stay intact.
-    const southernTerminalVaults = spanIndex === 0
-      ? [18, 22.5, 27, 31.5].map(degrees => {
-          const axis = THREE.MathUtils.degToRad(degrees);
-          return buildOneBayVault(
-            axis,
-            `south-west inner-to-middle terminal cross-vault | source ${degrees} degrees | Storey ${storey}`,
-            "southern-terminal-cross-vault"
-          );
-        })
-      : [];
-    return [...regularVaults, ...southernTerminalVaults];
+    return regularVaults;
   });
 
   // Assemble every northern module into one welded shell geometry and one
@@ -539,7 +524,6 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     smallPassageCount: isSecondStorey
       ? moduleMetadata.filter(item => item.passageType === "small-vomitorium").length
       : smallVaults.length,
-    southernTerminalCrossVaultCount: moduleMetadata.filter(item => item.passageType === "southern-terminal-cross-vault").length,
     northernSurvivingArcDegrees: [156, 384],
     excludedSouthernStairAxisDegrees: 90,
     lateralModulesMeetAtCorridorMidspan: true,
