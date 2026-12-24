@@ -451,10 +451,8 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     // The two terminal bays beside the southern opening remain restored.
     const isExcludedNorthernBay = axis =>
       !isSecondStorey &&
-      (
-        (spanIndex === 1 && options.excludeMiddleToOuterNorthUnits === true) ||
-        (spanIndex === 0 && options.excludeInnerToMiddleNorthUnits === true)
-      ) &&
+      options.excludeMiddleToOuterNorthUnits === true &&
+      spanIndex === 1 &&
       NORTH_PASSAGE_REMOVAL_AXES.some(northAxis => Math.abs(
         Math.atan2(Math.sin(axis - northAxis), Math.cos(axis - northAxis))
       ) < 1e-8);
