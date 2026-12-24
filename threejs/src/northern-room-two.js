@@ -155,49 +155,51 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
   endWall("left", firstEdge);
   endWall("right", lastEdge);
 
-  // Two independent triangular wall extensions, one at each end of Room 2.
-  // They sit just outside the existing end-wall face, leaving existing walls intact.
-  function doorwayEdgeTriangle(name, angle, side) {
-    const profile = getFirstStoreySmallPassageArchProfile(outerRx, outerRy, angle,
-      { standardOpeningRatio: 0.52, continuousBearingCourse: true });
-    const openingWidth = Math.min(profile.openingWidth * 0.75, roomDepth * 0.46);
-    const half = openingWidth / 2;
+  // Add one full-size triangular wall section after the seven-wall run at
+  // each end of Room 2. Each uses the same end-wall width, height and
+  // thickness, but has a right-triangle profile.
+  function endTriangleWall(name, angle, side) {
     const radial = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle)).normalize();
     const tangent = new THREE.Vector3(-Math.sin(angle), 0, Math.cos(angle)).normalize();
-    const outerLimit = roomDepth / 2 + 0.06;
-    const jambX = side === 'left' ? -half : half;
-    const outerX = side === 'left' ? -outerLimit : outerLimit;
+    const halfWidth = roomDepth / 2 + 0.06;
     const shape = new THREE.Shape();
-    shape.moveTo(jambX, 0);
-    shape.lineTo(jambX, WALL_HEIGHT);
-    shape.lineTo(outerX, 0);
+    if (side === 'left') {
+      shape.moveTo(-halfWidth, 0);
+      shape.lineTo(halfWidth, 0);
+      shape.lineTo(-halfWidth, WALL_HEIGHT);
+    } else {
+      shape.moveTo(-halfWidth, 0);
+      shape.lineTo(halfWidth, 0);
+      shape.lineTo(halfWidth, WALL_HEIGHT);
+    }
     shape.closePath();
     const geometry = new THREE.ExtrudeGeometry(shape, {
       depth: WALL_DEPTH, bevelEnabled: false, curveSegments: 1, steps: 1
     });
-    geometry.translate(0, BASE_Y, WALL_DEPTH / 2 - 0.06);
+    geometry.translate(0, BASE_Y, -WALL_DEPTH / 2);
     geometry.applyMatrix4(new THREE.Matrix4().makeBasis(radial, up, tangent));
     const centre = point(centreRx, centreRy, angle);
     geometry.translate(centre.x, 0, centre.z);
     geometry.computeVertexNormals();
     geometry.computeBoundingSphere();
     const mesh = new THREE.Mesh(geometry, masonry);
-    mesh.name = 'Room 2 | ' + name + ' | separate right-angled triangular 8th wall';
+    mesh.name = 'Room 2 | ' + name + ' | triangular 8th wall section';
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     mesh.userData = {
       side: 'north only',
-      shape: 'separate right-angled triangular wall',
+      shape: 'right-angled triangular wall section',
+      width: 'same as Room 2 end-wall span',
+      height: WALL_HEIGHT,
+      thickness: WALL_DEPTH,
       base: 'rests directly on Room 2 base at Room 1 roof level',
-      verticalLeg: 'joins the adjacent side of the end doorway',
-      hypotenuse: 'exposed sloping edge',
-      construction: 'additional wall; does not replace or cut the existing end wall',
+      construction: 'additional full-size wall section after the existing seven-wall run',
       southernGeometryChanged: false
     };
     group.add(mesh);
   }
-  doorwayEdgeTriangle('left end', firstEdge, 'left');
-  doorwayEdgeTriangle('right end', lastEdge, 'right');
+  endTriangleWall('left end', firstEdge, 'left');
+  endTriangleWall('right end', lastEdge, 'right');
 
   // Room 1's continuous roof is Room 2's floor; add only the new top cap.
   const roofShape = new THREE.Shape();
@@ -243,8 +245,8 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
     frontAndBackWalls: "solid, no openings",
     endEntrances: 2,
     endEntranceShape: "arched, matching Room 1",
-    doorwayEdgeTriangularWalls: 2,
-    triangularWalls: "exposed-hypotenuse infills; bases on Room 1 roof and vertical legs against doorway jambs",
+    triangularEndWallSections: 2,
+    triangularWalls: "two full-size right-triangle wall sections after the seven-wall run; same width, height and thickness as the end wall",
     southernGeometryChanged: false
   };
   return group;
