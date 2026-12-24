@@ -753,45 +753,71 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
 export function buildNorthernOuterEndButtress(parent, materials, receivingDatum) {
   const rx = receivingDatum.rx + 19.5;
   const rz = receivingDatum.ry + 19.5;
-  const angle = THREE.MathUtils.degToRad(165);
+  // The 375° endpoint is the opposite end of the surviving northern arc.
+  // After the shared 180° parent rotation this is the right-hand end in the
+  // standard north-facing exterior view.
+  const startAngle = THREE.MathUtils.degToRad(375);
   const height = 49.5;
   const extension = 24;
   const depth = WALL_REGISTER.wallDepth + 0.8;
-  const point = new THREE.Vector3(rx * Math.cos(angle), 0, rz * Math.sin(angle));
-  const tangent = new THREE.Vector3(-rx * Math.sin(angle), 0, rz * Math.cos(angle)).normalize();
-  const outward = tangent.clone().negate();
-  const normal = new THREE.Vector3(Math.cos(angle) / rx, 0, Math.sin(angle) / rz).normalize();
-  const backBottom = point.clone();
-  const backTop = point.clone(); backTop.y = height;
-  const toe = point.clone().addScaledVector(outward, extension);
-  const vertices = [];
-  for (const side of [-1, 1]) {
-    const offset = normal.clone().multiplyScalar(side * depth / 2);
-    for (const p of [backBottom, toe, backTop]) {
-      const v = p.clone().add(offset);
-      vertices.push(v.x, v.y, v.z);
+  const meanRadius = (rx + rz) / 2;
+  const angularSpan = extension / meanRadius;
+  const segments = Math.max(24, Math.ceil(angularSpan / THREE.MathUtils.degToRad(0.35)));
+  const positions = [];
+  const indices = [];
+  const pointAt = (angle, radialOffset, y) => {
+    const x = (rx + radialOffset) * Math.cos(angle);
+    const z = (rz + radialOffset) * Math.sin(angle);
+    return [x, y, z];
+  };
+  // Sweep a triangular elevation along the ellipse. Its ground edge is a
+  // continuous curved arc, while its upper edge falls smoothly to the toe.
+  // The inner and outer faces share the same curved footprint and thickness.
+  for (let side = 0; side < 2; side++) {
+    const radialOffset = side === 0 ? -depth / 2 : depth / 2;
+    for (let i = 0; i <= segments; i++) {
+      const t = i / segments;
+      const angle = startAngle + angularSpan * t;
+      const yTop = height * (1 - t);
+      positions.push(...pointAt(angle, radialOffset, 0));
+      positions.push(...pointAt(angle, radialOffset, yTop));
     }
   }
-  const indices = [
-    0,1,2, 5,4,3,
-    0,3,4, 0,4,1,
-    1,4,5, 1,5,2,
-    2,5,3, 2,3,0
-  ];
+  const row = (segments + 1) * 2;
+  // Curved inner and outer faces.
+  for (let side = 0; side < 2; side++) {
+    const base = side * row;
+    for (let i = 0; i < segments; i++) {
+      const a = base + i * 2;
+      const b = a + 2;
+      if (side === 0) indices.push(a, b, b + 1, a, b + 1, a + 1);
+      else indices.push(a, b + 1, b, a, a + 1, b + 1);
+    }
+  }
+  // Curved top slope, bottom bearing, and the two end caps.
+  for (let i = 0; i < segments; i++) {
+    const a = i * 2, b = a + 2, c = row + a, d = row + b;
+    indices.push(a + 1, b + 1, d + 1, a + 1, d + 1, c + 1);
+    indices.push(a, c, d, a, d, b);
+  }
+  indices.push(0, 1, row + 1, 0, row + 1, row);
+  const last = segments * 2;
+  indices.push(last, row + last, row + last + 1, last, row + last + 1, last + 1);
+
   const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
   const material = createArchitecturalGreyMaterial(materials.travertine, 0x858b86, 241, 0.055, 0.98);
   material.side = THREE.DoubleSide;
   const buttress = new THREE.Mesh(geometry, material);
-  buttress.name = "Northern outer wall | monumental 30-60-90 triangular end buttress";
+  buttress.name = "Northern outer wall | curved triangular end buttress";
   buttress.castShadow = true;
   buttress.receiveShadow = true;
   buttress.userData = {
     side: "north",
-    position: "right-hand endpoint of northern outer façade",
-    profile: "right triangle; vertical back edge; uninterrupted sharp sloping face",
+    position: "right-hand endpoint of northern outer façade after parent rotation",
+    profile: "right-triangular elevation swept along the outer elliptical base; continuous curved ground edge",
     height,
     horizontalExtension: extension,
     wallDepth: depth,
