@@ -569,28 +569,28 @@ export function buildNorthernThirdStoreyPaving(parent, materials, receivingDatum
     "Middle wall | third-storey inner annular corridor | stone bed",
     rx - halfMiddleDepth, ry - halfMiddleDepth,
     innerWallRx + halfBearingDepth, innerWallRy + halfBearingDepth,
-    pavingMaterial, verticalOffset
+    pavingMaterial, verticalOffset, MIDDLE_WALL_ARC
   );
   annularCorridorFloor(
     parent,
     "Middle wall | third-storey outer annular corridor | stone bed",
     outerWallRx - halfBearingDepth, outerWallRy - halfBearingDepth,
     rx + halfMiddleDepth, ry + halfMiddleDepth,
-    pavingMaterial, verticalOffset
+    pavingMaterial, verticalOffset, MIDDLE_WALL_ARC
   );
   buildAnnularStonePavers(
     parent,
     "Middle wall | third-storey inner corridor | staggered ashlar floor tiles",
     innerWallRx + halfBearingDepth, innerWallRy + halfBearingDepth,
     rx - halfMiddleDepth, ry - halfMiddleDepth,
-    pavingMaterial, verticalOffset
+    pavingMaterial, verticalOffset, MIDDLE_WALL_ARC
   );
   buildAnnularStonePavers(
     parent,
     "Middle wall | third-storey outer corridor | staggered ashlar floor tiles",
     rx + halfMiddleDepth, ry + halfMiddleDepth,
     outerWallRx - halfBearingDepth, outerWallRy - halfBearingDepth,
-    pavingMaterial, verticalOffset
+    pavingMaterial, verticalOffset, MIDDLE_WALL_ARC
   );
 
   // A continuous curved pale-stone band, finished as staggered ashlar
