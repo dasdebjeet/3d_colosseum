@@ -261,17 +261,6 @@ function buildOuterWallBase(group, materials) {
 // footing. Its junction is the right-hand terminal of the southern façade arc
 // (source angle 165° before the outerFacade's 180° rotation). No second,
  // offset or overlapping foundation mesh is created.
-function registerSouthernRightTriangleFoundation(sharedBase) {
-  sharedBase.userData.triangleReturnFoundation = {
-    construction: "shared continuous elliptical outer-wall bearing base",
-    side: "southern side, right-hand terminal end",
-    sourceArcEndpointDegrees: 165,
-    placement: "starts immediately beyond the outer-wall façade endpoint",
-    separateFooting: false,
-    radialOffset: 0
-  };
-  return sharedBase;
-}
 
 function makeArch(group, name, center, tangent, normal, width, rise, springY, depth, material, steps=24) {
   const verts=[], indices=[];
@@ -941,8 +930,7 @@ function site() {
   buildRadialSupports(radialSupports, mats);
   buildSouthernInterior(southernInterior, mats);
   buildInnerWallFoundation(innerWall, mats);
-  const outerBearingBase = buildOuterWallBase(outerWall, mats);
-  registerSouthernRightTriangleFoundation(outerBearingBase);
+  buildOuterWallBase(outerWall, mats);
   buildSouthernOuterTriangleFirstStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
   middleWall = buildIntermediateArcade(outerFacade, mats, OUTER_RECEIVING_DATUM);
   buildIntermediateArcadeSecondStorey(middleWall, mats, OUTER_RECEIVING_DATUM);
