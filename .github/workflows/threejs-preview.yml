@@ -184,6 +184,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: threejs/package.json
 
       - name: Cache Playwright Chromium
         uses: actions/cache@v4
