@@ -31,19 +31,6 @@ const SMALL_PASSAGE_AXES = Object.freeze(
     })
 );
 
-// Four regular one-bay modules nearest the north cardinal opening. The
-// central three-bay stair portal itself is excluded from SMALL_PASSAGE_AXES.
-const NORTH_PASSAGE_REMOVAL_AXES = Object.freeze(
-  [...SMALL_PASSAGE_AXES]
-    .sort((a, b) => {
-      const northAxis = Math.PI * 1.5;
-      const distanceA = Math.abs(Math.atan2(Math.sin(a - northAxis), Math.cos(a - northAxis)));
-      const distanceB = Math.abs(Math.atan2(Math.sin(b - northAxis), Math.cos(b - northAxis)));
-      return distanceA - distanceB;
-    })
-    .slice(0, 4)
-);
-
 // Capture routing: changes in this builder must run the focused cross-vault preview set.
 // First-storey groin/cross vaults over the clear passages between the three independent wall rings.
 // These are continuous shell panels, not freestanding arch frames or tunnel props.
@@ -446,17 +433,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     const outerRing = spanIndex + 1;
     const openingRatios = [0.74, 0.64, 0.52];
     const axes = isSecondStorey ? upperStoreyBayAxes : SMALL_PASSAGE_AXES;
-    // The four small-vault bays nearest the north cardinal stair opening
-    // are omitted only from the outward middle-to-outer passage on Storey 1.
-    // The two terminal bays beside the southern opening remain restored.
-    const isExcludedNorthernBay = axis =>
-      !isSecondStorey &&
-      options.excludeMiddleToOuterNorthUnits === true &&
-      spanIndex === 1 &&
-      NORTH_PASSAGE_REMOVAL_AXES.some(northAxis => Math.abs(
-        Math.atan2(Math.sin(axis - northAxis), Math.cos(axis - northAxis))
-      ) < 1e-8);
-    return axes.filter(axis => !isExcludedNorthernBay(axis)).map((axis, index) => {
+    return axes.map((axis, index) => {
       const innerArch = getFirstStoreySmallPassageArchProfile(
         rings[innerRing].rx, rings[innerRing].ry, axis,
         { standardOpeningRatio: openingRatios[innerRing], continuousBearingCourse: true }
