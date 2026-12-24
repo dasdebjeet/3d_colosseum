@@ -445,7 +445,8 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     // 157.5°, 162°, 166.5° and 171°. After the group's half-turn these
     // land opposite the triangle. Build them ONLY inner-to-middle.
     const requestedNorthernAxes = spanIndex === 0
-      ? [157.5, 162, 166.5, 171].map(degrees => THREE.MathUtils.degToRad(degrees))
+      ? (isSecondStorey ? [157.5, 162, 166.5] : [157.5, 162, 166.5, 171])
+        .map(degrees => THREE.MathUtils.degToRad(degrees))
       : [];
     const passageAxes = axes.filter(axis =>
       !cutawayVaultAxes.some(cutawayAxis =>
