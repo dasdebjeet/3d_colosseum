@@ -433,15 +433,14 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     const outerRing = spanIndex + 1;
     const openingRatios = [0.74, 0.64, 0.52];
     const axes = isSecondStorey ? upperStoreyBayAxes : SMALL_PASSAGE_AXES;
-    // Remove the four terminal cross-vault modules visible in the cutaway
-    // from the middle-to-outer passage on BOTH storeys: two at each end
-    // of the surviving arc. Keep every inner-to-middle module unchanged.
+    // Remove the four terminal cross-vault modules at both ends of the
+    // surviving northern arc from BOTH annular passages on BOTH storeys.
+    // These are the same four terminal bay axes in each passage; all other
+    // bays and the separate triangular wall extensions remain unchanged.
     const cutawayVaultAxes = [157.5, 162, 18, 22.5]
       .map(degrees => THREE.MathUtils.degToRad(degrees));
-    const passageAxes = spanIndex === 1
-      ? axes.filter(axis => !cutawayVaultAxes.some(cutawayAxis =>
-        Math.abs(Math.atan2(Math.sin(axis - cutawayAxis), Math.cos(axis - cutawayAxis))) < 1e-6))
-      : axes;
+    const passageAxes = axes.filter(axis => !cutawayVaultAxes.some(cutawayAxis =>
+      Math.abs(Math.atan2(Math.sin(axis - cutawayAxis), Math.cos(axis - cutawayAxis))) < 1e-6));
     return passageAxes.map((axis, index) => {
       const innerArch = getFirstStoreySmallPassageArchProfile(
         rings[innerRing].rx, rings[innerRing].ry, axis,
