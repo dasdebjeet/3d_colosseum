@@ -793,6 +793,90 @@ export function buildNorthernOuterEndButtress(parent, materials, receivingDatum)
     return mesh;
   };
 
+  // The return is a solid end wall, but its two broad faces still carry the
+  // same arcade rhythm as the adjoining façade. Recessed blind arches, dark
+  // archivolts, pale imposts and keystones prevent the triangular mass from
+  // reading as a smooth featureless wedge.
+  const recess = new THREE.MeshStandardMaterial({
+    color: 0x4d5551,
+    roughness: 1,
+    side: THREE.DoubleSide
+  });
+  const facePoint = (side, x, y, extra = 0.055) => {
+    const centreAngle = (startAngle + angleAtHeight(y)) / 2;
+    return pointAt(centreAngle + x / meanRadius, side * (depth / 2 + extra), y);
+  };
+  const addFaceBlock = (name, side, x, y, width, blockHeight, blockDepth, material) => {
+    const centreAngle = (startAngle + angleAtHeight(y)) / 2 + x / meanRadius;
+    const tangent = new THREE.Vector3(-rx * Math.sin(centreAngle), 0, rz * Math.cos(centreAngle)).normalize();
+    const inward = tangent.clone().cross(new THREE.Vector3(0, 1, 0)).normalize();
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, blockHeight, blockDepth), material);
+    mesh.name = name;
+    mesh.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(
+      tangent, new THREE.Vector3(0, 1, 0), inward
+    ));
+    mesh.position.set(...facePoint(side, x, y, 0.11));
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    returnWall.add(mesh);
+    return mesh;
+  };
+  const addBlindArch = (side, storey, centreX, sillY, springY, halfWidth) => {
+    const shape = new THREE.Shape();
+    shape.moveTo(-halfWidth, sillY);
+    shape.lineTo(halfWidth, sillY);
+    shape.lineTo(halfWidth, springY);
+    for (let i = 0; i <= 28; i++) {
+      const theta = i / 28 * Math.PI;
+      shape.lineTo(halfWidth * Math.cos(theta), springY + halfWidth * Math.sin(theta));
+    }
+    shape.closePath();
+
+    const panelGeometry = new THREE.ShapeGeometry(shape, 28);
+    const positions = panelGeometry.attributes.position;
+    for (let i = 0; i < positions.count; i++) {
+      const x = positions.getX(i) + centreX;
+      const y = positions.getY(i);
+      const p = facePoint(side, x, y, 0.065);
+      positions.setXYZ(i, p[0], p[1], p[2]);
+    }
+    positions.needsUpdate = true;
+    panelGeometry.computeVertexNormals();
+    const panel = new THREE.Mesh(panelGeometry, recess);
+    panel.name = `Northern outer return | storey ${storey} | recessed blind arch panel`;
+    panel.castShadow = false;
+    panel.receiveShadow = true;
+    returnWall.add(panel);
+
+    const jambPoints = [];
+    for (let i = 0; i <= 8; i++) {
+      const y = sillY + (springY - sillY) * i / 8;
+      jambPoints.push(facePoint(side, centreX - halfWidth, y, 0.14));
+    }
+    addCurve(`Northern outer return | storey ${storey} | blind-arch left jamb`, jambPoints, 0.085, archivoltStone);
+    addCurve(`Northern outer return | storey ${storey} | blind-arch right jamb`,
+      jambPoints.map((_, i) => facePoint(side, centreX + halfWidth, sillY + (springY - sillY) * i / 8, 0.14)),
+      0.085, archivoltStone);
+
+    const archPoints = [];
+    for (let i = 0; i <= 32; i++) {
+      const theta = Math.PI - i / 32 * Math.PI;
+      archPoints.push(facePoint(side,
+        centreX + halfWidth * Math.cos(theta),
+        springY + halfWidth * Math.sin(theta),
+        0.15));
+    }
+    addCurve(`Northern outer return | storey ${storey} | dressed blind-arch archivolt`,
+      archPoints, 0.115, archivoltStone);
+
+    addFaceBlock(`Northern outer return | storey ${storey} | left arch impost`,
+      side, centreX - halfWidth, springY, 0.42, 0.28, 0.24, dressedStone);
+    addFaceBlock(`Northern outer return | storey ${storey} | right arch impost`,
+      side, centreX + halfWidth, springY, 0.42, 0.28, 0.24, dressedStone);
+    addFaceBlock(`Northern outer return | storey ${storey} | carved arch keystone`,
+      side, centreX, springY + halfWidth - 0.04, 0.44, 0.54, 0.25, dressedStone);
+  };
+
   // Construct four individual trapezoidal storey masses. The upper and lower
   // outlines follow one uninterrupted diagonal, while each level has a real
   // horizontal bearing interface and its own dressed masonry.
@@ -831,6 +915,28 @@ export function buildNorthernOuterEndButtress(parent, materials, receivingDatum)
     mass.receiveShadow = true;
     mass.userData = { storey: storey + 1, totalStoreys: 4, baseY: y0, topY: y1 };
     returnWall.add(mass);
+
+    // Match the terminal wall's arcade language with three lower arches,
+    // three second-storey arches, two third-storey arches and one attic arch.
+    // The opening count reduces with the taper so every recess stays inside
+    // the actual triangular face rather than hanging over its sloping edge.
+    const archCounts = [3, 3, 2, 1];
+    const archSpringY = y0 + storeyHeight * 0.56;
+    const availableWidth = Math.abs(angleAtHeight(archSpringY) - startAngle) * meanRadius;
+    const archWidth = Math.min(2.6, availableWidth * 0.58);
+    const halfArchWidth = archWidth / 2;
+    const archSillY = y0 + Math.min(1.15, storeyHeight * 0.12);
+    const count = archCounts[storey];
+    const centreOffsets = count === 3
+      ? [-availableWidth * 0.29, 0, availableWidth * 0.29]
+      : count === 2
+        ? [-availableWidth * 0.22, availableWidth * 0.22]
+        : [0];
+    for (const side of [-1, 1]) {
+      for (const centreX of centreOffsets) {
+        addBlindArch(side, storey + 1, centreX, archSillY, archSpringY, halfArchWidth);
+      }
+    }
 
     // Two fine ashlar bed joints per storey on both faces, with staggered
     // vertical joints. These are shallow, recessed-looking stone joints,
