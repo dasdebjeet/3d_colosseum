@@ -8,10 +8,9 @@ import { getFirstStoreyCardinalEntranceArchProfile, getFirstStoreySmallPassageAr
 // ellipse. The shared outerFacade parent rotates this 210° complete arc to
 // project north (+Z), leaving the 150° unfinished sector facing south (-Z).
 const SURVIVING_ARC = Object.freeze([165, 375]);
-// Keep the middle-wall arcade and all of its corridor paving aligned
-// with the connected northern wall arc; omit the two detached terminal bays
-// at each end on every storey.
-const MIDDLE_WALL_ARC = SURVIVING_ARC;
+// Restore the two southern terminal bays at both ends of the middle-wall
+// arc; retain the extended Storey 1/2 circulation footprint.
+const MIDDLE_WALL_ARC = Object.freeze([156, 384]);
 
 function annularFooting(group, rx, ry, depth, y0, y1, material) {
   const segments = 640;
