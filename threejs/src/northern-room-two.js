@@ -155,17 +155,26 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
   endWall("left", firstEdge);
   endWall("right", lastEdge);
 
-  // Add exactly two triangular sections to the arena-facing long wall only.
-  // They continue that side wall beyond its first and seventh sections;
-  // nothing is added on the outer-wall-facing side or at the doorways.
-  function arenaSideTriangle(name, angle, atStart) {
+  // Two triangular end sections continue the arena-facing long wall as one
+  // connected run. Their bases and thickness are aligned to the adjoining
+  // seventh/first wall sections, with a small shared overlap to avoid seams.
+  function arenaSideTriangle(name, atStart) {
     const rx = innerFaceRx;
     const ry = innerFaceRy;
-    const tangent = new THREE.Vector3(-rx * Math.sin(angle), 0, ry * Math.cos(angle)).normalize();
-    const inward = new THREE.Vector3(-Math.cos(angle), 0, -Math.sin(angle)).normalize();
-    const bayStart = point(rx, ry, angleAt(0));
-    const bayEnd = point(rx, ry, angleAt(1 / BAY_COUNT));
-    const sectionWidth = bayStart.distanceTo(bayEnd) + 0.08;
+    const sectionIndex = atStart ? 0 : SECTION_COUNT - 1;
+    const sectionStart = sectionIndex / SECTION_COUNT;
+    const sectionEnd = (sectionIndex + 1) / SECTION_COUNT;
+    const middle = (sectionStart + sectionEnd) / 2;
+    const middleAngle = angleAt(middle);
+    const startPoint = point(rx, ry, angleAt(sectionStart));
+    const endPoint = point(rx, ry, angleAt(sectionEnd));
+    const tangent = new THREE.Vector3(-rx * Math.sin(middleAngle), 0, ry * Math.cos(middleAngle)).normalize();
+    const inward = new THREE.Vector3(-Math.cos(middleAngle), 0, -Math.sin(middleAngle)).normalize();
+    const sectionWidth = startPoint.distanceTo(endPoint) + 0.08;
+    const halfSection = sectionWidth / 2;
+    const anchor = atStart
+      ? startPoint.clone().addScaledVector(tangent, -0.04)
+      : endPoint.clone().addScaledVector(tangent, 0.04);
     const shape = new THREE.Shape();
     if (atStart) {
       shape.moveTo(0, 0);
@@ -180,31 +189,31 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
     const geometry = new THREE.ExtrudeGeometry(shape, {
       depth: WALL_DEPTH, bevelEnabled: false, curveSegments: 1, steps: 1
     });
-    geometry.translate(0, BASE_Y, 0);
+    geometry.translate(0, BASE_Y, -WALL_DEPTH / 2);
     geometry.applyMatrix4(new THREE.Matrix4().makeBasis(tangent, up, inward));
-    const anchor = point(rx, ry, angle);
     geometry.translate(anchor.x, 0, anchor.z);
     geometry.computeVertexNormals();
     geometry.computeBoundingSphere();
     const mesh = new THREE.Mesh(geometry, masonry);
-    mesh.name = 'Room 2 | arena-side ' + name + ' | triangular 8th wall section';
+    mesh.name = 'Room 2 | arena-side ' + name + ' | continuous triangular wall extension';
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     mesh.userData = {
       side: 'arena-facing long wall only',
-      shape: 'right-angled triangular wall section',
+      shape: 'right-angled triangular continuation of the side wall',
       width: sectionWidth,
       height: WALL_HEIGHT,
       thickness: WALL_DEPTH,
-      base: 'rests on Room 2 base at Room 1 roof level',
-      construction: 'extends the arena-facing side wall beyond its existing seven sections',
+      base: 'flush with Room 2 floor and adjoining side-wall base',
+      alignment: 'same tangent, wall plane, thickness, material and height as adjoining wall section',
+      joint: 'slight shared overlap with adjoining section to eliminate visible gap',
       outerWallSideChanged: false,
       southernGeometryChanged: false
     };
     group.add(mesh);
   }
-  arenaSideTriangle('first end', firstEdge, true);
-  arenaSideTriangle('last end', lastEdge, false);
+  arenaSideTriangle('first end', true);
+  arenaSideTriangle('last end', false);
 
   // Room 1's continuous roof is Room 2's floor; add only the new top cap.
   const roofShape = new THREE.Shape();
