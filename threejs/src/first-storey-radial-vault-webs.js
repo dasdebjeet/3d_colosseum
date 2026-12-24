@@ -439,8 +439,19 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     // bays and the separate triangular wall extensions remain unchanged.
     const cutawayVaultAxes = [157.5, 162, 18, 22.5]
       .map(degrees => THREE.MathUtils.degToRad(degrees));
-    const passageAxes = axes.filter(axis => !cutawayVaultAxes.some(cutawayAxis =>
-      Math.abs(Math.atan2(Math.sin(axis - cutawayAxis), Math.cos(axis - cutawayAxis))) < 1e-6));
+    // The outer-wall triangular return is on the southern side (source
+    // angle 13.5° before the shared half-turn). Put the four requested
+    // replacement bays on the opposite, triangle-free side: source axes
+    // 198°–211.5° become project axes 18°–31.5° after this group's half-turn.
+    // They connect INNER to MIDDLE only; never add them to middle-to-outer.
+    const requestedNorthernAxes = spanIndex === 0
+      ? [198, 202.5, 207, 211.5].map(degrees => THREE.MathUtils.degToRad(degrees))
+      : [];
+    const passageAxes = axes.filter(axis =>
+      !cutawayVaultAxes.some(cutawayAxis =>
+        Math.abs(Math.atan2(Math.sin(axis - cutawayAxis), Math.cos(axis - cutawayAxis))) < 1e-6) &&
+      !requestedNorthernAxes.some(requestedAxis =>
+        Math.abs(Math.atan2(Math.sin(axis - requestedAxis), Math.cos(axis - requestedAxis))) < 1e-6));
     const buildOneBayVault = (axis, label, passageType) => {
       const innerArch = getFirstStoreySmallPassageArchProfile(
         rings[innerRing].rx, rings[innerRing].ry, axis,
@@ -464,12 +475,18 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
         isStairPortalBay ? "stair-portal-bay" : "small-vomitorium");
     });
 
-    // The four requested terminal modules belong on the northern side.
-    // Their source axes 198°–211.5° map through the group's half-turn to
-    // project axes 18°–31.5°. These four bays are already included in
-    // passageAxes/regularVaults; do not duplicate them or create southern
-    // geometry here.
-    return regularVaults;
+    // Rebuild the four requested modules explicitly as inner-to-middle
+    // vaults on both Storeys 1 and 2. The equivalent regular modules above
+    // were filtered out first, so this does not duplicate any geometry.
+    const requestedNorthernVaults = requestedNorthernAxes
+      .filter(axis => axes.some(candidate =>
+        Math.abs(Math.atan2(Math.sin(candidate - axis), Math.cos(candidate - axis))) < 1e-6))
+      .map((axis, index) => buildOneBayVault(
+        axis,
+        `requested triangle-free northern inner-to-middle cross-vault ${index + 1}`,
+        "small-vomitorium"
+      ));
+    return [...regularVaults, ...requestedNorthernVaults];
   });
 
   // Assemble every northern module into one welded shell geometry and one
