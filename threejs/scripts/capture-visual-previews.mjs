@@ -16,6 +16,7 @@ const requestedGroups = (process.env.CAPTURE_GROUPS || "integration")
   .split(",").map(group => group.trim()).filter(Boolean);
 const captureGroups = {
   // A small shared integration set is included with every selective capture.
+  "quick": ["01-exterior-front", "02-section-cut", "118-inner-middle-cross-vault-oblique"],
   "integration": ["01-exterior-front", "02-section-cut", "03-section-oblique"],
   "inner-wall": ["36-south-interior-structure", "40-north-structure-only", "41-south-structure-only",
     "42-top-ring-base-junctions-structure-only", "43-inner-wall-north-elevation",
@@ -73,7 +74,7 @@ const captureGroups = {
 };
 const fullCapture = requestedGroups.includes("full");
 const expectedCaptureNames = fullCapture ? null : [...new Set([
-  ...(requestedGroups.includes("outer-wall") ? [] : captureGroups.integration),
+  ...(requestedGroups.includes("outer-wall") || requestedGroups.includes("quick") ? [] : captureGroups.integration),
   ...requestedGroups.flatMap(group => captureGroups[group] || [])
 ])];
 if (!fullCapture && requestedGroups.some(group => !captureGroups[group] && group !== "none")) {
@@ -86,7 +87,7 @@ function shouldCapture(name) {
 }
 
 async function openPreview(page) {
-  await page.goto(baseURL, { waitUntil: "domcontentloaded", timeout: 180000 });
+  await page.goto(baseURL, { waitUntil: "domcontentloaded", timeout: 45000 });
   try {
     await page.waitForFunction(() => {
       // The renderer may append its canvas before assigning its drawing
@@ -133,7 +134,7 @@ async function openPreview(page) {
     await page.waitForFunction(() => !document.querySelector("#loading") &&
       !/Initialising renderer|Building the Colosseum geometry/i.test(
         document.querySelector("#model-status")?.textContent || ""
-      ), null, { timeout: 300000 });
+      ), null, { timeout: 90000 });
   } catch (error) {
     const diagnostics = await page.evaluate(() => ({
       title: document.title,
@@ -159,7 +160,7 @@ async function openPreview(page) {
     }));
     throw error;
   }
-  await page.waitForTimeout(700);
+  await page.waitForTimeout(200);
 }
 
 async function capture(page, name, description) {
