@@ -103,22 +103,12 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
     const triangleJambX = triangleSide === "left" ? -half : half;
     const triangleOuterX = triangleSide === "left" ? -roomDepth / 2 - 0.06 : roomDepth / 2 + 0.06;
 
-    // Make the end-wall outline itself follow the triangle's hypotenuse.
-    // This avoids a hole that touches the outer boundary (invalid for the
-    // triangulator) and guarantees the triangular masonry remains exposed.
-    if (triangleSide === "left") {
-      shape.moveTo(triangleOuterX, 0);
-      shape.lineTo(roomDepth / 2 + 0.06, 0);
-      shape.lineTo(roomDepth / 2 + 0.06, WALL_HEIGHT);
-      shape.lineTo(-roomDepth / 2 - 0.06, WALL_HEIGHT);
-      shape.lineTo(triangleJambX, WALL_HEIGHT);
-    } else {
-      shape.moveTo(-roomDepth / 2 - 0.06, 0);
-      shape.lineTo(triangleOuterX, 0);
-      shape.lineTo(triangleJambX, WALL_HEIGHT);
-      shape.lineTo(roomDepth / 2 + 0.06, WALL_HEIGHT);
-      shape.lineTo(-roomDepth / 2 - 0.06, WALL_HEIGHT);
-    }
+    // Keep the existing end wall continuous around its arched doorway.
+    // The triangular walls are separate additions, not cut-outs.
+    shape.moveTo(-roomDepth / 2 - 0.06, 0);
+    shape.lineTo(roomDepth / 2 + 0.06, 0);
+    shape.lineTo(roomDepth / 2 + 0.06, WALL_HEIGHT);
+    shape.lineTo(-roomDepth / 2 - 0.06, WALL_HEIGHT);
     shape.closePath();
     const spring = WALL_HEIGHT * 0.48;
     const rise = Math.min(openingWidth * 0.5, WALL_HEIGHT - spring - 0.45);
@@ -165,60 +155,49 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
   endWall("left", firstEdge);
   endWall("right", lastEdge);
 
-  // Matching triangular infills sit in the cut-outs beside the two end
-  // doorways. Their bottom bases meet Room 1's roof (Room 2's floor), their
-  // vertical legs meet the doorway jambs, and their hypotenuses remain exposed.
+  // Two independent triangular wall extensions, one at each end of Room 2.
+  // They sit just outside the existing end-wall face, leaving existing walls intact.
   function doorwayEdgeTriangle(name, angle, side) {
-    const profile = getFirstStoreySmallPassageArchProfile(
-      outerRx, outerRy, angle,
-      { standardOpeningRatio: 0.52, continuousBearingCourse: true }
-    );
+    const profile = getFirstStoreySmallPassageArchProfile(outerRx, outerRy, angle,
+      { standardOpeningRatio: 0.52, continuousBearingCourse: true });
     const openingWidth = Math.min(profile.openingWidth * 0.75, roomDepth * 0.46);
     const half = openingWidth / 2;
     const radial = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle)).normalize();
     const tangent = new THREE.Vector3(-Math.sin(angle), 0, Math.cos(angle)).normalize();
     const outerLimit = roomDepth / 2 + 0.06;
-    const jambX = side === "left" ? -half : half;
-    const outerX = side === "left" ? -outerLimit : outerLimit;
+    const jambX = side === 'left' ? -half : half;
+    const outerX = side === 'left' ? -outerLimit : outerLimit;
     const shape = new THREE.Shape();
     shape.moveTo(jambX, 0);
     shape.lineTo(jambX, WALL_HEIGHT);
     shape.lineTo(outerX, 0);
     shape.closePath();
-
     const geometry = new THREE.ExtrudeGeometry(shape, {
-      depth: WALL_DEPTH,
-      bevelEnabled: false,
-      curveSegments: 1,
-      steps: 1
+      depth: WALL_DEPTH, bevelEnabled: false, curveSegments: 1, steps: 1
     });
-    // The end-wall contour now excludes this triangle, so both pieces meet
-    // edge-to-edge in the same wall plane without z-fighting.
-    geometry.translate(0, BASE_Y, -WALL_DEPTH / 2);
+    geometry.translate(0, BASE_Y, WALL_DEPTH / 2 + 0.06);
     geometry.applyMatrix4(new THREE.Matrix4().makeBasis(radial, up, tangent));
     const centre = point(centreRx, centreRy, angle);
     geometry.translate(centre.x, 0, centre.z);
     geometry.computeVertexNormals();
     geometry.computeBoundingSphere();
-
     const mesh = new THREE.Mesh(geometry, masonry);
-    mesh.name = "Room 2 | " + name + " doorway-edge right-angled triangular wall";
+    mesh.name = 'Room 2 | ' + name + ' | separate right-angled triangular 8th wall';
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     mesh.userData = {
-      side: "north only",
-      shape: "right-angled triangular wall infill",
-      base: "rests on Room 1 roof at Room 2 floor level",
-      verticalLeg: "joined to the side of the arched doorway",
-      hypotenuse: "exposed sloping outer edge",
-      plane: "same end-wall plane; slightly proud of the room-facing surface to remain visible",
+      side: 'north only',
+      shape: 'separate right-angled triangular wall',
+      base: 'rests directly on Room 2 base at Room 1 roof level',
+      verticalLeg: 'joins the adjacent side of the end doorway',
+      hypotenuse: 'exposed sloping edge',
+      construction: 'additional wall; does not replace or cut the existing end wall',
       southernGeometryChanged: false
     };
     group.add(mesh);
   }
-  doorwayEdgeTriangle("left door", firstEdge, "left");
-  doorwayEdgeTriangle("right door", lastEdge, "right");
-
+  doorwayEdgeTriangle('left end', firstEdge, 'left');
+  doorwayEdgeTriangle('right end', lastEdge, 'right');
 
   // Room 1's continuous roof is Room 2's floor; add only the new top cap.
   const roofShape = new THREE.Shape();
