@@ -753,13 +753,21 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
 export function buildNorthernOuterEndButtress(parent, materials, receivingDatum) {
   const rx = receivingDatum.rx + 19.5;
   const rz = receivingDatum.ry + 19.5;
-  const startAngle = THREE.MathUtils.degToRad(165);
   const height = 49.5;
   const extension = 24;
   const depth = WALL_REGISTER.wallDepth;
   const meanRadius = (rx + rz) / 2;
+  // The first surviving outer-façade bay is centred at 165°. Its tangent
+  // panel extends half a bay beyond that centre, so beginning at 165° put
+  // the return through the middle of the terminal bay. Start at the actual
+  // exposed bay edge instead, with only a 6 cm keyed overlap to avoid a seam.
+  const terminalBayEdge = THREE.MathUtils.degToRad(165 - THREE.MathUtils.radToDeg(WALL_BAY_ANGLE) / 2);
+  const startAngle = terminalBayEdge - 0.06 / meanRadius;
   const angularSpan = -extension / meanRadius;
-  const storeyHeight = height / 4;
+  // Match the real outer-façade datums: lower arcade, second arcade,
+  // third arcade/crown, then the solid attic. Equal 12.375 m bands drifted
+  // away from the existing storey joints and made the return look misaligned.
+  const storeyBreaks = [0, 12, 24, 37, height];
   // Reuse the exact exterior-façade masonry recipes: identical source
   // materials, colour values, procedural grain seeds, bump response and
   // roughness to the adjoining outer-wall piers and ashlar fields.
@@ -789,8 +797,9 @@ export function buildNorthernOuterEndButtress(parent, materials, receivingDatum)
   // outlines follow one uninterrupted diagonal, while each level has a real
   // horizontal bearing interface and its own dressed masonry.
   for (let storey = 0; storey < 4; storey++) {
-    const y0 = storey * storeyHeight;
-    const y1 = (storey + 1) * storeyHeight;
+    const y0 = storeyBreaks[storey];
+    const y1 = storeyBreaks[storey + 1];
+    const storeyHeight = y1 - y0;
     const a0 = angleAtHeight(y0);
     const a1 = angleAtHeight(y1);
     const vertices = [];
@@ -909,10 +918,12 @@ export function buildNorthernOuterEndButtress(parent, materials, receivingDatum)
     position: "right-hand endpoint at source-local 165 degrees after outerFacade 180-degree rotation",
     profile: "four-storey triangular masonry return; four separate trapezoidal masses with continuous diagonal silhouette",
     storeys: 4,
+    storeyBreaks,
     height,
     horizontalExtension: extension,
     wallDepth: depth,
-    integration: "starts flush at the northern outer-façade end; matching wall thickness; no overlay across the façade face",
+    terminalStartAngleDegrees: THREE.MathUtils.radToDeg(startAngle),
+    integration: "starts at the exposed edge of the terminal 165-degree outer-façade bay with a 6 cm keyed joint; extends beyond the wall end rather than overlapping its face",
     southernGeometryChanged: false
   };
   parent.add(returnWall);
