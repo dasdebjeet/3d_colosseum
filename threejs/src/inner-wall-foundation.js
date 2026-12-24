@@ -1942,38 +1942,6 @@ function buildThirdStoreyBay(group, materials, rx, ry, bay, options = {}) {
 }
 
 
-function addInnerAtticTriangleJunctionClosure(group, materials, rx, ry, leftBay, rightBay, bottom, top) {
-  const makeEndFace = (bay, side) => {
-    const angle = bay * BAY_ANGLE;
-    const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
-    const span = tangentRadius * BAY_ANGLE;
-    const frame = ellipseFrame(rx, ry, angle);
-    const centre = frame.point.clone().addScaledVector(frame.normal, WALL_DEPTH / 2)
-      .addScaledVector(frame.tangent, side * span / 2);
-    const points = [];
-    for (const [depthOffset, y] of [[0,bottom],[WALL_DEPTH,bottom],[WALL_DEPTH,top],[0,top]]) {
-      const point = centre.clone().addScaledVector(frame.inward, depthOffset);
-      point.y = y; points.push(point);
-    }
-    return points;
-  };
-  const left = makeEndFace(leftBay, 1), right = makeEndFace(rightBay, -1);
-  const positions = [], indices = [];
-  for (let i = 0; i < 4; i++) {
-    const j = (i + 1) % 4, base = positions.length / 3;
-    for (const p of [left[i], left[j], right[j], right[i]]) positions.push(p.x, p.y, p.z);
-    indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
-  }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-  geometry.setIndex(indices); geometry.computeVertexNormals();
-  const material = (materials.attic ?? materials.brick).clone(); material.side = THREE.DoubleSide;
-  const closure = new THREE.Mesh(geometry, material);
-  closure.name = `Inner wall | attic exact bay-junction closure | bays ${leftBay + 1}–${rightBay + 1}`;
-  closure.castShadow = true; closure.receiveShadow = true;
-  closure.userData = { type: "masonry joint closure", leftBay: leftBay + 1, rightBay: rightBay + 1, bottomY: bottom, topY: top, construction: "wedge joins actual end-face corners of adjacent tangent-plane panels" };
-  group.add(closure); return closure;
-}
 
 function buildInnerWallAttic(group, materials, rx, ry) {
   // Keep the seven-bay third-storey break open on the north side.
@@ -2048,19 +2016,12 @@ function buildInnerWallAttic(group, materials, rx, ry) {
   }
 
 
-  // Close both neighbouring bay joints using their actual thickness-face corners.
-  // The two end panels remain true right-angled triangles.
-  addInnerAtticTriangleJunctionClosure(group, materials, rx, ry,
-    northernOpeningStart - 2, northernOpeningStart - 1, ATTIC_BODY_BOTTOM, storeyTop);
-  addInnerAtticTriangleJunctionClosure(group, materials, rx, ry,
-    northernOpeningStart + northernOpeningBayCount,
-    northernOpeningStart + northernOpeningBayCount + 1, ATTIC_BODY_BOTTOM, storeyTop);
   group.userData.northernAtticTriangleGeometry = {
     shape: "two full-depth right-angled triangular masonry panels",
     leftRightAngle: "lower-left corner of left end panel",
     rightRightAngle: "lower-right corner of right end panel",
     hypotenuse: "faces the seven-bay northern opening",
-    junctions: "both thickness faces closed to adjacent bays"
+    junctions: "no secondary bridge mesh; end panels retain their exact right-triangle profiles"
   };
 }
 
