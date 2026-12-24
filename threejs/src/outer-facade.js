@@ -198,8 +198,20 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     const inward = tangent.clone().cross(new THREE.Vector3(0, 1, 0)).normalize();
     return { point, normal, tangent, inward };
   };
+  // Attic details repeat a small set of exact masonry dimensions. Share
+  // their immutable box buffers while retaining per-piece transforms and names.
+  const atticBoxGeometryCache = new Map();
+  const getAtticBoxGeometry = (width, height, depth) => {
+    const key = [width, height, depth].join("|");
+    let geometry = atticBoxGeometryCache.get(key);
+    if (!geometry) {
+      geometry = new THREE.BoxGeometry(width, height, depth);
+      atticBoxGeometryCache.set(key, geometry);
+    }
+    return geometry;
+  };
   const addOrientedBox = (name, frame, x, y, z, sx, sy, sz, material) => {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), material);
+    const mesh = new THREE.Mesh(getAtticBoxGeometry(sx, sy, sz), material);
     mesh.name = name;
     const basis = new THREE.Matrix4().makeBasis(frame.tangent, new THREE.Vector3(0, 1, 0), frame.inward);
     mesh.quaternion.setFromRotationMatrix(basis);
