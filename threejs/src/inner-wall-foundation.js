@@ -2143,6 +2143,7 @@ export function buildInnerWallFirstStorey(parent, materials, rx, ry, options = {
       : createInnerWallMaterials(materials);
   buildFirstStoreyArches(group, wallMaterials, rx, ry, {
     survivingArc: options.survivingArc ?? null,
+    upperCourseArc: options.upperCourseArc ?? null,
     storeyLabel: options.storeyLabel ?? "outer-first-storey",
     upperCourseMaterial: wallMaterials.pale,
     archivoltMaterial: options.materialStyle === "outer-facade" ? wallMaterials.pale : wallMaterials.brick,
