@@ -757,12 +757,12 @@ export function buildNorthernOuterEndButtress(parent, materials, receivingDatum)
   const extension = 24;
   const depth = WALL_REGISTER.wallDepth;
   const meanRadius = (rx + rz) / 2;
-  // The first surviving outer-façade bay is centred at 165°. Its tangent
-  // panel extends half a bay beyond that centre, so beginning at 165° put
-  // the return through the middle of the terminal bay. Start at the actual
-  // exposed bay edge instead, with only a 6 cm keyed overlap to avoid a seam.
-  const terminalBayEdge = THREE.MathUtils.degToRad(165 - THREE.MathUtils.radToDeg(WALL_BAY_ANGLE) / 2);
-  const startAngle = terminalBayEdge - 0.06 / meanRadius;
+  // Visual inspection of the isolated east-end capture showed that the
+  // half-bay tangent estimate placed the return too far beyond the wall and
+  // opened a visible gap. The terminal return must key into the actual
+  // 165-degree end datum; keep only an 8 cm structural overlap at that seam.
+  const terminalBayEdge = THREE.MathUtils.degToRad(165);
+  const startAngle = terminalBayEdge - 0.08 / meanRadius;
   const angularSpan = -extension / meanRadius;
   // Match the real outer-façade datums: lower arcade, second arcade,
   // third arcade/crown, then the solid attic. Equal 12.375 m bands drifted
@@ -1021,7 +1021,7 @@ export function buildNorthernOuterEndButtress(parent, materials, receivingDatum)
   returnWall.position.y = 0;
   returnWall.userData = {
     side: "north",
-    position: "right-hand endpoint at source-local 165 degrees after outerFacade 180-degree rotation",
+    position: "right-hand terminal end at source-local 165-degree datum after outerFacade 180-degree rotation",
     profile: "four-storey triangular masonry return; four separate trapezoidal masses with continuous diagonal silhouette",
     storeys: 4,
     storeyBreaks,
@@ -1029,7 +1029,7 @@ export function buildNorthernOuterEndButtress(parent, materials, receivingDatum)
     horizontalExtension: extension,
     wallDepth: depth,
     terminalStartAngleDegrees: THREE.MathUtils.radToDeg(startAngle),
-    integration: "starts at the exposed edge of the terminal 165-degree outer-façade bay with a 6 cm keyed joint; extends beyond the wall end rather than overlapping its face",
+    integration: "keys into the terminal 165-degree outer-façade datum with an 8 cm structural overlap to close the end joint; extends outward beyond the wall end without covering the façade face",
     southernGeometryChanged: false
   };
   parent.add(returnWall);
