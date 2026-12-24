@@ -744,20 +744,23 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   return level;
 }
 
-// Storey 1 of the southern triangular return. Its mesh construction follows
-// the proven Room 2 arena-side triangle: a segmented, curved, full-depth
-// triangular shell with explicit face triangles and closed end caps.
+// Storey 1 is the bottom 12 m slice of one continuous four-storey
+// 30°–60°–90° southern triangular return. The complete profile is 48 m high:
+// 90° at the outer-wall junction, 60° at the far end of the base, and 30° at
+// the apex. Each storey is clipped from this same global slope so the four
+// levels will meet without changing the overall triangular silhouette.
 export function buildSouthernOuterTriangleFirstStorey(parent, materials, receivingDatum) {
   const rx = receivingDatum.rx + 19.5;
   const rz = receivingDatum.ry + 19.5;
   const startAngle = THREE.MathUtils.degToRad(375);
-  const fullExtension = 24.0;
+  const totalHeight = STOREY_HEIGHT * 4;
+  const fullExtension = totalHeight / Math.tan(THREE.MathUtils.degToRad(60));
   const depth = WALL_REGISTER.wallDepth;
   const storeyHeight = STOREY_HEIGHT;
   const meanRadius = (rx + rz) / 2;
   const angularSpan = fullExtension / meanRadius;
   const endAngle = startAngle + angularSpan;
-  const sampleCount = 16;
+  const sampleCount = 32;
   const masonry = createArchitecturalGreyMaterial(materials.travertine, 0x858b86, 241, 0.055, 0.98);
 
   const radialPoint = (angle, offset, y) => {
@@ -775,9 +778,12 @@ export function buildSouthernOuterTriangleFirstStorey(parent, materials, receivi
     sourceEndpointDegrees: 375,
     storey: 1,
     totalStoreys: 4,
-    shape: "curved right-triangle shell, matching the Room 2 arena-side triangular wall construction",
-    width: fullExtension,
-    height: storeyHeight,
+    shape: "bottom 12 m slice of one continuous 30-60-90 curved triangular return",
+    triangleAngles: { apex: 30, farBase: 60, wallJunctionBase: 90 },
+    totalTriangleHeight: totalHeight,
+    totalTriangleBase: fullExtension,
+    storeyHeight,
+    storeyOneTopRun: fullExtension * (1 - storeyHeight / totalHeight),
     thickness: depth,
     baseAlignment: "same elliptical centreline and footprint as the continuous outer-wall bearing base",
     outerWallOpeningsChanged: false
@@ -793,8 +799,11 @@ export function buildSouthernOuterTriangleFirstStorey(parent, materials, receivi
     const t1 = (i + 1) / sampleCount;
     const a0 = startAngle + (endAngle - startAngle) * t0;
     const a1 = startAngle + (endAngle - startAngle) * t1;
-    const y0 = storeyHeight * (1 - t0);
-    const y1 = storeyHeight * (1 - t1);
+    // Clip the first storey from the full 48 m triangle. Its top remains at
+    // 12 m until the global hypotenuse intersects that level, then descends
+    // along the same 30° apex slope to meet the base at the pointed end.
+    const y0 = Math.min(storeyHeight, totalHeight * (1 - t0));
+    const y1 = Math.min(storeyHeight, totalHeight * (1 - t1));
     const ob0 = radialPoint(a0, -depth / 2, 0);
     const ob1 = radialPoint(a1, -depth / 2, 0);
     const ot0 = radialPoint(a0, -depth / 2, y0);
@@ -804,7 +813,7 @@ export function buildSouthernOuterTriangleFirstStorey(parent, materials, receivi
     const it0 = radialPoint(a0, depth / 2, y0);
     const it1 = radialPoint(a1, depth / 2, y1);
 
-    // Exterior and interior faces, followed by the curved base and sloping top.
+    // Exterior and interior faces, curved bearing base, and clipped top face.
     addTriangle(ob0, ob1, ot1);
     addTriangle(ob0, ot1, ot0);
     addTriangle(ib0, it1, ib1);
@@ -815,7 +824,7 @@ export function buildSouthernOuterTriangleFirstStorey(parent, materials, receivi
     addTriangle(ot0, it1, it0);
   }
 
-  // Close the façade junction and the pointed end of the triangular shell.
+  // Close the full-height wall-junction end and the tapered far end.
   const joinOb = radialPoint(startAngle, -depth / 2, 0);
   const joinOt = radialPoint(startAngle, -depth / 2, storeyHeight);
   const joinIb = radialPoint(startAngle, depth / 2, 0);
@@ -838,11 +847,13 @@ export function buildSouthernOuterTriangleFirstStorey(parent, materials, receivi
   mesh.receiveShadow = true;
   mesh.userData = {
     side: "southern outer-wall terminal",
-    shape: "right-angled triangular continuation following the curved outer-wall footprint",
+    shape: "bottom storey slice of the shared four-storey 30-60-90 triangular profile",
+    triangleAngles: { apex: 30, farBase: 60, wallJunctionBase: 90 },
     width: fullExtension,
     height: storeyHeight,
+    totalTriangleHeight: totalHeight,
     thickness: depth,
-    construction: "same segmented full-depth triangular shell method as Room 2 arena-side triangular walls",
+    construction: "segmented full-depth curved masonry shell clipped to the global triangle slope",
     base: "curved base follows the existing outer-wall elliptical bearing base",
     outerWallSideChanged: false
   };
