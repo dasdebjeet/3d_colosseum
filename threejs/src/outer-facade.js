@@ -11,6 +11,10 @@ const STOREY_HEIGHT = 12;
 // The southern terminal opening removed from Storey 2; keep this bay absent
 // through the Storey 3 arcade and the solid attic directly above it.
 const SOUTHERN_REMOVED_BAY_AXIS = THREE.MathUtils.degToRad(166.5);
+const SOUTHERN_REMOVED_BAY_COURSE_GAP = [
+  SOUTHERN_REMOVED_BAY_AXIS - WALL_BAY_ANGLE / 2,
+  SOUTHERN_REMOVED_BAY_AXIS + WALL_BAY_ANGLE / 2
+];
 
 // Extend only the three outer-arcade crown bearing courses to the actual
 // tangent end-face planes of their terminal masonry panels. The arc remains
@@ -310,6 +314,7 @@ export function buildOuterFacadeThirdStorey(parent, materials, receivingDatum) {
     // Continue the same vertical loss line as Storey 2: remove this single
     // third-storey arch bay while retaining the two neighbouring piers.
     excludedStandardArchAxes: [SOUTHERN_REMOVED_BAY_AXIS],
+    bearingCourseExcludedArc: SOUTHERN_REMOVED_BAY_COURSE_GAP,
     disableEntranceTransferCorbels: true,
     storeyLabel: "outer-third-storey",
     bearingCourseArc
@@ -741,6 +746,10 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   // north ellipse. Tangent-plane boxes leave wedge-shaped daylight seams on a
   // curved wall, even when their ends overlap; a swept mesh has no bay joints.
   const addContinuousCurvedCourse = (name, y, courseHeight, faceOffset, radialDepth, material) => {
+    const excludedStart = SOUTHERN_REMOVED_BAY_COURSE_GAP[0];
+    const excludedEnd = SOUTHERN_REMOVED_BAY_COURSE_GAP[1];
+    const intervals = [[start, excludedStart], [excludedEnd, end]];
+    for (const [courseStart, courseEnd] of intervals) {
     const segments = 280;
     const course = new THREE.Group();
     course.name = name;
@@ -757,7 +766,7 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
       const positions = [];
       const indices = [];
       for (let i = 0; i <= segments; i++) {
-        const angle = start + (end - start) * i / segments;
+        const angle = courseStart + (courseEnd - courseStart) * i / segments;
         const [a, b] = samplePair(angle);
         positions.push(a.x, a.y, a.z, b.x, b.y, b.z);
         if (i < segments) {
@@ -816,10 +825,10 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
       cap.receiveShadow = true;
       course.add(cap);
     };
-    addEndCap(start, "closed north-west end");
-    addEndCap(end, "closed north-east end", true);
+    addEndCap(courseStart, "closed segment end");
+    addEndCap(courseEnd, "closed segment end", true);
     level.add(course);
-    return course;
+    }
   };
   const slabY = height - 0.54;
   const slabFace = -depth / 2 - 0.22;
