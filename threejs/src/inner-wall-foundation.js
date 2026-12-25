@@ -338,7 +338,12 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
       const delta = Math.atan2(Math.sin(angle - axis), Math.cos(angle - axis));
       return Math.abs(delta) < BAY_ANGLE * 1.5 - 1e-5;
     });
-    if (!insideStairPortal && (!options.survivingArc || isWithinSurvivingArc(angle, options.survivingArc))) supports.push({ index: i + 1, frame: ellipseFrame(rx, ry, angle) });
+    const isExcludedPier = options.excludedPierAngles?.some(excludedAngle =>
+      Math.abs(Math.atan2(Math.sin(angle - excludedAngle), Math.cos(angle - excludedAngle))) < 1e-6
+    );
+    if (!insideStairPortal && !isExcludedPier && (!options.survivingArc || isWithinSurvivingArc(angle, options.survivingArc))) {
+      supports.push({ index: i + 1, frame: ellipseFrame(rx, ry, angle) });
+    }
   }
 
   // The lower arcade keeps each three-bay entrance completely clear. On the
@@ -351,6 +356,9 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
       const axis = ENTRANCE_AXES[entranceIndex];
       for (const side of [-1, 1]) {
         const angle = axis + side * BAY_ANGLE * 0.5;
+        if (options.excludedPierAngles?.some(excludedAngle =>
+          Math.abs(Math.atan2(Math.sin(angle - excludedAngle), Math.cos(angle - excludedAngle))) < 1e-6
+        )) continue;
         if (options.survivingArc && !isWithinSurvivingArc(angle, options.survivingArc)) continue;
         supports.push({
           index: `entrance ${entranceIndex + 1} inner pier ${side < 0 ? "A" : "B"}`,
@@ -2252,6 +2260,7 @@ export function buildInnerWallFirstStorey(parent, materials, rx, ry, options = {
   });
   buildProjectingTravertinePiers(group, wallMaterials.pale, rx, ry, {
     survivingArc: options.survivingArc ?? null,
+    excludedPierAngles: options.excludedPierAngles ?? [],
     restoreEntranceIntermediatePiers: options.restoreEntranceIntermediatePiers === true,
     columnOrder: options.columnOrder,
     pierWidth: options.pierWidth,
