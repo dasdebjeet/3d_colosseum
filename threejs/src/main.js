@@ -1091,7 +1091,8 @@ async function site() {
     podiumMesh=arenaSystem.podium;
   }
 }
-await site();
+async function initializeScene() {
+  await site();
 
 // Procedural meshes from the imported structural builders must have finite
 // bounds before the first render. Three.js frustum culling copies the geometry
@@ -1559,3 +1560,10 @@ if(visualCapture){
 // Preview rebuild trigger: geometry unchanged.
 
 // Build trigger: regenerate the Three.js preview for the reverted baseline.
+
+}
+
+initializeScene().catch(error => {
+  console.error("Colosseum scene initialization failed:", error);
+  status.textContent = "The Colosseum could not finish loading. Reload the page to try again.";
+});
