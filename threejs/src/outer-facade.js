@@ -267,10 +267,18 @@ export function buildOuterFacadeSecondStorey(parent, materials, receivingDatum) 
     storeyLabel: "outer-second-storey",
     bearingCourseArc
   });
-  // Use the excluded bay's panel only as a geometric datum for the
-  // triangular return. The triangle replaces the doorway; do not leave a
-  // rectangular solid-masonry infill behind it.
-  addOuterFirstStoreyTerminalTriangle(arcade, materials, rx, ry, 2);
+  // Bay 38 is the excluded solid infill, not the terminal open wall panel.
+  // Attach the Storey 2 triangle to the first surviving open panel (bay 39),
+  // matching the wall-face attachment used by the other storey returns.
+  const firstStorey2Panel = arcade.children.find(child =>
+    child.userData.type === "first-storey open arcade panel" &&
+    child.userData.openingFilledWithMasonry !== true &&
+    child.name.endsWith("bay 39")
+  );
+  if (!firstStorey2Panel) {
+    throw new Error("Missing outer-wall Storey 2 first surviving open panel for bay 39.");
+  }
+  addOuterFirstStoreyTerminalTriangle(arcade, materials, rx, ry, 2, firstStorey2Panel);
   const terminalBay = Math.ceil(SURVIVING_ARC[0] / THREE.MathUtils.radToDeg(WALL_BAY_ANGLE));
   const terminalBayIndex = THREE.MathUtils.euclideanModulo(terminalBay, WALL_REGISTER.bays);
   const temporaryInfill = arcade.children.find(child =>
