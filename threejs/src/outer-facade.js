@@ -8,6 +8,9 @@ import { WALL_BAY_ANGLE, WALL_REGISTER } from "./wall-geometry-register.js";
 const SURVIVING_ARC = Object.freeze([165, 375]);
 
 const STOREY_HEIGHT = 12;
+// The southern terminal opening removed from Storey 2; keep this bay absent
+// through the Storey 3 arcade and the solid attic directly above it.
+const SOUTHERN_REMOVED_BAY_AXIS = THREE.MathUtils.degToRad(166.5);
 
 // Extend only the three outer-arcade crown bearing courses to the actual
 // tangent end-face planes of their terminal masonry panels. The arc remains
@@ -241,7 +244,7 @@ export function buildOuterFacadeSecondStorey(parent, materials, receivingDatum) 
     standardOpeningRatio: 0.52,
     // The Storey 2 receiving doorway at the start terminal is closed with
     // solid masonry; its matching middle-to-outer cross-vault is omitted.
-    excludedStandardArchAxes: [THREE.MathUtils.degToRad(166.5)],
+    excludedStandardArchAxes: [SOUTHERN_REMOVED_BAY_AXIS],
     fillExcludedStandardArchWithMasonry: true,
     storeyLabel: "outer-second-storey",
     bearingCourseArc
@@ -281,7 +284,9 @@ export function buildOuterFacadeThirdStorey(parent, materials, receivingDatum) {
     structuralAlignment: "same ellipse, 80-bay register and pier centrelines as storeys 1 and 2",
     architecturalOrder: "third exterior arcade uses the Corinthian order, with fluted engaged shafts and acanthus-enriched capitals",
     survivingArcDegrees: SURVIVING_ARC,
-    southernSector: "excluded; no third-storey geometry generated"
+    southernSector: "excluded except for the aligned single-bay terminal loss",
+    removedBayAxisDegrees: 166.5,
+    removedBayTreatment: "one third-storey arch bay omitted directly above the Storey 2 triangular return; adjacent supporting piers retained"
   };
 
   parent.add(level);
@@ -301,6 +306,9 @@ export function buildOuterFacadeThirdStorey(parent, materials, receivingDatum) {
     restoreEntranceIntermediatePiers: true,
     springerReveal: 0.02,
     standardOpeningRatio: 0.52,
+    // Continue the same vertical loss line as Storey 2: remove this single
+    // third-storey arch bay while retaining the two neighbouring piers.
+    excludedStandardArchAxes: [SOUTHERN_REMOVED_BAY_AXIS],
     storeyLabel: "outer-third-storey",
     bearingCourseArc
   });
@@ -334,7 +342,9 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     wallThickness: depth,
     thicknessReference: "matches WALL_REGISTER.wallDepth used by outer storeys 1, 2 and 3",
     survivingArcDegrees: [165, 375],
-    southernSector: "excluded; no fourth-storey geometry generated",
+    southernSector: "excluded except for the aligned single-bay terminal loss",
+    removedBayAxisDegrees: 166.5,
+    removedBayTreatment: "one attic wall bay omitted directly above the removed Storey 3 bay; adjacent half-bay pilasters retained",
     architecturalFeatures: "solid travertine curtain wall; shallow Corinthian pilasters with double acanthus-leaf crowns and central floral finials on continuous projecting plinths; grouped recessed rectangular windows separated by blank ashlar bays; three individually detailed velarium corbels above every attic wall bay; three projecting mast-socket bosses per bay, with rectangular mouths facing outward from the upper vertical exterior side of the attic wall; bold molded cornice; iron-clamp extraction pockmarks",
     atticPierTreatment: "each 2.4 m supporting pier is expressed as a full-height wall-attached Corinthian pilaster; its centreline follows the lower arcade half-bay pier axis; fluted planar shaft with raised arrises, moulded base on the continuous plinth, two acanthus-leaf tiers, central floral finial, and projecting abacus; repeated across the north attic, including blank ashlar bays; no free-standing columns, Ionic volutes, or Composite capitals"
   };
@@ -522,7 +532,12 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   for (let i = 0; i < WALL_REGISTER.bays; i++) {
     const moduleAngle = i * WALL_BAY_ANGLE;
     const pierAngle = (i + 0.5) * WALL_BAY_ANGLE;
-    if (isNorthArcAngle(moduleAngle)) moduleAngles.push(moduleAngle);
+    // Leave the attic wall bay directly above the removed Storey 2/3 bay
+    // open. Half-bay pilaster axes remain untouched, preserving both supports.
+    if (isNorthArcAngle(moduleAngle) &&
+        Math.abs(THREE.MathUtils.euclideanModulo(moduleAngle - SOUTHERN_REMOVED_BAY_AXIS + Math.PI, Math.PI * 2) - Math.PI) > 1e-6) {
+      moduleAngles.push(moduleAngle);
+    }
     if (isNorthArcAngle(pierAngle)) pierAngles.push(pierAngle);
   }
   // Keep the arc in continuous architectural order across the 360° seam.
