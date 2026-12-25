@@ -2250,6 +2250,7 @@ export function buildInnerWallFirstStorey(parent, materials, rx, ry, options = {
     terminalBaySpanExtra: options.terminalBaySpanExtra,
     continuousBearingCourse: options.continuousBearingCourse === true,
     bearingCourseArc: options.bearingCourseArc ?? null,
+    bearingCourseExcludedArc: options.bearingCourseExcludedArc ?? null,
     useStandardArchesAtEntrances: options.useStandardArchesAtEntrances === true,
     excludedStandardArchAxes: options.excludedStandardArchAxes ?? [],
     fillExcludedStandardArchWithMasonry: options.fillExcludedStandardArchWithMasonry === true,

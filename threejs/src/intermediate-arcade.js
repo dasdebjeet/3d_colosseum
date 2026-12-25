@@ -133,22 +133,23 @@ function buildContinuousMiddleWallHaunch(group, rx, ry, wallDepth, material) {
   return haunch;
 }
 
-function annularCorridorFloor(group, name, outerRx, outerRy, innerRx, innerRy, material, verticalOffset = 0, survivingArc = SURVIVING_ARC) {
+function annularCorridorFloor(group, name, outerRx, outerRy, innerRx, innerRy, material, verticalOffset = 0, survivingArc = SURVIVING_ARC, startAngleAtInnerRadius = survivingArc[0]) {
   // The corridor paving follows the selected surviving arc
   // and meets the matching wall footprint. Its upper face meets the first-storey bearing
   // datum, so the through-arches open directly onto a continuous walkable surface.
-  const start = THREE.MathUtils.degToRad(survivingArc[0]);
+  const outerStart = THREE.MathUtils.degToRad(survivingArc[0]);
+  const innerStart = THREE.MathUtils.degToRad(startAngleAtInnerRadius);
   const end = THREE.MathUtils.degToRad(survivingArc[1]);
   const segments = 320;
   const shape = new THREE.Shape();
 
   for (let i = 0; i <= segments; i++) {
-    const a = start + (end - start) * i / segments;
+    const a = outerStart + (end - outerStart) * i / segments;
     const x = outerRx * Math.cos(a), z = outerRy * Math.sin(a);
     if (i === 0) shape.moveTo(x, z); else shape.lineTo(x, z);
   }
   for (let i = segments; i >= 0; i--) {
-    const a = start + (end - start) * i / segments;
+    const a = innerStart + (end - innerStart) * i / segments;
     shape.lineTo(innerRx * Math.cos(a), innerRy * Math.sin(a));
   }
   shape.closePath();
@@ -177,6 +178,7 @@ function annularCorridorFloor(group, name, outerRx, outerRy, innerRx, innerRy, m
     bottomY: floorBottom,
     topY: floorTop,
     survivingArcDegrees: survivingArc,
+    startAngleAtInnerRadiusDegrees: startAngleAtInnerRadius,
     collapsedArcDegrees: 360 - (survivingArc[1] - survivingArc[0])
   };
   group.add(floor);
@@ -184,21 +186,28 @@ function annularCorridorFloor(group, name, outerRx, outerRy, innerRx, innerRy, m
 }
 
 
-function buildAnnularStonePavers(group, name, innerRx, innerRy, outerRx, outerRy, material, verticalOffset = 0, survivingArc = SURVIVING_ARC) {
+function buildAnnularStonePavers(group, name, innerRx, innerRy, outerRx, outerRy, material, verticalOffset = 0, survivingArc = SURVIVING_ARC, startAngleAtInnerRadius = survivingArc[0]) {
   // Full-coverage dressed ashlar paving runs continuously beneath the large
   // stair-vault axes and the smaller vomitoria as well as between them.
   // The two corridor fields are independent, one on each face of the middle
   // arcade. A tighter three-block bay bond and five radial courses make the
   // floor read as individual stone slabs rather than a lightly scored sheet.
-  const start = THREE.MathUtils.degToRad(survivingArc[0]);
+  const outerStart = THREE.MathUtils.degToRad(survivingArc[0]);
+  const innerStart = THREE.MathUtils.degToRad(startAngleAtInnerRadius);
   const end = THREE.MathUtils.degToRad(survivingArc[1]);
   const bayStep = WALL_BAY_ANGLE;
   const angularSubdivisions = 3;
   const radialCourses = 5;
   const corridorWidth = (outerRx - innerRx + outerRy - innerRy) * 0.5;
   const rowWidth = corridorWidth / radialCourses;
-  const bayCount = Math.ceil((end - start) / bayStep);
-  const capacity = bayCount * angularSubdivisions * radialCourses;
+  const rowOffsets = Array.from({ length: radialCourses }, (_, row) => rowWidth * (row + 0.5));
+  const rowStarts = rowOffsets.map(offset =>
+    outerStart + (innerStart - outerStart) * offset / corridorWidth
+  );
+  const rowBayCounts = rowStarts.map(start => Math.ceil((end - start) / bayStep));
+  const capacity = rowBayCounts.reduce(
+    (total, bayCount) => total + bayCount * angularSubdivisions, 0
+  );
   const geometry = new THREE.BoxGeometry(1, 1, 1);
   const pavers = new THREE.InstancedMesh(geometry, material.clone(), capacity);
   pavers.name = name;
@@ -217,25 +226,29 @@ function buildAnnularStonePavers(group, name, innerRx, innerRy, outerRx, outerRy
     new THREE.Color(0x989d98)
   ];
   let count = 0;
-  for (let bay = 0; bay < bayCount; bay++) {
-    const bayStart = start + bay * bayStep;
-    const bayEnd = Math.min(end, bayStart + bayStep);
-    for (let block = 0; block < angularSubdivisions; block++) {
-      const a0 = bayStart + (bayEnd - bayStart) * block / angularSubdivisions;
-      const a1 = bayStart + (bayEnd - bayStart) * (block + 1) / angularSubdivisions;
-      const angle = (a0 + a1) * 0.5;
-      const midRx = (innerRx + outerRx) * 0.5;
-      const midRy = (innerRy + outerRy) * 0.5;
-      const tangentRadius = Math.hypot(midRx * Math.sin(angle), midRy * Math.cos(angle));
-      const tangent = new THREE.Vector3(-midRx * Math.sin(angle), 0, midRy * Math.cos(angle)).normalize();
-      const inward = tangent.clone().cross(up).normalize();
-      const basis = new THREE.Matrix4().makeBasis(tangent, up, inward);
-      const rotation = new THREE.Quaternion().setFromRotationMatrix(basis);
-      const arcLength = tangentRadius * (a1 - a0);
-      const tileLength = Math.max(0.22, arcLength - 0.055);
-      for (let row = 0; row < radialCourses; row++) {
-        const rowOffset = rowWidth * (row + 0.5);
-        const stagger = (bay + row + block) % 2 ? 0.035 : -0.035;
+  for (let row = 0; row < radialCourses; row++) {
+    const rowOffset = rowOffsets[row];
+    const rowStart = rowStarts[row];
+    const bayCount = rowBayCounts[row];
+    for (let bay = 0; bay < bayCount; bay++) {
+      const bayStart = rowStart + bay * bayStep;
+      const bayEnd = Math.min(end, bayStart + bayStep);
+      for (let block = 0; block < angularSubdivisions; block++) {
+        const a0 = bayStart + (bayEnd - bayStart) * block / angularSubdivisions;
+        const a1 = bayStart + (bayEnd - bayStart) * (block + 1) / angularSubdivisions;
+        const angle = (a0 + a1) * 0.5;
+        const midRx = (innerRx + outerRx) * 0.5;
+        const midRy = (innerRy + outerRy) * 0.5;
+        const tangentRadius = Math.hypot(midRx * Math.sin(angle), midRy * Math.cos(angle));
+        const tangent = new THREE.Vector3(-midRx * Math.sin(angle), 0, midRy * Math.cos(angle)).normalize();
+        const inward = tangent.clone().cross(up).normalize();
+        const basis = new THREE.Matrix4().makeBasis(tangent, up, inward);
+        const rotation = new THREE.Quaternion().setFromRotationMatrix(basis);
+        const arcLength = tangentRadius * (a1 - a0);
+        const tileLength = Math.max(0.22, arcLength - 0.055);
+        let stagger = (bay + row + block) % 2 ? 0.035 : -0.035;
+        if (bay === 0 && block === 0 && stagger < 0) stagger = 0;
+        if (bay === bayCount - 1 && block === angularSubdivisions - 1 && stagger > 0) stagger = 0;
         const centre = new THREE.Vector3(
           outerRx * Math.cos(angle), 1.04 + verticalOffset, outerRy * Math.sin(angle)
         ).addScaledVector(inward, rowOffset);
@@ -260,6 +273,7 @@ function buildAnnularStonePavers(group, name, innerRx, innerRy, outerRx, outerRy
     jointWidth: 0.045,
     topY: 1.08 + verticalOffset,
     survivingArcDegrees: survivingArc,
+    startAngleAtInnerRadiusDegrees: startAngleAtInnerRadius,
     southernRuin: `${360 - (survivingArc[1] - survivingArc[0])}-degree collapsed sector intentionally remains unpaved`
   };
   group.add(pavers);
@@ -412,23 +426,45 @@ function buildRadialPassageThresholds(middleWallGroup, materials, receivingDatum
 }
 
 
+function getMiddleWallPanelEndAngle(rx, ry, axis, span, side) {
+  const tangentRadius = Math.hypot(rx * Math.sin(axis), ry * Math.cos(axis));
+  const centre = new THREE.Vector3(rx * Math.cos(axis), 0, ry * Math.sin(axis));
+  const tangent = new THREE.Vector3(
+    -rx * Math.sin(axis) / tangentRadius,
+    0,
+    ry * Math.cos(axis) / tangentRadius
+  );
+  const target = side * span / 2;
+  const projection = angle => {
+    const point = new THREE.Vector3(rx * Math.cos(angle), 0, ry * Math.sin(angle));
+    return point.sub(centre).dot(tangent);
+  };
+  let low = axis - 0.12;
+  let high = axis + 0.12;
+  for (let i = 0; i < 48; i++) {
+    const middle = (low + high) / 2;
+    if (projection(middle) < target) low = middle;
+    else high = middle;
+  }
+  return (low + high) / 2;
+}
 
 
-function addMiddleWallTerminalTriangle(group, wall, materials, terminal, rx, ry) {
+function addMiddleWallTerminalTriangle(group, wall, materials, terminal, rx, ry, panelOverride = null) {
   const isStart = terminal === "start";
   const degreesPerBay = THREE.MathUtils.radToDeg(WALL_BAY_ANGLE);
   const terminalBay = isStart
     ? Math.ceil(MIDDLE_WALL_ARC[0] / degreesPerBay)
     : Math.floor(MIDDLE_WALL_ARC[1] / degreesPerBay);
   const bayIndex = THREE.MathUtils.euclideanModulo(terminalBay, WALL_REGISTER.bays);
-  const axis = bayIndex * WALL_BAY_ANGLE;
-  const wallPanel = wall.children.find(child =>
+  const wallPanel = panelOverride || wall.children.find(child =>
     child.userData.type === "first-storey open arcade panel" &&
     child.name.endsWith(`bay ${bayIndex + 1}`)
   );
   if (!wallPanel) {
     throw new Error(`Missing middle-wall terminal panel for bay ${bayIndex + 1}.`);
   }
+  const axis = Math.atan2(wallPanel.position.z / ry, wallPanel.position.x / rx);
   wallPanel.geometry.computeBoundingBox();
   const panelBounds = wallPanel.geometry.boundingBox;
   const tangent = new THREE.Vector3(1, 0, 0)
@@ -440,6 +476,8 @@ function addMiddleWallTerminalTriangle(group, wall, materials, terminal, rx, ry)
   const wallOverlap = 0.0;
   const outwardDirection = isStart ? -1 : 1;
   const terminalPanelX = isStart ? panelBounds.min.x : panelBounds.max.x;
+  let terminalPanelAngleDegrees;
+  let terminalFootAngleDegrees;
   const terminalFace = new THREE.Vector3(
     terminalPanelX,
     0,
@@ -459,6 +497,7 @@ function addMiddleWallTerminalTriangle(group, wall, materials, terminal, rx, ry)
   let indices = [];
   if (isStart) {
     const baseAngle = Math.atan2(terminalFace.z / ry, terminalFace.x / rx);
+    terminalPanelAngleDegrees = THREE.MathUtils.radToDeg(baseAngle);
     const ellipsePoint = new THREE.Vector3(
       rx * Math.cos(baseAngle), 0, ry * Math.sin(baseAngle)
     );
@@ -496,7 +535,13 @@ function addMiddleWallTerminalTriangle(group, wall, materials, terminal, rx, ry)
       outerBase.y = baseY;
       sections.push({ innerBase, outerBase, innerTop, outerTop });
     }
-
+    const triangleFoot = sections[sections.length - 1].innerBase
+      .clone()
+      .add(sections[sections.length - 1].outerBase)
+      .multiplyScalar(0.5);
+    terminalFootAngleDegrees = THREE.MathUtils.radToDeg(
+      Math.atan2(triangleFoot.z / ry, triangleFoot.x / rx)
+    );
     const addTriangle = (a, b, c) => {
       const first = vertices.length / 3;
       for (const point of [a, b, c]) vertices.push(point.x, point.y, point.z);
@@ -569,6 +614,8 @@ function addMiddleWallTerminalTriangle(group, wall, materials, terminal, rx, ry)
       ? "vertical wall leg, horizontal half-doorway base and sloped hypotenuse, extruded through the wall depth"
       : undefined,
     width: triangleWidth,
+    terminalPanelAngleDegrees,
+    terminalFootAngleDegrees,
     widthDefinition: isStart
       ? "three times half the registered Storey 1 middle-wall small-doorway clear opening"
       : "half the registered Storey 1 middle-wall small-doorway clear opening",
@@ -576,7 +623,7 @@ function addMiddleWallTerminalTriangle(group, wall, materials, terminal, rx, ry)
     baseFollowsCircularWall: isStart,
     wallOverlap,
     attachment: isStart
-      ? "first section matches the actual first Storey 1 arch panel end face with zero overlap; the annular base then follows the middle-wall ellipse into the open southern sector"
+      ? "first section matches the actual terminal arch panel end face with zero overlap; the annular base then follows the middle-wall ellipse into the open southern sector"
       : "right-angle base is aligned to the actual final Storey 1 arch panel end face; hypotenuse extends beyond that face",
     southernGeometryChanged: isStart
   };
@@ -665,6 +712,7 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
     bothColumnFaces: true,
     profiledBothFaces: true,
     continuousBearingCourse: true,
+    excludedPierAngles: [THREE.MathUtils.degToRad(MIDDLE_WALL_ARC[0])],
 
     springerReveal: 0.02,
     columnLabel: "Middle wall",
@@ -677,7 +725,6 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
   // while the central pier core remains continuous. Its four cardinal
   // portals stay aligned; the southern 141 degrees remain collapsed.
   buildRadialPassageThresholds(group, materials, receivingDatum);
-  addMiddleWallTerminalTriangle(group, wall, materials, "end", rx, ry);
   addMiddleWallTerminalTriangle(group, wall, materials, "start", rx, ry);
   wall.userData.role = "intermediate structural and circulation wall";
   wall.userData.openingCharacter = "broad through-arches with full-depth springers and load-bearing jamb piers";
@@ -730,12 +777,34 @@ export function buildIntermediateArcadeSecondStorey(parent, materials, receiving
 
   const rx = receivingDatum.rx + 10.5;
   const ry = receivingDatum.ry + 10.5;
+  const excludedStandardArchAxes = [THREE.MathUtils.degToRad(157.5)];
+  let terminalPanelBayIndex = Math.ceil(
+    MIDDLE_WALL_ARC[0] / THREE.MathUtils.radToDeg(WALL_BAY_ANGLE)
+  );
+  while (excludedStandardArchAxes.some(axis =>
+    Math.abs(Math.atan2(
+      Math.sin(terminalPanelBayIndex * WALL_BAY_ANGLE - axis),
+      Math.cos(terminalPanelBayIndex * WALL_BAY_ANGLE - axis)
+    )) < 1e-6
+  )) {
+    terminalPanelBayIndex++;
+  }
+  terminalPanelBayIndex = THREE.MathUtils.euclideanModulo(
+    terminalPanelBayIndex, WALL_REGISTER.bays
+  );
+  const terminalPanelAxis = terminalPanelBayIndex * WALL_BAY_ANGLE;
+  const terminalPanelTangentRadius = Math.hypot(
+    rx * Math.sin(terminalPanelAxis), ry * Math.cos(terminalPanelAxis)
+  );
+  const terminalPanelSpan = terminalPanelTangentRadius * WALL_BAY_ANGLE + 0.10;
+  const terminalCourseArcStart = getMiddleWallPanelEndAngle(
+    rx, ry, terminalPanelAxis, terminalPanelSpan, -1
+  );
+  const terminalPierAngle = terminalPanelAxis - WALL_BAY_ANGLE / 2;
 
-  // Give the second-storey arcade the same two continuous annular walking
-  // surfaces as the completed lower level. Geometry stays at the local
-  // floor datum (Y=1 m); the parent level's +12 m transform places it at
-  // world Y=13 m, directly beneath the second-storey piers and arches.
-  // The top bearing course remains clear for the future third storey.
+  // Give the second-storey arcade continuous annular walking surfaces at
+  // world Y=13 m, directly beneath its piers and arches. The top bearing
+  // course remains clear for the future third storey.
   const pavingMaterial = createMiddleWallPavingMaterial(materials);
   const innerWallRx = receivingDatum.rx + 1.5;
   const innerWallRy = receivingDatum.ry + 1.5;
@@ -743,38 +812,6 @@ export function buildIntermediateArcadeSecondStorey(parent, materials, receiving
   const outerWallRy = receivingDatum.ry + 19.5;
   const halfMiddleDepth = WALL_REGISTER.wallDepth / 2;
   const halfBearingDepth = WALL_REGISTER.wallDepth / 2;
-
-  annularCorridorFloor(
-    level,
-    "Middle wall | second-storey inner annular corridor | stone bed",
-    rx - halfMiddleDepth, ry - halfMiddleDepth,
-    innerWallRx + halfBearingDepth, innerWallRy + halfBearingDepth,
-    pavingMaterial, 0, MIDDLE_WALL_ARC
-  );
-  annularCorridorFloor(
-    level,
-    "Middle wall | second-storey outer annular corridor | stone bed",
-    outerWallRx - halfBearingDepth, outerWallRy - halfBearingDepth,
-    rx + halfMiddleDepth, ry + halfMiddleDepth,
-    pavingMaterial, 0, SURVIVING_ARC
-  );
-  buildAnnularStonePavers(
-    level,
-    "Middle wall | second-storey inner corridor | staggered ashlar floor tiles",
-    innerWallRx + halfBearingDepth, innerWallRy + halfBearingDepth,
-    rx - halfMiddleDepth, ry - halfMiddleDepth,
-    pavingMaterial, 0, MIDDLE_WALL_ARC
-  );
-  buildAnnularStonePavers(
-    level,
-    "Middle wall | second-storey outer corridor | staggered ashlar floor tiles",
-    rx + halfMiddleDepth, ry + halfMiddleDepth,
-    outerWallRx - halfBearingDepth, outerWallRy - halfBearingDepth,
-    pavingMaterial, 0, SURVIVING_ARC
-  );
-
-  // Dress every upper doorway threshold flush with the corridor paving.
-  buildRadialPassageThresholds(level, materials, receivingDatum, { storey: 2 });
 
   const wall = buildInnerWallFirstStorey(level, materials, rx, ry, {
     name: "Middle wall | second-storey circulation arcade",
@@ -788,13 +825,71 @@ export function buildIntermediateArcadeSecondStorey(parent, materials, receiving
     bothColumnFaces: true,
     profiledBothFaces: true,
     continuousBearingCourse: true,
+    excludedPierAngles: [
+      THREE.MathUtils.degToRad(MIDDLE_WALL_ARC[0]),
+      terminalPierAngle
+    ],
+    bearingCourseArc: [
+      terminalCourseArcStart,
+      THREE.MathUtils.degToRad(MIDDLE_WALL_ARC[1])
+    ],
     useStandardArchesAtEntrances: true,
-    excludedStandardArchAxes: [THREE.MathUtils.degToRad(157.5)],
+    excludedStandardArchAxes,
     restoreEntranceIntermediatePiers: true,
     springerReveal: 0.02,
     columnLabel: "Middle wall | second-storey paired circulation order",
     storeyLabel: "middle-circulation-second-storey"
   });
+  const firstTerminalPanel = wall.children.find(child =>
+    child.userData.type === "first-storey open arcade panel" &&
+    child.name.endsWith(`bay ${terminalPanelBayIndex + 1}`)
+  );
+  if (!firstTerminalPanel) {
+    throw new Error("Missing first open panel for the second-storey middle-wall terminal triangle.");
+  }
+  addMiddleWallTerminalTriangle(level, wall, materials, "start", rx, ry, firstTerminalPanel);
+  const terminalTriangle = level.children.find(child =>
+    child.userData.type === "solid full-height right-triangle terminal return"
+  );
+  const terminalFootAngle = terminalTriangle?.userData.terminalFootAngleDegrees;
+  if (typeof terminalFootAngle !== "number") {
+    throw new Error("Missing second-storey triangle foot datum for corridor paving.");
+  }
+  const innerCorridorArc = [terminalFootAngle, MIDDLE_WALL_ARC[1]];
+  const innerWallTerminalAngle = SURVIVING_ARC[0];
+
+  annularCorridorFloor(
+    level,
+    "Middle wall | second-storey inner annular corridor | stone bed",
+    rx - halfMiddleDepth, ry - halfMiddleDepth,
+    innerWallRx + halfBearingDepth, innerWallRy + halfBearingDepth,
+    pavingMaterial, 0, innerCorridorArc, innerWallTerminalAngle
+  );
+  annularCorridorFloor(
+    level,
+    "Middle wall | second-storey outer annular corridor | stone bed",
+    outerWallRx - halfBearingDepth, outerWallRy - halfBearingDepth,
+    rx + halfMiddleDepth, ry + halfMiddleDepth,
+    pavingMaterial, 0, SURVIVING_ARC
+  );
+  buildAnnularStonePavers(
+    level,
+    "Middle wall | second-storey inner corridor | staggered ashlar floor tiles",
+    innerWallRx + halfBearingDepth, innerWallRy + halfBearingDepth,
+    rx - halfMiddleDepth, ry - halfMiddleDepth,
+    pavingMaterial, 0, innerCorridorArc, innerWallTerminalAngle
+  );
+  buildAnnularStonePavers(
+    level,
+    "Middle wall | second-storey outer corridor | staggered ashlar floor tiles",
+    rx + halfMiddleDepth, ry + halfMiddleDepth,
+    outerWallRx - halfBearingDepth, outerWallRy - halfBearingDepth,
+    pavingMaterial, 0, SURVIVING_ARC
+  );
+
+  // Dress every upper doorway threshold flush with the corridor paving.
+  buildRadialPassageThresholds(level, materials, receivingDatum, { storey: 2 });
+
   wall.userData.role = "second-storey intermediate structural and circulation wall";
   wall.userData.openingCharacter = "three regular one-bay arches over each lower stair portal, plus aligned standard through-arches";
   wall.userData.columnTreatment = "paired smooth Tuscan engaged shafts on both corridor faces, aligned with first-storey piers";
@@ -810,6 +905,16 @@ export function buildIntermediateArcadeSecondStorey(parent, materials, receiving
  * staggered ashlar pavers; it does not create or modify any wall geometry.
  */
 export function buildNorthernThirdStoreyPaving(parent, materials, receivingDatum) {
+  const secondStorey = parent.children.find(child => child.userData.storey === 2);
+  const terminalTriangle = secondStorey?.children.find(child =>
+    child.userData.type === "solid full-height right-triangle terminal return"
+  );
+  const terminalPanelAngle = terminalTriangle?.userData.terminalPanelAngleDegrees;
+  if (typeof terminalPanelAngle !== "number") {
+    throw new Error("Missing second-storey terminal triangle datum for third-storey paving.");
+  }
+  const innerCorridorArc = [terminalPanelAngle, MIDDLE_WALL_ARC[1]];
+  const innerWallTerminalAngle = SURVIVING_ARC[0];
   const pavingMaterial = createMiddleWallPavingMaterial(materials);
   const rx = receivingDatum.rx + 10.5;
   const ry = receivingDatum.ry + 10.5;
@@ -826,7 +931,7 @@ export function buildNorthernThirdStoreyPaving(parent, materials, receivingDatum
     "Middle wall | third-storey inner annular corridor | stone bed",
     rx - halfMiddleDepth, ry - halfMiddleDepth,
     innerWallRx + halfBearingDepth, innerWallRy + halfBearingDepth,
-    pavingMaterial, verticalOffset, SURVIVING_ARC
+    pavingMaterial, verticalOffset, innerCorridorArc, innerWallTerminalAngle
   );
   annularCorridorFloor(
     parent,
@@ -840,7 +945,7 @@ export function buildNorthernThirdStoreyPaving(parent, materials, receivingDatum
     "Middle wall | third-storey inner corridor | staggered ashlar floor tiles",
     innerWallRx + halfBearingDepth, innerWallRy + halfBearingDepth,
     rx - halfMiddleDepth, ry - halfMiddleDepth,
-    pavingMaterial, verticalOffset, SURVIVING_ARC
+    pavingMaterial, verticalOffset, innerCorridorArc, innerWallTerminalAngle
   );
   buildAnnularStonePavers(
     parent,
@@ -859,8 +964,8 @@ export function buildNorthernThirdStoreyPaving(parent, materials, receivingDatum
   const stripInnerRy = ry - WALL_REGISTER.wallDepth / 2 - 0.04;
   const stripOuterRx = rx + WALL_REGISTER.wallDepth / 2 + 0.04;
   const stripOuterRy = ry + WALL_REGISTER.wallDepth / 2 + 0.04;
-  const startAngle = THREE.MathUtils.degToRad(SURVIVING_ARC[0]);
-  const endAngle = THREE.MathUtils.degToRad(SURVIVING_ARC[1]);
+  const startAngle = THREE.MathUtils.degToRad(innerCorridorArc[0]);
+  const endAngle = THREE.MathUtils.degToRad(innerCorridorArc[1]);
   const bayCount = Math.ceil((endAngle - startAngle) / WALL_BAY_ANGLE);
   const blocksPerBay = 3;
   const radialCourses = 2;
@@ -927,7 +1032,7 @@ export function buildNorthernThirdStoreyPaving(parent, materials, receivingDatum
     construction: "uninterrupted curved northern band, dressed as two staggered courses of individually jointed pale-stone tiles",
     tileCount,
     jointWidth: joint,
-    survivingArcDegrees: SURVIVING_ARC
+    survivingArcDegrees: innerCorridorArc
   };
   parent.add(paleTiles);
 }
