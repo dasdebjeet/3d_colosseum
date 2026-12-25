@@ -60,6 +60,7 @@ const captureGroups = {
     "113-small-vomitorium-east-top", "114-small-vomitorium-west-top",
     "115-small-vomitorium-east-side", "116-small-vomitorium-west-side"
   ],
+  "southern-triangle": ["140-southern-terminal-triangle-isolated", "141-southern-terminal-triangle-integrated"],
   "cross-vaults": [
     "117-first-storey-cross-vaults-plan", "118-inner-middle-cross-vault-oblique",
     "119-middle-outer-cross-vault-oblique", "120-cross-vaults-integrated-oblique",
@@ -165,7 +166,7 @@ async function openPreview(page) {
 
 async function capture(page, name, description) {
   if (!shouldCapture(name)) return;
-  const viewportOnly = /^(02-section-cut|03-section-oblique|36-south-interior-structure|39-south-structural-inspection|40-north-structure-only|41-south-structure-only|07-cavea-tiers|08-radial-vaults-circulation|09-seating-substructure-detail|12-reference14-annular-circulation|13-reference14-seating-load|14-reference12-northern-vomitorium-seating|15-secondary-vomitoria-seating-exit|16-secondary-vomitoria-gallery-junction|17-secondary-vomitorium-inward-stair|10-plan-reference20|11-elevation-reference20|19-top-cardinal-stairs-both-layers|20-top-cardinal-stairs-seating-only|21-top-cardinal-stairs-structure-only|22-top-cardinal-stairs-both-hidden|23-cardinal-east-stair-junction|24-cardinal-north-stair-junction|25-cardinal-west-stair-junction|26-cardinal-south-stair-junction|27-hypogeum-plan|42-top-ring-base-junctions-structure-only|28-hypogeum-side-section|29-hypogeum-oblique|30-arena-hypogeum-section|31-arena-interior-view|43-inner-wall-north-elevation|44-inner-wall-interior-oblique|45-inner-wall-plan|5[7-9]-middle-wall-[a-z-]+|6[0-7]-middle-wall-[a-z-]+|78-middle-wall-first-storey-plan|79-outer-middle-first-storey-web-junction|80-middle-wall-pier-foot-no-plinths|81-outer-middle-first-storey-entablature|130-second-storey-middle-wall-north-close|131-second-storey-pier-bearing-base|132-second-storey-corridor-paving|137-third-storey-middle-wall-north-close|138-third-storey-corridor-paving|139-third-storey-cross-vault-underpass|69-outer-middle-wall-junction|70-outer-middle-wall-passage|71-outer-middle-wall-oblique|72-middle-wall-pier-bases-north|73-middle-wall-pier-bases-east|74-middle-wall-pier-bases-south|75-middle-wall-pier-bases-west|76-middle-wall-pier-base-oblique|77-middle-wall-only-side|82-outer-wall-pier-bases-north|83-outer-wall-pier-base-oblique|84-outer-wall-pier-base-ground-closeup|85-outer-wall-full-pier-plinth-front|86-outer-wall-pier-plinth-side-junction|87-outer-wall-pier-plinth-oblique-junction|88-three-ring-radial-vault-junction|89-annular-radial-circulation-plan|90-inner-middle-radial-vault-cutaway|91-middle-outer-radial-vault-cutaway|92-inner-middle-vault-oblique|93-middle-outer-vault-oblique|94-radial-vault-webs-only|95-radial-supports-only|96-three-ring-structural-overlay|97-inner-middle-radial-stair-section|98-middle-outer-radial-stair-section|99-three-ring-radial-circulation-plan|100-middle-outer-cross-vault-isolated|101-middle-outer-cross-vault-integrated|102-middle-outer-cross-vault-plan|103-middle-outer-cross-vault-oblique|104-middle-wall-open-annular-corridors|105-small-vomitorium-vault-west-north|106-small-vomitorium-vault-west-south|107-small-vomitorium-east-underside|108-small-vomitorium-west-underside|109-small-vomitorium-east-integrated-underside|110-small-vomitorium-west-integrated-underside|111-small-vomitorium-east-end-on-underside|112-small-vomitorium-west-end-on-underside|113-small-vomitorium-east-top|114-small-vomitorium-west-top|115-small-vomitorium-east-side|116-small-vomitorium-west-side|117-first-storey-cross-vaults-plan|118-inner-middle-cross-vault-oblique|119-middle-outer-cross-vault-oblique|120-cross-vaults-integrated-oblique|133-second-storey-cross-vaults-plan|135-second-storey-inner-middle-vault-underpass|136-second-storey-middle-outer-vault-underpass)$/.test(name);
+  const viewportOnly = /^(02-section-cut|03-section-oblique|36-south-interior-structure|39-south-structural-inspection|40-north-structure-only|41-south-structure-only|07-cavea-tiers|08-radial-vaults-circulation|09-seating-substructure-detail|12-reference14-annular-circulation|13-reference14-seating-load|14-reference12-northern-vomitorium-seating|15-secondary-vomitoria-seating-exit|16-secondary-vomitoria-gallery-junction|17-secondary-vomitorium-inward-stair|10-plan-reference20|11-elevation-reference20|19-top-cardinal-stairs-both-layers|20-top-cardinal-stairs-seating-only|21-top-cardinal-stairs-structure-only|22-top-cardinal-stairs-both-hidden|23-cardinal-east-stair-junction|24-cardinal-north-stair-junction|25-cardinal-west-stair-junction|26-cardinal-south-stair-junction|27-hypogeum-plan|42-top-ring-base-junctions-structure-only|28-hypogeum-side-section|29-hypogeum-oblique|30-arena-hypogeum-section|31-arena-interior-view|43-inner-wall-north-elevation|44-inner-wall-interior-oblique|45-inner-wall-plan|5[7-9]-middle-wall-[a-z-]+|6[0-7]-middle-wall-[a-z-]+|78-middle-wall-first-storey-plan|79-outer-middle-first-storey-web-junction|80-middle-wall-pier-foot-no-plinths|81-outer-middle-first-storey-entablature|130-second-storey-middle-wall-north-close|131-second-storey-pier-bearing-base|132-second-storey-corridor-paving|137-third-storey-middle-wall-north-close|138-third-storey-corridor-paving|139-third-storey-cross-vault-underpass|69-outer-middle-wall-junction|70-outer-middle-wall-passage|71-outer-middle-wall-oblique|72-middle-wall-pier-bases-north|73-middle-wall-pier-bases-east|74-middle-wall-pier-bases-south|75-middle-wall-pier-bases-west|76-middle-wall-pier-base-oblique|77-middle-wall-only-side|82-outer-wall-pier-bases-north|83-outer-wall-pier-base-oblique|84-outer-wall-pier-base-ground-closeup|85-outer-wall-full-pier-plinth-front|86-outer-wall-pier-plinth-side-junction|87-outer-wall-pier-plinth-oblique-junction|88-three-ring-radial-vault-junction|89-annular-radial-circulation-plan|90-inner-middle-radial-vault-cutaway|91-middle-outer-radial-vault-cutaway|92-inner-middle-vault-oblique|93-middle-outer-vault-oblique|94-radial-vault-webs-only|95-radial-supports-only|96-three-ring-structural-overlay|97-inner-middle-radial-stair-section|98-middle-outer-radial-stair-section|99-three-ring-radial-circulation-plan|100-middle-outer-cross-vault-isolated|101-middle-outer-cross-vault-integrated|102-middle-outer-cross-vault-plan|103-middle-outer-cross-vault-oblique|104-middle-wall-open-annular-corridors|105-small-vomitorium-vault-west-north|106-small-vomitorium-vault-west-south|107-small-vomitorium-east-underside|108-small-vomitorium-west-underside|109-small-vomitorium-east-integrated-underside|110-small-vomitorium-west-integrated-underside|111-small-vomitorium-east-end-on-underside|112-small-vomitorium-west-end-on-underside|113-small-vomitorium-east-top|114-small-vomitorium-west-top|115-small-vomitorium-east-side|116-small-vomitorium-west-side|117-first-storey-cross-vaults-plan|118-inner-middle-cross-vault-oblique|119-middle-outer-cross-vault-oblique|120-cross-vaults-integrated-oblique|133-second-storey-cross-vaults-plan|135-second-storey-inner-middle-vault-underpass|136-second-storey-middle-outer-vault-underpass|140-southern-terminal-triangle-isolated|141-southern-terminal-triangle-integrated)$/.test(name);
   if (viewportOnly) {
     await page.locator("#viewport").screenshot({
       path: `${out}/${name}.png`,
@@ -417,6 +418,75 @@ try {
   }
   if (!requestedGroups.includes("outer-wall") || requestedGroups.includes("integration")) {
     await capture(desktop, "01-exterior-front", "Full-HD viewport exterior camera, desktop");
+  }
+
+  if (requestedGroups.includes("southern-triangle")) {
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      const root = v.middleOuterCrossVault;
+      if (!root) throw new Error("Radial vault group is unavailable in visual capture API");
+      let triangle = null;
+      root.traverse(object => {
+        if (object.name === "Storey 1 | inner-to-middle passage | third piece after the two new vaults | right-angled triangle") {
+          triangle = object;
+        }
+      });
+      if (!triangle) throw new Error("Southern terminal first-storey triangle was not found in the built scene");
+      v.seating.visible = false;
+      v.innerWall.visible = false;
+      v.middleWall.visible = false;
+      v.outerWall.visible = false;
+      v.outerFacade.visible = false;
+      v.arena.visible = false;
+      v.podium.visible = false;
+      v.hypogeum.visible = false;
+      v.groundMesh.visible = false;
+      v.structuralVaults.visible = false;
+      v.structural.visible = true;
+      root.visible = true;
+      root.traverse(object => { if (object !== root) object.visible = false; });
+      triangle.visible = true;
+      const bounds = new THREE.Box3().setFromObject(triangle);
+      const centre = bounds.getCenter(new THREE.Vector3());
+      const size = bounds.getSize(new THREE.Vector3());
+      v.camera.up.set(0, 1, 0);
+      v.camera.fov = 38;
+      v.camera.position.copy(centre).add(new THREE.Vector3(10, Math.max(3, size.y * 0.65), -14));
+      v.controls.target.copy(centre);
+      v.camera.lookAt(centre);
+      v.controls.enabled = false;
+      v.renderer.shadowMap.enabled = false;
+      v.allMaterials.forEach(material => { material.clippingPlanes = []; material.clipShadows = false; });
+      v.camera.updateProjectionMatrix();
+      v.controls.update();
+      v.controls.dispatchEvent({ type: "change" });
+    });
+    await desktop.waitForTimeout(400);
+    await capture(desktop, "140-southern-terminal-triangle-isolated",
+      "Isolated first-storey right-angled terminal triangle at the southern end of the inner-to-middle passage, after the two new vault bays");
+
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      const root = v.middleOuterCrossVault;
+      root.traverse(object => { if (object !== root) object.visible = true; });
+      let triangle = null;
+      root.traverse(object => {
+        if (object.name === "Storey 1 | inner-to-middle passage | third piece after the two new vaults | right-angled triangle") triangle = object;
+      });
+      if (triangle) triangle.visible = true;
+      const bounds = new THREE.Box3().setFromObject(triangle);
+      const centre = bounds.getCenter(new THREE.Vector3());
+      const size = bounds.getSize(new THREE.Vector3());
+      v.camera.position.copy(centre).add(new THREE.Vector3(12, Math.max(4, size.y * 0.8), -18));
+      v.controls.target.copy(centre);
+      v.camera.lookAt(centre);
+      v.controls.update();
+      v.camera.updateProjectionMatrix();
+      v.controls.dispatchEvent({ type: "change" });
+    });
+    await desktop.waitForTimeout(400);
+    await capture(desktop, "141-southern-terminal-triangle-integrated",
+      "Southern terminal triangle shown in context with the adjacent first-storey inner-to-middle vaults; surrounding wall rings hidden to prevent occlusion");
   }
 
   if (requestedGroups.includes("cross-vaults")) {
