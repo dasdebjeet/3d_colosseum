@@ -1184,7 +1184,7 @@ function buildUpperStringcourse(
     const courseArc = bearingCourseArc ?? (survivingArc
       ? survivingArc.map(angle => THREE.MathUtils.degToRad(angle))
       : null);
-    const halfDepth = (WALL_DEPTH + 0.18 - bearingCourseProjectionReduction) / 2;
+    const halfDepth = (WALL_DEPTH + 0.18) / 2;
     const segments = Math.max(320, Math.ceil(WALL_REGISTER.bays * 8 *
       (courseArc ? (courseArc[1] - courseArc[0]) / (Math.PI * 2) : 1)));
     const start = courseArc?.[0] ?? 0;
@@ -1205,12 +1205,12 @@ function buildUpperStringcourse(
       const intervalSegments = Math.max(16, Math.ceil(segments * (arcEnd - arcStart) / (end - start)));
       for (let i = 0; i <= intervalSegments; i++) {
         const angle = arcStart + (arcEnd - arcStart) * i / intervalSegments;
-        const [x, z] = pointAt(angle, halfDepth);
+        const [x, z] = pointAt(angle, halfDepth - bearingCourseProjectionReduction);
         if (i === 0) shape.moveTo(x, z); else shape.lineTo(x, z);
       }
       for (let i = intervalSegments; i >= 0; i--) {
         const angle = arcStart + (arcEnd - arcStart) * i / intervalSegments;
-        const [x, z] = pointAt(angle, -halfDepth);
+        const [x, z] = pointAt(angle, -halfDepth - bearingCourseProjectionReduction);
         shape.lineTo(x, z);
       }
       shape.closePath();
@@ -1241,7 +1241,7 @@ function buildUpperStringcourse(
       course.userData = {
         type: "continuous annular travertine crown bearing course",
         height,
-        radialDepth: WALL_DEPTH + 0.18 - bearingCourseProjectionReduction,
+        radialDepth: WALL_DEPTH + 0.18,
         survivingArcRadians: intervals[index],
         construction: "separate closed extruded bearing segment; southern empty-bay interval omitted entirely"
       };
@@ -1310,7 +1310,7 @@ function buildUpperStringcourse(
       [-0.86, 0.88], [-0.86, 0.50],
       [-0.78, 0.43], [-0.78, 0.31],
       [-0.92, 0.23]
-    ].map(([x, y]) => new THREE.Vector2(x > 0 ? x - corniceProjectionReduction : x, y));
+    ].map(([x, y]) => new THREE.Vector2(x - corniceProjectionReduction, y));
     const faceSides = profiledBothFaces ? [-1, 1] : [1];
     // End the moulded cornice at the same tangent planes as the actual
     // terminal wall panels. Using the nominal surviving-arc angles here
