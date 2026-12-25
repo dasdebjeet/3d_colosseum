@@ -19,7 +19,7 @@ const SOUTHERN_REMOVED_BAY_COURSE_GAP = [
 // Extend only the three outer-arcade crown bearing courses to the actual
 // tangent end-face planes of their terminal masonry panels. The arc remains
 // open across the southern loss sector; it is not a closed 360-degree ring.
-function getOuterBearingCourseArc(rx, ry, terminalInset = 0) {
+function getOuterBearingCourseArc(rx, ry, terminalInset = 0, startBayIndex = 37) {
   const panelEndAngle = (bayIndex, side, extra) => {
     const centre = bayIndex * WALL_BAY_ANGLE;
     const tangentRadius = Math.hypot(rx * Math.sin(centre), ry * Math.cos(centre));
@@ -46,7 +46,7 @@ function getOuterBearingCourseArc(rx, ry, terminalInset = 0) {
   };
 
   // Bay 37 is the start terminal; bay 3 is the end terminal after the seam.
-  let start = panelEndAngle(37, -1, 0.12);
+  let start = panelEndAngle(startBayIndex, -1, 0.12);
   let end = panelEndAngle(3, 1, 0.12) + Math.PI * 2;
   // The moulded cornice profile projects radially beyond the wall face.
   // Pull the upper-storey courses back from both broken terminal ends so
@@ -292,7 +292,9 @@ export function buildOuterFacadeSecondStorey(parent, materials, receivingDatum) 
 export function buildOuterFacadeThirdStorey(parent, materials, receivingDatum) {
   const rx = receivingDatum.rx + 19.5;
   const ry = receivingDatum.ry + 19.5;
-  const bearingCourseArc = getOuterBearingCourseArc(rx, ry, 5.0);
+  // Omit the first southern-terminal bay (bay 37); begin at the next bay's
+  // actual tangent end plane so the Storey 3 crown courses stop with the wall.
+  const bearingCourseArc = getOuterBearingCourseArc(rx, ry, 5.0, 38);
   const level = new THREE.Group();
   level.name = "Outer wall | monumental third arcade | matching exterior order | north only";
   level.position.y = STOREY_HEIGHT * 2;
@@ -304,14 +306,14 @@ export function buildOuterFacadeThirdStorey(parent, materials, receivingDatum) {
     survivingArcDegrees: SURVIVING_ARC,
     southernSector: "excluded except for the aligned single-bay terminal loss",
     removedBayAxisDegrees: 166.5,
-    removedBayTreatment: "one third-storey arch bay omitted directly above the Storey 2 triangular return; adjacent supporting piers retained"
+    removedBayTreatment: "first southern-terminal bay omitted in full, including its crown-course and cornice continuation"
   };
 
   parent.add(level);
   const arcade = buildInnerWallFirstStorey(level, materials, rx, ry, {
     name: "Outer wall | third-storey exterior arcade",
-    survivingArc: SURVIVING_ARC,
-    terminalBayIndex: 3,
+    survivingArc: [168.75, SURVIVING_ARC[1]],
+    terminalBayIndex: 4,
     terminalBaySpanExtra: 0.12,
     materialStyle: "outer-facade",
     columnOrder: "corinthian",
@@ -324,8 +326,8 @@ export function buildOuterFacadeThirdStorey(parent, materials, receivingDatum) {
     restoreEntranceIntermediatePiers: true,
     springerReveal: 0.02,
     standardOpeningRatio: 0.52,
-    // Continue the same vertical loss line as Storey 2: remove this single
-    // third-storey arch bay while retaining the two neighbouring piers.
+    // The first southern-terminal bay is removed entirely from Storey 3.
+    // Its former opening axis and both end supports are outside this level.
     excludedStandardArchAxes: [SOUTHERN_REMOVED_BAY_AXIS],
     bearingCourseExcludedArc: SOUTHERN_REMOVED_BAY_COURSE_GAP,
     corniceProjectionReduction: 0.20,
@@ -350,7 +352,9 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   const baseY = 37.0; // Storey 3 bearing crown: 24 m parent + 13 m local top
   const height = 12.5;
   const depth = WALL_REGISTER.wallDepth; // same 2.8 m structural thickness as outer storeys 1–3
-  const start = THREE.MathUtils.degToRad(165);
+  // Remove the first two southern-terminal attic bays (165°–174°).
+  // All attic masonry, pilasters and upper crown/cornice courses start together.
+  const start = THREE.MathUtils.degToRad(174);
   const end = THREE.MathUtils.degToRad(375);
   const step = WALL_BAY_ANGLE; // exact 4.5-degree register shared by the lower outer façade
   const level = new THREE.Group();
@@ -363,10 +367,10 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     height,
     wallThickness: depth,
     thicknessReference: "matches WALL_REGISTER.wallDepth used by outer storeys 1, 2 and 3",
-    survivingArcDegrees: [165, 375],
-    southernSector: "excluded except for the aligned single-bay terminal loss",
-    removedBayAxisDegrees: 166.5,
-    removedBayTreatment: "one attic wall bay omitted directly above the removed Storey 3 bay; adjacent half-bay pilasters retained",
+    survivingArcDegrees: [174, 375],
+    southernSector: "first two southern-terminal bays excluded; remaining northern attic retained",
+    removedBayAxisDegrees: [166.5, 171],
+    removedBayTreatment: "first two attic bays omitted in full, including their pilasters and continuous upper crown/cornice courses",
     architecturalFeatures: "solid travertine curtain wall; shallow Corinthian pilasters with double acanthus-leaf crowns and central floral finials on continuous projecting plinths; grouped recessed rectangular windows separated by blank ashlar bays; three mast-socket assemblies on window bays only; no corbel brackets on the attic wall, with rectangular mouths facing outward from the upper vertical exterior side of the attic wall; bold molded cornice; iron-clamp extraction pockmarks",
     atticPierTreatment: "each 2.4 m supporting pier is expressed as a full-height wall-attached Corinthian pilaster; its centreline follows the lower arcade half-bay pier axis; fluted planar shaft with raised arrises, moulded base on the continuous plinth, two acanthus-leaf tiers, central floral finial, and projecting abacus; repeated across the north attic, including blank ashlar bays; no free-standing columns, Ionic volutes, or Composite capitals"
   };
@@ -551,16 +555,21 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   };
   const moduleAngles = [];
   const pierAngles = [];
+  const arcOffsetFromSouthernStart = angle =>
+    (THREE.MathUtils.radToDeg(angle) - 165 + 360) % 360;
   for (let i = 0; i < WALL_REGISTER.bays; i++) {
     const moduleAngle = i * WALL_BAY_ANGLE;
     const pierAngle = (i + 0.5) * WALL_BAY_ANGLE;
     // Leave the attic wall bay directly above the removed Storey 2/3 bay
     // open. Half-bay pilaster axes remain untouched, preserving both supports.
-    if (isNorthArcAngle(moduleAngle) &&
-        Math.abs(THREE.MathUtils.euclideanModulo(moduleAngle - SOUTHERN_REMOVED_BAY_AXIS + Math.PI, Math.PI * 2) - Math.PI) > 1e-6) {
+    const moduleArcOffset = arcOffsetFromSouthernStart(moduleAngle);
+    const pierArcOffset = arcOffsetFromSouthernStart(pierAngle);
+    if (isNorthArcAngle(moduleAngle) && moduleArcOffset >= 9 - 1e-6 && moduleArcOffset <= 210 + 1e-6) {
       moduleAngles.push(moduleAngle);
     }
-    if (isNorthArcAngle(pierAngle)) pierAngles.push(pierAngle);
+    if (isNorthArcAngle(pierAngle) && pierArcOffset >= 9 - 1e-6 && pierArcOffset <= 210 + 1e-6) {
+      pierAngles.push(pierAngle);
+    }
   }
   // Keep the arc in continuous architectural order across the 360° seam.
   // Windows alternate one bay on, one complete plain ashlar bay off.
@@ -761,11 +770,9 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   // north ellipse. Tangent-plane boxes leave wedge-shaped daylight seams on a
   // curved wall, even when their ends overlap; a swept mesh has no bay joints.
   const addContinuousCurvedCourse = (name, y, courseHeight, faceOffset, radialDepth, material) => {
-    const excludedStart = SOUTHERN_REMOVED_BAY_COURSE_GAP[0];
     const excludedEnd = SOUTHERN_REMOVED_BAY_COURSE_GAP[1];
-    const gapStart = Math.max(start, excludedStart);
-    const gapEnd = Math.min(end, excludedEnd);
-    const intervals = [[start, gapStart], [gapEnd, end]]
+    const courseArcStart = Math.max(start, excludedEnd);
+    const intervals = [[courseArcStart, end]]
       .filter(([a, b]) => b - a > 1e-5);
     for (const [courseStart, courseEnd] of intervals) {
     const segments = 280;
