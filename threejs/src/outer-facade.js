@@ -251,6 +251,7 @@ export function buildOuterFacadeSecondStorey(parent, materials, receivingDatum) 
     excludedStandardArchAxes: [SOUTHERN_REMOVED_BAY_AXIS],
     fillExcludedStandardArchWithMasonry: true,
     disableEntranceTransferCorbels: true,
+    bearingCourseExcludedArc: SOUTHERN_REMOVED_BAY_COURSE_GAP,
     storeyLabel: "outer-second-storey",
     bearingCourseArc
   });
