@@ -819,6 +819,29 @@ function cavea() {
   // The southern route is progressively lost in the collapsed seating sector;
   // the north, east and west flights remain continuous to the upper cavea.
   const aisleDepth=3.0,seatRowDepth=(P.seatRadialSpan-3*aisleDepth)/rows;
+  // Each cardinal stair flight repeats the same full-rise tread geometry.
+  // One instanced draw per flight preserves every tread transform and shadow
+  // while replacing roughly 186 individual draw calls with four.
+  const primaryStairFlights = Array.from({ length: 4 }, (_, lane) => {
+    const count = lane === 3 ? 30 : rows;
+    const flight = new THREE.InstancedMesh(
+      getSharedBoxGeometry(4.32, .48, .98),
+      mats.pale,
+      count
+    );
+    flight.name = "Primary radial stair | lane " + (lane + 1) + " | instanced full-rise treads";
+    flight.castShadow = true;
+    flight.receiveShadow = true;
+    flight.userData = {
+      type: "primary radial stair treads",
+      lane: lane + 1,
+      instanceLabels: Array.from({ length: count }, (_, row) =>
+        "Primary radial stair | lane " + (lane + 1) + " | full-rise tread " + (row + 1))
+    };
+    seating.add(flight);
+    return flight;
+  });
+  const stairDummy = new THREE.Object3D();
   for(let row=0;row<rows;row++){
     // Stair treads follow the exact same compressed row-and-aisle mapping
     // as the seating courses. Uniform radial spacing made the stairs drift
@@ -830,14 +853,15 @@ function cavea() {
     for(let lane=0;lane<4;lane++){
       if(row>=30&&lane===3)continue;
       const a=lane*Math.PI/2,p=ellipse(rx,ry,a,0);
-      // The four cardinal routes use the same full-rise tread pitch. Their
-      // continuous retaining walls are generated below, register by register.
-      // Widen the main cardinal flight to occupy the clear radial-passage throat.
       // The tread remains just inside the paired retaining-wall faces.
-      const step=box(seating,'Primary radial stair | lane '+(lane+1)+' | full-rise tread '+(row+1),p.x,stepY,p.z,4.32,.48,.98,mats.pale);
-      step.rotation.y=-(a+Math.PI/2);
+      stairDummy.position.set(p.x, stepY, p.z);
+      stairDummy.rotation.set(0, -(a + Math.PI / 2), 0);
+      stairDummy.scale.set(1, 1, 1);
+      stairDummy.updateMatrix();
+      primaryStairFlights[lane].setMatrixAt(row, stairDummy.matrix);
     }
   }
+  for (const flight of primaryStairFlights) flight.instanceMatrix.needsUpdate = true;
   // The four cardinal radial stairways are built as matching stepped
   // retaining-wall pairs. Each route follows the compressed cavea row datum;
   // each pair stops at the praecinctiones so the annular landings stay open.
