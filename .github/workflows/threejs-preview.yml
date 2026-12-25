@@ -18,7 +18,7 @@ on:
         type: string
 
 permissions:
-  contents: read
+  contents: write
 
 # Keep only the newest preview run; obsolete captures should not queue.
 concurrency:
@@ -189,7 +189,7 @@ jobs:
       - name: Check out feature branch
         uses: actions/checkout@v4
         with:
-          persist-credentials: false
+          persist-credentials: true
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -237,6 +237,21 @@ jobs:
             PREVIEW_URL='http://127.0.0.1:4173/?visual-capture=1'
           fi
           CAPTURE_GROUPS="$CAPTURE_GROUPS" PREVIEW_URL="$PREVIEW_URL" node scripts/capture-visual-previews.mjs
+
+      - name: Commit selected visual previews to the feature branch
+        if: success() && needs.select-captures.outputs.capture_mode != 'build-only'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add threejs/visual-previews/
+          if git diff --cached --quiet; then
+            echo "No visual preview files changed; nothing to commit."
+            exit 0
+          fi
+          git commit -m "chore: update selected visual previews [skip ci]"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
 
       - name: Upload visual preview screenshots
         if: always()
