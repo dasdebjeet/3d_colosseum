@@ -37,9 +37,14 @@ let activeTheme = "dark";
 
 const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 1400);
 camera.position.set(0, 180, 440);
+const isMobileViewport = window.innerWidth < 700;
+const idlePixelRatio = isMobileViewport
+  ? Math.min(window.devicePixelRatio || 1, 1.15)
+  : Math.min(window.devicePixelRatio || 1, 1.8);
+const gesturePixelRatio = isMobileViewport ? 0.85 : Math.min(idlePixelRatio, 1.25);
 const renderer = new THREE.WebGLRenderer({ antialias: !visualCapture, powerPreference: "high-performance", preserveDrawingBuffer: true });
 renderer.localClippingEnabled = true;
-renderer.setPixelRatio(visualCapture ? 1 : Math.min(devicePixelRatio, 1.8));
+renderer.setPixelRatio(visualCapture ? 1 : idlePixelRatio);
 renderer.shadowMap.enabled = !quickCapture;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 // The architectural scene and sun are static during normal interaction.
@@ -63,13 +68,12 @@ controls.minDistance = 14;
 controls.maxDistance = 800;
 controls.maxPolarAngle = Math.PI * 0.49;
 
-// Keep the full-quality resolution while idle, but reduce only the render
-// resolution during active camera gestures. Geometry, materials, lighting,
-// shadows and antialiasing remain unchanged; full resolution returns as soon
-// as OrbitControls damping settles.
-const idlePixelRatio = Math.min(window.devicePixelRatio || 1, 1.8);
-const gesturePixelRatio = Math.min(idlePixelRatio, viewport.clientWidth < 700 ? 1.0 : 1.25);
+// On phones, cap idle render resolution to avoid oversized high-DPI
+// framebuffers. During gestures use a lighter framebuffer, then restore the
+// idle setting after pointer release and OrbitControls damping have settled.
+// Geometry, materials, lighting, shadows and antialiasing are not changed.
 let gestureQualityActive = false;
+let pointerInteractionActive = false;
 function setGestureQuality(active) {
   if (gestureQualityActive === active) return;
   gestureQualityActive = active;
@@ -1491,7 +1495,7 @@ function renderFrame() {
   const startedAt = performance.now();
   const cameraStillMoving = controls.update();
   // Restore the normal full-quality pixel ratio on the first settled frame.
-  if (!cameraStillMoving && gestureQualityActive) {
+  if (!cameraStillMoving && !pointerInteractionActive && gestureQualityActive) {
     setGestureQuality(false);
   }
   renderer.render(scene, camera);
@@ -1550,10 +1554,14 @@ if(visualCapture){
   // emits another change and schedules the next frame until motion settles.
   controls.addEventListener("change", requestRender);
   controls.addEventListener("start", () => {
+    pointerInteractionActive = true;
     setGestureQuality(true);
     requestRender();
   });
-  controls.addEventListener("end", requestRender);
+  controls.addEventListener("end", () => {
+    pointerInteractionActive = false;
+    requestRender();
+  });
   // Scene visibility, section, theme, and toolbar actions all mutate the scene
   // from UI events. Delegate invalidation rather than adding render calls to
   // every existing button handler.
