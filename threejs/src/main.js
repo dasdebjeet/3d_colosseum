@@ -191,6 +191,20 @@ function ellipseAngleBoundsForTangentWidth(rx, ry, angle, halfWidth, referenceTa
 const SMALL_VOMITORIA_DOORWAYS = [0, 12, 24].flatMap(rowStart =>
   [.62, 2.50].map(angle => ({ angle, rowStart }))
 );
+// Many circulation elements are dimension-identical boxes. Share their
+// immutable vertex/index buffers while retaining separate meshes, transforms,
+// names, materials and shadow behaviour for every architectural element.
+const sharedBoxGeometryCache = new Map();
+function getSharedBoxGeometry(width, height, depth) {
+  const key = [width, height, depth].join("|");
+  let geometry = sharedBoxGeometryCache.get(key);
+  if (!geometry) {
+    geometry = new THREE.BoxGeometry(width, height, depth);
+    sharedBoxGeometryCache.set(key, geometry);
+  }
+  return geometry;
+}
+
 function addMesh(group, geometry, material, name, position) {
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = name;
@@ -199,7 +213,7 @@ function addMesh(group, geometry, material, name, position) {
   group.add(mesh); return mesh;
 }
 function box(group, name, x, y, z, sx, sy, sz, material) {
-  const mesh = addMesh(group, new THREE.BoxGeometry(sx, sy, sz), material, name);
+  const mesh = addMesh(group, getSharedBoxGeometry(sx, sy, sz), material, name);
   mesh.position.set(x, y, z); return mesh;
 }
 function annularWall(group, name, rx, ry, thickness, z0, z1, material, segments=640) {
@@ -349,7 +363,7 @@ function makeSmallSeatingDoorway(group,name,center,tangent,radial,material){
   for(let i=0;i<treadCount;i++){
     const top=baseThickness+i*treadRise;
     const blockHeight=baseThickness+i*treadRise;
-    const tread=new THREE.Mesh(new THREE.BoxGeometry(2*halfWidth,blockHeight,treadDepth+.025),mats.concrete);
+    const tread=new THREE.Mesh(getSharedBoxGeometry(2*halfWidth,blockHeight,treadDepth+.025),mats.concrete);
     tread.name=name+" | solid stair step "+(i+1)+" of 5";
     tread.position.set(0,top-blockHeight/2,length/2-(i+.5)*treadDepth);
     tread.castShadow=true;tread.receiveShadow=true;tunnel.add(tread);
@@ -675,7 +689,7 @@ function cavea() {
     const connectorRy=ry0+(ry1-ry0)*connectorT;
     const connectorCenter=new THREE.Vector3(
       connectorRx*Math.cos(door.angle),aisleTop-.18,connectorRy*Math.sin(door.angle));
-    const connector=new THREE.Mesh(new THREE.BoxGeometry(2.30,.36,connectorLength),mats.pale);
+    const connector=new THREE.Mesh(getSharedBoxGeometry(2.30,.36,connectorLength),mats.pale);
     connector.name='Vomitoria network | annular gallery to branch connector '+(i+1);
     connector.position.copy(connectorCenter);
     connector.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(
@@ -735,7 +749,7 @@ function cavea() {
     // overlaps the existing annular floor beneath the final stair treads.
     const extensionLength=3.65;
     const extension=new THREE.Mesh(
-      new THREE.BoxGeometry(3.10,1.06,extensionLength),mats.tufa);
+      getSharedBoxGeometry(3.10,1.06,extensionLength),mats.tufa);
     extension.name="Ring-wall level "+(register+1)+" | radial floor extension for small vomitorium "+(doorIndex+1);
     extension.position.copy(center).addScaledVector(inward,floorEdgeZ-extensionLength/2+.15);
     extension.position.y=floorTop-.53;
@@ -748,12 +762,12 @@ function cavea() {
     for(let stepIndex=0;stepIndex<stepCount;stepIndex++){
       const top=portalTop-(stepIndex+1)*rise;
       const z=startZ-(stepIndex+.5)*treadDepth;
-      const tread=new THREE.Mesh(new THREE.BoxGeometry(stairWidth,rise+.06,treadDepth+.06),mats.pale);
+      const tread=new THREE.Mesh(getSharedBoxGeometry(stairWidth,rise+.06,treadDepth+.06),mats.pale);
       tread.name="Small vomitorium "+(doorIndex+1)+" | descending ring-wall stair tread "+(stepIndex+1)+" of "+stepCount;
       tread.position.set(0,top-(rise+.06)/2-(aisleTop-.18),z);
       tread.castShadow=true;tread.receiveShadow=true;stairGroup.add(tread);
       for(const side of [-1,1]){
-        const cheek=new THREE.Mesh(new THREE.BoxGeometry(.18,rise+.42,treadDepth+.06),mats.tufa);
+        const cheek=new THREE.Mesh(getSharedBoxGeometry(.18,rise+.42,treadDepth+.06),mats.tufa);
         cheek.name="Small vomitorium "+(doorIndex+1)+" | descending stair cheek "+(stepIndex+1)+" | "+(side<0?"left":"right");
         cheek.position.set(side*(stairWidth/2-.09),top+.21-(aisleTop-.18),z);
         cheek.castShadow=true;cheek.receiveShadow=true;stairGroup.add(cheek);
@@ -859,7 +873,7 @@ function cavea() {
       if (lane === 3 && row === 36) continue;
       const angle = lane * Math.PI / 2;
       const landing = new THREE.Mesh(
-        new THREE.BoxGeometry(4.32, .52, aisleDepth + .18), mats.concrete
+        getSharedBoxGeometry(4.32, .52, aisleDepth + .18), mats.concrete
       );
       landing.name = 'Primary radial stair | lane ' + (lane + 1)
         + ' | praecinctio ' + registerIndex + ' continuous landing deck';
@@ -927,31 +941,40 @@ function cavea() {
   }
 
 }
-function site() {
+async function site() {
   groundMesh=new THREE.Mesh(new THREE.CircleGeometry(132,160),mats.ground);
   groundMesh.name="Site | ground plane";
   groundMesh.rotation.x=-Math.PI/2; groundMesh.position.y=-.2; groundMesh.receiveShadow=true; architecture.add(groundMesh);
+  await yieldBuildStage("Preparing inner galleries…");
   if (!quickCapture) {
     buildInnerStructure(structuralVaults, mats);
+  await yieldBuildStage("Building radial support masonry…");
     // Keep the full radial-support and southern fragment systems in normal
     // previews; the quick evidence build only needs the concentric wall rings.
     buildRadialSupports(radialSupports, mats);
+  await yieldBuildStage("Building the southern exposed structure…");
     buildSouthernInterior(southernInterior, mats);
+  await yieldBuildStage("Building the inner receiving wall…");
   }
   buildInnerWallFoundation(innerWall, mats);
+  await yieldBuildStage("Building the outer bearing base…");
   buildOuterWallBase(outerWall, mats);
+  await yieldBuildStage("Building the southern outer-wall fragments…");
   if (!quickCapture) {
     buildSouthernOuterTriangleFirstStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
     buildSouthernOuterTriangleSecondStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
     buildSouthernOuterTriangleThirdStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
     buildSouthernOuterTriangleFourthStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
+  await yieldBuildStage("Building the middle circulation arcade…");
   }
   middleWall = buildIntermediateArcade(outerFacade, mats, OUTER_RECEIVING_DATUM);
+  await yieldBuildStage("Building upper northern circulation…");
   if (!quickCapture) {
     buildIntermediateArcadeSecondStorey(middleWall, mats, OUTER_RECEIVING_DATUM);
     buildNorthernThirdStoreyPaving(middleWall, mats, OUTER_RECEIVING_DATUM);
     buildNorthernRoomOne(architecture, mats, OUTER_RECEIVING_DATUM);
     buildNorthernRoomTwo(architecture, mats, OUTER_RECEIVING_DATUM);
+  await yieldBuildStage("Building annular corridors and radial vaults…");
   }
   // Storey 3 middle-wall masonry is intentionally omitted; Storeys 1 and 2 remain.
   // Keep both annular corridors open and complete their radial circulation
@@ -959,6 +982,7 @@ function site() {
   // walls. The vault builder matches each wall opening independently.
   buildFirstStoreyAnnularVaults(structuralVaults, mats, OUTER_RECEIVING_DATUM);
   middleOuterCrossVault = buildFirstStoreyRadialVaultWebs(structural, mats, OUTER_RECEIVING_DATUM);
+  await yieldBuildStage("Building the outer façade · storey 1…");
   middleOuterCrossVault.name = "Storeys 1–2 | connected northern radial cross-vaults";
   if (!quickCapture) {
     const secondStoreyVaults = buildFirstStoreyRadialVaultWebs(structural, mats, OUTER_RECEIVING_DATUM, { storey: 2, verticalOffset: 12 });
@@ -971,12 +995,16 @@ function site() {
   }
   // Storey 3 connecting cross-vaults and their top infill are intentionally omitted.
   buildOuterFacadeFirstStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
+  await yieldBuildStage("Building the outer façade · storey 2…");
   buildOuterFacadeSecondStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
+  await yieldBuildStage("Building the outer façade · storey 3…");
   // Storey 3 continues the established northern exterior order from the
   // Storey 2 bearing course; the southern surviving arc remains excluded.
   buildOuterFacadeThirdStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
+  await yieldBuildStage("Building the attic and velarium details…");
   // Storey 4 is the solid north-only attic, carried directly by the Storey 3 crown.
   buildOuterFacadeFourthStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
+  await yieldBuildStage("Finishing the cavea and arena…");
   // The source 210° surviving arc faces -Z. The shared outerFacade parent
   // rotates it 180° so the complete outer and middle walls face project north (+Z).
   if (!quickCapture) {
@@ -984,10 +1012,11 @@ function site() {
     const arenaSystem=buildArenaSystem(architecture,mats);
     hypogeum=arenaSystem.hypogeum;
     arenaMesh=arenaSystem.deck;
+  await yieldBuildStage("Finalising geometry and lighting…");
     podiumMesh=arenaSystem.podium;
   }
 }
-site();
+await site();
 
 // Procedural meshes from the imported structural builders must have finite
 // bounds before the first render. Three.js frustum culling copies the geometry
