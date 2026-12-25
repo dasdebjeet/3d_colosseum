@@ -48,9 +48,16 @@ jobs:
           set -euo pipefail
 
           if [[ "${{ github.event_name }}" == "push" ]]; then
-            echo "capture_groups=quick" >> "$GITHUB_OUTPUT"
-            echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
-            echo "Automatic push capture: quick three-view smoke set."
+            changed="$(git diff --name-only "${{ github.event.before }}" "$GITHUB_SHA")"
+            if grep -qx "threejs/scripts/capture-visual-previews.mjs" <<< "$changed"; then
+              echo "capture_groups=cross-vaults" >> "$GITHUB_OUTPUT"
+              echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
+              echo "Capture-script push: run the focused cross-vault terminal inspection set."
+            else
+              echo "capture_groups=quick" >> "$GITHUB_OUTPUT"
+              echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
+              echo "Automatic push capture: quick three-view smoke set."
+            fi
             exit 0
           fi
           if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
