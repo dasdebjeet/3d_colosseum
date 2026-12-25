@@ -444,10 +444,10 @@ try {
       v.outerFacade.visible = false;
       v.middleWall.visible = false;
       v.outerWall.visible = false;
-      v.arena.visible = false;
-      v.podium.visible = false;
-      v.hypogeum.visible = false;
-      v.groundMesh.visible = false;
+      if (v.arena) v.arena.visible = false;
+      if (v.podium) v.podium.visible = false;
+      if (v.hypogeum) v.hypogeum.visible = false;
+      if (v.groundMesh) v.groundMesh.visible = false;
       v.structuralVaults.visible = false;
       for (const child of v.structural.children) {
         child.visible = child === v.middleOuterCrossVault;
@@ -629,10 +629,10 @@ try {
       v.innerWall.visible = true;
       v.outerFacade.visible = true;
       for (const child of v.outerFacade.children) child.visible = true;
-      v.arena.visible = false;
-      v.podium.visible = false;
-      v.hypogeum.visible = false;
-      v.groundMesh.visible = false;
+      if (v.arena) v.arena.visible = false;
+      if (v.podium) v.podium.visible = false;
+      if (v.hypogeum) v.hypogeum.visible = false;
+      if (v.groundMesh) v.groundMesh.visible = false;
       v.camera.up.set(0, 1, 0);
       v.camera.fov = 34;
     });
