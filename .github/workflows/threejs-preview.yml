@@ -238,7 +238,7 @@ jobs:
           fi
           # Start from an empty output folder so this run contains only its selected captures.
           mkdir -p visual-previews
-          find visual-previews -mindepth 1 -maxdepth 1 -type f -delete
+          find visual-previews -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
           CAPTURE_GROUPS="$CAPTURE_GROUPS" PREVIEW_URL="$PREVIEW_URL" node scripts/capture-visual-previews.mjs
 
       - name: Commit selected visual previews to the feature branch
