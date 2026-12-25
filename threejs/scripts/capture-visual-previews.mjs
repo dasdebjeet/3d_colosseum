@@ -585,7 +585,7 @@ try {
     await capture(desktop, "136-second-storey-middle-outer-vault-underpass",
       "Under-vault oblique from inside the second-storey middle-to-outer annular passage, showing both receiving wall springers and the passage floor");
 
-    // Terminal acceptance pair: approach the two ends of the surviving
+    // Terminal acceptance pair: approach both ends of the surviving
     // northern cross-vault run from opposite oblique angles. Keep the same
     // isolated, welded vault assembly so the shell-to-bearing termination
     // remains visible without unrelated wall faces masking the junction.
