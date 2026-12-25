@@ -457,7 +457,7 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
   // This is a transfer detail, not an extension of the doorway jambs, and it
   // leaves the lower three-bay entrance throat completely unobstructed.
   const entranceTransferSupports = supports.filter(support => support.entranceIntermediate);
-  if (entranceTransferSupports.length) {
+  if (entranceTransferSupports.length && options.disableEntranceTransferCorbels !== true) {
     const addTransferCourse = (name, width, height, depth, y) => {
       const course = new THREE.InstancedMesh(
         new THREE.BoxGeometry(width, height, depth),
