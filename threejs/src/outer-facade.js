@@ -44,6 +44,137 @@ function getOuterBearingCourseArc(rx, ry) {
   return [start, end];
 }
 
+
+/**
+ * Add the small right-angled return at the beginning of the southern
+ * Storey 1 outer arcade. It mirrors the middle-wall start return: the first
+ * section keys flush to the terminal arch panel and the triangular base
+ * follows the outer-wall ellipse into the collapsed sector. Upper storeys
+ * are deliberately not extended.
+ */
+function addOuterFirstStoreyTerminalTriangle(wall, materials, rx, ry) {
+  const degreesPerBay = THREE.MathUtils.radToDeg(WALL_BAY_ANGLE);
+  const terminalBay = Math.ceil(SURVIVING_ARC[0] / degreesPerBay);
+  const bayIndex = THREE.MathUtils.euclideanModulo(terminalBay, WALL_REGISTER.bays);
+  const wallPanel = wall.children.find(child =>
+    child.userData.type === "first-storey open arcade panel" &&
+    child.name.endsWith(`bay ${bayIndex + 1}`)
+  );
+  if (!wallPanel) {
+    throw new Error(`Missing outer-wall Storey 1 start panel for bay ${bayIndex + 1}.`);
+  }
+
+  wallPanel.geometry.computeBoundingBox();
+  const bounds = wallPanel.geometry.boundingBox;
+  const tangent = new THREE.Vector3(1, 0, 0)
+    .applyQuaternion(wallPanel.quaternion).normalize();
+  const inward = new THREE.Vector3(0, 0, 1)
+    .applyQuaternion(wallPanel.quaternion).normalize();
+  const terminalFace = new THREE.Vector3(
+    bounds.min.x, 0, (bounds.min.z + bounds.max.z) / 2
+  ).applyQuaternion(wallPanel.quaternion).add(wallPanel.position);
+  const halfDoorway = wallPanel.userData.openingWidth / 2;
+  const triangleWidth = halfDoorway * 2;
+  const triangleDepth = WALL_REGISTER.wallDepth;
+  const halfDepth = triangleDepth / 2;
+  const baseY = 1.0;
+  const topY = 13.0;
+
+  const baseAngle = Math.atan2(terminalFace.z / ry, terminalFace.x / rx);
+  const ellipsePoint = new THREE.Vector3(
+    rx * Math.cos(baseAngle), 0, ry * Math.sin(baseAngle)
+  );
+  const radialNormal = new THREE.Vector3(
+    Math.cos(baseAngle) / rx, 0, Math.sin(baseAngle) / ry
+  ).normalize();
+  const panelOffset = terminalFace.clone().sub(ellipsePoint);
+  const centrelineOffset = panelOffset.dot(radialNormal);
+  const tangentCorrection = panelOffset.addScaledVector(radialNormal, -centrelineOffset);
+  const tangentRadius = Math.hypot(rx * Math.sin(baseAngle), ry * Math.cos(baseAngle));
+  const segmentCount = Math.max(8, Math.ceil(triangleWidth / 0.18));
+  const sections = [];
+
+  for (let i = 0; i <= segmentCount; i++) {
+    const progress = i / segmentCount;
+    const angle = baseAngle - triangleWidth * progress / tangentRadius;
+    const normal = new THREE.Vector3(
+      Math.cos(angle) / rx, 0, Math.sin(angle) / ry
+    ).normalize();
+    const centre = new THREE.Vector3(
+      rx * Math.cos(angle), 0, ry * Math.sin(angle)
+    ).add(tangentCorrection).addScaledVector(normal, centrelineOffset);
+    const innerDirection = inward.clone().negate().lerp(normal, progress).normalize();
+    const outerDirection = inward.clone().lerp(normal.clone().negate(), progress).normalize();
+    const innerBase = centre.clone().addScaledVector(innerDirection, halfDepth);
+    const outerBase = centre.clone().addScaledVector(outerDirection, halfDepth);
+    const sectionHeight = baseY + (topY - baseY) * (1 - progress);
+    const innerTop = innerBase.clone();
+    const outerTop = outerBase.clone();
+    innerTop.y = sectionHeight;
+    outerTop.y = sectionHeight;
+    innerBase.y = baseY;
+    outerBase.y = baseY;
+    sections.push({ innerBase, outerBase, innerTop, outerTop });
+  }
+
+  const vertices = [];
+  const indices = [];
+  const addTriangle = (a, b, c) => {
+    const first = vertices.length / 3;
+    for (const point of [a, b, c]) vertices.push(point.x, point.y, point.z);
+    indices.push(first, first + 1, first + 2);
+  };
+  const addQuad = (a, b, c, d) => {
+    addTriangle(a, b, c);
+    addTriangle(a, c, d);
+  };
+  for (let i = 0; i < segmentCount; i++) {
+    const current = sections[i];
+    const next = sections[i + 1];
+    addQuad(current.innerBase, next.innerBase, next.innerTop, current.innerTop);
+    addQuad(current.outerBase, current.outerTop, next.outerTop, next.outerBase);
+    addQuad(current.innerTop, current.outerTop, next.outerTop, next.innerTop);
+    addQuad(current.innerBase, current.outerBase, next.outerBase, next.innerBase);
+  }
+  const start = sections[0];
+  addQuad(start.innerBase, start.innerTop, start.outerTop, start.outerBase);
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
+  geometry.setIndex(indices);
+  const flatGeometry = geometry.toNonIndexed();
+  geometry.dispose();
+  flatGeometry.computeVertexNormals();
+  flatGeometry.computeBoundingBox();
+  flatGeometry.computeBoundingSphere();
+
+  const material = createArchitecturalGreyMaterial(
+    materials.travertine, 0x858b86, 241, 0.055, 0.98
+  );
+  material.side = THREE.DoubleSide;
+  const triangle = new THREE.Mesh(flatGeometry, material);
+  triangle.name = "Outer wall | southern Storey 1 beginning | right-angled triangular return";
+  triangle.castShadow = true;
+  triangle.receiveShadow = true;
+  triangle.userData = {
+    type: "integrated Storey 1 right-angled triangular wall return",
+    side: "beginning of the southern outer-wall arc",
+    storey: 1,
+    sourceAngleDegrees: THREE.MathUtils.radToDeg(baseAngle),
+    height: topY - baseY,
+    baseY,
+    topY,
+    width: triangleWidth,
+    widthDefinition: "matches the registered Storey 1 outer-wall small-doorway clear opening",
+    wallDepth: triangleDepth,
+    profile: "vertical wall leg, horizontal curved base and sloped hypotenuse",
+    attachment: "first section is flush with the actual first Storey 1 outer-arcade panel end face; curved base follows the outer-wall ellipse into the southern loss sector",
+    upperStoreysChanged: false
+  };
+  wall.add(triangle);
+  return triangle;
+}
+
 export function buildOuterFacadeFirstStorey(parent, materials, receivingDatum) {
   const rx = receivingDatum.rx + 19.5;
   const ry = receivingDatum.ry + 19.5;
@@ -64,6 +195,8 @@ export function buildOuterFacadeFirstStorey(parent, materials, receivingDatum) {
     storeyLabel: "outer-first-storey",
     bearingCourseArc
   });
+  addOuterFirstStoreyTerminalTriangle(wall, materials, rx, ry);
+  wall.userData.southernStartReturn = "one Storey 1 right-angled triangular return, flush with the first outer-arcade panel; Storeys 2–4 unchanged";
   wall.userData.orientationCorrection = "inherits 180-degree outerFacade parent rotation; complete 210-degree arc faces project north (+Z)";
   return wall;
 }
