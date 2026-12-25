@@ -67,7 +67,7 @@ function getOuterBearingCourseArc(rx, ry, terminalInset = 0, startBayIndex = 37)
  * the terminal panel and the triangular base follows the outer-wall ellipse
  * into the collapsed sector. The caller selects the storey.
  */
-function addOuterFirstStoreyTerminalTriangle(wall, materials, rx, ry, storey = 1, panelOverride = null) {
+function addOuterFirstStoreyTerminalTriangle(wall, materials, rx, ry, storey = 1, panelOverride = null, sharedWidth = null) {
   const degreesPerBay = THREE.MathUtils.radToDeg(WALL_BAY_ANGLE);
   const terminalBay = Math.ceil(SURVIVING_ARC[0] / degreesPerBay);
   const bayIndex = THREE.MathUtils.euclideanModulo(terminalBay, WALL_REGISTER.bays);
@@ -89,8 +89,12 @@ function addOuterFirstStoreyTerminalTriangle(wall, materials, rx, ry, storey = 1
     bounds.min.x, 0, (bounds.min.z + bounds.max.z) / 2
   ).applyQuaternion(wallPanel.quaternion).add(wallPanel.position);
 
-  const halfDoorway = wallPanel.userData.openingWidth / 2;
-  const triangleWidth = halfDoorway * 2;
+  // All four terminal returns use the attic's full first-bay width. The attic
+  // bay register starts at 180 degrees and uses the same 4.5-degree module
+  // plus its 0.12 m masonry overlap.
+  const atticBayTangentRadius = Math.hypot(rx * Math.sin(Math.PI), ry * Math.cos(Math.PI));
+  const atticReferenceWidth = atticBayTangentRadius * WALL_BAY_ANGLE + 0.12;
+  const triangleWidth = sharedWidth ?? atticReferenceWidth;
   const triangleDepth = WALL_REGISTER.wallDepth;
   const halfDepth = triangleDepth / 2;
   const baseY = wallPanel.userData.baseY ?? 1.0;
@@ -213,7 +217,7 @@ export function buildOuterFacadeFirstStorey(parent, materials, receivingDatum) {
     storeyLabel: "outer-first-storey",
     bearingCourseArc
   });
-  addOuterFirstStoreyTerminalTriangle(wall, materials, rx, ry);
+  addOuterFirstStoreyTerminalTriangle(wall, materials, rx, ry, 1, null);
   wall.userData.southernStartReturn = "one curved Storey 1 right-angled triangular return, flush with the first outer-arcade panel; Storeys 2–4 unchanged";
   wall.userData.orientationCorrection = "inherits 180-degree outerFacade parent rotation; complete 210-degree arc faces project north (+Z)";
   return wall;
