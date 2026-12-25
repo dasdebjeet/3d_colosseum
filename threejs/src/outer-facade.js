@@ -329,6 +329,9 @@ export function buildOuterFacadeThirdStorey(parent, materials, receivingDatum) {
     // The first southern-terminal bay is removed entirely from Storey 3.
     // Its former opening axis and both end supports are outside this level.
     excludedStandardArchAxes: [SOUTHERN_REMOVED_BAY_AXIS],
+    // Remove the terminal jamb pier as well; its half-bay centre lies exactly
+    // on the surviving-arc boundary and is otherwise retained by the pier builder.
+    excludedPierAngles: [THREE.MathUtils.degToRad(168.75)],
     bearingCourseExcludedArc: SOUTHERN_REMOVED_BAY_COURSE_GAP,
     corniceProjectionReduction: 0.20,
     bearingCourseProjectionReduction: 0.20,
