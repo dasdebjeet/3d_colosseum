@@ -353,9 +353,11 @@ function addThirdFirstStoreyPassageTriangle(group, materials, receivingDatum) {
   // not sit in either annular passage or between the outer-wall vault webs.
   const outerRx = receivingDatum.rx + WALL_CENTRELINE_OFFSETS[2];
   const outerRy = receivingDatum.ry + WALL_CENTRELINE_OFFSETS[2];
+  // Match the outer receiving wall's registered small-arch profile. The
+  // terminal triangle is outside that wall, not in the inner-to-middle bay.
   const profile = getFirstStoreySmallPassageArchProfile(
-    middleRx, middleRy, axis,
-    { standardOpeningRatio: 0.64, continuousBearingCourse: true }
+    outerRx, outerRy, axis,
+    { standardOpeningRatio: 0.52, continuousBearingCourse: true }
   );
   const baseY = profile.panelBottomY;
   const height = profile.springY - baseY + profile.rise;
@@ -393,7 +395,7 @@ function addThirdFirstStoreyPassageTriangle(group, materials, receivingDatum) {
   );
   triangle.castShadow = true;
   triangle.receiveShadow = true;
-  triangle.name = "Storey 1 | inner-to-middle passage | third piece after the two new vaults | right-angled triangle";
+  triangle.name = "Storey 1 | beyond outer wall terminal end | right-angled triangle";
   triangle.userData = {
     type: "right-angled triangular masonry prism",
     storey: 1,
