@@ -1098,9 +1098,9 @@ function addBrickArchRing(group, material, keystoneMaterial, rx, ry, angle, open
 }
 
 function addTravertineImposts(group, material, rx, ry, angle, openingWidth, springY, label, springerReveal = 0.06) {
-  // Three stepped travertine springer courses make the arch-to-pier load
-  // transfer legible without introducing a projecting ornamental bracket.
-  // Each course is full-depth and remains outside the clear intrados.
+  // Each opening has three stepped springer courses. Render the left/right
+  // blocks of each course as one two-instance draw call: all six pieces keep
+  // their exact dimensions, ellipse-following transforms, material and shadows.
   const half = openingWidth / 2;
   const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
   const courses = [
@@ -1108,42 +1108,50 @@ function addTravertineImposts(group, material, rx, ry, angle, openingWidth, spri
     { name: "projecting springer", width: 1.14, height: 0.20, y: springY - 0.18 },
     { name: "upper transition", width: 1.04, height: 0.16, y: springY - 0.01 }
   ];
+  const dummy = new THREE.Object3D();
 
-  for (const side of [-1, 1]) {
-    for (const course of courses) {
-      // Follow the ellipse at each springer's actual bay position. This is
-      // especially important at the broad cardinal portals: keeping all six
-      // blocks on the arch-centre tangent would leave their faces skewed
-      // against the curved wall and the ellipse-following archivolt.
+  for (const course of courses) {
+    const imposts = new THREE.InstancedMesh(
+      getSharedBoxGeometry(course.width, course.height, WALL_DEPTH + 0.12),
+      material,
+      2
+    );
+    imposts.name = label + " | paired travertine imposts | " + course.name;
+    const instanceLabels = [];
+
+    for (const [slot, side] of [-1, 1].entries()) {
+      // Follow the ellipse at each springer's actual bay position. This keeps
+      // both blocks normal to the curved wall, including broad cardinal portals.
       const tangentOffset = side * (half + course.width / 2 + springerReveal);
       const blockAngle = angle + tangentOffset / tangentRadius;
       const blockFrame = ellipseFrame(rx, ry, blockAngle);
       const basis = new THREE.Matrix4().makeBasis(
         blockFrame.tangent, new THREE.Vector3(0, 1, 0), blockFrame.inward
       );
-      const block = new THREE.Mesh(
-        getSharedBoxGeometry(course.width, course.height, WALL_DEPTH + 0.12),
-        material
-      );
-      block.quaternion.setFromRotationMatrix(basis);
-      // A 60 mm reveal keeps the innermost edge of even the widest course
-      // clear of the opening while each block remains normal to the ellipse.
-      block.position.copy(blockFrame.point)
+      dummy.position.copy(blockFrame.point)
         .addScaledVector(blockFrame.normal, 0.055);
-      block.position.y = PANEL_BOTTOM + course.y;
-      block.name = label + (side < 0 ? " | left " : " | right ") + "travertine impost | " + course.name;
-      block.castShadow = true;
-      block.receiveShadow = true;
-      block.userData = {
-        type: "stepped travertine arch springer",
-        course: course.name,
-        construction: "full-depth dressed-stone bearing course, stepped outward from the clear arch intrados into the load-bearing pier"
-      };
-      group.add(block);
+      dummy.position.y = PANEL_BOTTOM + course.y;
+      dummy.quaternion.setFromRotationMatrix(basis);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      imposts.setMatrixAt(slot, dummy.matrix);
+      instanceLabels.push(label + (side < 0 ? " | left " : " | right ")
+        + "travertine impost | " + course.name);
     }
+
+    imposts.instanceMatrix.needsUpdate = true;
+    imposts.castShadow = true;
+    imposts.receiveShadow = true;
+    imposts.userData = {
+      type: "paired stepped travertine arch springers",
+      course: course.name,
+      count: 2,
+      instanceLabels,
+      construction: "two full-depth dressed-stone bearing blocks, independently transformed to the curved wall at the arch springing"
+    };
+    group.add(imposts);
   }
 }
-
 function buildUpperStringcourse(
   group,
   material,
