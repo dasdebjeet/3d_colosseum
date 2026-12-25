@@ -10,6 +10,7 @@ __pycache__/
 # Generated output
 output/*
 !output/.gitkeep
+./visual-previews
 
 # OS / editor
 .DS_Store
