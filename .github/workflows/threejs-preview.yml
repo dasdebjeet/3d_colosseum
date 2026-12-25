@@ -48,7 +48,7 @@ jobs:
           set -euo pipefail
 
           if [[ "${{ github.event_name }}" == "push" ]]; then
-            echo "capture_groups=quick,southern-triangle" >> "$GITHUB_OUTPUT"
+            echo "capture_groups=quick" >> "$GITHUB_OUTPUT"
             echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
             echo "Automatic push capture: quick three-view smoke set."
             exit 0
@@ -71,7 +71,7 @@ jobs:
               exit 0
             else
               IFS=',' read -r -a modes <<< "$requested"
-              declare -A allowed=([quick]=1 [integration]=1 [inner-wall]=1 [middle-wall]=1 [arena]=1 [seating]=1 [exterior]=1 [outer-wall]=1 [cross-vaults]=1 [southern-triangle]=1 )
+              declare -A allowed=([quick]=1 [integration]=1 [inner-wall]=1 [middle-wall]=1 [arena]=1 [seating]=1 [exterior]=1 [outer-wall]=1 [cross-vaults]=1 )
               declare -A selected=()
               for mode in "${modes[@]}"; do
                 [[ -n "$mode" ]] || { echo "Empty capture mode in list: $requested" >&2; exit 1; }
@@ -107,13 +107,12 @@ jobs:
               threejs/src/first-storey-radial-vault-webs.js)
                 groups[middle-wall]=1
                 groups[cross-vaults]=1
-                groups[southern-triangle]=1 ;;
+                ;;
               threejs/src/first-storey-annular-vaults.js)
                 groups[cross-vaults]=1 ;;
               threejs/scripts/capture-visual-previews.mjs)
                 groups[middle-wall]=1
-                groups[cross-vaults]=1
-                groups[southern-triangle]=1 ;;
+                groups[cross-vaults]=1 ;;
               threejs/src/intermediate-arcade.js)
                 groups[middle-wall]=1 ;;
               threejs/src/arena-system.js|threejs/src/hypogeum.js)
