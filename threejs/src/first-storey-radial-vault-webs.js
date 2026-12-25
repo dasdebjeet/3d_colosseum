@@ -344,73 +344,6 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
 }
 
 
-function addThirdFirstStoreyPassageTriangle(group, materials, receivingDatum) {
-  // The two added inner-to-middle vault bays are 157.5° and 162°.
-  // Continue that sequence with the triangular third piece in the next bay.
-  const axis = THREE.MathUtils.degToRad(166.5);
-  // This terminal return belongs OUTSIDE the outer wall, beyond the
-  // middle-to-outer passage and its extended cross-vault bearings. It must
-  // not sit in either annular passage or between the outer-wall vault webs.
-  const outerRx = receivingDatum.rx + WALL_CENTRELINE_OFFSETS[2];
-  const outerRy = receivingDatum.ry + WALL_CENTRELINE_OFFSETS[2];
-  // Match the outer receiving wall's registered small-arch profile. The
-  // terminal triangle is outside that wall, not in the inner-to-middle bay.
-  const profile = getFirstStoreySmallPassageArchProfile(
-    outerRx, outerRy, axis,
-    { standardOpeningRatio: 0.52, continuousBearingCourse: true }
-  );
-  const baseY = profile.panelBottomY;
-  const height = profile.springY - baseY + profile.rise;
-  const triangleWidth = profile.openingWidth * 0.5;
-  const radial = new THREE.Vector3(Math.cos(axis), 0, Math.sin(axis)).normalize();
-  const tangent = new THREE.Vector3(-Math.sin(axis), 0, Math.cos(axis)).normalize();
-  const up = new THREE.Vector3(0, 1, 0);
-  const basis = new THREE.Matrix4().makeBasis(radial, up, tangent);
-  const shape = new THREE.Shape();
-  shape.moveTo(-triangleWidth, 0);
-  shape.lineTo(0, height);
-  shape.lineTo(0, 0);
-  shape.closePath();
-  const geometry = new THREE.ExtrudeGeometry(shape, {
-    depth: triangleWidth,
-    bevelEnabled: false,
-    steps: 1
-  });
-  const material = createArchitecturalGreyMaterial(
-    materials.tufa, 0x858b86, 127, 0.072, 0.98
-  );
-  const triangle = new THREE.Mesh(geometry, material);
-  triangle.quaternion.setFromRotationMatrix(basis);
-  // The prism's local radial extent is [-triangleWidth, 0]. Place its
-  // inner edge exactly beyond the outer wall's exterior face, so the whole
-  // triangular return sits after the outer-wall terminal vault extensions.
-  const outerFaceRx = outerRx + WALL_HALF_DEPTH;
-  const outerFaceRy = outerRy + WALL_HALF_DEPTH;
-  const terminalRx = outerFaceRx + triangleWidth;
-  const terminalRy = outerFaceRy + triangleWidth;
-  triangle.position.set(
-    terminalRx * Math.cos(axis),
-    baseY,
-    terminalRy * Math.sin(axis)
-  );
-  triangle.castShadow = true;
-  triangle.receiveShadow = true;
-  triangle.name = "Storey 1 | beyond outer wall terminal end | right-angled triangle";
-  triangle.userData = {
-    type: "right-angled triangular masonry prism",
-    storey: 1,
-    sequence: 3,
-    followsVaultAxesDegrees: [157.5, 162],
-    axisDegrees: 166.5,
-    height,
-    width: triangleWidth,
-    widthRatioToDoorway: 0.5,
-    base: "rests at the existing first-storey passage base datum",
-    location: "outside the outer wall, beyond the middle-to-outer passage and extended terminal vault bearings"
-  };
-  group.add(triangle);
-}
-
 export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatum, options = {}) {
   const group = new THREE.Group();
   const storey = options.storey ?? 1;
@@ -518,18 +451,11 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
       ? (isSecondStorey ? [162] : [157.5, 162])
         .map(degrees => THREE.MathUtils.degToRad(degrees))
       : [];
-    // Reserve the next bay after the two requested terminal vaults for
-    // the first-storey triangular masonry return. Do not generate a third
-    // inner-to-middle vault in the same opening: it would occupy and hide
-    // the triangle's exact footprint. The outer passage remains unchanged.
-    const terminalTriangleAxis = THREE.MathUtils.degToRad(166.5);
     const passageAxes = axes.filter(axis =>
       !cutawayVaultAxes.some(cutawayAxis =>
         Math.abs(Math.atan2(Math.sin(axis - cutawayAxis), Math.cos(axis - cutawayAxis))) < 1e-6) &&
       !requestedNorthernAxes.some(requestedAxis =>
-        Math.abs(Math.atan2(Math.sin(axis - requestedAxis), Math.cos(axis - requestedAxis))) < 1e-6) &&
-      !(!isSecondStorey && spanIndex === 0 &&
-        Math.abs(Math.atan2(Math.sin(axis - terminalTriangleAxis), Math.cos(axis - terminalTriangleAxis))) < 1e-6));
+        Math.abs(Math.atan2(Math.sin(axis - requestedAxis), Math.cos(axis - requestedAxis))) < 1e-6));
     const buildOneBayVault = (axis, label, passageType) => {
       const innerArch = getFirstStoreySmallPassageArchProfile(
         rings[innerRing].rx, rings[innerRing].ry, axis,
@@ -602,11 +528,6 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     continuous: true
   };
   group.add(continuousInfill);
-
-  // Add the first-storey terminal triangle after the merged vault meshes.
-  // Its reserved doorway bay is kept free above, so the full prism remains
-  // visible instead of being buried inside the continuous cross-vault shell.
-  if (!isSecondStorey) addThirdFirstStoreyPassageTriangle(group, materials, receivingDatum);
 
   group.userData = {
     construction: isSecondStorey
