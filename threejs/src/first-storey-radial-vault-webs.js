@@ -444,7 +444,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     // The large triangular return occupies the source 13.5° terminal.
     // The opposite, flat terminal is the 156° end of the surviving arc.
     // The two added one-bay modules beside that flat end are 157.5° and
-    // 162°. After the group's half-turn these land opposite the triangle.
+    // 162°. After the group's half-turn these land at the opposite terminal.
     // Storey 1 keeps both; Storey 2 keeps only the second (162°) module.
     // Build them ONLY inner-to-middle.
     const requestedNorthernAxes = spanIndex === 0
@@ -487,7 +487,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
         Math.abs(Math.atan2(Math.sin(candidate - axis), Math.cos(candidate - axis))) < 1e-6))
       .map((axis, index) => buildOneBayVault(
         axis,
-        `requested triangle-free northern inner-to-middle cross-vault ${index + 1}`,
+        `requested northern inner-to-middle cross-vault ${index + 1}`,
         "small-vomitorium"
       ));
     return [...regularVaults, ...requestedNorthernVaults];
