@@ -348,10 +348,11 @@ function addThirdFirstStoreyPassageTriangle(group, materials, receivingDatum) {
   // The two added inner-to-middle vault bays are 157.5° and 162°.
   // Continue that sequence with the triangular third piece in the next bay.
   const axis = THREE.MathUtils.degToRad(166.5);
-  const innerRx = receivingDatum.rx + WALL_CENTRELINE_OFFSETS[0];
-  const innerRy = receivingDatum.ry + WALL_CENTRELINE_OFFSETS[0];
-  const middleRx = receivingDatum.rx + WALL_CENTRELINE_OFFSETS[1];
-  const middleRy = receivingDatum.ry + WALL_CENTRELINE_OFFSETS[1];
+  // This terminal return belongs OUTSIDE the outer wall, beyond the
+  // middle-to-outer passage and its extended cross-vault bearings. It must
+  // not sit in either annular passage or between the outer-wall vault webs.
+  const outerRx = receivingDatum.rx + WALL_CENTRELINE_OFFSETS[2];
+  const outerRy = receivingDatum.ry + WALL_CENTRELINE_OFFSETS[2];
   const profile = getFirstStoreySmallPassageArchProfile(
     middleRx, middleRy, axis,
     { standardOpeningRatio: 0.64, continuousBearingCourse: true }
@@ -378,12 +379,17 @@ function addThirdFirstStoreyPassageTriangle(group, materials, receivingDatum) {
   );
   const triangle = new THREE.Mesh(geometry, material);
   triangle.quaternion.setFromRotationMatrix(basis);
-  const centreRx = (innerRx + middleRx) * 0.5;
-  const centreRy = (innerRy + middleRy) * 0.5;
+  // The prism's local radial extent is [-triangleWidth, 0]. Place its
+  // inner edge exactly beyond the outer wall's exterior face, so the whole
+  // triangular return sits after the outer-wall terminal vault extensions.
+  const outerFaceRx = outerRx + WALL_HALF_DEPTH;
+  const outerFaceRy = outerRy + WALL_HALF_DEPTH;
+  const terminalRx = outerFaceRx + triangleWidth;
+  const terminalRy = outerFaceRy + triangleWidth;
   triangle.position.set(
-    centreRx * Math.cos(axis),
+    terminalRx * Math.cos(axis),
     baseY,
-    centreRy * Math.sin(axis)
+    terminalRy * Math.sin(axis)
   );
   triangle.castShadow = true;
   triangle.receiveShadow = true;
@@ -398,7 +404,7 @@ function addThirdFirstStoreyPassageTriangle(group, materials, receivingDatum) {
     width: triangleWidth,
     widthRatioToDoorway: 0.5,
     base: "rests at the existing first-storey passage base datum",
-    location: "inner-to-middle passage, in the next bay after the two added vaults"
+    location: "outside the outer wall, beyond the middle-to-outer passage and extended terminal vault bearings"
   };
   group.add(triangle);
 }
