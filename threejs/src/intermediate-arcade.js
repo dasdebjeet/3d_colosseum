@@ -1,7 +1,13 @@
 import * as THREE from "three";
-import { buildInnerWallFirstStorey, createMiddleWallFootingMaterial, createMiddleWallPavingMaterial } from "./inner-wall-foundation.js";
+import {
+  buildInnerWallFirstStorey,
+  createArchitecturalGreyMaterial,
+  createMiddleWallFootingMaterial,
+  createMiddleWallPavingMaterial,
+  getFirstStoreyCardinalEntranceArchProfile,
+  getFirstStoreySmallPassageArchProfile
+} from "./inner-wall-foundation.js";
 import { DOORWAY_AXES, WALL_REGISTER, WALL_BAY_ANGLE, isInSouthernLossSector } from "./wall-geometry-register.js";
-import { getFirstStoreyCardinalEntranceArchProfile, getFirstStoreySmallPassageArchProfile } from "./inner-wall-foundation.js";
 
 // The middle wall extends around the two added inner-to-middle vault bays
 // at 157.5° and 162°. Its terminal edge is aligned to the first bay's exact
@@ -408,70 +414,171 @@ function buildRadialPassageThresholds(middleWallGroup, materials, receivingDatum
 
 
 
-function addNorthernLeftMiddleWallTerminalTriangle(group, materials, rx, ry) {
-  // The final surviving standard arch is centred at 373.5 degrees. Its flat
-  // tangent panel extends to the end face at half of its registered panel span;
-  // 375 degrees is only the surviving-arc filter boundary, not that end face.
-  const axis = THREE.MathUtils.degToRad(MIDDLE_WALL_ARC[1] - WALL_BAY_ANGLE / 2);
-  const tangentRadius = Math.hypot(rx * Math.sin(axis), ry * Math.cos(axis));
-  const panelSpan = tangentRadius * WALL_BAY_ANGLE + 0.10;
-  const tangent = new THREE.Vector3(-rx * Math.sin(axis), 0, ry * Math.cos(axis)).normalize();
-  const inward = tangent.clone().cross(new THREE.Vector3(0, 1, 0)).normalize();
-  const panelCentre = new THREE.Vector3(rx * Math.cos(axis), 0, ry * Math.sin(axis));
-  // Match the non-curved arch panel's tangent-plane end exactly, rather than
-  // using the angular filter boundary as an approximate attachment point.
-  const terminalFace = panelCentre.clone().addScaledVector(tangent, panelSpan / 2);
-  const opening = getFirstStoreySmallPassageArchProfile(rx, ry, axis, {
-    standardOpeningRatio: 0.64,
-    continuousBearingCourse: true
-  });
-  const halfDoorway = opening.openingWidth / 2;
-  const halfDepth = WALL_REGISTER.wallDepth / 2;
+function addMiddleWallTerminalTriangle(group, wall, materials, terminal, rx, ry) {
+  const isStart = terminal === "start";
+  const degreesPerBay = THREE.MathUtils.radToDeg(WALL_BAY_ANGLE);
+  const terminalBay = isStart
+    ? Math.ceil(MIDDLE_WALL_ARC[0] / degreesPerBay)
+    : Math.floor(MIDDLE_WALL_ARC[1] / degreesPerBay);
+  const bayIndex = THREE.MathUtils.euclideanModulo(terminalBay, WALL_REGISTER.bays);
+  const axis = bayIndex * WALL_BAY_ANGLE;
+  const wallPanel = wall.children.find(child =>
+    child.userData.type === "first-storey open arcade panel" &&
+    child.name.endsWith(`bay ${bayIndex + 1}`)
+  );
+  if (!wallPanel) {
+    throw new Error(`Missing middle-wall terminal panel for bay ${bayIndex + 1}.`);
+  }
+  wallPanel.geometry.computeBoundingBox();
+  const panelBounds = wallPanel.geometry.boundingBox;
+  const tangent = new THREE.Vector3(1, 0, 0)
+    .applyQuaternion(wallPanel.quaternion)
+    .normalize();
+  const inward = new THREE.Vector3(0, 0, 1)
+    .applyQuaternion(wallPanel.quaternion)
+    .normalize();
+  const wallOverlap = 0.0;
+  const outwardDirection = isStart ? -1 : 1;
+  const terminalPanelX = isStart ? panelBounds.min.x : panelBounds.max.x;
+  const terminalFace = new THREE.Vector3(
+    terminalPanelX,
+    0,
+    (panelBounds.min.z + panelBounds.max.z) / 2
+  )
+    .applyQuaternion(wallPanel.quaternion)
+    .add(wallPanel.position)
+    .addScaledVector(tangent, -outwardDirection * wallOverlap);
+  const halfDoorway = wallPanel.userData.openingWidth / 2;
+  const triangleWidth = halfDoorway * (isStart ? 2 : 1);
+  const triangleDepth = WALL_REGISTER.wallDepth;
+  const halfDepth = triangleDepth / 2;
   const baseY = 1.0;
   const topY = 13.0;
 
-  // The right-angle edge sits flush across the complete terminal wall
-  // thickness. The third corner advances beyond the wall by half a doorway.
-  const a = terminalFace.clone().addScaledVector(inward, halfDepth);
-  const b = terminalFace.clone().addScaledVector(inward, -halfDepth);
-  const c = a.clone().addScaledVector(tangent, halfDoorway);
-  const points = [a, b, c];
   const vertices = [];
-  for (const y of [baseY, topY]) {
-    for (const point of points) vertices.push(point.x, y, point.z);
+  let indices = [];
+  if (isStart) {
+    const baseAngle = Math.atan2(terminalFace.z / ry, terminalFace.x / rx);
+    const ellipsePoint = new THREE.Vector3(
+      rx * Math.cos(baseAngle), 0, ry * Math.sin(baseAngle)
+    );
+    const radialNormal = new THREE.Vector3(
+      Math.cos(baseAngle) / rx, 0, Math.sin(baseAngle) / ry
+    ).normalize();
+    const panelOffset = terminalFace.clone().sub(ellipsePoint);
+    const centerlineOffset = panelOffset.dot(radialNormal);
+    const tangentCorrection = panelOffset.addScaledVector(radialNormal, -centerlineOffset);
+    const tangentRadius = Math.hypot(rx * Math.sin(baseAngle), ry * Math.cos(baseAngle));
+    const segmentCount = Math.max(8, Math.ceil(triangleWidth / 0.18));
+    const sections = [];
+
+    for (let i = 0; i <= segmentCount; i++) {
+      const progress = i / segmentCount;
+      const angle = baseAngle - triangleWidth * progress / tangentRadius;
+      const normal = new THREE.Vector3(
+        Math.cos(angle) / rx, 0, Math.sin(angle) / ry
+      ).normalize();
+      const center = new THREE.Vector3(
+        rx * Math.cos(angle), 0, ry * Math.sin(angle)
+      ).add(tangentCorrection).addScaledVector(normal, centerlineOffset);
+      // Start on the panel's exact end plane, then rotate the section onto
+      // the ellipse normal so the return abuts without entering the wall.
+      const innerDirection = inward.clone().negate().lerp(normal, progress).normalize();
+      const outerDirection = inward.clone().lerp(normal.clone().negate(), progress).normalize();
+      const innerBase = center.clone().addScaledVector(innerDirection, halfDepth);
+      const outerBase = center.clone().addScaledVector(outerDirection, halfDepth);
+      const sectionHeight = baseY + (topY - baseY) * (1 - progress);
+      const innerTop = innerBase.clone();
+      const outerTop = outerBase.clone();
+      innerTop.y = sectionHeight;
+      outerTop.y = sectionHeight;
+      innerBase.y = baseY;
+      outerBase.y = baseY;
+      sections.push({ innerBase, outerBase, innerTop, outerTop });
+    }
+
+    const addTriangle = (a, b, c) => {
+      const first = vertices.length / 3;
+      for (const point of [a, b, c]) vertices.push(point.x, point.y, point.z);
+      indices.push(first, first + 1, first + 2);
+    };
+    const addQuad = (a, b, c, d) => {
+      addTriangle(a, b, c);
+      addTriangle(a, c, d);
+    };
+    for (let i = 0; i < segmentCount; i++) {
+      const current = sections[i];
+      const next = sections[i + 1];
+      addQuad(current.innerBase, next.innerBase, next.innerTop, current.innerTop);
+      addQuad(current.outerBase, current.outerTop, next.outerTop, next.outerBase);
+      addQuad(current.innerTop, current.outerTop, next.outerTop, next.innerTop);
+      addQuad(current.innerBase, current.outerBase, next.outerBase, next.innerBase);
+    }
+    const start = sections[0];
+    addQuad(start.innerBase, start.innerTop, start.outerTop, start.outerBase);
+  } else {
+    const a = terminalFace.clone().addScaledVector(inward, halfDepth);
+    const b = terminalFace.clone().addScaledVector(inward, -halfDepth);
+    const c = a.clone().addScaledVector(tangent, outwardDirection * triangleWidth);
+    for (const y of [baseY, topY]) {
+      for (const point of [a, b, c]) vertices.push(point.x, y, point.z);
+    }
+    indices = [
+      0, 2, 1, 3, 4, 5,
+      0, 1, 4, 0, 4, 3,
+      1, 2, 5, 1, 5, 4,
+      2, 0, 3, 2, 3, 5
+    ];
   }
+
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
-  geometry.setIndex([
-    0, 2, 1, 3, 4, 5,
-    0, 1, 4, 0, 4, 3,
-    1, 2, 5, 1, 5, 4,
-    2, 0, 3, 2, 3, 5
-  ]);
-  geometry.computeVertexNormals();
-  geometry.computeBoundingBox();
-  geometry.computeBoundingSphere();
+  geometry.setIndex(indices);
+  // Match the outer return's faceted stone shading instead of blending
+  // normals across the small triangle's shared vertices.
+  const flatGeometry = geometry.toNonIndexed();
+  geometry.dispose();
+  flatGeometry.computeVertexNormals();
+  flatGeometry.computeBoundingBox();
+  flatGeometry.computeBoundingSphere();
 
-  const material = materials.tufa.clone();
+  const material = createArchitecturalGreyMaterial(
+    materials.travertine, 0x858b86, 241, 0.055, 0.98
+  );
   material.side = THREE.DoubleSide;
-  const triangle = new THREE.Mesh(geometry, material);
-  triangle.name = "Middle wall | northern left-side section | full-height right-angled triangular masonry";
+  const triangle = new THREE.Mesh(flatGeometry, material);
+  triangle.name = isStart
+    ? "Middle wall | southern right-side terminal | solid full-height right-triangle return"
+    : "Middle wall | northern left-side section | full-height right-angled triangular masonry";
   triangle.castShadow = true;
   triangle.receiveShadow = true;
   triangle.userData = {
-    type: "integrated northern middle-wall terminal triangle",
-    side: "left-hand terminal end of the middle wall when viewed from the arena",
+    type: isStart
+      ? "solid full-height right-triangle terminal return"
+      : "integrated northern middle-wall terminal triangle",
+    side: isStart
+      ? "southern right-hand terminal end of the middle wall"
+      : "left-hand terminal end of the middle wall when viewed from the arena",
     sourceAngleDegrees: THREE.MathUtils.radToDeg(axis),
     worldAngleDegrees: THREE.MathUtils.radToDeg(axis) + 180,
-    panelEndOffset: panelSpan / 2,
+    terminalPanelX,
     height: topY - baseY,
     baseY,
     topY,
-    width: halfDoorway,
-    widthDefinition: "half the registered Storey 1 middle-wall small-doorway clear opening",
-    wallDepth: WALL_REGISTER.wallDepth,
-    attachment: "right-angle base is coplanar with the final Storey 1 arch panel's tangent end face; hypotenuse extends beyond that face",
-    southernGeometryChanged: false
+    profile: isStart
+      ? "vertical wall leg, horizontal half-doorway base and sloped hypotenuse, extruded through the wall depth"
+      : undefined,
+    width: triangleWidth,
+    widthDefinition: isStart
+      ? "three times half the registered Storey 1 middle-wall small-doorway clear opening"
+      : "half the registered Storey 1 middle-wall small-doorway clear opening",
+    wallDepth: triangleDepth,
+    baseFollowsCircularWall: isStart,
+    wallOverlap,
+    attachment: isStart
+      ? "first section matches the actual first Storey 1 arch panel end face with zero overlap; the annular base then follows the middle-wall ellipse into the open southern sector"
+      : "right-angle base is aligned to the actual final Storey 1 arch panel end face; hypotenuse extends beyond that face",
+    southernGeometryChanged: isStart
   };
   group.add(triangle);
 }
@@ -570,7 +677,8 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
   // while the central pier core remains continuous. Its four cardinal
   // portals stay aligned; the southern 141 degrees remain collapsed.
   buildRadialPassageThresholds(group, materials, receivingDatum);
-  addNorthernLeftMiddleWallTerminalTriangle(group, materials, rx, ry);
+  addMiddleWallTerminalTriangle(group, wall, materials, "end", rx, ry);
+  addMiddleWallTerminalTriangle(group, wall, materials, "start", rx, ry);
   wall.userData.role = "intermediate structural and circulation wall";
   wall.userData.openingCharacter = "broad through-arches with full-depth springers and load-bearing jamb piers";
   wall.userData.materialHierarchy = "light grey dressed-stone supports, mid-grey ashlar wall fields, darker grey archivolts with textured stone relief";

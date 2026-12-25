@@ -53,7 +53,7 @@ jobs:
             if grep -qx "threejs/scripts/capture-visual-previews.mjs" <<< "$changed"; then
               echo "capture_groups=reference-views" >> "$GITHUB_OUTPUT"
               echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
-              echo "Capture-script push: run the three reference-view captures."
+              echo "Capture-script push: run the five reference-view captures."
             else
               echo "capture_groups=quick" >> "$GITHUB_OUTPUT"
               echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
