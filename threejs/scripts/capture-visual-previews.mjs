@@ -60,7 +60,6 @@ const captureGroups = {
     "113-small-vomitorium-east-top", "114-small-vomitorium-west-top",
     "115-small-vomitorium-east-side", "116-small-vomitorium-west-side"
   ],
-  "southern-triangle": ["140-southern-terminal-triangle-isolated", "141-southern-terminal-triangle-integrated"],
   "cross-vaults": [
     "117-first-storey-cross-vaults-plan", "118-inner-middle-cross-vault-oblique",
     "119-middle-outer-cross-vault-oblique", "120-cross-vaults-integrated-oblique",
