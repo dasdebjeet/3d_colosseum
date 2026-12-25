@@ -2781,7 +2781,7 @@ try {
       if (!root) throw new Error("Radial vault group is unavailable in visual capture API");
       let triangle = null;
       root.traverse(object => {
-        if (object.name === "Storey 1 | inner-to-middle passage | third piece after the two new vaults | right-angled triangle") {
+        if (object.name === "Storey 1 | beyond outer wall terminal end | right-angled triangle") {
           triangle = object;
         }
       });
@@ -2827,7 +2827,7 @@ try {
     });
     await desktop.waitForTimeout(400);
     await capture(desktop, "140-southern-terminal-triangle-isolated",
-      "Isolated first-storey right-angled terminal triangle at the southern end of the inner-to-middle passage, after the two new vault bays");
+      "Isolated first-storey right-angled terminal triangle beyond the outer wall, after the middle-to-outer passage and extended vault bearings");
 
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;
@@ -2839,7 +2839,7 @@ try {
       restore(root);
       let triangle = null;
       root.traverse(object => {
-        if (object.name === "Storey 1 | inner-to-middle passage | third piece after the two new vaults | right-angled triangle") triangle = object;
+        if (object.name === "Storey 1 | beyond outer wall terminal end | right-angled triangle") triangle = object;
       });
       if (triangle) triangle.visible = true;
       const centre = triangle.getWorldPosition(v.camera.position.clone().set(0, 0, 0));
@@ -2853,7 +2853,7 @@ try {
     });
     await desktop.waitForTimeout(400);
     await capture(desktop, "141-southern-terminal-triangle-integrated",
-      "Southern terminal triangle shown in context with the adjacent first-storey inner-to-middle vaults; surrounding wall rings hidden to prevent occlusion");
+      "Southern terminal triangle shown beyond the outer wall in context with the outer-wall terminal end and extended vault bearings");
     console.log("Completed dedicated southern terminal-triangle captures");
   }
 
