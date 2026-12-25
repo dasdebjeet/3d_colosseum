@@ -950,6 +950,7 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
       }
     }
   }
+  }
 
   // Small, irregularly spaced clamp-extraction scars in the exposed
   // travertine faces. These are shallow dark pockmarks, not through-holes.
