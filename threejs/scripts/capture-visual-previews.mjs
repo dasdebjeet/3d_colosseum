@@ -12,11 +12,13 @@ const browser = await chromium.launch({
 });
 const errors = [];
 const results = [];
-const requestedGroups = (process.env.CAPTURE_GROUPS || "integration")
+const requestedGroups = (process.env.CAPTURE_GROUPS || "reference-views")
   .split(",").map(group => group.trim()).filter(Boolean);
 const captureGroups = {
-  // A small shared integration set is included with every selective capture.
+  // Focused capture groups include a shared exterior view where applicable.
   "quick": ["01-exterior-front", "92-inner-middle-vault-oblique", "93-middle-outer-vault-oblique"],
+  "reference-views": ["146-reference-exterior-overview", "147-reference-high-angle-detail",
+    "148-reference-interior-oblique"],
   "integration": ["01-exterior-front", "02-section-cut", "03-section-oblique"],
   "inner-wall": ["36-south-interior-structure", "40-north-structure-only", "41-south-structure-only",
     "42-top-ring-base-junctions-structure-only", "43-inner-wall-north-elevation",
@@ -76,7 +78,8 @@ const captureGroups = {
 };
 const fullCapture = requestedGroups.includes("full");
 const expectedCaptureNames = fullCapture ? null : [...new Set([
-  ...(requestedGroups.includes("outer-wall") || requestedGroups.includes("quick") ? [] : captureGroups.integration),
+  ...(!requestedGroups.includes("outer-wall") && !requestedGroups.includes("reference-views") &&
+    !requestedGroups.includes("none") ? ["01-exterior-front"] : []),
   ...requestedGroups.flatMap(group => captureGroups[group] || [])
 ])];
 if (!fullCapture && requestedGroups.some(group => !captureGroups[group] && group !== "none")) {
@@ -179,7 +182,8 @@ async function openPreview(page) {
 
 async function capture(page, name, description) {
   if (!shouldCapture(name)) return;
-  const viewportOnly = /^(02-section-cut|03-section-oblique|36-south-interior-structure|39-south-structural-inspection|40-north-structure-only|41-south-structure-only|07-cavea-tiers|08-radial-vaults-circulation|09-seating-substructure-detail|12-reference14-annular-circulation|13-reference14-seating-load|14-reference12-northern-vomitorium-seating|15-secondary-vomitoria-seating-exit|16-secondary-vomitoria-gallery-junction|17-secondary-vomitorium-inward-stair|10-plan-reference20|11-elevation-reference20|19-top-cardinal-stairs-both-layers|20-top-cardinal-stairs-seating-only|21-top-cardinal-stairs-structure-only|22-top-cardinal-stairs-both-hidden|23-cardinal-east-stair-junction|24-cardinal-north-stair-junction|25-cardinal-west-stair-junction|26-cardinal-south-stair-junction|27-hypogeum-plan|42-top-ring-base-junctions-structure-only|28-hypogeum-side-section|29-hypogeum-oblique|30-arena-hypogeum-section|31-arena-interior-view|43-inner-wall-north-elevation|44-inner-wall-interior-oblique|45-inner-wall-plan|5[7-9]-middle-wall-[a-z-]+|6[0-7]-middle-wall-[a-z-]+|78-middle-wall-first-storey-plan|79-outer-middle-first-storey-web-junction|80-middle-wall-pier-foot-no-plinths|81-outer-middle-first-storey-entablature|130-second-storey-middle-wall-north-close|131-second-storey-pier-bearing-base|132-second-storey-corridor-paving|137-third-storey-middle-wall-north-close|138-third-storey-corridor-paving|139-third-storey-cross-vault-underpass|69-outer-middle-wall-junction|70-outer-middle-wall-passage|71-outer-middle-wall-oblique|72-middle-wall-pier-bases-north|73-middle-wall-pier-bases-east|74-middle-wall-pier-bases-south|75-middle-wall-pier-bases-west|76-middle-wall-pier-base-oblique|77-middle-wall-only-side|82-outer-wall-pier-bases-north|83-outer-wall-pier-base-oblique|84-outer-wall-pier-base-ground-closeup|85-outer-wall-full-pier-plinth-front|86-outer-wall-pier-plinth-side-junction|87-outer-wall-pier-plinth-oblique-junction|88-three-ring-radial-vault-junction|89-annular-radial-circulation-plan|90-inner-middle-radial-vault-cutaway|91-middle-outer-radial-vault-cutaway|92-inner-middle-vault-oblique|93-middle-outer-vault-oblique|94-radial-vault-webs-only|95-radial-supports-only|96-three-ring-structural-overlay|97-inner-middle-radial-stair-section|98-middle-outer-radial-stair-section|99-three-ring-radial-circulation-plan|100-middle-outer-cross-vault-isolated|101-middle-outer-cross-vault-integrated|102-middle-outer-cross-vault-plan|103-middle-outer-cross-vault-oblique|104-middle-wall-open-annular-corridors|105-small-vomitorium-vault-west-north|106-small-vomitorium-vault-west-south|107-small-vomitorium-east-underside|108-small-vomitorium-west-underside|109-small-vomitorium-east-integrated-underside|110-small-vomitorium-west-integrated-underside|111-small-vomitorium-east-end-on-underside|112-small-vomitorium-west-end-on-underside|113-small-vomitorium-east-top|114-small-vomitorium-west-top|115-small-vomitorium-east-side|116-small-vomitorium-west-side|117-first-storey-cross-vaults-plan|118-inner-middle-cross-vault-oblique|119-middle-outer-cross-vault-oblique|120-cross-vaults-integrated-oblique|133-second-storey-cross-vaults-plan|135-second-storey-inner-middle-vault-underpass|136-second-storey-middle-outer-vault-underpass|142-north-terminal-east-bearing|143-north-terminal-west-bearing|144-south-terminal-east-ruin|145-south-terminal-west-ruin|140-southern-terminal-triangle-isolated|141-southern-terminal-triangle-integrated)$/.test(name);
+  const viewportOnly = name.startsWith("146-reference-") || name.startsWith("147-reference-") ||
+    name.startsWith("148-reference-") || /^(02-section-cut|03-section-oblique|36-south-interior-structure|39-south-structural-inspection|40-north-structure-only|41-south-structure-only|07-cavea-tiers|08-radial-vaults-circulation|09-seating-substructure-detail|12-reference14-annular-circulation|13-reference14-seating-load|14-reference12-northern-vomitorium-seating|15-secondary-vomitoria-seating-exit|16-secondary-vomitoria-gallery-junction|17-secondary-vomitorium-inward-stair|10-plan-reference20|11-elevation-reference20|19-top-cardinal-stairs-both-layers|20-top-cardinal-stairs-seating-only|21-top-cardinal-stairs-structure-only|22-top-cardinal-stairs-both-hidden|23-cardinal-east-stair-junction|24-cardinal-north-stair-junction|25-cardinal-west-stair-junction|26-cardinal-south-stair-junction|27-hypogeum-plan|42-top-ring-base-junctions-structure-only|28-hypogeum-side-section|29-hypogeum-oblique|30-arena-hypogeum-section|31-arena-interior-view|43-inner-wall-north-elevation|44-inner-wall-interior-oblique|45-inner-wall-plan|5[7-9]-middle-wall-[a-z-]+|6[0-7]-middle-wall-[a-z-]+|78-middle-wall-first-storey-plan|79-outer-middle-first-storey-web-junction|80-middle-wall-pier-foot-no-plinths|81-outer-middle-first-storey-entablature|130-second-storey-middle-wall-north-close|131-second-storey-pier-bearing-base|132-second-storey-corridor-paving|137-third-storey-middle-wall-north-close|138-third-storey-corridor-paving|139-third-storey-cross-vault-underpass|69-outer-middle-wall-junction|70-outer-middle-wall-passage|71-outer-middle-wall-oblique|72-middle-wall-pier-bases-north|73-middle-wall-pier-bases-east|74-middle-wall-pier-bases-south|75-middle-wall-pier-bases-west|76-middle-wall-pier-base-oblique|77-middle-wall-only-side|82-outer-wall-pier-bases-north|83-outer-wall-pier-base-oblique|84-outer-wall-pier-base-ground-closeup|85-outer-wall-full-pier-plinth-front|86-outer-wall-pier-plinth-side-junction|87-outer-wall-pier-plinth-oblique-junction|88-three-ring-radial-vault-junction|89-annular-radial-circulation-plan|90-inner-middle-radial-vault-cutaway|91-middle-outer-radial-vault-cutaway|92-inner-middle-vault-oblique|93-middle-outer-vault-oblique|94-radial-vault-webs-only|95-radial-supports-only|96-three-ring-structural-overlay|97-inner-middle-radial-stair-section|98-middle-outer-radial-stair-section|99-three-ring-radial-circulation-plan|100-middle-outer-cross-vault-isolated|101-middle-outer-cross-vault-integrated|102-middle-outer-cross-vault-plan|103-middle-outer-cross-vault-oblique|104-middle-wall-open-annular-corridors|105-small-vomitorium-vault-west-north|106-small-vomitorium-vault-west-south|107-small-vomitorium-east-underside|108-small-vomitorium-west-underside|109-small-vomitorium-east-integrated-underside|110-small-vomitorium-west-integrated-underside|111-small-vomitorium-east-end-on-underside|112-small-vomitorium-west-end-on-underside|113-small-vomitorium-east-top|114-small-vomitorium-west-top|115-small-vomitorium-east-side|116-small-vomitorium-west-side|117-first-storey-cross-vaults-plan|118-inner-middle-cross-vault-oblique|119-middle-outer-cross-vault-oblique|120-cross-vaults-integrated-oblique|133-second-storey-cross-vaults-plan|135-second-storey-inner-middle-vault-underpass|136-second-storey-middle-outer-vault-underpass|142-north-terminal-east-bearing|143-north-terminal-west-bearing|144-south-terminal-east-ruin|145-south-terminal-west-ruin|140-southern-terminal-triangle-isolated|141-southern-terminal-triangle-integrated)$/.test(name);
   if (viewportOnly) {
     await page.locator("#viewport").screenshot({
       path: `${out}/${name}.png`,
@@ -431,6 +435,63 @@ try {
   }
   if (!requestedGroups.includes("outer-wall") || requestedGroups.includes("integration")) {
     await capture(desktop, "01-exterior-front", "Full-HD viewport exterior camera, desktop");
+  }
+
+  if (requestedGroups.includes("reference-views")) {
+    await desktop.setViewportSize({ width: 1366, height: 768 });
+    await desktop.addStyleTag({ content: `
+      html, body { width: 100vw !important; height: 100vh !important; margin: 0 !important; overflow: hidden !important; }
+      .viewport-wrap { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; z-index: 9999 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+      #viewport { width: 100vw !important; height: 100vh !important; min-height: 0 !important; max-height: none !important; }
+    ` });
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.architecture.visible = true;
+      v.seating.visible = true;
+      v.structural.visible = true;
+      v.innerWall.visible = true;
+      v.middleWall.visible = true;
+      v.outerWall.visible = true;
+      v.outerFacade.visible = true;
+      v.groundMesh.visible = true;
+      v.controls.enabled = false;
+      v.camera.up.set(0, 1, 0);
+      v.camera.fov = 42;
+      v.controls.target.set(0, 12, 0);
+      v.camera.position.set(132, 112, -228);
+      v.camera.lookAt(0, 12, 0);
+      v.controls.update();
+      v.camera.updateProjectionMatrix();
+    });
+    await desktop.waitForTimeout(300);
+    await capture(desktop, "146-reference-exterior-overview",
+      "Reference view 1: complete exterior and open arena overview");
+
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.camera.fov = 44;
+      v.controls.target.set(0, 8, -80);
+      v.camera.position.set(0, 120, -175);
+      v.camera.lookAt(0, 8, -80);
+      v.controls.update();
+      v.camera.updateProjectionMatrix();
+    });
+    await desktop.waitForTimeout(300);
+    await capture(desktop, "147-reference-high-angle-detail",
+      "Reference view 2: high-angle close view across the seating and outer rings");
+
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.camera.fov = 42;
+      v.controls.target.set(108, 12, 0);
+      v.camera.position.set(95, 70, -155);
+      v.camera.lookAt(108, 12, 0);
+      v.controls.update();
+      v.camera.updateProjectionMatrix();
+    });
+    await desktop.waitForTimeout(300);
+    await capture(desktop, "148-reference-interior-oblique",
+      "Reference view 3: close oblique view into the open arena and southern structure");
   }
 
 
@@ -1975,7 +2036,8 @@ try {
   // Focused quick captures (including cross-vaults) intentionally omit the
   // arena, podium and hypogeum; their dedicated capture groups have already
   // run above, so do not execute unrelated full-scene checks here.
-  if (hasNonOuterCaptureGroups && (fullCapture || requestedGroups.includes("arena"))) {
+  if (hasNonOuterCaptureGroups &&
+      (fullCapture || requestedGroups.includes("arena") || requestedGroups.includes("integration"))) {
   // Dedicated arena-interior visibility control: verify it exposes the
   // hypogeum without changing the current camera viewpoint.
   const beforeInteriorState = await desktop.evaluate(() => ({

@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       capture_scope:
-        description: "Comma-separated capture modes (e.g. inner-wall,outer-wall); auto, integration, full, or build-only"
+        description: "Comma-separated capture modes (e.g. inner-wall,outer-wall); auto, integration, reference-views, full, or build-only"
         required: true
         default: auto
         type: string
@@ -51,9 +51,9 @@ jobs:
           if [[ "${{ github.event_name }}" == "push" ]]; then
             changed="$(git diff --name-only "${{ github.event.before }}" "$GITHUB_SHA")"
             if grep -qx "threejs/scripts/capture-visual-previews.mjs" <<< "$changed"; then
-              echo "capture_groups=cross-vaults" >> "$GITHUB_OUTPUT"
+              echo "capture_groups=reference-views" >> "$GITHUB_OUTPUT"
               echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
-              echo "Capture-script push: run the focused cross-vault terminal inspection set."
+              echo "Capture-script push: run the three reference-view captures."
             else
               echo "capture_groups=quick" >> "$GITHUB_OUTPUT"
               echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
@@ -79,7 +79,7 @@ jobs:
               exit 0
             else
               IFS=',' read -r -a modes <<< "$requested"
-              declare -A allowed=([quick]=1 [integration]=1 [inner-wall]=1 [middle-wall]=1 [arena]=1 [seating]=1 [exterior]=1 [outer-wall]=1 [cross-vaults]=1 )
+              declare -A allowed=([quick]=1 [integration]=1 [reference-views]=1 [inner-wall]=1 [middle-wall]=1 [arena]=1 [seating]=1 [exterior]=1 [outer-wall]=1 [cross-vaults]=1 )
               declare -A selected=()
               for mode in "${modes[@]}"; do
                 [[ -n "$mode" ]] || { echo "Empty capture mode in list: $requested" >&2; exit 1; }
@@ -166,7 +166,7 @@ jobs:
                 # integration set, never an automatic full-scene capture.
                 [[ "$main_classified" == true ]] || groups[integration]=1 ;;
               .github/workflows/threejs-preview.yml)
-                groups[middle-wall]=1 ;;
+                groups[reference-views]=1 ;;
               *) groups[integration]=1 ;;
             esac
           done <<< "$changed"
@@ -229,7 +229,14 @@ jobs:
             sleep 1
           done
           curl --silent --fail http://127.0.0.1:4173/ > /dev/null
-          CAPTURE_GROUPS='${{ needs.select-captures.outputs.capture_groups }}' PREVIEW_URL='http://127.0.0.1:4173/?visual-capture=1&capture-scope=quick' node scripts/capture-visual-previews.mjs
+          CAPTURE_GROUPS='${{ needs.select-captures.outputs.capture_groups }}'
+          PREVIEW_URL='http://127.0.0.1:4173/?visual-capture=1&capture-scope=quick'
+          if [[ ",$CAPTURE_GROUPS," == *",reference-views,"* ||
+                ",$CAPTURE_GROUPS," == *",integration,"* ||
+                ",$CAPTURE_GROUPS," == *",arena,"* ]]; then
+            PREVIEW_URL='http://127.0.0.1:4173/?visual-capture=1'
+          fi
+          CAPTURE_GROUPS="$CAPTURE_GROUPS" PREVIEW_URL="$PREVIEW_URL" node scripts/capture-visual-previews.mjs
 
       - name: Upload visual preview screenshots
         if: always()
