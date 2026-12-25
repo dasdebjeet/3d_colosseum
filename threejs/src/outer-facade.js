@@ -224,7 +224,7 @@ export function buildOuterFacadeFirstStorey(parent, materials, receivingDatum) {
 export function buildOuterFacadeSecondStorey(parent, materials, receivingDatum) {
   const rx = receivingDatum.rx + 19.5;
   const ry = receivingDatum.ry + 19.5;
-  const bearingCourseArc = getOuterBearingCourseArc(rx, ry, 1.5);
+  const bearingCourseArc = getOuterBearingCourseArc(rx, ry, 5.0);
   const level = new THREE.Group();
   level.name = "Outer wall | monumental second arcade | matching exterior order | north only";
   level.position.y = STOREY_HEIGHT;
@@ -289,7 +289,7 @@ export function buildOuterFacadeSecondStorey(parent, materials, receivingDatum) 
 export function buildOuterFacadeThirdStorey(parent, materials, receivingDatum) {
   const rx = receivingDatum.rx + 19.5;
   const ry = receivingDatum.ry + 19.5;
-  const bearingCourseArc = getOuterBearingCourseArc(rx, ry, 1.5);
+  const bearingCourseArc = getOuterBearingCourseArc(rx, ry, 5.0);
   const level = new THREE.Group();
   level.name = "Outer wall | monumental third arcade | matching exterior order | north only";
   level.position.y = STOREY_HEIGHT * 2;
