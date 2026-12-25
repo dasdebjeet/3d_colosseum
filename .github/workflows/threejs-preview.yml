@@ -14,7 +14,7 @@ on:
       capture_scope:
         description: "Comma-separated capture modes (e.g. inner-wall,outer-wall); auto, integration, reference-views, full, or build-only"
         required: true
-        default: auto
+        default: reference-views
         type: string
 
 permissions:
@@ -63,19 +63,19 @@ jobs:
               echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
               echo "Capture/workflow push: run the five reference-view captures."
             else
-              echo "capture_groups=quick" >> "$GITHUB_OUTPUT"
+              echo "capture_groups=reference-views" >> "$GITHUB_OUTPUT"
               echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
-              echo "Automatic push capture: quick three-view smoke set."
+              echo "Default push capture: five reference views."
             fi
             exit 0
           fi
           if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
             requested="${{ inputs.capture_scope }}"
             requested="$(printf '%s' "$requested" | tr -d '[:space:]')"
-            if [[ "$requested" == "auto" ]]; then
-              echo "capture_groups=quick" >> "$GITHUB_OUTPUT"
+            if [[ "$requested" == "auto" || "$requested" == "reference-views" ]]; then
+              echo "capture_groups=reference-views" >> "$GITHUB_OUTPUT"
               echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
-              echo "Manual auto capture: quick three-view smoke set."
+              echo "Default capture: five reference views."
               exit 0
             elif [[ "$requested" == "full" ]]; then
               echo "capture_groups=full" >> "$GITHUB_OUTPUT"
