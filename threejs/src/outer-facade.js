@@ -89,27 +89,9 @@ function addOuterFirstStoreyTerminalTriangle(wall, materials, rx, ry, storey = 1
     bounds.min.x, 0, (bounds.min.z + bounds.max.z) / 2
   ).applyQuaternion(wallPanel.quaternion).add(wallPanel.position);
 
-  // On Storey 2 the return must physically key into the right jamb of the
-  // first surviving arched doorway (the jamb pier at 168.75° was removed).
-  // Use that arch's actual opening edge as the triangle's vertical start edge,
-  // rather than the neighbouring closed-bay datum used by Storey 1.
-  if (storey === 2) {
-    const nextBayIndex = THREE.MathUtils.euclideanModulo(bayIndex + 1, WALL_REGISTER.bays);
-    const receivingArch = wall.children.find(child =>
-      child.userData.type === "first-storey open arcade panel" &&
-      child.userData.openingFilledWithMasonry !== true &&
-      child.name.endsWith(`bay ${nextBayIndex + 1}`)
-    );
-    if (!receivingArch) {
-      throw new Error(`Missing Storey 2 receiving arch for triangular return at bay ${nextBayIndex + 1}.`);
-    }
-    const rightJamb = new THREE.Vector3(
-      -receivingArch.userData.openingWidth / 2,
-      0,
-      WALL_REGISTER.wallDepth / 2
-    ).applyQuaternion(receivingArch.quaternion).add(receivingArch.position);
-    terminalFace = rightJamb;
-  }
+  // Keep Storey 2's triangular return positioned exactly like Storey 1:
+  // it begins just beyond the terminal doorway/panel end. Do not anchor it
+  // to or overlap the neighbouring arch's jamb where the pier was removed.
   const halfDoorway = wallPanel.userData.openingWidth / 2;
   const triangleWidth = halfDoorway * 2;
   const triangleDepth = WALL_REGISTER.wallDepth;
@@ -128,10 +110,8 @@ function addOuterFirstStoreyTerminalTriangle(wall, materials, rx, ry, storey = 1
   const centrelineOffset = panelOffset.dot(radialNormal);
   const tangentCorrection = panelOffset.addScaledVector(radialNormal, -centrelineOffset);
   const tangentRadius = Math.hypot(rx * Math.sin(baseAngle), ry * Math.cos(baseAngle));
-  // Extend the triangle 30 cm back into the surviving outer-wall bay.
-  // A butt joint at the panel end can leave a visible hairline after the
-  // temporary doorway panel is removed; this overlap keys the return into
-  // the intact wall rather than merely touching its terminal face.
+  // Match the Storey 1 terminal return: start just beyond the doorway end,
+  // without overlapping or attaching across the neighbouring arch jamb.
   const attachmentOverlap = 0.30;
   const segmentCount = Math.max(8, Math.ceil((triangleWidth + attachmentOverlap) / 0.18));
   const sections = [];
@@ -210,9 +190,7 @@ function addOuterFirstStoreyTerminalTriangle(wall, materials, rx, ry, storey = 1
     widthDefinition: "matches the registered outer-wall small-doorway clear opening",
     wallDepth: triangleDepth,
     profile: "vertical wall leg, horizontal curved base and sloped hypotenuse",
-    attachment: storey === 2
-      ? "vertical edge overlaps the right jamb wall of the first surviving Storey 2 arched doorway at the removed 168.75-degree pier; curved base follows the outer-wall ellipse into the southern loss sector"
-      : `first 0.30 m overlaps into the surviving Storey ${storey} outer-arcade bay so the return keys into the wall; curved base follows the outer-wall ellipse into the southern loss sector`,
+    attachment: `same terminal placement as Storey 1: triangular return starts just beyond the Storey ${storey} doorway end, without overlapping the neighbouring arch jamb; curved base follows the outer-wall ellipse into the southern loss sector`,
     upperStoreysChanged: false
   };
   wall.add(triangle);
