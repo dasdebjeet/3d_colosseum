@@ -2832,7 +2832,11 @@ try {
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;
       const root = v.middleOuterCrossVault;
-      for (const child of root.children) child.visible = true;
+      const restore = object => {
+        object.visible = true;
+        for (const child of object.children) restore(child);
+      };
+      restore(root);
       let triangle = null;
       root.traverse(object => {
         if (object.name === "Storey 1 | inner-to-middle passage | third piece after the two new vaults | right-angled triangle") triangle = object;
