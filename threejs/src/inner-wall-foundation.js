@@ -1206,8 +1206,10 @@ function buildUpperStringcourse(
       }
       shape.closePath();
       if (bearingCourseExcludedArc) {
-        const [gapStart, gapEnd] = bearingCourseExcludedArc;
+        const gapStart = Math.max(start, bearingCourseExcludedArc[0]);
+        const gapEnd = Math.min(end, bearingCourseExcludedArc[1]);
         const gap = new THREE.Path();
+        if (gapEnd - gapStart > 1e-5) {
         const gapSegments = Math.max(8, Math.ceil(segments * (gapEnd - gapStart) / (end - start)));
         for (let i = 0; i <= gapSegments; i++) {
           const angle = gapStart + (gapEnd - gapStart) * i / gapSegments;
@@ -1221,6 +1223,7 @@ function buildUpperStringcourse(
         }
         gap.closePath();
         shape.holes.push(gap);
+        }
       }
     } else {
       shape.closePath();
