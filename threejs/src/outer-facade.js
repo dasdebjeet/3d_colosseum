@@ -261,7 +261,8 @@ export function buildOuterFacadeSecondStorey(parent, materials, receivingDatum) 
     fillExcludedStandardArchWithMasonry: true,
     disableEntranceTransferCorbels: true,
     bearingCourseExcludedArc: SOUTHERN_REMOVED_BAY_COURSE_GAP,
-    corniceProjectionReduction: 0.10,
+    corniceProjectionReduction: 0.20,
+    bearingCourseProjectionReduction: 0.10,
     suppressUpperStringcourse: true,
     storeyLabel: "outer-second-storey",
     bearingCourseArc
@@ -327,7 +328,8 @@ export function buildOuterFacadeThirdStorey(parent, materials, receivingDatum) {
     // third-storey arch bay while retaining the two neighbouring piers.
     excludedStandardArchAxes: [SOUTHERN_REMOVED_BAY_AXIS],
     bearingCourseExcludedArc: SOUTHERN_REMOVED_BAY_COURSE_GAP,
-    corniceProjectionReduction: 0.10,
+    corniceProjectionReduction: 0.20,
+    bearingCourseProjectionReduction: 0.10,
     disableEntranceTransferCorbels: true,
     suppressUpperStringcourse: true,
     storeyLabel: "outer-third-storey",
