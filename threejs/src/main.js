@@ -1323,13 +1323,29 @@ let wallCaptureRestore = null;
 function setWallCaptureView(kind, name) {
   const view = wallCaptureViews[name];
   if (!view) return;
-  const target = new THREE.Vector3(0, view.targetY, 0);
-  const position = new THREE.Vector3(
-    view.direction[0] * view.radius,
-    view.targetY + view.height,
-    view.direction[1] * view.radius
-  );
-  applyCameraPose(position, target);
+
+  // The middle-wall north view is deliberately a close inspection of the
+  // northern outer-face base haunch, not a whole-building compass elevation.
+  // The wall's registered north radius is 85.5 m after the shared 180° parent
+  // rotation; approach from the outer-corridor side so the triangular profile
+  // and its bearing on the paving are visible.
+  if (kind === "middle" && name === "north") {
+    camera.fov = 30;
+    camera.updateProjectionMatrix();
+    const target = new THREE.Vector3(0, 2.2, 85.5);
+    const position = new THREE.Vector3(22, 7.2, 121);
+    applyCameraPose(position, target);
+  } else {
+    camera.fov = 42;
+    camera.updateProjectionMatrix();
+    const target = new THREE.Vector3(0, view.targetY, 0);
+    const position = new THREE.Vector3(
+      view.direction[0] * view.radius,
+      view.targetY + view.height,
+      view.direction[1] * view.radius
+    );
+    applyCameraPose(position, target);
+  }
   status.textContent = wallCaptureModes[kind].label + " capture · " + name.replaceAll("-", " ") + " view";
 }
 
@@ -1346,7 +1362,8 @@ function enterWallCaptureMode(kind) {
   wallCaptureRestore = {
     visibility,
     camera: camera.position.clone(),
-    target: controls.target.clone()
+    target: controls.target.clone(),
+    fov: camera.fov
   };
 
   // Keep the site ground and lighting, but hide every other architectural
@@ -1380,6 +1397,8 @@ function exitWallCaptureMode() {
   const kind = activeWallCapture;
   const config = wallCaptureModes[kind];
   for (const item of wallCaptureRestore.visibility) item.object.visible = item.visible;
+  camera.fov = wallCaptureRestore.fov;
+  camera.updateProjectionMatrix();
   applyCameraPose(wallCaptureRestore.camera, wallCaptureRestore.target);
   wallCaptureRestore = null;
   activeWallCapture = null;
