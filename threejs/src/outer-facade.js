@@ -376,7 +376,7 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   const depth = WALL_REGISTER.wallDepth; // same 2.8 m structural thickness as outer storeys 1–3
   // Remove the first two southern-terminal attic bays (165°–174°).
   // All attic masonry, pilasters and upper crown/cornice courses start together.
-  const start = THREE.MathUtils.degToRad(180.75);
+  const start = THREE.MathUtils.degToRad(174);
   const end = THREE.MathUtils.degToRad(375);
   const step = WALL_BAY_ANGLE; // exact 4.5-degree register shared by the lower outer façade
   const level = new THREE.Group();
@@ -389,10 +389,10 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     height,
     wallThickness: depth,
     thicknessReference: "matches WALL_REGISTER.wallDepth used by outer storeys 1, 2 and 3",
-    survivingArcDegrees: [180.75, 375],
-    southernSector: "first three southern-terminal bays and the next attic wall panel before the triangular return excluded",
-    removedBayAxisDegrees: [166.5, 171, 174, 178.5],
-    removedBayTreatment: "attic wall panel at 178.5° omitted immediately before the triangular return; continuous upper crown/cornice courses start at its end; shared half-bay support retained",
+    survivingArcDegrees: [176.25, 375],
+    southernSector: "first two southern-terminal bays and the first remaining attic wall panel excluded",
+    removedBayAxisDegrees: [166.5, 171, 174],
+    removedBayTreatment: "first remaining attic wall panel at 174° omitted; continuous upper crown/cornice courses start at its end; shared half-bay support retained",
     architecturalFeatures: "solid travertine curtain wall; shallow Corinthian pilasters with double acanthus-leaf crowns and central floral finials on continuous projecting plinths; grouped recessed rectangular windows separated by blank ashlar bays; three mast-socket assemblies on window bays only; no corbel brackets on the attic wall, with rectangular mouths facing outward from the upper vertical exterior side of the attic wall; bold molded cornice; iron-clamp extraction pockmarks",
     atticPierTreatment: "each 2.4 m supporting pier is expressed as a full-height wall-attached Corinthian pilaster; its centreline follows the lower arcade half-bay pier axis; fluted planar shaft with raised arrises, moulded base on the continuous plinth, two acanthus-leaf tiers, central floral finial, and projecting abacus; repeated across the north attic, including blank ashlar bays; no free-standing columns, Ionic volutes, or Composite capitals"
   };
@@ -586,9 +586,9 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     // open. Half-bay pilaster axes remain untouched, preserving both supports.
     const moduleArcOffset = arcOffsetFromSouthernStart(moduleAngle);
     const pierArcOffset = arcOffsetFromSouthernStart(pierAngle);
-    // Remove the next attic wall panel at 178.5°, immediately before the
-    // triangular return; retain the shared half-bay support.
-    if (isNorthArcAngle(moduleAngle) && moduleArcOffset >= 18 - 1e-6 && moduleArcOffset <= 210 + 1e-6) {
+    // Remove only the first remaining attic wall panel at 174°, while
+    // retaining the shared half-bay support and all following wall panels.
+    if (isNorthArcAngle(moduleAngle) && moduleArcOffset >= 13.5 - 1e-6 && moduleArcOffset <= 210 + 1e-6) {
       moduleAngles.push(moduleAngle);
     }
     if (isNorthArcAngle(pierAngle) && pierArcOffset >= 9 - 1e-6 && pierArcOffset <= 210 + 1e-6) {
