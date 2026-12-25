@@ -162,14 +162,14 @@ async function openPreview(page) {
     }));
     throw error;
   }
-  // The capture API is published before procedural geometry finishes building.
-  // Wait for the handles used by architectural capture groups, not merely the
-  // API shell or the loading overlay, before changing visibility.
+  // Cross-vault capture only needs the structural root and the completed
+  // combined vault assembly. Arena/podium/hypogeum are intentionally absent
+  // in quick-capture builds, so they must never be readiness requirements.
   await page.waitForFunction(() => {
     const v = window.__colosseumVisualCapture;
-    return Boolean(v?.structuralVaults && v?.middleWall && v?.middleOuterCrossVault &&
-      v?.outerWall && v?.innerWall && v?.arena && v?.podium && v?.hypogeum && v?.groundMesh);
-  }, null, { timeout: 90000 });
+    return Boolean(v?.structural && v?.structuralVaults && v?.middleOuterCrossVault &&
+      v?.middleOuterCrossVault.children.length > 0 && v?.allMaterials);
+  }, null, { timeout: 120000 });
   await page.waitForTimeout(200);
 }
 
@@ -258,9 +258,9 @@ try {
       v.seating.visible = false;
       v.structural.visible = false;
       v.innerWall.visible = false;
-      v.arena.visible = false;
-      v.podium.visible = false;
-      v.hypogeum.visible = false;
+      if (v.arena) v.arena.visible = false;
+      if (v.podium) v.podium.visible = false;
+      if (v.hypogeum) v.hypogeum.visible = false;
       v.groundMesh.visible = true;
       for (const child of v.architecture.children) child.visible = child === v.outerFacade || child === v.groundMesh;
       v.outerFacade.visible = true;
