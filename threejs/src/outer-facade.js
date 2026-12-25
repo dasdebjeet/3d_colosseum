@@ -52,7 +52,7 @@ function getOuterBearingCourseArc(rx, ry) {
  * follows the outer-wall ellipse into the collapsed sector. Upper storeys
  * are deliberately not extended.
  */
-function addOuterFirstStoreyTerminalTriangle(wall, materials, rx, ry) {
+function addOuterFirstStoreyTerminalTriangle(wall, materials, rx, ry, storey = 1) {
   const degreesPerBay = THREE.MathUtils.radToDeg(WALL_BAY_ANGLE);
   const terminalBay = Math.ceil(SURVIVING_ARC[0] / degreesPerBay);
   const bayIndex = THREE.MathUtils.euclideanModulo(terminalBay, WALL_REGISTER.bays);
@@ -77,8 +77,8 @@ function addOuterFirstStoreyTerminalTriangle(wall, materials, rx, ry) {
   const triangleWidth = halfDoorway * 2;
   const triangleDepth = WALL_REGISTER.wallDepth;
   const halfDepth = triangleDepth / 2;
-  const baseY = 1.0;
-  const topY = 13.0;
+  const baseY = wallPanel.userData.baseY ?? 1.0;
+  const topY = wallPanel.userData.topY ?? 13.0;
 
   const baseAngle = Math.atan2(terminalFace.z / ry, terminalFace.x / rx);
   const ellipsePoint = new THREE.Vector3(
@@ -153,13 +153,13 @@ function addOuterFirstStoreyTerminalTriangle(wall, materials, rx, ry) {
   );
   material.side = THREE.DoubleSide;
   const triangle = new THREE.Mesh(flatGeometry, material);
-  triangle.name = "Outer wall | southern Storey 1 beginning | right-angled triangular return";
+  triangle.name = `Outer wall | southern Storey ${storey} beginning | right-angled triangular return`;
   triangle.castShadow = true;
   triangle.receiveShadow = true;
   triangle.userData = {
     type: "integrated Storey 1 right-angled triangular wall return",
     side: "beginning of the southern outer-wall arc",
-    storey: 1,
+    storey,
     sourceAngleDegrees: THREE.MathUtils.radToDeg(baseAngle),
     height: topY - baseY,
     baseY,
@@ -235,10 +235,16 @@ export function buildOuterFacadeSecondStorey(parent, materials, receivingDatum) 
     restoreEntranceIntermediatePiers: true,
     springerReveal: 0.02,
     standardOpeningRatio: 0.52,
+    // The Storey 2 receiving doorway at the start terminal is closed with
+    // solid masonry; its matching middle-to-outer cross-vault is omitted.
+    excludedStandardArchAxes: [THREE.MathUtils.degToRad(166.5)],
+    fillExcludedStandardArchWithMasonry: true,
     storeyLabel: "outer-second-storey",
     bearingCourseArc
   });
+  addOuterFirstStoreyTerminalTriangle(arcade, materials, rx, ry, 2);
   arcade.userData.stage = "storey 2";
+  arcade.userData.southernStartReturn = "one curved Storey 2 right-angled triangular return at the same start terminal as Storey 1";
   arcade.userData.architecturalOrder = "matches outer first-storey Tuscan/Doric engaged-pier treatment";
   return level;
 }
