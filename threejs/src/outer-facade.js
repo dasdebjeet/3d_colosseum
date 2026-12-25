@@ -263,6 +263,9 @@ export function buildOuterFacadeSecondStorey(parent, materials, receivingDatum) 
     bearingCourseExcludedArc: SOUTHERN_REMOVED_BAY_COURSE_GAP,
     corniceProjectionReduction: 0.20,
     bearingCourseProjectionReduction: 0.20,
+    // Remove only the right-hand jamb pier of the first surviving Storey 2
+    // arch at the southern terminal (arch axis 171°, right jamb 168.75°).
+    excludedPierAngles: [THREE.MathUtils.degToRad(168.75)],
     storeyLabel: "outer-second-storey",
     bearingCourseArc
   });
