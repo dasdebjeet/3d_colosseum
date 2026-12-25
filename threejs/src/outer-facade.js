@@ -246,6 +246,7 @@ export function buildOuterFacadeSecondStorey(parent, materials, receivingDatum) 
     // solid masonry; its matching middle-to-outer cross-vault is omitted.
     excludedStandardArchAxes: [SOUTHERN_REMOVED_BAY_AXIS],
     fillExcludedStandardArchWithMasonry: true,
+    disableEntranceTransferCorbels: true,
     storeyLabel: "outer-second-storey",
     bearingCourseArc
   });
@@ -309,6 +310,7 @@ export function buildOuterFacadeThirdStorey(parent, materials, receivingDatum) {
     // Continue the same vertical loss line as Storey 2: remove this single
     // third-storey arch bay while retaining the two neighbouring piers.
     excludedStandardArchAxes: [SOUTHERN_REMOVED_BAY_AXIS],
+    disableEntranceTransferCorbels: true,
     storeyLabel: "outer-third-storey",
     bearingCourseArc
   });
@@ -345,7 +347,7 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     southernSector: "excluded except for the aligned single-bay terminal loss",
     removedBayAxisDegrees: 166.5,
     removedBayTreatment: "one attic wall bay omitted directly above the removed Storey 3 bay; adjacent half-bay pilasters retained",
-    architecturalFeatures: "solid travertine curtain wall; shallow Corinthian pilasters with double acanthus-leaf crowns and central floral finials on continuous projecting plinths; grouped recessed rectangular windows separated by blank ashlar bays; three individually detailed velarium corbels above every attic wall bay; three projecting mast-socket bosses per bay, with rectangular mouths facing outward from the upper vertical exterior side of the attic wall; bold molded cornice; iron-clamp extraction pockmarks",
+    architecturalFeatures: "solid travertine curtain wall; shallow Corinthian pilasters with double acanthus-leaf crowns and central floral finials on continuous projecting plinths; grouped recessed rectangular windows separated by blank ashlar bays; three mast-socket assemblies on window bays only; no corbel brackets on the attic wall, with rectangular mouths facing outward from the upper vertical exterior side of the attic wall; bold molded cornice; iron-clamp extraction pockmarks",
     atticPierTreatment: "each 2.4 m supporting pier is expressed as a full-height wall-attached Corinthian pilaster; its centreline follows the lower arcade half-bay pier axis; fluted planar shaft with raised arrises, moulded base on the continuous plinth, two acanthus-leaf tiers, central floral finial, and projecting abacus; repeated across the north attic, including blank ashlar bays; no free-standing columns, Ionic volutes, or Composite capitals"
   };
   parent.add(level);
@@ -918,36 +920,7 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
           mouthZ - 0.075, mouthWidth + 0.24, 0.075, 0.24, trim);
       }
 
-      // Keep the three-part velarium corbel and its bearing courses only at
-      // window bays. Plain blank ashlar bays carry no corbel projection.
-      if (windowBay) {
-        const corbelY = 7.15 + 0.80 + 0.28;
-        const corbelWidth = Math.min(0.48, bayWidth * 0.12);
-        const corbelFace = -depth / 2 - 0.38;
-        addOrientedBox("Outer attic | velarium corbel stepped lower foot", frame, x, corbelY - 0.22,
-          corbelFace - 0.04, corbelWidth * 1.22, 0.12, 0.98, trim);
-        addOrientedBox("Outer attic | velarium corbel sloped bracket body", frame, x, corbelY,
-          corbelFace, corbelWidth, 0.56, 0.92, stone);
-        addOrientedBox("Outer attic | velarium corbel neck moulding", frame, x, corbelY + 0.20,
-          corbelFace - 0.055, corbelWidth * 1.12, 0.10, 1.02, trim);
-        addOrientedBox("Outer attic | velarium corbel bearing cap", frame, x, corbelY + 0.30,
-          -depth / 2 - 0.46, Math.min(0.60, bayWidth * 0.15), 0.14, 1.08, trim);
-        addOrientedBox("Outer attic | velarium corbel cap upper course", frame, x, corbelY + 0.39,
-          -depth / 2 - 0.47, Math.min(0.52, bayWidth * 0.13), 0.06, 0.98, stone);
-        const corbelFaceDetail = corbelFace - 0.50;
-        addOrientedEllipsoid("Outer attic | velarium corbel central carved boss", frame,
-          x, corbelY - 0.015, corbelFaceDetail, 0.13, 0.13, 0.055, trim);
-        for (const petal of [
-          { dx: -0.075, dy: 0, rotation: -0.35 },
-          { dx: 0.075, dy: 0, rotation: 0.35 },
-          { dx: 0, dy: -0.075, rotation: Math.PI / 2 },
-          { dx: 0, dy: 0.075, rotation: Math.PI / 2 }
-        ]) {
-          addOrientedEllipsoid("Outer attic | velarium corbel rosette petal", frame,
-            x + petal.dx, corbelY - 0.015 + petal.dy, corbelFaceDetail - 0.018,
-            0.075, 0.12, 0.045, stone, petal.rotation);
-        }
-      }
+      // Velarium corbel assemblies are intentionally omitted from Storey 4.
     }
   }
   }
@@ -975,8 +948,8 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   level.userData.pilasterRegister = "half-bay axes; every attic pilaster aligns above a lower outer-arcade pier";
   level.userData.windowBays = windowBayCount;
   level.userData.windowGrouping = "one window bay followed by one blank ashlar bay, repeating continuously across the generated attic wall";
-  level.userData.velariumCorbelsPerWindowBay = 3;
-  level.userData.velariumSupportCoverage = "complete corbel and mast-socket assemblies on window bays only; blank ashlar bays have uninterrupted masonry faces with no socket mouths, tunnels, reveals, bosses, rims, hoods, sills or corbel projections";
+  level.userData.velariumCorbelsPerWindowBay = 0;
+  level.userData.velariumSupportCoverage = "mast-socket assemblies on window bays only; no corbel brackets anywhere on Storey 4; blank ashlar bays have uninterrupted masonry faces";
   level.userData.velariumSocketsPerWindowBay = 3;
   level.userData.velariumSocketPlacement = "three outward-facing rectangular mast sockets on each window bay only; blank bays remain solid and uninterrupted; the horizontal coping remains solid and unperforated";
   level.userData.pilasterOrder = "flat Roman Corinthian pilasters: double acanthus-leaf crown with a central floral finial, seated on the existing continuous projecting plinth course";
