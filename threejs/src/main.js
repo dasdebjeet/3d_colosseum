@@ -1461,10 +1461,18 @@ if(visualCapture){
   // Scene visibility, section, theme, and toolbar actions all mutate the scene
   // from UI events. Delegate invalidation rather than adding render calls to
   // every existing button handler.
-  document.addEventListener("click", () => {
-    // Wall/structure visibility and section controls can change which objects
-    // cast shadows. Refresh once for that state change, not on every orbit frame.
-    renderer.shadowMap.needsUpdate = true;
+  const shadowChangingControls = [
+    "#toggle-seating", "#toggle-structure", "#toggle-inner-wall",
+    "#toggle-middle-wall", "#toggle-outer-wall", "#toggle-section",
+    "#view-arena-interior", "#inner-wall-capture", "#middle-wall-capture",
+    "#outer-wall-capture", "#exit-inner-wall-capture",
+    "#exit-middle-wall-capture", "#exit-outer-wall-capture"
+  ].join(",");
+  document.addEventListener("click", event => {
+    // Refresh cached shadows only when scene visibility or clipping changes.
+    if (event.target instanceof Element && event.target.closest(shadowChangingControls)) {
+      renderer.shadowMap.needsUpdate = true;
+    }
     requestRender();
   }, true);
   document.addEventListener("keydown", requestRender, true);
