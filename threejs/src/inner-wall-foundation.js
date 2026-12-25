@@ -1310,8 +1310,17 @@ function buildUpperStringcourse(
       [-0.92, 0.23]
     ].map(([x, y]) => new THREE.Vector2(x, y));
     const faceSides = profiledBothFaces ? [-1, 1] : [1];
-    const startAngle = THREE.MathUtils.degToRad(survivingArc?.[0] ?? 0);
-    const endAngle = THREE.MathUtils.degToRad(survivingArc?.[1] ?? 360);
+    // End the moulded cornice at the same tangent planes as the actual
+    // terminal wall panels. Using the nominal surviving-arc angles here
+    // leaves a short projecting shelf beyond the broken Storey 2/3 ends.
+    // bearingCourseArc is already expressed in radians and is shared with
+    // the full-depth crown course; retain the legacy degree arc elsewhere.
+    const profileArc = bearingCourseArc ?? [
+      THREE.MathUtils.degToRad(survivingArc?.[0] ?? 0),
+      THREE.MathUtils.degToRad(survivingArc?.[1] ?? 360)
+    ];
+    const startAngle = profileArc[0];
+    const endAngle = profileArc[1];
     const arcDegrees = Math.abs(endAngle - startAngle) * 180 / Math.PI;
     // Four samples per structural bay keep the elliptical sweep smooth
     // while avoiding an unnecessarily dense shadow/render mesh.
