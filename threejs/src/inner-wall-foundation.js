@@ -1169,7 +1169,8 @@ function buildUpperStringcourse(
   profiledOuterFace = false,
   profiledBothFaces = false,
   continuousBearingCourse = false,
-  bearingCourseArc = null
+  bearingCourseArc = null,
+  bearingCourseExcludedArc = null
 ) {
   // The wall crown is a full-depth bearing course. Use one continuous
   // extruded annular strip for the outer/middle arcades so the upper surface
@@ -1204,6 +1205,23 @@ function buildUpperStringcourse(
         shape.lineTo(x, z);
       }
       shape.closePath();
+      if (bearingCourseExcludedArc) {
+        const [gapStart, gapEnd] = bearingCourseExcludedArc;
+        const gap = new THREE.Path();
+        const gapSegments = Math.max(8, Math.ceil(segments * (gapEnd - gapStart) / (end - start)));
+        for (let i = 0; i <= gapSegments; i++) {
+          const angle = gapStart + (gapEnd - gapStart) * i / gapSegments;
+          const [x, z] = pointAt(angle, halfDepth);
+          if (i === 0) gap.moveTo(x, z); else gap.lineTo(x, z);
+        }
+        for (let i = gapSegments; i >= 0; i--) {
+          const angle = gapStart + (gapEnd - gapStart) * i / gapSegments;
+          const [x, z] = pointAt(angle, -halfDepth);
+          gap.lineTo(x, z);
+        }
+        gap.closePath();
+        shape.holes.push(gap);
+      }
     } else {
       shape.closePath();
       const inner = new THREE.Path();
@@ -1696,7 +1714,8 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
     options.profiledOuterFace === true,
     options.profiledBothFaces === true,
     options.continuousBearingCourse === true,
-    options.bearingCourseArc ?? null
+    options.bearingCourseArc ?? null,
+    options.bearingCourseExcludedArc ?? null
   );
 }
 
