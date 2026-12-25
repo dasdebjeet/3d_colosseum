@@ -333,9 +333,10 @@ function buildRadialPassageThresholds(middleWallGroup, materials, receivingDatum
 
 
 function addNorthernLeftMiddleWallTerminalTriangle(group, materials, rx, ry) {
-  // Source 375° becomes the left-hand terminal of the northern wall after
-  // the shared 180° outerFacade rotation (viewed from the arena).
-  const angle = THREE.MathUtils.degToRad(375);
+  // Source 315° becomes the left-hand, north-facing wall section after
+  // the shared 180° outerFacade rotation (world angle 135°; viewed from arena).
+  // Do not use source 375° here: that transforms onto the southern side.
+  const angle = THREE.MathUtils.degToRad(315);
   const frame = new THREE.Vector3(rx * Math.cos(angle), 0, ry * Math.sin(angle));
   const tangent = new THREE.Vector3(-rx * Math.sin(angle), 0, ry * Math.cos(angle)).normalize();
   const inward = tangent.clone().cross(new THREE.Vector3(0, 1, 0)).normalize();
@@ -373,13 +374,14 @@ function addNorthernLeftMiddleWallTerminalTriangle(group, materials, rx, ry) {
   const material = materials.tufa.clone();
   material.side = THREE.DoubleSide;
   const triangle = new THREE.Mesh(geometry, material);
-  triangle.name = "Middle wall | northern left terminal | full-height right-angled triangular masonry";
+  triangle.name = "Middle wall | northern left-side section | full-height right-angled triangular masonry";
   triangle.castShadow = true;
   triangle.receiveShadow = true;
   triangle.userData = {
     type: "integrated northern middle-wall terminal triangle",
-    side: "left when viewed from the arena",
-    sourceArcEndDegrees: 375,
+    side: "left-hand north-facing section when viewed from the arena",
+    sourceAngleDegrees: 315,
+    worldAngleDegrees: 135,
     height: 12.0,
     baseY,
     topY,
