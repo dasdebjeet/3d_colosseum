@@ -235,10 +235,6 @@ export function buildOuterFacadeSecondStorey(parent, materials, receivingDatum) 
     restoreEntranceIntermediatePiers: true,
     springerReveal: 0.02,
     standardOpeningRatio: 0.52,
-    // Match the Storey 1 start triangular return: close the Storey 2
-    // receiving arch at source bay 37 (166.5°) where the removed
-    // middle-to-outer cross-vault module previously met this wall.
-    excludedStandardArchAxes: [THREE.MathUtils.degToRad(166.5)],
     storeyLabel: "outer-second-storey",
     bearingCourseArc
   });
