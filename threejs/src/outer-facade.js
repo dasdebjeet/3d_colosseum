@@ -345,9 +345,18 @@ export function buildOuterFacadeThirdStorey(parent, materials, receivingDatum) {
     storeyLabel: "outer-third-storey",
     bearingCourseArc
   });
-  // Continue the same curved, doorway-width triangular return used on
-  // Storey 1 at the southern beginning of the Storey 3 arcade.
-  addOuterFirstStoreyTerminalTriangle(arcade, materials, rx, ry, 3);
+  // Storey 3 omits the first three registered bays at this terminal:
+  // bays 38–39 fall before its surviving arc, and bay 40 is the first
+  // generated open panel after the 171° doorway and its jambs are removed.
+  // Use that actual first surviving panel as the triangle attachment datum.
+  const firstStorey3Panel = arcade.children.find(child =>
+    child.userData.type === "first-storey open arcade panel" &&
+    child.name.endsWith("bay 40")
+  );
+  if (!firstStorey3Panel) {
+    throw new Error("Missing outer-wall Storey 3 first surviving panel for bay 40.");
+  }
+  addOuterFirstStoreyTerminalTriangle(arcade, materials, rx, ry, 3, firstStorey3Panel);
   arcade.userData.southernStartReturn = "one curved Storey 3 right-angled triangular return matching the Storey 1 construction";
   arcade.userData.stage = "storey 3";
   arcade.userData.architecturalOrder = "Corinthian third exterior order, distinct from the lower-storey orders";
