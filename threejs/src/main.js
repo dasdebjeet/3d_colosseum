@@ -759,20 +759,56 @@ function cavea() {
     extension.userData={walkingSurfaceY:floorTop,radialFloorExtension:true,
       ringWallLevel:register+1,doorwayIndex:doorIndex+1,overlapsAnnularBearingFloor:true};
 
-    for(let stepIndex=0;stepIndex<stepCount;stepIndex++){
-      const top=portalTop-(stepIndex+1)*rise;
-      const z=startZ-(stepIndex+.5)*treadDepth;
-      const tread=new THREE.Mesh(getSharedBoxGeometry(stairWidth,rise+.06,treadDepth+.06),mats.pale);
-      tread.name="Small vomitorium "+(doorIndex+1)+" | descending ring-wall stair tread "+(stepIndex+1)+" of "+stepCount;
-      tread.position.set(0,top-(rise+.06)/2-(aisleTop-.18),z);
-      tread.castShadow=true;tread.receiveShadow=true;stairGroup.add(tread);
-      for(const side of [-1,1]){
-        const cheek=new THREE.Mesh(getSharedBoxGeometry(.18,rise+.42,treadDepth+.06),mats.tufa);
-        cheek.name="Small vomitorium "+(doorIndex+1)+" | descending stair cheek "+(stepIndex+1)+" | "+(side<0?"left":"right");
-        cheek.position.set(side*(stairWidth/2-.09),top+.21-(aisleTop-.18),z);
-        cheek.castShadow=true;cheek.receiveShadow=true;stairGroup.add(cheek);
+    // The ten treads and twenty cheek blocks are repeated, dimension-identical
+    // masonry units. Instance them per stair flight to cut draw calls while
+    // preserving every block's exact position, dimensions and shadow casting.
+    const treadInstances = new THREE.InstancedMesh(
+      getSharedBoxGeometry(stairWidth, rise + .06, treadDepth + .06),
+      mats.pale,
+      stepCount
+    );
+    const cheekInstances = new THREE.InstancedMesh(
+      getSharedBoxGeometry(.18, rise + .42, treadDepth + .06),
+      mats.tufa,
+      stepCount * 2
+    );
+    const stairDummy = new THREE.Object3D();
+    const treadLabels = [];
+    const cheekLabels = [];
+    for (let stepIndex = 0; stepIndex < stepCount; stepIndex++) {
+      const top = portalTop - (stepIndex + 1) * rise;
+      const z = startZ - (stepIndex + .5) * treadDepth;
+      stairDummy.position.set(0, top - (rise + .06) / 2 - (aisleTop - .18), z);
+      stairDummy.quaternion.identity();
+      stairDummy.scale.set(1, 1, 1);
+      stairDummy.updateMatrix();
+      treadInstances.setMatrixAt(stepIndex, stairDummy.matrix);
+      treadLabels.push("Small vomitorium " + (doorIndex + 1)
+        + " | descending ring-wall stair tread " + (stepIndex + 1) + " of " + stepCount);
+
+      for (const [sideIndex, side] of [-1, 1].entries()) {
+        stairDummy.position.set(
+          side * (stairWidth / 2 - .09),
+          top + .21 - (aisleTop - .18),
+          z
+        );
+        stairDummy.updateMatrix();
+        const instanceIndex = stepIndex * 2 + sideIndex;
+        cheekInstances.setMatrixAt(instanceIndex, stairDummy.matrix);
+        cheekLabels.push("Small vomitorium " + (doorIndex + 1)
+          + " | descending stair cheek " + (stepIndex + 1) + " | "
+          + (side < 0 ? "left" : "right"));
       }
     }
+    treadInstances.instanceMatrix.needsUpdate = true;
+    cheekInstances.instanceMatrix.needsUpdate = true;
+    treadInstances.castShadow = cheekInstances.castShadow = true;
+    treadInstances.receiveShadow = cheekInstances.receiveShadow = true;
+    treadInstances.name = "Small vomitorium " + (doorIndex + 1) + " | instanced descending stair treads";
+    cheekInstances.name = "Small vomitorium " + (doorIndex + 1) + " | instanced descending stair cheeks";
+    treadInstances.userData = { type: "descending stair treads", instanceLabels: treadLabels };
+    cheekInstances.userData = { type: "descending stair cheeks", instanceLabels: cheekLabels };
+    stairGroup.add(treadInstances, cheekInstances);
     stairGroup.userData={networkEdge:true,from:"small vomitorium back/seating-side portal",
       to:"extended lower ring-wall bearing floor",startElevation:portalTop,
       endElevation:floorTop,ringWallLevel:register+1,doorwayIndex:doorIndex+1,
