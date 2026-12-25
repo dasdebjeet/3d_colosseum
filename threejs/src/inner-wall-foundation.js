@@ -89,7 +89,10 @@ export function getFirstStoreyCardinalEntranceArchProfile(rx, ry, axis, options 
   });
 }
 
+const masonrySurfaceMapCache = new Map();
 function createMasonrySurfaceMap(seed) {
+  const cached = masonrySurfaceMapCache.get(seed);
+  if (cached) return cached;
   // Deterministic fine-grain stone variation. The color map supplies subtle
   // travertine/tufa grain; a linear copy drives shallow physical bump relief.
   const size = 128;
@@ -128,7 +131,9 @@ function createMasonrySurfaceMap(seed) {
     texture.generateMipmaps = true;
     texture.needsUpdate = true;
   }
-  return { colorMap, bumpMap };
+  const maps = { colorMap, bumpMap };
+  masonrySurfaceMapCache.set(seed, maps);
+  return maps;
 }
 
 function createInnerWallMaterials(materials) {
