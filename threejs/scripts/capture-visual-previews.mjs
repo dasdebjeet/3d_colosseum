@@ -20,6 +20,7 @@ const captureGroups = {
   "reference-views": ["146-reference-exterior-overview", "147-reference-high-angle-detail",
     "148-reference-interior-oblique", "149-reference-southern-terminal",
     "150-reference-southern-terminal-side"],
+  "southern-terminal-side": ["150-reference-southern-terminal-side"],
   "integration": ["01-exterior-front", "02-section-cut", "03-section-oblique"],
   "inner-wall": ["36-south-interior-structure", "40-north-structure-only", "41-south-structure-only",
     "42-top-ring-base-junctions-structure-only", "43-inner-wall-north-elevation",
@@ -440,7 +441,7 @@ try {
     await capture(desktop, "01-exterior-front", "Full-HD viewport exterior camera, desktop");
   }
 
-  if (requestedGroups.includes("reference-views")) {
+  if (requestedGroups.includes("reference-views") || requestedGroups.includes("southern-terminal-side")) {
     await desktop.setViewportSize({ width: 1366, height: 768 });
     await desktop.addStyleTag({ content: `
       html, body { width: 100vw !important; height: 100vh !important; margin: 0 !important; overflow: hidden !important; }
@@ -507,8 +508,8 @@ try {
       v.innerWall.visible = false;
       v.outerFacade.visible = true;
       v.middleWall.visible = true;
-      v.outerWall.visible = false;
-      v.groundMesh.visible = true;
+      v.outerWall.visible = true;
+      v.groundMesh.visible = false;
       v.camera.fov = 36;
       v.controls.target.set(92, 10, -36);
       v.camera.position.set(40, 50, -105);
@@ -531,7 +532,7 @@ try {
     });
     await desktop.waitForTimeout(300);
     await capture(desktop, "150-reference-southern-terminal-side",
-      "Reference view 5: side elevation of the isolated middle-wall southern terminal");
+      "Reference view 5: close side elevation isolating the middle and outer walls at the southern terminal");
   }
 
 
