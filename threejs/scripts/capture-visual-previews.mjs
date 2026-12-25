@@ -162,6 +162,14 @@ async function openPreview(page) {
     }));
     throw error;
   }
+  // The capture API is published before procedural geometry finishes building.
+  // Wait for the handles used by architectural capture groups, not merely the
+  // API shell or the loading overlay, before changing visibility.
+  await page.waitForFunction(() => {
+    const v = window.__colosseumVisualCapture;
+    return Boolean(v?.structuralVaults && v?.middleWall && v?.middleOuterCrossVault &&
+      v?.outerWall && v?.innerWall && v?.arena && v?.podium && v?.hypogeum && v?.groundMesh);
+  }, null, { timeout: 90000 });
   await page.waitForTimeout(200);
 }
 
