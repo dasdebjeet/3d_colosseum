@@ -60,7 +60,7 @@ function addOuterFirstStoreyTerminalTriangle(wall, materials, rx, ry, storey = 1
     child.name.endsWith(`bay ${bayIndex + 1}`)
   );
   if (!wallPanel) {
-    throw new Error(`Missing outer-wall Storey 1 start panel for bay ${bayIndex + 1}.`);
+    throw new Error(`Missing outer-wall Storey ${storey} start panel for bay ${bayIndex + 1}.`);
   }
 
   wallPanel.geometry.computeBoundingBox();
