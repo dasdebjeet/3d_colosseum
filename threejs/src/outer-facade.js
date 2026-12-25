@@ -333,7 +333,12 @@ export function buildOuterFacadeThirdStorey(parent, materials, receivingDatum) {
       THREE.MathUtils.degToRad(168.75),
       THREE.MathUtils.degToRad(173.25)
     ],
-    bearingCourseExcludedArc: SOUTHERN_REMOVED_BAY_COURSE_GAP,
+    // Stop the Storey 3 crown bearing course and swept cornice over the
+    // doorway removed at 171°; leave the neighbouring bays unchanged.
+    bearingCourseExcludedArc: [
+      THREE.MathUtils.degToRad(171) - WALL_BAY_ANGLE / 2,
+      THREE.MathUtils.degToRad(171) + WALL_BAY_ANGLE / 2
+    ],
     corniceProjectionReduction: 0.20,
     bearingCourseProjectionReduction: 0.20,
     disableEntranceTransferCorbels: true,
