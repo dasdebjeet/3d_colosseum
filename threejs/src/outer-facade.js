@@ -67,11 +67,11 @@ function getOuterBearingCourseArc(rx, ry, terminalInset = 0, startBayIndex = 37)
  * the terminal panel and the triangular base follows the outer-wall ellipse
  * into the collapsed sector. The caller selects the storey.
  */
-function addOuterFirstStoreyTerminalTriangle(wall, materials, rx, ry, storey = 1) {
+function addOuterFirstStoreyTerminalTriangle(wall, materials, rx, ry, storey = 1, panelOverride = null) {
   const degreesPerBay = THREE.MathUtils.radToDeg(WALL_BAY_ANGLE);
   const terminalBay = Math.ceil(SURVIVING_ARC[0] / degreesPerBay);
   const bayIndex = THREE.MathUtils.euclideanModulo(terminalBay, WALL_REGISTER.bays);
-  const wallPanel = wall.children.find(child =>
+  const wallPanel = panelOverride || wall.children.find(child =>
     child.userData.type === "first-storey open arcade panel" &&
     child.name.endsWith(`bay ${bayIndex + 1}`)
   );
@@ -345,6 +345,10 @@ export function buildOuterFacadeThirdStorey(parent, materials, receivingDatum) {
     storeyLabel: "outer-third-storey",
     bearingCourseArc
   });
+  // Continue the same curved, doorway-width triangular return used on
+  // Storey 1 at the southern beginning of the Storey 3 arcade.
+  addOuterFirstStoreyTerminalTriangle(arcade, materials, rx, ry, 3);
+  arcade.userData.southernStartReturn = "one curved Storey 3 right-angled triangular return matching the Storey 1 construction";
   arcade.userData.stage = "storey 3";
   arcade.userData.architecturalOrder = "Corinthian third exterior order, distinct from the lower-storey orders";
   return level;
@@ -602,8 +606,16 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     const openingTop = 7.00;
 
     if (windowBay) {
-      addOrientedBox("Outer attic | window-bay lower ashlar panel", frame, 0, openingBottom / 2, 0,
+      const lowerPanel = addOrientedBox("Outer attic | window-bay lower ashlar panel", frame, 0, openingBottom / 2, 0,
         bayWidth, openingBottom, depth, wall);
+      if (i === 0) {
+        lowerPanel.userData = {
+          type: "first-storey open arcade panel",
+          openingWidth: bayWidth,
+          baseY: 0,
+          topY: height
+        };
+      }
       addOrientedBox("Outer attic | window-bay upper ashlar panel", frame, 0, (openingTop + height) / 2, 0,
         bayWidth, height - openingTop, depth, wall);
       const jambWidth = (bayWidth - openingWidth) / 2;
@@ -646,8 +658,16 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
       addOrientedBox("Outer attic | window sill upper fillet", frame, 0, openingBottom - 0.035,
         surroundFace - 0.055, openingWidth + 0.62, 0.065, 0.38, stone);
     } else {
-      addOrientedBox("Outer attic | plain blank ashlar field", frame, 0, height / 2, 0,
+      const blankPanel = addOrientedBox("Outer attic | plain blank ashlar field", frame, 0, height / 2, 0,
         bayWidth, height, depth, wall);
+      if (i === 0) {
+        blankPanel.userData = {
+          type: "first-storey open arcade panel",
+          openingWidth: bayWidth,
+          baseY: 0,
+          topY: height
+        };
+      }
       // Blank travertine bay: retain the plain ashlar face, with no shield
       // relief or other applied ornament.
     }
@@ -987,7 +1007,17 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     }
   }
 
+  // Add the same curved right-angled triangular return at the attic's
+  // first surviving wall panel. Its width follows that complete attic bay,
+  // and its height is limited to the attic storey.
+  const firstAtticPanel = level.children.find(child =>
+    child.userData.type === "first-storey open arcade panel"
+  );
+  if (!firstAtticPanel) throw new Error("Missing first attic wall panel for triangular return.");
+  addOuterFirstStoreyTerminalTriangle(level, materials, rx, ry, 4, firstAtticPanel);
+
   level.userData.generatedBays = bayCount;
+  level.userData.southernStartReturn = "one curved Storey 4 right-angled triangular return matching the Storey 1 construction";
   level.userData.pilasterCount = pierAngles.length;
   level.userData.moduleRegister = "integer bay axes; one window bay alternates with one plain blank ashlar bay";
   level.userData.pilasterRegister = "half-bay axes; every attic pilaster aligns above a lower outer-arcade pier";
