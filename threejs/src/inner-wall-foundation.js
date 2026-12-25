@@ -1192,83 +1192,59 @@ function buildUpperStringcourse(
       return [frame.point.x + frame.normal.x * offset,
         frame.point.z + frame.normal.z * offset];
     };
-    const shape = new THREE.Shape();
-    for (let i = 0; i <= segments; i++) {
-      const angle = start + (end - start) * i / segments;
-      const [x, z] = pointAt(angle, halfDepth);
-      if (i === 0) shape.moveTo(x, z); else shape.lineTo(x, z);
-    }
-    if (courseArc) {
-      for (let i = segments; i >= 0; i--) {
-        const angle = start + (end - start) * i / segments;
+    const intervals = bearingCourseExcludedArc
+      ? [
+          [start, Math.max(start, bearingCourseExcludedArc[0])],
+          [Math.min(end, bearingCourseExcludedArc[1]), end]
+        ].filter(([a, b]) => b - a > 1e-5)
+      : [[start, end]];
+    const courseGeometries = intervals.map(([arcStart, arcEnd]) => {
+      const shape = new THREE.Shape();
+      const intervalSegments = Math.max(16, Math.ceil(segments * (arcEnd - arcStart) / (end - start)));
+      for (let i = 0; i <= intervalSegments; i++) {
+        const angle = arcStart + (arcEnd - arcStart) * i / intervalSegments;
+        const [x, z] = pointAt(angle, halfDepth);
+        if (i === 0) shape.moveTo(x, z); else shape.lineTo(x, z);
+      }
+      for (let i = intervalSegments; i >= 0; i--) {
+        const angle = arcStart + (arcEnd - arcStart) * i / intervalSegments;
         const [x, z] = pointAt(angle, -halfDepth);
         shape.lineTo(x, z);
       }
       shape.closePath();
-      if (bearingCourseExcludedArc) {
-        const gapStart = Math.max(start, bearingCourseExcludedArc[0]);
-        const gapEnd = Math.min(end, bearingCourseExcludedArc[1]);
-        const gap = new THREE.Path();
-        if (gapEnd - gapStart > 1e-5) {
-        const gapSegments = Math.max(8, Math.ceil(segments * (gapEnd - gapStart) / (end - start)));
-        for (let i = 0; i <= gapSegments; i++) {
-          const angle = gapStart + (gapEnd - gapStart) * i / gapSegments;
-          const [x, z] = pointAt(angle, halfDepth);
-          if (i === 0) gap.moveTo(x, z); else gap.lineTo(x, z);
-        }
-        for (let i = gapSegments; i >= 0; i--) {
-          const angle = gapStart + (gapEnd - gapStart) * i / gapSegments;
-          const [x, z] = pointAt(angle, -halfDepth);
-          gap.lineTo(x, z);
-        }
-        gap.closePath();
-        shape.holes.push(gap);
-        }
-      }
-    } else {
-      shape.closePath();
-      const inner = new THREE.Path();
-      for (let i = segments; i >= 0; i--) {
-        const angle = start + (end - start) * i / segments;
-        const [x, z] = pointAt(angle, -halfDepth);
-        if (i === segments) inner.moveTo(x, z); else inner.lineTo(x, z);
-      }
-      inner.closePath();
-      shape.holes.push(inner);
-    }
-    const geometry = new THREE.ExtrudeGeometry(shape, {
-      depth: height,
-      bevelEnabled: false,
-      curveSegments: 8,
-      steps: 1
+      const geometry = new THREE.ExtrudeGeometry(shape, {
+        depth: height,
+        bevelEnabled: false,
+        curveSegments: 8,
+        steps: 1
+      });
+      // Shape coordinates are X/Z; extrusion depth becomes vertical and runs
+      // down from the exact upper bearing datum. Each surviving arc is a
+      // separate closed solid, so the excluded southern bay cannot be filled
+      // by a triangulated hole or a continuous moulding.
+      geometry.rotateX(Math.PI / 2);
+      return geometry;
     });
-    // Shape coordinates are X/Z; extrusion depth becomes vertical and runs
-    // down from the exact upper bearing datum.
-    geometry.rotateX(Math.PI / 2);
-    // Keep the broad bearing top visually calm. Extruded annular shapes
-    // produce irregular UV islands across the crown; the procedural grain is
-    // reserved for the exposed swept moulding and wall faces.
     const bearingMaterial = material.clone();
     bearingMaterial.map = null;
     bearingMaterial.bumpMap = null;
     bearingMaterial.bumpScale = 0;
     bearingMaterial.needsUpdate = true;
-    const course = new THREE.Mesh(geometry, bearingMaterial);
-    course.position.y = PANEL_BOTTOM + STOREY_HEIGHT;
-    course.name = `Wall | ${storeyLabel} continuous travertine crown bearing course`;
-    // The crown is a broad, uninterrupted bearing surface. Shadow-map
-    // self-intersections from the adjacent pier/arch geometry create false
-    // broken stone patches across its top, so keep this course unshadowed.
-    course.castShadow = false;
-    course.receiveShadow = false;
-    course.userData = {
-      type: "continuous annular travertine crown bearing course",
-      height,
-      radialDepth: WALL_DEPTH + 0.18,
-      survivingArcRadians: courseArc ?? [0, Math.PI * 2],
-      construction: "single closed extruded bearing strip with uninterrupted top surface and radial end faces"
-    };
-    group.add(course);
+    courseGeometries.forEach((geometry, index) => {
+      const course = new THREE.Mesh(geometry, bearingMaterial);
+      course.position.y = PANEL_BOTTOM + STOREY_HEIGHT;
+      course.name = `Wall | ${storeyLabel} continuous travertine crown bearing course | surviving segment ${index + 1}`;
+      course.castShadow = false;
+      course.receiveShadow = false;
+      course.userData = {
+        type: "continuous annular travertine crown bearing course",
+        height,
+        radialDepth: WALL_DEPTH + 0.18,
+        survivingArcRadians: intervals[index],
+        construction: "separate closed extruded bearing segment; southern empty-bay interval omitted entirely"
+      };
+      group.add(course);
+    });
     if (profiledOuterFace || profiledBothFaces) {
       for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
         const angle = bay * BAY_ANGLE;
