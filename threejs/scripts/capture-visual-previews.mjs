@@ -89,7 +89,11 @@ function shouldCapture(name) {
 }
 
 async function openPreview(page) {
-  await page.goto(baseURL, { waitUntil: "domcontentloaded", timeout: 45000 });
+  // The app exposes its deterministic capture API only in visual-capture mode.
+  // Add the flag here so local and CI capture commands do not need a special URL.
+  const previewURL = new URL(baseURL);
+  previewURL.searchParams.set("visual-capture", "1");
+  await page.goto(previewURL.toString(), { waitUntil: "domcontentloaded", timeout: 45000 });
   try {
     await page.waitForFunction(() => {
       // The renderer may append its canvas before assigning its drawing
