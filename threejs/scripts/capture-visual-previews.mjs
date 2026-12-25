@@ -421,6 +421,7 @@ try {
   }
 
   if (requestedGroups.includes("southern-triangle")) {
+    console.log("Running dedicated southern terminal-triangle captures");
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;
       const root = v.middleOuterCrossVault;
@@ -444,7 +445,9 @@ try {
       v.structuralVaults.visible = false;
       v.structural.visible = true;
       root.visible = true;
-      root.traverse(object => { if (object !== root) object.visible = false; });
+      // The triangle is a direct child of this group. Hide sibling vault
+      // pieces only; do not toggle nested descendants or parent visibility.
+      for (const child of root.children) child.visible = child === triangle;
       triangle.visible = true;
       const centre = triangle.getWorldPosition(v.camera.position.clone().set(0, 0, 0));
       const radius = triangle.geometry.boundingSphere?.radius || 3;
@@ -467,7 +470,7 @@ try {
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;
       const root = v.middleOuterCrossVault;
-      root.traverse(object => { if (object !== root) object.visible = true; });
+      for (const child of root.children) child.visible = true;
       let triangle = null;
       root.traverse(object => {
         if (object.name === "Storey 1 | inner-to-middle passage | third piece after the two new vaults | right-angled triangle") triangle = object;
@@ -485,6 +488,7 @@ try {
     await desktop.waitForTimeout(400);
     await capture(desktop, "141-southern-terminal-triangle-integrated",
       "Southern terminal triangle shown in context with the adjacent first-storey inner-to-middle vaults; surrounding wall rings hidden to prevent occlusion");
+    console.log("Completed dedicated southern terminal-triangle captures");
   }
 
   if (requestedGroups.includes("cross-vaults")) {
