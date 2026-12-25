@@ -89,26 +89,6 @@ function addOuterFirstStoreyTerminalTriangle(wall, materials, rx, ry, storey = 1
     bounds.min.x, 0, (bounds.min.z + bounds.max.z) / 2
   ).applyQuaternion(wallPanel.quaternion).add(wallPanel.position);
 
-  // Storey 2's triangle starts at the end of the first surviving doorway,
-  // exactly at the right jamb position where its pier was removed. This is
-  // a butt placement (no overlap): the triangle continues away from the
-  // doorway, matching Storey 1's terminal-return treatment.
-  if (storey === 2) {
-    const nextBayIndex = THREE.MathUtils.euclideanModulo(bayIndex + 1, WALL_REGISTER.bays);
-    const receivingArch = wall.children.find(child =>
-      child.userData.type === "first-storey open arcade panel" &&
-      child.userData.openingFilledWithMasonry !== true &&
-      child.name.endsWith(`bay ${nextBayIndex + 1}`)
-    );
-    if (!receivingArch) {
-      throw new Error(`Missing Storey 2 receiving arch for triangular return at bay ${nextBayIndex + 1}.`);
-    }
-    terminalFace = new THREE.Vector3(
-      -receivingArch.userData.openingWidth / 2,
-      0,
-      WALL_REGISTER.wallDepth / 2
-    ).applyQuaternion(receivingArch.quaternion).add(receivingArch.position);
-  }
   const halfDoorway = wallPanel.userData.openingWidth / 2;
   const triangleWidth = halfDoorway * 2;
   const triangleDepth = WALL_REGISTER.wallDepth;
@@ -127,9 +107,8 @@ function addOuterFirstStoreyTerminalTriangle(wall, materials, rx, ry, storey = 1
   const centrelineOffset = panelOffset.dot(radialNormal);
   const tangentCorrection = panelOffset.addScaledVector(radialNormal, -centrelineOffset);
   const tangentRadius = Math.hypot(rx * Math.sin(baseAngle), ry * Math.cos(baseAngle));
-  // Butt the Storey 2 return against the doorway end; no overlap or gap.
-  // Storey 1 retains its established 0.30 m terminal placement.
-  const attachmentOverlap = storey === 2 ? 0 : 0.30;
+  // Both storeys use the same established Storey 1 terminal placement.
+  const attachmentOverlap = 0.30;
   const segmentCount = Math.max(8, Math.ceil((triangleWidth + attachmentOverlap) / 0.18));
   const sections = [];
 
@@ -207,9 +186,7 @@ function addOuterFirstStoreyTerminalTriangle(wall, materials, rx, ry, storey = 1
     widthDefinition: "matches the registered outer-wall small-doorway clear opening",
     wallDepth: triangleDepth,
     profile: "vertical wall leg, horizontal curved base and sloped hypotenuse",
-    attachment: storey === 2
-      ? "vertical edge butts exactly against the right jamb/end of the first surviving Storey 2 doorway; zero overlap and no gap"
-      : "same established Storey 1 terminal placement; curved base follows the outer-wall ellipse into the southern loss sector",
+    attachment: "same Storey 1 terminal placement; curved base follows the outer-wall ellipse into the southern loss sector",
     upperStoreysChanged: false
   };
   wall.add(triangle);
