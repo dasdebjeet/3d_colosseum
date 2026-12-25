@@ -2786,21 +2786,30 @@ try {
         }
       });
       if (!triangle) throw new Error("Southern terminal first-storey triangle was not found in the built scene");
-      v.seating.visible = false;
-      v.innerWall.visible = false;
-      v.middleWall.visible = false;
-      v.outerWall.visible = false;
-      v.outerFacade.visible = false;
-      v.arena.visible = false;
-      v.podium.visible = false;
-      v.hypogeum.visible = false;
-      v.groundMesh.visible = false;
-      v.structuralVaults.visible = false;
-      v.structural.visible = true;
+      // Some optional scene groups (notably the hypogeum in the quick
+      // capture build) are intentionally absent. Hide only groups that exist.
+      for (const group of [
+        v.seating, v.innerWall, v.middleWall, v.outerWall, v.outerFacade,
+        v.arena, v.podium, v.hypogeum, v.groundMesh, v.structuralVaults
+      ]) {
+        if (group) group.visible = false;
+      }
+      if (v.structural) v.structural.visible = true;
+      // Keep the triangle and every ancestor between it and the vault root;
+      // hide all other descendants, regardless of how deeply it is nested.
+      const keep = new Set([triangle]);
+      for (let parent = triangle.parent; parent; parent = parent.parent) {
+        keep.add(parent);
+        if (parent === root) break;
+      }
+      const isolate = object => {
+        for (const child of object.children) {
+          child.visible = keep.has(child);
+          isolate(child);
+        }
+      };
       root.visible = true;
-      // The triangle is a direct child of this group. Hide sibling vault
-      // pieces only; do not toggle nested descendants or parent visibility.
-      for (const child of root.children) child.visible = child === triangle;
+      isolate(root);
       triangle.visible = true;
       const centre = triangle.getWorldPosition(v.camera.position.clone().set(0, 0, 0));
       const radius = triangle.geometry.boundingSphere?.radius || 3;
