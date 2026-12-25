@@ -1345,78 +1345,75 @@ function buildUpperStringcourse(
     const topY = PANEL_BOTTOM + STOREY_HEIGHT;
     const mouldingBaseY = topY - 1.30;
 
+    const excluded = bearingCourseExcludedArc
+      ? [bearingCourseExcludedArc[0], bearingCourseExcludedArc[1]]
+      : null;
+    const sweepIntervals = excluded
+      ? [[startAngle, Math.max(startAngle, excluded[0])], [Math.min(endAngle, excluded[1]), endAngle]]
+          .filter(([a, b]) => b - a > 1e-5)
+      : [[startAngle, endAngle]];
+
     for (const side of faceSides) {
-      const positions = [];
-      const indices = [];
-      for (let pathIndex = 0; pathIndex <= pathSegments; pathIndex++) {
-        const angle = THREE.MathUtils.lerp(startAngle, endAngle, pathIndex / pathSegments);
-        const frame = ellipseFrame(rx, ry, angle);
-        for (const point of profile) {
-          const radialOffset = side * (WALL_DEPTH / 2 + point.x);
-          positions.push(
-            frame.point.x + frame.normal.x * radialOffset,
-            mouldingBaseY + point.y,
-            frame.point.z + frame.normal.z * radialOffset
-          );
+      for (const [sweepStart, sweepEnd] of sweepIntervals) {
+        const intervalSegments = Math.max(2, Math.ceil(pathSegments * (sweepEnd - sweepStart) / (endAngle - startAngle)));
+        const positions = [];
+        const indices = [];
+        for (let pathIndex = 0; pathIndex <= intervalSegments; pathIndex++) {
+          const angle = THREE.MathUtils.lerp(sweepStart, sweepEnd, pathIndex / intervalSegments);
+          const frame = ellipseFrame(rx, ry, angle);
+          for (const point of profile) {
+            const radialOffset = side * (WALL_DEPTH / 2 + point.x);
+            positions.push(
+              frame.point.x + frame.normal.x * radialOffset,
+              mouldingBaseY + point.y,
+              frame.point.z + frame.normal.z * radialOffset
+            );
+          }
         }
-      }
-
-      // Join every profile edge along the complete arc with uninterrupted
-      // quads. Adjacent bays share vertices; no segment ends are exposed.
-      for (let pathIndex = 0; pathIndex < pathSegments; pathIndex++) {
-        const row = pathIndex * profileCount;
-        const nextRow = (pathIndex + 1) * profileCount;
-        for (let profileIndex = 0; profileIndex < profileCount; profileIndex++) {
-          const nextProfile = (profileIndex + 1) % profileCount;
-          const a = row + profileIndex;
-          const b = nextRow + profileIndex;
-          const c = nextRow + nextProfile;
-          const d = row + nextProfile;
-          indices.push(a, b, d, b, c, d);
+        for (let pathIndex = 0; pathIndex < intervalSegments; pathIndex++) {
+          const row = pathIndex * profileCount;
+          const nextRow = (pathIndex + 1) * profileCount;
+          for (let profileIndex = 0; profileIndex < profileCount; profileIndex++) {
+            const nextProfile = (profileIndex + 1) % profileCount;
+            const a = row + profileIndex, b = nextRow + profileIndex;
+            const c = nextRow + nextProfile, d = row + nextProfile;
+            indices.push(a, b, d, b, c, d);
+          }
         }
+        const lastRow = intervalSegments * profileCount;
+        for (const triangle of capTriangles) {
+          indices.push(triangle[2], triangle[1], triangle[0]);
+          indices.push(lastRow + triangle[0], lastRow + triangle[1], lastRow + triangle[2]);
+        }
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+        geometry.setIndex(indices);
+        geometry.computeVertexNormals();
+        geometry.computeBoundingBox();
+        geometry.computeBoundingSphere();
+        const faceMaterial = material.clone();
+        faceMaterial.map = null;
+        faceMaterial.bumpMap = null;
+        faceMaterial.bumpScale = 0;
+        faceMaterial.side = THREE.DoubleSide;
+        faceMaterial.needsUpdate = true;
+        const entablature = new THREE.Mesh(geometry, faceMaterial);
+        entablature.name = profiledBothFaces
+          ? `Middle wall | continuous swept travertine entablature | face ${side < 0 ? "inner" : "outer"}`
+          : "Outer wall | continuous swept travertine entablature";
+        entablature.castShadow = false;
+        entablature.receiveShadow = true;
+        entablature.userData = {
+          type: "continuous swept moulded travertine entablature",
+          construction: "swept elliptical moulding split around the explicitly excluded southern bay; each remaining arc has closed end faces",
+          profileHeight: 1.30,
+          pathSegments: intervalSegments,
+          profileVertices: profileCount,
+          faceSide: side,
+          survivingArcDegrees: [THREE.MathUtils.radToDeg(sweepStart), THREE.MathUtils.radToDeg(sweepEnd)]
+        };
+        group.add(entablature);
       }
-
-      // Close only the two physical ends of the surviving arc.
-      const lastRow = pathSegments * profileCount;
-      for (const triangle of capTriangles) {
-        indices.push(triangle[2], triangle[1], triangle[0]);
-        indices.push(lastRow + triangle[0], lastRow + triangle[1], lastRow + triangle[2]);
-      }
-
-      const geometry = new THREE.BufferGeometry();
-      geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-      geometry.setIndex(indices);
-      geometry.computeVertexNormals();
-      geometry.computeBoundingBox();
-      geometry.computeBoundingSphere();
-      const faceMaterial = material.clone();
-      // Keep the long swept bearing cornice visually calm and inexpensive:
-      // the wall-face ashlar retains its masonry grain, but the broad exposed
-      // horizontal mouldings use the solid stone colour without a stretched
-      // 128px noise/bump map across the entire elliptical sweep.
-      faceMaterial.map = null;
-      faceMaterial.bumpMap = null;
-      faceMaterial.bumpScale = 0;
-      faceMaterial.side = THREE.DoubleSide;
-      faceMaterial.needsUpdate = true;
-      const entablature = new THREE.Mesh(geometry, faceMaterial);
-      entablature.name = profiledBothFaces
-        ? `Middle wall | continuous swept travertine entablature | face ${side < 0 ? "inner" : "outer"}`
-        : "Outer wall | continuous swept travertine entablature";
-      // The cornice is a broad architectural trim; letting it cast a
-      // second full-ellipse shadow is costly and visually redundant.
-      entablature.castShadow = false;
-      entablature.receiveShadow = true;
-      entablature.userData = {
-        type: "continuous swept moulded travertine entablature",
-        construction: "single uninterrupted elliptical sweep with continuous ovolo, fascia, corona and cyma profile; capped only at the surviving-arc ends",
-        profileHeight: 1.30,
-        pathSegments,
-        profileVertices: profileCount,
-        faceSide: side,
-        survivingArcDegrees: survivingArc ?? [0, 360]
-      };
-      group.add(entablature);
     }
   }
 }
