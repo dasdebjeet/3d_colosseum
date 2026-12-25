@@ -409,26 +409,31 @@ function buildRadialPassageThresholds(middleWallGroup, materials, receivingDatum
 
 
 function addNorthernLeftMiddleWallTerminalTriangle(group, materials, rx, ry) {
-  // The middle wall terminates at source angle 375°. Attach the triangle
-  // directly to that terminal end; after the shared 180° parent rotation this
-  // is the left-hand terminal when viewed from the arena.
-  const angle = THREE.MathUtils.degToRad(MIDDLE_WALL_ARC[1]);
-  const frame = new THREE.Vector3(rx * Math.cos(angle), 0, ry * Math.sin(angle));
-  const tangent = new THREE.Vector3(-rx * Math.sin(angle), 0, ry * Math.cos(angle)).normalize();
+  // The final surviving standard arch is centred at 373.5 degrees. Its flat
+  // tangent panel extends to the end face at half of its registered panel span;
+  // 375 degrees is only the surviving-arc filter boundary, not that end face.
+  const axis = THREE.MathUtils.degToRad(MIDDLE_WALL_ARC[1] - WALL_BAY_ANGLE / 2);
+  const tangentRadius = Math.hypot(rx * Math.sin(axis), ry * Math.cos(axis));
+  const panelSpan = tangentRadius * WALL_BAY_ANGLE + 0.10;
+  const tangent = new THREE.Vector3(-rx * Math.sin(axis), 0, ry * Math.cos(axis)).normalize();
   const inward = tangent.clone().cross(new THREE.Vector3(0, 1, 0)).normalize();
-  const opening = getFirstStoreySmallPassageArchProfile(rx, ry, angle, {
+  const panelCentre = new THREE.Vector3(rx * Math.cos(axis), 0, ry * Math.sin(axis));
+  // Match the non-curved arch panel's tangent-plane end exactly, rather than
+  // using the angular filter boundary as an approximate attachment point.
+  const terminalFace = panelCentre.clone().addScaledVector(tangent, panelSpan / 2);
+  const opening = getFirstStoreySmallPassageArchProfile(rx, ry, axis, {
     standardOpeningRatio: 0.64,
     continuousBearingCourse: true
   });
   const halfDoorway = opening.openingWidth / 2;
   const halfDepth = WALL_REGISTER.wallDepth / 2;
-  const baseY = 1.2;
-  const topY = baseY + 12.0;
+  const baseY = 1.0;
+  const topY = 13.0;
 
-  // A solid right-triangular plan footprint keys across the complete terminal
-  // wall thickness; its exposed hypotenuse advances by half a doorway width.
-  const a = frame.clone().addScaledVector(inward, halfDepth);
-  const b = frame.clone().addScaledVector(inward, -halfDepth);
+  // The right-angle edge sits flush across the complete terminal wall
+  // thickness. The third corner advances beyond the wall by half a doorway.
+  const a = terminalFace.clone().addScaledVector(inward, halfDepth);
+  const b = terminalFace.clone().addScaledVector(inward, -halfDepth);
   const c = a.clone().addScaledVector(tangent, halfDoorway);
   const points = [a, b, c];
   const vertices = [];
@@ -456,15 +461,16 @@ function addNorthernLeftMiddleWallTerminalTriangle(group, materials, rx, ry) {
   triangle.userData = {
     type: "integrated northern middle-wall terminal triangle",
     side: "left-hand terminal end of the middle wall when viewed from the arena",
-    sourceAngleDegrees: MIDDLE_WALL_ARC[1],
-    worldAngleDegrees: MIDDLE_WALL_ARC[1] + 180,
-    height: 12.0,
+    sourceAngleDegrees: THREE.MathUtils.radToDeg(axis),
+    worldAngleDegrees: THREE.MathUtils.radToDeg(axis) + 180,
+    panelEndOffset: panelSpan / 2,
+    height: topY - baseY,
     baseY,
     topY,
     width: halfDoorway,
     widthDefinition: "half the registered Storey 1 middle-wall small-doorway clear opening",
     wallDepth: WALL_REGISTER.wallDepth,
-    attachment: "right-angle base touches the exact Storey 1 middle-wall terminal face at source angle 375 degrees; hypotenuse remains exposed beyond the end",
+    attachment: "right-angle base is coplanar with the final Storey 1 arch panel's tangent end face; hypotenuse extends beyond that face",
     southernGeometryChanged: false
   };
   group.add(triangle);
