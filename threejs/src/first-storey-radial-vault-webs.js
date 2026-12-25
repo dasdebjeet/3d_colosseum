@@ -11,7 +11,7 @@ import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometr
 // Every regular one-bay doorway on that northern arc receives a small vault.
 // The three cardinal stair portals occupy three bays each and are handled by
 // the larger doorway-vault template below.
-const NORTHERN_ARC_START = THREE.MathUtils.degToRad(156);
+const NORTHERN_ARC_START = THREE.MathUtils.degToRad(155.25);
 const NORTHERN_ARC_END = THREE.MathUtils.degToRad(384);
 const STAIR_AXES = Object.freeze([
   Math.PI * 0.5,
