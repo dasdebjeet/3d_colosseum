@@ -881,23 +881,11 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     const rim = 0.075;
 
     for (const x of socketXs) {
-      // Projecting travertine socket boss fixed to the upper outer side face.
-      addOrientedBox("Outer attic | projecting velarium side-socket boss", frame, x, socketY,
-        -depth / 2 - 0.43, socketWidth, socketHeight, 0.46, stone);
-      // Dark rectangular mouth on the outward-facing vertical surface.
+      // Keep the functional mast aperture and its recessed tunnel on every
+      // registered socket axis, but reserve projecting stone surrounds for
+      // window bays. Blank ashlar bays must not acquire corbel-like bearings.
       addOrientedBox("Outer attic | outward-facing velarium mast socket opening", frame, x, socketY,
         mouthZ, mouthWidth, mouthHeight, 0.025, recess);
-      // Four raised stone arrises frame the aperture while leaving its centre open.
-      addOrientedBox("Outer attic | velarium socket upper side rim", frame, x, socketY + mouthHeight / 2 + rim / 2,
-        mouthZ - 0.018, mouthWidth + rim * 2, rim, 0.10, trim);
-      addOrientedBox("Outer attic | velarium socket lower side rim", frame, x, socketY - mouthHeight / 2 - rim / 2,
-        mouthZ - 0.018, mouthWidth + rim * 2, rim, 0.10, trim);
-      for (const side of [-1, 1]) {
-        addOrientedBox("Outer attic | velarium socket vertical side jamb", frame,
-          x + side * (mouthWidth / 2 + rim / 2), socketY,
-          mouthZ - 0.018, rim, mouthHeight, 0.10, trim);
-      }
-      // Short dark reveals give the side-facing socket a visible tunnel depth.
       for (const side of [-1, 1]) {
         addOrientedBox("Outer attic | velarium socket inner vertical reveal", frame,
           x + side * (mouthWidth / 2 - 0.012), socketY,
@@ -906,14 +894,28 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
           socketY + side * (mouthHeight / 2 - 0.012),
           wallSide - 0.025, mouthWidth - 0.025, 0.024, 0.24, recess);
       }
-      // A subtle drip hood and projecting sill articulate the socket mouth
-      // without narrowing its clear opening or piercing the coping above.
-      addOrientedBox("Outer attic | velarium socket upper drip hood", frame, x,
-        socketY + mouthHeight / 2 + rim + 0.025,
-        mouthZ - 0.055, mouthWidth + 0.22, 0.055, 0.20, stone);
-      addOrientedBox("Outer attic | velarium socket lower sill course", frame, x,
-        socketY - mouthHeight / 2 - rim - 0.035,
-        mouthZ - 0.075, mouthWidth + 0.24, 0.075, 0.24, trim);
+      if (windowBay) {
+        // Window-bay sockets retain their dressed stone surrounds. Plain
+        // blank bays keep only the flush aperture and its recessed tunnel.
+        addOrientedBox("Outer attic | projecting velarium side-socket boss", frame, x, socketY,
+          -depth / 2 - 0.43, socketWidth, socketHeight, 0.46, stone);
+        addOrientedBox("Outer attic | velarium socket upper side rim", frame, x, socketY + mouthHeight / 2 + rim / 2,
+          mouthZ - 0.018, mouthWidth + rim * 2, rim, 0.10, trim);
+        addOrientedBox("Outer attic | velarium socket lower side rim", frame, x, socketY - mouthHeight / 2 - rim / 2,
+          mouthZ - 0.018, mouthWidth + rim * 2, rim, 0.10, trim);
+        for (const side of [-1, 1]) {
+          addOrientedBox("Outer attic | velarium socket vertical side jamb", frame,
+            x + side * (mouthWidth / 2 + rim / 2), socketY,
+            mouthZ - 0.018, rim, mouthHeight, 0.10, trim);
+        }
+        // A subtle drip hood and projecting sill articulate window-bay sockets.
+        addOrientedBox("Outer attic | velarium socket upper drip hood", frame, x,
+          socketY + mouthHeight / 2 + rim + 0.025,
+          mouthZ - 0.055, mouthWidth + 0.22, 0.055, 0.20, stone);
+        addOrientedBox("Outer attic | velarium socket lower sill course", frame, x,
+          socketY - mouthHeight / 2 - rim - 0.035,
+          mouthZ - 0.075, mouthWidth + 0.24, 0.075, 0.24, trim);
+      }
 
       // Keep the three-part velarium corbel and its bearing courses only at
       // window bays. Plain blank ashlar bays carry no corbel projection.
@@ -972,7 +974,7 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   level.userData.windowBays = windowBayCount;
   level.userData.windowGrouping = "one window bay followed by one blank ashlar bay, repeating continuously across the generated attic wall";
   level.userData.velariumCorbelsPerWindowBay = 3;
-  level.userData.velariumSupportCoverage = "window bays only; blank ashlar bays have no corbel brackets or bearing courses";
+  level.userData.velariumSupportCoverage = "corbel brackets and projecting socket surrounds on window bays only; blank ashlar bays retain flush mast apertures and recessed tunnels, with no bearing-like projections";
   level.userData.velariumSocketsPerBay = 3;
   level.userData.velariumSocketPlacement = "three outward-facing rectangular socket mouths projecting from the upper vertical exterior side face; the horizontal coping remains solid and unperforated";
   level.userData.pilasterOrder = "flat Roman Corinthian pilasters: double acanthus-leaf crown with a central floral finial, seated on the existing continuous projecting plinth course";
