@@ -2867,13 +2867,13 @@ try {
       });
       if (!triangle) throw new Error("Terminal triangle disappeared before integrated capture");
       triangle.visible = true;
-      const centre = triangle.getWorldPosition(new THREE.Vector3());
+      const centre = triangle.getWorldPosition(v.camera.position.clone().set(0, 0, 0));
       v.camera.up.set(0, 1, 0);
       v.camera.fov = 42;
       // A close oblique view includes the triangle, outer-wall face, and the
       // extended middle-to-outer vault ends without framing the whole arena.
-      v.camera.position.copy(centre).add(new THREE.Vector3(34, 27, -38));
-      v.controls.target.copy(centre).add(new THREE.Vector3(-2, 2, 0));
+      v.camera.position.copy(centre).add(centre.clone().set(34, 27, -38));
+      v.controls.target.copy(centre).add(centre.clone().set(-2, 2, 0));
       v.camera.lookAt(v.controls.target);
       v.controls.enabled = false;
       v.renderer.shadowMap.enabled = false;
