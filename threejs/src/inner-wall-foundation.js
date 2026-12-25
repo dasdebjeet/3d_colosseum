@@ -2234,6 +2234,7 @@ export function buildInnerWallFirstStorey(parent, materials, rx, ry, options = {
     bearingCourseArc: options.bearingCourseArc ?? null,
     useStandardArchesAtEntrances: options.useStandardArchesAtEntrances === true,
     excludedStandardArchAxes: options.excludedStandardArchAxes ?? [],
+    fillExcludedStandardArchWithMasonry: options.fillExcludedStandardArchWithMasonry === true,
     upperCourseHeight: options.upperCourseHeight,
     upperCourseOnTop: options.upperCourseOnTop === true
   });
