@@ -57,11 +57,24 @@ viewport.appendChild(renderer.domElement);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = !visualCapture;
-controls.dampingFactor = 0.055;
+controls.dampingFactor = 0.085;
 controls.target.set(0, 18, 0);
 controls.minDistance = 14;
 controls.maxDistance = 800;
 controls.maxPolarAngle = Math.PI * 0.49;
+
+// Keep the full-quality resolution while idle, but reduce only the render
+// resolution during active camera gestures. Geometry, materials, lighting,
+// shadows and antialiasing remain unchanged; full resolution returns as soon
+// as OrbitControls damping settles.
+const idlePixelRatio = Math.min(window.devicePixelRatio || 1, 1.8);
+const gesturePixelRatio = Math.min(idlePixelRatio, viewport.clientWidth < 700 ? 1.0 : 1.25);
+let gestureQualityActive = false;
+function setGestureQuality(active) {
+  if (gestureQualityActive === active) return;
+  gestureQualityActive = active;
+  renderer.setPixelRatio(active ? gesturePixelRatio : idlePixelRatio);
+}
 
 scene.add(new THREE.HemisphereLight(0xf4e7cf, 0x4c4030, 2.0));
 const sun = new THREE.DirectionalLight(0xffe2b4, 3.1);
@@ -1476,7 +1489,11 @@ if (captureParams.has("perf")) {
 function renderFrame() {
   renderFrameId = 0;
   const startedAt = performance.now();
-  controls.update();
+  const cameraStillMoving = controls.update();
+  // Restore the normal full-quality pixel ratio on the first settled frame.
+  if (!cameraStillMoving && gestureQualityActive) {
+    setGestureQuality(false);
+  }
   renderer.render(scene, camera);
   if (perfHud) {
     const elapsed = performance.now() - startedAt;
@@ -1532,7 +1549,10 @@ if(visualCapture){
   // A control change schedules a frame. If damping is active, controls.update()
   // emits another change and schedules the next frame until motion settles.
   controls.addEventListener("change", requestRender);
-  controls.addEventListener("start", requestRender);
+  controls.addEventListener("start", () => {
+    setGestureQuality(true);
+    requestRender();
+  });
   controls.addEventListener("end", requestRender);
   // Scene visibility, section, theme, and toolbar actions all mutate the scene
   // from UI events. Delegate invalidation rather than adding render calls to
