@@ -1,38 +1,28 @@
 {
-  "url": "http://127.0.0.1:5173/",
-  "capturedAt": "2026-12-25T16:09:31.673Z",
+  "url": "http://127.0.0.1:4173/?visual-capture=1&capture-scope=quick",
+  "capturedAt": "2026-12-25T16:27:27.932Z",
   "screenshots": [
     {
-      "file": "146-reference-exterior-overview.png",
-      "description": "Reference view 1: complete exterior and open arena overview",
+      "file": "01-exterior-front.png",
+      "description": "Quick capture: complete northern exterior overview",
       "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
     },
     {
-      "file": "147-reference-high-angle-detail.png",
-      "description": "Reference view 2: high-angle close view across the seating and outer rings",
+      "file": "92-inner-middle-vault-oblique.png",
+      "description": "Quick capture: first-storey inner-to-middle radial vault webs and bearing contact",
       "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
     },
     {
-      "file": "148-reference-interior-oblique.png",
-      "description": "Reference view 3: close oblique view into the open arena and southern structure",
-      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
-    },
-    {
-      "file": "149-reference-southern-terminal.png",
-      "description": "Reference view 4: close-up of the isolated middle wall and southern terminal",
-      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
-    },
-    {
-      "file": "150-reference-southern-terminal-side.png",
-      "description": "Reference view 5: side elevation of the isolated middle-wall southern terminal",
+      "file": "93-middle-outer-vault-oblique.png",
+      "description": "Quick capture: first-storey middle-to-outer radial vault webs and bearing contact",
       "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
     }
   ],
   "errors": [],
   "requestedGroups": [
-    "reference-views"
+    "quick"
   ],
-  "expectedScreenshots": 5,
+  "expectedScreenshots": 3,
   "capture_complete": true,
   "visual_acceptance": "manual screenshot inspection required"
 }
