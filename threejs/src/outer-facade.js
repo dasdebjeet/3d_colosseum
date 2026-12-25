@@ -19,7 +19,7 @@ const SOUTHERN_REMOVED_BAY_COURSE_GAP = [
 // Extend only the three outer-arcade crown bearing courses to the actual
 // tangent end-face planes of their terminal masonry panels. The arc remains
 // open across the southern loss sector; it is not a closed 360-degree ring.
-function getOuterBearingCourseArc(rx, ry, terminalInset = 0, startBayIndex = 37) {
+function getOuterBearingCourseArc(rx, ry, terminalInset = 0, startBayIndex = 37, startBaySpanExtra = 0.12) {
   const panelEndAngle = (bayIndex, side, extra) => {
     const centre = bayIndex * WALL_BAY_ANGLE;
     const tangentRadius = Math.hypot(rx * Math.sin(centre), ry * Math.cos(centre));
@@ -46,7 +46,7 @@ function getOuterBearingCourseArc(rx, ry, terminalInset = 0, startBayIndex = 37)
   };
 
   // Bay 37 is the start terminal; bay 3 is the end terminal after the seam.
-  let start = panelEndAngle(startBayIndex, -1, 0.12);
+  let start = panelEndAngle(startBayIndex, -1, startBaySpanExtra);
   let end = panelEndAngle(3, 1, 0.12) + Math.PI * 2;
   // The moulded cornice profile projects radially beyond the wall face.
   // Pull the upper-storey courses back from both broken terminal ends so
@@ -226,11 +226,9 @@ export function buildOuterFacadeFirstStorey(parent, materials, receivingDatum) {
 export function buildOuterFacadeSecondStorey(parent, materials, receivingDatum) {
   const rx = receivingDatum.rx + 19.5;
   const ry = receivingDatum.ry + 19.5;
-  // Stop the Storey 2 crown course and cornice at its first surviving
-  // wall panel (bay 39), directly above the narrowed triangular return.
-  // Stop the Storey 3 crown course and cornice at its first surviving
-  // wall panel (bay 40), directly above the narrowed triangular return.
-  const bearingCourseArc = getOuterBearingCourseArc(rx, ry, 5.0, 39);
+  // Match the course endpoint to the first open wall panel (bay 39), where
+  // the Storey 2 triangular return attaches; do not extend it into the ruin.
+  const bearingCourseArc = getOuterBearingCourseArc(rx, ry, 0, 38, 0.10);
   const level = new THREE.Group();
   level.name = "Outer wall | monumental second arcade | matching exterior order | north only";
   level.position.y = STOREY_HEIGHT;
@@ -308,9 +306,9 @@ export function buildOuterFacadeSecondStorey(parent, materials, receivingDatum) 
 export function buildOuterFacadeThirdStorey(parent, materials, receivingDatum) {
   const rx = receivingDatum.rx + 19.5;
   const ry = receivingDatum.ry + 19.5;
-  // Omit the first southern-terminal bay (bay 37); begin at the next bay's
-  // actual tangent end plane so the Storey 3 crown courses stop with the wall.
-  const bearingCourseArc = getOuterBearingCourseArc(rx, ry, 5.0, 38);
+  // Match the course endpoint to the first open wall panel (bay 40), where
+  // the Storey 3 triangular return attaches; do not extend it into the ruin.
+  const bearingCourseArc = getOuterBearingCourseArc(rx, ry, 0, 39, 0.10);
   const level = new THREE.Group();
   level.name = "Outer wall | monumental third arcade | matching exterior order | north only";
   level.position.y = STOREY_HEIGHT * 2;
@@ -826,8 +824,9 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   // north ellipse. Tangent-plane boxes leave wedge-shaped daylight seams on a
   // curved wall, even when their ends overlap; a swept mesh has no bay joints.
   const addContinuousCurvedCourse = (name, y, courseHeight, faceOffset, radialDepth, material) => {
-    // Stop all attic top padding at the end of the removed first wall bay.
-    const courseArcStart = Math.max(start, THREE.MathUtils.degToRad(176.25));
+    // The first attic wall panel is centred on bay 41 (180 degrees). End
+    // every swept course at its actual tangent end plane above the return.
+    const courseArcStart = getOuterBearingCourseArc(rx, ry, 0, 40, 0.12)[0];
     const intervals = [[courseArcStart, end]]
       .filter(([a, b]) => b - a > 1e-5);
     for (const [courseStart, courseEnd] of intervals) {
