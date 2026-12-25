@@ -408,6 +408,68 @@ function buildRadialPassageThresholds(middleWallGroup, materials, receivingDatum
 
 
 
+function addNorthernLeftMiddleWallTerminalTriangle(group, materials, rx, ry) {
+  // Source 315° becomes the left-hand, north-facing wall section after
+  // the shared 180° outerFacade rotation (world angle 135°; viewed from arena).
+  // Do not use source 375° here: that transforms onto the southern side.
+  const angle = THREE.MathUtils.degToRad(315);
+  const frame = new THREE.Vector3(rx * Math.cos(angle), 0, ry * Math.sin(angle));
+  const tangent = new THREE.Vector3(-rx * Math.sin(angle), 0, ry * Math.cos(angle)).normalize();
+  const inward = tangent.clone().cross(new THREE.Vector3(0, 1, 0)).normalize();
+  const opening = getFirstStoreySmallPassageArchProfile(rx, ry, angle, {
+    standardOpeningRatio: 0.64,
+    continuousBearingCourse: true
+  });
+  const halfDoorway = opening.openingWidth / 2;
+  const halfDepth = WALL_REGISTER.wallDepth / 2;
+  const baseY = 1.2;
+  const topY = baseY + 12.0;
+
+  // A solid right-triangular plan footprint keys across the complete terminal
+  // wall thickness; its exposed hypotenuse advances by half a doorway width.
+  const a = frame.clone().addScaledVector(inward, halfDepth);
+  const b = frame.clone().addScaledVector(inward, -halfDepth);
+  const c = a.clone().addScaledVector(tangent, halfDoorway);
+  const points = [a, b, c];
+  const vertices = [];
+  for (const y of [baseY, topY]) {
+    for (const point of points) vertices.push(point.x, y, point.z);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
+  geometry.setIndex([
+    0, 2, 1, 3, 4, 5,
+    0, 1, 4, 0, 4, 3,
+    1, 2, 5, 1, 5, 4,
+    2, 0, 3, 2, 3, 5
+  ]);
+  geometry.computeVertexNormals();
+  geometry.computeBoundingBox();
+  geometry.computeBoundingSphere();
+
+  const material = materials.tufa.clone();
+  material.side = THREE.DoubleSide;
+  const triangle = new THREE.Mesh(geometry, material);
+  triangle.name = "Middle wall | northern left-side section | full-height right-angled triangular masonry";
+  triangle.castShadow = true;
+  triangle.receiveShadow = true;
+  triangle.userData = {
+    type: "integrated northern middle-wall terminal triangle",
+    side: "left-hand north-facing section when viewed from the arena",
+    sourceAngleDegrees: 315,
+    worldAngleDegrees: 135,
+    height: 12.0,
+    baseY,
+    topY,
+    width: halfDoorway,
+    widthDefinition: "half the registered Storey 1 middle-wall small-doorway clear opening",
+    wallDepth: WALL_REGISTER.wallDepth,
+    attachment: "right-angle base keys directly across the middle-wall terminal end; hypotenuse remains exposed",
+    southernGeometryChanged: false
+  };
+  group.add(triangle);
+}
+
 export function buildIntermediateArcade(parent, materials, receivingDatum) {
   const group = new THREE.Group();
   group.name = "Middle wall | independent first-storey circulation arcade";
@@ -502,6 +564,7 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
   // while the central pier core remains continuous. Its four cardinal
   // portals stay aligned; the southern 141 degrees remain collapsed.
   buildRadialPassageThresholds(group, materials, receivingDatum);
+  addNorthernLeftMiddleWallTerminalTriangle(group, materials, rx, ry);
   wall.userData.role = "intermediate structural and circulation wall";
   wall.userData.openingCharacter = "broad through-arches with full-depth springers and load-bearing jamb piers";
   wall.userData.materialHierarchy = "light grey dressed-stone supports, mid-grey ashlar wall fields, darker grey archivolts with textured stone relief";
