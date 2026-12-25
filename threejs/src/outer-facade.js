@@ -89,12 +89,12 @@ function addOuterFirstStoreyTerminalTriangle(wall, materials, rx, ry, storey = 1
     bounds.min.x, 0, (bounds.min.z + bounds.max.z) / 2
   ).applyQuaternion(wallPanel.quaternion).add(wallPanel.position);
 
-  // All four terminal returns use the attic's full first-bay width. The attic
-  // bay register starts at 180 degrees and uses the same 4.5-degree module
-  // plus its 0.12 m masonry overlap.
+  // All four terminal returns share one width: half of the attic's first-bay
+  // width. The attic bay register starts at 180 degrees and uses the same
+  // 4.5-degree module plus its 0.12 m masonry overlap.
   const atticBayTangentRadius = Math.hypot(rx * Math.sin(Math.PI), ry * Math.cos(Math.PI));
   const atticReferenceWidth = atticBayTangentRadius * WALL_BAY_ANGLE + 0.12;
-  const triangleWidth = sharedWidth ?? atticReferenceWidth;
+  const triangleWidth = (sharedWidth ?? atticReferenceWidth) * 0.5;
   const triangleDepth = WALL_REGISTER.wallDepth;
   const halfDepth = triangleDepth / 2;
   const baseY = wallPanel.userData.baseY ?? 1.0;
