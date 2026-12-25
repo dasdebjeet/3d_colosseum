@@ -261,6 +261,7 @@ export function buildOuterFacadeSecondStorey(parent, materials, receivingDatum) 
     fillExcludedStandardArchWithMasonry: true,
     disableEntranceTransferCorbels: true,
     bearingCourseExcludedArc: SOUTHERN_REMOVED_BAY_COURSE_GAP,
+    suppressUpperStringcourse: true,
     storeyLabel: "outer-second-storey",
     bearingCourseArc
   });
@@ -326,6 +327,7 @@ export function buildOuterFacadeThirdStorey(parent, materials, receivingDatum) {
     excludedStandardArchAxes: [SOUTHERN_REMOVED_BAY_AXIS],
     bearingCourseExcludedArc: SOUTHERN_REMOVED_BAY_COURSE_GAP,
     disableEntranceTransferCorbels: true,
+    suppressUpperStringcourse: true,
     storeyLabel: "outer-third-storey",
     bearingCourseArc
   });
