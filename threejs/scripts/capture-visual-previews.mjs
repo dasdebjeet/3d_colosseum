@@ -2884,6 +2884,29 @@ try {
     await desktop.waitForTimeout(400);
     await capture(desktop, "141-southern-terminal-triangle-integrated",
       "Southern terminal triangle shown beyond the outer wall in context with the outer-wall terminal end and extended vault bearings");
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      const root = v.middleOuterCrossVault;
+      let triangle = null;
+      root.traverse(object => {
+        if (object.name === "Storey 1 | beyond outer wall terminal end | right-angled triangle") triangle = object;
+      });
+      if (!triangle) throw new Error("Terminal triangle missing for top-down verification");
+      const centre = triangle.getWorldPosition(v.camera.position.clone().set(0, 0, 0));
+      // Plan view exposes radial ordering: inner wall, middle wall, outer
+      // wall, extended vault ends, then the terminal triangle.
+      v.camera.up.set(0, 0, -1);
+      v.camera.position.copy(centre).add(centre.clone().set(0, 78, 0));
+      v.controls.target.copy(centre);
+      v.camera.lookAt(centre);
+      v.camera.fov = 34;
+      v.camera.updateProjectionMatrix();
+      v.controls.update();
+      v.controls.dispatchEvent({ type: "change" });
+    });
+    await desktop.waitForTimeout(400);
+    await capture(desktop, "142-southern-terminal-triangle-plan",
+      "Top-down plan view checking the triangle's position relative to the outer wall and extended cross-vault terminal ends");
     console.log("Completed dedicated southern terminal-triangle captures");
   }
 
