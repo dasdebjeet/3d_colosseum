@@ -51,6 +51,82 @@ function annularFooting(group, rx, ry, depth, y0, y1, material) {
   return footing;
 }
 
+
+function buildContinuousMiddleWallHaunch(group, rx, ry, wallDepth, material) {
+  // A small triangular masonry haunch keys into the outer face of the
+  // northern middle wall and bears on the finished outer-corridor paving.
+  // Sweep the same section along the wall's registered surviving arc so it
+  // reads as one continuous wall-base transition, not as separate buttresses.
+  const start = THREE.MathUtils.degToRad(MIDDLE_WALL_ARC[0]);
+  const end = THREE.MathUtils.degToRad(MIDDLE_WALL_ARC[1]);
+  const baseY = 1.08;
+  const rise = 0.72;
+  const projection = 0.72;
+  const wallOverlap = 0.03;
+  const averageRadius = (rx + ry) * 0.5;
+  const segments = Math.ceil((end - start) * averageRadius / 0.5);
+  const vertices = [];
+  const indices = [];
+
+  for (let i = 0; i <= segments; i++) {
+    const angle = start + (end - start) * i / segments;
+    const normal = new THREE.Vector3(
+      Math.cos(angle) / rx, 0, Math.sin(angle) / ry
+    ).normalize();
+    const centre = new THREE.Vector3(
+      rx * Math.cos(angle), baseY, ry * Math.sin(angle)
+    );
+    const wallFace = centre.clone().addScaledVector(normal, wallDepth / 2 - wallOverlap);
+    const toe = wallFace.clone().addScaledVector(normal, projection);
+    const crown = wallFace.clone();
+    crown.y += rise;
+    vertices.push(
+      wallFace.x, wallFace.y, wallFace.z,
+      toe.x, toe.y, toe.z,
+      crown.x, crown.y, crown.z
+    );
+  }
+
+  const quad = (a, b, c, d) => indices.push(a, b, c, a, c, d);
+  for (let i = 0; i < segments; i++) {
+    const a = i * 3;
+    const b = (i + 1) * 3;
+    // Horizontal bearing face, exposed sloping face and wall-keyed vertical face.
+    quad(a, b, b + 1, a + 1);
+    quad(a + 1, b + 1, b + 2, a + 2);
+    quad(a + 2, b + 2, b, a);
+  }
+  // Close the two ends of the swept masonry at the registered arc limits.
+  indices.push(0, 1, 2);
+  const last = segments * 3;
+  indices.push(last, last + 2, last + 1);
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  geometry.computeBoundingSphere();
+
+  const haunchMaterial = material.clone();
+  haunchMaterial.side = THREE.DoubleSide;
+  haunchMaterial.roughness = 0.96;
+  const haunch = new THREE.Mesh(geometry, haunchMaterial);
+  haunch.name = "Middle wall | continuous northern outer-face triangular base haunch";
+  haunch.castShadow = true;
+  haunch.receiveShadow = true;
+  haunch.userData = {
+    type: "continuous triangular masonry wall-base haunch",
+    side: "outer-corridor face only",
+    survivingArcDegrees: MIDDLE_WALL_ARC,
+    baseY,
+    rise,
+    outwardProjection: projection,
+    construction: "one swept triangular section keyed 30 mm into the middle-wall face and bearing on the outer-corridor paving; southern sector excluded"
+  };
+  group.add(haunch);
+  return haunch;
+}
+
 function annularCorridorFloor(group, name, outerRx, outerRy, innerRx, innerRy, material, verticalOffset = 0, survivingArc = SURVIVING_ARC) {
   // The corridor paving follows the selected surviving arc
   // and meets the matching wall footprint. Its upper face meets the first-storey bearing
@@ -419,6 +495,7 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
     columnLabel: "Middle wall",
     storeyLabel: "middle-circulation-first-storey"
   });
+  buildContinuousMiddleWallHaunch(group, rx, ry, wallDepth, footingMaterial);
   // This is an independent circulation arcade: broader openings than the
   // outer façade, substantial half-bay piers, darker tufa wall fields and
   // brick archivolts. Paired engaged shafts face both annular corridors,
