@@ -241,7 +241,22 @@ export function buildOuterFacadeSecondStorey(parent, materials, receivingDatum) 
     storeyLabel: "outer-second-storey",
     bearingCourseArc
   });
+  // Use the excluded bay's panel only as a geometric datum for the
+  // triangular return. The triangle replaces the doorway; do not leave a
+  // rectangular solid-masonry infill behind it.
   addOuterFirstStoreyTerminalTriangle(arcade, materials, rx, ry, 2);
+  const terminalBay = Math.ceil(SURVIVING_ARC[0] / THREE.MathUtils.radToDeg(WALL_BAY_ANGLE));
+  const terminalBayIndex = THREE.MathUtils.euclideanModulo(terminalBay, WALL_REGISTER.bays);
+  const temporaryInfill = arcade.children.find(child =>
+    child.userData.openingFilledWithMasonry === true &&
+    child.name.endsWith(`bay ${terminalBayIndex + 1}`)
+  );
+  if (!temporaryInfill) {
+    throw new Error(`Missing temporary Storey 2 terminal infill for bay ${terminalBayIndex + 1}.`);
+  }
+  arcade.remove(temporaryInfill);
+  temporaryInfill.geometry?.dispose();
+  temporaryInfill.material?.dispose();
   arcade.userData.stage = "storey 2";
   arcade.userData.southernStartReturn = "one curved Storey 2 right-angled triangular return at the same start terminal as Storey 1";
   arcade.userData.architecturalOrder = "matches outer first-storey Tuscan/Doric engaged-pier treatment";
