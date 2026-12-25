@@ -262,8 +262,7 @@ export function buildOuterFacadeSecondStorey(parent, materials, receivingDatum) 
     disableEntranceTransferCorbels: true,
     bearingCourseExcludedArc: SOUTHERN_REMOVED_BAY_COURSE_GAP,
     corniceProjectionReduction: 0.20,
-    bearingCourseProjectionReduction: 0.10,
-    suppressUpperStringcourse: true,
+    bearingCourseProjectionReduction: 0.20,
     storeyLabel: "outer-second-storey",
     bearingCourseArc
   });
@@ -329,9 +328,8 @@ export function buildOuterFacadeThirdStorey(parent, materials, receivingDatum) {
     excludedStandardArchAxes: [SOUTHERN_REMOVED_BAY_AXIS],
     bearingCourseExcludedArc: SOUTHERN_REMOVED_BAY_COURSE_GAP,
     corniceProjectionReduction: 0.20,
-    bearingCourseProjectionReduction: 0.10,
+    bearingCourseProjectionReduction: 0.20,
     disableEntranceTransferCorbels: true,
-    suppressUpperStringcourse: true,
     storeyLabel: "outer-third-storey",
     bearingCourseArc
   });
