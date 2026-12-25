@@ -409,10 +409,10 @@ function buildRadialPassageThresholds(middleWallGroup, materials, receivingDatum
 
 
 function addNorthernLeftMiddleWallTerminalTriangle(group, materials, rx, ry) {
-  // Source 315° becomes the left-hand, north-facing wall section after
-  // the shared 180° outerFacade rotation (world angle 135°; viewed from arena).
-  // Do not use source 375° here: that transforms onto the southern side.
-  const angle = THREE.MathUtils.degToRad(315);
+  // The middle wall terminates at source angle 375°. Attach the triangle
+  // directly to that terminal end; after the shared 180° parent rotation this
+  // is the left-hand terminal when viewed from the arena.
+  const angle = THREE.MathUtils.degToRad(MIDDLE_WALL_ARC[1]);
   const frame = new THREE.Vector3(rx * Math.cos(angle), 0, ry * Math.sin(angle));
   const tangent = new THREE.Vector3(-rx * Math.sin(angle), 0, ry * Math.cos(angle)).normalize();
   const inward = tangent.clone().cross(new THREE.Vector3(0, 1, 0)).normalize();
@@ -455,16 +455,16 @@ function addNorthernLeftMiddleWallTerminalTriangle(group, materials, rx, ry) {
   triangle.receiveShadow = true;
   triangle.userData = {
     type: "integrated northern middle-wall terminal triangle",
-    side: "left-hand north-facing section when viewed from the arena",
-    sourceAngleDegrees: 315,
-    worldAngleDegrees: 135,
+    side: "left-hand terminal end of the middle wall when viewed from the arena",
+    sourceAngleDegrees: MIDDLE_WALL_ARC[1],
+    worldAngleDegrees: MIDDLE_WALL_ARC[1] + 180,
     height: 12.0,
     baseY,
     topY,
     width: halfDoorway,
     widthDefinition: "half the registered Storey 1 middle-wall small-doorway clear opening",
     wallDepth: WALL_REGISTER.wallDepth,
-    attachment: "right-angle base keys directly across the middle-wall terminal end; hypotenuse remains exposed",
+    attachment: "right-angle base touches the exact Storey 1 middle-wall terminal face at source angle 375 degrees; hypotenuse remains exposed beyond the end",
     southernGeometryChanged: false
   };
   group.add(triangle);
