@@ -46,11 +46,10 @@ function getOuterBearingCourseArc(rx, ry) {
 
 
 /**
- * Add the small right-angled return at the beginning of the southern
- * Storey 1 outer arcade. It mirrors the middle-wall start return: the first
- * section keys flush to the terminal arch panel and the triangular base
- * follows the outer-wall ellipse into the collapsed sector. Upper storeys
- * are deliberately not extended.
+ * Add a right-angled return at the beginning of the southern outer arcade.
+ * It mirrors the middle-wall start return: the first section keys flush to
+ * the terminal panel and the triangular base follows the outer-wall ellipse
+ * into the collapsed sector. The caller selects the storey.
  */
 function addOuterFirstStoreyTerminalTriangle(wall, materials, rx, ry, storey = 1) {
   const degreesPerBay = THREE.MathUtils.radToDeg(WALL_BAY_ANGLE);
@@ -157,7 +156,7 @@ function addOuterFirstStoreyTerminalTriangle(wall, materials, rx, ry, storey = 1
   triangle.castShadow = true;
   triangle.receiveShadow = true;
   triangle.userData = {
-    type: "integrated Storey 1 right-angled triangular wall return",
+    type: `integrated Storey ${storey} right-angled triangular wall return`,
     side: "beginning of the southern outer-wall arc",
     storey,
     sourceAngleDegrees: THREE.MathUtils.radToDeg(baseAngle),
@@ -165,10 +164,10 @@ function addOuterFirstStoreyTerminalTriangle(wall, materials, rx, ry, storey = 1
     baseY,
     topY,
     width: triangleWidth,
-    widthDefinition: "matches the registered Storey 1 outer-wall small-doorway clear opening",
+    widthDefinition: "matches the registered outer-wall small-doorway clear opening",
     wallDepth: triangleDepth,
     profile: "vertical wall leg, horizontal curved base and sloped hypotenuse",
-    attachment: "first section is flush with the actual first Storey 1 outer-arcade panel end face; curved base follows the outer-wall ellipse into the southern loss sector",
+    attachment: `first section is flush with the actual Storey ${storey} outer-arcade panel end face; curved base follows the outer-wall ellipse into the southern loss sector`,
     upperStoreysChanged: false
   };
   wall.add(triangle);
