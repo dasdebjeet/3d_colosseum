@@ -1,0 +1,28 @@
+{
+  "url": "http://127.0.0.1:4173/?visual-capture=1&capture-scope=quick",
+  "capturedAt": "2026-12-25T18:44:00.288Z",
+  "screenshots": [
+    {
+      "file": "01-exterior-front.png",
+      "description": "Quick capture: complete northern exterior overview",
+      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
+    },
+    {
+      "file": "92-inner-middle-vault-oblique.png",
+      "description": "Quick capture: first-storey inner-to-middle radial vault webs and bearing contact",
+      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
+    },
+    {
+      "file": "93-middle-outer-vault-oblique.png",
+      "description": "Quick capture: first-storey middle-to-outer radial vault webs and bearing contact",
+      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
+    }
+  ],
+  "errors": [],
+  "requestedGroups": [
+    "quick"
+  ],
+  "expectedScreenshots": 3,
+  "capture_complete": true,
+  "visual_acceptance": "manual screenshot inspection required"
+}
