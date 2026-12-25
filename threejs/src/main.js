@@ -949,6 +949,9 @@ async function yieldBuildStage(message) {
   scene.traverse(object => {
     if (object.isMesh) object.frustumCulled = false;
   });
+  // The shadow map is cached during interaction, so refresh it as each
+  // architectural build stage adds new shadow-casting geometry.
+  renderer.shadowMap.needsUpdate = true;
   renderer.render(scene, camera);
   await new Promise(resolve => requestAnimationFrame(resolve));
 }
