@@ -1,7 +1,107 @@
 {
   "url": "http://127.0.0.1:4173/?visual-capture=1",
-  "capturedAt": "2026-12-25T16:34:05.993Z",
+  "capturedAt": "2026-12-25T16:58:52.458Z",
   "screenshots": [
+    {
+      "file": "46-outer-wall-north.png",
+      "description": "Isolated outer wall capture · north view",
+      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
+    },
+    {
+      "file": "47-outer-wall-north-east.png",
+      "description": "Isolated outer wall capture · north east view",
+      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
+    },
+    {
+      "file": "48-outer-wall-east.png",
+      "description": "Isolated outer wall capture · east view",
+      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
+    },
+    {
+      "file": "49-outer-wall-south-east.png",
+      "description": "Isolated outer wall capture · south east view",
+      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
+    },
+    {
+      "file": "50-outer-wall-south.png",
+      "description": "Isolated outer wall capture · south view",
+      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
+    },
+    {
+      "file": "51-outer-wall-south-west.png",
+      "description": "Isolated outer wall capture · south west view",
+      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
+    },
+    {
+      "file": "52-outer-wall-west.png",
+      "description": "Isolated outer wall capture · west view",
+      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
+    },
+    {
+      "file": "53-outer-wall-north-west.png",
+      "description": "Isolated outer wall capture · north west view",
+      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
+    },
+    {
+      "file": "54-outer-wall-aerial.png",
+      "description": "Isolated outer wall capture · aerial view",
+      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
+    },
+    {
+      "file": "55-outer-wall-low.png",
+      "description": "Isolated outer wall capture · low view",
+      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
+    },
+    {
+      "file": "56-outer-wall-top.png",
+      "description": "Isolated outer wall capture · top view",
+      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
+    },
+    {
+      "file": "82-outer-wall-pier-bases-north.png",
+      "description": "Close north-east elevation of the isolated outer wall stepped pier plinths",
+      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
+    },
+    {
+      "file": "83-outer-wall-pier-base-oblique.png",
+      "description": "Oblique close-up of the outer wall pier base transition from plinth to shaft",
+      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
+    },
+    {
+      "file": "84-outer-wall-pier-base-ground-closeup.png",
+      "description": "Ground-level close-up verifying the outer pier shaft and engaged column bases meet the stepped plinth with no visible gap",
+      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
+    },
+    {
+      "file": "85-outer-wall-full-pier-plinth-front.png",
+      "description": "Wider straight-on ground-level view showing the full outer structural pier, its engaged column, and the complete stepped plinth connection",
+      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
+    },
+    {
+      "file": "86-outer-wall-pier-plinth-side-junction.png",
+      "description": "Side elevation close-up checking the masonry pier shaft overlaps the top plinth course without a gap",
+      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
+    },
+    {
+      "file": "87-outer-wall-pier-plinth-oblique-junction.png",
+      "description": "Oblique detail verifying the wider four-course travertine plinth remains visible around the full structural pier and engaged column",
+      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
+    },
+    {
+      "file": "88-fourth-storey-attic-north.png",
+      "description": "North elevation of the new solid fourth-storey attic above the three exterior arcades",
+      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
+    },
+    {
+      "file": "89-fourth-storey-attic-oblique.png",
+      "description": "North-east oblique close-up of the solid attic, flat pilasters, alternating rectangular windows and shield panels",
+      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
+    },
+    {
+      "file": "90-fourth-storey-attic-cornice.png",
+      "description": "Close-up of the attic projecting cornice and regularly spaced velarium mast sockets",
+      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
+    },
     {
       "file": "146-reference-exterior-overview.png",
       "description": "Reference view 1: complete exterior and open arena overview",
@@ -30,9 +130,10 @@
   ],
   "errors": [],
   "requestedGroups": [
-    "reference-views"
+    "reference-views",
+    "outer-wall"
   ],
-  "expectedScreenshots": 5,
+  "expectedScreenshots": 25,
   "capture_complete": true,
   "visual_acceptance": "manual screenshot inspection required"
 }
