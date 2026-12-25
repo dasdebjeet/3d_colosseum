@@ -2836,19 +2836,49 @@ try {
         object.visible = true;
         for (const child of object.children) restore(child);
       };
+      const hideTree = object => {
+        if (!object) return;
+        object.visible = false;
+      };
+      // Restore the vault assembly, then show the actual receiving walls in
+      // the same frame. The previous capture hid both walls, so it could not
+      // prove whether the triangle was beyond the outer-wall terminal end.
       restore(root);
+      for (const group of [v.seating, v.innerWall, v.arena, v.podium,
+        v.hypogeum, v.groundMesh, v.caveaCourses, v.caveaAisles,
+        v.radialSupports, v.southernInterior]) hideTree(group);
+      if (v.structural) v.structural.visible = true;
+      if (v.structuralVaults) v.structuralVaults.visible = false;
+      root.visible = true;
+      if (v.architecture) v.architecture.visible = true;
+      if (v.outerFacade) {
+        v.outerFacade.visible = true;
+        restore(v.outerFacade);
+        // Keep only the two wall systems needed to judge the terminal join.
+        for (const child of v.outerFacade.children) {
+          child.visible = child === v.outerWall || child === v.middleWall;
+        }
+      }
+      if (v.outerWall) { v.outerWall.visible = true; restore(v.outerWall); }
+      if (v.middleWall) { v.middleWall.visible = true; restore(v.middleWall); }
       let triangle = null;
       root.traverse(object => {
         if (object.name === "Storey 1 | beyond outer wall terminal end | right-angled triangle") triangle = object;
       });
-      if (triangle) triangle.visible = true;
-      const centre = triangle.getWorldPosition(v.camera.position.clone().set(0, 0, 0));
-      const radius = triangle.geometry.boundingSphere?.radius || 3;
-      v.camera.position.copy(centre).add(centre.clone().set(12, Math.max(4, radius * 0.65), -18));
-      v.controls.target.copy(centre);
-      v.camera.lookAt(centre);
-      v.controls.update();
+      if (!triangle) throw new Error("Terminal triangle disappeared before integrated capture");
+      triangle.visible = true;
+      const centre = triangle.getWorldPosition(new THREE.Vector3());
+      v.camera.up.set(0, 1, 0);
+      v.camera.fov = 42;
+      // A close oblique view includes the triangle, outer-wall face, and the
+      // extended middle-to-outer vault ends without framing the whole arena.
+      v.camera.position.copy(centre).add(new THREE.Vector3(34, 27, -38));
+      v.controls.target.copy(centre).add(new THREE.Vector3(-2, 2, 0));
+      v.camera.lookAt(v.controls.target);
+      v.controls.enabled = false;
+      v.renderer.shadowMap.enabled = false;
       v.camera.updateProjectionMatrix();
+      v.controls.update();
       v.controls.dispatchEvent({ type: "change" });
     });
     await desktop.waitForTimeout(400);
