@@ -2233,7 +2233,6 @@ export function buildInnerWallFirstStorey(parent, materials, rx, ry, options = {
     cardinalEntranceProfile: options.cardinalEntranceProfile,
     profiledOuterFace: options.materialStyle === "outer-facade",
     profiledBothFaces: options.materialStyle === "middle-wall",
-    suppressUpperStringcourse: options.suppressUpperStringcourse === true,
     springerReveal: options.springerReveal,
     terminalBayIndex: options.terminalBayIndex,
     terminalBaySpanExtra: options.terminalBaySpanExtra,
