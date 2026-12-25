@@ -1967,7 +1967,11 @@ try {
   }
 
   const hasNonOuterCaptureGroups = fullCapture || requestedGroups.some(group => group !== "outer-wall");
-  if (hasNonOuterCaptureGroups) {
+  // The broad toolbar/arena acceptance suite below requires the full scene.
+  // Focused quick captures (including cross-vaults) intentionally omit the
+  // arena, podium and hypogeum; their dedicated capture groups have already
+  // run above, so do not execute unrelated full-scene checks here.
+  if (hasNonOuterCaptureGroups && (fullCapture || requestedGroups.includes("arena"))) {
   // Dedicated arena-interior visibility control: verify it exposes the
   // hypogeum without changing the current camera viewpoint.
   const beforeInteriorState = await desktop.evaluate(() => ({
