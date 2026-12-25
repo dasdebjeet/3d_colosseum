@@ -1485,6 +1485,18 @@ function resize(){
   requestRender();
 }
 new ResizeObserver(resize).observe(viewport);resize();
+// Compile the full-quality material/shader variants before handing interaction
+// to the user. Parallel shader compilation avoids first-orbit hitching on
+// devices that expose KHR_parallel_shader_compile; the scene itself is unchanged.
+if (!visualCapture && typeof renderer.compileAsync === "function") {
+  loading.textContent = "Preparing full-quality stone materials and lighting…";
+  status.textContent = "Preparing full-quality shaders…";
+  try {
+    await renderer.compileAsync(scene, camera);
+  } catch (error) {
+    console.warn("Asynchronous shader preparation was unavailable; rendering will compile on demand.", error);
+  }
+}
 loading.remove();
 status.textContent="Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress";
 if(visualCapture){
