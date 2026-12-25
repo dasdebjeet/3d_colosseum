@@ -1575,6 +1575,36 @@ function makeOpenArchPanel(group, material, brickMaterial, impostMaterial, rx, r
   return panel;
 }
 
+function makeSolidStandardPanel(group, material, rx, ry, angle, span, openingWidth, label) {
+  const shape = new THREE.Shape();
+  shape.moveTo(-span / 2, 0);
+  shape.lineTo(-span / 2, STORY_TOP - PANEL_BOTTOM);
+  shape.lineTo(span / 2, STORY_TOP - PANEL_BOTTOM);
+  shape.lineTo(span / 2, 0);
+  shape.closePath();
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: WALL_DEPTH,
+    bevelEnabled: false,
+    steps: 1
+  });
+  geometry.computeVertexNormals();
+  const panel = new THREE.Mesh(geometry, material);
+  panel.name = label;
+  orientOnEllipse(panel, ellipseFrame(rx, ry, angle), WALL_DEPTH);
+  panel.position.y = PANEL_BOTTOM;
+  panel.castShadow = true;
+  panel.receiveShadow = true;
+  panel.userData = {
+    type: "first-storey open arcade panel",
+    openingWidth,
+    baseY: PANEL_BOTTOM,
+    topY: STORY_TOP,
+    openingFilledWithMasonry: true
+  };
+  group.add(panel);
+  return panel;
+}
+
 function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
   const useStandardArchesAtEntrances = options.useStandardArchesAtEntrances === true;
   const archivoltMaterial = options.archivoltMaterial ?? materials.brick;
@@ -1598,9 +1628,9 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
     if (options.survivingArc && !isWithinSurvivingArc(angle, options.survivingArc)) continue;
     // A removed radial-vault bay must not retain a matching middle-wall arch.
     // The exclusion is opt-in so every other wall/storey keeps its register.
-    if (options.excludedStandardArchAxes?.some(axis =>
+    const isExcludedArch = options.excludedStandardArchAxes?.some(axis =>
       Math.abs(THREE.MathUtils.euclideanModulo(angle - axis + Math.PI, Math.PI * 2) - Math.PI) < 1e-6
-    )) continue;
+    );
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
     // A small positive overlap closes seams caused by tangent-oriented
     // panels following an ellipse rather than a perfect circle.
@@ -1613,6 +1643,14 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
     const bayTufa = materials.tufa.clone();
     const bayTone = 0.965 + ((bay * 7 + 2) % 9) * 0.009;
     bayTufa.color.multiplyScalar(bayTone);
+    if (isExcludedArch && options.fillExcludedStandardArchWithMasonry === true) {
+      makeSolidStandardPanel(
+        group, bayTufa, rx, ry, angle, span, openingWidth,
+        `Inner wall base | first storey | solid masonry infill | bay ${bay + 1}`
+      );
+      continue;
+    }
+    if (isExcludedArch) continue;
     makeOpenArchPanel(
       group, bayTufa, archivoltMaterial, materials.pale, rx, ry, angle, span, openingWidth,
       STANDARD_SPRING, STANDARD_RISE + ARCH_OPENING_EXPANSION,
