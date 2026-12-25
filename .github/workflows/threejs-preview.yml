@@ -54,6 +54,10 @@ jobs:
               echo "capture_groups=reference-views,outer-wall" >> "$GITHUB_OUTPUT"
               echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
               echo "Outer-facade push: run reference views plus focused outer-wall inspection."
+            elif grep -q "^threejs/src/inner-wall-foundation.js$" <<< "$changed"; then
+              echo "capture_groups=reference-views,outer-wall" >> "$GITHUB_OUTPUT"
+              echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
+              echo "Shared wall-foundation push: run reference views plus focused outer-wall inspection."
             elif grep -Eq "^(threejs/scripts/capture-visual-previews.mjs|\\.github/workflows/threejs-preview\\.yml)$" <<< "$changed"; then
               echo "capture_groups=reference-views" >> "$GITHUB_OUTPUT"
               echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
