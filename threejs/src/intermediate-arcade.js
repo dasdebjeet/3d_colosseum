@@ -8,7 +8,7 @@ import { getFirstStoreyCardinalEntranceArchProfile, getFirstStoreySmallPassageAr
 // and 162°. The shared parent rotation places this 219° arc toward project
 // north; the unfinished 141° southern sector remains open.
 const SURVIVING_ARC = Object.freeze([165, 375]);
-const MIDDLE_WALL_ARC = Object.freeze([156, 375]);
+const MIDDLE_WALL_ARC = Object.freeze([155.25, 375]);
 
 function annularFooting(group, rx, ry, depth, y0, y1, material) {
   const segments = 640;
