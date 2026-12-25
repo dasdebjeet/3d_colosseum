@@ -1687,21 +1687,23 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
     );
   }
 
-  buildUpperStringcourse(
-    group,
-    options.upperCourseMaterial ?? materials.pale,
-    rx,
-    ry,
-    options.upperCourseHeight ?? CROWN_COURSE_HEIGHT,
-    options.upperCourseOnTop === true,
-    options.storeyLabel ?? "first-storey",
-    options.upperCourseArc ?? options.survivingArc ?? null,
-    options.profiledOuterFace === true,
-    options.profiledBothFaces === true,
-    options.continuousBearingCourse === true,
-    options.bearingCourseArc ?? null,
-    options.bearingCourseExcludedArc ?? null
-  );
+  if (options.suppressUpperStringcourse !== true) {
+    buildUpperStringcourse(
+      group,
+      options.upperCourseMaterial ?? materials.pale,
+      rx,
+      ry,
+      options.upperCourseHeight ?? CROWN_COURSE_HEIGHT,
+      options.upperCourseOnTop === true,
+      options.storeyLabel ?? "first-storey",
+      options.upperCourseArc ?? options.survivingArc ?? null,
+      options.profiledOuterFace === true,
+      options.profiledBothFaces === true,
+      options.continuousBearingCourse === true,
+      options.bearingCourseArc ?? null,
+      options.bearingCourseExcludedArc ?? null
+    );
+  }
 }
 
 
