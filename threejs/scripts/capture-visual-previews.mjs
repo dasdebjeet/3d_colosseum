@@ -420,76 +420,7 @@ try {
     await capture(desktop, "01-exterior-front", "Full-HD viewport exterior camera, desktop");
   }
 
-  if (requestedGroups.includes("southern-triangle")) {
-    console.log("Running dedicated southern terminal-triangle captures");
-    await desktop.evaluate(() => {
-      const v = window.__colosseumVisualCapture;
-      const root = v.middleOuterCrossVault;
-      if (!root) throw new Error("Radial vault group is unavailable in visual capture API");
-      let triangle = null;
-      root.traverse(object => {
-        if (object.name === "Storey 1 | inner-to-middle passage | third piece after the two new vaults | right-angled triangle") {
-          triangle = object;
-        }
-      });
-      if (!triangle) throw new Error("Southern terminal first-storey triangle was not found in the built scene");
-      v.seating.visible = false;
-      v.innerWall.visible = false;
-      v.middleWall.visible = false;
-      v.outerWall.visible = false;
-      v.outerFacade.visible = false;
-      v.arena.visible = false;
-      v.podium.visible = false;
-      v.hypogeum.visible = false;
-      v.groundMesh.visible = false;
-      v.structuralVaults.visible = false;
-      v.structural.visible = true;
-      root.visible = true;
-      // The triangle is a direct child of this group. Hide sibling vault
-      // pieces only; do not toggle nested descendants or parent visibility.
-      for (const child of root.children) child.visible = child === triangle;
-      triangle.visible = true;
-      const centre = triangle.getWorldPosition(v.camera.position.clone().set(0, 0, 0));
-      const radius = triangle.geometry.boundingSphere?.radius || 3;
-      v.camera.up.set(0, 1, 0);
-      v.camera.fov = 38;
-      v.camera.position.copy(centre).add(centre.clone().set(10, Math.max(3, radius * 0.5), -14));
-      v.controls.target.copy(centre);
-      v.camera.lookAt(centre);
-      v.controls.enabled = false;
-      v.renderer.shadowMap.enabled = false;
-      v.allMaterials.forEach(material => { material.clippingPlanes = []; material.clipShadows = false; });
-      v.camera.updateProjectionMatrix();
-      v.controls.update();
-      v.controls.dispatchEvent({ type: "change" });
-    });
-    await desktop.waitForTimeout(400);
-    await capture(desktop, "140-southern-terminal-triangle-isolated",
-      "Isolated first-storey right-angled terminal triangle at the southern end of the inner-to-middle passage, after the two new vault bays");
 
-    await desktop.evaluate(() => {
-      const v = window.__colosseumVisualCapture;
-      const root = v.middleOuterCrossVault;
-      for (const child of root.children) child.visible = true;
-      let triangle = null;
-      root.traverse(object => {
-        if (object.name === "Storey 1 | inner-to-middle passage | third piece after the two new vaults | right-angled triangle") triangle = object;
-      });
-      if (triangle) triangle.visible = true;
-      const centre = triangle.getWorldPosition(v.camera.position.clone().set(0, 0, 0));
-      const radius = triangle.geometry.boundingSphere?.radius || 3;
-      v.camera.position.copy(centre).add(centre.clone().set(12, Math.max(4, radius * 0.65), -18));
-      v.controls.target.copy(centre);
-      v.camera.lookAt(centre);
-      v.controls.update();
-      v.camera.updateProjectionMatrix();
-      v.controls.dispatchEvent({ type: "change" });
-    });
-    await desktop.waitForTimeout(400);
-    await capture(desktop, "141-southern-terminal-triangle-integrated",
-      "Southern terminal triangle shown in context with the adjacent first-storey inner-to-middle vaults; surrounding wall rings hidden to prevent occlusion");
-    console.log("Completed dedicated southern terminal-triangle captures");
-  }
 
   if (requestedGroups.includes("cross-vaults")) {
     await desktop.evaluate(() => {
@@ -2840,6 +2771,77 @@ try {
 
   }
 
+  }
+
+  if (requestedGroups.includes("southern-triangle")) {
+    console.log("Running dedicated southern terminal-triangle captures");
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      const root = v.middleOuterCrossVault;
+      if (!root) throw new Error("Radial vault group is unavailable in visual capture API");
+      let triangle = null;
+      root.traverse(object => {
+        if (object.name === "Storey 1 | inner-to-middle passage | third piece after the two new vaults | right-angled triangle") {
+          triangle = object;
+        }
+      });
+      if (!triangle) throw new Error("Southern terminal first-storey triangle was not found in the built scene");
+      v.seating.visible = false;
+      v.innerWall.visible = false;
+      v.middleWall.visible = false;
+      v.outerWall.visible = false;
+      v.outerFacade.visible = false;
+      v.arena.visible = false;
+      v.podium.visible = false;
+      v.hypogeum.visible = false;
+      v.groundMesh.visible = false;
+      v.structuralVaults.visible = false;
+      v.structural.visible = true;
+      root.visible = true;
+      // The triangle is a direct child of this group. Hide sibling vault
+      // pieces only; do not toggle nested descendants or parent visibility.
+      for (const child of root.children) child.visible = child === triangle;
+      triangle.visible = true;
+      const centre = triangle.getWorldPosition(v.camera.position.clone().set(0, 0, 0));
+      const radius = triangle.geometry.boundingSphere?.radius || 3;
+      v.camera.up.set(0, 1, 0);
+      v.camera.fov = 38;
+      v.camera.position.copy(centre).add(centre.clone().set(10, Math.max(3, radius * 0.5), -14));
+      v.controls.target.copy(centre);
+      v.camera.lookAt(centre);
+      v.controls.enabled = false;
+      v.renderer.shadowMap.enabled = false;
+      v.allMaterials.forEach(material => { material.clippingPlanes = []; material.clipShadows = false; });
+      v.camera.updateProjectionMatrix();
+      v.controls.update();
+      v.controls.dispatchEvent({ type: "change" });
+    });
+    await desktop.waitForTimeout(400);
+    await capture(desktop, "140-southern-terminal-triangle-isolated",
+      "Isolated first-storey right-angled terminal triangle at the southern end of the inner-to-middle passage, after the two new vault bays");
+
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      const root = v.middleOuterCrossVault;
+      for (const child of root.children) child.visible = true;
+      let triangle = null;
+      root.traverse(object => {
+        if (object.name === "Storey 1 | inner-to-middle passage | third piece after the two new vaults | right-angled triangle") triangle = object;
+      });
+      if (triangle) triangle.visible = true;
+      const centre = triangle.getWorldPosition(v.camera.position.clone().set(0, 0, 0));
+      const radius = triangle.geometry.boundingSphere?.radius || 3;
+      v.camera.position.copy(centre).add(centre.clone().set(12, Math.max(4, radius * 0.65), -18));
+      v.controls.target.copy(centre);
+      v.camera.lookAt(centre);
+      v.controls.update();
+      v.camera.updateProjectionMatrix();
+      v.controls.dispatchEvent({ type: "change" });
+    });
+    await desktop.waitForTimeout(400);
+    await capture(desktop, "141-southern-terminal-triangle-integrated",
+      "Southern terminal triangle shown in context with the adjacent first-storey inner-to-middle vaults; surrounding wall rings hidden to prevent occlusion");
+    console.log("Completed dedicated southern terminal-triangle captures");
   }
 
   const report = {
