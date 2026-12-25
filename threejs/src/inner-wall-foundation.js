@@ -1170,7 +1170,8 @@ function buildUpperStringcourse(
   profiledBothFaces = false,
   continuousBearingCourse = false,
   bearingCourseArc = null,
-  bearingCourseExcludedArc = null
+  bearingCourseExcludedArc = null,
+  corniceProjectionReduction = 0
 ) {
   // The wall crown is a full-depth bearing course. Use one continuous
   // extruded annular strip for the outer/middle arcades so the upper surface
@@ -1308,7 +1309,7 @@ function buildUpperStringcourse(
       [-0.86, 0.88], [-0.86, 0.50],
       [-0.78, 0.43], [-0.78, 0.31],
       [-0.92, 0.23]
-    ].map(([x, y]) => new THREE.Vector2(x, y));
+    ].map(([x, y]) => new THREE.Vector2(x > 0 ? x - corniceProjectionReduction : x, y));
     const faceSides = profiledBothFaces ? [-1, 1] : [1];
     // End the moulded cornice at the same tangent planes as the actual
     // terminal wall panels. Using the nominal surviving-arc angles here
