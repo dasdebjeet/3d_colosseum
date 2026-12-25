@@ -455,7 +455,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     // terminal panel (source bay 14, centred at 175.5°). Remove only the
     // matching Storey 2 middle-to-outer cross-vault module and its receiving
     // outer-wall arch; every neighbouring module and other passage is kept.
-    const outerStartTerminalAxis = THREE.MathUtils.degToRad(175.5);
+    const outerStartTerminalAxis = THREE.MathUtils.degToRad(166.5);
     const passageAxes = axes.filter(axis =>
       !cutawayVaultAxes.some(cutawayAxis =>
         Math.abs(Math.atan2(Math.sin(axis - cutawayAxis), Math.cos(axis - cutawayAxis))) < 1e-6) &&
