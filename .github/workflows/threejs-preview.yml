@@ -37,9 +37,10 @@ jobs:
       - name: Check out feature branch
         uses: actions/checkout@v4
         with:
-          # Push and manual capture selection do not diff commit history.
-          # A shallow checkout avoids fetching the full reconstruction history.
-          fetch-depth: 1
+          # Push scope selection compares github.event.before with GITHUB_SHA.
+          # Fetch full history so the previous pushed commit is available even
+          # when the push contains multiple commits or the base is not the parent.
+          fetch-depth: 0
           persist-credentials: false
       - name: Detect changed architectural groups or honor manual selection
         id: scope
