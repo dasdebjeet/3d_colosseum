@@ -1171,7 +1171,8 @@ function buildUpperStringcourse(
   continuousBearingCourse = false,
   bearingCourseArc = null,
   bearingCourseExcludedArc = null,
-  corniceProjectionReduction = 0
+  corniceProjectionReduction = 0,
+  bearingCourseProjectionReduction = 0
 ) {
   // The wall crown is a full-depth bearing course. Use one continuous
   // extruded annular strip for the outer/middle arcades so the upper surface
@@ -1183,7 +1184,7 @@ function buildUpperStringcourse(
     const courseArc = bearingCourseArc ?? (survivingArc
       ? survivingArc.map(angle => THREE.MathUtils.degToRad(angle))
       : null);
-    const halfDepth = (WALL_DEPTH + 0.18) / 2;
+    const halfDepth = (WALL_DEPTH + 0.18 - bearingCourseProjectionReduction) / 2;
     const segments = Math.max(320, Math.ceil(WALL_REGISTER.bays * 8 *
       (courseArc ? (courseArc[1] - courseArc[0]) / (Math.PI * 2) : 1)));
     const start = courseArc?.[0] ?? 0;
@@ -1240,7 +1241,7 @@ function buildUpperStringcourse(
       course.userData = {
         type: "continuous annular travertine crown bearing course",
         height,
-        radialDepth: WALL_DEPTH + 0.18,
+        radialDepth: WALL_DEPTH + 0.18 - bearingCourseProjectionReduction,
         survivingArcRadians: intervals[index],
         construction: "separate closed extruded bearing segment; southern empty-bay interval omitted entirely"
       };
@@ -1702,7 +1703,9 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
       options.profiledBothFaces === true,
       options.continuousBearingCourse === true,
       options.bearingCourseArc ?? null,
-      options.bearingCourseExcludedArc ?? null
+      options.bearingCourseExcludedArc ?? null,
+      options.corniceProjectionReduction ?? 0,
+      options.bearingCourseProjectionReduction ?? 0
     );
   }
 }
@@ -2243,7 +2246,9 @@ export function buildInnerWallFirstStorey(parent, materials, rx, ry, options = {
     excludedStandardArchAxes: options.excludedStandardArchAxes ?? [],
     fillExcludedStandardArchWithMasonry: options.fillExcludedStandardArchWithMasonry === true,
     upperCourseHeight: options.upperCourseHeight,
-    upperCourseOnTop: options.upperCourseOnTop === true
+    upperCourseOnTop: options.upperCourseOnTop === true,
+    corniceProjectionReduction: options.corniceProjectionReduction ?? 0,
+    bearingCourseProjectionReduction: options.bearingCourseProjectionReduction ?? 0
   });
   buildProjectingTravertinePiers(group, wallMaterials.pale, rx, ry, {
     survivingArc: options.survivingArc ?? null,
