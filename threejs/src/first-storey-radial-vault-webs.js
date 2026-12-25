@@ -415,7 +415,6 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   // source axis consequently lands on the walls' north-facing (+Z) side.
   group.rotation.y = Math.PI;
   parent.add(group);
-  if (!isSecondStorey) addThirdFirstStoreyPassageTriangle(group, materials, receivingDatum);
 
 
   const rings = WALL_CENTRELINE_OFFSETS.map(offset => ({
@@ -511,11 +510,18 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
       ? (isSecondStorey ? [162] : [157.5, 162])
         .map(degrees => THREE.MathUtils.degToRad(degrees))
       : [];
+    // Reserve the next bay after the two requested terminal vaults for
+    // the first-storey triangular masonry return. Do not generate a third
+    // inner-to-middle vault in the same opening: it would occupy and hide
+    // the triangle's exact footprint. The outer passage remains unchanged.
+    const terminalTriangleAxis = THREE.MathUtils.degToRad(166.5);
     const passageAxes = axes.filter(axis =>
       !cutawayVaultAxes.some(cutawayAxis =>
         Math.abs(Math.atan2(Math.sin(axis - cutawayAxis), Math.cos(axis - cutawayAxis))) < 1e-6) &&
       !requestedNorthernAxes.some(requestedAxis =>
-        Math.abs(Math.atan2(Math.sin(axis - requestedAxis), Math.cos(axis - requestedAxis))) < 1e-6));
+        Math.abs(Math.atan2(Math.sin(axis - requestedAxis), Math.cos(axis - requestedAxis))) < 1e-6) &&
+      !(!isSecondStorey && spanIndex === 0 &&
+        Math.abs(Math.atan2(Math.sin(axis - terminalTriangleAxis), Math.cos(axis - terminalTriangleAxis))) < 1e-6));
     const buildOneBayVault = (axis, label, passageType) => {
       const innerArch = getFirstStoreySmallPassageArchProfile(
         rings[innerRing].rx, rings[innerRing].ry, axis,
@@ -588,6 +594,11 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     continuous: true
   };
   group.add(continuousInfill);
+
+  // Add the first-storey terminal triangle after the merged vault meshes.
+  // Its reserved doorway bay is kept free above, so the full prism remains
+  // visible instead of being buried inside the continuous cross-vault shell.
+  if (!isSecondStorey) addThirdFirstStoreyPassageTriangle(group, materials, receivingDatum);
 
   group.userData = {
     construction: isSecondStorey
