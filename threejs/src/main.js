@@ -941,6 +941,18 @@ function cavea() {
   }
 
 }
+async function yieldBuildStage(message) {
+  if (visualCapture) return;
+  loading.textContent = message;
+  status.textContent = message;
+  // Avoid culling custom procedural meshes until the final bounds pass.
+  scene.traverse(object => {
+    if (object.isMesh) object.frustumCulled = false;
+  });
+  renderer.render(scene, camera);
+  await new Promise(resolve => requestAnimationFrame(resolve));
+}
+
 async function site() {
   groundMesh=new THREE.Mesh(new THREE.CircleGeometry(132,160),mats.ground);
   groundMesh.name="Site | ground plane";
