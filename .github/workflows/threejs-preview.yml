@@ -8,6 +8,7 @@ on:
     paths:
       - "threejs/**"
       - "docs/THREEJS_PORT.md"
+      - ".github/workflows/threejs-preview.yml"
   workflow_dispatch:
     inputs:
       capture_scope:
@@ -47,7 +48,7 @@ jobs:
           set -euo pipefail
 
           if [[ "${{ github.event_name }}" == "push" ]]; then
-            echo "capture_groups=quick" >> "$GITHUB_OUTPUT"
+            echo "capture_groups=quick,southern-triangle" >> "$GITHUB_OUTPUT"
             echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
             echo "Automatic push capture: quick three-view smoke set."
             exit 0
