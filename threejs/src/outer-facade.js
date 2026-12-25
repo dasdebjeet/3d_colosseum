@@ -748,7 +748,10 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   const addContinuousCurvedCourse = (name, y, courseHeight, faceOffset, radialDepth, material) => {
     const excludedStart = SOUTHERN_REMOVED_BAY_COURSE_GAP[0];
     const excludedEnd = SOUTHERN_REMOVED_BAY_COURSE_GAP[1];
-    const intervals = [[start, excludedStart], [excludedEnd, end]];
+    const gapStart = Math.max(start, excludedStart);
+    const gapEnd = Math.min(end, excludedEnd);
+    const intervals = [[start, gapStart], [gapEnd, end]]
+      .filter(([a, b]) => b - a > 1e-5);
     for (const [courseStart, courseEnd] of intervals) {
     const segments = 280;
     const course = new THREE.Group();
