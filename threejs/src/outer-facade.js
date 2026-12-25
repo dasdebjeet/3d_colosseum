@@ -85,9 +85,31 @@ function addOuterFirstStoreyTerminalTriangle(wall, materials, rx, ry, storey = 1
     .applyQuaternion(wallPanel.quaternion).normalize();
   const inward = new THREE.Vector3(0, 0, 1)
     .applyQuaternion(wallPanel.quaternion).normalize();
-  const terminalFace = new THREE.Vector3(
+  let terminalFace = new THREE.Vector3(
     bounds.min.x, 0, (bounds.min.z + bounds.max.z) / 2
   ).applyQuaternion(wallPanel.quaternion).add(wallPanel.position);
+
+  // On Storey 2 the return must physically key into the right jamb of the
+  // first surviving arched doorway (the jamb pier at 168.75° was removed).
+  // Use that arch's actual opening edge as the triangle's vertical start edge,
+  // rather than the neighbouring closed-bay datum used by Storey 1.
+  if (storey === 2) {
+    const nextBayIndex = THREE.MathUtils.euclideanModulo(bayIndex + 1, WALL_REGISTER.bays);
+    const receivingArch = wall.children.find(child =>
+      child.userData.type === "first-storey open arcade panel" &&
+      child.userData.openingFilledWithMasonry !== true &&
+      child.name.endsWith(`bay ${nextBayIndex + 1}`)
+    );
+    if (!receivingArch) {
+      throw new Error(`Missing Storey 2 receiving arch for triangular return at bay ${nextBayIndex + 1}.`);
+    }
+    const rightJamb = new THREE.Vector3(
+      -receivingArch.userData.openingWidth / 2,
+      0,
+      WALL_REGISTER.wallDepth / 2
+    ).applyQuaternion(receivingArch.quaternion).add(receivingArch.position);
+    terminalFace = rightJamb;
+  }
   const halfDoorway = wallPanel.userData.openingWidth / 2;
   const triangleWidth = halfDoorway * 2;
   const triangleDepth = WALL_REGISTER.wallDepth;
@@ -188,7 +210,9 @@ function addOuterFirstStoreyTerminalTriangle(wall, materials, rx, ry, storey = 1
     widthDefinition: "matches the registered outer-wall small-doorway clear opening",
     wallDepth: triangleDepth,
     profile: "vertical wall leg, horizontal curved base and sloped hypotenuse",
-    attachment: `first 0.30 m overlaps into the surviving Storey ${storey} outer-arcade bay so the return keys into the wall; curved base follows the outer-wall ellipse into the southern loss sector`,
+    attachment: storey === 2
+      ? "vertical edge overlaps the right jamb wall of the first surviving Storey 2 arched doorway at the removed 168.75-degree pier; curved base follows the outer-wall ellipse into the southern loss sector"
+      : `first 0.30 m overlaps into the surviving Storey ${storey} outer-arcade bay so the return keys into the wall; curved base follows the outer-wall ellipse into the southern loss sector`,
     upperStoreysChanged: false
   };
   wall.add(triangle);
