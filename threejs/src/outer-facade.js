@@ -196,7 +196,7 @@ export function buildOuterFacadeFirstStorey(parent, materials, receivingDatum) {
     bearingCourseArc
   });
   addOuterFirstStoreyTerminalTriangle(wall, materials, rx, ry);
-  wall.userData.southernStartReturn = "one Storey 1 right-angled triangular return, flush with the first outer-arcade panel; Storeys 2–4 unchanged";
+  wall.userData.southernStartReturn = "one curved Storey 1 right-angled triangular return, flush with the first outer-arcade panel; Storeys 2–4 unchanged";
   wall.userData.orientationCorrection = "inherits 180-degree outerFacade parent rotation; complete 210-degree arc faces project north (+Z)";
   return wall;
 }
