@@ -94,7 +94,7 @@ function addOuterFirstStoreyTerminalTriangle(wall, materials, rx, ry, storey = 1
   // 4.5-degree module plus its 0.12 m masonry overlap.
   const atticBayTangentRadius = Math.hypot(rx * Math.sin(Math.PI), ry * Math.cos(Math.PI));
   const atticReferenceWidth = atticBayTangentRadius * WALL_BAY_ANGLE + 0.12;
-  const triangleWidth = (sharedWidth ?? atticReferenceWidth) * 0.5;
+  const triangleWidth = (sharedWidth ?? atticReferenceWidth) * 0.65;
   const triangleDepth = WALL_REGISTER.wallDepth;
   const halfDepth = triangleDepth / 2;
   const baseY = wallPanel.userData.baseY ?? 1.0;
