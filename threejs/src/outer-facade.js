@@ -226,7 +226,11 @@ export function buildOuterFacadeFirstStorey(parent, materials, receivingDatum) {
 export function buildOuterFacadeSecondStorey(parent, materials, receivingDatum) {
   const rx = receivingDatum.rx + 19.5;
   const ry = receivingDatum.ry + 19.5;
-  const bearingCourseArc = getOuterBearingCourseArc(rx, ry, 5.0);
+  // Stop the Storey 2 crown course and cornice at its first surviving
+  // wall panel (bay 39), directly above the narrowed triangular return.
+  // Stop the Storey 3 crown course and cornice at its first surviving
+  // wall panel (bay 40), directly above the narrowed triangular return.
+  const bearingCourseArc = getOuterBearingCourseArc(rx, ry, 5.0, 39);
   const level = new THREE.Group();
   level.name = "Outer wall | monumental second arcade | matching exterior order | north only";
   level.position.y = STOREY_HEIGHT;
