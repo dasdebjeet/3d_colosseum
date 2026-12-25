@@ -859,6 +859,9 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   // through the horizontal coping surface.
   for (let bayIndex = 0; bayIndex < moduleAngles.length; bayIndex++) {
     const angle = moduleAngles[bayIndex];
+    // Match the window/blank-bay alternation used by the attic masonry loop.
+    // The corbel assembly below is emitted only for window bays.
+    const windowBay = bayIndex % 2 === 0;
     const frame = makeFrame(angle);
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
     const bayWidth = tangentRadius * step + 0.04;
@@ -968,8 +971,8 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   level.userData.pilasterRegister = "half-bay axes; every attic pilaster aligns above a lower outer-arcade pier";
   level.userData.windowBays = windowBayCount;
   level.userData.windowGrouping = "one window bay followed by one blank ashlar bay, repeating continuously across the generated attic wall";
-  level.userData.velariumCorbelsPerBay = 3;
-  level.userData.velariumSupportCoverage = "every attic wall bay, including blank ashlar bays";
+  level.userData.velariumCorbelsPerWindowBay = 3;
+  level.userData.velariumSupportCoverage = "window bays only; blank ashlar bays have no corbel brackets or bearing courses";
   level.userData.velariumSocketsPerBay = 3;
   level.userData.velariumSocketPlacement = "three outward-facing rectangular socket mouths projecting from the upper vertical exterior side face; the horizontal coping remains solid and unperforated";
   level.userData.pilasterOrder = "flat Roman Corinthian pilasters: double acanthus-leaf crown with a central floral finial, seated on the existing continuous projecting plinth course";
