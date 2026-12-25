@@ -50,10 +50,14 @@ jobs:
 
           if [[ "${{ github.event_name }}" == "push" ]]; then
             changed="$(git diff --name-only "${{ github.event.before }}" "$GITHUB_SHA")"
-            if grep -Eq "^(threejs/scripts/capture-visual-previews.mjs|\\.github/workflows/threejs-preview\\.yml)$" <<< "$changed"; then
+            if grep -q "^threejs/src/outer-facade.js$" <<< "$changed"; then
+              echo "capture_groups=reference-views,outer-wall" >> "$GITHUB_OUTPUT"
+              echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
+              echo "Outer-facade push: run reference views plus focused outer-wall inspection."
+            elif grep -Eq "^(threejs/scripts/capture-visual-previews.mjs|\\.github/workflows/threejs-preview\\.yml)$" <<< "$changed"; then
               echo "capture_groups=reference-views" >> "$GITHUB_OUTPUT"
               echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
-              echo "Capture-script push: run the five reference-view captures."
+              echo "Capture/workflow push: run the five reference-view captures."
             else
               echo "capture_groups=quick" >> "$GITHUB_OUTPUT"
               echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
