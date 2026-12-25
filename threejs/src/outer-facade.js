@@ -90,12 +90,17 @@ function addOuterFirstStoreyTerminalTriangle(wall, materials, rx, ry, storey = 1
   const centrelineOffset = panelOffset.dot(radialNormal);
   const tangentCorrection = panelOffset.addScaledVector(radialNormal, -centrelineOffset);
   const tangentRadius = Math.hypot(rx * Math.sin(baseAngle), ry * Math.cos(baseAngle));
-  const segmentCount = Math.max(8, Math.ceil(triangleWidth / 0.18));
+  // Extend the triangle 30 cm back into the surviving outer-wall bay.
+  // A butt joint at the panel end can leave a visible hairline after the
+  // temporary doorway panel is removed; this overlap keys the return into
+  // the intact wall rather than merely touching its terminal face.
+  const attachmentOverlap = 0.30;
+  const segmentCount = Math.max(8, Math.ceil((triangleWidth + attachmentOverlap) / 0.18));
   const sections = [];
 
   for (let i = 0; i <= segmentCount; i++) {
     const progress = i / segmentCount;
-    const angle = baseAngle - triangleWidth * progress / tangentRadius;
+    const angle = baseAngle + (attachmentOverlap - triangleWidth * progress) / tangentRadius;
     const normal = new THREE.Vector3(
       Math.cos(angle) / rx, 0, Math.sin(angle) / ry
     ).normalize();
@@ -167,7 +172,7 @@ function addOuterFirstStoreyTerminalTriangle(wall, materials, rx, ry, storey = 1
     widthDefinition: "matches the registered outer-wall small-doorway clear opening",
     wallDepth: triangleDepth,
     profile: "vertical wall leg, horizontal curved base and sloped hypotenuse",
-    attachment: `first section is flush with the actual Storey ${storey} outer-arcade panel end face; curved base follows the outer-wall ellipse into the southern loss sector`,
+    attachment: `first 0.30 m overlaps into the surviving Storey ${storey} outer-arcade bay so the return keys into the wall; curved base follows the outer-wall ellipse into the southern loss sector`,
     upperStoreysChanged: false
   };
   wall.add(triangle);
