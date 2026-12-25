@@ -3,10 +3,10 @@ import { buildInnerWallFirstStorey, createMiddleWallFootingMaterial, createMiddl
 import { DOORWAY_AXES, WALL_REGISTER, WALL_BAY_ANGLE, isInSouthernLossSector } from "./wall-geometry-register.js";
 import { getFirstStoreyCardinalEntranceArchProfile, getFirstStoreySmallPassageArchProfile } from "./inner-wall-foundation.js";
 
-// The middle wall extends two bays farther around the flat terminal end so
-// its through-arches meet the added inner-to-middle cross-vaults at 157.5°
-// and 162°. The shared parent rotation places this 219° arc toward project
-// north; the unfinished 141° southern sector remains open.
+// The middle wall extends around the two added inner-to-middle vault bays
+// at 157.5° and 162°. Its terminal edge is aligned to the first bay's exact
+// 155.25° half-bay boundary, shared by the vault shell and inner-corridor floor.
+// The shared parent rotation keeps this extension on the north side only.
 const SURVIVING_ARC = Object.freeze([165, 375]);
 const MIDDLE_WALL_ARC = Object.freeze([155.25, 375]);
 
