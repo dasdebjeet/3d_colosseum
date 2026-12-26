@@ -1,6 +1,6 @@
 {
   "url": "http://127.0.0.1:4173/?visual-capture=1",
-  "capturedAt": "2026-12-26T17:56:44.159Z",
+  "capturedAt": "2026-12-26T18:01:33.481Z",
   "screenshots": [
     {
       "file": "146-reference-exterior-overview.png",
@@ -29,33 +29,21 @@
     },
     {
       "file": "155-southern-interwall-ground-patches.png",
-      "description": "Southern oblique close-up showing continuous connected irregular broken masonry blocks in both the inner-to-middle and middle-to-outer corridors",
+      "description": "Southern oblique close-up showing short connected terminal patches of irregular broken masonry in both southern inter-wall corridors, with the central forecourt open",
       "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
     },
     {
       "file": "156-southern-interwall-ground-patches-plan.png",
-      "description": "Top-down isolated view of the continuous connected southern ground masonry patches in both inter-wall corridors",
-      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
-    },
-    {
-      "file": "151-three-wall-plan.png",
-      "description": "Directly overhead plan showing only the inner, middle and outer wall systems; all ground, seating, arena and radial structure hidden",
-      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
-    },
-    {
-      "file": "152-broken-side-wall-closeup.png",
-      "description": "180-degree rotated overhead close-up of the broken southern side wall, showing the inner, middle and outer wall systems only",
+      "description": "Top-down view of the short connected terminal masonry patches at both ends of the southern inter-wall corridors",
       "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
     }
   ],
   "errors": [],
   "requestedGroups": [
     "reference-views",
-    "interwall-remnants",
-    "three-wall-plan",
-    "broken-side-closeup"
+    "interwall-remnants"
   ],
-  "expectedScreenshots": 9,
+  "expectedScreenshots": 7,
   "capture_complete": true,
   "visual_acceptance": "manual screenshot inspection required"
 }
