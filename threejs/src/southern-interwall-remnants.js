@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import { createArchitecturalGreyMaterial } from "./inner-wall-foundation.js";
 
-// Low collapsed masonry survives only in the southern loss sector, in the
-// corridor between the middle and outer walls. Each short patch bridges the
-// two surviving wall footprints; no standing wall arc is reconstructed.
+// Low fractured masonry survives in the southern corridor between the
+// middle and outer walls. It is built as individual stones, not a continuous
+// standing wall or a smooth annular ribbon.
 export function buildSouthernInterwallGroundRemnants(parent, materials, receivingDatum) {
   const remnants = new THREE.Group();
   remnants.name = "Southern collapse | connected ground-level patches between middle and outer walls";
@@ -18,18 +18,20 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
   const outerInnerRx = outerRx - wallDepth / 2;
   const outerInnerRy = outerRy - wallDepth / 2;
 
-  const material = createArchitecturalGreyMaterial(
-    materials.pale, 0x969a96, 73, 0.045, 0.96
+  const baseMaterial = createArchitecturalGreyMaterial(
+    materials.pale, 0x92958f, 73, 0.045, 0.96
   );
-  const palette = [material, material.clone(), material.clone(), material.clone()];
-  palette[1].color.set(0x888e8a);
-  palette[2].color.set(0xa2a49e);
-  palette[3].color.set(0x777f7c);
+  const palette = [baseMaterial, baseMaterial.clone(), baseMaterial.clone(), baseMaterial.clone(), baseMaterial.clone()];
+  palette[1].color.set(0x858b86);
+  palette[2].color.set(0xa1a197);
+  palette[3].color.set(0x777e7a);
+  palette[4].color.set(0x99968b);
 
   const start = THREE.MathUtils.degToRad(195);
   const end = THREE.MathUtils.degToRad(345);
-  const totalArc = end - start;
   const averageRadius = (middleRx + outerRx + middleRy + outerRy) / 4;
+  const sectorLength = (end - start) * averageRadius;
+  const patchCount = 26;
   const up = new THREE.Vector3(0, 1, 0);
 
   const hash = (index, salt = 0) => {
@@ -37,95 +39,92 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
     return value - Math.floor(value);
   };
 
-  // Short, overlapping transverse patches form a broken but connected chain.
-  // Their widths and crowns vary so the remains read as fallen masonry, not
-  // as a uniform low wall or a regular row of identical blocks.
-  let angle = start;
-  let index = 0;
-  while (angle < end - 1e-5) {
-    const width = 7.2 + hash(index, 1) * 4.8;
-    const angularSpan = width / averageRadius;
-    const nextAngle = Math.min(end, angle + angularSpan);
-    const centreAngle = (angle + nextAngle) / 2;
-    const localRadiusX = (middleOuterRx + outerInnerRx) / 2;
-    const localRadiusY = (middleOuterRy + outerInnerRy) / 2;
-
-    const point = new THREE.Vector3(
+  for (let patchIndex = 0; patchIndex < patchCount; patchIndex += 1) {
+    const t = patchIndex / (patchCount - 1);
+    const centreAngle = start + (end - start) * t;
+    const middlePoint = new THREE.Vector3(
       middleOuterRx * Math.cos(centreAngle),
       0,
       middleOuterRy * Math.sin(centreAngle)
     );
     const tangent = new THREE.Vector3(
-      -localRadiusX * Math.sin(centreAngle),
+      -middleOuterRx * Math.sin(centreAngle),
       0,
-      localRadiusY * Math.cos(centreAngle)
+      middleOuterRy * Math.cos(centreAngle)
     ).normalize();
     const outward = new THREE.Vector3(
-      Math.cos(centreAngle) / localRadiusX,
+      Math.cos(centreAngle) / middleOuterRx,
       0,
-      Math.sin(centreAngle) / localRadiusY
+      Math.sin(centreAngle) / middleOuterRy
     ).normalize();
 
-    const radialDepth = Math.hypot(
+    const radialGap = Math.hypot(
       (outerInnerRx - middleOuterRx) * Math.cos(centreAngle),
       (outerInnerRy - middleOuterRy) * Math.sin(centreAngle)
     );
-    const height = 0.34 + hash(index, 2) * 0.56;
-    const halfWidth = (nextAngle - angle) * averageRadius / 2 + 0.10;
-    const crown = [
-      [0.50, 0.78 + hash(index, 3) * 0.20],
-      [0.28, 0.68 + hash(index, 4) * 0.26],
-      [0.04, 0.82 + hash(index, 5) * 0.18],
-      [-0.19, 0.58 + hash(index, 6) * 0.30],
-      [-0.43, 0.72 + hash(index, 7) * 0.22],
-      [-0.50, 0.62 + hash(index, 8) * 0.28]
-    ];
+    const rowDepth = radialGap / 3 + 0.12;
+    const patchWidth = sectorLength / (patchCount - 1) * (0.91 + hash(patchIndex, 1) * 0.07);
+    const stoneWidth = patchWidth / 2 + 0.16;
 
-    const shape = new THREE.Shape();
-    shape.moveTo(-halfWidth, 0);
-    shape.lineTo(halfWidth, 0);
-    for (const [fraction, factor] of crown) {
-      shape.lineTo(halfWidth * fraction, height * factor);
+    // Three shallow radial courses, each made from two offset stones.
+    // Their small overlaps keep the broken patch connected to both surviving
+    // wall footprints while leaving visible joints between individual blocks.
+    for (let row = 0; row < 3; row += 1) {
+      for (let column = 0; column < 2; column += 1) {
+        const stoneIndex = patchIndex * 6 + row * 2 + column;
+        const height = 0.20 + hash(stoneIndex, 2) * 0.34;
+        const tangentOffset =
+          (column === 0 ? -1 : 1) * patchWidth * 0.245 +
+          (hash(stoneIndex, 3) - 0.5) * 0.34 +
+          (row % 2 === 0 ? -0.12 : 0.12);
+
+        const shape = new THREE.Shape();
+        shape.moveTo(-stoneWidth / 2, 0);
+        shape.lineTo(stoneWidth / 2, 0);
+        shape.lineTo(stoneWidth * (0.43 + hash(stoneIndex, 4) * 0.06), height * (0.48 + hash(stoneIndex, 5) * 0.22));
+        shape.lineTo(stoneWidth * (0.20 + hash(stoneIndex, 6) * 0.12), height * (0.78 + hash(stoneIndex, 7) * 0.20));
+        shape.lineTo(-stoneWidth * (0.04 + hash(stoneIndex, 8) * 0.12), height * (0.55 + hash(stoneIndex, 9) * 0.24));
+        shape.lineTo(-stoneWidth * (0.32 + hash(stoneIndex, 10) * 0.10), height * (0.82 + hash(stoneIndex, 11) * 0.16));
+        shape.lineTo(-stoneWidth / 2, height * (0.34 + hash(stoneIndex, 12) * 0.24));
+        shape.closePath();
+
+        const geometry = new THREE.ExtrudeGeometry(shape, {
+          depth: rowDepth,
+          bevelEnabled: false,
+          steps: 1,
+          curveSegments: 1
+        });
+        geometry.computeVertexNormals();
+
+        const stone = new THREE.Mesh(geometry, palette[stoneIndex % palette.length]);
+        const basis = new THREE.Matrix4().makeBasis(tangent.clone().negate(), up, outward);
+        stone.quaternion.setFromRotationMatrix(basis);
+        stone.position.copy(middlePoint)
+          .addScaledVector(tangent, tangentOffset)
+          .addScaledVector(outward, row * (radialGap / 3) - 0.06);
+        stone.position.y = 0.015 + hash(stoneIndex, 13) * 0.025;
+        stone.name = "Southern ground remnant | patch " + (patchIndex + 1) + " | stone " + (row * 2 + column + 1);
+        stone.castShadow = true;
+        stone.receiveShadow = true;
+        stone.userData = {
+          type: "individual low fractured ground masonry block",
+          patchIndex: patchIndex + 1,
+          radialCourse: row + 1,
+          connects: ["remaining middle wall", "remaining outer wall"],
+          height,
+          radialDepth: rowDepth
+        };
+        remnants.add(stone);
+      }
     }
-    shape.closePath();
-
-    const geometry = new THREE.ExtrudeGeometry(shape, {
-      depth: radialDepth + 0.34,
-      bevelEnabled: false,
-      steps: 1,
-      curveSegments: 1
-    });
-    geometry.computeVertexNormals();
-    const patch = new THREE.Mesh(geometry, palette[index % palette.length]);
-    const basis = new THREE.Matrix4().makeBasis(tangent.clone().negate(), up, outward);
-    patch.quaternion.setFromRotationMatrix(basis);
-    patch.position.copy(point).addScaledVector(outward, -0.16);
-    patch.position.y = 0.02;
-    patch.name = "Southern collapse | ground patch bridging middle and outer walls | " + (index + 1);
-    patch.castShadow = true;
-    patch.receiveShadow = true;
-    patch.userData = {
-      type: "low collapsed inter-wall masonry patch",
-      connects: ["remaining middle wall", "remaining outer wall"],
-      southernSectorDegrees: [195, 345],
-      height,
-      radialDepth,
-      construction: "irregular low stone remnant spanning the collapsed corridor between the middle and outer wall footprints"
-    };
-    remnants.add(patch);
-
-    // A very small irregular fracture is left between selected patches, while
-    // the majority overlap slightly to retain the connected surviving mass.
-    const fracture = index % 7 === 4 ? 0.55 / averageRadius : -0.18 / averageRadius;
-    angle = Math.min(end, nextAngle + fracture);
-    index += 1;
   }
 
   remnants.userData = {
-    type: "southern collapsed inter-wall masonry",
-    location: "between the middle and outer wall footprints",
+    type: "southern collapsed inter-wall ground patches",
+    location: "southern corridor between the middle and outer wall footprints",
     sectorDegrees: [195, 345],
-    construction: "low irregular connected patches bridging the surviving middle- and outer-wall ends; no standing wall arc reconstructed"
+    patchCount,
+    construction: "26 irregular low connected patch groups made from individual fractured stones; each group bridges the surviving middle- and outer-wall footprints; no standing wall arc reconstructed"
   };
   parent.add(remnants);
   return remnants;
