@@ -62,6 +62,20 @@ function southernBay(i, level) {
 // inner-structure.js; this module must not duplicate those load-bearing parts.
 const NORTH_BASE_START = DEG(-15);
 const NORTH_BASE_END = DEG(195);
+const NORTH_START = DEG(15);
+const NORTH_END = DEG(165);
+
+function northernBay(i, level) {
+  const center = (i + .5) * BAY_STEP;
+  if (center < NORTH_START || center > NORTH_END) return null;
+  const n = noise(i, level, 1);
+  if (n < .09 && i % 3 !== 0) return null;
+  const a0 = center - BAY_STEP * (.5 - .08 * noise(i, level, 2));
+  const a1 = center + BAY_STEP * (.5 - .10 * noise(i, level, 3));
+  const a = (a0 + a1) * .5;
+  if (inPassage(a)) return null;
+  return { n, a0, a1, a };
+}
 
 
 function addContinuousWhiteBearingBase(group, mats, level, row, baseY, start, end, label) {
@@ -209,8 +223,11 @@ export function buildSouthernInterior(group, mats) {
   ];
   for (const item of levels) {
     addContinuousWhiteBearingBase(group, mats, item.level, item.row, item.bottom, NORTH_BASE_START, NORTH_BASE_END, "North");
-    // The intact northern annular walls and piers are owned by
-    // inner-structure.js. Add only the southern surviving fragments here.
+    // inner-structure.js owns the full-height northern bearing piers.
+    // Its annularWall() intentionally leaves the north sector open for these
+    // registered masonry fragments, which complete the ring above the arches.
+    // Restore the wall infill only; never duplicate the northern pier shafts.
+    addBrokenAnnularWall(group, mats, item.level, item.row, item.bottom, item.top, northernBay, "North", false);
     addLoadBearingPiers(group, mats, item.level, item.row, item.bottom);
     addBrokenAnnularWall(group, mats, item.level, item.row, item.bottom, item.top);
   }
