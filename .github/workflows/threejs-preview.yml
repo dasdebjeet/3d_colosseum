@@ -50,7 +50,11 @@ jobs:
 
           if [[ "${{ github.event_name }}" == "push" ]]; then
             changed="$(git diff --name-only "${{ github.event.before }}" "$GITHUB_SHA")"
-            if grep -q "^threejs/src/outer-facade.js$" <<< "$changed"; then
+            if grep -q "^threejs/src/southern-interwall-remnants.js$" <<< "$changed"; then
+              echo "capture_groups=reference-views,interwall-remnants" >> "$GITHUB_OUTPUT"
+              echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
+              echo "Southern inter-wall remnant push: run reference views plus focused inter-wall inspection."
+            elif grep -q "^threejs/src/outer-facade.js$" <<< "$changed"; then
               echo "capture_groups=reference-views,outer-wall" >> "$GITHUB_OUTPUT"
               echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
               echo "Outer-facade push: run reference views plus focused outer-wall inspection."
@@ -65,7 +69,7 @@ jobs:
                 echo "Shared wall-foundation push: run reference views plus all three wall inspections."
               fi
             elif grep -Eq "^(threejs/scripts/capture-visual-previews.mjs|\\.github/workflows/threejs-preview\\.yml)$" <<< "$changed"; then
-              echo "capture_groups=reference-views,inner-wall,three-wall-plan,broken-side-closeup" >> "$GITHUB_OUTPUT"
+              echo "capture_groups=reference-views,interwall-remnants,three-wall-plan,broken-side-closeup" >> "$GITHUB_OUTPUT"
               echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
               echo "Capture/workflow push: run reference views and the combined top-down three-wall inspection."
             else
@@ -121,7 +125,7 @@ jobs:
             case "$file" in
               threejs/src/inner-perimeter-wall.js|threejs/src/inner-structure.js|threejs/src/inner-structure-preserved.js|threejs/src/southern-interior.js)
                 groups[inner-wall]=1 ;;
-              threejs/src/inner-wall-foundation.js)
+              threejs/src/inner-wall-foundation.js|threejs/src/southern-interwall-remnants.js)
                 # Shared first-storey construction helpers feed all three arcades.
                 groups[inner-wall]=1
                 groups[middle-wall]=1
