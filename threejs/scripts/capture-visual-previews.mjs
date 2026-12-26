@@ -3042,7 +3042,7 @@ try {
     });
     await desktop.waitForTimeout(450);
     await capture(desktop, "155-southern-interwall-ground-patches",
-      "Southern oblique close-up showing continuous connected irregular broken masonry blocks in both the inner-to-middle and middle-to-outer corridors");
+      "Southern oblique close-up showing short connected terminal patches of irregular broken masonry in both southern inter-wall corridors, with the central forecourt open");
 
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;
@@ -3059,7 +3059,7 @@ try {
     });
     await desktop.waitForTimeout(350);
     await capture(desktop, "156-southern-interwall-ground-patches-plan",
-      "Top-down isolated view of the continuous connected southern ground masonry patches in both inter-wall corridors");
+      "Top-down view of the short connected terminal masonry patches at both ends of the southern inter-wall corridors");
   }
 
   if (requestedGroups.includes("three-wall-plan")) {
