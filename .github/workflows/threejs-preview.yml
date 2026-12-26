@@ -55,7 +55,7 @@ jobs:
               echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
               echo "Outer-facade push: run reference views plus focused outer-wall inspection."
             elif grep -q "^threejs/src/inner-wall-foundation.js$" <<< "$changed"; then
-              if git diff -U0 "${{ github.event.before }}" "$GITHUB_SHA" -- threejs/src/inner-wall-foundation.js | grep -q "buildSouthernGroundWallRemnants"; then
+              if git diff -U0 "${{ github.event.before }}" "$GITHUB_SHA" -- threejs/src/inner-wall-foundation.js | grep -Eq "buildSouthernGroundWallRemnants|southern ground-level broken masonry remnant"; then
                 echo "capture_groups=reference-views,inner-wall" >> "$GITHUB_OUTPUT"
                 echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
                 echo "Southern inner-wall remnant push: run reference views plus focused inner-wall inspection."
