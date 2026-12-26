@@ -25,6 +25,7 @@ const captureGroups = {
   "southern-terminal-side": ["150-reference-southern-terminal-side"],
   "integration": ["01-exterior-front", "02-section-cut", "03-section-oblique"],
   "inner-wall": ["153-southern-inner-wall-remnants", "154-southern-inner-wall-remnants-plan"],
+  // Inspect the shortened, irregular southern ground patches at both surviving terminals.
   "interwall-remnants": ["155-southern-interwall-ground-patches-west", "156-southern-interwall-ground-patches-west-plan", "157-southern-interwall-ground-patches-east", "158-southern-interwall-ground-patches-east-plan"],
   "arena": ["27-hypogeum-plan", "28-hypogeum-side-section", "29-hypogeum-oblique",
     "30-arena-hypogeum-section", "31-arena-interior-view", "32-arena-interior-top",
