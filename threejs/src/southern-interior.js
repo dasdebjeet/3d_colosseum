@@ -55,28 +55,13 @@ function southernBay(i, level) {
   return { n, a0, a1, a };
 }
 
-const NORTH_START = DEG(15);
-const NORTH_END = DEG(165);
-// Carry the northern bearing courses 15 degrees into each side junction.
+// Carry the northern bearing course 15 degrees into each side junction.
 // The overlap meets the first/last southern remnant footings at 195/345
 // degrees, while the central southern collapse sector remains open.
-// This is a 210-degree arc crossing the 0/360 seam as one solid course.
+// The intact north piers and annular walls are already built by
+// inner-structure.js; this module must not duplicate those load-bearing parts.
 const NORTH_BASE_START = DEG(-15);
 const NORTH_BASE_END = DEG(195);
-
-
-function sectorBay(i, level, start, end) {
-  const center = (i + .5) * BAY_STEP;
-  if (center < start || center > end) return null;
-  const n = noise(i, level, 1);
-  if (n < .09 && i % 3 !== 0) return null;
-  const a0 = center - BAY_STEP * (.5 - .08 * noise(i, level, 2));
-  const a1 = center + BAY_STEP * (.5 - .10 * noise(i, level, 3));
-  const a = (a0 + a1) * .5;
-  if (inPassage(a)) return null;
-  return { n, a0, a1, a };
-}
-function northernBay(i, level) { return sectorBay(i, level, NORTH_START, NORTH_END); }
 
 
 function addContinuousWhiteBearingBase(group, mats, level, row, baseY, start, end, label) {
@@ -224,10 +209,8 @@ export function buildSouthernInterior(group, mats) {
   ];
   for (const item of levels) {
     addContinuousWhiteBearingBase(group, mats, item.level, item.row, item.bottom, NORTH_BASE_START, NORTH_BASE_END, "North");
-    // Mirror the southern bearing system into the intact north on the same
-    // 80-bay register, with matching walls, supports and grade-connected feet.
-    addLoadBearingPiers(group, mats, item.level, item.row, item.bottom, northernBay, "North");
-    addBrokenAnnularWall(group, mats, item.level, item.row, item.bottom, item.top, northernBay, "North", false);
+    // The intact northern annular walls and piers are owned by
+    // inner-structure.js. Add only the southern surviving fragments here.
     addLoadBearingPiers(group, mats, item.level, item.row, item.bottom);
     addBrokenAnnularWall(group, mats, item.level, item.row, item.bottom, item.top);
   }
