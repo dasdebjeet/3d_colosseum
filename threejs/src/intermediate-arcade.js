@@ -274,7 +274,36 @@ function getOuterPassageVaultCoverage(vaultStorey) {
   };
 }
 
-function buildAnnularStonePavers(group, name, innerRx, innerRy, outerRx, outerRy, material, verticalOffset = 0, survivingArc = SURVIVING_ARC, startAngleAtInnerRadius = survivingArc[0], vaultCoverage = null) {
+function getVaultCoveredTileSegments(start, end, vaultCoverage) {
+  const intervals = [];
+  const addAxisInterval = (axis, halfWidth) => {
+    for (const turn of [-1, 0, 1]) {
+      const centre = axis + turn * Math.PI * 2;
+      const a = Math.max(start, centre - halfWidth);
+      const b = Math.min(end, centre + halfWidth);
+      if (b - a > 1e-7) intervals.push([a, b]);
+    }
+  };
+  for (const bayIndex of vaultCoverage.regularAxes || []) {
+    addAxisInterval(bayIndex * WALL_BAY_ANGLE, WALL_BAY_ANGLE * 0.5);
+  }
+  for (const axis of vaultCoverage.wideAxes || []) {
+    addAxisInterval(axis, WALL_BAY_ANGLE * 1.5);
+  }
+  intervals.sort((a, b) => a[0] - b[0]);
+  const merged = [];
+  for (const interval of intervals) {
+    const last = merged[merged.length - 1];
+    if (last && interval[0] <= last[1] + 1e-7) {
+      last[1] = Math.max(last[1], interval[1]);
+    } else {
+      merged.push([...interval]);
+    }
+  }
+  return merged;
+}
+
+function buildAnnularStonePavers(group, name, innerRx, innerRy, outerRx, outerRy, material, verticalOffset = 0, survivingArc = SURVIVING_ARC, startAngleAtInnerRadius = survivingArc[0], vaultCoverage = null, clipTilesToVaultCoverage = false) {
   // Full-coverage dressed ashlar paving runs continuously beneath the large
   // stair-vault axes and the smaller vomitoria as well as between them.
   // The two corridor fields are independent, one on each face of the middle
@@ -297,7 +326,7 @@ function buildAnnularStonePavers(group, name, innerRx, innerRy, outerRx, outerRy
     (total, bayCount) => total + bayCount * angularSubdivisions, 0
   );
   const geometry = new THREE.BoxGeometry(1, 1, 1);
-  const pavers = new THREE.InstancedMesh(geometry, material.clone(), capacity);
+  const pavers = new THREE.InstancedMesh(geometry, material.clone(), clipTilesToVaultCoverage ? capacity * 2 : capacity);
   pavers.name = name;
   pavers.castShadow = true;
   pavers.receiveShadow = true;
@@ -325,7 +354,10 @@ function buildAnnularStonePavers(group, name, innerRx, innerRy, outerRx, outerRy
         const a0 = bayStart + (bayEnd - bayStart) * block / angularSubdivisions;
         const a1 = bayStart + (bayEnd - bayStart) * (block + 1) / angularSubdivisions;
         const angle = (a0 + a1) * 0.5;
-        if (vaultCoverage) {
+        let tileSegments = [[a0, a1]];
+        if (vaultCoverage && clipTilesToVaultCoverage) {
+          tileSegments = getVaultCoveredTileSegments(a0, a1, vaultCoverage);
+        } else if (vaultCoverage) {
           const belongsToOmittedBay = (vaultCoverage.omittedAxes || []).some(axis =>
             Math.abs(Math.atan2(Math.sin(angle - axis), Math.cos(angle - axis))) <=
               WALL_BAY_ANGLE * 0.5 + 1e-6
@@ -341,28 +373,33 @@ function buildAnnularStonePavers(group, name, innerRx, innerRy, outerRx, outerRy
           );
           if (!hasRegularVault && !hasWideVault) continue;
         }
-        const midRx = (innerRx + outerRx) * 0.5;
-        const midRy = (innerRy + outerRy) * 0.5;
-        const tangentRadius = Math.hypot(midRx * Math.sin(angle), midRy * Math.cos(angle));
-        const tangent = new THREE.Vector3(-midRx * Math.sin(angle), 0, midRy * Math.cos(angle)).normalize();
-        const inward = tangent.clone().cross(up).normalize();
-        const basis = new THREE.Matrix4().makeBasis(tangent, up, inward);
-        const rotation = new THREE.Quaternion().setFromRotationMatrix(basis);
-        const arcLength = tangentRadius * (a1 - a0);
-        const tileLength = Math.max(0.22, arcLength - 0.055);
-        let stagger = (bay + row + block) % 2 ? 0.035 : -0.035;
-        if (bay === 0 && block === 0 && stagger < 0) stagger = 0;
-        if (bay === bayCount - 1 && block === angularSubdivisions - 1 && stagger > 0) stagger = 0;
-        const centre = new THREE.Vector3(
-          outerRx * Math.cos(angle), 1.04 + verticalOffset, outerRy * Math.sin(angle)
-        ).addScaledVector(inward, rowOffset);
-        dummy.position.copy(centre).addScaledVector(tangent, stagger);
-        dummy.quaternion.copy(rotation);
-        dummy.scale.set(tileLength, 0.08, rowWidth - 0.045);
-        dummy.updateMatrix();
-        pavers.setMatrixAt(count, dummy.matrix);
-        pavers.setColorAt(count, colors[(bay * 3 + row * 2 + block) % colors.length]);
-        count++;
+        for (const [tileStart, tileEnd] of tileSegments) {
+          const segmentLength = tileEnd - tileStart;
+          if (segmentLength <= 1e-5) continue;
+          const tileAngle = (tileStart + tileEnd) * 0.5;
+          const midRx = (innerRx + outerRx) * 0.5;
+          const midRy = (innerRy + outerRy) * 0.5;
+          const tangentRadius = Math.hypot(midRx * Math.sin(tileAngle), midRy * Math.cos(tileAngle));
+          const tangent = new THREE.Vector3(-midRx * Math.sin(tileAngle), 0, midRy * Math.cos(tileAngle)).normalize();
+          const inward = tangent.clone().cross(up).normalize();
+          const basis = new THREE.Matrix4().makeBasis(tangent, up, inward);
+          const rotation = new THREE.Quaternion().setFromRotationMatrix(basis);
+          const arcLength = tangentRadius * segmentLength;
+          const tileLength = Math.max(0.04, arcLength - 0.055);
+          let stagger = clipTilesToVaultCoverage ? 0 : ((bay + row + block) % 2 ? 0.035 : -0.035);
+          if (!clipTilesToVaultCoverage && bay === 0 && block === 0 && stagger < 0) stagger = 0;
+          if (!clipTilesToVaultCoverage && bay === bayCount - 1 && block === angularSubdivisions - 1 && stagger > 0) stagger = 0;
+          const centre = new THREE.Vector3(
+            outerRx * Math.cos(tileAngle), 1.04 + verticalOffset, outerRy * Math.sin(tileAngle)
+          ).addScaledVector(inward, rowOffset);
+          dummy.position.copy(centre).addScaledVector(tangent, stagger);
+          dummy.quaternion.copy(rotation);
+          dummy.scale.set(tileLength, 0.08, rowWidth - 0.045);
+          dummy.updateMatrix();
+          pavers.setMatrixAt(count, dummy.matrix);
+          pavers.setColorAt(count, colors[(bay * 3 + row * 2 + block) % colors.length]);
+          count++;
+        }
       }
     }
   }
@@ -988,7 +1025,7 @@ export function buildIntermediateArcadeSecondStorey(parent, materials, receiving
     "Middle wall | second-storey outer corridor | staggered ashlar floor tiles",
     rx + halfMiddleDepth, ry + halfMiddleDepth,
     outerWallRx - halfBearingDepth, outerWallRy - halfBearingDepth,
-    pavingMaterial, 0, SURVIVING_ARC, SURVIVING_ARC[0], getOuterPassageVaultCoverage(1)
+    pavingMaterial, 0, SURVIVING_ARC, SURVIVING_ARC[0], getOuterPassageVaultCoverage(1), true
   );
 
   // Dress every upper doorway threshold flush with the corridor paving.
