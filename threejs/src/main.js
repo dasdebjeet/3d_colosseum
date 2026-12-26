@@ -859,7 +859,10 @@ function cavea() {
   // One instanced draw per flight preserves every tread transform and shadow
   // while replacing roughly 186 individual draw calls with four.
   const primaryStairFlights = Array.from({ length: 4 }, (_, lane) => {
-    const count = lane === 3 ? 30 : rows;
+    // Lane 3 is the southern cardinal stairway; leave its seating sector
+    // collapsed and build only the north, east and west primary flights.
+    if (lane === 3) return null;
+    const count = rows;
     const flight = new THREE.InstancedMesh(
       getSharedBoxGeometry(4.32, .48, .98),
       mats.pale,
@@ -887,7 +890,7 @@ function cavea() {
     const rx=rx0+(rx1-rx0)*seatT,ry=ry0+(ry1-ry0)*seatT;
     const treadTop=2.10+row*.48,stepY=treadTop-.24;
     for(let lane=0;lane<4;lane++){
-      if(row>=30&&lane===3)continue;
+      if (lane === 3) continue;
       const a=lane*Math.PI/2,p=ellipse(rx,ry,a,0);
       // The tread remains just inside the paired retaining-wall faces.
       stairDummy.position.set(p.x, stepY, p.z);
@@ -897,12 +900,14 @@ function cavea() {
       primaryStairFlights[lane].setMatrixAt(row, stairDummy.matrix);
     }
   }
-  for (const flight of primaryStairFlights) flight.instanceMatrix.needsUpdate = true;
+  for (const flight of primaryStairFlights) {
+    if (flight) flight.instanceMatrix.needsUpdate = true;
+  }
   // The four cardinal radial stairways are built as matching stepped
   // retaining-wall pairs. Each route follows the compressed cavea row datum;
   // each pair stops at the praecinctiones so the annular landings stay open.
   for(let lane=0;lane<4;lane++){
-    if(lane===3){} // the southern route terminates where the cavea is collapsed
+    if (lane === 3) continue; // remove the southern primary stairway entirely
     // 4.32 m tread + 0.05 m clearance each side inside 4.42 m clear width.
     // The 5.26 m outside wall envelope leaves a small margin within the
     // approximately 5.7 m praecinctio throat.
@@ -964,9 +969,8 @@ function cavea() {
     const landingRy = ry0 + (ry1 - ry0) * t;
     const landingTop = 1.84 + .26 + row * .48;
     for (let lane = 0; lane < 4; lane++) {
-      // The southern cavea is collapsed beyond the third register; do not
-      // invent a fourth landing where the historic seating and stair head are lost.
-      if (lane === 3 && row === 36) continue;
+      // No southern primary stairway or associated praecinctio landing decks.
+      if (lane === 3) continue;
       const angle = lane * Math.PI / 2;
       const landing = new THREE.Mesh(
         getSharedBoxGeometry(4.32, .52, aisleDepth + .18), mats.concrete
