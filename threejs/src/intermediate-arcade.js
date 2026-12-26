@@ -186,31 +186,48 @@ function annularCorridorFloor(group, name, outerRx, outerRy, innerRx, innerRy, m
 }
 
 
-function getOuterPassageVaultCoverage(storey) {
-  const northernAxes = Array.from({ length: WALL_REGISTER.bays }, (_, bay) => bay)
-    .filter(bay => {
-      const axis = bay * WALL_BAY_ANGLE;
+function getOuterPassageVaultCoverage(vaultStorey) {
+  const northernAxes = Array.from({ length: WALL_REGISTER.bays }, (_, bay) => bay * WALL_BAY_ANGLE)
+    .filter(axis => {
       const arcAxis = axis < THREE.MathUtils.degToRad(155.25) ? axis + Math.PI * 2 : axis;
       return arcAxis >= THREE.MathUtils.degToRad(155.25) - 1e-6 &&
         arcAxis <= THREE.MathUtils.degToRad(384) + 1e-6;
     });
-  const cutaway = new Set([157.5, 162, 18, 22.5].map(degrees =>
-    Math.round(THREE.MathUtils.degToRad(degrees) / WALL_BAY_ANGLE)
-  ));
-  if (storey === 1) {
-    const stairAxes = [180, 270, 360].map(degrees => THREE.MathUtils.degToRad(degrees));
-    const regularAxes = new Set(northernAxes.filter(bay => {
-      const axis = bay * WALL_BAY_ANGLE;
-      const isStairBay = stairAxes.some(stairAxis =>
+  const stairAxes = [Math.PI, Math.PI * 1.5, Math.PI * 2];
+  const cutawayAxes = [157.5, 162, 18, 22.5].map(degrees =>
+    THREE.MathUtils.degToRad(degrees)
+  );
+  const isSameAxis = (a, b) =>
+    Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) < 1e-6;
+
+  // Storey 2 paving sits directly over Storey 1 vaults. Reproduce the
+  // vault builder's small-passage register, its three-bay stair portals,
+  // and its four explicitly removed terminal modules.
+  if (vaultStorey === 1) {
+    const smallPassageAxes = northernAxes.filter(axis =>
+      !stairAxes.concat([Math.PI / 2]).some(stairAxis =>
         Math.abs(Math.atan2(Math.sin(axis - stairAxis), Math.cos(axis - stairAxis))) <=
           WALL_BAY_ANGLE * 1.5 + 1e-6
-      );
-      return !isStairBay && !cutaway.has(bay);
-    }));
-    return { regularAxes, wideAxes: stairAxes };
+      )
+    );
+    return {
+      regularAxes: new Set(smallPassageAxes
+        .filter(axis => !cutawayAxes.some(cutaway => isSameAxis(axis, cutaway)))
+        .map(axis => Math.round(axis / WALL_BAY_ANGLE))),
+      wideAxes: stairAxes
+    };
   }
-  const omitted = new Set([...cutaway, Math.round(THREE.MathUtils.degToRad(166.5) / WALL_BAY_ANGLE)]);
-  return { regularAxes: new Set(northernAxes.filter(bay => !omitted.has(bay))), wideAxes: [] };
+
+  // Storey 3 paving sits over Storey 2 vaults. That storey uses every
+  // northern bay except the four cutaways and the 166.5-degree outer
+  // terminal bay; stair portals are ordinary one-bay vault modules here.
+  const omittedAxes = [...cutawayAxes, THREE.MathUtils.degToRad(166.5)];
+  return {
+    regularAxes: new Set(northernAxes
+      .filter(axis => !omittedAxes.some(omitted => isSameAxis(axis, omitted)))
+      .map(axis => Math.round(axis / WALL_BAY_ANGLE))),
+    wideAxes: []
+  };
 }
 
 function buildAnnularStonePavers(group, name, innerRx, innerRy, outerRx, outerRy, material, verticalOffset = 0, survivingArc = SURVIVING_ARC, startAngleAtInnerRadius = survivingArc[0], vaultCoverage = null) {
