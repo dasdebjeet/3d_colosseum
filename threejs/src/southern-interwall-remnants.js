@@ -111,8 +111,8 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
 
         const radialGap = outerPoint.distanceTo(innerPoint);
         const depth = radialGap;
-        // Use one consistent course height across every southern block.
-        const height = 0.65;
+        // Match the vertical height of the continuous wall foundation base course (1.2 m) across every southern block.
+        const height = 1.2;
 
         const geometry = new THREE.ExtrudeGeometry(shape, {
           depth: height,
