@@ -3036,7 +3036,7 @@ try {
       v.camera.position.set(0, 150, -210);
       v.controls.target.set(0, 1, -34);
       v.controls.update();
-      v.camera.lookAt(0, 2, -26);
+      v.camera.lookAt(0, 1, -34);
       v.camera.updateProjectionMatrix();
       v.controls.dispatchEvent({ type: "change" });
     });
@@ -3051,9 +3051,9 @@ try {
       v.camera.up.set(0, 0, -1);
       v.camera.fov = 68;
       v.camera.position.set(0, 260, -34);
-      v.controls.target.set(0, 0, -26);
+      v.controls.target.set(0, 0, -34);
       v.controls.update();
-      v.camera.lookAt(0, 0, -26);
+      v.camera.lookAt(0, 0, -34);
       v.camera.updateProjectionMatrix();
       v.controls.dispatchEvent({ type: "change" });
     });
