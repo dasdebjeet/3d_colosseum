@@ -186,6 +186,23 @@ function annularCorridorFloor(group, name, outerRx, outerRy, innerRx, innerRy, m
 }
 
 
+function getSingleUnsupportedThirdStoreyBayCoverage() {
+  const northernAxes = Array.from({ length: WALL_REGISTER.bays }, (_, bay) => bay * WALL_BAY_ANGLE)
+    .filter(axis => {
+      const arcAxis = axis < THREE.MathUtils.degToRad(155.25) ? axis + Math.PI * 2 : axis;
+      return arcAxis >= THREE.MathUtils.degToRad(155.25) - 1e-6 &&
+        arcAxis <= THREE.MathUtils.degToRad(384) + 1e-6;
+    });
+  const omittedAxes = [THREE.MathUtils.degToRad(166.5)];
+  return {
+    regularAxes: new Set(northernAxes
+      .filter(axis => !omittedAxes.some(omitted => isSameAxis(axis, omitted)))
+      .map(axis => Math.round(axis / WALL_BAY_ANGLE))),
+    omittedAxes,
+    wideAxes: []
+  };
+}
+
 function getOuterPassageVaultCoverage(vaultStorey) {
   const northernAxes = Array.from({ length: WALL_REGISTER.bays }, (_, bay) => bay * WALL_BAY_ANGLE)
     .filter(axis => {
@@ -1017,7 +1034,7 @@ export function buildNorthernThirdStoreyPaving(parent, materials, receivingDatum
     "Middle wall | third-storey outer corridor | staggered ashlar floor tiles",
     rx + halfMiddleDepth, ry + halfMiddleDepth,
     outerWallRx - halfBearingDepth, outerWallRy - halfBearingDepth,
-    pavingMaterial, verticalOffset, SURVIVING_ARC, SURVIVING_ARC[0], getOuterPassageVaultCoverage(2)
+    pavingMaterial, verticalOffset, SURVIVING_ARC, SURVIVING_ARC[0], getSingleUnsupportedThirdStoreyBayCoverage()
   );
 
   // A continuous curved pale-stone band, finished as staggered ashlar
@@ -1162,7 +1179,7 @@ export function buildIntermediateArcadeThirdStorey(parent, materials, receivingD
     "Middle wall | third-storey outer corridor | staggered ashlar floor tiles",
     rx + halfMiddleDepth, ry + halfMiddleDepth,
     outerWallRx - halfBearingDepth, outerWallRy - halfBearingDepth,
-    pavingMaterial
+    pavingMaterial, 0, SURVIVING_ARC, SURVIVING_ARC[0], getSingleUnsupportedThirdStoreyBayCoverage()
   );
 
   // Dress every upper doorway threshold flush with the corridor paving.
