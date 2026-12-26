@@ -101,7 +101,7 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
           else shape.lineTo(local.x, local.y);
         }
         for (let i = arcSegments; i >= 0; i -= 1) {
-          const angle = blockEnd - ((blockEnd - blockStart) * i) / arcSegments;
+          const angle = blockStart + ((blockEnd - blockStart) * i) / arcSegments;
           const point = new THREE.Vector3(
             outerBoundaryRx * Math.cos(angle), 0,
             outerBoundaryRy * Math.sin(angle)
