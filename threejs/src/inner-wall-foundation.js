@@ -223,7 +223,7 @@ function ellipseFrame(rx, ry, angle) {
 }
 
 function buildSouthernGroundWallRemnants(group, materials, rx, ry) {
-  // Low broken masonry projects from the OUTER face of the inner-wall
+  // southern ground-level broken masonry remnant: low broken masonry projects from the OUTER face of the inner-wall
   // foundation. This is confined to the southern collapse sector.
   const start = THREE.MathUtils.degToRad(195);
   const end = THREE.MathUtils.degToRad(345);
