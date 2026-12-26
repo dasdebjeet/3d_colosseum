@@ -51,9 +51,9 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
     const localRadiusY = (middleOuterRy + outerInnerRy) / 2;
 
     const point = new THREE.Vector3(
-      localRadiusX * Math.cos(centreAngle),
+      middleOuterRx * Math.cos(centreAngle),
       0,
-      localRadiusY * Math.sin(centreAngle)
+      middleOuterRy * Math.sin(centreAngle)
     );
     const tangent = new THREE.Vector3(
       -localRadiusX * Math.sin(centreAngle),
@@ -97,12 +97,9 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
     });
     geometry.computeVertexNormals();
     const patch = new THREE.Mesh(geometry, palette[index % palette.length]);
-    const basis = new THREE.Matrix4().makeBasis(tangent, up, outward);
+    const basis = new THREE.Matrix4().makeBasis(tangent.clone().negate(), up, outward);
     patch.quaternion.setFromRotationMatrix(basis);
-    patch.position.copy(point).addScaledVector(
-      outward,
-      (middleOuterRx + outerInnerRx) / 2 - (middleRx + middleRy + outerRx + outerRy) / 4
-    );
+    patch.position.copy(point).addScaledVector(outward, -0.16);
     patch.position.y = 0.02;
     patch.name = "Southern collapse | ground patch bridging middle and outer walls | " + (index + 1);
     patch.castShadow = true;
