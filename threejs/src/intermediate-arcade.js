@@ -667,11 +667,7 @@ function addMiddleWallTerminalTriangle(group, wall, materials, terminal, rx, ry,
       const outerDirection = inward.clone().lerp(normal.clone().negate(), progress).normalize();
       const innerBase = center.clone().addScaledVector(innerDirection, halfDepth);
       const outerBase = center.clone().addScaledVector(outerDirection, halfDepth);
-      // Keep the triangular return vertical through its full storey height.
-      // The plan narrows to the exposed hypotenuse; it must not taper down
-      // toward floor level and create the oversized sloping buttress seen
-      // in the southern-terminal preview.
-      const sectionHeight = topY;
+      const sectionHeight = baseY + (topY - baseY) * (1 - progress);
       const innerTop = innerBase.clone();
       const outerTop = outerBase.clone();
       innerTop.y = sectionHeight;
