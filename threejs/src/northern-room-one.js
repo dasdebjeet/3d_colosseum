@@ -91,20 +91,31 @@ export function buildNorthernRoomOne(parent, materials, receivingDatum) {
       outerRx, outerRy, angle,
       { standardOpeningRatio: 0.52, continuousBearingCourse: true }
     );
-    const tangent = new THREE.Vector3(
-      -outerRx * Math.sin(angle), 0, outerRy * Math.cos(angle)
-    ).normalize();
-    const inward = new THREE.Vector3(-Math.cos(angle), 0, -Math.sin(angle)).normalize();
     const width = profile.span + 0.12;
     const spring = profile.springY - 1.0;
     const rise = profile.rise;
 
+    // Each curved face gets its own orthonormal ellipse frame. A radial
+    // vector is not perpendicular to an ellipse tangent and shears the wall.
+    const outerTangent = new THREE.Vector3(
+      -outerFaceRx * Math.sin(angle), 0, outerFaceRy * Math.cos(angle)
+    ).normalize();
+    const outerInward = new THREE.Vector3(
+      -Math.cos(angle) / outerFaceRx, 0, -Math.sin(angle) / outerFaceRy
+    ).normalize();
+    const innerTangent = new THREE.Vector3(
+      -innerFaceRx * Math.sin(angle), 0, innerFaceRy * Math.cos(angle)
+    ).normalize();
+    const innerInward = new THREE.Vector3(
+      -Math.cos(angle) / innerFaceRx, 0, -Math.sin(angle) / innerFaceRy
+    ).normalize();
+
     const outerCentre = point(outerFaceRx, outerFaceRy, angle);
-    archedWallPanel(width, outerCentre, tangent, inward,
+    archedWallPanel(width, outerCentre, outerTangent, outerInward,
       profile.openingWidth, spring, rise, `outer face bay ${i + 1}`);
 
     const innerCentre = point(innerFaceRx, innerFaceRy, angle);
-    archedWallPanel(width, innerCentre, tangent, inward,
+    archedWallPanel(width, innerCentre, innerTangent, innerInward,
       profile.openingWidth, spring, rise, `middle face bay ${i + 1}`);
   }
 
@@ -115,8 +126,12 @@ export function buildNorthernRoomOne(parent, materials, receivingDatum) {
       outerRx, outerRy, angle,
       { standardOpeningRatio: 0.52, continuousBearingCourse: true }
     );
-    const radial = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle)).normalize();
-    const tangent = new THREE.Vector3(-Math.sin(angle), 0, Math.cos(angle)).normalize();
+    const radial = new THREE.Vector3(
+      Math.cos(angle) / centreRx, 0, Math.sin(angle) / centreRy
+    ).normalize();
+    const tangent = new THREE.Vector3(
+      -centreRx * Math.sin(angle), 0, centreRy * Math.cos(angle)
+    ).normalize();
     const centre = point(centreRx, centreRy, angle);
     archedWallPanel(roomDepth + 0.12, centre, radial, tangent,
       profile.openingWidth, profile.springY - 1.0, profile.rise,
@@ -266,7 +281,9 @@ export function buildNorthernRoomOne(parent, materials, receivingDatum) {
 
   function reliefBox(name, rx, ry, angle, faceSign, width, height, depth, y, xOffset = 0) {
     const tangent = new THREE.Vector3(-rx * Math.sin(angle), 0, ry * Math.cos(angle)).normalize();
-    const inward = new THREE.Vector3(-Math.cos(angle), 0, -Math.sin(angle)).normalize();
+    const inward = new THREE.Vector3(
+      -Math.cos(angle) / rx, 0, -Math.sin(angle) / ry
+    ).normalize();
     const geometry = new THREE.BoxGeometry(width, height, depth);
     geometry.applyMatrix4(new THREE.Matrix4().makeBasis(tangent, up, inward));
     const centre = point(rx, ry, angle)
@@ -362,13 +379,17 @@ export function buildNorthernRoomOne(parent, materials, receivingDatum) {
       outerRx, outerRy, angle,
       { standardOpeningRatio: 0.52, continuousBearingCourse: true }
     );
-    const tangent = new THREE.Vector3(-outerRx * Math.sin(angle), 0, outerRy * Math.cos(angle)).normalize();
-    const inward = new THREE.Vector3(-Math.cos(angle), 0, -Math.sin(angle)).normalize();
     const spring = profile.springY - 1.0;
     for (const [faceName, rx, ry, faceSign] of [
       ["outer", outerFaceRx, outerFaceRy, -1],
       ["inner", innerFaceRx, innerFaceRy, 1]
     ]) {
+      const tangent = new THREE.Vector3(
+        -rx * Math.sin(angle), 0, ry * Math.cos(angle)
+      ).normalize();
+      const inward = new THREE.Vector3(
+        -Math.cos(angle) / rx, 0, -Math.sin(angle) / ry
+      ).normalize();
       archArchivolt(`Room 1 | ${faceName} doorway ${i + 1} | projecting archivolt`,
         point(rx, ry, angle), tangent, inward, faceSign,
         profile.openingWidth, spring, profile.rise);
@@ -381,8 +402,12 @@ export function buildNorthernRoomOne(parent, materials, receivingDatum) {
       outerRx, outerRy, angle,
       { standardOpeningRatio: 0.52, continuousBearingCourse: true }
     );
-    const radial = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle)).normalize();
-    const tangent = new THREE.Vector3(-Math.sin(angle), 0, Math.cos(angle)).normalize();
+    const radial = new THREE.Vector3(
+      Math.cos(angle) / centreRx, 0, Math.sin(angle) / centreRy
+    ).normalize();
+    const tangent = new THREE.Vector3(
+      -centreRx * Math.sin(angle), 0, centreRy * Math.cos(angle)
+    ).normalize();
     const centre = point(centreRx, centreRy, angle);
     for (const faceSign of [-1, 1]) {
       archArchivolt(`Room 1 | ${endName} entrance | projecting archivolt | face ${faceSign}`,
