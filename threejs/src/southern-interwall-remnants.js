@@ -133,6 +133,38 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
           continuousPatchwork: true
         };
         corridor.add(stone);
+
+        // Small square footing stones sit at the middle- and outer-wall
+        // lines, while the main trapezoid remains one uninterrupted unit.
+        const baseHeight = 0.30 + hash(seed, 22) * 0.16;
+        const baseSize = 2.55 + hash(seed, 23) * 0.22;
+        const baseRotation = new THREE.Matrix4().makeBasis(tangent, outward, up);
+        const baseQuaternion = new THREE.Quaternion().setFromRotationMatrix(baseRotation);
+        const wallBaseLocations = [
+          { label: "middle-wall", rx: middleRx, ry: middleRy },
+          { label: "outer-wall", rx: outerRx, ry: outerRy }
+        ];
+        for (const [baseIndex, wallBase of wallBaseLocations.entries()) {
+          const basePoint = new THREE.Vector3(
+            wallBase.rx * Math.cos(clampedAngle), 0,
+            wallBase.ry * Math.sin(clampedAngle)
+          );
+          const baseGeometry = new THREE.BoxGeometry(baseSize, baseSize, baseHeight);
+          const base = new THREE.Mesh(baseGeometry, palette[(stoneCount + baseIndex + 2) % palette.length]);
+          base.quaternion.copy(baseQuaternion);
+          base.position.copy(basePoint);
+          base.position.y = baseHeight * 0.5 + 0.018;
+          base.name = "Southern square wall-footing stone | " + wallBase.label + " | unit " + (column + 1);
+          base.castShadow = true;
+          base.receiveShadow = true;
+          base.userData = {
+            type: "small square stone wall footing",
+            wall: wallBase.label,
+            supports: "large single trapezoidal ground-masonry unit",
+            footprint: "square"
+          };
+          corridor.add(base);
+        }
         stoneCount += 1;
       }
     }
@@ -144,7 +176,7 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
       stoneCount,
       sectorDegrees: [195, 345],
       patchRangesDegrees: [[195, 213], [327, 345]],
-      construction: "two broad terminal patches built from a small number of large individual trapezoidal units; each unit spans the full inner-to-outer corridor in one piece, with broad continuous faces and uneven heights; central southern collapse forecourt remains open, with no continuous ring, paving or rebuilt wall"
+      construction: "two broad terminal patches built from a small number of large individual trapezoidal units; each unit spans the full inner-to-outer corridor in one piece, with small square footing stones at the middle and outer walls; central southern collapse forecourt remains open, with no continuous ring, paving or rebuilt wall"
     };
     remnants.add(corridor);
   }
@@ -165,7 +197,7 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
     corridorCount: 1,
     radialCourses: 1,
     archaeologicalDistinction: "large individual trapezoidal ancient ground-masonry units spanning from the inner wall to the outer wall at the surviving southern ends, across the middle-wall line, distinct from modern forecourt paving and route markers",
-    referenceRule: "use a small number of large single trapezoidal masonry units, each spanning the full inner-to-outer corridor with long uninterrupted faces; keep the central southern forecourt open and do not subdivide the units into small stones or courses"
+    referenceRule: "use a small number of large single trapezoidal masonry units, each spanning the full inner-to-outer corridor with long uninterrupted faces; add small square stone bases at the middle and outer walls; keep the central southern forecourt open and do not subdivide the units into small stones or courses"
   };
 
   parent.add(remnants);
