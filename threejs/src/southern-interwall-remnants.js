@@ -41,84 +41,75 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
     return value - Math.floor(value);
   };
 
-  // Unevenly spaced islands intentionally leave the archaeological ground
-  // open between surviving fragments. Every island spans its own corridor
-  // radially, but the islands do not join into a continuous circumferential band.
-  const patchPositions = [0.035, 0.135, 0.245, 0.365, 0.485, 0.605, 0.725, 0.845, 0.955];
+  // The first and last islands reach the surviving terminal footings. The
+  // other islands are irregularly spaced, with broad open ground between them.
+  const patchPositions = [0.005, 0.13, 0.245, 0.365, 0.485, 0.605, 0.725, 0.845, 0.995];
 
   function buildCorridor(label, innerBoundaryRx, innerBoundaryRy, outerBoundaryRx, outerBoundaryRy, seedOffset) {
     const corridor = new THREE.Group();
     corridor.name = "Southern ground remnants | " + label;
-    const middleRx = innerBoundaryRx;
-    const middleRy = innerBoundaryRy;
-    const outerRx = outerBoundaryRx;
-    const outerRy = outerBoundaryRy;
+    const startRx = innerBoundaryRx;
+    const startRy = innerBoundaryRy;
+    const endRx = outerBoundaryRx;
+    const endRy = outerBoundaryRy;
     let stoneCount = 0;
 
     for (let patchIndex = 0; patchIndex < patchPositions.length; patchIndex += 1) {
-      const t = patchPositions[patchIndex] + (hash(patchIndex + seedOffset, 1) - 0.5) * 0.012;
+      const t = patchPositions[patchIndex] + (hash(patchIndex + seedOffset, 1) - 0.5) * 0.004;
       const centreAngle = start + (end - start) * t;
-      const middlePoint = new THREE.Vector3(
-        middleRx * Math.cos(centreAngle), 0,
-        middleRy * Math.sin(centreAngle)
+      const startPoint = new THREE.Vector3(
+        startRx * Math.cos(centreAngle), 0,
+        startRy * Math.sin(centreAngle)
       );
       const tangent = new THREE.Vector3(
-        -middleRx * Math.sin(centreAngle), 0,
-        middleRy * Math.cos(centreAngle)
+        -startRx * Math.sin(centreAngle), 0,
+        startRy * Math.cos(centreAngle)
       ).normalize();
       const outward = new THREE.Vector3(
-        Math.cos(centreAngle) / middleRx, 0,
-        Math.sin(centreAngle) / middleRy
+        Math.cos(centreAngle) / startRx, 0,
+        Math.sin(centreAngle) / startRy
       ).normalize();
 
       const radialGap = Math.hypot(
-        (outerRx - middleRx) * Math.cos(centreAngle),
-        (outerRy - middleRy) * Math.sin(centreAngle)
+        (endRx - startRx) * Math.cos(centreAngle),
+        (endRy - startRy) * Math.sin(centreAngle)
       );
-      const patchWidth = 5.2 + hash(patchIndex + seedOffset, 2) * 3.0;
+      const patchWidth = 5.8 + hash(patchIndex + seedOffset, 2) * 3.0;
       const columns = 2 + Math.floor(hash(patchIndex + seedOffset, 3) * 3);
       const cellWidth = patchWidth / columns;
       const patchDrift = (hash(patchIndex + seedOffset, 4) - 0.5) * 0.9;
 
-      // Three low radial courses form a single small remnant island. The
-      // slight overlaps tie the stones together and into both wall footings.
+      // Three radial courses form one low connected island. Each stone has an
+      // irregular plan footprint, not the rectangular top face of paving.
       for (let row = 0; row < 3; row += 1) {
         for (let column = 0; column < columns; column += 1) {
           const stoneIndex = seedOffset * 1000 + patchIndex * 20 + row * 5 + column;
-          const height = 0.18 + hash(stoneIndex, 5) * 0.52;
-          const stoneWidth = cellWidth * (0.80 + hash(stoneIndex, 18) * 0.38) + 0.16;
+          const height = 0.20 + hash(stoneIndex, 5) * 0.54;
+          const stoneWidth = cellWidth * (0.82 + hash(stoneIndex, 18) * 0.34) + 0.18;
+          const stoneDepth = radialGap / 3 + 0.28 + (hash(stoneIndex, 19) - 0.5) * 0.24;
           const tangentOffset =
             (column - (columns - 1) / 2) * cellWidth +
             (hash(stoneIndex, 6) - 0.5) * 0.76 +
             patchDrift +
             (row % 2 === 0 ? -0.24 : 0.24);
+          const radialOffset = row * (radialGap / 3) - 0.12 +
+            (hash(stoneIndex, 20) - 0.5) * 0.18;
 
-          const stoneDepth = radialGap / 3 + 0.22 + (hash(stoneIndex, 19) - 0.5) * 0.22;
-          const half = stoneWidth / 2;
+          const halfW = stoneWidth / 2;
+          const halfD = stoneDepth / 2;
           const shape = new THREE.Shape();
-          shape.moveTo(-half, 0);
-          shape.lineTo(half * (0.86 + hash(stoneIndex, 7) * 0.14), 0);
-          shape.lineTo(
-            half * (0.66 + hash(stoneIndex, 8) * 0.28),
-            height * (0.24 + hash(stoneIndex, 9) * 0.24)
-          );
-          shape.lineTo(
-            half * (0.12 + hash(stoneIndex, 10) * 0.24),
-            height * (0.68 + hash(stoneIndex, 11) * 0.26)
-          );
-          shape.lineTo(
-            -half * (0.18 + hash(stoneIndex, 12) * 0.18),
-            height * (0.44 + hash(stoneIndex, 13) * 0.28)
-          );
-          shape.lineTo(
-            -half * (0.68 + hash(stoneIndex, 14) * 0.22),
-            height * (0.76 + hash(stoneIndex, 15) * 0.20)
-          );
-          shape.lineTo(-half * (0.92 + hash(stoneIndex, 16) * 0.08), height * 0.18);
+          shape.moveTo(-halfW * (0.82 + hash(stoneIndex, 7) * 0.16), -halfD);
+          shape.lineTo(halfW * (0.35 + hash(stoneIndex, 8) * 0.45), -halfD * (0.88 + hash(stoneIndex, 9) * 0.12));
+          shape.lineTo(halfW, -halfD * (0.20 + hash(stoneIndex, 10) * 0.34));
+          shape.lineTo(halfW * (0.82 + hash(stoneIndex, 11) * 0.16), halfD * (0.42 + hash(stoneIndex, 12) * 0.30));
+          shape.lineTo(halfW * (0.12 + hash(stoneIndex, 13) * 0.36), halfD);
+          shape.lineTo(-halfW * (0.42 + hash(stoneIndex, 14) * 0.24), halfD * (0.78 + hash(stoneIndex, 15) * 0.18));
+          shape.lineTo(-halfW, halfD * (0.12 + hash(stoneIndex, 16) * 0.30));
+          shape.lineTo(-halfW * (0.92 + hash(stoneIndex, 17) * 0.08), -halfD * 0.46);
           shape.closePath();
 
           const geometry = new THREE.ExtrudeGeometry(shape, {
-            depth: stoneDepth,
+            depth: height,
             bevelEnabled: false,
             steps: 1,
             curveSegments: 1
@@ -126,12 +117,12 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
           geometry.computeVertexNormals();
 
           const stone = new THREE.Mesh(geometry, palette[stoneCount % palette.length]);
-          const basis = new THREE.Matrix4().makeBasis(tangent.clone().negate(), up, outward);
+          const basis = new THREE.Matrix4().makeBasis(tangent, outward, up);
           stone.quaternion.setFromRotationMatrix(basis);
-          stone.position.copy(middlePoint)
+          stone.position.copy(startPoint)
             .addScaledVector(tangent, tangentOffset)
-            .addScaledVector(outward, row * (radialGap / 3) - 0.10);
-          stone.position.y = 0.012 + hash(stoneIndex, 17) * 0.025;
+            .addScaledVector(outward, radialOffset);
+          stone.position.y = 0.012 + hash(stoneIndex, 21) * 0.025;
           stone.name =
             "Southern ground remnant | " + label +
             " | island " + (patchIndex + 1) +
@@ -140,7 +131,7 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
           stone.castShadow = true;
           stone.receiveShadow = true;
           stone.userData = {
-            type: "individual low fractured ancient masonry block",
+            type: "individual fractured ancient masonry block",
             corridor: label,
             island: patchIndex + 1,
             radialCourse: row + 1,
@@ -148,6 +139,7 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
               ? ["surviving inner-wall footing", "surviving middle-wall footing"]
               : ["surviving middle-wall footing", "surviving outer-wall footing"],
             height,
+            footprint: "irregular polygonal stone, not a rectangular paving slab",
             radialDepth: stoneDepth
           };
           corridor.add(stone);
@@ -167,7 +159,6 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
     remnants.add(corridor);
   }
 
-  // Inner receiving wall to intermediate arcade.
   buildCorridor(
     "inner-to-middle",
     innerRx + wallDepth / 2,
@@ -177,7 +168,6 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
     11
   );
 
-  // Intermediate arcade to monumental outer wall.
   buildCorridor(
     "middle-to-outer",
     middleRx + wallDepth / 2,
