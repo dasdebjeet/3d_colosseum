@@ -144,7 +144,7 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
           { label: "middle-wall", rx: middleRx, ry: middleRy },
           { label: "outer-wall", rx: outerRx, ry: outerRy }
         ];
-        for (const [baseIndex, wallBase of wallBaseLocations.entries()) {
+        for (const [baseIndex, wallBase] of wallBaseLocations.entries()) {
           const basePoint = new THREE.Vector3(
             wallBase.rx * Math.cos(clampedAngle), 0,
             wallBase.ry * Math.sin(clampedAngle)
