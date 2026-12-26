@@ -77,8 +77,11 @@ function northernBay(i, level) {
   // The north is the intact side: retain every other registered wall bay and
   // leave only the measured stair/vomitorium throats open.
   const n = noise(i, level, 1);
-  const a0 = center - BAY_STEP * (.5 - .08 * noise(i, level, 2));
-  const a1 = center + BAY_STEP * (.5 - .10 * noise(i, level, 3));
+  // Match annularWall()'s exact registered bay edges and mortar reveal.
+  // Randomly shifting these northern joints made the infill drift against
+  // the arcade piers and spandrel panels that share this 80-bay register.
+  const a0 = i * BAY_STEP + .0018;
+  const a1 = (i + 1) * BAY_STEP - .0018;
   const a = (a0 + a1) * .5;
   if (inPassage(a)) return null;
   return { n, a0, a1, a };
