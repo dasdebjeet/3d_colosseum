@@ -222,6 +222,67 @@ function ellipseFrame(rx, ry, angle) {
   return { point, normal, tangent, inward };
 }
 
+function buildSouthernGroundWallRemnants(group, materials, rx, ry) {
+  // Low surviving masonry is keyed into the OUTER face of the inner wall's
+  // continuous foundation. It occupies only the southern collapse sector;
+  // the main southern entrance remains completely clear.
+  const start = THREE.MathUtils.degToRad(195);
+  const end = THREE.MathUtils.degToRad(345);
+  const entrance = THREE.MathUtils.degToRad(270);
+  const bayCount = WALL_REGISTER.bays;
+  const bayAngle = Math.PI * 2 / bayCount;
+  const baseY = RING_BASE_BOTTOM;
+  const up = new THREE.Vector3(0, 1, 0);
+
+  const variation = (bay, salt = 0) => {
+    const value = Math.sin((bay + 1) * 12.9898 + salt * 78.233) * 43758.5453;
+    return value - Math.floor(value);
+  };
+
+  for (let bay = 0; bay < bayCount; bay++) {
+    const angle = (bay + 0.5) * bayAngle;
+    if (angle < start || angle > end) continue;
+
+    // Preserve a broad, unobstructed mouth at the southern cardinal entrance.
+    const entranceDelta = Math.atan2(Math.sin(angle - entrance), Math.cos(angle - entrance));
+    if (Math.abs(entranceDelta) < THREE.MathUtils.degToRad(9.5)) continue;
+
+    // Leave occasional fractured joints, while keeping the surviving patches
+    // connected in short runs rather than turning them into isolated rubble.
+    if (bay % 13 === 5 || bay % 17 === 9) continue;
+
+    const frame = ellipseFrame(rx, ry, angle);
+    const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
+    const baySpan = tangentRadius * bayAngle;
+    const height = 0.72 + variation(bay, 1) * 0.78;
+    const depth = 0.95 + variation(bay, 2) * 0.72;
+    const width = baySpan * (0.91 + variation(bay, 3) * 0.12);
+    const fragment = new THREE.Mesh(
+      getSharedBoxGeometry(width, height, depth),
+      variation(bay, 4) > 0.28 ? materials.tufa : materials.pale
+    );
+    const outward = frame.normal.clone();
+    const basis = new THREE.Matrix4().makeBasis(frame.tangent, up, outward);
+    fragment.quaternion.setFromRotationMatrix(basis);
+    fragment.position.copy(frame.point).addScaledVector(
+      outward,
+      WALL_DEPTH / 2 + depth / 2 - 0.14
+    );
+    fragment.position.y = baseY + height / 2;
+    fragment.name = "Inner wall | southern ground-level broken masonry remnant | bay " + (bay + 1);
+    fragment.castShadow = true;
+    fragment.receiveShadow = true;
+    fragment.userData = {
+      type: "low connected broken wall remnant",
+      sectorDegrees: [195, 345],
+      height,
+      radialDepth: depth,
+      construction: "irregular low masonry keyed into the outer face of the inner-wall foundation; intermittent fractures preserve a broken, non-continuous silhouette"
+    };
+    group.add(fragment);
+  }
+}
+
 function buildContinuousRingBase(group, material, rx, ry) {
   // A complete annular bearing ring replaces the detached wall footing and
   // raises every arch, pier and bearing course above the site datum together.
@@ -2310,6 +2371,7 @@ export function buildInnerWallFoundation(parent, materials) {
   const ry = OUTER_RECEIVING_DATUM.ry + 1.5;
 
   buildContinuousRingBase(foundation, wallMaterials.pale, rx, ry);
+  buildSouthernGroundWallRemnants(foundation, wallMaterials, rx, ry);
 
   // The arch panels themselves form continuous bearing legs down to the
   // raised ring datum; no isolated pads or blocks remain beneath the arcade.
