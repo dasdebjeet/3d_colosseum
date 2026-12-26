@@ -884,7 +884,7 @@ export function buildIntermediateArcadeSecondStorey(parent, materials, receiving
     "Middle wall | second-storey outer corridor | staggered ashlar floor tiles",
     rx + halfMiddleDepth, ry + halfMiddleDepth,
     outerWallRx - halfBearingDepth, outerWallRy - halfBearingDepth,
-    pavingMaterial, 0, SURVIVING_ARC
+    pavingMaterial, 0, SURVIVING_ARC, SURVIVING_ARC[0], getOuterPassageVaultCoverage(1)
   );
 
   // Dress every upper doorway threshold flush with the corridor paving.
@@ -952,7 +952,7 @@ export function buildNorthernThirdStoreyPaving(parent, materials, receivingDatum
     "Middle wall | third-storey outer corridor | staggered ashlar floor tiles",
     rx + halfMiddleDepth, ry + halfMiddleDepth,
     outerWallRx - halfBearingDepth, outerWallRy - halfBearingDepth,
-    pavingMaterial, verticalOffset, SURVIVING_ARC
+    pavingMaterial, verticalOffset, SURVIVING_ARC, SURVIVING_ARC[0], getOuterPassageVaultCoverage(2)
   );
 
   // A continuous curved pale-stone band, finished as staggered ashlar
