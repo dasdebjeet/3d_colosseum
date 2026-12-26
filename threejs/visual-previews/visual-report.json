@@ -1,6 +1,6 @@
 {
   "url": "http://127.0.0.1:4173/?visual-capture=1",
-  "capturedAt": "2026-12-26T22:18:15.016Z",
+  "capturedAt": "2026-12-26T21:37:38.993Z",
   "screenshots": [
     {
       "file": "146-reference-exterior-overview.png",
@@ -18,11 +18,6 @@
       "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
     },
     {
-      "file": "159-reference-northern-interior.png",
-      "description": "Reference view 4: close oblique inspection of the complete northern interior and radial supports",
-      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
-    },
-    {
       "file": "149-reference-southern-terminal.png",
       "description": "Reference view 4: close-up of the isolated middle wall and southern terminal",
       "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
@@ -31,46 +26,13 @@
       "file": "150-reference-southern-terminal-side.png",
       "description": "Reference view 5: close side elevation isolating the middle and outer walls at the southern terminal",
       "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
-    },
-    {
-      "file": "155-southern-interwall-ground-patches-west.png",
-      "description": "Oblique close-up of the western southern terminal, showing both inter-wall ground masonry patches against the surviving wall footings",
-      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
-    },
-    {
-      "file": "156-southern-interwall-ground-patches-west-plan.png",
-      "description": "Overhead close-up of the western southern terminal, showing the connected inner-to-middle and middle-to-outer ground masonry patches",
-      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
-    },
-    {
-      "file": "157-southern-interwall-ground-patches-east.png",
-      "description": "Oblique close-up of the eastern southern terminal, showing both inter-wall ground masonry patches against the surviving wall footings",
-      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
-    },
-    {
-      "file": "158-southern-interwall-ground-patches-east-plan.png",
-      "description": "Overhead close-up of the eastern southern terminal, showing the connected inner-to-middle and middle-to-outer ground masonry patches",
-      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
-    },
-    {
-      "file": "151-three-wall-plan.png",
-      "description": "Directly overhead plan showing only the inner, middle and outer wall systems; all ground, seating, arena and radial structure hidden",
-      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
-    },
-    {
-      "file": "152-broken-side-wall-closeup.png",
-      "description": "180-degree rotated overhead close-up of the broken southern side wall, showing the inner, middle and outer wall systems only",
-      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
     }
   ],
   "errors": [],
   "requestedGroups": [
-    "reference-views",
-    "interwall-remnants",
-    "three-wall-plan",
-    "broken-side-closeup"
+    "reference-views"
   ],
-  "expectedScreenshots": 12,
+  "expectedScreenshots": 5,
   "capture_complete": true,
   "visual_acceptance": "manual screenshot inspection required"
 }

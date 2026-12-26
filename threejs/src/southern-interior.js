@@ -64,19 +64,51 @@ const NORTH_BASE_START = DEG(-15);
 const NORTH_BASE_END = DEG(195);
 const NORTH_START = DEG(15);
 const NORTH_END = DEG(165);
+const NORTHERN_RING3_OPENING = [DEG(112.5), DEG(139.5)];
 
 function northernBay(i, level) {
-  const center = (i + .5) * BAY_STEP;
-  if (center < NORTH_START || center > NORTH_END) return null;
-  // The north is the intact side: retain every registered wall bay and
-  // leave only the measured stair/vomitorium throats open. Randomly dropping
-  // bays here produced isolated holes in an otherwise continuous bearing ring.
+  const bayStart = i * BAY_STEP + .0018;
+  const bayEnd = (i + 1) * BAY_STEP - .0018;
+  const start = Math.max(bayStart, NORTH_START);
+  const end = Math.min(bayEnd, NORTH_END);
+  if (end <= start) return null;
+
+  // Match annularWall() exactly: retain the shared 80-bay joints, subtract
+  // the same measured passage throats, and preserve the Ring 3 triangle
+  // opening. Split partial bays at opening edges instead of deleting a
+  // complete bay and leaving oversized gaps around northern circulation.
+  let pieces = [[start, end]];
+  const [rx, rz] = ringRadii(level * 12);
+  const passageAngles = [DEG(0), DEG(90), DEG(180), DEG(270), .62, 2.50];
+  for (const passage of passageAngles) {
+    const tangentRadius = Math.hypot(rx * Math.sin(passage), rz * Math.cos(passage));
+    const halfAngle = Math.asin(Math.min(.99, 3.10 / tangentRadius));
+    for (const shift of [-Math.PI * 2, 0, Math.PI * 2]) {
+      const lo = passage - halfAngle + shift;
+      const hi = passage + halfAngle + shift;
+      pieces = pieces.flatMap(([a0, a1]) => {
+        if (hi <= a0 || lo >= a1) return [[a0, a1]];
+        return [
+          ...(lo > a0 ? [[a0, lo]] : []),
+          ...(hi < a1 ? [[hi, a1]] : [])
+        ];
+      });
+    }
+  }
+  if (level === 3) {
+    const [lo, hi] = NORTHERN_RING3_OPENING;
+    pieces = pieces.flatMap(([a0, a1]) => {
+      if (hi <= a0 || lo >= a1) return [[a0, a1]];
+      return [
+        ...(lo > a0 ? [[a0, lo]] : []),
+        ...(hi < a1 ? [[hi, a1]] : [])
+      ];
+    });
+  }
   const n = noise(i, level, 1);
-  const a0 = center - BAY_STEP * (.5 - .08 * noise(i, level, 2));
-  const a1 = center + BAY_STEP * (.5 - .10 * noise(i, level, 3));
-  const a = (a0 + a1) * .5;
-  if (inPassage(a)) return null;
-  return { n, a0, a1, a };
+  return pieces
+    .filter(([a0, a1]) => a1 - a0 > .001)
+    .map(([a0, a1]) => ({ n, a0, a1, a: (a0 + a1) * .5 }));
 }
 
 
@@ -177,27 +209,29 @@ function addLoadBearingPiers(group, mats, level, row, yBottom, bayForIndex = sou
 function addBrokenAnnularWall(group, mats, level, row, yBottom, yTop, bayForIndex = southernBay, label = "South", fracturedCrowns = true) {
   const [rx, rz] = ringRadii(row);
   for (let i = 0; i < RADIAL_BAYS; i++) {
-    const bay = bayForIndex(i, level);
-    if (!bay) continue;
-    const { n, a0, a1, a: mid } = bay;
-    const center = new THREE.Vector3(rx * Math.cos(mid), (yBottom + yTop) * .5, rz * Math.sin(mid));
-    center.addScaledVector(normalAt(rx, rz, mid), BEARING);
-    const tangent = tangentAt(rx, rz, mid);
-    const thickness = 2.8;
-    const arcLength = (a1 - a0) * Math.hypot(rx * Math.sin(mid), rz * Math.cos(mid));
-    // Keep each surviving wall fragment inside its registered storey
-    // elevation. The former independent 1.02–1.50 m height ignored yTop,
-    // causing fragments to overlap the next bearing level.
-    const height = yTop - yBottom;
-    center.y = yBottom + height * .5;
-    const wall = new THREE.Mesh(new THREE.BoxGeometry(arcLength, height, thickness),
-      i % 5 === 0 ? mats.pale : mats.tufa);
-    wall.name = `${label} interior | Level ${level} | restored annular bearing wall | bay ${i + 1}`;
-    wall.position.copy(center);
-    wall.rotation.y = Math.atan2(-tangent.z, tangent.x);
-    wall.castShadow = true;
-    wall.receiveShadow = true;
-    group.add(wall);
+    const bayResult = bayForIndex(i, level);
+    if (!bayResult) continue;
+    const bayPieces = Array.isArray(bayResult) ? bayResult : [bayResult];
+    for (let piece = 0; piece < bayPieces.length; piece++) {
+      const { n, a0, a1, a: mid } = bayPieces[piece];
+      const center = new THREE.Vector3(rx * Math.cos(mid), (yBottom + yTop) * .5, rz * Math.sin(mid));
+      center.addScaledVector(normalAt(rx, rz, mid), BEARING);
+      const tangent = tangentAt(rx, rz, mid);
+      const thickness = 2.8;
+      const arcLength = (a1 - a0) * Math.hypot(rx * Math.sin(mid), rz * Math.cos(mid));
+      // Keep each surviving wall fragment inside its registered storey
+      // elevation. The former independent 1.02–1.50 m height ignored yTop,
+      // causing fragments to overlap the next bearing level.
+      const height = yTop - yBottom;
+      center.y = yBottom + height * .5;
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(arcLength, height, thickness),
+        i % 5 === 0 ? mats.pale : mats.tufa);
+      wall.name = `${label} interior | Level ${level} | restored annular bearing wall | bay ${i + 1} | segment ${piece + 1}`;
+      wall.position.copy(center);
+      wall.rotation.y = Math.atan2(-tangent.z, tangent.x);
+      wall.castShadow = true;
+      wall.receiveShadow = true;
+      group.add(wall);
 
     // Raised, short crown fragments create an irregular surviving masonry edge.
     if (fracturedCrowns && n > .70) {
