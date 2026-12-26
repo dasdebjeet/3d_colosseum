@@ -67,17 +67,12 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
       [start, start + THREE.MathUtils.degToRad(12)],
       [end - THREE.MathUtils.degToRad(12), end]
     ];
-    const radialGapAtMid = Math.hypot(
-      (outerBoundaryRx - innerBoundaryRx) * Math.cos((start + end) * 0.5),
-      (outerBoundaryRy - innerBoundaryRy) * Math.sin((start + end) * 0.5)
-    );
-    const courseDepth = radialGapAtMid / 3;
     let stoneCount = 0;
 
     // Each terminal patch is a connected, irregular group of three radial
     // courses. Stagger the joints and vary block dimensions so the remains
     // read as collapsed masonry, not a paved ambulatory or a regular ring.
-    for (const [patchStart, patchEnd] of patchRanges) {
+    for (const [patchIndex, [patchStart, patchEnd]] of patchRanges.entries()) {
       const segmentCount = Math.ceil((patchEnd - patchStart) / angularStep);
       const angularStepExact = (patchEnd - patchStart) / segmentCount;
       for (let row = 0; row < 3; row += 1) {
@@ -105,7 +100,7 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
           (outerBoundaryRy - innerBoundaryRy) * Math.sin(clampedAngle)
         );
         const localCourseDepth = radialGap / 3;
-        const seed = seedOffset * 100000 + row * 10000 + column + 500;
+        const seed = seedOffset * 100000 + patchIndex * 1000 + row * 10000 + column + 500;
         const width = targetBlockLength * (0.82 + hash(seed, 13) * 0.48);
         const depth = localCourseDepth + 0.18 + hash(seed, 14) * 0.32;
         const height = 0.22 + hash(seed, 15) * 0.58;
@@ -125,7 +120,7 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
         stone.position.copy(innerPoint)
           .addScaledVector(tangent, alongOffset)
           .addScaledVector(outward, radialOffset);
-        stone.rotateY((hash(seed, 19) - 0.5) * 0.12);
+        stone.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(up, (hash(seed, 19) - 0.5) * 0.12));
         stone.position.y = 0.012 + hash(seed, 17) * 0.035;
         stone.name = "Southern connected ground masonry | " + label + " | course " + (row + 1) + " | block " + (column + 2);
         stone.castShadow = true;
@@ -144,6 +139,7 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
         };
         corridor.add(stone);
         stoneCount += 1;
+        }
       }
     }
 
