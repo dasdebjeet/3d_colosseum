@@ -81,7 +81,7 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
       const segmentCount = Math.ceil((patchEnd - patchStart) / angularStep);
       const angularStepExact = (patchEnd - patchStart) / segmentCount;
       for (let row = 0; row < 3; row += 1) {
-        const rowStagger = (hash(seedOffset * 1000 + patchIndex * 10 + row, 31) - 0.5) * angularStepExact * 0.9;
+        const rowStagger = (hash(seedOffset * 1000 + patchIndex * 10 + row, 31) - 0.5) * angularStepExact * 0.18;
         for (let column = -1; column <= segmentCount; column += 1) {
           const angle = patchStart + column * angularStepExact + rowStagger;
           if (angle < patchStart - angularStepExact * 0.55 || angle > patchEnd + angularStepExact * 0.55) continue;
@@ -108,12 +108,12 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
         const seed = seedOffset * 100000 + patchIndex * 1000 + row * 10000 + column + 500;
         // Keep the narrow end wider than the angular placement interval so
         // neighbouring trapezoids overlap and the patch reads as connected masonry.
-        const width = targetBlockLength * (1.25 + hash(seed, 13) * 0.10);
+        const width = targetBlockLength * (1.60 + hash(seed, 13) * 0.12);
         // Extra radial overlap makes adjacent courses physically meet instead
         // of reading as three separate strips of neatly laid paving.
         const depth = localCourseDepth + 0.38 + hash(seed, 14) * 0.48;
         const height = 0.28 + hash(seed, 15) * 0.78;
-        const alongOffset = (hash(seed, 16) - 0.5) * 0.22;
+        const alongOffset = (hash(seed, 16) - 0.5) * 0.08;
         const radialOffset = row * localCourseDepth + localCourseDepth * 0.5 - 0.19 + (hash(seed, 18) - 0.5) * 0.34;
 
         const geometry = new THREE.ExtrudeGeometry(makeBrokenFootprint(width, depth, seed), {
