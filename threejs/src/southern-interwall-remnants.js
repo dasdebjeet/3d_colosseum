@@ -53,7 +53,6 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
     const middleRy = innerBoundaryRy;
     const outerRx = outerBoundaryRx;
     const outerRy = outerBoundaryRy;
-    const averageRadius = (middleRx + outerRx + middleRy + outerRy) / 4;
     let stoneCount = 0;
 
     for (let patchIndex = 0; patchIndex < patchPositions.length; patchIndex += 1) {
