@@ -976,7 +976,9 @@ function cavea() {
         landingTop - .26,
         landingRy * Math.sin(angle)
       );
-      landing.rotation.y = -angle;
+      // Match the stair-tread basis: the 4.32 m side runs across the
+      // stair (tangent), while the 3.18 m aisle depth runs radially.
+      landing.rotation.y = -(angle + Math.PI / 2);
       landing.castShadow = true;
       landing.receiveShadow = true;
       landing.userData = {
