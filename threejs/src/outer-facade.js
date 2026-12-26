@@ -624,6 +624,10 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   const arcOrder = angle => (THREE.MathUtils.radToDeg(angle) - 165 + 360) % 360;
   moduleAngles.sort((a, b) => arcOrder(a) - arcOrder(b));
   pierAngles.sort((a, b) => arcOrder(a) - arcOrder(b));
+  // The first attic pilaster immediately beside the small southern-terminal
+  // triangular return is absent. Keep the adjoining attic wall panel and the
+  // continuous plinth/cap courses intact; remove only this first pier order.
+  const removedTerminalPierAngle = pierAngles.shift();
   const bayCount = moduleAngles.length;
   let windowBayCount = 0;
   for (let i = 0; i < moduleAngles.length; i++) {
@@ -1053,6 +1057,7 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   level.userData.generatedBays = bayCount;
   level.userData.southernStartReturn = "one curved Storey 4 right-angled triangular return matching the Storey 1 construction";
   level.userData.pilasterCount = pierAngles.length;
+  level.userData.removedFirstTerminalPilasterAngleDegrees = THREE.MathUtils.radToDeg(removedTerminalPierAngle);
   level.userData.moduleRegister = "integer bay axes; one window bay alternates with one plain blank ashlar bay";
   level.userData.pilasterRegister = "half-bay axes; every attic pilaster aligns above a lower outer-arcade pier";
   level.userData.windowBays = windowBayCount;
