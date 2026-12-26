@@ -533,9 +533,9 @@ try {
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;
       v.camera.fov = 42;
-      v.controls.target.set(108, 12, 0);
-      v.camera.position.set(95, 70, 155);
-      v.camera.lookAt(108, 12, 0);
+      v.controls.target.set(0, 12, 0);
+      v.camera.position.set(45, 78, 150);
+      v.camera.lookAt(0, 12, 0);
       v.controls.update();
       v.camera.updateProjectionMatrix();
     });
@@ -559,9 +559,9 @@ try {
         if (group) group.visible = false;
       }
       v.camera.fov = 42;
-      v.controls.target.set(108, 12, 0);
-      v.camera.position.set(95, 70, 155);
-      v.camera.lookAt(108, 12, 0);
+      v.controls.target.set(0, 12, 0);
+      v.camera.position.set(45, 78, 150);
+      v.camera.lookAt(0, 12, 0);
       v.controls.update();
       v.camera.updateProjectionMatrix();
     });
