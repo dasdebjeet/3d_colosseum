@@ -186,7 +186,34 @@ function annularCorridorFloor(group, name, outerRx, outerRy, innerRx, innerRy, m
 }
 
 
-function buildAnnularStonePavers(group, name, innerRx, innerRy, outerRx, outerRy, material, verticalOffset = 0, survivingArc = SURVIVING_ARC, startAngleAtInnerRadius = survivingArc[0]) {
+function getOuterPassageVaultCoverage(storey) {
+  const northernAxes = Array.from({ length: WALL_REGISTER.bays }, (_, bay) => bay)
+    .filter(bay => {
+      const axis = bay * WALL_BAY_ANGLE;
+      const arcAxis = axis < THREE.MathUtils.degToRad(155.25) ? axis + Math.PI * 2 : axis;
+      return arcAxis >= THREE.MathUtils.degToRad(155.25) - 1e-6 &&
+        arcAxis <= THREE.MathUtils.degToRad(384) + 1e-6;
+    });
+  const cutaway = new Set([157.5, 162, 18, 22.5].map(degrees =>
+    Math.round(THREE.MathUtils.degToRad(degrees) / WALL_BAY_ANGLE)
+  ));
+  if (storey === 1) {
+    const stairAxes = [180, 270, 360].map(degrees => THREE.MathUtils.degToRad(degrees));
+    const regularAxes = new Set(northernAxes.filter(bay => {
+      const axis = bay * WALL_BAY_ANGLE;
+      const isStairBay = stairAxes.some(stairAxis =>
+        Math.abs(Math.atan2(Math.sin(axis - stairAxis), Math.cos(axis - stairAxis))) <=
+          WALL_BAY_ANGLE * 1.5 + 1e-6
+      );
+      return !isStairBay && !cutaway.has(bay);
+    }));
+    return { regularAxes, wideAxes: stairAxes };
+  }
+  const omitted = new Set([...cutaway, Math.round(THREE.MathUtils.degToRad(166.5) / WALL_BAY_ANGLE)]);
+  return { regularAxes: new Set(northernAxes.filter(bay => !omitted.has(bay))), wideAxes: [] };
+}
+
+function buildAnnularStonePavers(group, name, innerRx, innerRy, outerRx, outerRy, material, verticalOffset = 0, survivingArc = SURVIVING_ARC, startAngleAtInnerRadius = survivingArc[0], vaultCoverage = null) {
   // Full-coverage dressed ashlar paving runs continuously beneath the large
   // stair-vault axes and the smaller vomitoria as well as between them.
   // The two corridor fields are independent, one on each face of the middle
@@ -237,6 +264,17 @@ function buildAnnularStonePavers(group, name, innerRx, innerRy, outerRx, outerRy
         const a0 = bayStart + (bayEnd - bayStart) * block / angularSubdivisions;
         const a1 = bayStart + (bayEnd - bayStart) * (block + 1) / angularSubdivisions;
         const angle = (a0 + a1) * 0.5;
+        if (vaultCoverage) {
+          const bayIndex = Math.round(angle / WALL_BAY_ANGLE);
+          const hasRegularVault = vaultCoverage.regularAxes.has(
+            THREE.MathUtils.euclideanModulo(bayIndex, WALL_REGISTER.bays)
+          );
+          const hasWideVault = vaultCoverage.wideAxes.some(axis =>
+            Math.abs(Math.atan2(Math.sin(angle - axis), Math.cos(angle - axis))) <=
+              WALL_BAY_ANGLE * 1.5 + 1e-6
+          );
+          if (!hasRegularVault && !hasWideVault) continue;
+        }
         const midRx = (innerRx + outerRx) * 0.5;
         const midRy = (innerRy + outerRy) * 0.5;
         const tangentRadius = Math.hypot(midRx * Math.sin(angle), midRy * Math.cos(angle));
