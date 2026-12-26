@@ -17,7 +17,7 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
   const outerRx = receivingDatum.rx + 19.5;
   const outerRy = receivingDatum.ry + 19.5;
 
-  const baseMaterial = createArchitecturalGreyMaterial(materials.pale, 0x92958f, 73, 0.045, 0.96);
+  const baseMaterial = createArchitecturalGreyMaterial(materials.pale, 0x92958f, 73, 0.095, 0.99);
   const palette = [baseMaterial, baseMaterial.clone(), baseMaterial.clone(), baseMaterial.clone(), baseMaterial.clone()];
   palette[1].color.set(0x858b86);
   palette[2].color.set(0xa1a197);
