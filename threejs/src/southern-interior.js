@@ -184,9 +184,10 @@ function addBrokenAnnularWall(group, mats, level, row, yBottom, yTop, bayForInde
     const tangent = tangentAt(rx, rz, mid);
     const thickness = 2.8;
     const arcLength = (a1 - a0) * Math.hypot(rx * Math.sin(mid), rz * Math.cos(mid));
-    // Taller surviving masonry makes the annular fragments read as walls
-    // that bridge adjacent radial supports, not as thin caps on isolated piers.
-    const height = 1.02 + .48 * noise(i, level, 4);
+    // Keep each surviving wall fragment inside its registered storey
+    // elevation. The former independent 1.02–1.50 m height ignored yTop,
+    // causing fragments to overlap the next bearing level.
+    const height = yTop - yBottom;
     center.y = yBottom + height * .5;
     const wall = new THREE.Mesh(new THREE.BoxGeometry(arcLength, height, thickness),
       i % 5 === 0 ? mats.pale : mats.tufa);
