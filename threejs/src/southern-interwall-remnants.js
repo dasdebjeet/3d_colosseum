@@ -34,17 +34,22 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
   };
 
   function makeBrokenFootprint(width, depth, seed) {
+    // The surviving ground-wall fragments in the references read as
+    // roughly trapezoidal masonry units, not rounded rubble or octagonal pavers.
+    // Keep four dominant faces, with small per-block variations so adjacent
+    // stones still interlock as an irregular archaeological patch.
     const hw = width / 2;
     const hd = depth / 2;
+    const narrowEnd = 0.58 + hash(seed, 1) * 0.20;
+    const wideEnd = 0.88 + hash(seed, 2) * 0.18;
+    const skew = (hash(seed, 3) - 0.5) * width * 0.12;
+    const nearY = -hd * (0.90 + hash(seed, 4) * 0.10);
+    const farY = hd * (0.88 + hash(seed, 5) * 0.12);
     const shape = new THREE.Shape();
-    shape.moveTo(-hw * (0.94 + hash(seed, 1) * 0.05), -hd);
-    shape.lineTo(-hw * (0.30 + hash(seed, 2) * 0.25), -hd * (0.92 + hash(seed, 3) * 0.08));
-    shape.lineTo(hw * (0.32 + hash(seed, 4) * 0.22), -hd * (0.96 + hash(seed, 5) * 0.04));
-    shape.lineTo(hw, -hd * (0.30 + hash(seed, 6) * 0.22));
-    shape.lineTo(hw * (0.88 + hash(seed, 7) * 0.10), hd * (0.55 + hash(seed, 8) * 0.25));
-    shape.lineTo(hw * (0.18 + hash(seed, 9) * 0.28), hd);
-    shape.lineTo(-hw * (0.48 + hash(seed, 10) * 0.18), hd * (0.88 + hash(seed, 11) * 0.10));
-    shape.lineTo(-hw, hd * (0.18 + hash(seed, 12) * 0.25));
+    shape.moveTo(-hw * narrowEnd + skew, nearY);
+    shape.lineTo(hw * narrowEnd + skew, nearY * (0.96 + hash(seed, 6) * 0.04));
+    shape.lineTo(hw * wideEnd, farY);
+    shape.lineTo(-hw * wideEnd, farY * (0.96 + hash(seed, 7) * 0.04));
     shape.closePath();
     return shape;
   }
@@ -135,7 +140,7 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
             ? ["surviving inner-wall footing", "surviving middle-wall footing"]
             : ["surviving middle-wall footing", "surviving outer-wall footing"],
           height,
-          footprint: "irregular interlocking polygonal masonry block",
+          footprint: "four-sided trapezoidal masonry block with a narrower end and a wider end",
           radialDepth: depth,
           continuousPatchwork: true
         };
@@ -152,7 +157,7 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
       stoneCount,
       sectorDegrees: [195, 345],
       patchRangesDegrees: [[195, 204], [336, 345]],
-      construction: "two short connected terminal patches of irregular interlocking masonry blocks, with the central southern collapse forecourt left open; staggered joints and uneven heights create broken remains, not a continuous ring, paving or rebuilt wall"
+      construction: "two short connected terminal patches of predominantly trapezoidal masonry blocks, with narrower and wider ends, staggered joints and uneven heights; central southern collapse forecourt remains open, with no continuous ring, paving or rebuilt wall"
     };
     remnants.add(corridor);
   }
@@ -181,7 +186,7 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
     sectorDegrees: [195, 345],
     corridorCount: 2,
     radialCourses: 3,
-    archaeologicalDistinction: "short connected patches of low ancient broken masonry blocks at the surviving ends of both lost inter-wall corridors, distinct from modern forecourt paving and route markers",
+    archaeologicalDistinction: "short connected patches of low trapezoidal ancient masonry blocks at the surviving ends of both lost inter-wall corridors, distinct from modern forecourt paving and route markers",
     referenceRule: "keep each terminal patch internally connected and tied into the surviving wall footings, while leaving the central southern forecourt open; do not create continuous annular bands, isolated rubble piles or rebuilt walls"
   };
 
