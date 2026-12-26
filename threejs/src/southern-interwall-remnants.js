@@ -1,115 +1,5 @@
 import * as THREE from "three";
-
-
-function createSouthernTravertineMaterial(source) {
-  // A dedicated, multi-scale surface for the large exposed southern paving
-  // units. Keep relief shallow: this is weathered dressed travertine, not rubble.
-  const size = 256;
-  const seed = 731;
-  const hash = (x, y, salt = 0) => {
-    const value = Math.sin(x * 127.1 + y * 311.7 + (seed + salt) * 74.7) * 43758.5453;
-    return value - Math.floor(value);
-  };
-  const smooth = (t) => t * t * (3 - 2 * t);
-  const noise = (x, y, cells, salt) => {
-    const gx = x / size * cells;
-    const gy = y / size * cells;
-    const ix = Math.floor(gx);
-    const iy = Math.floor(gy);
-    const fx = smooth(gx - ix);
-    const fy = smooth(gy - iy);
-    const a = hash(ix, iy, salt);
-    const b = hash(ix + 1, iy, salt);
-    const c = hash(ix, iy + 1, salt);
-    const d = hash(ix + 1, iy + 1, salt);
-    const top = THREE.MathUtils.lerp(a, b, fx);
-    const bottom = THREE.MathUtils.lerp(c, d, fx);
-    return THREE.MathUtils.lerp(top, bottom, fy) - 0.5;
-  };
-
-  const pits = Array.from({ length: 54 }, (_, index) => ({
-    x: hash(index, 0, 11) * size,
-    y: hash(index, 1, 12) * size,
-    radius: 1.2 + hash(index, 2, 13) * 3.8,
-    strength: 0.35 + hash(index, 3, 14) * 0.55
-  }));
-  const marks = Array.from({ length: 17 }, (_, index) => ({
-    x: hash(index, 4, 21) * size,
-    y: hash(index, 5, 22) * size,
-    angle: hash(index, 6, 23) * Math.PI,
-    length: 9 + hash(index, 7, 24) * 20,
-    width: 0.7 + hash(index, 8, 25) * 1.1
-  }));
-
-  const colorData = new Uint8Array(size * size * 4);
-  const bumpData = new Uint8Array(size * size * 4);
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const broad = noise(x, y, 5, 31);
-      const middle = noise(x, y, 19, 32);
-      const grain = noise(x, y, 83, 33);
-      const fine = hash(x, y, 34) - 0.5;
-      let pit = 0;
-      for (const feature of pits) {
-        const dx = Math.min(Math.abs(x - feature.x), size - Math.abs(x - feature.x));
-        const dy = Math.min(Math.abs(y - feature.y), size - Math.abs(y - feature.y));
-        const distance = Math.sqrt(dx * dx + dy * dy);
-        pit += feature.strength * Math.exp(-(distance * distance) / (feature.radius * feature.radius * 0.7));
-      }
-      let toolMark = 0;
-      for (const mark of marks) {
-        const dx = x - mark.x;
-        const dy = y - mark.y;
-        const along = dx * Math.cos(mark.angle) + dy * Math.sin(mark.angle);
-        const across = -dx * Math.sin(mark.angle) + dy * Math.cos(mark.angle);
-        if (Math.abs(along) < mark.length && Math.abs(across) < mark.width * 3) {
-          toolMark = Math.max(toolMark, Math.exp(-(across * across) / (mark.width * mark.width)) *
-            (1 - Math.abs(along) / mark.length) * 0.22);
-        }
-      }
-      const surface = THREE.MathUtils.clamp(
-        222 + broad * 34 + middle * 24 + grain * 15 + fine * 9 - pit * 27 - toolMark * 13,
-        145, 250
-      );
-      const color = THREE.MathUtils.clamp(
-        226 + broad * 25 + middle * 15 + grain * 8 + fine * 5 - pit * 10,
-        185, 248
-      );
-      const index = (y * size + x) * 4;
-      colorData[index] = color;
-      colorData[index + 1] = color;
-      colorData[index + 2] = color - (broad < 0 ? 1 : 0);
-      colorData[index + 3] = 255;
-      bumpData[index] = surface;
-      bumpData[index + 1] = surface;
-      bumpData[index + 2] = surface;
-      bumpData[index + 3] = 255;
-    }
-  }
-
-  const colorMap = new THREE.DataTexture(colorData, size, size, THREE.RGBAFormat);
-  colorMap.colorSpace = THREE.SRGBColorSpace;
-  const bumpMap = new THREE.DataTexture(bumpData, size, size, THREE.RGBAFormat);
-  bumpMap.colorSpace = THREE.NoColorSpace;
-  for (const texture of [colorMap, bumpMap]) {
-    texture.wrapS = THREE.RepeatWrapping;
-    texture.wrapT = THREE.RepeatWrapping;
-    texture.repeat.set(0.28, 0.28);
-    texture.minFilter = THREE.LinearMipmapLinearFilter;
-    texture.magFilter = THREE.LinearFilter;
-    texture.generateMipmaps = true;
-    texture.needsUpdate = true;
-  }
-
-  const material = source.clone();
-  material.map = colorMap;
-  material.bumpMap = bumpMap;
-  material.bumpScale = 0.14;
-  material.color.set(0x92958f);
-  material.roughness = 0.99;
-  material.needsUpdate = true;
-  return material;
-}
+import { createArchitecturalGreyMaterial } from "./inner-wall-foundation.js";
 
 // Connected, low masonry patchwork in the southern collapse sector.
 // Keep the southern remnants in project space so their -Z sector aligns with the three surviving wall systems.
@@ -120,8 +10,6 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
   remnants.name = "Southern collapse | continuous broken ground masonry between inner, middle and outer walls";
 
   const wallDepth = 2.8;
-  // Match the bottom and top of the continuous wall bearing course exactly.
-  const wallBaseBottomY = -0.2;
   const innerRx = receivingDatum.rx + 1.5;
   const innerRy = receivingDatum.ry + 1.5;
   const middleRx = receivingDatum.rx + 10.5;
@@ -129,7 +17,7 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
   const outerRx = receivingDatum.rx + 19.5;
   const outerRy = receivingDatum.ry + 19.5;
 
-  const baseMaterial = createSouthernTravertineMaterial(materials.pale);
+  const baseMaterial = createArchitecturalGreyMaterial(materials.pale, 0x92958f, 73, 0.095, 0.99);
   const palette = [baseMaterial, baseMaterial.clone(), baseMaterial.clone(), baseMaterial.clone(), baseMaterial.clone()];
   palette[1].color.set(0x858b86);
   palette[2].color.set(0xa1a197);
@@ -237,8 +125,7 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
         const stone = new THREE.Mesh(geometry, palette[stoneCount % palette.length]);
         stone.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(tangent, localOutward, up));
         stone.position.copy(localOrigin);
-        // No random lift: the trapezoid starts at the wall-foundation bottom datum.
-        stone.position.y = wallBaseBottomY;
+        stone.position.y = 0.012 + hash(seed, 17) * 0.035;
         stone.name = "Southern large trapezoidal ground masonry | " + label + " | unit " + (column + 1);
         stone.castShadow = true;
         stone.receiveShadow = true;
