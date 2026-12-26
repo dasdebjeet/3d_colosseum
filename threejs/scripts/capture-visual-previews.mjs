@@ -564,9 +564,9 @@ try {
         if (group) group.visible = false;
       }
       v.camera.fov = 42;
-      v.controls.target.set(0, 12, 0);
-      v.camera.position.set(45, 78, 150);
-      v.camera.lookAt(0, 12, 0);
+      v.controls.target.set(0, 14, 66);
+      v.camera.position.set(0, 52, 4);
+      v.camera.lookAt(0, 14, 66);
       v.controls.update();
       v.camera.updateProjectionMatrix();
     });
