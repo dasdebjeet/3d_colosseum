@@ -233,16 +233,17 @@ function addBrokenAnnularWall(group, mats, level, row, yBottom, yTop, bayForInde
       wall.receiveShadow = true;
       group.add(wall);
 
-    // Raised, short crown fragments create an irregular surviving masonry edge.
-    if (fracturedCrowns && n > .70) {
-      const cap = wall.clone();
-      cap.name = `${label} interior | Level ${level} | fractured wall crown | bay ${i + 1}`;
-      cap.geometry = new THREE.BoxGeometry(arcLength * (.30 + .25 * n), .42 + .45 * n, thickness * 1.05);
-      cap.position.y = yBottom + height + cap.geometry.parameters.height * .5 - .08;
-      cap.position.x += normalAt(rx, rz, mid).x * .04;
-      cap.position.z += normalAt(rx, rz, mid).z * .04;
-      cap.material = mats.pale;
-      group.add(cap);
+      // Raised, short crown fragments create an irregular surviving masonry edge.
+      if (fracturedCrowns && n > .70) {
+        const cap = wall.clone();
+        cap.name = `${label} interior | Level ${level} | fractured wall crown | bay ${i + 1}`;
+        cap.geometry = new THREE.BoxGeometry(arcLength * (.30 + .25 * n), .42 + .45 * n, thickness * 1.05);
+        cap.position.y = yBottom + height + cap.geometry.parameters.height * .5 - .08;
+        cap.position.x += normalAt(rx, rz, mid).x * .04;
+        cap.position.z += normalAt(rx, rz, mid).z * .04;
+        cap.material = mats.pale;
+        group.add(cap);
+      }
     }
   }
 }
