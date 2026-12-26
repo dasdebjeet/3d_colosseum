@@ -6,7 +6,7 @@ import { createArchitecturalGreyMaterial } from "./inner-wall-foundation.js";
 // annular wall, arcade, or continuous standing structure is reconstructed.
 export function buildSouthernInterwallGroundRemnants(parent, materials, receivingDatum) {
   const remnants = new THREE.Group();
-  remnants.name = "Southern collapse | irregular connected ground masonry between middle and outer walls";
+  remnants.name = "Southern collapse | connected ground-level patches between middle and outer walls";
 
   const middleRx = receivingDatum.rx + 10.5;
   const middleRy = receivingDatum.ry + 10.5;
@@ -120,7 +120,6 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
         stone.quaternion.setFromRotationMatrix(basis);
         stone.position.copy(middlePoint)
           .addScaledVector(tangent, tangentOffset)
-          .addScaledVector(tangent, patchDrift)
           .addScaledVector(outward, row * (radialGap / 3) - 0.08);
         stone.position.y = 0.012 + hash(stoneIndex, 16) * 0.028;
         stone.name =
