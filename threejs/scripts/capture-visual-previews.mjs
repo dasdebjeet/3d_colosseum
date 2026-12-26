@@ -2984,6 +2984,7 @@ try {
       v.camera.up.set(0, 0, -1);
       v.camera.fov = 9.7;
       v.camera.position.set(0, 1450, 0.01);
+      v.camera.far = 5000;
       v.controls.target.set(0, 0, 0);
       v.controls.update();
       v.camera.lookAt(0, 0, 0);
