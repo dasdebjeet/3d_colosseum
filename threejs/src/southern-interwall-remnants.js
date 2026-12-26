@@ -40,8 +40,8 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
     // stones still interlock as an irregular archaeological patch.
     const hw = width / 2;
     const hd = depth / 2;
-    const narrowEnd = 0.58 + hash(seed, 1) * 0.20;
-    const wideEnd = 0.88 + hash(seed, 2) * 0.18;
+    const narrowEnd = 0.82 + hash(seed, 1) * 0.08;
+    const wideEnd = 0.96 + hash(seed, 2) * 0.08;
     const skew = (hash(seed, 3) - 0.5) * width * 0.12;
     const nearY = -hd * (0.90 + hash(seed, 4) * 0.10);
     const farY = hd * (0.88 + hash(seed, 5) * 0.12);
@@ -106,7 +106,9 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
         );
         const localCourseDepth = radialGap / 3;
         const seed = seedOffset * 100000 + patchIndex * 1000 + row * 10000 + column + 500;
-        const width = targetBlockLength * (0.78 + hash(seed, 13) * 0.62);
+        // Keep the narrow end wider than the angular placement interval so
+        // neighbouring trapezoids overlap and the patch reads as connected masonry.
+        const width = targetBlockLength * (1.25 + hash(seed, 13) * 0.10);
         // Extra radial overlap makes adjacent courses physically meet instead
         // of reading as three separate strips of neatly laid paving.
         const depth = localCourseDepth + 0.38 + hash(seed, 14) * 0.48;
