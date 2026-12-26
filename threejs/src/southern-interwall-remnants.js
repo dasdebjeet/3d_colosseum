@@ -33,27 +33,6 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
     return value - Math.floor(value);
   };
 
-  function makeBrokenFootprint(width, depth, seed) {
-    // The surviving ground-wall fragments in the references read as
-    // roughly trapezoidal masonry units, not rounded rubble or octagonal pavers.
-    // Keep four dominant faces, with small per-block variations so adjacent
-    // stones still interlock as an irregular archaeological patch.
-    const hw = width / 2;
-    const hd = depth / 2;
-    const narrowEnd = 0.62 + hash(seed, 1) * 0.08;
-    const wideEnd = 0.96 + hash(seed, 2) * 0.08;
-    const skew = (hash(seed, 3) - 0.5) * width * 0.12;
-    const nearY = -hd * (0.90 + hash(seed, 4) * 0.10);
-    const farY = hd * (0.88 + hash(seed, 5) * 0.12);
-    const shape = new THREE.Shape();
-    shape.moveTo(-hw * narrowEnd + skew, nearY);
-    shape.lineTo(hw * narrowEnd + skew, nearY * (0.96 + hash(seed, 6) * 0.04));
-    shape.lineTo(hw * wideEnd, farY);
-    shape.lineTo(-hw * wideEnd, farY * (0.96 + hash(seed, 7) * 0.04));
-    shape.closePath();
-    return shape;
-  }
-
   function buildCorridor(label, innerBoundaryRx, innerBoundaryRy, outerBoundaryRx, outerBoundaryRy, seedOffset) {
     const corridor = new THREE.Group();
     corridor.name = "Southern continuous broken masonry | " + label;
@@ -75,13 +54,18 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
 
     for (const [patchIndex, [patchStart, patchEnd]] of patchRanges.entries()) {
       const segmentCount = 1;
-      const angularStepExact = patchEnd - patchStart;
       const patchCenter = (patchStart + patchEnd) * 0.5;
       for (let column = 0; column < segmentCount; column += 1) {
         const seed = seedOffset * 100000 + patchIndex * 1000 + column + 500;
-        const angle = patchStart + (column + 0.5) * angularStepExact +
-          (hash(seed, 31) - 0.5) * angularStepExact * 0.18;
-        const clampedAngle = THREE.MathUtils.clamp(angle, start, end);
+        // Build the unit from points sampled directly on both elliptical
+        // wall datums. Its outer arc is 24 m wide; the inner arc tapers
+        // naturally to make one broad curved trapezoid.
+        const clampedAngle = patchCenter;
+        const meanRx = (innerBoundaryRx + outerBoundaryRx) * 0.5;
+        const meanRy = (innerBoundaryRy + outerBoundaryRy) * 0.5;
+        const maxHalfAngle = targetBlockLength / (2 * meanRadius);
+        const innerHalfAngle = maxHalfAngle * 0.72;
+        const outerHalfAngle = maxHalfAngle;
         const innerPoint = new THREE.Vector3(
           innerBoundaryRx * Math.cos(clampedAngle), 0,
           innerBoundaryRy * Math.sin(clampedAngle)
@@ -92,19 +76,45 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
         );
         const outward = outerPoint.clone().sub(innerPoint).normalize();
         const tangent = new THREE.Vector3(
-          -((innerBoundaryRx + outerBoundaryRx) * 0.5) * Math.sin(clampedAngle), 0,
-          ((innerBoundaryRy + outerBoundaryRy) * 0.5) * Math.cos(clampedAngle)
+          -meanRx * Math.sin(clampedAngle), 0,
+          meanRy * Math.cos(clampedAngle)
         );
         tangent.addScaledVector(outward, -tangent.dot(outward)).normalize();
+        const localOutward = outward.clone()
+          .addScaledVector(tangent, -outward.dot(tangent)).normalize();
+        const localOrigin = innerPoint.clone().add(outerPoint).multiplyScalar(0.5);
+        const toLocal = (point) => {
+          const delta = point.clone().sub(localOrigin);
+          return new THREE.Vector2(delta.dot(tangent), delta.dot(localOutward));
+        };
+        const shape = new THREE.Shape();
+        const arcSegments = 12;
+        for (let i = 0; i <= arcSegments; i += 1) {
+          const angle = clampedAngle - innerHalfAngle + (innerHalfAngle * 2 * i) / arcSegments;
+          const point = new THREE.Vector3(
+            innerBoundaryRx * Math.cos(angle), 0,
+            innerBoundaryRy * Math.sin(angle)
+          );
+          const local = toLocal(point);
+          if (i === 0) shape.moveTo(local.x, local.y);
+          else shape.lineTo(local.x, local.y);
+        }
+        for (let i = arcSegments; i >= 0; i -= 1) {
+          const angle = clampedAngle - outerHalfAngle + (outerHalfAngle * 2 * i) / arcSegments;
+          const point = new THREE.Vector3(
+            outerBoundaryRx * Math.cos(angle), 0,
+            outerBoundaryRy * Math.sin(angle)
+          );
+          const local = toLocal(point);
+          shape.lineTo(local.x, local.y);
+        }
+        shape.closePath();
 
         const radialGap = outerPoint.distanceTo(innerPoint);
-        const width = targetBlockLength;
-        const depth = radialGap + 0.42 + hash(seed, 14) * 0.24;
+        const depth = radialGap;
         const height = 0.34 + hash(seed, 15) * 0.66;
-        const alongOffset = (hash(seed, 16) - 0.5) * 0.12;
-        const radialOffset = radialGap * 0.5;
 
-        const geometry = new THREE.ExtrudeGeometry(makeBrokenFootprint(width, depth, seed), {
+        const geometry = new THREE.ExtrudeGeometry(shape, {
           depth: height,
           bevelEnabled: false,
           steps: 1,
@@ -113,22 +123,19 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
         geometry.computeVertexNormals();
 
         const stone = new THREE.Mesh(geometry, palette[stoneCount % palette.length]);
-        stone.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(tangent, outward, up));
-        stone.position.copy(innerPoint)
-          .addScaledVector(tangent, alongOffset)
-          .addScaledVector(outward, radialOffset);
-        stone.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(up, (hash(seed, 19) - 0.5) * 0.045));
+        stone.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(tangent, localOutward, up));
+        stone.position.copy(localOrigin);
         stone.position.y = 0.012 + hash(seed, 17) * 0.035;
         stone.name = "Southern large trapezoidal ground masonry | " + label + " | unit " + (column + 1);
         stone.castShadow = true;
         stone.receiveShadow = true;
         stone.userData = {
-          type: "single large trapezoidal ground-masonry unit",
+          type: "single curved trapezoidal ground-masonry unit",
           corridor: label,
           radialCourses: 1,
           connects: ["surviving inner-wall footing", "surviving outer-wall footing"],
           height,
-          footprint: "one large four-sided trapezoid spanning the full inner-to-outer corridor",
+          footprint: "one continuous curved trapezoid with sampled elliptical inner and outer edges spanning the full inner-to-outer corridor",
           radialDepth: depth,
           continuousPatchwork: true
         };
@@ -154,9 +161,10 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
             -wallBase.rx * Math.sin(clampedAngle), 0,
             wallBase.ry * Math.cos(clampedAngle)
           ).normalize();
-          const localOutward = outward.clone();
+          const baseOutward = outward.clone()
+            .addScaledVector(localTangent, -outward.dot(localTangent)).normalize();
           const localBaseQuaternion = new THREE.Quaternion().setFromRotationMatrix(
-            new THREE.Matrix4().makeBasis(localTangent, localOutward, up)
+            new THREE.Matrix4().makeBasis(localTangent, baseOutward, up)
           );
           const baseGeometry = new THREE.BoxGeometry(baseSize, baseSize, baseHeight);
           const base = new THREE.Mesh(baseGeometry, palette[(stoneCount + baseIndex + 2) % palette.length]);
@@ -188,7 +196,7 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
       stoneCount,
       sectorDegrees: [195, 345],
       patchRangesDegrees: [[195, 213], [327, 345]],
-      construction: "two broad terminal patches, one 24 m wide single trapezoidal mesh per patch (equal to two 12 m inner-wall arched doorways); each spans the full inner-to-outer corridor, with square stone inserts embedded inside the unit and aligned to the middle- and outer-wall elliptical outlines; central southern collapse forecourt remains open"
+      construction: "two broad terminal patches, one single curved trapezoidal mesh per patch; its 24 m outer arc equals two 12 m inner-wall arched doorways, and both long edges follow the inner and outer elliptical wall curves; square stone inserts are embedded inside the unit and aligned to the middle- and outer-wall elliptical outlines; central southern collapse forecourt remains open"
     };
     remnants.add(corridor);
   }
@@ -209,7 +217,7 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
     corridorCount: 1,
     radialCourses: 1,
     archaeologicalDistinction: "large individual trapezoidal ancient ground-masonry units spanning from the inner wall to the outer wall at the surviving southern ends, across the middle-wall line, distinct from modern forecourt paving and route markers",
-    referenceRule: "one large single trapezoidal unit per southern terminal patch, 24 m tangential width equal to two inner-wall arched doorways; embed square stone inserts within each large unit along the curved outlines of the middle and outer walls; keep the central southern forecourt open"
+    referenceRule: "one large single curved trapezoidal unit per southern terminal patch, with a 24 m outer arc equal to two inner-wall arched doorways; make both long edges follow the elliptical wall curvature; embed square stone inserts within each large unit along the curved outlines of the middle and outer walls; keep the central southern forecourt open"
   };
 
   parent.add(remnants);
