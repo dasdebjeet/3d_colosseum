@@ -550,6 +550,14 @@ try {
       v.seating.visible = false;
       v.architecture.visible = true;
       v.structural.visible = true;
+      // The upper timber cavea is built inside structuralVaults, not the
+      // ordinary seating group. Hide only those named seating meshes in this
+      // inspection frame; retain the upper-storey masonry and bearing fabric.
+      v.structuralVaults.traverse(object => {
+        if (object.isMesh && object.name.startsWith("Summa cavea |")) {
+          object.visible = false;
+        }
+      });
       for (const group of [
         v.structuralVaults, v.radialSupports, v.southernInterior,
         v.middleOuterCrossVault, v.innerWall, v.middleWall, v.outerWall,
