@@ -2978,9 +2978,12 @@ try {
       v.outerWall.visible = true;
       v.controls.enabled = false;
       v.renderer.shadowMap.enabled = false;
+      // Approximate an orthographic architectural plan with the existing
+      // perspective camera: move far above the model and narrow the FOV so
+      // vertical wall faces do not dominate the view or distort the oval.
       v.camera.up.set(0, 0, -1);
-      v.camera.fov = 32;
-      v.camera.position.set(0, 430, 0.01);
+      v.camera.fov = 9.7;
+      v.camera.position.set(0, 1450, 0.01);
       v.controls.target.set(0, 0, 0);
       v.controls.update();
       v.camera.lookAt(0, 0, 0);
