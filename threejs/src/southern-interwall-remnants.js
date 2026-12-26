@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { createArchitecturalGreyMaterial } from "./inner-wall-foundation.js";
 
 // Connected, low masonry patchwork in the southern collapse sector.
+// Reference-review capture trigger; no geometry or runtime behavior changed.
 // Individual fractured stones interlock into continuous runs across BOTH
 // lost ambulatory corridors; they are not isolated rubble islands or walls.
 export function buildSouthernInterwallGroundRemnants(parent, materials, receivingDatum) {
