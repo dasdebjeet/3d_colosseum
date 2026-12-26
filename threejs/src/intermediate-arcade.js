@@ -187,6 +187,8 @@ function annularCorridorFloor(group, name, outerRx, outerRy, innerRx, innerRy, m
 
 
 function getSingleUnsupportedThirdStoreyBayCoverage() {
+  const isSameAxis = (a, b) =>
+    Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) < 1e-6;
   const northernAxes = Array.from({ length: WALL_REGISTER.bays }, (_, bay) => bay * WALL_BAY_ANGLE)
     .filter(axis => {
       const arcAxis = axis < THREE.MathUtils.degToRad(155.25) ? axis + Math.PI * 2 : axis;
