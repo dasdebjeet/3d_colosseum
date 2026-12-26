@@ -256,13 +256,13 @@ function buildSouthernGroundWallRemnants(group, materials, rx, ry) {
     const baySpan = tangentRadius * bayAngle;
     const height = 0.72 + variation(bay, 1) * 0.78;
     const depth = 0.95 + variation(bay, 2) * 0.72;
-    const width = baySpan * (0.91 + variation(bay, 3) * 0.12);
+    const width = baySpan * (1.02 + variation(bay, 3) * 0.10);
     const fragment = new THREE.Mesh(
       getSharedBoxGeometry(width, height, depth),
       variation(bay, 4) > 0.28 ? materials.tufa : materials.pale
     );
     const outward = frame.normal.clone();
-    const basis = new THREE.Matrix4().makeBasis(frame.tangent, up, outward);
+    const basis = new THREE.Matrix4().makeBasis(frame.tangent.clone().negate(), up, outward);
     fragment.quaternion.setFromRotationMatrix(basis);
     fragment.position.copy(frame.point).addScaledVector(
       outward,
