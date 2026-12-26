@@ -31,7 +31,7 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
   const end = THREE.MathUtils.degToRad(345);
   const averageRadius = (middleRx + outerRx + middleRy + outerRy) / 4;
   const sectorLength = (end - start) * averageRadius;
-  const patchCount = 9;
+  const patchCount = 15;
   const up = new THREE.Vector3(0, 1, 0);
 
   const hash = (index, salt = 0) => {
@@ -63,7 +63,7 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
       (outerInnerRy - middleOuterRy) * Math.sin(centreAngle)
     );
     const rowDepth = radialGap / 3 + 0.12;
-    const patchWidth = 7.2 + hash(patchIndex, 1) * 2.6;
+    const patchWidth = 14.8 + hash(patchIndex, 1) * 3.0;
     const stoneWidth = patchWidth / 3 + 0.18;
 
     // Three shallow radial courses, each made from three offset stones.
@@ -72,10 +72,11 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
     for (let row = 0; row < 3; row += 1) {
       for (let column = 0; column < 3; column += 1) {
         const stoneIndex = patchIndex * 9 + row * 3 + column;
-        const height = 0.20 + hash(stoneIndex, 2) * 0.34;
+        const height = 0.24 + hash(stoneIndex, 2) * 0.44;
         const tangentOffset =
           (column - 1) * patchWidth * 0.315 +
-          (hash(stoneIndex, 3) - 0.5) * 0.30 +
+          (hash(stoneIndex, 3) - 0.5) * 0.72 +
+          (hash(patchIndex, 14) - 0.5) * 0.42 +
           (row % 2 === 0 ? -0.12 : 0.12);
 
         const shape = new THREE.Shape();
@@ -124,7 +125,7 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
     location: "southern corridor between the middle and outer wall footprints",
     sectorDegrees: [195, 345],
     patchCount,
-    construction: "9 localized low rubble patches made from individual fractured stones; each patch bridges the surviving middle- and outer-wall footprints; large collapsed intervals remain open; no standing wall arc reconstructed"
+    construction: "15 broad, irregularly overlapping low rubble patches made from individual fractured stones; the connected broken mass bridges the surviving middle- and outer-wall footprints with uneven fractured edges; no standing wall arc reconstructed"
   };
   parent.add(remnants);
   return remnants;
