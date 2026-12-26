@@ -54,8 +54,20 @@ function normalAt(rx,ry,a){
 function tangentAt(rx,ry,a){
   return new THREE.Vector3(-rx*Math.sin(a),0,ry*Math.cos(a)).normalize();
 }
+// Reuse immutable box buffers for repeated inner-structure masonry sizes.
+// Each block remains a separate mesh with its own transform, name and shadows.
+const innerBoxGeometryCache = new Map();
+function sharedInnerBoxGeometry(width, height, depth) {
+  const key = [width, height, depth].join("|");
+  let geometry = innerBoxGeometryCache.get(key);
+  if (!geometry) {
+    geometry = new THREE.BoxGeometry(width, height, depth);
+    innerBoxGeometryCache.set(key, geometry);
+  }
+  return geometry;
+}
 function addBlock(group,name,center,tangent,normal,w,d,h,material){
-  const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.name=name;
+  const o=new THREE.Mesh(sharedInnerBoxGeometry(w,h,d),material);o.name=name;
   o.position.copy(center);o.rotation.y=Math.atan2(-tangent.z,tangent.x);
   o.castShadow=true;o.receiveShadow=true;group.add(o);return o;
 }

@@ -12,15 +12,21 @@ const browser = await chromium.launch({
 });
 const errors = [];
 const results = [];
-const requestedGroups = (process.env.CAPTURE_GROUPS || "integration")
+const requestedGroups = (process.env.CAPTURE_GROUPS || "reference-views")
   .split(",").map(group => group.trim()).filter(Boolean);
 const captureGroups = {
-  // A small shared integration set is included with every selective capture.
+  // Focused capture groups include a shared exterior view where applicable.
   "quick": ["01-exterior-front", "92-inner-middle-vault-oblique", "93-middle-outer-vault-oblique"],
+  "three-wall-plan": ["151-three-wall-plan"],
+  "broken-side-closeup": ["152-broken-side-wall-closeup"],
+  "reference-views": ["146-reference-exterior-overview", "147-reference-high-angle-detail",
+    "148-reference-interior-oblique", "149-reference-southern-terminal",
+    "150-reference-southern-terminal-side"],
+  "southern-terminal-side": ["150-reference-southern-terminal-side"],
   "integration": ["01-exterior-front", "02-section-cut", "03-section-oblique"],
-  "inner-wall": ["36-south-interior-structure", "40-north-structure-only", "41-south-structure-only",
-    "42-top-ring-base-junctions-structure-only", "43-inner-wall-north-elevation",
-    "44-inner-wall-interior-oblique", "45-inner-wall-plan"],
+  "inner-wall": ["153-southern-inner-wall-remnants", "154-southern-inner-wall-remnants-plan"],
+  // Inspect the shortened, irregular southern ground patches at both surviving terminals.
+  "interwall-remnants": ["155-southern-interwall-ground-patches-west", "156-southern-interwall-ground-patches-west-plan", "157-southern-interwall-ground-patches-east", "158-southern-interwall-ground-patches-east-plan"],
   "arena": ["27-hypogeum-plan", "28-hypogeum-side-section", "29-hypogeum-oblique",
     "30-arena-hypogeum-section", "31-arena-interior-view", "32-arena-interior-top",
     "33-arena-interior-side-section", "34-arena-axial-access-plan", "35-arena-ambulatory-cutaway"],
@@ -69,12 +75,15 @@ const captureGroups = {
     "127-south-inner-middle-stair-cross-vault", "128-west-inner-middle-stair-cross-vault",
     "129-stair-cross-vault-flat-crown", "133-second-storey-cross-vaults-plan",
     "135-second-storey-inner-middle-vault-underpass",
-    "136-second-storey-middle-outer-vault-underpass"
+    "136-second-storey-middle-outer-vault-underpass",
+    "142-north-terminal-east-bearing", "143-north-terminal-west-bearing",
+    "144-south-terminal-east-ruin", "145-south-terminal-west-ruin"
   ]
 };
 const fullCapture = requestedGroups.includes("full");
 const expectedCaptureNames = fullCapture ? null : [...new Set([
-  ...(requestedGroups.includes("outer-wall") || requestedGroups.includes("quick") ? [] : captureGroups.integration),
+  ...(!requestedGroups.includes("outer-wall") && !requestedGroups.includes("reference-views") &&
+    !requestedGroups.includes("none") ? ["01-exterior-front"] : []),
   ...requestedGroups.flatMap(group => captureGroups[group] || [])
 ])];
 if (!fullCapture && requestedGroups.some(group => !captureGroups[group] && group !== "none")) {
@@ -87,7 +96,11 @@ function shouldCapture(name) {
 }
 
 async function openPreview(page) {
-  await page.goto(baseURL, { waitUntil: "domcontentloaded", timeout: 45000 });
+  // The app exposes its deterministic capture API only in visual-capture mode.
+  // Add the flag here so local and CI capture commands do not need a special URL.
+  const previewURL = new URL(baseURL);
+  previewURL.searchParams.set("visual-capture", "1");
+  await page.goto(previewURL.toString(), { waitUntil: "domcontentloaded", timeout: 45000 });
   try {
     await page.waitForFunction(() => {
       // The renderer may append its canvas before assigning its drawing
@@ -160,12 +173,25 @@ async function openPreview(page) {
     }));
     throw error;
   }
+  // Cross-vault capture only needs the structural root and the completed
+  // combined vault assembly. Arena/podium/hypogeum are intentionally absent
+  // in quick-capture builds, so they must never be readiness requirements.
+  await page.waitForFunction(() => {
+    const v = window.__colosseumVisualCapture;
+    return Boolean(v?.structural && v?.structuralVaults && v?.middleOuterCrossVault &&
+      v?.middleOuterCrossVault.children.length > 0 && v?.allMaterials);
+  }, null, { timeout: 120000 });
   await page.waitForTimeout(200);
 }
 
 async function capture(page, name, description) {
   if (!shouldCapture(name)) return;
-  const viewportOnly = /^(02-section-cut|03-section-oblique|36-south-interior-structure|39-south-structural-inspection|40-north-structure-only|41-south-structure-only|07-cavea-tiers|08-radial-vaults-circulation|09-seating-substructure-detail|12-reference14-annular-circulation|13-reference14-seating-load|14-reference12-northern-vomitorium-seating|15-secondary-vomitoria-seating-exit|16-secondary-vomitoria-gallery-junction|17-secondary-vomitorium-inward-stair|10-plan-reference20|11-elevation-reference20|19-top-cardinal-stairs-both-layers|20-top-cardinal-stairs-seating-only|21-top-cardinal-stairs-structure-only|22-top-cardinal-stairs-both-hidden|23-cardinal-east-stair-junction|24-cardinal-north-stair-junction|25-cardinal-west-stair-junction|26-cardinal-south-stair-junction|27-hypogeum-plan|42-top-ring-base-junctions-structure-only|28-hypogeum-side-section|29-hypogeum-oblique|30-arena-hypogeum-section|31-arena-interior-view|43-inner-wall-north-elevation|44-inner-wall-interior-oblique|45-inner-wall-plan|5[7-9]-middle-wall-[a-z-]+|6[0-7]-middle-wall-[a-z-]+|78-middle-wall-first-storey-plan|79-outer-middle-first-storey-web-junction|80-middle-wall-pier-foot-no-plinths|81-outer-middle-first-storey-entablature|130-second-storey-middle-wall-north-close|131-second-storey-pier-bearing-base|132-second-storey-corridor-paving|137-third-storey-middle-wall-north-close|138-third-storey-corridor-paving|139-third-storey-cross-vault-underpass|69-outer-middle-wall-junction|70-outer-middle-wall-passage|71-outer-middle-wall-oblique|72-middle-wall-pier-bases-north|73-middle-wall-pier-bases-east|74-middle-wall-pier-bases-south|75-middle-wall-pier-bases-west|76-middle-wall-pier-base-oblique|77-middle-wall-only-side|82-outer-wall-pier-bases-north|83-outer-wall-pier-base-oblique|84-outer-wall-pier-base-ground-closeup|85-outer-wall-full-pier-plinth-front|86-outer-wall-pier-plinth-side-junction|87-outer-wall-pier-plinth-oblique-junction|88-three-ring-radial-vault-junction|89-annular-radial-circulation-plan|90-inner-middle-radial-vault-cutaway|91-middle-outer-radial-vault-cutaway|92-inner-middle-vault-oblique|93-middle-outer-vault-oblique|94-radial-vault-webs-only|95-radial-supports-only|96-three-ring-structural-overlay|97-inner-middle-radial-stair-section|98-middle-outer-radial-stair-section|99-three-ring-radial-circulation-plan|100-middle-outer-cross-vault-isolated|101-middle-outer-cross-vault-integrated|102-middle-outer-cross-vault-plan|103-middle-outer-cross-vault-oblique|104-middle-wall-open-annular-corridors|105-small-vomitorium-vault-west-north|106-small-vomitorium-vault-west-south|107-small-vomitorium-east-underside|108-small-vomitorium-west-underside|109-small-vomitorium-east-integrated-underside|110-small-vomitorium-west-integrated-underside|111-small-vomitorium-east-end-on-underside|112-small-vomitorium-west-end-on-underside|113-small-vomitorium-east-top|114-small-vomitorium-west-top|115-small-vomitorium-east-side|116-small-vomitorium-west-side|117-first-storey-cross-vaults-plan|118-inner-middle-cross-vault-oblique|119-middle-outer-cross-vault-oblique|120-cross-vaults-integrated-oblique|133-second-storey-cross-vaults-plan|135-second-storey-inner-middle-vault-underpass|136-second-storey-middle-outer-vault-underpass)$/.test(name);
+  const viewportOnly = name.startsWith("146-reference-") || name.startsWith("147-reference-") ||
+    name.startsWith("148-reference-") || name.startsWith("149-reference-") ||
+    name.startsWith("150-reference-") || name === "151-three-wall-plan" ||
+    name === "153-southern-inner-wall-remnants" || name === "154-southern-inner-wall-remnants-plan" ||
+    name === "155-southern-interwall-ground-patches" || name === "156-southern-interwall-ground-patches-plan" ||
+    /^(02-section-cut|03-section-oblique|36-south-interior-structure|39-south-structural-inspection|40-north-structure-only|41-south-structure-only|07-cavea-tiers|08-radial-vaults-circulation|09-seating-substructure-detail|12-reference14-annular-circulation|13-reference14-seating-load|14-reference12-northern-vomitorium-seating|15-secondary-vomitoria-seating-exit|16-secondary-vomitoria-gallery-junction|17-secondary-vomitorium-inward-stair|10-plan-reference20|11-elevation-reference20|19-top-cardinal-stairs-both-layers|20-top-cardinal-stairs-seating-only|21-top-cardinal-stairs-structure-only|22-top-cardinal-stairs-both-hidden|23-cardinal-east-stair-junction|24-cardinal-north-stair-junction|25-cardinal-west-stair-junction|26-cardinal-south-stair-junction|27-hypogeum-plan|42-top-ring-base-junctions-structure-only|28-hypogeum-side-section|29-hypogeum-oblique|30-arena-hypogeum-section|31-arena-interior-view|43-inner-wall-north-elevation|44-inner-wall-interior-oblique|45-inner-wall-plan|5[7-9]-middle-wall-[a-z-]+|6[0-7]-middle-wall-[a-z-]+|78-middle-wall-first-storey-plan|79-outer-middle-first-storey-web-junction|80-middle-wall-pier-foot-no-plinths|81-outer-middle-first-storey-entablature|130-second-storey-middle-wall-north-close|131-second-storey-pier-bearing-base|132-second-storey-corridor-paving|137-third-storey-middle-wall-north-close|138-third-storey-corridor-paving|139-third-storey-cross-vault-underpass|69-outer-middle-wall-junction|70-outer-middle-wall-passage|71-outer-middle-wall-oblique|72-middle-wall-pier-bases-north|73-middle-wall-pier-bases-east|74-middle-wall-pier-bases-south|75-middle-wall-pier-bases-west|76-middle-wall-pier-base-oblique|77-middle-wall-only-side|82-outer-wall-pier-bases-north|83-outer-wall-pier-base-oblique|84-outer-wall-pier-base-ground-closeup|85-outer-wall-full-pier-plinth-front|86-outer-wall-pier-plinth-side-junction|87-outer-wall-pier-base-oblique-junction|88-three-ring-radial-vault-junction|89-annular-radial-circulation-plan|90-inner-middle-radial-vault-cutaway|91-middle-outer-radial-vault-cutaway|92-inner-middle-vault-oblique|93-middle-outer-vault-oblique|94-radial-vault-webs-only|95-radial-supports-only|96-three-ring-structural-overlay|97-inner-middle-radial-stair-section|98-middle-outer-radial-stair-section|99-three-ring-radial-circulation-plan|100-middle-outer-cross-vault-isolated|101-middle-outer-cross-vault-integrated|102-middle-outer-cross-vault-plan|103-middle-outer-cross-vault-oblique|104-middle-wall-open-annular-corridors|105-small-vomitorium-vault-west-north|106-small-vomitorium-vault-west-south|107-small-vomitorium-east-underside|108-small-vomitorium-west-underside|109-small-vomitorium-east-integrated-underside|110-small-vomitorium-west-integrated-underside|111-small-vomitorium-east-end-on-underside|112-small-vomitorium-west-end-on-underside|113-small-vomitorium-east-top|114-small-vomitorium-west-top|115-small-vomitorium-east-side|116-small-vomitorium-west-side|117-first-storey-cross-vaults-plan|118-inner-middle-cross-vault-oblique|119-middle-outer-cross-vault-oblique|120-cross-vaults-integrated-oblique|133-second-storey-cross-vaults-plan|135-second-storey-inner-middle-vault-underpass|136-second-storey-middle-outer-vault-underpass|142-north-terminal-east-bearing|143-north-terminal-west-bearing|144-south-terminal-east-ruin|145-south-terminal-west-ruin|140-southern-terminal-triangle-isolated|141-southern-terminal-triangle-integrated)$/.test(name);
   if (viewportOnly) {
     await page.locator("#viewport").screenshot({
       path: `${out}/${name}.png`,
@@ -248,9 +274,9 @@ try {
       v.seating.visible = false;
       v.structural.visible = false;
       v.innerWall.visible = false;
-      v.arena.visible = false;
-      v.podium.visible = false;
-      v.hypogeum.visible = false;
+      if (v.arena) v.arena.visible = false;
+      if (v.podium) v.podium.visible = false;
+      if (v.hypogeum) v.hypogeum.visible = false;
       v.groundMesh.visible = true;
       for (const child of v.architecture.children) child.visible = child === v.outerFacade || child === v.groundMesh;
       v.outerFacade.visible = true;
@@ -419,6 +445,102 @@ try {
     await capture(desktop, "01-exterior-front", "Full-HD viewport exterior camera, desktop");
   }
 
+  if (requestedGroups.includes("reference-views") || requestedGroups.includes("southern-terminal-side")) {
+    await desktop.setViewportSize({ width: 1366, height: 768 });
+    await desktop.addStyleTag({ content: `
+      html, body { width: 100vw !important; height: 100vh !important; margin: 0 !important; overflow: hidden !important; }
+      .viewport-wrap { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; z-index: 9999 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+      #viewport { width: 100vw !important; height: 100vh !important; min-height: 0 !important; max-height: none !important; }
+    ` });
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.architecture.visible = true;
+      v.seating.visible = true;
+      v.structural.visible = true;
+      v.innerWall.visible = true;
+      v.middleWall.visible = true;
+      v.outerWall.visible = true;
+      v.outerFacade.visible = true;
+      v.groundMesh.visible = true;
+      v.controls.enabled = false;
+      v.camera.up.set(0, 1, 0);
+      v.camera.fov = 42;
+      v.controls.target.set(0, 12, 0);
+      v.camera.position.set(132, 112, -228);
+      v.camera.lookAt(0, 12, 0);
+      v.controls.update();
+      v.camera.updateProjectionMatrix();
+    });
+    await desktop.waitForTimeout(300);
+    await capture(desktop, "146-reference-exterior-overview",
+      "Reference view 1: complete exterior and open arena overview");
+
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.camera.fov = 44;
+      v.controls.target.set(0, 8, -80);
+      v.camera.position.set(0, 120, -175);
+      v.camera.lookAt(0, 8, -80);
+      v.controls.update();
+      v.camera.updateProjectionMatrix();
+    });
+    await desktop.waitForTimeout(300);
+    await capture(desktop, "147-reference-high-angle-detail",
+      "Reference view 2: high-angle close view across the seating and outer rings");
+
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.camera.fov = 42;
+      v.controls.target.set(108, 12, 0);
+      v.camera.position.set(95, 70, -155);
+      v.camera.lookAt(108, 12, 0);
+      v.controls.update();
+      v.camera.updateProjectionMatrix();
+    });
+    await desktop.waitForTimeout(300);
+    await capture(desktop, "148-reference-interior-oblique",
+      "Reference view 3: close oblique view into the open arena and southern structure");
+
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      for (const child of v.architecture.children) {
+        child.visible = child === v.outerFacade || child === v.groundMesh;
+      }
+      v.architecture.visible = true;
+      v.seating.visible = false;
+      v.structural.visible = false;
+      v.innerWall.visible = true;
+      v.outerFacade.visible = true;
+      v.middleWall.visible = true;
+      v.outerWall.visible = true;
+      v.groundMesh.visible = false;
+      v.camera.fov = 36;
+      v.controls.target.set(92, 10, -36);
+      v.camera.position.set(40, 50, -105);
+      v.camera.lookAt(92, 10, -36);
+      v.controls.update();
+      v.camera.updateProjectionMatrix();
+    });
+    await desktop.waitForTimeout(300);
+    await capture(desktop, "149-reference-southern-terminal",
+      "Reference view 4: close-up of the isolated middle wall and southern terminal");
+
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.camera.fov = 36;
+      v.controls.target.set(92, 10, -36);
+      v.camera.position.set(140, 32, -58);
+      v.camera.lookAt(92, 10, -36);
+      v.controls.update();
+      v.camera.updateProjectionMatrix();
+    });
+    await desktop.waitForTimeout(300);
+    await capture(desktop, "150-reference-southern-terminal-side",
+      "Reference view 5: close side elevation isolating the middle and outer walls at the southern terminal");
+  }
+
+
+
   if (requestedGroups.includes("cross-vaults")) {
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;
@@ -432,10 +554,10 @@ try {
       v.outerFacade.visible = false;
       v.middleWall.visible = false;
       v.outerWall.visible = false;
-      v.arena.visible = false;
-      v.podium.visible = false;
-      v.hypogeum.visible = false;
-      v.groundMesh.visible = false;
+      if (v.arena) v.arena.visible = false;
+      if (v.podium) v.podium.visible = false;
+      if (v.hypogeum) v.hypogeum.visible = false;
+      if (v.groundMesh) v.groundMesh.visible = false;
       v.structuralVaults.visible = false;
       for (const child of v.structural.children) {
         child.visible = child === v.middleOuterCrossVault;
@@ -580,6 +702,68 @@ try {
     await desktop.waitForTimeout(450);
     await capture(desktop, "136-second-storey-middle-outer-vault-underpass",
       "Under-vault oblique from inside the second-storey middle-to-outer annular passage, showing both receiving wall springers and the passage floor");
+
+    // Terminal acceptance pair: approach both ends of the surviving
+    // northern cross-vault run from opposite oblique angles. Keep the same
+    // isolated, welded vault assembly so the shell-to-bearing termination
+    // remains visible without unrelated wall faces masking the junction.
+    const northTerminalViews = [
+      ["142-north-terminal-east-bearing", [48, 15, 105], [27, 7, 83]],
+      ["143-north-terminal-west-bearing", [-48, 15, 105], [-27, 7, 83]]
+    ];
+    for (const [name, position, target] of northTerminalViews) {
+      await desktop.evaluate(({ position, target }) => {
+        const v = window.__colosseumVisualCapture;
+        v.camera.up.set(0, 1, 0);
+        v.camera.fov = 32;
+        v.camera.position.set(...position);
+        v.controls.target.set(...target);
+        v.camera.lookAt(...target);
+        v.controls.update();
+        v.camera.updateProjectionMatrix();
+        v.controls.dispatchEvent({ type: "change" });
+      }, { position, target });
+      await desktop.waitForTimeout(400);
+      await capture(desktop, name,
+        "Northern surviving cross-vault terminal: oblique inspection of the extended shell end and its wall-bearing junction");
+    }
+
+    // South-side views are documentation only. Hide the northern vault mesh
+    // and show the existing southern ruin fabric as it stands; no southern
+    // vault, wall, floor, or other geometry is created or modified here.
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.structural.visible = false;
+      v.architecture.visible = true;
+      v.seating.visible = false;
+      v.innerWall.visible = true;
+      v.outerFacade.visible = true;
+      for (const child of v.outerFacade.children) child.visible = true;
+      if (v.arena) v.arena.visible = false;
+      if (v.podium) v.podium.visible = false;
+      if (v.hypogeum) v.hypogeum.visible = false;
+      if (v.groundMesh) v.groundMesh.visible = false;
+      v.camera.up.set(0, 1, 0);
+      v.camera.fov = 34;
+    });
+    const southTerminalViews = [
+      ["144-south-terminal-east-ruin", [48, 15, -105], [27, 7, -83]],
+      ["145-south-terminal-west-ruin", [-48, 15, -105], [-27, 7, -83]]
+    ];
+    for (const [name, position, target] of southTerminalViews) {
+      await desktop.evaluate(({ position, target }) => {
+        const v = window.__colosseumVisualCapture;
+        v.camera.position.set(...position);
+        v.controls.target.set(...target);
+        v.camera.lookAt(...target);
+        v.controls.update();
+        v.camera.updateProjectionMatrix();
+        v.controls.dispatchEvent({ type: "change" });
+      }, { position, target });
+      await desktop.waitForTimeout(400);
+      await capture(desktop, name,
+        "Southern terminal-area documentation view of the existing unfinished ruin; inspection only, with no southern cross-vault geometry");
+    }
   }
 
   if (requestedGroups.includes("middle-wall")) {
@@ -1893,7 +2077,12 @@ try {
   }
 
   const hasNonOuterCaptureGroups = fullCapture || requestedGroups.some(group => group !== "outer-wall");
-  if (hasNonOuterCaptureGroups) {
+  // The broad toolbar/arena acceptance suite below requires the full scene.
+  // Focused quick captures (including cross-vaults) intentionally omit the
+  // arena, podium and hypogeum; their dedicated capture groups have already
+  // run above, so do not execute unrelated full-scene checks here.
+  if (hasNonOuterCaptureGroups &&
+      (fullCapture || requestedGroups.includes("arena") || requestedGroups.includes("integration"))) {
   // Dedicated arena-interior visibility control: verify it exposes the
   // hypogeum without changing the current camera viewpoint.
   const beforeInteriorState = await desktop.evaluate(() => ({
@@ -2768,6 +2957,220 @@ try {
 
   }
 
+  }
+
+  if (requestedGroups.includes("inner-wall")) {
+    // Focused southern exterior inspection of the inner-wall foundation and
+    // its newly added broken masonry patches. All other model systems stay hidden.
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.architecture.visible = false;
+      v.outerFacade.visible = false;
+      v.seating.visible = false;
+      v.structural.visible = false;
+      v.arena.visible = false;
+      v.innerWall.visible = true;
+      v.groundMesh.visible = false;
+      if (v.podium) v.podium.visible = false;
+      if (v.hypogeum) v.hypogeum.visible = false;
+      v.innerWall.traverse(object => { if (object.isMesh) object.visible = true; });
+      v.controls.enabled = false;
+      v.renderer.shadowMap.enabled = true;
+      v.camera.up.set(0, 1, 0);
+      v.camera.fov = 36;
+      v.camera.position.set(42, 18, -145);
+      v.controls.target.set(15, 6, -80);
+      v.controls.update();
+      v.camera.lookAt(15, 6, -80);
+      v.camera.updateProjectionMatrix();
+      v.controls.dispatchEvent({ type: "change" });
+    });
+    await desktop.waitForTimeout(450);
+    await capture(desktop, "153-southern-inner-wall-remnants",
+      "Southern exterior oblique isolating the inner wall and showing the low broken masonry patches attached to its outer face");
+
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.renderer.shadowMap.enabled = false;
+      v.camera.up.set(0, 0, -1);
+      v.camera.fov = 38;
+      v.camera.position.set(0, 300, -0.01);
+      v.controls.target.set(0, 0, 0);
+      v.controls.update();
+      v.camera.lookAt(0, 0, 0);
+      v.camera.updateProjectionMatrix();
+      v.controls.dispatchEvent({ type: "change" });
+    });
+    await desktop.waitForTimeout(350);
+    await capture(desktop, "154-southern-inner-wall-remnants-plan",
+      "Top-down isolated inner-wall plan showing the southern broken patch locations and the clear southern entrance");
+  }
+
+  if (requestedGroups.includes("interwall-remnants")) {
+    // The terminal patches are on opposite sides of the southern arc. A
+    // single wide camera centred between them made both patches too small
+    // to inspect, so capture each terminal independently.
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      const remnants = v.architecture.getObjectByName(
+        "Southern collapse | continuous broken ground masonry between inner, middle and outer walls"
+      );
+      v.architecture.visible = true;
+      v.seating.visible = false;
+      v.structural.visible = false;
+      v.innerWall.visible = true;
+      v.outerFacade.visible = true;
+      v.groundMesh.visible = true;
+      if (v.arena) v.arena.visible = false;
+      if (v.podium) v.podium.visible = false;
+      if (v.hypogeum) v.hypogeum.visible = false;
+      for (const child of v.architecture.children) {
+        child.visible = child === v.outerFacade || child === remnants || child === v.groundMesh;
+      }
+      for (const child of v.outerFacade.children) {
+        child.visible = child === v.middleWall || child === v.outerWall;
+      }
+      if (remnants) remnants.visible = true;
+      v.controls.enabled = false;
+      v.renderer.shadowMap.enabled = true;
+      v.camera.up.set(0, 1, 0);
+      v.camera.fov = 38;
+      v.camera.position.set(-92, 65, -115);
+      v.controls.target.set(-92, 0, -30);
+      v.controls.update();
+      v.camera.lookAt(-92, 0, -30);
+      v.camera.updateProjectionMatrix();
+      v.controls.dispatchEvent({ type: "change" });
+    });
+    await desktop.waitForTimeout(450);
+    await capture(desktop, "155-southern-interwall-ground-patches-west",
+      "Oblique close-up of the western southern terminal, showing both inter-wall ground masonry patches against the surviving wall footings");
+
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.renderer.shadowMap.enabled = false;
+      v.camera.up.set(0, 0, -1);
+      v.camera.fov = 36;
+      v.camera.position.set(-92, 70, -30.01);
+      v.controls.target.set(-92, 0, -30);
+      v.controls.update();
+      v.camera.lookAt(-92, 0, -30);
+      v.camera.updateProjectionMatrix();
+      v.controls.dispatchEvent({ type: "change" });
+    });
+    await desktop.waitForTimeout(350);
+    await capture(desktop, "156-southern-interwall-ground-patches-west-plan",
+      "Overhead close-up of the western southern terminal, showing the connected inner-to-middle and middle-to-outer ground masonry patches");
+
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.renderer.shadowMap.enabled = true;
+      v.camera.up.set(0, 1, 0);
+      v.camera.fov = 38;
+      v.camera.position.set(92, 65, -115);
+      v.controls.target.set(92, 0, -30);
+      v.controls.update();
+      v.camera.lookAt(92, 0, -30);
+      v.camera.updateProjectionMatrix();
+      v.controls.dispatchEvent({ type: "change" });
+    });
+    await desktop.waitForTimeout(450);
+    await capture(desktop, "157-southern-interwall-ground-patches-east",
+      "Oblique close-up of the eastern southern terminal, showing both inter-wall ground masonry patches against the surviving wall footings");
+
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.renderer.shadowMap.enabled = false;
+      v.camera.up.set(0, 0, -1);
+      v.camera.fov = 36;
+      v.camera.position.set(92, 70, -30.01);
+      v.controls.target.set(92, 0, -30);
+      v.controls.update();
+      v.camera.lookAt(92, 0, -30);
+      v.camera.updateProjectionMatrix();
+      v.controls.dispatchEvent({ type: "change" });
+    });
+    await desktop.waitForTimeout(350);
+    await capture(desktop, "158-southern-interwall-ground-patches-east-plan",
+      "Overhead close-up of the eastern southern terminal, showing the connected inner-to-middle and middle-to-outer ground masonry patches");
+  }
+
+  if (requestedGroups.includes("three-wall-plan")) {
+    // Combined top-down inspection of only the three concentric wall systems.
+    // Keep the inner receiving wall and the middle/outer arcades visible;
+    // hide ground, arena, seating, radial structure and every other assembly.
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.architecture.visible = true;
+      v.seating.visible = false;
+      v.structural.visible = false;
+      v.innerWall.visible = true;
+      v.outerFacade.visible = true;
+      v.groundMesh.visible = false;
+      if (v.arena) v.arena.visible = false;
+      if (v.podium) v.podium.visible = false;
+      if (v.hypogeum) v.hypogeum.visible = false;
+      for (const child of v.architecture.children) child.visible = child === v.outerFacade;
+      for (const child of v.outerFacade.children) child.visible =
+        child === v.middleWall || child === v.outerWall;
+      v.middleWall.visible = true;
+      v.outerWall.visible = true;
+      v.controls.enabled = false;
+      v.renderer.shadowMap.enabled = false;
+      // Make the wall masonry readable in the overhead inspection and frame
+      // the complete oval larger within the full-screen viewport.
+      v.renderer.toneMappingExposure = 1.8;
+      v.camera.up.set(0, 0, -1);
+      v.camera.fov = 32;
+      v.camera.position.set(0, 390, 0.01);
+      v.camera.far = 2000;
+      v.controls.target.set(0, 0, 0);
+      v.controls.update();
+      v.camera.lookAt(0, 0, 0);
+      v.camera.updateProjectionMatrix();
+      v.controls.dispatchEvent({ type: "change" });
+    });
+    await desktop.waitForTimeout(450);
+    await capture(desktop, "151-three-wall-plan",
+      "Directly overhead plan showing only the inner, middle and outer wall systems; all ground, seating, arena and radial structure hidden");
+  }
+
+  if (requestedGroups.includes("broken-side-closeup")) {
+    // Reuse the three-wall plan visibility and lighting, rotate the plan
+    // orientation by 180 degrees, and frame the broken southern terminal.
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.architecture.visible = true;
+      v.seating.visible = false;
+      v.structural.visible = false;
+      v.innerWall.visible = true;
+      v.outerFacade.visible = true;
+      v.groundMesh.visible = false;
+      if (v.arena) v.arena.visible = false;
+      if (v.podium) v.podium.visible = false;
+      if (v.hypogeum) v.hypogeum.visible = false;
+      for (const child of v.architecture.children) child.visible = child === v.outerFacade;
+      for (const child of v.outerFacade.children) child.visible =
+        child === v.middleWall || child === v.outerWall;
+      v.middleWall.visible = true;
+      v.outerWall.visible = true;
+      v.controls.enabled = false;
+      v.renderer.shadowMap.enabled = false;
+      v.renderer.toneMappingExposure = 1.8;
+      // 180-degree plan rotation relative to capture 151.
+      v.camera.up.set(0, 0, 1);
+      v.camera.fov = 32;
+      v.camera.position.set(92, 260, -36.01);
+      v.camera.far = 2000;
+      v.controls.target.set(92, 0, -36);
+      v.controls.update();
+      v.camera.lookAt(92, 0, -36);
+      v.camera.updateProjectionMatrix();
+      v.controls.dispatchEvent({ type: "change" });
+    });
+    await desktop.waitForTimeout(450);
+    await capture(desktop, "152-broken-side-wall-closeup",
+      "180-degree rotated overhead close-up of the broken southern side wall, showing the inner, middle and outer wall systems only");
   }
 
   const report = {

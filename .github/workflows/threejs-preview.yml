@@ -8,16 +8,17 @@ on:
     paths:
       - "threejs/**"
       - "docs/THREEJS_PORT.md"
+      - ".github/workflows/threejs-preview.yml"
   workflow_dispatch:
     inputs:
       capture_scope:
-        description: "Comma-separated capture modes (e.g. inner-wall,outer-wall); auto, integration, full, or build-only"
+        description: "Comma-separated capture modes (e.g. inner-wall,outer-wall); auto, integration, reference-views, full, or build-only"
         required: true
-        default: auto
+        default: reference-views
         type: string
 
 permissions:
-  contents: read
+  contents: write
 
 # Keep only the newest preview run; obsolete captures should not queue.
 concurrency:
@@ -36,6 +37,9 @@ jobs:
       - name: Check out feature branch
         uses: actions/checkout@v4
         with:
+          # Push scope selection compares github.event.before with GITHUB_SHA.
+          # Fetch full history so the previous pushed commit is available even
+          # when the push contains multiple commits or the base is not the parent.
           fetch-depth: 0
           persist-credentials: false
       - name: Detect changed architectural groups or honor manual selection
@@ -45,18 +49,43 @@ jobs:
           set -euo pipefail
 
           if [[ "${{ github.event_name }}" == "push" ]]; then
-            echo "capture_groups=quick" >> "$GITHUB_OUTPUT"
-            echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
-            echo "Automatic push capture: quick three-view smoke set."
+            changed="$(git diff --name-only "${{ github.event.before }}" "$GITHUB_SHA")"
+            if grep -q "^threejs/src/southern-interwall-remnants.js$" <<< "$changed"; then
+              echo "capture_groups=reference-views,interwall-remnants" >> "$GITHUB_OUTPUT"
+              echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
+              echo "Southern inter-wall remnant push: run reference views plus focused inter-wall inspection."
+            elif grep -q "^threejs/src/outer-facade.js$" <<< "$changed"; then
+              echo "capture_groups=reference-views,outer-wall" >> "$GITHUB_OUTPUT"
+              echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
+              echo "Outer-facade push: run reference views plus focused outer-wall inspection."
+            elif grep -q "^threejs/src/inner-wall-foundation.js$" <<< "$changed"; then
+              if git diff -U0 "${{ github.event.before }}" "$GITHUB_SHA" -- threejs/src/inner-wall-foundation.js | grep -Eq "buildSouthernGroundWallRemnants|southern ground-level broken masonry remnant"; then
+                echo "capture_groups=reference-views,inner-wall" >> "$GITHUB_OUTPUT"
+                echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
+                echo "Southern inner-wall remnant push: run reference views plus focused inner-wall inspection."
+              else
+                echo "capture_groups=reference-views,inner-wall,middle-wall,outer-wall" >> "$GITHUB_OUTPUT"
+                echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
+                echo "Shared wall-foundation push: run reference views plus all three wall inspections."
+              fi
+            elif grep -Eq "^(threejs/scripts/capture-visual-previews.mjs|\\.github/workflows/threejs-preview\\.yml)$" <<< "$changed"; then
+              echo "capture_groups=reference-views,interwall-remnants,three-wall-plan,broken-side-closeup" >> "$GITHUB_OUTPUT"
+              echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
+              echo "Capture/workflow push: run reference views and the combined top-down three-wall inspection."
+            else
+              echo "capture_groups=reference-views" >> "$GITHUB_OUTPUT"
+              echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
+              echo "Default push capture: five reference views."
+            fi
             exit 0
           fi
           if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
             requested="${{ inputs.capture_scope }}"
             requested="$(printf '%s' "$requested" | tr -d '[:space:]')"
-            if [[ "$requested" == "auto" ]]; then
-              echo "capture_groups=quick" >> "$GITHUB_OUTPUT"
+            if [[ "$requested" == "auto" || "$requested" == "reference-views" ]]; then
+              echo "capture_groups=reference-views" >> "$GITHUB_OUTPUT"
               echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
-              echo "Manual auto capture: quick three-view smoke set."
+              echo "Default capture: five reference views."
               exit 0
             elif [[ "$requested" == "full" ]]; then
               echo "capture_groups=full" >> "$GITHUB_OUTPUT"
@@ -68,7 +97,7 @@ jobs:
               exit 0
             else
               IFS=',' read -r -a modes <<< "$requested"
-              declare -A allowed=([quick]=1 [integration]=1 [inner-wall]=1 [middle-wall]=1 [arena]=1 [seating]=1 [exterior]=1 [outer-wall]=1 [cross-vaults]=1 )
+              declare -A allowed=([quick]=1 [three-wall-plan]=1 [broken-side-closeup]=1 [integration]=1 [reference-views]=1 [southern-terminal-side]=1 [inner-wall]=1 [middle-wall]=1 [arena]=1 [seating]=1 [exterior]=1 [outer-wall]=1 [cross-vaults]=1 )
               declare -A selected=()
               for mode in "${modes[@]}"; do
                 [[ -n "$mode" ]] || { echo "Empty capture mode in list: $requested" >&2; exit 1; }
@@ -96,14 +125,15 @@ jobs:
             case "$file" in
               threejs/src/inner-perimeter-wall.js|threejs/src/inner-structure.js|threejs/src/inner-structure-preserved.js|threejs/src/southern-interior.js)
                 groups[inner-wall]=1 ;;
-              threejs/src/inner-wall-foundation.js)
+              threejs/src/inner-wall-foundation.js|threejs/src/southern-interwall-remnants.js)
                 # Shared first-storey construction helpers feed all three arcades.
                 groups[inner-wall]=1
                 groups[middle-wall]=1
                 groups[outer-wall]=1 ;;
               threejs/src/first-storey-radial-vault-webs.js)
                 groups[middle-wall]=1
-                groups[cross-vaults]=1 ;;
+                groups[cross-vaults]=1
+                ;;
               threejs/src/first-storey-annular-vaults.js)
                 groups[cross-vaults]=1 ;;
               threejs/scripts/capture-visual-previews.mjs)
@@ -154,7 +184,7 @@ jobs:
                 # integration set, never an automatic full-scene capture.
                 [[ "$main_classified" == true ]] || groups[integration]=1 ;;
               .github/workflows/threejs-preview.yml)
-                groups[middle-wall]=1 ;;
+                groups[reference-views]=1 ;;
               *) groups[integration]=1 ;;
             esac
           done <<< "$changed"
@@ -177,7 +207,7 @@ jobs:
       - name: Check out feature branch
         uses: actions/checkout@v4
         with:
-          persist-credentials: false
+          persist-credentials: true
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -217,7 +247,32 @@ jobs:
             sleep 1
           done
           curl --silent --fail http://127.0.0.1:4173/ > /dev/null
-          CAPTURE_GROUPS='${{ needs.select-captures.outputs.capture_groups }}' PREVIEW_URL='http://127.0.0.1:4173/?visual-capture=1&capture-scope=quick' node scripts/capture-visual-previews.mjs
+          CAPTURE_GROUPS='${{ needs.select-captures.outputs.capture_groups }}'
+          PREVIEW_URL='http://127.0.0.1:4173/?visual-capture=1&capture-scope=quick'
+          if [[ ",$CAPTURE_GROUPS," == *",reference-views,"* ||
+                ",$CAPTURE_GROUPS," == *",integration,"* ||
+                ",$CAPTURE_GROUPS," == *",arena,"* ]]; then
+            PREVIEW_URL='http://127.0.0.1:4173/?visual-capture=1'
+          fi
+          # Start from an empty output folder so this run contains only its selected captures.
+          mkdir -p visual-previews
+          find visual-previews -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
+          CAPTURE_GROUPS="$CAPTURE_GROUPS" PREVIEW_URL="$PREVIEW_URL" node scripts/capture-visual-previews.mjs
+
+      - name: Commit selected visual previews to the feature branch
+        if: success() && needs.select-captures.outputs.capture_mode != 'build-only'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A threejs/visual-previews/
+          if git diff --cached --quiet; then
+            echo "No visual preview files changed; nothing to commit."
+            exit 0
+          fi
+          git commit -m "chore: update selected visual previews [skip ci]"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
 
       - name: Upload visual preview screenshots
         if: always()

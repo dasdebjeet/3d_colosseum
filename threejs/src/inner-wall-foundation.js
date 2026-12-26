@@ -19,6 +19,20 @@ const STANDARD_RISE = 2.50;
 const ENTRANCE_SPRING = 4.26;
 const ENTRANCE_RISE = 4.21;
 const WALL_DEPTH = WALL_REGISTER.wallDepth;
+
+// Repeated springer blocks and window reveals share exact dimensions. Keep
+// separate meshes/transforms for architectural placement, but share immutable
+// BoxGeometry buffers to reduce CPU allocations and GPU geometry memory.
+const sharedBoxGeometries = new Map();
+function getSharedBoxGeometry(width, height, depth) {
+  const key = [width, height, depth].join("|");
+  let geometry = sharedBoxGeometries.get(key);
+  if (!geometry) {
+    geometry = new THREE.BoxGeometry(width, height, depth);
+    sharedBoxGeometries.set(key, geometry);
+  }
+  return geometry;
+}
 // Expand the clear intrados toward the red-brick boundary while keeping the
 // archivolt outer silhouette fixed. The brick ring becomes correspondingly
 // slimmer instead of pushing the whole arch farther into the surrounding wall.
@@ -75,7 +89,10 @@ export function getFirstStoreyCardinalEntranceArchProfile(rx, ry, axis, options 
   });
 }
 
+const masonrySurfaceMapCache = new Map();
 function createMasonrySurfaceMap(seed) {
+  const cached = masonrySurfaceMapCache.get(seed);
+  if (cached) return cached;
   // Deterministic fine-grain stone variation. The color map supplies subtle
   // travertine/tufa grain; a linear copy drives shallow physical bump relief.
   const size = 128;
@@ -114,7 +131,9 @@ function createMasonrySurfaceMap(seed) {
     texture.generateMipmaps = true;
     texture.needsUpdate = true;
   }
-  return { colorMap, bumpMap };
+  const maps = { colorMap, bumpMap };
+  masonrySurfaceMapCache.set(seed, maps);
+  return maps;
 }
 
 function createInnerWallMaterials(materials) {
@@ -202,6 +221,7 @@ function ellipseFrame(rx, ry, angle) {
   // At angle zero, tangent x up points toward the ellipse interior.
   return { point, normal, tangent, inward };
 }
+
 
 function buildContinuousRingBase(group, material, rx, ry) {
   // A complete annular bearing ring replaces the detached wall footing and
@@ -319,7 +339,12 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
       const delta = Math.atan2(Math.sin(angle - axis), Math.cos(angle - axis));
       return Math.abs(delta) < BAY_ANGLE * 1.5 - 1e-5;
     });
-    if (!insideStairPortal && (!options.survivingArc || isWithinSurvivingArc(angle, options.survivingArc))) supports.push({ index: i + 1, frame: ellipseFrame(rx, ry, angle) });
+    const isExcludedPier = options.excludedPierAngles?.some(excludedAngle =>
+      Math.abs(Math.atan2(Math.sin(angle - excludedAngle), Math.cos(angle - excludedAngle))) < 1e-6
+    );
+    if (!insideStairPortal && !isExcludedPier && (!options.survivingArc || isWithinSurvivingArc(angle, options.survivingArc))) {
+      supports.push({ index: i + 1, frame: ellipseFrame(rx, ry, angle) });
+    }
   }
 
   // The lower arcade keeps each three-bay entrance completely clear. On the
@@ -332,6 +357,9 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
       const axis = ENTRANCE_AXES[entranceIndex];
       for (const side of [-1, 1]) {
         const angle = axis + side * BAY_ANGLE * 0.5;
+        if (options.excludedPierAngles?.some(excludedAngle =>
+          Math.abs(Math.atan2(Math.sin(angle - excludedAngle), Math.cos(angle - excludedAngle))) < 1e-6
+        )) continue;
         if (options.survivingArc && !isWithinSurvivingArc(angle, options.survivingArc)) continue;
         supports.push({
           index: `entrance ${entranceIndex + 1} inner pier ${side < 0 ? "A" : "B"}`,
@@ -438,7 +466,7 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
   // This is a transfer detail, not an extension of the doorway jambs, and it
   // leaves the lower three-bay entrance throat completely unobstructed.
   const entranceTransferSupports = supports.filter(support => support.entranceIntermediate);
-  if (entranceTransferSupports.length) {
+  if (entranceTransferSupports.length && options.disableEntranceTransferCorbels !== true) {
     const addTransferCourse = (name, width, height, depth, y) => {
       const course = new THREE.InstancedMesh(
         new THREE.BoxGeometry(width, height, depth),
@@ -1084,9 +1112,9 @@ function addBrickArchRing(group, material, keystoneMaterial, rx, ry, angle, open
 }
 
 function addTravertineImposts(group, material, rx, ry, angle, openingWidth, springY, label, springerReveal = 0.06) {
-  // Three stepped travertine springer courses make the arch-to-pier load
-  // transfer legible without introducing a projecting ornamental bracket.
-  // Each course is full-depth and remains outside the clear intrados.
+  // Each opening has three stepped springer courses. Render the left/right
+  // blocks of each course as one two-instance draw call: all six pieces keep
+  // their exact dimensions, ellipse-following transforms, material and shadows.
   const half = openingWidth / 2;
   const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
   const courses = [
@@ -1094,42 +1122,50 @@ function addTravertineImposts(group, material, rx, ry, angle, openingWidth, spri
     { name: "projecting springer", width: 1.14, height: 0.20, y: springY - 0.18 },
     { name: "upper transition", width: 1.04, height: 0.16, y: springY - 0.01 }
   ];
+  const dummy = new THREE.Object3D();
 
-  for (const side of [-1, 1]) {
-    for (const course of courses) {
-      // Follow the ellipse at each springer's actual bay position. This is
-      // especially important at the broad cardinal portals: keeping all six
-      // blocks on the arch-centre tangent would leave their faces skewed
-      // against the curved wall and the ellipse-following archivolt.
+  for (const course of courses) {
+    const imposts = new THREE.InstancedMesh(
+      getSharedBoxGeometry(course.width, course.height, WALL_DEPTH + 0.12),
+      material,
+      2
+    );
+    imposts.name = label + " | paired travertine imposts | " + course.name;
+    const instanceLabels = [];
+
+    for (const [slot, side] of [-1, 1].entries()) {
+      // Follow the ellipse at each springer's actual bay position. This keeps
+      // both blocks normal to the curved wall, including broad cardinal portals.
       const tangentOffset = side * (half + course.width / 2 + springerReveal);
       const blockAngle = angle + tangentOffset / tangentRadius;
       const blockFrame = ellipseFrame(rx, ry, blockAngle);
       const basis = new THREE.Matrix4().makeBasis(
         blockFrame.tangent, new THREE.Vector3(0, 1, 0), blockFrame.inward
       );
-      const block = new THREE.Mesh(
-        new THREE.BoxGeometry(course.width, course.height, WALL_DEPTH + 0.12),
-        material
-      );
-      block.quaternion.setFromRotationMatrix(basis);
-      // A 60 mm reveal keeps the innermost edge of even the widest course
-      // clear of the opening while each block remains normal to the ellipse.
-      block.position.copy(blockFrame.point)
+      dummy.position.copy(blockFrame.point)
         .addScaledVector(blockFrame.normal, 0.055);
-      block.position.y = PANEL_BOTTOM + course.y;
-      block.name = label + (side < 0 ? " | left " : " | right ") + "travertine impost | " + course.name;
-      block.castShadow = true;
-      block.receiveShadow = true;
-      block.userData = {
-        type: "stepped travertine arch springer",
-        course: course.name,
-        construction: "full-depth dressed-stone bearing course, stepped outward from the clear arch intrados into the load-bearing pier"
-      };
-      group.add(block);
+      dummy.position.y = PANEL_BOTTOM + course.y;
+      dummy.quaternion.setFromRotationMatrix(basis);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      imposts.setMatrixAt(slot, dummy.matrix);
+      instanceLabels.push(label + (side < 0 ? " | left " : " | right ")
+        + "travertine impost | " + course.name);
     }
+
+    imposts.instanceMatrix.needsUpdate = true;
+    imposts.castShadow = true;
+    imposts.receiveShadow = true;
+    imposts.userData = {
+      type: "paired stepped travertine arch springers",
+      course: course.name,
+      count: 2,
+      instanceLabels,
+      construction: "two full-depth dressed-stone bearing blocks, independently transformed to the curved wall at the arch springing"
+    };
+    group.add(imposts);
   }
 }
-
 function buildUpperStringcourse(
   group,
   material,
@@ -1142,7 +1178,10 @@ function buildUpperStringcourse(
   profiledOuterFace = false,
   profiledBothFaces = false,
   continuousBearingCourse = false,
-  bearingCourseArc = null
+  bearingCourseArc = null,
+  bearingCourseExcludedArc = null,
+  corniceProjectionReduction = 0,
+  bearingCourseProjectionReduction = 0
 ) {
   // The wall crown is a full-depth bearing course. Use one continuous
   // extruded annular strip for the outer/middle arcades so the upper surface
@@ -1164,63 +1203,59 @@ function buildUpperStringcourse(
       return [frame.point.x + frame.normal.x * offset,
         frame.point.z + frame.normal.z * offset];
     };
-    const shape = new THREE.Shape();
-    for (let i = 0; i <= segments; i++) {
-      const angle = start + (end - start) * i / segments;
-      const [x, z] = pointAt(angle, halfDepth);
-      if (i === 0) shape.moveTo(x, z); else shape.lineTo(x, z);
-    }
-    if (courseArc) {
-      for (let i = segments; i >= 0; i--) {
-        const angle = start + (end - start) * i / segments;
-        const [x, z] = pointAt(angle, -halfDepth);
+    const intervals = bearingCourseExcludedArc
+      ? [
+          [start, Math.max(start, bearingCourseExcludedArc[0])],
+          [Math.min(end, bearingCourseExcludedArc[1]), end]
+        ].filter(([a, b]) => b - a > 1e-5)
+      : [[start, end]];
+    const courseGeometries = intervals.map(([arcStart, arcEnd]) => {
+      const shape = new THREE.Shape();
+      const intervalSegments = Math.max(16, Math.ceil(segments * (arcEnd - arcStart) / (end - start)));
+      for (let i = 0; i <= intervalSegments; i++) {
+        const angle = arcStart + (arcEnd - arcStart) * i / intervalSegments;
+        const [x, z] = pointAt(angle, halfDepth - bearingCourseProjectionReduction);
+        if (i === 0) shape.moveTo(x, z); else shape.lineTo(x, z);
+      }
+      for (let i = intervalSegments; i >= 0; i--) {
+        const angle = arcStart + (arcEnd - arcStart) * i / intervalSegments;
+        const [x, z] = pointAt(angle, -halfDepth - bearingCourseProjectionReduction);
         shape.lineTo(x, z);
       }
       shape.closePath();
-    } else {
-      shape.closePath();
-      const inner = new THREE.Path();
-      for (let i = segments; i >= 0; i--) {
-        const angle = start + (end - start) * i / segments;
-        const [x, z] = pointAt(angle, -halfDepth);
-        if (i === segments) inner.moveTo(x, z); else inner.lineTo(x, z);
-      }
-      inner.closePath();
-      shape.holes.push(inner);
-    }
-    const geometry = new THREE.ExtrudeGeometry(shape, {
-      depth: height,
-      bevelEnabled: false,
-      curveSegments: 8,
-      steps: 1
+      const geometry = new THREE.ExtrudeGeometry(shape, {
+        depth: height,
+        bevelEnabled: false,
+        curveSegments: 8,
+        steps: 1
+      });
+      // Shape coordinates are X/Z; extrusion depth becomes vertical and runs
+      // down from the exact upper bearing datum. Each surviving arc is a
+      // separate closed solid, so the excluded southern bay cannot be filled
+      // by a triangulated hole or a continuous moulding.
+      geometry.rotateX(Math.PI / 2);
+      return geometry;
     });
-    // Shape coordinates are X/Z; extrusion depth becomes vertical and runs
-    // down from the exact upper bearing datum.
-    geometry.rotateX(Math.PI / 2);
-    // Keep the broad bearing top visually calm. Extruded annular shapes
-    // produce irregular UV islands across the crown; the procedural grain is
-    // reserved for the exposed swept moulding and wall faces.
     const bearingMaterial = material.clone();
     bearingMaterial.map = null;
     bearingMaterial.bumpMap = null;
     bearingMaterial.bumpScale = 0;
     bearingMaterial.needsUpdate = true;
-    const course = new THREE.Mesh(geometry, bearingMaterial);
-    course.position.y = PANEL_BOTTOM + STOREY_HEIGHT;
-    course.name = `Wall | ${storeyLabel} continuous travertine crown bearing course`;
-    // The crown is a broad, uninterrupted bearing surface. Shadow-map
-    // self-intersections from the adjacent pier/arch geometry create false
-    // broken stone patches across its top, so keep this course unshadowed.
-    course.castShadow = false;
-    course.receiveShadow = false;
-    course.userData = {
-      type: "continuous annular travertine crown bearing course",
-      height,
-      radialDepth: WALL_DEPTH + 0.18,
-      survivingArcRadians: courseArc ?? [0, Math.PI * 2],
-      construction: "single closed extruded bearing strip with uninterrupted top surface and radial end faces"
-    };
-    group.add(course);
+    courseGeometries.forEach((geometry, index) => {
+      const course = new THREE.Mesh(geometry, bearingMaterial);
+      course.position.y = PANEL_BOTTOM + STOREY_HEIGHT;
+      course.name = `Wall | ${storeyLabel} continuous travertine crown bearing course | surviving segment ${index + 1}`;
+      course.castShadow = false;
+      course.receiveShadow = false;
+      course.userData = {
+        type: "continuous annular travertine crown bearing course",
+        height,
+        radialDepth: WALL_DEPTH + 0.18,
+        survivingArcRadians: intervals[index],
+        construction: "separate closed extruded bearing segment; southern empty-bay interval omitted entirely"
+      };
+      group.add(course);
+    });
     if (profiledOuterFace || profiledBothFaces) {
       for (let bay = 0; bay < WALL_REGISTER.bays; bay++) {
         const angle = bay * BAY_ANGLE;
@@ -1284,10 +1319,19 @@ function buildUpperStringcourse(
       [-0.86, 0.88], [-0.86, 0.50],
       [-0.78, 0.43], [-0.78, 0.31],
       [-0.92, 0.23]
-    ].map(([x, y]) => new THREE.Vector2(x, y));
+    ].map(([x, y]) => new THREE.Vector2(x - corniceProjectionReduction, y));
     const faceSides = profiledBothFaces ? [-1, 1] : [1];
-    const startAngle = THREE.MathUtils.degToRad(survivingArc?.[0] ?? 0);
-    const endAngle = THREE.MathUtils.degToRad(survivingArc?.[1] ?? 360);
+    // End the moulded cornice at the same tangent planes as the actual
+    // terminal wall panels. Using the nominal surviving-arc angles here
+    // leaves a short projecting shelf beyond the broken Storey 2/3 ends.
+    // bearingCourseArc is already expressed in radians and is shared with
+    // the full-depth crown course; retain the legacy degree arc elsewhere.
+    const profileArc = bearingCourseArc ?? [
+      THREE.MathUtils.degToRad(survivingArc?.[0] ?? 0),
+      THREE.MathUtils.degToRad(survivingArc?.[1] ?? 360)
+    ];
+    const startAngle = profileArc[0];
+    const endAngle = profileArc[1];
     const arcDegrees = Math.abs(endAngle - startAngle) * 180 / Math.PI;
     // Four samples per structural bay keep the elliptical sweep smooth
     // while avoiding an unnecessarily dense shadow/render mesh.
@@ -1297,78 +1341,75 @@ function buildUpperStringcourse(
     const topY = PANEL_BOTTOM + STOREY_HEIGHT;
     const mouldingBaseY = topY - 1.30;
 
+    const excluded = bearingCourseExcludedArc
+      ? [bearingCourseExcludedArc[0], bearingCourseExcludedArc[1]]
+      : null;
+    const sweepIntervals = excluded
+      ? [[startAngle, Math.max(startAngle, excluded[0])], [Math.min(endAngle, excluded[1]), endAngle]]
+          .filter(([a, b]) => b - a > 1e-5)
+      : [[startAngle, endAngle]];
+
     for (const side of faceSides) {
-      const positions = [];
-      const indices = [];
-      for (let pathIndex = 0; pathIndex <= pathSegments; pathIndex++) {
-        const angle = THREE.MathUtils.lerp(startAngle, endAngle, pathIndex / pathSegments);
-        const frame = ellipseFrame(rx, ry, angle);
-        for (const point of profile) {
-          const radialOffset = side * (WALL_DEPTH / 2 + point.x);
-          positions.push(
-            frame.point.x + frame.normal.x * radialOffset,
-            mouldingBaseY + point.y,
-            frame.point.z + frame.normal.z * radialOffset
-          );
+      for (const [sweepStart, sweepEnd] of sweepIntervals) {
+        const intervalSegments = Math.max(2, Math.ceil(pathSegments * (sweepEnd - sweepStart) / (endAngle - startAngle)));
+        const positions = [];
+        const indices = [];
+        for (let pathIndex = 0; pathIndex <= intervalSegments; pathIndex++) {
+          const angle = THREE.MathUtils.lerp(sweepStart, sweepEnd, pathIndex / intervalSegments);
+          const frame = ellipseFrame(rx, ry, angle);
+          for (const point of profile) {
+            const radialOffset = side * (WALL_DEPTH / 2 + point.x);
+            positions.push(
+              frame.point.x + frame.normal.x * radialOffset,
+              mouldingBaseY + point.y,
+              frame.point.z + frame.normal.z * radialOffset
+            );
+          }
         }
-      }
-
-      // Join every profile edge along the complete arc with uninterrupted
-      // quads. Adjacent bays share vertices; no segment ends are exposed.
-      for (let pathIndex = 0; pathIndex < pathSegments; pathIndex++) {
-        const row = pathIndex * profileCount;
-        const nextRow = (pathIndex + 1) * profileCount;
-        for (let profileIndex = 0; profileIndex < profileCount; profileIndex++) {
-          const nextProfile = (profileIndex + 1) % profileCount;
-          const a = row + profileIndex;
-          const b = nextRow + profileIndex;
-          const c = nextRow + nextProfile;
-          const d = row + nextProfile;
-          indices.push(a, b, d, b, c, d);
+        for (let pathIndex = 0; pathIndex < intervalSegments; pathIndex++) {
+          const row = pathIndex * profileCount;
+          const nextRow = (pathIndex + 1) * profileCount;
+          for (let profileIndex = 0; profileIndex < profileCount; profileIndex++) {
+            const nextProfile = (profileIndex + 1) % profileCount;
+            const a = row + profileIndex, b = nextRow + profileIndex;
+            const c = nextRow + nextProfile, d = row + nextProfile;
+            indices.push(a, b, d, b, c, d);
+          }
         }
+        const lastRow = intervalSegments * profileCount;
+        for (const triangle of capTriangles) {
+          indices.push(triangle[2], triangle[1], triangle[0]);
+          indices.push(lastRow + triangle[0], lastRow + triangle[1], lastRow + triangle[2]);
+        }
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+        geometry.setIndex(indices);
+        geometry.computeVertexNormals();
+        geometry.computeBoundingBox();
+        geometry.computeBoundingSphere();
+        const faceMaterial = material.clone();
+        faceMaterial.map = null;
+        faceMaterial.bumpMap = null;
+        faceMaterial.bumpScale = 0;
+        faceMaterial.side = THREE.DoubleSide;
+        faceMaterial.needsUpdate = true;
+        const entablature = new THREE.Mesh(geometry, faceMaterial);
+        entablature.name = profiledBothFaces
+          ? `Middle wall | continuous swept travertine entablature | face ${side < 0 ? "inner" : "outer"}`
+          : "Outer wall | continuous swept travertine entablature";
+        entablature.castShadow = false;
+        entablature.receiveShadow = true;
+        entablature.userData = {
+          type: "continuous swept moulded travertine entablature",
+          construction: "swept elliptical moulding split around the explicitly excluded southern bay; each remaining arc has closed end faces",
+          profileHeight: 1.30,
+          pathSegments: intervalSegments,
+          profileVertices: profileCount,
+          faceSide: side,
+          survivingArcDegrees: [THREE.MathUtils.radToDeg(sweepStart), THREE.MathUtils.radToDeg(sweepEnd)]
+        };
+        group.add(entablature);
       }
-
-      // Close only the two physical ends of the surviving arc.
-      const lastRow = pathSegments * profileCount;
-      for (const triangle of capTriangles) {
-        indices.push(triangle[2], triangle[1], triangle[0]);
-        indices.push(lastRow + triangle[0], lastRow + triangle[1], lastRow + triangle[2]);
-      }
-
-      const geometry = new THREE.BufferGeometry();
-      geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-      geometry.setIndex(indices);
-      geometry.computeVertexNormals();
-      geometry.computeBoundingBox();
-      geometry.computeBoundingSphere();
-      const faceMaterial = material.clone();
-      // Keep the long swept bearing cornice visually calm and inexpensive:
-      // the wall-face ashlar retains its masonry grain, but the broad exposed
-      // horizontal mouldings use the solid stone colour without a stretched
-      // 128px noise/bump map across the entire elliptical sweep.
-      faceMaterial.map = null;
-      faceMaterial.bumpMap = null;
-      faceMaterial.bumpScale = 0;
-      faceMaterial.side = THREE.DoubleSide;
-      faceMaterial.needsUpdate = true;
-      const entablature = new THREE.Mesh(geometry, faceMaterial);
-      entablature.name = profiledBothFaces
-        ? `Middle wall | continuous swept travertine entablature | face ${side < 0 ? "inner" : "outer"}`
-        : "Outer wall | continuous swept travertine entablature";
-      // The cornice is a broad architectural trim; letting it cast a
-      // second full-ellipse shadow is costly and visually redundant.
-      entablature.castShadow = false;
-      entablature.receiveShadow = true;
-      entablature.userData = {
-        type: "continuous swept moulded travertine entablature",
-        construction: "single uninterrupted elliptical sweep with continuous ovolo, fascia, corona and cyma profile; capped only at the surviving-arc ends",
-        profileHeight: 1.30,
-        pathSegments,
-        profileVertices: profileCount,
-        faceSide: side,
-        survivingArcDegrees: survivingArc ?? [0, 360]
-      };
-      group.add(entablature);
     }
   }
 }
@@ -1548,6 +1589,36 @@ function makeOpenArchPanel(group, material, brickMaterial, impostMaterial, rx, r
   return panel;
 }
 
+function makeSolidStandardPanel(group, material, rx, ry, angle, span, openingWidth, label) {
+  const shape = new THREE.Shape();
+  shape.moveTo(-span / 2, 0);
+  shape.lineTo(-span / 2, STORY_TOP - PANEL_BOTTOM);
+  shape.lineTo(span / 2, STORY_TOP - PANEL_BOTTOM);
+  shape.lineTo(span / 2, 0);
+  shape.closePath();
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: WALL_DEPTH,
+    bevelEnabled: false,
+    steps: 1
+  });
+  geometry.computeVertexNormals();
+  const panel = new THREE.Mesh(geometry, material);
+  panel.name = label;
+  orientOnEllipse(panel, ellipseFrame(rx, ry, angle), WALL_DEPTH);
+  panel.position.y = PANEL_BOTTOM;
+  panel.castShadow = true;
+  panel.receiveShadow = true;
+  panel.userData = {
+    type: "first-storey open arcade panel",
+    openingWidth,
+    baseY: PANEL_BOTTOM,
+    topY: STORY_TOP,
+    openingFilledWithMasonry: true
+  };
+  group.add(panel);
+  return panel;
+}
+
 function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
   const useStandardArchesAtEntrances = options.useStandardArchesAtEntrances === true;
   const archivoltMaterial = options.archivoltMaterial ?? materials.brick;
@@ -1571,9 +1642,9 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
     if (options.survivingArc && !isWithinSurvivingArc(angle, options.survivingArc)) continue;
     // A removed radial-vault bay must not retain a matching middle-wall arch.
     // The exclusion is opt-in so every other wall/storey keeps its register.
-    if (options.excludedStandardArchAxes?.some(axis =>
+    const isExcludedArch = options.excludedStandardArchAxes?.some(axis =>
       Math.abs(THREE.MathUtils.euclideanModulo(angle - axis + Math.PI, Math.PI * 2) - Math.PI) < 1e-6
-    )) continue;
+    );
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
     // A small positive overlap closes seams caused by tangent-oriented
     // panels following an ellipse rather than a perfect circle.
@@ -1586,6 +1657,14 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
     const bayTufa = materials.tufa.clone();
     const bayTone = 0.965 + ((bay * 7 + 2) % 9) * 0.009;
     bayTufa.color.multiplyScalar(bayTone);
+    if (isExcludedArch && options.fillExcludedStandardArchWithMasonry === true) {
+      makeSolidStandardPanel(
+        group, bayTufa, rx, ry, angle, span, openingWidth,
+        `Inner wall base | first storey | solid masonry infill | bay ${bay + 1}`
+      );
+      continue;
+    }
+    if (isExcludedArch) continue;
     makeOpenArchPanel(
       group, bayTufa, archivoltMaterial, materials.pale, rx, ry, angle, span, openingWidth,
       STANDARD_SPRING, STANDARD_RISE + ARCH_OPENING_EXPANSION,
@@ -1619,20 +1698,25 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
     );
   }
 
-  buildUpperStringcourse(
-    group,
-    options.upperCourseMaterial ?? materials.pale,
-    rx,
-    ry,
-    options.upperCourseHeight ?? CROWN_COURSE_HEIGHT,
-    options.upperCourseOnTop === true,
-    options.storeyLabel ?? "first-storey",
-    options.upperCourseArc ?? options.survivingArc ?? null,
-    options.profiledOuterFace === true,
-    options.profiledBothFaces === true,
-    options.continuousBearingCourse === true,
-    options.bearingCourseArc ?? null
-  );
+  if (options.suppressUpperStringcourse !== true) {
+    buildUpperStringcourse(
+      group,
+      options.upperCourseMaterial ?? materials.pale,
+      rx,
+      ry,
+      options.upperCourseHeight ?? CROWN_COURSE_HEIGHT,
+      options.upperCourseOnTop === true,
+      options.storeyLabel ?? "first-storey",
+      options.upperCourseArc ?? options.survivingArc ?? null,
+      options.profiledOuterFace === true,
+      options.profiledBothFaces === true,
+      options.continuousBearingCourse === true,
+      options.bearingCourseArc ?? null,
+      options.bearingCourseExcludedArc ?? null,
+      options.corniceProjectionReduction ?? 0,
+      options.bearingCourseProjectionReduction ?? 0
+    );
+  }
 }
 
 
@@ -1957,7 +2041,7 @@ function buildThirdStoreyBay(group, materials, rx, ry, bay, options = {}) {
     }
     for (const [label, y] of trims) {
       const trim = new THREE.Mesh(
-        new THREE.BoxGeometry(window.windowWidth + 0.22, 0.18, WALL_DEPTH + 0.18),
+        getSharedBoxGeometry(window.windowWidth + 0.22, 0.18, WALL_DEPTH + 0.18),
         materials.pale
       );
       const basis = new THREE.Matrix4().makeBasis(
@@ -2167,13 +2251,18 @@ export function buildInnerWallFirstStorey(parent, materials, rx, ry, options = {
     terminalBaySpanExtra: options.terminalBaySpanExtra,
     continuousBearingCourse: options.continuousBearingCourse === true,
     bearingCourseArc: options.bearingCourseArc ?? null,
+    bearingCourseExcludedArc: options.bearingCourseExcludedArc ?? null,
     useStandardArchesAtEntrances: options.useStandardArchesAtEntrances === true,
     excludedStandardArchAxes: options.excludedStandardArchAxes ?? [],
+    fillExcludedStandardArchWithMasonry: options.fillExcludedStandardArchWithMasonry === true,
     upperCourseHeight: options.upperCourseHeight,
-    upperCourseOnTop: options.upperCourseOnTop === true
+    upperCourseOnTop: options.upperCourseOnTop === true,
+    corniceProjectionReduction: options.corniceProjectionReduction ?? 0,
+    bearingCourseProjectionReduction: options.bearingCourseProjectionReduction ?? 0
   });
   buildProjectingTravertinePiers(group, wallMaterials.pale, rx, ry, {
     survivingArc: options.survivingArc ?? null,
+    excludedPierAngles: options.excludedPierAngles ?? [],
     restoreEntranceIntermediatePiers: options.restoreEntranceIntermediatePiers === true,
     columnOrder: options.columnOrder,
     pierWidth: options.pierWidth,

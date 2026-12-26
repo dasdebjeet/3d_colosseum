@@ -18,6 +18,7 @@ on:
       - "references/colosseum/Screenshot 2026-12-20 194004.png"
       - "references/colosseum/Screenshot 2026-12-20 194104.png"
       - "references/colosseum/Screenshot 2026-12-20 194118.png"
+      - "threejs/src/southern-interwall-remnants.js"
   workflow_dispatch:
 
 permissions:

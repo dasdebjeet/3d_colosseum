@@ -8,11 +8,18 @@ import { WALL_BAY_ANGLE, WALL_REGISTER } from "./wall-geometry-register.js";
 const SURVIVING_ARC = Object.freeze([165, 375]);
 
 const STOREY_HEIGHT = 12;
+// The southern terminal opening removed from Storey 2; keep this bay absent
+// through the Storey 3 arcade and the solid attic directly above it.
+const SOUTHERN_REMOVED_BAY_AXIS = THREE.MathUtils.degToRad(166.5);
+const SOUTHERN_REMOVED_BAY_COURSE_GAP = [
+  SOUTHERN_REMOVED_BAY_AXIS - WALL_BAY_ANGLE / 2,
+  SOUTHERN_REMOVED_BAY_AXIS + WALL_BAY_ANGLE / 2
+];
 
 // Extend only the three outer-arcade crown bearing courses to the actual
 // tangent end-face planes of their terminal masonry panels. The arc remains
 // open across the southern loss sector; it is not a closed 360-degree ring.
-function getOuterBearingCourseArc(rx, ry) {
+function getOuterBearingCourseArc(rx, ry, terminalInset = 0, startBayIndex = 37, startBaySpanExtra = 0.12) {
   const panelEndAngle = (bayIndex, side, extra) => {
     const centre = bayIndex * WALL_BAY_ANGLE;
     const tangentRadius = Math.hypot(rx * Math.sin(centre), ry * Math.cos(centre));
@@ -39,9 +46,164 @@ function getOuterBearingCourseArc(rx, ry) {
   };
 
   // Bay 37 is the start terminal; bay 3 is the end terminal after the seam.
-  const start = panelEndAngle(37, -1, 0.12);
-  const end = panelEndAngle(3, 1, 0.12) + Math.PI * 2;
+  let start = panelEndAngle(startBayIndex, -1, startBaySpanExtra);
+  let end = panelEndAngle(3, 1, 0.12) + Math.PI * 2;
+  // The moulded cornice profile projects radially beyond the wall face.
+  // Pull the upper-storey courses back from both broken terminal ends so
+  // their square ends sit inside the triangular returns, not beyond them.
+  if (terminalInset > 0) {
+    const startRadius = Math.hypot(rx * Math.sin(start), ry * Math.cos(start));
+    const endRadius = Math.hypot(rx * Math.sin(end), ry * Math.cos(end));
+    start += terminalInset / startRadius;
+    end -= terminalInset / endRadius;
+  }
   return [start, end];
+}
+
+
+/**
+ * Add a right-angled return at the beginning of the southern outer arcade.
+ * It mirrors the middle-wall start return: the first section keys flush to
+ * the terminal panel and the triangular base follows the outer-wall ellipse
+ * into the collapsed sector. The caller selects the storey.
+ */
+function addOuterFirstStoreyTerminalTriangle(wall, materials, rx, ry, storey = 1, panelOverride = null, sharedWidth = null) {
+  const degreesPerBay = THREE.MathUtils.radToDeg(WALL_BAY_ANGLE);
+  const terminalBay = Math.ceil(SURVIVING_ARC[0] / degreesPerBay);
+  const bayIndex = THREE.MathUtils.euclideanModulo(terminalBay, WALL_REGISTER.bays);
+  const wallPanel = panelOverride || wall.children.find(child =>
+    child.userData.type === "first-storey open arcade panel" &&
+    child.name.endsWith(`bay ${bayIndex + 1}`)
+  );
+  if (!wallPanel) {
+    throw new Error(`Missing outer-wall Storey ${storey} start panel for bay ${bayIndex + 1}.`);
+  }
+
+  wallPanel.geometry.computeBoundingBox();
+  const bounds = wallPanel.geometry.boundingBox;
+  const tangent = new THREE.Vector3(1, 0, 0)
+    .applyQuaternion(wallPanel.quaternion).normalize();
+  const inward = new THREE.Vector3(0, 0, 1)
+    .applyQuaternion(wallPanel.quaternion).normalize();
+  let terminalFace = new THREE.Vector3(
+    bounds.min.x, 0, (bounds.min.z + bounds.max.z) / 2
+  ).applyQuaternion(wallPanel.quaternion).add(wallPanel.position);
+
+  // All four terminal returns share one width: half of the attic's first-bay
+  // width. The attic bay register starts at 180 degrees and uses the same
+  // 4.5-degree module plus its 0.12 m masonry overlap.
+  const atticBayTangentRadius = Math.hypot(rx * Math.sin(Math.PI), ry * Math.cos(Math.PI));
+  const atticReferenceWidth = atticBayTangentRadius * WALL_BAY_ANGLE + 0.12;
+  const triangleWidth = (sharedWidth ?? atticReferenceWidth) * 0.65;
+  const triangleDepth = WALL_REGISTER.wallDepth;
+  const halfDepth = triangleDepth / 2;
+  const baseY = wallPanel.userData.baseY ?? 1.0;
+  const topY = wallPanel.userData.topY ?? 13.0;
+
+  const baseAngle = Math.atan2(terminalFace.z / ry, terminalFace.x / rx);
+  const ellipsePoint = new THREE.Vector3(
+    rx * Math.cos(baseAngle), 0, ry * Math.sin(baseAngle)
+  );
+  const radialNormal = new THREE.Vector3(
+    Math.cos(baseAngle) / rx, 0, Math.sin(baseAngle) / ry
+  ).normalize();
+  const panelOffset = terminalFace.clone().sub(ellipsePoint);
+  const centrelineOffset = panelOffset.dot(radialNormal);
+  const tangentCorrection = panelOffset.addScaledVector(radialNormal, -centrelineOffset);
+  const tangentRadius = Math.hypot(rx * Math.sin(baseAngle), ry * Math.cos(baseAngle));
+  // Both storeys use the same established Storey 1 terminal placement.
+  const attachmentOverlap = 0.30;
+  const segmentCount = Math.max(8, Math.ceil((triangleWidth + attachmentOverlap) / 0.18));
+  const sections = [];
+
+  for (let i = 0; i <= segmentCount; i++) {
+    const progress = i / segmentCount;
+    const angle = baseAngle + (attachmentOverlap - triangleWidth * progress) / tangentRadius;
+    const normal = new THREE.Vector3(
+      Math.cos(angle) / rx, 0, Math.sin(angle) / ry
+    ).normalize();
+    const centre = new THREE.Vector3(
+      rx * Math.cos(angle), 0, ry * Math.sin(angle)
+    ).add(tangentCorrection).addScaledVector(normal, centrelineOffset);
+    const innerDirection = inward.clone().negate().lerp(normal, progress).normalize();
+    const outerDirection = inward.clone().lerp(normal.clone().negate(), progress).normalize();
+    const innerBase = centre.clone().addScaledVector(innerDirection, halfDepth);
+    const outerBase = centre.clone().addScaledVector(outerDirection, halfDepth);
+    const sectionHeight = baseY + (topY - baseY) * (1 - progress);
+    const innerTop = innerBase.clone();
+    const outerTop = outerBase.clone();
+    innerTop.y = sectionHeight;
+    outerTop.y = sectionHeight;
+    innerBase.y = baseY;
+    outerBase.y = baseY;
+    sections.push({ innerBase, outerBase, innerTop, outerTop });
+  }
+
+  const terminalFoot = sections[sections.length - 1].innerBase
+    .clone()
+    .add(sections[sections.length - 1].outerBase)
+    .multiplyScalar(0.5);
+  const terminalFootAngleDegrees = THREE.MathUtils.radToDeg(
+    Math.atan2(terminalFoot.z / ry, terminalFoot.x / rx)
+  );
+
+  const vertices = [];
+  const indices = [];
+  const addTriangle = (a, b, c) => {
+    const first = vertices.length / 3;
+    for (const point of [a, b, c]) vertices.push(point.x, point.y, point.z);
+    indices.push(first, first + 1, first + 2);
+  };
+  const addQuad = (a, b, c, d) => {
+    addTriangle(a, b, c);
+    addTriangle(a, c, d);
+  };
+  for (let i = 0; i < segmentCount; i++) {
+    const current = sections[i];
+    const next = sections[i + 1];
+    addQuad(current.innerBase, next.innerBase, next.innerTop, current.innerTop);
+    addQuad(current.outerBase, current.outerTop, next.outerTop, next.outerBase);
+    addQuad(current.innerTop, current.outerTop, next.outerTop, next.innerTop);
+    addQuad(current.innerBase, current.outerBase, next.outerBase, next.innerBase);
+  }
+  const start = sections[0];
+  addQuad(start.innerBase, start.innerTop, start.outerTop, start.outerBase);
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
+  geometry.setIndex(indices);
+  const flatGeometry = geometry.toNonIndexed();
+  geometry.dispose();
+  flatGeometry.computeVertexNormals();
+  flatGeometry.computeBoundingBox();
+  flatGeometry.computeBoundingSphere();
+
+  const material = createArchitecturalGreyMaterial(
+    materials.travertine, 0x858b86, 241, 0.055, 0.98
+  );
+  material.side = THREE.DoubleSide;
+  const triangle = new THREE.Mesh(flatGeometry, material);
+  triangle.name = `Outer wall | southern Storey ${storey} beginning | right-angled triangular return`;
+  triangle.castShadow = true;
+  triangle.receiveShadow = true;
+  triangle.userData = {
+    type: `integrated Storey ${storey} right-angled triangular wall return`,
+    side: "beginning of the southern outer-wall arc",
+    storey,
+    sourceAngleDegrees: THREE.MathUtils.radToDeg(baseAngle),
+    height: topY - baseY,
+    baseY,
+    topY,
+    width: triangleWidth,
+    widthDefinition: "matches the registered outer-wall small-doorway clear opening",
+    wallDepth: triangleDepth,
+    profile: "vertical wall leg, horizontal curved base and sloped hypotenuse",
+    attachment: "curved base follows the outer-wall ellipse into the southern loss sector",
+    terminalFootAngleDegrees,
+    upperStoreysChanged: false
+  };
+  wall.add(triangle);
+  return triangle;
 }
 
 export function buildOuterFacadeFirstStorey(parent, materials, receivingDatum) {
@@ -64,6 +226,9 @@ export function buildOuterFacadeFirstStorey(parent, materials, receivingDatum) {
     storeyLabel: "outer-first-storey",
     bearingCourseArc
   });
+  const terminalTriangle = addOuterFirstStoreyTerminalTriangle(wall, materials, rx, ry, 1, null);
+  wall.userData.terminalFootAngleDegrees = terminalTriangle.userData.terminalFootAngleDegrees;
+  wall.userData.southernStartReturn = "one curved Storey 1 right-angled triangular return, flush with the first outer-arcade panel; Storeys 2–4 unchanged";
   wall.userData.orientationCorrection = "inherits 180-degree outerFacade parent rotation; complete 210-degree arc faces project north (+Z)";
   return wall;
 }
@@ -71,7 +236,9 @@ export function buildOuterFacadeFirstStorey(parent, materials, receivingDatum) {
 export function buildOuterFacadeSecondStorey(parent, materials, receivingDatum) {
   const rx = receivingDatum.rx + 19.5;
   const ry = receivingDatum.ry + 19.5;
-  const bearingCourseArc = getOuterBearingCourseArc(rx, ry);
+  // Match the course endpoint to the first open wall panel (bay 39), where
+  // the Storey 2 triangular return attaches; do not extend it into the ruin.
+  const bearingCourseArc = getOuterBearingCourseArc(rx, ry, 0, 38, 0.10);
   const level = new THREE.Group();
   level.name = "Outer wall | monumental second arcade | matching exterior order | north only";
   level.position.y = STOREY_HEIGHT;
@@ -102,10 +269,46 @@ export function buildOuterFacadeSecondStorey(parent, materials, receivingDatum) 
     restoreEntranceIntermediatePiers: true,
     springerReveal: 0.02,
     standardOpeningRatio: 0.52,
+    // The Storey 2 receiving doorway at the start terminal is closed with
+    // solid masonry; its matching middle-to-outer cross-vault is omitted.
+    excludedStandardArchAxes: [SOUTHERN_REMOVED_BAY_AXIS],
+    fillExcludedStandardArchWithMasonry: true,
+    disableEntranceTransferCorbels: true,
+    bearingCourseExcludedArc: SOUTHERN_REMOVED_BAY_COURSE_GAP,
+    corniceProjectionReduction: 0.20,
+    bearingCourseProjectionReduction: 0.20,
+    // Remove only the right-hand jamb pier of the first surviving Storey 2
+    // arch at the southern terminal (arch axis 171°, right jamb 168.75°).
+    excludedPierAngles: [THREE.MathUtils.degToRad(168.75)],
     storeyLabel: "outer-second-storey",
     bearingCourseArc
   });
+  // Bay 38 is the excluded solid infill, not the terminal open wall panel.
+  // Attach the Storey 2 triangle to the first surviving open panel (bay 39),
+  // matching the wall-face attachment used by the other storey returns.
+  const firstStorey2Panel = arcade.children.find(child =>
+    child.userData.type === "first-storey open arcade panel" &&
+    child.userData.openingFilledWithMasonry !== true &&
+    child.name.endsWith("bay 39")
+  );
+  if (!firstStorey2Panel) {
+    throw new Error("Missing outer-wall Storey 2 first surviving open panel for bay 39.");
+  }
+  addOuterFirstStoreyTerminalTriangle(arcade, materials, rx, ry, 2, firstStorey2Panel);
+  const terminalBay = Math.ceil(SURVIVING_ARC[0] / THREE.MathUtils.radToDeg(WALL_BAY_ANGLE));
+  const terminalBayIndex = THREE.MathUtils.euclideanModulo(terminalBay, WALL_REGISTER.bays);
+  const temporaryInfill = arcade.children.find(child =>
+    child.userData.openingFilledWithMasonry === true &&
+    child.name.endsWith(`bay ${terminalBayIndex + 1}`)
+  );
+  if (!temporaryInfill) {
+    throw new Error(`Missing temporary Storey 2 terminal infill for bay ${terminalBayIndex + 1}.`);
+  }
+  arcade.remove(temporaryInfill);
+  temporaryInfill.geometry?.dispose();
+  temporaryInfill.material?.dispose();
   arcade.userData.stage = "storey 2";
+  arcade.userData.southernStartReturn = "one curved Storey 2 right-angled triangular return at the same start terminal as Storey 1";
   arcade.userData.architecturalOrder = "matches outer first-storey Tuscan/Doric engaged-pier treatment";
   return level;
 }
@@ -113,7 +316,9 @@ export function buildOuterFacadeSecondStorey(parent, materials, receivingDatum) 
 export function buildOuterFacadeThirdStorey(parent, materials, receivingDatum) {
   const rx = receivingDatum.rx + 19.5;
   const ry = receivingDatum.ry + 19.5;
-  const bearingCourseArc = getOuterBearingCourseArc(rx, ry);
+  // Match the course endpoint to the first open wall panel (bay 40), where
+  // the Storey 3 triangular return attaches; do not extend it into the ruin.
+  const bearingCourseArc = getOuterBearingCourseArc(rx, ry, 0, 39, 0.10);
   const level = new THREE.Group();
   level.name = "Outer wall | monumental third arcade | matching exterior order | north only";
   level.position.y = STOREY_HEIGHT * 2;
@@ -123,14 +328,16 @@ export function buildOuterFacadeThirdStorey(parent, materials, receivingDatum) {
     structuralAlignment: "same ellipse, 80-bay register and pier centrelines as storeys 1 and 2",
     architecturalOrder: "third exterior arcade uses the Corinthian order, with fluted engaged shafts and acanthus-enriched capitals",
     survivingArcDegrees: SURVIVING_ARC,
-    southernSector: "excluded; no third-storey geometry generated"
+    southernSector: "excluded except for the aligned single-bay terminal loss",
+    removedBayAxisDegrees: 166.5,
+    removedBayTreatment: "first southern-terminal bay omitted in full, including its crown-course and cornice continuation"
   };
 
   parent.add(level);
   const arcade = buildInnerWallFirstStorey(level, materials, rx, ry, {
     name: "Outer wall | third-storey exterior arcade",
-    survivingArc: SURVIVING_ARC,
-    terminalBayIndex: 3,
+    survivingArc: [168.75, SURVIVING_ARC[1]],
+    terminalBayIndex: 4,
     terminalBaySpanExtra: 0.12,
     materialStyle: "outer-facade",
     columnOrder: "corinthian",
@@ -143,9 +350,38 @@ export function buildOuterFacadeThirdStorey(parent, materials, receivingDatum) {
     restoreEntranceIntermediatePiers: true,
     springerReveal: 0.02,
     standardOpeningRatio: 0.52,
+    // Remove the first actual Storey 3 doorway at the southern terminal (171°).
+    // Its two jamb piers (168.75° and 173.25°) are removed with the arch.
+    excludedStandardArchAxes: [THREE.MathUtils.degToRad(171)],
+    excludedPierAngles: [
+      THREE.MathUtils.degToRad(168.75),
+      THREE.MathUtils.degToRad(173.25)
+    ],
+    // Stop the Storey 3 crown bearing course and swept cornice over the
+    // doorway removed at 171°; leave the neighbouring bays unchanged.
+    bearingCourseExcludedArc: [
+      THREE.MathUtils.degToRad(171) - WALL_BAY_ANGLE / 2,
+      THREE.MathUtils.degToRad(171) + WALL_BAY_ANGLE / 2
+    ],
+    corniceProjectionReduction: 0.20,
+    bearingCourseProjectionReduction: 0.20,
+    disableEntranceTransferCorbels: true,
     storeyLabel: "outer-third-storey",
     bearingCourseArc
   });
+  // Storey 3 omits the first three registered bays at this terminal:
+  // bays 38–39 fall before its surviving arc, and bay 40 is the first
+  // generated open panel after the 171° doorway and its jambs are removed.
+  // Use that actual first surviving panel as the triangle attachment datum.
+  const firstStorey3Panel = arcade.children.find(child =>
+    child.userData.type === "first-storey open arcade panel" &&
+    child.name.endsWith("bay 40")
+  );
+  if (!firstStorey3Panel) {
+    throw new Error("Missing outer-wall Storey 3 first surviving panel for bay 40.");
+  }
+  addOuterFirstStoreyTerminalTriangle(arcade, materials, rx, ry, 3, firstStorey3Panel);
+  arcade.userData.southernStartReturn = "one curved Storey 3 right-angled triangular return matching the Storey 1 construction";
   arcade.userData.stage = "storey 3";
   arcade.userData.architecturalOrder = "Corinthian third exterior order, distinct from the lower-storey orders";
   return level;
@@ -162,7 +398,9 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   const baseY = 37.0; // Storey 3 bearing crown: 24 m parent + 13 m local top
   const height = 12.5;
   const depth = WALL_REGISTER.wallDepth; // same 2.8 m structural thickness as outer storeys 1–3
-  const start = THREE.MathUtils.degToRad(165);
+  // Remove the first two southern-terminal attic bays (165°–174°).
+  // All attic masonry, pilasters and upper crown/cornice courses start together.
+  const start = THREE.MathUtils.degToRad(174);
   const end = THREE.MathUtils.degToRad(375);
   const step = WALL_BAY_ANGLE; // exact 4.5-degree register shared by the lower outer façade
   const level = new THREE.Group();
@@ -175,9 +413,11 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     height,
     wallThickness: depth,
     thicknessReference: "matches WALL_REGISTER.wallDepth used by outer storeys 1, 2 and 3",
-    survivingArcDegrees: [165, 375],
-    southernSector: "excluded; no fourth-storey geometry generated",
-    architecturalFeatures: "solid travertine curtain wall; shallow Corinthian pilasters with double acanthus-leaf crowns and central floral finials on continuous projecting plinths; grouped recessed rectangular windows separated by blank ashlar bays; three individually detailed velarium corbels above every attic wall bay; three projecting mast-socket bosses per bay, with rectangular mouths facing outward from the upper vertical exterior side of the attic wall; bold molded cornice; iron-clamp extraction pockmarks",
+    survivingArcDegrees: [176.25, 375],
+    southernSector: "first two southern-terminal bays and the first remaining attic wall panel excluded",
+    removedBayAxisDegrees: [166.5, 171, 174],
+    removedBayTreatment: "first remaining attic wall panel at 174° omitted; continuous upper crown/cornice courses start at its end; shared half-bay support retained",
+    architecturalFeatures: "solid travertine curtain wall; shallow Corinthian pilasters with double acanthus-leaf crowns and central floral finials on continuous projecting plinths; grouped recessed rectangular windows separated by blank ashlar bays; three mast-socket assemblies on window bays only; no corbel brackets on the attic wall, with rectangular mouths facing outward from the upper vertical exterior side of the attic wall; bold molded cornice; iron-clamp extraction pockmarks",
     atticPierTreatment: "each 2.4 m supporting pier is expressed as a full-height wall-attached Corinthian pilaster; its centreline follows the lower arcade half-bay pier axis; fluted planar shaft with raised arrises, moulded base on the continuous plinth, two acanthus-leaf tiers, central floral finial, and projecting abacus; repeated across the north attic, including blank ashlar bays; no free-standing columns, Ionic volutes, or Composite capitals"
   };
   parent.add(level);
@@ -198,8 +438,20 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     const inward = tangent.clone().cross(new THREE.Vector3(0, 1, 0)).normalize();
     return { point, normal, tangent, inward };
   };
+  // Attic details repeat a small set of exact masonry dimensions. Share
+  // their immutable box buffers while retaining per-piece transforms and names.
+  const atticBoxGeometryCache = new Map();
+  const getAtticBoxGeometry = (width, height, depth) => {
+    const key = [width, height, depth].join("|");
+    let geometry = atticBoxGeometryCache.get(key);
+    if (!geometry) {
+      geometry = new THREE.BoxGeometry(width, height, depth);
+      atticBoxGeometryCache.set(key, geometry);
+    }
+    return geometry;
+  };
   const addOrientedBox = (name, frame, x, y, z, sx, sy, sz, material) => {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), material);
+    const mesh = new THREE.Mesh(getAtticBoxGeometry(sx, sy, sz), material);
     mesh.name = name;
     const basis = new THREE.Matrix4().makeBasis(frame.tangent, new THREE.Vector3(0, 1, 0), frame.inward);
     mesh.quaternion.setFromRotationMatrix(basis);
@@ -349,17 +601,33 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   };
   const moduleAngles = [];
   const pierAngles = [];
+  const arcOffsetFromSouthernStart = angle =>
+    (THREE.MathUtils.radToDeg(angle) - 165 + 360) % 360;
   for (let i = 0; i < WALL_REGISTER.bays; i++) {
     const moduleAngle = i * WALL_BAY_ANGLE;
     const pierAngle = (i + 0.5) * WALL_BAY_ANGLE;
-    if (isNorthArcAngle(moduleAngle)) moduleAngles.push(moduleAngle);
-    if (isNorthArcAngle(pierAngle)) pierAngles.push(pierAngle);
+    // Leave the attic wall bay directly above the removed Storey 2/3 bay
+    // open. Half-bay pilaster axes remain untouched, preserving both supports.
+    const moduleArcOffset = arcOffsetFromSouthernStart(moduleAngle);
+    const pierArcOffset = arcOffsetFromSouthernStart(pierAngle);
+    // Remove only the first remaining attic wall panel at 174°, while
+    // retaining the shared half-bay support and all following wall panels.
+    if (isNorthArcAngle(moduleAngle) && moduleArcOffset >= 13.5 - 1e-6 && moduleArcOffset <= 210 + 1e-6) {
+      moduleAngles.push(moduleAngle);
+    }
+    if (isNorthArcAngle(pierAngle) && pierArcOffset >= 9 - 1e-6 && pierArcOffset <= 210 + 1e-6) {
+      pierAngles.push(pierAngle);
+    }
   }
   // Keep the arc in continuous architectural order across the 360° seam.
   // Windows alternate one bay on, one complete plain ashlar bay off.
   const arcOrder = angle => (THREE.MathUtils.radToDeg(angle) - 165 + 360) % 360;
   moduleAngles.sort((a, b) => arcOrder(a) - arcOrder(b));
   pierAngles.sort((a, b) => arcOrder(a) - arcOrder(b));
+  // The first attic pilaster immediately beside the small southern-terminal
+  // triangular return is absent. Keep the adjoining attic wall panel and the
+  // continuous plinth/cap courses intact; remove only this first pier order.
+  const removedTerminalPierAngle = pierAngles.shift();
   const bayCount = moduleAngles.length;
   let windowBayCount = 0;
   for (let i = 0; i < moduleAngles.length; i++) {
@@ -375,8 +643,16 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     const openingTop = 7.00;
 
     if (windowBay) {
-      addOrientedBox("Outer attic | window-bay lower ashlar panel", frame, 0, openingBottom / 2, 0,
+      const lowerPanel = addOrientedBox("Outer attic | window-bay lower ashlar panel", frame, 0, openingBottom / 2, 0,
         bayWidth, openingBottom, depth, wall);
+      if (i === 0) {
+        lowerPanel.userData = {
+          type: "first-storey open arcade panel",
+          openingWidth: bayWidth,
+          baseY: 0,
+          topY: height
+        };
+      }
       addOrientedBox("Outer attic | window-bay upper ashlar panel", frame, 0, (openingTop + height) / 2, 0,
         bayWidth, height - openingTop, depth, wall);
       const jambWidth = (bayWidth - openingWidth) / 2;
@@ -419,8 +695,16 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
       addOrientedBox("Outer attic | window sill upper fillet", frame, 0, openingBottom - 0.035,
         surroundFace - 0.055, openingWidth + 0.62, 0.065, 0.38, stone);
     } else {
-      addOrientedBox("Outer attic | plain blank ashlar field", frame, 0, height / 2, 0,
+      const blankPanel = addOrientedBox("Outer attic | plain blank ashlar field", frame, 0, height / 2, 0,
         bayWidth, height, depth, wall);
+      if (i === 0) {
+        blankPanel.userData = {
+          type: "first-storey open arcade panel",
+          openingWidth: bayWidth,
+          baseY: 0,
+          topY: height
+        };
+      }
       // Blank travertine bay: retain the plain ashlar face, with no shield
       // relief or other applied ornament.
     }
@@ -554,6 +838,12 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   // north ellipse. Tangent-plane boxes leave wedge-shaped daylight seams on a
   // curved wall, even when their ends overlap; a swept mesh has no bay joints.
   const addContinuousCurvedCourse = (name, y, courseHeight, faceOffset, radialDepth, material) => {
+    // The first attic wall panel is centred on bay 41 (180 degrees). End
+    // every swept course at its actual tangent end plane above the return.
+    const courseArcStart = getOuterBearingCourseArc(rx, ry, 0, 40, 0.12)[0];
+    const intervals = [[courseArcStart, end]]
+      .filter(([a, b]) => b - a > 1e-5);
+    for (const [courseStart, courseEnd] of intervals) {
     const segments = 280;
     const course = new THREE.Group();
     course.name = name;
@@ -570,7 +860,7 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
       const positions = [];
       const indices = [];
       for (let i = 0; i <= segments; i++) {
-        const angle = start + (end - start) * i / segments;
+        const angle = courseStart + (courseEnd - courseStart) * i / segments;
         const [a, b] = samplePair(angle);
         positions.push(a.x, a.y, a.z, b.x, b.y, b.z);
         if (i < segments) {
@@ -629,10 +919,10 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
       cap.receiveShadow = true;
       course.add(cap);
     };
-    addEndCap(start, "closed north-west end");
-    addEndCap(end, "closed north-east end", true);
+    addEndCap(courseStart, "closed segment end");
+    addEndCap(courseEnd, "closed segment end", true);
     level.add(course);
-    return course;
+    }
   };
   const slabY = height - 0.54;
   const slabFace = -depth / 2 - 0.22;
@@ -674,6 +964,9 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   // through the horizontal coping surface.
   for (let bayIndex = 0; bayIndex < moduleAngles.length; bayIndex++) {
     const angle = moduleAngles[bayIndex];
+    // Match the window/blank-bay alternation used by the attic masonry loop.
+    // The corbel assembly below is emitted only for window bays.
+    const windowBay = bayIndex % 2 === 0;
     const frame = makeFrame(angle);
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
     const bayWidth = tangentRadius * step + 0.04;
@@ -692,72 +985,47 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     const mouthZ = -depth / 2 - 0.66;
     const rim = 0.075;
 
-    for (const x of socketXs) {
-      // Projecting travertine socket boss fixed to the upper outer side face.
-      addOrientedBox("Outer attic | projecting velarium side-socket boss", frame, x, socketY,
-        -depth / 2 - 0.43, socketWidth, socketHeight, 0.46, stone);
-      // Dark rectangular mouth on the outward-facing vertical surface.
-      addOrientedBox("Outer attic | outward-facing velarium mast socket opening", frame, x, socketY,
-        mouthZ, mouthWidth, mouthHeight, 0.025, recess);
-      // Four raised stone arrises frame the aperture while leaving its centre open.
-      addOrientedBox("Outer attic | velarium socket upper side rim", frame, x, socketY + mouthHeight / 2 + rim / 2,
-        mouthZ - 0.018, mouthWidth + rim * 2, rim, 0.10, trim);
-      addOrientedBox("Outer attic | velarium socket lower side rim", frame, x, socketY - mouthHeight / 2 - rim / 2,
-        mouthZ - 0.018, mouthWidth + rim * 2, rim, 0.10, trim);
-      for (const side of [-1, 1]) {
-        addOrientedBox("Outer attic | velarium socket vertical side jamb", frame,
-          x + side * (mouthWidth / 2 + rim / 2), socketY,
-          mouthZ - 0.018, rim, mouthHeight, 0.10, trim);
+    // The complete mast-socket and corbel assembly belongs only to
+    // window bays. Blank ashlar bays have uninterrupted stone faces: no
+    // dark mouths, recessed tunnels, reveals, bosses, rims, hoods or sills.
+    if (windowBay) {
+      for (const x of socketXs) {
+        addOrientedBox("Outer attic | outward-facing velarium mast socket opening", frame, x, socketY,
+          mouthZ, mouthWidth, mouthHeight, 0.025, recess);
+        for (const side of [-1, 1]) {
+          addOrientedBox("Outer attic | velarium socket inner vertical reveal", frame,
+            x + side * (mouthWidth / 2 - 0.012), socketY,
+            wallSide - 0.025, 0.024, mouthHeight - 0.025, 0.24, recess);
+          addOrientedBox("Outer attic | velarium socket inner horizontal reveal", frame, x,
+            socketY + side * (mouthHeight / 2 - 0.012),
+            wallSide - 0.025, mouthWidth - 0.025, 0.024, 0.24, recess);
+        }
+        if (windowBay) {
+        // Window-bay sockets retain their dressed stone surrounds. Plain
+        // blank bays keep only the flush aperture and its recessed tunnel.
+        addOrientedBox("Outer attic | projecting velarium side-socket boss", frame, x, socketY,
+          -depth / 2 - 0.43, socketWidth, socketHeight, 0.46, stone);
+        addOrientedBox("Outer attic | velarium socket upper side rim", frame, x, socketY + mouthHeight / 2 + rim / 2,
+          mouthZ - 0.018, mouthWidth + rim * 2, rim, 0.10, trim);
+        addOrientedBox("Outer attic | velarium socket lower side rim", frame, x, socketY - mouthHeight / 2 - rim / 2,
+          mouthZ - 0.018, mouthWidth + rim * 2, rim, 0.10, trim);
+        for (const side of [-1, 1]) {
+          addOrientedBox("Outer attic | velarium socket vertical side jamb", frame,
+            x + side * (mouthWidth / 2 + rim / 2), socketY,
+            mouthZ - 0.018, rim, mouthHeight, 0.10, trim);
+        }
+        // A subtle drip hood and projecting sill articulate window-bay sockets.
+        addOrientedBox("Outer attic | velarium socket upper drip hood", frame, x,
+          socketY + mouthHeight / 2 + rim + 0.025,
+          mouthZ - 0.055, mouthWidth + 0.22, 0.055, 0.20, stone);
+        addOrientedBox("Outer attic | velarium socket lower sill course", frame, x,
+          socketY - mouthHeight / 2 - rim - 0.035,
+          mouthZ - 0.075, mouthWidth + 0.24, 0.075, 0.24, trim);
       }
-      // Short dark reveals give the side-facing socket a visible tunnel depth.
-      for (const side of [-1, 1]) {
-        addOrientedBox("Outer attic | velarium socket inner vertical reveal", frame,
-          x + side * (mouthWidth / 2 - 0.012), socketY,
-          wallSide - 0.025, 0.024, mouthHeight - 0.025, 0.24, recess);
-        addOrientedBox("Outer attic | velarium socket inner horizontal reveal", frame, x,
-          socketY + side * (mouthHeight / 2 - 0.012),
-          wallSide - 0.025, mouthWidth - 0.025, 0.024, 0.24, recess);
-      }
-      // A subtle drip hood and projecting sill articulate the socket mouth
-      // without narrowing its clear opening or piercing the coping above.
-      addOrientedBox("Outer attic | velarium socket upper drip hood", frame, x,
-        socketY + mouthHeight / 2 + rim + 0.025,
-        mouthZ - 0.055, mouthWidth + 0.22, 0.055, 0.20, stone);
-      addOrientedBox("Outer attic | velarium socket lower sill course", frame, x,
-        socketY - mouthHeight / 2 - rim - 0.035,
-        mouthZ - 0.075, mouthWidth + 0.24, 0.075, 0.24, trim);
 
-      // Three substantial travertine brackets remain below the sockets,
-      // aligned to their respective mast positions in every attic bay.
-      const corbelY = 7.15 + 0.80 + 0.28;
-      const corbelWidth = Math.min(0.48, bayWidth * 0.12);
-      const corbelFace = -depth / 2 - 0.38;
-      addOrientedBox("Outer attic | velarium corbel stepped lower foot", frame, x, corbelY - 0.22,
-        corbelFace - 0.04, corbelWidth * 1.22, 0.12, 0.98, trim);
-      addOrientedBox("Outer attic | velarium corbel sloped bracket body", frame, x, corbelY,
-        corbelFace, corbelWidth, 0.56, 0.92, stone);
-      addOrientedBox("Outer attic | velarium corbel neck moulding", frame, x, corbelY + 0.20,
-        corbelFace - 0.055, corbelWidth * 1.12, 0.10, 1.02, trim);
-      addOrientedBox("Outer attic | velarium corbel bearing cap", frame, x, corbelY + 0.30,
-        -depth / 2 - 0.46, Math.min(0.60, bayWidth * 0.15), 0.14, 1.08, trim);
-      addOrientedBox("Outer attic | velarium corbel cap upper course", frame, x, corbelY + 0.39,
-        -depth / 2 - 0.47, Math.min(0.52, bayWidth * 0.13), 0.06, 0.98, stone);
-      // Small carved boss and four-petal rosette enrich the exposed face of
-      // each bracket; these sit clear of the bearing cap and do not alter load geometry.
-      const corbelFaceDetail = corbelFace - 0.50;
-      addOrientedEllipsoid("Outer attic | velarium corbel central carved boss", frame,
-        x, corbelY - 0.015, corbelFaceDetail, 0.13, 0.13, 0.055, trim);
-      for (const petal of [
-        { dx: -0.075, dy: 0, rotation: -0.35 },
-        { dx: 0.075, dy: 0, rotation: 0.35 },
-        { dx: 0, dy: -0.075, rotation: Math.PI / 2 },
-        { dx: 0, dy: 0.075, rotation: Math.PI / 2 }
-      ]) {
-        addOrientedEllipsoid("Outer attic | velarium corbel rosette petal", frame,
-          x + petal.dx, corbelY - 0.015 + petal.dy, corbelFaceDetail - 0.018,
-          0.075, 0.12, 0.045, stone, petal.rotation);
-      }
+      // Velarium corbel assemblies are intentionally omitted from Storey 4.
     }
+  }
   }
 
   // Small, irregularly spaced clamp-extraction scars in the exposed
@@ -777,16 +1045,27 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     }
   }
 
+  // Add the same curved right-angled triangular return at the attic's
+  // first surviving wall panel. Its width follows that complete attic bay,
+  // and its height is limited to the attic storey.
+  const firstAtticPanel = level.children.find(child =>
+    child.userData.type === "first-storey open arcade panel"
+  );
+  if (!firstAtticPanel) throw new Error("Missing first attic wall panel for triangular return.");
+  addOuterFirstStoreyTerminalTriangle(level, materials, rx, ry, 4, firstAtticPanel);
+
   level.userData.generatedBays = bayCount;
+  level.userData.southernStartReturn = "one curved Storey 4 right-angled triangular return matching the Storey 1 construction";
   level.userData.pilasterCount = pierAngles.length;
+  level.userData.removedFirstTerminalPilasterAngleDegrees = THREE.MathUtils.radToDeg(removedTerminalPierAngle);
   level.userData.moduleRegister = "integer bay axes; one window bay alternates with one plain blank ashlar bay";
   level.userData.pilasterRegister = "half-bay axes; every attic pilaster aligns above a lower outer-arcade pier";
   level.userData.windowBays = windowBayCount;
   level.userData.windowGrouping = "one window bay followed by one blank ashlar bay, repeating continuously across the generated attic wall";
-  level.userData.velariumCorbelsPerBay = 3;
-  level.userData.velariumSupportCoverage = "every attic wall bay, including blank ashlar bays";
-  level.userData.velariumSocketsPerBay = 3;
-  level.userData.velariumSocketPlacement = "three outward-facing rectangular socket mouths projecting from the upper vertical exterior side face; the horizontal coping remains solid and unperforated";
+  level.userData.velariumCorbelsPerWindowBay = 0;
+  level.userData.velariumSupportCoverage = "mast-socket assemblies on window bays only; no corbel brackets anywhere on Storey 4; blank ashlar bays have uninterrupted masonry faces";
+  level.userData.velariumSocketsPerWindowBay = 3;
+  level.userData.velariumSocketPlacement = "three outward-facing rectangular mast sockets on each window bay only; blank bays remain solid and uninterrupted; the horizontal coping remains solid and unperforated";
   level.userData.pilasterOrder = "flat Roman Corinthian pilasters: double acanthus-leaf crown with a central floral finial, seated on the existing continuous projecting plinth course";
   level.userData.masonryTexture = "shallow pockmarks representing extracted iron clamp locations";
   return level;
@@ -883,7 +1162,8 @@ function buildSouthernOuterTriangleReturn(parent, materials, receivingDatum) {
 
   const rx = receivingDatum.rx + 19.5;
   const rz = receivingDatum.ry + 19.5;
-  const startAngle = getSouthernOuterWallTerminalAngle(rx, rz);
+  let startAngle = getSouthernOuterWallTerminalAngle(rx, rz);
+  if (startAngle < THREE.MathUtils.degToRad(375)) startAngle += Math.PI * 2;
   const totalHeight = 49.5;
   const fullExtension = totalHeight / Math.tan(THREE.MathUtils.degToRad(70));
   const depth = WALL_REGISTER.wallDepth;
@@ -905,6 +1185,8 @@ function buildSouthernOuterTriangleReturn(parent, materials, receivingDatum) {
   group.userData = {
     side: "southern",
     sourceEndpointDegrees: 375,
+    baseStartAngleDegrees: THREE.MathUtils.radToDeg(startAngle),
+    baseEndAngleDegrees: THREE.MathUtils.radToDeg(endAngle),
     storeys: [1, 2, 3, 4],
     totalHeight,
     totalBaseExtension: fullExtension,

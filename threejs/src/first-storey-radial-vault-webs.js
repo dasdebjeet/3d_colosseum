@@ -11,7 +11,7 @@ import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometr
 // Every regular one-bay doorway on that northern arc receives a small vault.
 // The three cardinal stair portals occupy three bays each and are handled by
 // the larger doorway-vault template below.
-const NORTHERN_ARC_START = THREE.MathUtils.degToRad(156);
+const NORTHERN_ARC_START = THREE.MathUtils.degToRad(155.25);
 const NORTHERN_ARC_END = THREE.MathUtils.degToRad(384);
 const STAIR_AXES = Object.freeze([
   Math.PI * 0.5,
@@ -344,65 +344,6 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
 }
 
 
-function addThirdFirstStoreyPassageTriangle(group, materials, receivingDatum) {
-  // The two added inner-to-middle vault bays are 157.5° and 162°.
-  // Continue that sequence with the triangular third piece in the next bay.
-  const axis = THREE.MathUtils.degToRad(166.5);
-  const innerRx = receivingDatum.rx + WALL_CENTRELINE_OFFSETS[0];
-  const innerRy = receivingDatum.ry + WALL_CENTRELINE_OFFSETS[0];
-  const middleRx = receivingDatum.rx + WALL_CENTRELINE_OFFSETS[1];
-  const middleRy = receivingDatum.ry + WALL_CENTRELINE_OFFSETS[1];
-  const profile = getFirstStoreySmallPassageArchProfile(
-    middleRx, middleRy, axis,
-    { standardOpeningRatio: 0.64, continuousBearingCourse: true }
-  );
-  const baseY = profile.panelBottomY;
-  const height = profile.springY - baseY + profile.rise;
-  const triangleWidth = profile.openingWidth * 0.5;
-  const radial = new THREE.Vector3(Math.cos(axis), 0, Math.sin(axis)).normalize();
-  const tangent = new THREE.Vector3(-Math.sin(axis), 0, Math.cos(axis)).normalize();
-  const up = new THREE.Vector3(0, 1, 0);
-  const basis = new THREE.Matrix4().makeBasis(radial, up, tangent);
-  const shape = new THREE.Shape();
-  shape.moveTo(-triangleWidth, 0);
-  shape.lineTo(0, height);
-  shape.lineTo(0, 0);
-  shape.closePath();
-  const geometry = new THREE.ExtrudeGeometry(shape, {
-    depth: triangleWidth,
-    bevelEnabled: false,
-    steps: 1
-  });
-  const material = createArchitecturalGreyMaterial(
-    materials.tufa, 0x858b86, 127, 0.072, 0.98
-  );
-  const triangle = new THREE.Mesh(geometry, material);
-  triangle.quaternion.setFromRotationMatrix(basis);
-  const centreRx = (innerRx + middleRx) * 0.5;
-  const centreRy = (innerRy + middleRy) * 0.5;
-  triangle.position.set(
-    centreRx * Math.cos(axis),
-    baseY,
-    centreRy * Math.sin(axis)
-  );
-  triangle.castShadow = true;
-  triangle.receiveShadow = true;
-  triangle.name = "Storey 1 | inner-to-middle passage | third piece after the two new vaults | right-angled triangle";
-  triangle.userData = {
-    type: "right-angled triangular masonry prism",
-    storey: 1,
-    sequence: 3,
-    followsVaultAxesDegrees: [157.5, 162],
-    axisDegrees: 166.5,
-    height,
-    width: triangleWidth,
-    widthRatioToDoorway: 0.5,
-    base: "rests at the existing first-storey passage base datum",
-    location: "inner-to-middle passage, in the next bay after the two added vaults"
-  };
-  group.add(triangle);
-}
-
 export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatum, options = {}) {
   const group = new THREE.Group();
   const storey = options.storey ?? 1;
@@ -415,7 +356,6 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   // source axis consequently lands on the walls' north-facing (+Z) side.
   group.rotation.y = Math.PI;
   parent.add(group);
-  if (!isSecondStorey) addThirdFirstStoreyPassageTriangle(group, materials, receivingDatum);
 
 
   const rings = WALL_CENTRELINE_OFFSETS.map(offset => ({
@@ -504,18 +444,28 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     // The large triangular return occupies the source 13.5° terminal.
     // The opposite, flat terminal is the 156° end of the surviving arc.
     // The two added one-bay modules beside that flat end are 157.5° and
-    // 162°. After the group's half-turn these land opposite the triangle.
+    // 162°. After the group's half-turn these land at the opposite terminal.
     // Storey 1 keeps both; Storey 2 keeps only the second (162°) module.
     // Build them ONLY inner-to-middle.
     const requestedNorthernAxes = spanIndex === 0
       ? (isSecondStorey ? [162] : [157.5, 162])
         .map(degrees => THREE.MathUtils.degToRad(degrees))
       : [];
+    // The Storey 1 outer-wall triangular return is keyed to the start
+    // terminal panel (source bay 14, centred at 175.5°). Remove only the
+    // matching Storey 2 middle-to-outer cross-vault module and its receiving
+    // outer-wall arch; every neighbouring module and other passage is kept.
+    const outerStartTerminalAxis = THREE.MathUtils.degToRad(166.5);
     const passageAxes = axes.filter(axis =>
       !cutawayVaultAxes.some(cutawayAxis =>
         Math.abs(Math.atan2(Math.sin(axis - cutawayAxis), Math.cos(axis - cutawayAxis))) < 1e-6) &&
       !requestedNorthernAxes.some(requestedAxis =>
-        Math.abs(Math.atan2(Math.sin(axis - requestedAxis), Math.cos(axis - requestedAxis))) < 1e-6));
+        Math.abs(Math.atan2(Math.sin(axis - requestedAxis), Math.cos(axis - requestedAxis))) < 1e-6) &&
+      !(isSecondStorey && spanIndex === 1 &&
+        Math.abs(Math.atan2(
+          Math.sin(axis - outerStartTerminalAxis),
+          Math.cos(axis - outerStartTerminalAxis)
+        )) < 1e-6));
     const buildOneBayVault = (axis, label, passageType) => {
       const innerArch = getFirstStoreySmallPassageArchProfile(
         rings[innerRing].rx, rings[innerRing].ry, axis,
@@ -547,7 +497,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
         Math.abs(Math.atan2(Math.sin(candidate - axis), Math.cos(candidate - axis))) < 1e-6))
       .map((axis, index) => buildOneBayVault(
         axis,
-        `requested triangle-free northern inner-to-middle cross-vault ${index + 1}`,
+        `requested northern inner-to-middle cross-vault ${index + 1}`,
         "small-vomitorium"
       ));
     return [...regularVaults, ...requestedNorthernVaults];
