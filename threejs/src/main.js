@@ -242,35 +242,37 @@ function box(group, name, x, y, z, sx, sy, sz, material) {
   const mesh = addMesh(group, getSharedBoxGeometry(sx, sy, sz), material, name);
   mesh.position.set(x, y, z); return mesh;
 }
-function annularWall(group, name, rx, ry, thickness, z0, z1, material, segments=640) {
+function partialAnnularWall(group, name, rx, ry, thickness, z0, z1, material, startAngle, endAngle, segments=640) {
+  if (!Number.isFinite(startAngle) || !Number.isFinite(endAngle) || endAngle <= startAngle) {
+    throw new RangeError("Outer-wall footing arc must have finite, increasing angles.");
+  }
+  const arcSegments = Math.ceil(segments * (endAngle - startAngle) / (Math.PI * 2));
   const shape = new THREE.Shape();
-  for (let i=0;i<=segments;i++) {
-    const a = i/segments*Math.PI*2;
-    const x=rx*Math.cos(a), z=ry*Math.sin(a);
+  for (let i=0;i<=arcSegments;i++) {
+    const a = startAngle + (endAngle - startAngle) * i / arcSegments;
+    const x=rx*Math.cos(a), z=-ry*Math.sin(a);
     if (!i) shape.moveTo(x,z); else shape.lineTo(x,z);
   }
-  const hole = new THREE.Path();
-  for (let i=segments;i>=0;i--) {
-    const a=i/segments*Math.PI*2;
-    const x=(rx-thickness)*Math.cos(a), z=(ry-thickness)*Math.sin(a);
-    if (i===segments) hole.moveTo(x,z); else hole.lineTo(x,z);
+  for (let i=arcSegments;i>=0;i--) {
+    const a = startAngle + (endAngle - startAngle) * i / arcSegments;
+    const x=(rx-thickness)*Math.cos(a), z=-(ry-thickness)*Math.sin(a);
+    shape.lineTo(x,z);
   }
-  shape.holes.push(hole);
-  const geometry = new THREE.ExtrudeGeometry(shape,{depth:z1-z0,bevelEnabled:false,curveSegments:segments});
+  shape.closePath();
+  const geometry = new THREE.ExtrudeGeometry(shape,{depth:z1-z0,bevelEnabled:false,curveSegments:arcSegments});
   geometry.rotateX(-Math.PI/2);
   const mesh=addMesh(group,geometry,material,name);
   mesh.position.y=z0;
   return mesh;
 }
-function buildOuterWallBase(group, materials) {
+function buildOuterWallBase(group, materials, terminalFootAngleDegrees, southernTriangleEndAngleDegrees) {
   // This is the live outer-wall footing builder. Give its annular wall a real
-  // masonry color/bump map; the custom annularWall geometry has UVs for the map.
+  // masonry color/bump map; the custom partial geometry has UVs for the map.
   const outerWallBaseMaterial = createArchitecturalGreyMaterial(
     materials.pale, 0x9da19d, 71, 0.052, 0.94
   );
-  // Match the existing inner receiving-wall base: 3.0 m radial width,
-  // 1.2 m height, and the same site datum. Keep a 15.0 m clear gap
-  // between the two continuous elliptical bearing rings.
+  // Match the existing inner receiving-wall base dimensions and datum.
+  // The footing follows the bay arc and the base of the southern triangular return.
   const baseWidth = WALL_REGISTER.wallDepth + 0.20;
   const clearGap = baseWidth * 5;
   const innerWallCenterRx = OUTER_RECEIVING_DATUM.rx + 1.5;
@@ -282,24 +284,28 @@ function buildOuterWallBase(group, materials) {
   const baseBottom = -0.2;
   const baseTop = 1.0;
 
-  const base = annularWall(
+  const base = partialAnnularWall(
     group,
-    "Outer wall | continuous elliptical ground-bearing base",
+    "Outer wall | bay-and-triangle elliptical bearing base",
     outerBaseOuterRx,
     outerBaseOuterRy,
     baseWidth,
     baseBottom,
     baseTop,
     outerWallBaseMaterial,
+    THREE.MathUtils.degToRad(terminalFootAngleDegrees),
+    THREE.MathUtils.degToRad(southernTriangleEndAngleDegrees),
     640
   );
   base.userData = {
-    type: "continuous elliptical outer-wall bearing base",
-    construction: "one uninterrupted annular masonry footing; no detached pads",
+    type: "partial elliptical outer-wall bearing base",
+    construction: "continuous beneath the surviving outer-wall bays and southern triangular return",
     baseWidth,
     clearGapToInnerWallBase: clearGap,
     bottomY: baseBottom,
     topY: baseTop,
+    survivingArcDegrees: [terminalFootAngleDegrees, southernTriangleEndAngleDegrees],
+    collapsedArcDegrees: 360 - (southernTriangleEndAngleDegrees - terminalFootAngleDegrees),
     innerBoundary: {
       rx: outerBaseOuterRx - baseWidth,
       ry: outerBaseOuterRy - baseWidth
@@ -308,14 +314,12 @@ function buildOuterWallBase(group, materials) {
       rx: outerBaseOuterRx,
       ry: outerBaseOuterRy
     },
-    alignment: "same ground datum and bearing height as the existing inner-wall ring base"
+    alignment: "same ground datum and bearing height as the existing inner-wall ring base, following the outer-wall bays and southern triangular return"
   };
   return base;
 }
-// The triangular return shares the existing continuous outer-wall ellipse
-// footing. Its junction is the right-hand terminal of the southern façade arc
-// (source angle 165° before the outerFacade's 180° rotation). No second,
- // offset or overlapping foundation mesh is created.
+// The triangular return junction is the right-hand terminal of the southern
+// façade arc (source angle 165° before the outerFacade's 180° rotation).
 
 function makeArch(group, name, center, tangent, normal, width, rise, springY, depth, material, steps=24) {
   const verts=[], indices=[];
@@ -1063,11 +1067,11 @@ async function site() {
   await yieldBuildStage("Building the inner receiving wall…");
   }
   buildInnerWallFoundation(innerWall, mats);
-  await yieldBuildStage("Building the outer bearing base…");
-  buildOuterWallBase(outerWall, mats);
   await yieldBuildStage("Building the southern outer-wall fragments…");
+  let southernTriangleEndAngleDegrees = 375;
   if (!quickCapture) {
-    buildSouthernOuterTriangleFirstStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
+    const southernOuterReturn = buildSouthernOuterTriangleFirstStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
+    southernTriangleEndAngleDegrees = southernOuterReturn.userData.baseEndAngleDegrees;
     buildSouthernOuterTriangleSecondStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
     buildSouthernOuterTriangleThirdStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
     buildSouthernOuterTriangleFourthStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
@@ -1100,7 +1104,13 @@ async function site() {
     middleOuterCrossVault.userData.secondStorey = secondStoreyVaults.userData;
   }
   // Storey 3 connecting cross-vaults and their top infill are intentionally omitted.
-  buildOuterFacadeFirstStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
+  const outerFirstStoreyWall = buildOuterFacadeFirstStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
+  buildOuterWallBase(
+    outerWall,
+    mats,
+    outerFirstStoreyWall.userData.terminalFootAngleDegrees,
+    southernTriangleEndAngleDegrees
+  );
   await yieldBuildStage("Building the outer façade · storey 2…");
   buildOuterFacadeSecondStorey(outerWall, mats, OUTER_RECEIVING_DATUM);
   await yieldBuildStage("Building the outer façade · storey 3…");

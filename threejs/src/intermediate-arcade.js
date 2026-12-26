@@ -16,42 +16,41 @@ import { DOORWAY_AXES, WALL_REGISTER, WALL_BAY_ANGLE, isInSouthernLossSector } f
 const SURVIVING_ARC = Object.freeze([165, 375]);
 const MIDDLE_WALL_ARC = Object.freeze([155.25, 375]);
 
-function annularFooting(group, rx, ry, depth, y0, y1, material) {
-  const segments = 640;
+function annularFooting(group, rx, ry, depth, y0, y1, material, startAngleDegrees) {
+  const startAngle = THREE.MathUtils.degToRad(startAngleDegrees);
+  const endAngle = THREE.MathUtils.degToRad(MIDDLE_WALL_ARC[1]);
+  const segments = Math.ceil(640 * (endAngle - startAngle) / (Math.PI * 2));
   const shape = new THREE.Shape();
   for (let i = 0; i <= segments; i++) {
-    const a = i / segments * Math.PI * 2;
-    const x = rx * Math.cos(a), z = ry * Math.sin(a);
+    const a = startAngle + (endAngle - startAngle) * i / segments;
+    const x = rx * Math.cos(a), z = -ry * Math.sin(a);
     if (i === 0) shape.moveTo(x, z); else shape.lineTo(x, z);
   }
-  shape.closePath();
-
-  const hole = new THREE.Path();
+  const innerRx = rx - depth;
+  const innerRy = ry - depth;
   for (let i = segments; i >= 0; i--) {
-    const a = i / segments * Math.PI * 2;
-    const x = (rx - depth) * Math.cos(a), z = (ry - depth) * Math.sin(a);
-    if (i === segments) hole.moveTo(x, z); else hole.lineTo(x, z);
+    const a = startAngle + (endAngle - startAngle) * i / segments;
+    shape.lineTo(innerRx * Math.cos(a), -innerRy * Math.sin(a));
   }
-  hole.closePath();
-  shape.holes.push(hole);
+  shape.closePath();
 
   const geometry = new THREE.ExtrudeGeometry(shape, {
     depth: y1 - y0, bevelEnabled: false, curveSegments: segments
   });
   geometry.rotateX(-Math.PI / 2);
   const footing = new THREE.Mesh(geometry, material);
-  footing.name = "Middle wall | continuous elliptical bearing footing";
+  footing.name = "Middle wall | surviving-bay elliptical bearing footing";
   footing.position.y = y0;
   footing.castShadow = true;
   footing.receiveShadow = true;
   footing.userData = {
-    type: "continuous annular middle-wall footing",
-    construction: "continuous below-ground bearing; southern wall above remains collapsed",
+    type: "partial annular middle-wall footing",
+    construction: "continuous beneath the surviving middle-wall bay arc only",
     bottomY: y0,
     topY: y1,
     wallDepth: depth,
-    survivingArcDegrees: 210,
-    collapsedArcDegrees: 150
+    survivingArcDegrees: [startAngleDegrees, MIDDLE_WALL_ARC[1]],
+    collapsedArcDegrees: 360 - (MIDDLE_WALL_ARC[1] - startAngleDegrees)
   };
   group.add(footing);
   return footing;
@@ -764,11 +763,12 @@ function addMiddleWallTerminalTriangle(group, wall, materials, terminal, rx, ry,
     baseFollowsCircularWall: isStart,
     wallOverlap,
     attachment: isStart
-      ? "first section matches the actual terminal arch panel end face with zero overlap; the annular base then follows the middle-wall ellipse into the open southern sector"
+      ? "first section matches the actual terminal arch panel end face with zero overlap; the footing stops with the surviving middle-wall bay arc"
       : "right-angle base is aligned to the actual final Storey 1 arch panel end face; hypotenuse extends beyond that face",
     southernGeometryChanged: isStart
   };
   group.add(triangle);
+  return triangle;
 }
 
 export function buildIntermediateArcade(parent, materials, receivingDatum) {
@@ -781,10 +781,6 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
   const rx = receivingDatum.rx + 10.5;
   const ry = receivingDatum.ry + 10.5;
   const wallDepth = 2.8;
-  annularFooting(
-    group, rx + wallDepth / 2, ry + wallDepth / 2,
-    wallDepth, -0.2, 1.0, footingMaterial
-  );
 
   // The two annular corridors are real walkable spaces, not empty radial
   // gaps. Their paving runs from the inner receiving wall to the middle wall,
@@ -866,7 +862,12 @@ export function buildIntermediateArcade(parent, materials, receivingDatum) {
   // while the central pier core remains continuous. Its four cardinal
   // portals stay aligned; the southern 141 degrees remain collapsed.
   buildRadialPassageThresholds(group, materials, receivingDatum);
-  addMiddleWallTerminalTriangle(group, wall, materials, "start", rx, ry);
+  const terminalTriangle = addMiddleWallTerminalTriangle(group, wall, materials, "start", rx, ry);
+  annularFooting(
+    group, rx + wallDepth / 2, ry + wallDepth / 2,
+    wallDepth, -0.2, 1.0, footingMaterial,
+    terminalTriangle.userData.terminalFootAngleDegrees
+  );
   wall.userData.role = "intermediate structural and circulation wall";
   wall.userData.openingCharacter = "broad through-arches with full-depth springers and load-bearing jamb piers";
   wall.userData.materialHierarchy = "light grey dressed-stone supports, mid-grey ashlar wall fields, darker grey archivolts with textured stone relief";

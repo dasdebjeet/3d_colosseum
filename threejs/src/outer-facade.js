@@ -139,6 +139,14 @@ function addOuterFirstStoreyTerminalTriangle(wall, materials, rx, ry, storey = 1
     sections.push({ innerBase, outerBase, innerTop, outerTop });
   }
 
+  const terminalFoot = sections[sections.length - 1].innerBase
+    .clone()
+    .add(sections[sections.length - 1].outerBase)
+    .multiplyScalar(0.5);
+  const terminalFootAngleDegrees = THREE.MathUtils.radToDeg(
+    Math.atan2(terminalFoot.z / ry, terminalFoot.x / rx)
+  );
+
   const vertices = [];
   const indices = [];
   const addTriangle = (a, b, c) => {
@@ -190,7 +198,8 @@ function addOuterFirstStoreyTerminalTriangle(wall, materials, rx, ry, storey = 1
     widthDefinition: "matches the registered outer-wall small-doorway clear opening",
     wallDepth: triangleDepth,
     profile: "vertical wall leg, horizontal curved base and sloped hypotenuse",
-    attachment: "same Storey 1 terminal placement; curved base follows the outer-wall ellipse into the southern loss sector",
+    attachment: "curved base follows the outer-wall ellipse into the southern loss sector",
+    terminalFootAngleDegrees,
     upperStoreysChanged: false
   };
   wall.add(triangle);
@@ -217,7 +226,8 @@ export function buildOuterFacadeFirstStorey(parent, materials, receivingDatum) {
     storeyLabel: "outer-first-storey",
     bearingCourseArc
   });
-  addOuterFirstStoreyTerminalTriangle(wall, materials, rx, ry, 1, null);
+  const terminalTriangle = addOuterFirstStoreyTerminalTriangle(wall, materials, rx, ry, 1, null);
+  wall.userData.terminalFootAngleDegrees = terminalTriangle.userData.terminalFootAngleDegrees;
   wall.userData.southernStartReturn = "one curved Storey 1 right-angled triangular return, flush with the first outer-arcade panel; Storeys 2–4 unchanged";
   wall.userData.orientationCorrection = "inherits 180-degree outerFacade parent rotation; complete 210-degree arc faces project north (+Z)";
   return wall;
@@ -1147,7 +1157,8 @@ function buildSouthernOuterTriangleReturn(parent, materials, receivingDatum) {
 
   const rx = receivingDatum.rx + 19.5;
   const rz = receivingDatum.ry + 19.5;
-  const startAngle = getSouthernOuterWallTerminalAngle(rx, rz);
+  let startAngle = getSouthernOuterWallTerminalAngle(rx, rz);
+  if (startAngle < THREE.MathUtils.degToRad(375)) startAngle += Math.PI * 2;
   const totalHeight = 49.5;
   const fullExtension = totalHeight / Math.tan(THREE.MathUtils.degToRad(70));
   const depth = WALL_REGISTER.wallDepth;
@@ -1169,6 +1180,8 @@ function buildSouthernOuterTriangleReturn(parent, materials, receivingDatum) {
   group.userData = {
     side: "southern",
     sourceEndpointDegrees: 375,
+    baseStartAngleDegrees: THREE.MathUtils.radToDeg(startAngle),
+    baseEndAngleDegrees: THREE.MathUtils.radToDeg(endAngle),
     storeys: [1, 2, 3, 4],
     totalHeight,
     totalBaseExtension: fullExtension,
