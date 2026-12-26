@@ -243,6 +243,7 @@ function addBrokenAnnularWall(group, mats, level, row, yBottom, yTop, bayForInde
       cap.position.z += normalAt(rx, rz, mid).z * .04;
       cap.material = mats.pale;
       group.add(cap);
+      }
     }
   }
 }
