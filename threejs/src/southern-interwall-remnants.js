@@ -41,9 +41,7 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
       (innerBoundaryRx + outerBoundaryRx) * 0.5 +
       (innerBoundaryRy + outerBoundaryRy) * 0.5
     ) * 0.5;
-    // Each terminal patch is one broad unit whose tangential width matches
-    // two 12 m clear arched doorways in the inner wall (24 m total).
-    // Keep it as one uninterrupted trapezoidal mesh across the full radial gap.
+    // Keep each block as one uninterrupted trapezoidal mesh across the full radial gap.
     const targetBlockLength = 24.0;
     const angularStep = targetBlockLength / meanRadius;
     // Populate the entire southern collapse arc, continuously from one
@@ -113,7 +111,8 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
 
         const radialGap = outerPoint.distanceTo(innerPoint);
         const depth = radialGap;
-        const height = 0.34 + hash(seed, 15) * 0.66;
+        // Use one consistent course height across every southern block.
+        const height = 0.65;
 
         const geometry = new THREE.ExtrudeGeometry(shape, {
           depth: height,
@@ -149,9 +148,9 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
         const wallBaseLocations = [
           // The middle-wall square is centred on its curved wall line.
           { label: "middle-wall", rx: middleRx, ry: middleRy, inwardOffset: 0 },
-          // Offset the outer square inward along the true ellipse normal so
-          // it stays inside the trapezoid, not outside the outer wall.
-          { label: "outer-wall", rx: outerRx, ry: outerRy, inwardOffset: wallDepth / 2 + baseSize / 2 }
+          // Keep the outer square centred on the outer-wall outline; the
+          // trapezoid extends to the outer face of the wall beneath it.
+          { label: "outer-wall", rx: outerRx, ry: outerRy, inwardOffset: 0 }
         ];
         for (const [baseIndex, wallBase] of wallBaseLocations.entries()) {
           const wallPoint = new THREE.Vector3(
@@ -209,8 +208,8 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
     "inner-to-outer",
     innerRx + wallDepth / 2,
     innerRy + wallDepth / 2,
-    outerRx - wallDepth / 2,
-    outerRy - wallDepth / 2,
+    outerRx + wallDepth / 2,
+    outerRy + wallDepth / 2,
     11
   );
 
