@@ -81,7 +81,7 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
       const segmentCount = Math.ceil((patchEnd - patchStart) / angularStep);
       const angularStepExact = (patchEnd - patchStart) / segmentCount;
       for (let row = 0; row < 3; row += 1) {
-        const rowStagger = (hash(seedOffset * 1000 + patchIndex * 10 + row, 31) - 0.5) * angularStepExact * 0.18;
+        const rowStagger = (hash(seedOffset * 1000 + patchIndex * 10 + row, 31) - 0.5) * angularStepExact * 0.42;
         for (let column = -1; column <= segmentCount; column += 1) {
           const angle = patchStart + column * angularStepExact + rowStagger;
           if (angle < patchStart - angularStepExact * 0.55 || angle > patchEnd + angularStepExact * 0.55) continue;
@@ -115,7 +115,7 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
         // of reading as three separate strips of neatly laid paving.
         const depth = localCourseDepth + 0.34 + hash(seed, 14) * 0.20;
         const height = 0.28 + hash(seed, 15) * 0.78;
-        const alongOffset = (hash(seed, 16) - 0.5) * 0.08;
+        const alongOffset = (hash(seed, 16) - 0.5) * 0.14;
         const radialOffset = row * localCourseDepth + localCourseDepth * 0.5 + (hash(seed, 18) - 0.5) * 0.12;
 
         const geometry = new THREE.ExtrudeGeometry(makeBrokenFootprint(width, depth, seed), {
