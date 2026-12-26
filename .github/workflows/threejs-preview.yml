@@ -65,7 +65,7 @@ jobs:
                 echo "Shared wall-foundation push: run reference views plus all three wall inspections."
               fi
             elif grep -Eq "^(threejs/scripts/capture-visual-previews.mjs|\\.github/workflows/threejs-preview\\.yml)$" <<< "$changed"; then
-              echo "capture_groups=reference-views,three-wall-plan,broken-side-closeup" >> "$GITHUB_OUTPUT"
+              echo "capture_groups=reference-views,inner-wall,three-wall-plan,broken-side-closeup" >> "$GITHUB_OUTPUT"
               echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
               echo "Capture/workflow push: run reference views and the combined top-down three-wall inspection."
             else
