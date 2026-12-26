@@ -42,7 +42,9 @@ const isMobileViewport = window.innerWidth < 700;
 const idlePixelRatio = isMobileViewport
   ? Math.min(window.devicePixelRatio || 1, 1.0)
   : Math.min(window.devicePixelRatio || 1, 1.8);
-const gesturePixelRatio = isMobileViewport ? 0.65 : Math.min(idlePixelRatio, 1.25);
+// Keep the same framebuffer resolution throughout camera movement. Changing
+// pixel ratio mid-gesture caused visible softness and a drawing-buffer resize
+// exactly while OrbitControls was processing pointer input.
 // Mobile GPUs pay a significant multisample cost on this dense architectural
 // scene. At phone pixel densities, a 1x framebuffer remains crisp while
 // avoiding the extra antialiasing pass; desktop and capture quality are unchanged.
@@ -78,17 +80,10 @@ controls.minDistance = 14;
 controls.maxDistance = 800;
 controls.maxPolarAngle = Math.PI * 0.49;
 
-// On phones, cap idle render resolution to avoid oversized high-DPI
-// framebuffers. During gestures use a lighter framebuffer, then restore the
-// idle setting after pointer release and OrbitControls damping have settled.
-// Geometry, materials, lighting, shadows and antialiasing are not changed.
-let gestureQualityActive = false;
+// Keep the full configured render resolution while interacting. This avoids
+// reallocating the WebGL drawing buffer and changing apparent model sharpness
+// during OrbitControls gestures.
 let pointerInteractionActive = false;
-function setGestureQuality(active) {
-  if (gestureQualityActive === active) return;
-  gestureQualityActive = active;
-  renderer.setPixelRatio(active ? gesturePixelRatio : idlePixelRatio);
-}
 
 scene.add(new THREE.HemisphereLight(0xf4e7cf, 0x4c4030, 2.0));
 const sun = new THREE.DirectionalLight(0xffe2b4, 3.1);
@@ -1543,10 +1538,6 @@ function renderFrame() {
   renderFrameId = 0;
   const startedAt = performance.now();
   const cameraStillMoving = controls.update();
-  // Restore the normal full-quality pixel ratio on the first settled frame.
-  if (!cameraStillMoving && !pointerInteractionActive && gestureQualityActive) {
-    setGestureQuality(false);
-  }
   renderer.render(scene, camera);
   if (perfHud) {
     const elapsed = performance.now() - startedAt;
@@ -1604,7 +1595,6 @@ if(visualCapture){
   controls.addEventListener("change", requestRender);
   controls.addEventListener("start", () => {
     pointerInteractionActive = true;
-    setGestureQuality(true);
     requestRender();
   });
   controls.addEventListener("end", () => {
