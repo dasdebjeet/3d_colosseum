@@ -83,7 +83,6 @@ controls.maxPolarAngle = Math.PI * 0.49;
 // Keep the full configured render resolution while interacting. This avoids
 // reallocating the WebGL drawing buffer and changing apparent model sharpness
 // during OrbitControls gestures.
-let pointerInteractionActive = false;
 
 scene.add(new THREE.HemisphereLight(0xf4e7cf, 0x4c4030, 2.0));
 const sun = new THREE.DirectionalLight(0xffe2b4, 3.1);
@@ -1537,7 +1536,7 @@ if (captureParams.has("perf")) {
 function renderFrame() {
   renderFrameId = 0;
   const startedAt = performance.now();
-  const cameraStillMoving = controls.update();
+  controls.update();
   renderer.render(scene, camera);
   if (perfHud) {
     const elapsed = performance.now() - startedAt;
@@ -1594,11 +1593,9 @@ if(visualCapture){
   // emits another change and schedules the next frame until motion settles.
   controls.addEventListener("change", requestRender);
   controls.addEventListener("start", () => {
-    pointerInteractionActive = true;
     requestRender();
   });
   controls.addEventListener("end", () => {
-    pointerInteractionActive = false;
     requestRender();
   });
   // Scene visibility, section, theme, and toolbar actions all mutate the scene
