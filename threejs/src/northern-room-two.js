@@ -95,7 +95,9 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
       const tangent = new THREE.Vector3(
         -rx * Math.sin(angle), 0, ry * Math.cos(angle)
       ).normalize();
-      const inward = new THREE.Vector3(-Math.cos(angle), 0, -Math.sin(angle)).normalize();
+      const inward = new THREE.Vector3(
+        -Math.cos(angle) / rx, 0, -Math.sin(angle) / ry
+      ).normalize();
       const arcWidth = p0.distanceTo(p1) + 0.08;
       const geometry = new THREE.BoxGeometry(arcWidth, WALL_HEIGHT, WALL_DEPTH);
       const basis = new THREE.Matrix4().makeBasis(tangent, up, inward);
@@ -124,8 +126,12 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
       outerRx, outerRy, angle,
       { standardOpeningRatio: 0.52, continuousBearingCourse: true }
     );
-    const radial = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle)).normalize();
-    const tangent = new THREE.Vector3(-Math.sin(angle), 0, Math.cos(angle)).normalize();
+    const radial = new THREE.Vector3(
+      Math.cos(angle) / centreRx, 0, Math.sin(angle) / centreRy
+    ).normalize();
+    const tangent = new THREE.Vector3(
+      -centreRx * Math.sin(angle), 0, centreRy * Math.cos(angle)
+    ).normalize();
     const shape = new THREE.Shape();
 
     // Room 2 is only 6 m high, so scale the doorway to its smaller end wall.
@@ -203,7 +209,11 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
       a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z
     );
     const radialPoint = (angle, offset, y) => {
-      const radial = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle));
+      // Offset wall thickness along the true ellipse normal, not the
+      // centre-to-origin radial vector, so both faces remain parallel.
+      const radial = new THREE.Vector3(
+        Math.cos(angle) / rx, 0, Math.sin(angle) / ry
+      ).normalize();
       const centre = point(rx, ry, angle).addScaledVector(radial, offset);
       centre.y = y;
       return centre;
@@ -285,7 +295,9 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
 
   function reliefBox(name, rx, ry, angle, faceSign, width, height, depth, y, xOffset = 0, material = reliefMaterial) {
     const tangent = new THREE.Vector3(-rx * Math.sin(angle), 0, ry * Math.cos(angle)).normalize();
-    const inward = new THREE.Vector3(-Math.cos(angle), 0, -Math.sin(angle)).normalize();
+    const inward = new THREE.Vector3(
+      -Math.cos(angle) / rx, 0, -Math.sin(angle) / ry
+    ).normalize();
     const geometry = new THREE.BoxGeometry(width, height, depth);
     geometry.applyMatrix4(new THREE.Matrix4().makeBasis(tangent, up, inward));
     const centre = point(rx, ry, angle)
@@ -409,7 +421,9 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
 
       // Fine recessed joints break the panel field into individual ashlar courses.
       const tangent = new THREE.Vector3(-rx * Math.sin(angle), 0, ry * Math.cos(angle)).normalize();
-      const inward = new THREE.Vector3(-Math.cos(angle), 0, -Math.sin(angle)).normalize();
+      const inward = new THREE.Vector3(
+        -Math.cos(angle) / rx, 0, -Math.sin(angle) / ry
+      ).normalize();
       const panelCentre = point(rx, ry, angle).addScaledVector(
         inward, faceSign * (WALL_DEPTH / 2 + 0.035 / 2 - 0.018)
       );
@@ -466,8 +480,12 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
     const openingWidth = Math.min(profile.openingWidth * 0.75, roomDepth * 0.46);
     const spring = WALL_HEIGHT * 0.48;
     const rise = Math.min(openingWidth * 0.5, WALL_HEIGHT - spring - 0.45);
-    const radial = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle)).normalize();
-    const tangent = new THREE.Vector3(-Math.sin(angle), 0, Math.cos(angle)).normalize();
+    const radial = new THREE.Vector3(
+      Math.cos(angle) / centreRx, 0, Math.sin(angle) / centreRy
+    ).normalize();
+    const tangent = new THREE.Vector3(
+      -centreRx * Math.sin(angle), 0, centreRy * Math.cos(angle)
+    ).normalize();
     const centre = point(centreRx, centreRy, angle);
     for (const faceSign of [-1, 1]) {
       endArchivolt(`Room 2 | ${endName} entrance | deep projecting archivolt | face ${faceSign}`,
