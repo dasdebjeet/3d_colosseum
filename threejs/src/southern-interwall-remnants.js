@@ -76,24 +76,25 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
         (outerRx - middleRx) * Math.cos(centreAngle),
         (outerRy - middleRy) * Math.sin(centreAngle)
       );
-      const rowDepth = radialGap / 3 + 0.20;
       const patchWidth = 5.2 + hash(patchIndex + seedOffset, 2) * 3.0;
       const columns = 2 + Math.floor(hash(patchIndex + seedOffset, 3) * 3);
-      const stoneWidth = patchWidth / columns + 0.12;
-      const patchDrift = (hash(patchIndex + seedOffset, 4) - 0.5) * 0.8;
+      const cellWidth = patchWidth / columns;
+      const patchDrift = (hash(patchIndex + seedOffset, 4) - 0.5) * 0.9;
 
       // Three low radial courses form a single small remnant island. The
       // slight overlaps tie the stones together and into both wall footings.
       for (let row = 0; row < 3; row += 1) {
         for (let column = 0; column < columns; column += 1) {
           const stoneIndex = seedOffset * 1000 + patchIndex * 20 + row * 5 + column;
-          const height = 0.18 + hash(stoneIndex, 5) * 0.48;
+          const height = 0.18 + hash(stoneIndex, 5) * 0.52;
+          const stoneWidth = cellWidth * (0.80 + hash(stoneIndex, 18) * 0.38) + 0.16;
           const tangentOffset =
-            (column - (columns - 1) / 2) * (patchWidth / columns) +
-            (hash(stoneIndex, 6) - 0.5) * 0.58 +
+            (column - (columns - 1) / 2) * cellWidth +
+            (hash(stoneIndex, 6) - 0.5) * 0.76 +
             patchDrift +
-            (row % 2 === 0 ? -0.16 : 0.16);
+            (row % 2 === 0 ? -0.24 : 0.24);
 
+          const stoneDepth = radialGap / 3 + 0.22 + (hash(stoneIndex, 19) - 0.5) * 0.22;
           const half = stoneWidth / 2;
           const shape = new THREE.Shape();
           shape.moveTo(-half, 0);
@@ -118,7 +119,7 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
           shape.closePath();
 
           const geometry = new THREE.ExtrudeGeometry(shape, {
-            depth: rowDepth,
+            depth: stoneDepth,
             bevelEnabled: false,
             steps: 1,
             curveSegments: 1
@@ -148,7 +149,7 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
               ? ["surviving inner-wall footing", "surviving middle-wall footing"]
               : ["surviving middle-wall footing", "surviving outer-wall footing"],
             height,
-            radialDepth: rowDepth
+            radialDepth: stoneDepth
           };
           corridor.add(stone);
           stoneCount += 1;
