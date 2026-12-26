@@ -88,7 +88,7 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
           return new THREE.Vector2(delta.dot(tangent), delta.dot(localOutward));
         };
         const shape = new THREE.Shape();
-        const arcSegments = 12;
+        const arcSegments = 48;
         for (let i = 0; i <= arcSegments; i += 1) {
           const angle = clampedAngle - innerHalfAngle + (innerHalfAngle * 2 * i) / arcSegments;
           const point = new THREE.Vector3(
