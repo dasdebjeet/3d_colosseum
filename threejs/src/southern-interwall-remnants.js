@@ -3,8 +3,8 @@ import { createArchitecturalGreyMaterial } from "./inner-wall-foundation.js";
 
 // Connected, low masonry patchwork in the southern collapse sector.
 // Keep the southern remnants in project space so their -Z sector aligns with the three surviving wall systems.
-// Individual fractured stones interlock into continuous runs across BOTH
-// lost ambulatory corridors; they are not isolated rubble islands or walls.
+// Individual fractured stones interlock into one broad inner-to-outer
+// southern ground patch crossing the middle-wall line; they are not isolated rubble islands or walls.
 export function buildSouthernInterwallGroundRemnants(parent, materials, receivingDatum) {
   const remnants = new THREE.Group();
   remnants.name = "Southern collapse | continuous broken ground masonry between inner, middle and outer walls";
@@ -89,7 +89,7 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
         const courseEnd = patchCenter + patchHalfSpan * courseScale;
         const segmentCount = Math.max(1, Math.ceil((courseEnd - courseStart) / angularStep));
         const angularStepExact = (courseEnd - courseStart) / segmentCount;
-        const rowStagger = (hash(seedOffset * 1000 + patchIndex * 10 + row, 31) - 0.5) * angularStepExact * 0.30;
+        const rowStagger = (hash(seedOffset * 1000 + patchIndex * 10 + row, 31) - 0.5) * angularStepExact * 0.62;
         for (let column = -1; column <= segmentCount; column += 1) {
           const angle = courseStart + column * angularStepExact + rowStagger;
           if (angle < courseStart - angularStepExact * 0.55 || angle > courseEnd + angularStepExact * 0.55) continue;
@@ -121,10 +121,10 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
         const width = targetBlockLength * (1.72 + hash(seed, 13) * 0.12);
         // Extra radial overlap makes adjacent courses physically meet instead
         // of reading as three separate strips of neatly laid paving.
-        const depth = localCourseDepth + 0.34 + hash(seed, 14) * 0.20;
+        const depth = localCourseDepth + 0.62 + hash(seed, 14) * 0.24;
         const height = 0.28 + hash(seed, 15) * 0.78;
-        const alongOffset = (hash(seed, 16) - 0.5) * 0.14;
-        const radialOffset = row * localCourseDepth + localCourseDepth * 0.5 + (hash(seed, 18) - 0.5) * 0.12;
+        const alongOffset = (hash(seed, 16) - 0.5) * 0.34;
+        const radialOffset = row * localCourseDepth + localCourseDepth * 0.5 + (hash(seed, 18) - 0.5) * 0.26;
 
         const geometry = new THREE.ExtrudeGeometry(makeBrokenFootprint(width, depth, seed), {
           depth: height,
@@ -167,7 +167,7 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
       stoneCount,
       sectorDegrees: [195, 345],
       patchRangesDegrees: [[195, 213], [327, 345]],
-      construction: "two broad connected terminal patches with an overall trapezoidal footprint, narrow at the inner-wall footing and widening toward the outer-wall footing; individual trapezoidal masonry blocks have staggered joints and uneven heights; central southern collapse forecourt remains open, with no continuous ring, paving or rebuilt wall"
+      construction: "two broad connected terminal patches with interlocked, irregularly staggered courses and an overall trapezoidal footprint, narrow at the inner-wall footing and widening toward the outer-wall footing; individual trapezoidal masonry blocks have staggered joints and uneven heights; central southern collapse forecourt remains open, with no continuous ring, paving or rebuilt wall"
     };
     remnants.add(corridor);
   }
