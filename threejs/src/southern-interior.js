@@ -68,8 +68,10 @@ const NORTH_END = DEG(165);
 function northernBay(i, level) {
   const center = (i + .5) * BAY_STEP;
   if (center < NORTH_START || center > NORTH_END) return null;
+  // The north is the intact side: retain every registered wall bay and
+  // leave only the measured stair/vomitorium throats open. Randomly dropping
+  // bays here produced isolated holes in an otherwise continuous bearing ring.
   const n = noise(i, level, 1);
-  if (n < .09 && i % 3 !== 0) return null;
   const a0 = center - BAY_STEP * (.5 - .08 * noise(i, level, 2));
   const a1 = center + BAY_STEP * (.5 - .10 * noise(i, level, 3));
   const a = (a0 + a1) * .5;
