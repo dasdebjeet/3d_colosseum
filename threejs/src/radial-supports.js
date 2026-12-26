@@ -163,7 +163,9 @@ function radialArchBridge(group,name,angle,side,left,right,material){
  const arch=new THREE.Mesh(geometry,material);
  arch.name=name;
  arch.position.set((left.x+right.x)/2,spring,(left.z+right.z)/2);
- arch.rotation.y=-angle;
+ // The arch spans between the left/right piers across the stair's
+ // tangent axis; its local X axis must follow the same basis as the treads.
+ arch.rotation.y=-(angle+Math.PI/2);
  arch.castShadow=true;arch.receiveShadow=true;group.add(arch);
 }
 export function buildRadialSupports(group,mats){
