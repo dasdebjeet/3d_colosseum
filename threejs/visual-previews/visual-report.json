@@ -1,6 +1,6 @@
 {
   "url": "http://127.0.0.1:4173/?visual-capture=1",
-  "capturedAt": "2026-12-26T17:29:53.647Z",
+  "capturedAt": "2026-12-26T17:35:13.654Z",
   "screenshots": [
     {
       "file": "146-reference-exterior-overview.png",
@@ -36,26 +36,14 @@
       "file": "156-southern-interwall-ground-patches-plan.png",
       "description": "Top-down isolated view of the southern ground masonry islands in both inter-wall corridors",
       "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
-    },
-    {
-      "file": "151-three-wall-plan.png",
-      "description": "Directly overhead plan showing only the inner, middle and outer wall systems; all ground, seating, arena and radial structure hidden",
-      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
-    },
-    {
-      "file": "152-broken-side-wall-closeup.png",
-      "description": "180-degree rotated overhead close-up of the broken southern side wall, showing the inner, middle and outer wall systems only",
-      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
     }
   ],
   "errors": [],
   "requestedGroups": [
     "reference-views",
-    "interwall-remnants",
-    "three-wall-plan",
-    "broken-side-closeup"
+    "interwall-remnants"
   ],
-  "expectedScreenshots": 9,
+  "expectedScreenshots": 7,
   "capture_complete": true,
   "visual_acceptance": "manual screenshot inspection required"
 }
