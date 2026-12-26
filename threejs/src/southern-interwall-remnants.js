@@ -1,13 +1,12 @@
 import * as THREE from "three";
 import { createArchitecturalGreyMaterial } from "./inner-wall-foundation.js";
 
-// Archaeological ground remnants in the southern collapse sector.
-// The two lost ambulatory corridors are treated independently: sparse,
-// connected masonry islands run from one surviving wall footing to the next.
-// Large open intervals remain between islands; no low annular wall is rebuilt.
+// Connected, low masonry patchwork in the southern collapse sector.
+// Individual fractured stones interlock into continuous runs across BOTH
+// lost ambulatory corridors; they are not isolated rubble islands or walls.
 export function buildSouthernInterwallGroundRemnants(parent, materials, receivingDatum) {
   const remnants = new THREE.Group();
-  remnants.name = "Southern collapse | connected ground-level patches between inner, middle and outer walls";
+  remnants.name = "Southern collapse | continuous broken ground masonry between inner, middle and outer walls";
 
   const wallDepth = 2.8;
   const innerRx = receivingDatum.rx + 1.5;
@@ -17,16 +16,8 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
   const outerRx = receivingDatum.rx + 19.5;
   const outerRy = receivingDatum.ry + 19.5;
 
-  const baseMaterial = createArchitecturalGreyMaterial(
-    materials.pale, 0x92958f, 73, 0.045, 0.96
-  );
-  const palette = [
-    baseMaterial,
-    baseMaterial.clone(),
-    baseMaterial.clone(),
-    baseMaterial.clone(),
-    baseMaterial.clone()
-  ];
+  const baseMaterial = createArchitecturalGreyMaterial(materials.pale, 0x92958f, 73, 0.045, 0.96);
+  const palette = [baseMaterial, baseMaterial.clone(), baseMaterial.clone(), baseMaterial.clone(), baseMaterial.clone()];
   palette[1].color.set(0x858b86);
   palette[2].color.set(0xa1a197);
   palette[3].color.set(0x777e7a);
@@ -41,120 +32,117 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
     return value - Math.floor(value);
   };
 
-  // The first and last islands reach the surviving terminal footings. The
-  // other islands are irregularly spaced, with broad open ground between them.
-  const patchPositions = [0.005, 0.13, 0.245, 0.365, 0.485, 0.605, 0.725, 0.845, 0.995];
+  function makeBrokenFootprint(width, depth, seed) {
+    const hw = width / 2;
+    const hd = depth / 2;
+    const shape = new THREE.Shape();
+    shape.moveTo(-hw * (0.94 + hash(seed, 1) * 0.05), -hd);
+    shape.lineTo(-hw * (0.30 + hash(seed, 2) * 0.25), -hd * (0.92 + hash(seed, 3) * 0.08));
+    shape.lineTo(hw * (0.32 + hash(seed, 4) * 0.22), -hd * (0.96 + hash(seed, 5) * 0.04));
+    shape.lineTo(hw, -hd * (0.30 + hash(seed, 6) * 0.22));
+    shape.lineTo(hw * (0.88 + hash(seed, 7) * 0.10), hd * (0.55 + hash(seed, 8) * 0.25));
+    shape.lineTo(hw * (0.18 + hash(seed, 9) * 0.28), hd);
+    shape.lineTo(-hw * (0.48 + hash(seed, 10) * 0.18), hd * (0.88 + hash(seed, 11) * 0.10));
+    shape.lineTo(-hw, hd * (0.18 + hash(seed, 12) * 0.25));
+    shape.closePath();
+    return shape;
+  }
 
   function buildCorridor(label, innerBoundaryRx, innerBoundaryRy, outerBoundaryRx, outerBoundaryRy, seedOffset) {
     const corridor = new THREE.Group();
-    corridor.name = "Southern ground remnants | " + label;
-    const startRx = innerBoundaryRx;
-    const startRy = innerBoundaryRy;
-    const endRx = outerBoundaryRx;
-    const endRy = outerBoundaryRy;
+    corridor.name = "Southern continuous broken masonry | " + label;
+
+    const meanRadius = (
+      (innerBoundaryRx + outerBoundaryRx) * 0.5 +
+      (innerBoundaryRy + outerBoundaryRy) * 0.5
+    ) * 0.5;
+    const targetBlockLength = 3.1;
+    const angularStep = targetBlockLength / meanRadius;
+    const segmentCount = Math.ceil((end - start) / angularStep);
+    const angularStepExact = (end - start) / segmentCount;
+    const radialGapAtMid = Math.hypot(
+      (outerBoundaryRx - innerBoundaryRx) * Math.cos((start + end) * 0.5),
+      (outerBoundaryRy - innerBoundaryRy) * Math.sin((start + end) * 0.5)
+    );
+    const courseDepth = radialGapAtMid / 3;
     let stoneCount = 0;
 
-    for (let patchIndex = 0; patchIndex < patchPositions.length; patchIndex += 1) {
-      const t = patchPositions[patchIndex] + (hash(patchIndex + seedOffset, 1) - 0.5) * 0.004;
-      const centreAngle = start + (end - start) * t;
-      const startPoint = new THREE.Vector3(
-        startRx * Math.cos(centreAngle), 0,
-        startRy * Math.sin(centreAngle)
-      );
-      const tangent = new THREE.Vector3(
-        -startRx * Math.sin(centreAngle), 0,
-        startRy * Math.cos(centreAngle)
-      ).normalize();
-      const outward = new THREE.Vector3(
-        Math.cos(centreAngle) / startRx, 0,
-        Math.sin(centreAngle) / startRy
-      ).normalize();
+    // Three interlocking radial courses form one continuous patchwork.
+    // Half-block staggering prevents straight joints; slight overlap keeps
+    // the masonry physically connected while retaining visible broken joints.
+    for (let row = 0; row < 3; row += 1) {
+      const rowStagger = row % 2 === 0 ? 0 : angularStepExact * 0.48;
+      for (let column = -1; column <= segmentCount; column += 1) {
+        const angle = start + column * angularStepExact + rowStagger;
+        if (angle < start - angularStepExact * 0.55 || angle > end + angularStepExact * 0.55) continue;
 
-      const radialGap = Math.hypot(
-        (endRx - startRx) * Math.cos(centreAngle),
-        (endRy - startRy) * Math.sin(centreAngle)
-      );
-      const patchWidth = 5.8 + hash(patchIndex + seedOffset, 2) * 3.0;
-      const columns = 2 + Math.floor(hash(patchIndex + seedOffset, 3) * 3);
-      const cellWidth = patchWidth / columns;
-      const patchDrift = (hash(patchIndex + seedOffset, 4) - 0.5) * 0.9;
+        const clampedAngle = THREE.MathUtils.clamp(angle, start, end);
+        const innerPoint = new THREE.Vector3(
+          innerBoundaryRx * Math.cos(clampedAngle), 0,
+          innerBoundaryRy * Math.sin(clampedAngle)
+        );
+        const tangent = new THREE.Vector3(
+          -((innerBoundaryRx + outerBoundaryRx) * 0.5) * Math.sin(clampedAngle), 0,
+          ((innerBoundaryRy + outerBoundaryRy) * 0.5) * Math.cos(clampedAngle)
+        ).normalize();
+        const outward = new THREE.Vector3(
+          Math.cos(clampedAngle) / ((innerBoundaryRx + outerBoundaryRx) * 0.5), 0,
+          Math.sin(clampedAngle) / ((innerBoundaryRy + outerBoundaryRy) * 0.5)
+        ).normalize();
 
-      // Three radial courses form one low connected island. Each stone has an
-      // irregular plan footprint, not the rectangular top face of paving.
-      for (let row = 0; row < 3; row += 1) {
-        for (let column = 0; column < columns; column += 1) {
-          const stoneIndex = seedOffset * 1000 + patchIndex * 20 + row * 5 + column;
-          const height = 0.20 + hash(stoneIndex, 5) * 0.54;
-          const stoneWidth = cellWidth * (0.82 + hash(stoneIndex, 18) * 0.34) + 0.18;
-          const stoneDepth = radialGap / 3 + 0.28 + (hash(stoneIndex, 19) - 0.5) * 0.24;
-          const tangentOffset =
-            (column - (columns - 1) / 2) * cellWidth +
-            (hash(stoneIndex, 6) - 0.5) * 0.76 +
-            patchDrift +
-            (row % 2 === 0 ? -0.24 : 0.24);
-          const radialOffset = row * (radialGap / 3) - 0.12 +
-            (hash(stoneIndex, 20) - 0.5) * 0.18;
+        const radialGap = Math.hypot(
+          (outerBoundaryRx - innerBoundaryRx) * Math.cos(clampedAngle),
+          (outerBoundaryRy - innerBoundaryRy) * Math.sin(clampedAngle)
+        );
+        const localCourseDepth = radialGap / 3;
+        const seed = seedOffset * 100000 + row * 10000 + column + 500;
+        const width = targetBlockLength * (1.12 + hash(seed, 13) * 0.18);
+        const depth = localCourseDepth + 0.30 + hash(seed, 14) * 0.18;
+        const height = 0.22 + hash(seed, 15) * 0.58;
+        const alongOffset = (hash(seed, 16) - 0.5) * 0.22;
+        const radialOffset = row * localCourseDepth + localCourseDepth * 0.5 - 0.15;
 
-          const halfW = stoneWidth / 2;
-          const halfD = stoneDepth / 2;
-          const shape = new THREE.Shape();
-          shape.moveTo(-halfW * (0.82 + hash(stoneIndex, 7) * 0.16), -halfD);
-          shape.lineTo(halfW * (0.35 + hash(stoneIndex, 8) * 0.45), -halfD * (0.88 + hash(stoneIndex, 9) * 0.12));
-          shape.lineTo(halfW, -halfD * (0.20 + hash(stoneIndex, 10) * 0.34));
-          shape.lineTo(halfW * (0.82 + hash(stoneIndex, 11) * 0.16), halfD * (0.42 + hash(stoneIndex, 12) * 0.30));
-          shape.lineTo(halfW * (0.12 + hash(stoneIndex, 13) * 0.36), halfD);
-          shape.lineTo(-halfW * (0.42 + hash(stoneIndex, 14) * 0.24), halfD * (0.78 + hash(stoneIndex, 15) * 0.18));
-          shape.lineTo(-halfW, halfD * (0.12 + hash(stoneIndex, 16) * 0.30));
-          shape.lineTo(-halfW * (0.92 + hash(stoneIndex, 17) * 0.08), -halfD * 0.46);
-          shape.closePath();
+        const geometry = new THREE.ExtrudeGeometry(makeBrokenFootprint(width, depth, seed), {
+          depth: height,
+          bevelEnabled: false,
+          steps: 1,
+          curveSegments: 1
+        });
+        geometry.computeVertexNormals();
 
-          const geometry = new THREE.ExtrudeGeometry(shape, {
-            depth: height,
-            bevelEnabled: false,
-            steps: 1,
-            curveSegments: 1
-          });
-          geometry.computeVertexNormals();
-
-          const stone = new THREE.Mesh(geometry, palette[stoneCount % palette.length]);
-          const basis = new THREE.Matrix4().makeBasis(tangent, outward, up);
-          stone.quaternion.setFromRotationMatrix(basis);
-          stone.position.copy(startPoint)
-            .addScaledVector(tangent, tangentOffset)
-            .addScaledVector(outward, radialOffset);
-          stone.position.y = 0.012 + hash(stoneIndex, 21) * 0.025;
-          stone.name =
-            "Southern ground remnant | " + label +
-            " | island " + (patchIndex + 1) +
-            " | course " + (row + 1) +
-            " | block " + (column + 1);
-          stone.castShadow = true;
-          stone.receiveShadow = true;
-          stone.userData = {
-            type: "individual fractured ancient masonry block",
-            corridor: label,
-            island: patchIndex + 1,
-            radialCourse: row + 1,
-            connects: label === "inner-to-middle"
-              ? ["surviving inner-wall footing", "surviving middle-wall footing"]
-              : ["surviving middle-wall footing", "surviving outer-wall footing"],
-            height,
-            footprint: "irregular polygonal stone, not a rectangular paving slab",
-            radialDepth: stoneDepth
-          };
-          corridor.add(stone);
-          stoneCount += 1;
-        }
+        const stone = new THREE.Mesh(geometry, palette[stoneCount % palette.length]);
+        stone.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(tangent, outward, up));
+        stone.position.copy(innerPoint)
+          .addScaledVector(tangent, alongOffset)
+          .addScaledVector(outward, radialOffset);
+        stone.position.y = 0.012 + hash(seed, 17) * 0.035;
+        stone.name = "Southern connected ground masonry | " + label + " | course " + (row + 1) + " | block " + (column + 2);
+        stone.castShadow = true;
+        stone.receiveShadow = true;
+        stone.userData = {
+          type: "individual fractured block within continuous connected masonry patch",
+          corridor: label,
+          radialCourse: row + 1,
+          connects: label === "inner-to-middle"
+            ? ["surviving inner-wall footing", "surviving middle-wall footing"]
+            : ["surviving middle-wall footing", "surviving outer-wall footing"],
+          height,
+          footprint: "irregular interlocking polygonal masonry block",
+          radialDepth: depth,
+          continuousPatchwork: true
+        };
+        corridor.add(stone);
+        stoneCount += 1;
       }
     }
 
     corridor.userData = {
-      type: "discontinuous southern ground masonry islands",
+      type: "continuous broken ground masonry patchwork",
       corridor: label,
-      islandCount: patchPositions.length,
+      radialCourses: 3,
       stoneCount,
       sectorDegrees: [195, 345],
-      construction: "nine separated irregular low masonry islands; each island spans and keys into the two bounding surviving wall footings; long open archaeological intervals remain between islands"
+      construction: "one continuous connected run of irregular interlocking masonry blocks across the southern sector; staggered joints and uneven heights create a broken surface, not isolated islands, paving, a smooth strip or a rebuilt wall"
     };
     remnants.add(corridor);
   }
@@ -178,14 +166,13 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
   );
 
   remnants.userData = {
-    type: "southern collapsed ground masonry",
+    type: "southern continuous collapsed ground masonry",
     location: "both southern inter-wall corridors: inner-to-middle and middle-to-outer",
     sectorDegrees: [195, 345],
     corridorCount: 2,
-    islandsPerCorridor: patchPositions.length,
-    totalIslands: patchPositions.length * 2,
-    archaeologicalDistinction: "sparse ancient masonry remnants remain distinct from modern forecourt paving, lost-pier imprints and route markers",
-    referenceRule: "preserve open archaeological ground between isolated fragments; do not reconstruct either lost ambulatory as a continuous low wall or annular ring"
+    radialCourses: 3,
+    archaeologicalDistinction: "continuous connected patchwork of low ancient broken masonry blocks, distinct from modern forecourt paving and route markers",
+    referenceRule: "the blocks form continuous broken masonry patches in both gaps; do not split them into isolated rubble islands or reconstruct either lost ambulatory as a wall"
   };
 
   parent.add(remnants);
