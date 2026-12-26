@@ -138,14 +138,12 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
         // lines, while the main trapezoid remains one uninterrupted unit.
         const baseHeight = 0.30 + hash(seed, 22) * 0.16;
         const baseSize = 2.55 + hash(seed, 23) * 0.22;
-        const baseRotation = new THREE.Matrix4().makeBasis(tangent, outward, up);
-        const baseQuaternion = new THREE.Quaternion().setFromRotationMatrix(baseRotation);
         const wallBaseLocations = [
           // The middle-wall square is centred on its curved wall line.
-          { label: "middle-wall", rx: middleRx, ry: middleRy, radialInset: 0 },
+          { label: "middle-wall", rx: middleRx, ry: middleRy },
           // Keep the outer square fully inside the trapezoid, immediately
           // inside the inner face of the outer wall rather than outside it.
-          { label: "outer-wall", rx: outerRx - wallDepth / 2 - baseSize / 2, ry: outerRy - wallDepth / 2 - baseSize / 2, radialInset: baseSize / 2 }
+          { label: "outer-wall", rx: outerRx - wallDepth / 2 - baseSize / 2, ry: outerRy - wallDepth / 2 - baseSize / 2 }
         ];
         for (const [baseIndex, wallBase] of wallBaseLocations.entries()) {
           const basePoint = new THREE.Vector3(
