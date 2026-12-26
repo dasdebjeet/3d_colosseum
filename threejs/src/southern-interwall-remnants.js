@@ -46,26 +46,27 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
     // Keep it as one uninterrupted trapezoidal mesh across the full radial gap.
     const targetBlockLength = 24.0;
     const angularStep = targetBlockLength / meanRadius;
-    const patchRanges = [
-      [start, start + THREE.MathUtils.degToRad(18)],
-      [end - THREE.MathUtils.degToRad(18), end]
-    ];
+    // Populate the entire southern collapse arc, continuously from one
+    // surviving terminal end to the other. Every block spans inner-to-outer.
+    const patchRanges = [[start, end]];
     let stoneCount = 0;
 
     for (const [patchIndex, [patchStart, patchEnd]] of patchRanges.entries()) {
-      const segmentCount = 1;
-      const patchCenter = (patchStart + patchEnd) * 0.5;
+      const segmentCount = Math.max(1, Math.ceil((patchEnd - patchStart) * meanRadius / targetBlockLength));
+      const segmentAngle = (patchEnd - patchStart) / segmentCount;
       for (let column = 0; column < segmentCount; column += 1) {
         const seed = seedOffset * 100000 + patchIndex * 1000 + column + 500;
-        // Build the unit from points sampled directly on both elliptical
-        // wall datums. Its outer arc is 24 m wide; the inner arc tapers
-        // naturally to make one broad curved trapezoid.
+        const blockStart = patchStart + column * segmentAngle;
+        const blockEnd = column === segmentCount - 1 ? patchEnd : blockStart + segmentAngle;
+        const patchCenter = (blockStart + blockEnd) * 0.5;
+        // Each adjoining block has matching angular boundaries at the inner
+        // and outer ellipses, so the full southern corridor is populated
+        // without leaving a central forecourt gap or radial strips.
         const clampedAngle = patchCenter;
         const meanRx = (innerBoundaryRx + outerBoundaryRx) * 0.5;
         const meanRy = (innerBoundaryRy + outerBoundaryRy) * 0.5;
-        const maxHalfAngle = targetBlockLength / (2 * meanRadius);
-        const innerHalfAngle = maxHalfAngle * 0.72;
-        const outerHalfAngle = maxHalfAngle;
+        const innerHalfAngle = (blockEnd - blockStart) * 0.5;
+        const outerHalfAngle = innerHalfAngle;
         const innerPoint = new THREE.Vector3(
           innerBoundaryRx * Math.cos(clampedAngle), 0,
           innerBoundaryRy * Math.sin(clampedAngle)
@@ -90,7 +91,7 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
         const shape = new THREE.Shape();
         const arcSegments = 48;
         for (let i = 0; i <= arcSegments; i += 1) {
-          const angle = clampedAngle - innerHalfAngle + (innerHalfAngle * 2 * i) / arcSegments;
+          const angle = blockStart + ((blockEnd - blockStart) * i) / arcSegments;
           const point = new THREE.Vector3(
             innerBoundaryRx * Math.cos(angle), 0,
             innerBoundaryRy * Math.sin(angle)
@@ -100,7 +101,7 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
           else shape.lineTo(local.x, local.y);
         }
         for (let i = arcSegments; i >= 0; i -= 1) {
-          const angle = clampedAngle - outerHalfAngle + (outerHalfAngle * 2 * i) / arcSegments;
+          const angle = blockEnd - ((blockEnd - blockStart) * i) / arcSegments;
           const point = new THREE.Vector3(
             outerBoundaryRx * Math.cos(angle), 0,
             outerBoundaryRy * Math.sin(angle)
@@ -198,8 +199,8 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
       radialCourses: 1,
       stoneCount,
       sectorDegrees: [195, 345],
-      patchRangesDegrees: [[195, 213], [327, 345]],
-      construction: "two broad terminal patches, one single curved trapezoidal mesh per patch; its 24 m outer arc equals two 12 m inner-wall arched doorways, and both long edges follow the inner and outer elliptical wall curves; square stone inserts are embedded inside the unit and aligned to the middle- and outer-wall elliptical outlines; central southern collapse forecourt remains open"
+      patchRangesDegrees: [[195, 345]],
+      construction: "the full southern collapse arc is populated continuously from one surviving terminal end to the other with adjoining single-mesh curved trapezoidal blocks; every block spans the complete inner-to-outer wall gap and follows both elliptical boundaries; square stone inserts are embedded within each block at the middle- and outer-wall alignments"
     };
     remnants.add(corridor);
   }
@@ -215,12 +216,12 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
 
   remnants.userData = {
     type: "southern continuous collapsed ground masonry",
-    location: "one broad southern ground-masonry patch spanning inner-to-outer walls across the middle-wall line",
+    location: "continuous southern ground masonry spanning the complete inner-to-outer wall corridor from one terminal end to the other",
     sectorDegrees: [195, 345],
     corridorCount: 1,
     radialCourses: 1,
-    archaeologicalDistinction: "large individual trapezoidal ancient ground-masonry units spanning from the inner wall to the outer wall at the surviving southern ends, across the middle-wall line, distinct from modern forecourt paving and route markers",
-    referenceRule: "one large single curved trapezoidal unit per southern terminal patch, with a 24 m outer arc equal to two inner-wall arched doorways; make both long edges follow the elliptical wall curvature; embed square stone inserts within each large unit along the curved outlines of the middle and outer walls; keep the central southern forecourt open"
+    archaeologicalDistinction: "large individual trapezoidal ancient ground-masonry units spanning from the inner wall to the outer wall continuously across the full southern collapse sector, distinct from modern forecourt paving and route markers",
+    referenceRule: "populate the complete southern arc from one terminal end to the other with adjoining single-mesh curved trapezoidal units; every unit spans the full inner-to-outer wall gap; follow the circular/elliptical wall curvature and embed square stone inserts within each unit at the middle- and outer-wall alignments"
   };
 
   parent.add(remnants);
