@@ -435,7 +435,7 @@ function buildVaultTier(group,tier,mats){
     const passageAxes=[0,Math.PI/2,Math.PI,3*Math.PI/2,...SMALL_VOMITORIA_ANGLES];
     // Clear the complete web bay wherever it overlaps the required throat;
     // testing only its centre leaves the adjacent panel corners in the route.
-    const passageHalfAngle=(a)=>Math.asin(Math.min(.99,4.20/
+    const passageHalfAngle=(a)=>Math.asin(Math.min(.99,2.85/
       Math.hypot(rx0*Math.sin(a),ry0*Math.cos(a))));
     const halfBay=(a1-a0)/2;
     const passageBay=passageAxes.some(a=>
