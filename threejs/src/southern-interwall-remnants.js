@@ -62,10 +62,10 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
       (innerBoundaryRx + outerBoundaryRx) * 0.5 +
       (innerBoundaryRy + outerBoundaryRy) * 0.5
     ) * 0.5;
-    // The reference shows a small number of very large trapezoidal units.
-    // Each unit spans the full inner-to-outer corridor in one piece; do not
-    // subdivide the radial width into rows of small paving-like stones.
-    const targetBlockLength = 6.8;
+    // Each terminal patch is one broad unit whose tangential width matches
+    // two 12 m clear arched doorways in the inner wall (24 m total).
+    // Keep it as one uninterrupted trapezoidal mesh across the full radial gap.
+    const targetBlockLength = 24.0;
     const angularStep = targetBlockLength / meanRadius;
     const patchRanges = [
       [start, start + THREE.MathUtils.degToRad(18)],
@@ -74,8 +74,8 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
     let stoneCount = 0;
 
     for (const [patchIndex, [patchStart, patchEnd]] of patchRanges.entries()) {
-      const segmentCount = Math.max(3, Math.ceil((patchEnd - patchStart) / angularStep));
-      const angularStepExact = (patchEnd - patchStart) / segmentCount;
+      const segmentCount = 1;
+      const angularStepExact = patchEnd - patchStart;
       const patchCenter = (patchStart + patchEnd) * 0.5;
       for (let column = 0; column < segmentCount; column += 1) {
         const seed = seedOffset * 100000 + patchIndex * 1000 + column + 500;
@@ -98,10 +98,10 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
         tangent.addScaledVector(outward, -tangent.dot(outward)).normalize();
 
         const radialGap = outerPoint.distanceTo(innerPoint);
-        const width = targetBlockLength * (1.12 + hash(seed, 13) * 0.16);
+        const width = targetBlockLength;
         const depth = radialGap + 0.42 + hash(seed, 14) * 0.24;
         const height = 0.34 + hash(seed, 15) * 0.66;
-        const alongOffset = (hash(seed, 16) - 0.5) * 0.22;
+        const alongOffset = (hash(seed, 16) - 0.5) * 0.12;
         const radialOffset = radialGap * 0.5;
 
         const geometry = new THREE.ExtrudeGeometry(makeBrokenFootprint(width, depth, seed), {
@@ -141,27 +141,41 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
         const baseRotation = new THREE.Matrix4().makeBasis(tangent, outward, up);
         const baseQuaternion = new THREE.Quaternion().setFromRotationMatrix(baseRotation);
         const wallBaseLocations = [
-          { label: "middle-wall", rx: middleRx, ry: middleRy },
-          { label: "outer-wall", rx: outerRx, ry: outerRy }
+          // The middle-wall square is centred on its curved wall line.
+          { label: "middle-wall", rx: middleRx, ry: middleRy, radialInset: 0 },
+          // Keep the outer square fully inside the trapezoid, immediately
+          // inside the inner face of the outer wall rather than outside it.
+          { label: "outer-wall", rx: outerRx - wallDepth / 2 - baseSize / 2, ry: outerRy - wallDepth / 2 - baseSize / 2, radialInset: baseSize / 2 }
         ];
         for (const [baseIndex, wallBase] of wallBaseLocations.entries()) {
           const basePoint = new THREE.Vector3(
             wallBase.rx * Math.cos(clampedAngle), 0,
             wallBase.ry * Math.sin(clampedAngle)
           );
+          const localTangent = new THREE.Vector3(
+            -wallBase.rx * Math.sin(clampedAngle), 0,
+            wallBase.ry * Math.cos(clampedAngle)
+          ).normalize();
+          const localOutward = outward.clone();
+          const localBaseQuaternion = new THREE.Quaternion().setFromRotationMatrix(
+            new THREE.Matrix4().makeBasis(localTangent, localOutward, up)
+          );
           const baseGeometry = new THREE.BoxGeometry(baseSize, baseSize, baseHeight);
           const base = new THREE.Mesh(baseGeometry, palette[(stoneCount + baseIndex + 2) % palette.length]);
-          base.quaternion.copy(baseQuaternion);
+          base.quaternion.copy(localBaseQuaternion);
           base.position.copy(basePoint);
-          base.position.y = baseHeight * 0.5 + 0.018;
+          // Embed the square footing in the upper face of the large unit:
+          // most of its height is buried, leaving a small raised stone face.
+          base.position.y = stone.position.y + height - baseHeight * 0.32;
           base.name = "Southern square wall-footing stone | " + wallBase.label + " | unit " + (column + 1);
           base.castShadow = true;
           base.receiveShadow = true;
           base.userData = {
-            type: "small square stone wall footing",
+            type: "small square stone insert embedded within large trapezoidal unit",
             wall: wallBase.label,
+            followsWallOutline: true,
             supports: "large single trapezoidal ground-masonry unit",
-            footprint: "square"
+            footprint: "square, aligned to the local tangent of the wall ellipse"
           };
           corridor.add(base);
         }
@@ -176,7 +190,7 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
       stoneCount,
       sectorDegrees: [195, 345],
       patchRangesDegrees: [[195, 213], [327, 345]],
-      construction: "two broad terminal patches built from a small number of large individual trapezoidal units; each unit spans the full inner-to-outer corridor in one piece, with small square footing stones at the middle and outer walls; central southern collapse forecourt remains open, with no continuous ring, paving or rebuilt wall"
+      construction: "two broad terminal patches, one 24 m wide single trapezoidal mesh per patch (equal to two 12 m inner-wall arched doorways); each spans the full inner-to-outer corridor, with square stone inserts embedded inside the unit and aligned to the middle- and outer-wall elliptical outlines; central southern collapse forecourt remains open"
     };
     remnants.add(corridor);
   }
@@ -197,7 +211,7 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
     corridorCount: 1,
     radialCourses: 1,
     archaeologicalDistinction: "large individual trapezoidal ancient ground-masonry units spanning from the inner wall to the outer wall at the surviving southern ends, across the middle-wall line, distinct from modern forecourt paving and route markers",
-    referenceRule: "use a small number of large single trapezoidal masonry units, each spanning the full inner-to-outer corridor with long uninterrupted faces; add small square stone bases at the middle and outer walls; keep the central southern forecourt open and do not subdivide the units into small stones or courses"
+    referenceRule: "one large single trapezoidal unit per southern terminal patch, 24 m tangential width equal to two inner-wall arched doorways; embed square stone inserts within each large unit along the curved outlines of the middle and outer walls; keep the central southern forecourt open"
   };
 
   parent.add(remnants);
