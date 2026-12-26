@@ -533,9 +533,9 @@ try {
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;
       v.camera.fov = 42;
-      v.controls.target.set(0, 12, 0);
-      v.camera.position.set(45, 78, 150);
-      v.camera.lookAt(0, 12, 0);
+      v.controls.target.set(0, 14, 66);
+      v.camera.position.set(0, 52, 4);
+      v.camera.lookAt(0, 14, 66);
       v.controls.update();
       v.camera.updateProjectionMatrix();
     });
@@ -550,18 +550,15 @@ try {
       v.seating.visible = false;
       v.architecture.visible = true;
       v.structural.visible = true;
-      // The upper timber cavea is built inside structuralVaults, not the
-      // ordinary seating group. Hide only those named seating meshes in this
-      // inspection frame; retain the upper-storey masonry and bearing fabric.
-      v.structuralVaults.traverse(object => {
-        if (object.isMesh && object.name.startsWith("Summa cavea |")) {
-          object.visible = false;
-        }
-      });
+      // The upper timber cavea is built inside the upper-storey structural
+      // group, not the ordinary seating group. Hide that upper tier for this
+      // diagnostic frame so the lower radial supports and vault junctions are
+      // unobstructed; the full-scene north view above retains all architecture.
+      if (v.upperStoreys) v.upperStoreys.visible = false;
+      v.outerFacade.visible = false;
       for (const group of [
         v.structuralVaults, v.radialSupports, v.southernInterior,
-        v.middleOuterCrossVault, v.innerWall, v.middleWall, v.outerWall,
-        v.outerFacade
+        v.middleOuterCrossVault, v.innerWall
       ]) if (group) group.visible = true;
       for (const group of [v.groundMesh, v.arena, v.podium, v.hypogeum]) {
         if (group) group.visible = false;
