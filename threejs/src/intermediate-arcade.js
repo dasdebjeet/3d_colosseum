@@ -133,58 +133,78 @@ function buildContinuousMiddleWallHaunch(group, rx, ry, wallDepth, material) {
   return haunch;
 }
 
-function annularCorridorFloor(group, name, outerRx, outerRy, innerRx, innerRy, material, verticalOffset = 0, survivingArc = SURVIVING_ARC, startAngleAtInnerRadius = survivingArc[0]) {
-  // The corridor paving follows the selected surviving arc
-  // and meets the matching wall footprint. Its upper face meets the first-storey bearing
-  // datum, so the through-arches open directly onto a continuous walkable surface.
+function annularCorridorFloor(group, name, outerRx, outerRy, innerRx, innerRy, material, verticalOffset = 0, survivingArc = SURVIVING_ARC, startAngleAtInnerRadius = survivingArc[0], omittedAxes = []) {
+  // The corridor paving follows the selected surviving arc and meets the
+  // matching wall footprint. Optional omitted axes leave a real opening in
+  // the floor bed where the storey below has no supporting cross-vault.
   const outerStart = THREE.MathUtils.degToRad(survivingArc[0]);
   const innerStart = THREE.MathUtils.degToRad(startAngleAtInnerRadius);
   const end = THREE.MathUtils.degToRad(survivingArc[1]);
-  const segments = 320;
-  const shape = new THREE.Shape();
-
-  for (let i = 0; i <= segments; i++) {
-    const a = outerStart + (end - outerStart) * i / segments;
-    const x = outerRx * Math.cos(a), z = outerRy * Math.sin(a);
-    if (i === 0) shape.moveTo(x, z); else shape.lineTo(x, z);
+  const omittedIntervals = omittedAxes
+    .map(axis => [Math.max(outerStart, axis - WALL_BAY_ANGLE / 2), Math.min(end, axis + WALL_BAY_ANGLE / 2)])
+    .filter(([a, b]) => b - a > 1e-7)
+    .sort((a, b) => a[0] - b[0]);
+  const keptIntervals = [];
+  let cursor = outerStart;
+  for (const [gapStart, gapEnd] of omittedIntervals) {
+    if (gapStart > cursor + 1e-7) keptIntervals.push([cursor, gapStart]);
+    cursor = Math.max(cursor, gapEnd);
   }
-  for (let i = segments; i >= 0; i--) {
-    const a = innerStart + (end - innerStart) * i / segments;
-    shape.lineTo(innerRx * Math.cos(a), innerRy * Math.sin(a));
-  }
-  shape.closePath();
+  if (cursor < end - 1e-7) keptIntervals.push([cursor, end]);
 
   const floorBottom = 0.72 + verticalOffset;
   const floorTop = 1.0 + verticalOffset;
-  const geometry = new THREE.ExtrudeGeometry(shape, {
-    depth: floorTop - floorBottom,
-    bevelEnabled: false,
-    curveSegments: segments,
-    steps: 1
-  });
-  // The plan outline is authored in world X/Z coordinates. A +90-degree
-  // rotation preserves its north/south orientation while turning extrusion
-  // depth into the vertical interval below the walking surface.
-  geometry.rotateX(Math.PI / 2);
+  const floorGroup = new THREE.Group();
+  floorGroup.name = name;
+  const totalArc = Math.max(1e-7, end - outerStart);
 
-  const floor = new THREE.Mesh(geometry, material);
-  floor.name = name;
-  floor.position.y = floorTop;
-  floor.castShadow = true;
-  floor.receiveShadow = true;
-  floor.userData = {
+  for (const [segmentStart, segmentEnd] of keptIntervals) {
+    const segmentInnerStart = innerStart + (segmentStart - outerStart);
+    const segmentInnerEnd = innerStart + (segmentEnd - outerStart);
+    const segmentCount = Math.max(2, Math.ceil(320 * (segmentEnd - segmentStart) / totalArc));
+    const shape = new THREE.Shape();
+    for (let i = 0; i <= segmentCount; i++) {
+      const a = segmentStart + (segmentEnd - segmentStart) * i / segmentCount;
+      const x = outerRx * Math.cos(a), z = outerRy * Math.sin(a);
+      if (i === 0) shape.moveTo(x, z); else shape.lineTo(x, z);
+    }
+    for (let i = segmentCount; i >= 0; i--) {
+      const a = segmentInnerStart + (segmentInnerEnd - segmentInnerStart) * i / segmentCount;
+      shape.lineTo(innerRx * Math.cos(a), innerRy * Math.sin(a));
+    }
+    shape.closePath();
+    const geometry = new THREE.ExtrudeGeometry(shape, {
+      depth: floorTop - floorBottom,
+      bevelEnabled: false,
+      curveSegments: segmentCount,
+      steps: 1
+    });
+    // Preserve the original world X/Z outline and vertical extrusion datum.
+    geometry.rotateX(Math.PI / 2);
+    const floor = new THREE.Mesh(geometry, material);
+    floor.position.y = floorTop;
+    floor.castShadow = true;
+    floor.receiveShadow = true;
+    floorGroup.add(floor);
+  }
+
+  floorGroup.userData = {
     type: "partial elliptical annular circulation floor",
-    construction: "continuous stone paving between adjacent wall faces on the selected surviving arc",
+    construction: omittedIntervals.length
+      ? "stone floor bed split around unsupported vault bays"
+      : "continuous stone paving between adjacent wall faces on the selected surviving arc",
     bottomY: floorBottom,
     topY: floorTop,
     survivingArcDegrees: survivingArc,
     startAngleAtInnerRadiusDegrees: startAngleAtInnerRadius,
+    omittedBayIntervalsDegrees: omittedIntervals.map(([a, b]) => [
+      THREE.MathUtils.radToDeg(a), THREE.MathUtils.radToDeg(b)
+    ]),
     collapsedArcDegrees: 360 - (survivingArc[1] - survivingArc[0])
   };
-  group.add(floor);
-  return floor;
+  group.add(floorGroup);
+  return floorGroup;
 }
-
 
 function getSingleUnsupportedThirdStoreyBayCoverage() {
   const isSameAxis = (a, b) =>
@@ -1022,7 +1042,8 @@ export function buildNorthernThirdStoreyPaving(parent, materials, receivingDatum
     "Middle wall | third-storey outer annular corridor | stone bed",
     outerWallRx - halfBearingDepth, outerWallRy - halfBearingDepth,
     rx + halfMiddleDepth, ry + halfMiddleDepth,
-    pavingMaterial, verticalOffset, SURVIVING_ARC
+    pavingMaterial, verticalOffset, SURVIVING_ARC, SURVIVING_ARC[0],
+    getSingleUnsupportedThirdStoreyBayCoverage().omittedAxes
   );
   buildAnnularStonePavers(
     parent,
@@ -1167,7 +1188,8 @@ export function buildIntermediateArcadeThirdStorey(parent, materials, receivingD
     "Middle wall | third-storey outer annular corridor | stone bed",
     outerWallRx - halfBearingDepth, outerWallRy - halfBearingDepth,
     rx + halfMiddleDepth, ry + halfMiddleDepth,
-    pavingMaterial
+    pavingMaterial, 0, SURVIVING_ARC, SURVIVING_ARC[0],
+    getSingleUnsupportedThirdStoreyBayCoverage().omittedAxes
   );
   buildAnnularStonePavers(
     level,
