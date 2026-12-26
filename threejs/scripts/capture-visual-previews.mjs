@@ -3032,11 +3032,15 @@ try {
       v.controls.enabled = false;
       v.renderer.shadowMap.enabled = true;
       v.camera.up.set(0, 1, 0);
-      v.camera.fov = 58;
-      v.camera.position.set(0, 150, -210);
-      v.controls.target.set(0, 1, -34);
+      // Frame the actual terminal patches, not the empty centre of the
+      // forecourt. The two patch clusters sit far apart along the broken
+      // southern arc, so use a closer elevated oblique view with enough
+      // horizontal coverage to retain both surviving wall ends.
+      v.camera.fov = 48;
+      v.camera.position.set(0, 112, -150);
+      v.controls.target.set(0, 0, -30);
       v.controls.update();
-      v.camera.lookAt(0, 1, -34);
+      v.camera.lookAt(0, 0, -30);
       v.camera.updateProjectionMatrix();
       v.controls.dispatchEvent({ type: "change" });
     });
@@ -3049,11 +3053,13 @@ try {
       v.renderer.shadowMap.enabled = false;
       v.groundMesh.visible = true;
       v.camera.up.set(0, 0, -1);
-      v.camera.fov = 68;
-      v.camera.position.set(0, 260, -34);
-      v.controls.target.set(0, 0, -34);
+      // Overhead acceptance view: keep the full left-to-right terminal
+      // footprint in frame while excluding most of the open forecourt.
+      v.camera.fov = 44;
+      v.camera.position.set(0, 205, -30.01);
+      v.controls.target.set(0, 0, -30);
       v.controls.update();
-      v.camera.lookAt(0, 0, -34);
+      v.camera.lookAt(0, 0, -30);
       v.camera.updateProjectionMatrix();
       v.controls.dispatchEvent({ type: "change" });
     });
