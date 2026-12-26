@@ -3,6 +3,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { buildInnerStructure } from "./inner-structure.js";
 import { buildRadialSupports } from "./radial-supports.js";
 import { buildSouthernInterior } from "./southern-interior.js";
+import { buildSouthernInterwallGroundRemnants } from "./southern-interwall-remnants.js";
 import { buildArenaSystem } from "./arena-system.js";
 import { buildInnerWallFoundation, createArchitecturalGreyMaterial } from "./inner-wall-foundation.js";
 import { OUTER_RECEIVING_DATUM, WALL_REGISTER } from "./wall-geometry-register.js";
@@ -1078,6 +1079,7 @@ async function site() {
   await yieldBuildStage("Building the middle circulation arcade…");
   }
   middleWall = buildIntermediateArcade(outerFacade, mats, OUTER_RECEIVING_DATUM);
+  buildSouthernInterwallGroundRemnants(architecture, mats, OUTER_RECEIVING_DATUM);
   await yieldBuildStage("Building upper northern circulation…");
   if (!quickCapture) {
     buildIntermediateArcadeSecondStorey(middleWall, mats, OUTER_RECEIVING_DATUM);
