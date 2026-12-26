@@ -57,10 +57,16 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
       (innerBoundaryRx + outerBoundaryRx) * 0.5 +
       (innerBoundaryRy + outerBoundaryRy) * 0.5
     ) * 0.5;
-    const targetBlockLength = 3.1;
+    const targetBlockLength = 2.4;
     const angularStep = targetBlockLength / meanRadius;
-    const segmentCount = Math.ceil((end - start) / angularStep);
-    const angularStepExact = (end - start) / segmentCount;
+    // The aerial references show a mostly open southern forecourt with only
+    // short surviving ground-level masonry runs near the ends of the lost
+    // ambulatory. Keep each run internally connected, but leave the centre
+    // of the collapse sector open instead of drawing two continuous rings.
+    const patchRanges = [
+      [start, start + THREE.MathUtils.degToRad(12)],
+      [end - THREE.MathUtils.degToRad(12), end]
+    ];
     const radialGapAtMid = Math.hypot(
       (outerBoundaryRx - innerBoundaryRx) * Math.cos((start + end) * 0.5),
       (outerBoundaryRy - innerBoundaryRy) * Math.sin((start + end) * 0.5)
@@ -68,14 +74,17 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
     const courseDepth = radialGapAtMid / 3;
     let stoneCount = 0;
 
-    // Three interlocking radial courses form one continuous patchwork.
-    // Half-block staggering prevents straight joints; slight overlap keeps
-    // the masonry physically connected while retaining visible broken joints.
-    for (let row = 0; row < 3; row += 1) {
-      const rowStagger = row % 2 === 0 ? 0 : angularStepExact * 0.48;
-      for (let column = -1; column <= segmentCount; column += 1) {
-        const angle = start + column * angularStepExact + rowStagger;
-        if (angle < start - angularStepExact * 0.55 || angle > end + angularStepExact * 0.55) continue;
+    // Each terminal patch is a connected, irregular group of three radial
+    // courses. Stagger the joints and vary block dimensions so the remains
+    // read as collapsed masonry, not a paved ambulatory or a regular ring.
+    for (const [patchStart, patchEnd] of patchRanges) {
+      const segmentCount = Math.ceil((patchEnd - patchStart) / angularStep);
+      const angularStepExact = (patchEnd - patchStart) / segmentCount;
+      for (let row = 0; row < 3; row += 1) {
+        const rowStagger = row % 2 === 0 ? 0 : angularStepExact * 0.48;
+        for (let column = -1; column <= segmentCount; column += 1) {
+          const angle = patchStart + column * angularStepExact + rowStagger;
+          if (angle < patchStart - angularStepExact * 0.55 || angle > patchEnd + angularStepExact * 0.55) continue;
 
         const clampedAngle = THREE.MathUtils.clamp(angle, start, end);
         const innerPoint = new THREE.Vector3(
@@ -97,11 +106,11 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
         );
         const localCourseDepth = radialGap / 3;
         const seed = seedOffset * 100000 + row * 10000 + column + 500;
-        const width = targetBlockLength * (1.12 + hash(seed, 13) * 0.18);
-        const depth = localCourseDepth + 0.30 + hash(seed, 14) * 0.18;
+        const width = targetBlockLength * (0.82 + hash(seed, 13) * 0.48);
+        const depth = localCourseDepth + 0.18 + hash(seed, 14) * 0.32;
         const height = 0.22 + hash(seed, 15) * 0.58;
         const alongOffset = (hash(seed, 16) - 0.5) * 0.22;
-        const radialOffset = row * localCourseDepth + localCourseDepth * 0.5 - 0.15;
+        const radialOffset = row * localCourseDepth + localCourseDepth * 0.5 - 0.12 + (hash(seed, 18) - 0.5) * 0.18;
 
         const geometry = new THREE.ExtrudeGeometry(makeBrokenFootprint(width, depth, seed), {
           depth: height,
@@ -116,6 +125,7 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
         stone.position.copy(innerPoint)
           .addScaledVector(tangent, alongOffset)
           .addScaledVector(outward, radialOffset);
+        stone.rotateY((hash(seed, 19) - 0.5) * 0.12);
         stone.position.y = 0.012 + hash(seed, 17) * 0.035;
         stone.name = "Southern connected ground masonry | " + label + " | course " + (row + 1) + " | block " + (column + 2);
         stone.castShadow = true;
@@ -143,7 +153,8 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
       radialCourses: 3,
       stoneCount,
       sectorDegrees: [195, 345],
-      construction: "one continuous connected run of irregular interlocking masonry blocks across the southern sector; staggered joints and uneven heights create a broken surface, not isolated islands, paving, a smooth strip or a rebuilt wall"
+      patchRangesDegrees: [[195, 207], [333, 345]],
+      construction: "two short connected terminal patches of irregular interlocking masonry blocks, with the central southern collapse forecourt left open; staggered joints and uneven heights create broken remains, not a continuous ring, paving or rebuilt wall"
     };
     remnants.add(corridor);
   }
@@ -172,8 +183,8 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
     sectorDegrees: [195, 345],
     corridorCount: 2,
     radialCourses: 3,
-    archaeologicalDistinction: "continuous connected patchwork of low ancient broken masonry blocks, distinct from modern forecourt paving and route markers",
-    referenceRule: "the blocks form continuous broken masonry patches in both gaps; do not split them into isolated rubble islands or reconstruct either lost ambulatory as a wall"
+    archaeologicalDistinction: "short connected patches of low ancient broken masonry blocks at the surviving ends of both lost inter-wall corridors, distinct from modern forecourt paving and route markers",
+    referenceRule: "keep each terminal patch internally connected and tied into the surviving wall footings, while leaving the central southern forecourt open; do not create continuous annular bands, isolated rubble piles or rebuilt walls"
   };
 
   parent.add(remnants);
