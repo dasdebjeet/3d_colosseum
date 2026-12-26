@@ -508,7 +508,7 @@ try {
       v.architecture.visible = true;
       v.seating.visible = false;
       v.structural.visible = false;
-      v.innerWall.visible = false;
+      v.innerWall.visible = true;
       v.outerFacade.visible = true;
       v.middleWall.visible = true;
       v.outerWall.visible = true;
@@ -3006,12 +3006,12 @@ try {
   }
 
   if (requestedGroups.includes("interwall-remnants")) {
-    // Isolate only the middle/outer wall remains and the ground-level patches
-    // spanning the collapsed southern corridor between them.
+    // Isolate both southern inter-wall corridors: inner-to-middle and
+    // middle-to-outer. Keep all three wall systems visible as their context.
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;
       const remnants = v.architecture.getObjectByName(
-        "Southern collapse | connected ground-level patches between middle and outer walls"
+        "Southern collapse | connected ground-level patches between inner, middle and outer walls"
       );
       v.architecture.visible = true;
       v.seating.visible = false;
@@ -3042,7 +3042,7 @@ try {
     });
     await desktop.waitForTimeout(450);
     await capture(desktop, "155-southern-interwall-ground-patches",
-      "Southern oblique close-up showing the low broken ground masonry bridging the surviving middle and outer wall ends");
+      "Southern oblique close-up showing sparse low broken masonry islands in both the inner-to-middle and middle-to-outer corridors");
 
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;
@@ -3059,7 +3059,7 @@ try {
     });
     await desktop.waitForTimeout(350);
     await capture(desktop, "156-southern-interwall-ground-patches-plan",
-      "Top-down isolated view of the southern ground patches between the middle and outer wall footprints");
+      "Top-down isolated view of the southern ground masonry islands in both inter-wall corridors");
   }
 
   if (requestedGroups.includes("three-wall-plan")) {
