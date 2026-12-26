@@ -3018,12 +3018,12 @@ try {
       v.structural.visible = false;
       v.innerWall.visible = false;
       v.outerFacade.visible = true;
-      v.groundMesh.visible = false;
+      v.groundMesh.visible = true;
       if (v.arena) v.arena.visible = false;
       if (v.podium) v.podium.visible = false;
       if (v.hypogeum) v.hypogeum.visible = false;
       for (const child of v.architecture.children) {
-        child.visible = child === v.outerFacade || child === remnants;
+        child.visible = child === v.outerFacade || child === remnants || child === v.groundMesh;
       }
       for (const child of v.outerFacade.children) {
         child.visible = child === v.middleWall || child === v.outerWall;
@@ -3047,6 +3047,7 @@ try {
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;
       v.renderer.shadowMap.enabled = false;
+      v.groundMesh.visible = true;
       v.camera.up.set(0, 0, -1);
       v.camera.fov = 42;
       v.camera.position.set(0, 260, -0.01);
