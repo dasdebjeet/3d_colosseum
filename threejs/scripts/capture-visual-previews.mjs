@@ -17,6 +17,7 @@ const requestedGroups = (process.env.CAPTURE_GROUPS || "reference-views")
 const captureGroups = {
   // Focused capture groups include a shared exterior view where applicable.
   "quick": ["01-exterior-front", "92-inner-middle-vault-oblique", "93-middle-outer-vault-oblique"],
+  "three-wall-plan": ["151-three-wall-plan"],
   "reference-views": ["146-reference-exterior-overview", "147-reference-high-angle-detail",
     "148-reference-interior-oblique", "149-reference-southern-terminal",
     "150-reference-southern-terminal-side"],
@@ -2953,6 +2954,42 @@ try {
 
   }
 
+  }
+
+  if (requestedGroups.includes("three-wall-plan")) {
+    // Combined top-down inspection of only the three concentric wall systems.
+    // Keep the inner receiving wall and the middle/outer arcades visible;
+    // hide ground, arena, seating, radial structure and every other assembly.
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.architecture.visible = true;
+      v.seating.visible = false;
+      v.structural.visible = false;
+      v.innerWall.visible = true;
+      v.outerFacade.visible = true;
+      v.groundMesh.visible = false;
+      if (v.arena) v.arena.visible = false;
+      if (v.podium) v.podium.visible = false;
+      if (v.hypogeum) v.hypogeum.visible = false;
+      for (const child of v.architecture.children) child.visible = child === v.outerFacade;
+      for (const child of v.outerFacade.children) child.visible =
+        child === v.middleWall || child === v.outerWall;
+      v.middleWall.visible = true;
+      v.outerWall.visible = true;
+      v.controls.enabled = false;
+      v.renderer.shadowMap.enabled = false;
+      v.camera.up.set(0, 0, -1);
+      v.camera.fov = 32;
+      v.camera.position.set(0, 430, 0.01);
+      v.controls.target.set(0, 0, 0);
+      v.controls.update();
+      v.camera.lookAt(0, 0, 0);
+      v.camera.updateProjectionMatrix();
+      v.controls.dispatchEvent({ type: "change" });
+    });
+    await desktop.waitForTimeout(450);
+    await capture(desktop, "151-three-wall-plan",
+      "Directly overhead plan showing only the inner, middle and outer wall systems; all ground, seating, arena and radial structure hidden");
   }
 
   const report = {
