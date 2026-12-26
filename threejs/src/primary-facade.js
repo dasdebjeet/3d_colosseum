@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { createArchitecturalGreyMaterial } from "./inner-wall-foundation.js";
 
 // Blender builder parity constants. Coordinates are mapped from Blender Z-up
 // to Three.js Y-up; plan coordinates remain X/Z.
@@ -181,6 +182,11 @@ function engagedColumn(group,name,center,tangent,normal,level,y0,height,mats){
 }
 
 export function buildPrimaryFacade(group, mats) {
+  // Match the continuous footing to the outer façade's dressed travertine:
+  // same pale-grey tone and seeded masonry grain/bump as its pier supports.
+  const outerFacadeBaseMaterial = createArchitecturalGreyMaterial(
+    mats.pale, 0x9da19d, 71, 0.052, 0.94
+  );
   const rx=99, rz=83, bays=80, levels=[0,12,24,36], heights=[12,12,12,12.5];
   for(let level=0;level<4;level++){
     const y0=levels[level], h=heights[level], y1=y0+h;
@@ -193,7 +199,7 @@ export function buildPrimaryFacade(group, mats) {
     // surviving northern outer façade. Individual pier plinths created
     // visible gaps and a scalloped/inconsistent outer edge in plan view.
     annularFloorSector(group,`L${level+1} | continuous north outer façade base`,
-      ex-2.9,ez-2.9,ex+2.9,ez+2.9,y0+.92,1.08,start,end,mats.pale,640);
+      ex-2.9,ez-2.9,ex+2.9,ez+2.9,y0+.92,1.08,start,end,outerFacadeBaseMaterial,640);
     const southBearingPoints=new Map();
     for(let i=0;i<bays;i++){
       const angle=2*Math.PI*(i+.5)/bays, deg=THREE.MathUtils.radToDeg(angle);
