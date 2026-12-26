@@ -18,6 +18,7 @@ const captureGroups = {
   // Focused capture groups include a shared exterior view where applicable.
   "quick": ["01-exterior-front", "92-inner-middle-vault-oblique", "93-middle-outer-vault-oblique"],
   "three-wall-plan": ["151-three-wall-plan"],
+  "broken-side-closeup": ["152-broken-side-wall-closeup"],
   "reference-views": ["146-reference-exterior-overview", "147-reference-high-angle-detail",
     "148-reference-interior-oblique", "149-reference-southern-terminal",
     "150-reference-southern-terminal-side"],
@@ -2994,6 +2995,44 @@ try {
     await desktop.waitForTimeout(450);
     await capture(desktop, "151-three-wall-plan",
       "Directly overhead plan showing only the inner, middle and outer wall systems; all ground, seating, arena and radial structure hidden");
+  }
+
+  if (requestedGroups.includes("broken-side-closeup")) {
+    // Reuse the three-wall plan visibility and lighting, rotate the plan
+    // orientation by 180 degrees, and frame the broken southern terminal.
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.architecture.visible = true;
+      v.seating.visible = false;
+      v.structural.visible = false;
+      v.innerWall.visible = true;
+      v.outerFacade.visible = true;
+      v.groundMesh.visible = false;
+      if (v.arena) v.arena.visible = false;
+      if (v.podium) v.podium.visible = false;
+      if (v.hypogeum) v.hypogeum.visible = false;
+      for (const child of v.architecture.children) child.visible = child === v.outerFacade;
+      for (const child of v.outerFacade.children) child.visible =
+        child === v.middleWall || child === v.outerWall;
+      v.middleWall.visible = true;
+      v.outerWall.visible = true;
+      v.controls.enabled = false;
+      v.renderer.shadowMap.enabled = false;
+      v.renderer.toneMappingExposure = 1.8;
+      // 180-degree plan rotation relative to capture 151.
+      v.camera.up.set(0, 0, 1);
+      v.camera.fov = 32;
+      v.camera.position.set(92, 260, -36.01);
+      v.camera.far = 2000;
+      v.controls.target.set(92, 0, -36);
+      v.controls.update();
+      v.camera.lookAt(92, 0, -36);
+      v.camera.updateProjectionMatrix();
+      v.controls.dispatchEvent({ type: "change" });
+    });
+    await desktop.waitForTimeout(450);
+    await capture(desktop, "152-broken-side-wall-closeup",
+      "180-degree rotated overhead close-up of the broken southern side wall, showing the inner, middle and outer wall systems only");
   }
 
   const report = {
