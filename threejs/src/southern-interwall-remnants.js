@@ -78,13 +78,21 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
     // masonry, but its perimeter and joints are deliberately irregular.
     // The short runs stop well before the centre of the southern forecourt.
     for (const [patchIndex, [patchStart, patchEnd]] of patchRanges.entries()) {
-      const segmentCount = Math.ceil((patchEnd - patchStart) / angularStep);
-      const angularStepExact = (patchEnd - patchStart) / segmentCount;
+      const patchCenter = (patchStart + patchEnd) * 0.5;
+      const patchHalfSpan = (patchEnd - patchStart) * 0.5;
       for (let row = 0; row < 3; row += 1) {
-        const rowStagger = (hash(seedOffset * 1000 + patchIndex * 10 + row, 31) - 0.5) * angularStepExact * 0.42;
+        // Taper the whole patch across the inner-to-outer span: narrow at the
+        // inner-wall footing, wider toward the outer-wall footing. This makes
+        // one large trapezoidal ground mass rather than three parallel strips.
+        const courseScale = [0.68, 0.84, 1.0][row];
+        const courseStart = patchCenter - patchHalfSpan * courseScale;
+        const courseEnd = patchCenter + patchHalfSpan * courseScale;
+        const segmentCount = Math.max(1, Math.ceil((courseEnd - courseStart) / angularStep));
+        const angularStepExact = (courseEnd - courseStart) / segmentCount;
+        const rowStagger = (hash(seedOffset * 1000 + patchIndex * 10 + row, 31) - 0.5) * angularStepExact * 0.30;
         for (let column = -1; column <= segmentCount; column += 1) {
-          const angle = patchStart + column * angularStepExact + rowStagger;
-          if (angle < patchStart - angularStepExact * 0.55 || angle > patchEnd + angularStepExact * 0.55) continue;
+          const angle = courseStart + column * angularStepExact + rowStagger;
+          if (angle < courseStart - angularStepExact * 0.55 || angle > courseEnd + angularStepExact * 0.55) continue;
 
         const clampedAngle = THREE.MathUtils.clamp(angle, start, end);
         const innerPoint = new THREE.Vector3(
@@ -159,7 +167,7 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
       stoneCount,
       sectorDegrees: [195, 345],
       patchRangesDegrees: [[195, 213], [327, 345]],
-      construction: "two broad connected terminal patches spanning inner-to-outer walls, composed of predominantly trapezoidal masonry blocks with staggered joints and uneven heights; central southern collapse forecourt remains open, with no continuous ring, paving or rebuilt wall"
+      construction: "two broad connected terminal patches with an overall trapezoidal footprint, narrow at the inner-wall footing and widening toward the outer-wall footing; individual trapezoidal masonry blocks have staggered joints and uneven heights; central southern collapse forecourt remains open, with no continuous ring, paving or rebuilt wall"
     };
     remnants.add(corridor);
   }
@@ -180,7 +188,7 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
     corridorCount: 1,
     radialCourses: 3,
     archaeologicalDistinction: "large connected trapezoidal ancient ground-masonry patches spanning from the inner wall to the outer wall at the surviving southern ends, across the middle-wall line, distinct from modern forecourt paving and route markers",
-    referenceRule: "each terminal patch must form one broad, continuous trapezoidal masonry mass spanning inner-to-outer wall; keep the central southern forecourt open and do not create continuous annular bands, isolated rubble piles or rebuilt walls"
+    referenceRule: "each terminal patch must form one broad, continuous trapezoidal masonry mass spanning inner-to-outer wall, narrowing at the inner-wall footing and widening toward the outer-wall footing; keep the central southern forecourt open and do not create continuous annular bands, isolated rubble piles or rebuilt walls"
   };
 
   parent.add(remnants);
