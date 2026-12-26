@@ -140,9 +140,7 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
           type: "individual fractured block within continuous connected masonry patch",
           corridor: label,
           radialCourse: row + 1,
-          connects: label === "inner-to-middle"
-            ? ["surviving inner-wall footing", "surviving middle-wall footing"]
-            : ["surviving middle-wall footing", "surviving outer-wall footing"],
+          connects: ["surviving inner-wall footing", "surviving outer-wall footing"],
           height,
           footprint: "four-sided trapezoidal masonry block with a narrower end and a wider end",
           radialDepth: depth,
@@ -161,37 +159,28 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
       stoneCount,
       sectorDegrees: [195, 345],
       patchRangesDegrees: [[195, 213], [327, 345]],
-      construction: "two extended connected terminal patches of predominantly trapezoidal masonry blocks, with narrower and wider ends, staggered joints and uneven heights; central southern collapse forecourt remains open, with no continuous ring, paving or rebuilt wall"
+      construction: "two broad connected terminal patches spanning inner-to-outer walls, composed of predominantly trapezoidal masonry blocks with staggered joints and uneven heights; central southern collapse forecourt remains open, with no continuous ring, paving or rebuilt wall"
     };
     remnants.add(corridor);
   }
 
   buildCorridor(
-    "inner-to-middle",
+    "inner-to-outer",
     innerRx + wallDepth / 2,
     innerRy + wallDepth / 2,
-    middleRx - wallDepth / 2,
-    middleRy - wallDepth / 2,
-    11
-  );
-
-  buildCorridor(
-    "middle-to-outer",
-    middleRx + wallDepth / 2,
-    middleRy + wallDepth / 2,
     outerRx - wallDepth / 2,
     outerRy - wallDepth / 2,
-    29
+    11
   );
 
   remnants.userData = {
     type: "southern continuous collapsed ground masonry",
-    location: "both southern inter-wall corridors: inner-to-middle and middle-to-outer",
+    location: "one broad southern ground-masonry patch spanning inner-to-outer walls across the middle-wall line",
     sectorDegrees: [195, 345],
-    corridorCount: 2,
+    corridorCount: 1,
     radialCourses: 3,
-    archaeologicalDistinction: "short connected patches of low trapezoidal ancient masonry blocks at the surviving ends of both lost inter-wall corridors, distinct from modern forecourt paving and route markers",
-    referenceRule: "keep each terminal patch internally connected and tied into the surviving wall footings, while leaving the central southern forecourt open; do not create continuous annular bands, isolated rubble piles or rebuilt walls"
+    archaeologicalDistinction: "large connected trapezoidal ancient ground-masonry patches spanning from the inner wall to the outer wall at the surviving southern ends, across the middle-wall line, distinct from modern forecourt paving and route markers",
+    referenceRule: "each terminal patch must form one broad, continuous trapezoidal masonry mass spanning inner-to-outer wall; keep the central southern forecourt open and do not create continuous annular bands, isolated rubble piles or rebuilt walls"
   };
 
   parent.add(remnants);
