@@ -91,19 +91,21 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
           innerBoundaryRx * Math.cos(clampedAngle), 0,
           innerBoundaryRy * Math.sin(clampedAngle)
         );
+        const outerPoint = new THREE.Vector3(
+          outerBoundaryRx * Math.cos(clampedAngle), 0,
+          outerBoundaryRy * Math.sin(clampedAngle)
+        );
+        // Measure and place each course along the actual inner-to-outer
+        // boundary chord, not the ellipse normal. This keeps the three
+        // overlapping courses tied to both surviving wall footings.
+        const outward = outerPoint.clone().sub(innerPoint).normalize();
         const tangent = new THREE.Vector3(
           -((innerBoundaryRx + outerBoundaryRx) * 0.5) * Math.sin(clampedAngle), 0,
           ((innerBoundaryRy + outerBoundaryRy) * 0.5) * Math.cos(clampedAngle)
-        ).normalize();
-        const outward = new THREE.Vector3(
-          Math.cos(clampedAngle) / ((innerBoundaryRx + outerBoundaryRx) * 0.5), 0,
-          Math.sin(clampedAngle) / ((innerBoundaryRy + outerBoundaryRy) * 0.5)
-        ).normalize();
-
-        const radialGap = Math.hypot(
-          (outerBoundaryRx - innerBoundaryRx) * Math.cos(clampedAngle),
-          (outerBoundaryRy - innerBoundaryRy) * Math.sin(clampedAngle)
         );
+        tangent.addScaledVector(outward, -tangent.dot(outward)).normalize();
+
+        const radialGap = outerPoint.distanceTo(innerPoint);
         const localCourseDepth = radialGap / 3;
         const seed = seedOffset * 100000 + patchIndex * 1000 + row * 10000 + column + 500;
         // Keep the narrow end wider than the angular placement interval so
@@ -111,10 +113,10 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
         const width = targetBlockLength * (1.60 + hash(seed, 13) * 0.12);
         // Extra radial overlap makes adjacent courses physically meet instead
         // of reading as three separate strips of neatly laid paving.
-        const depth = localCourseDepth + 0.38 + hash(seed, 14) * 0.48;
+        const depth = localCourseDepth + 0.28 + hash(seed, 14) * 0.18;
         const height = 0.28 + hash(seed, 15) * 0.78;
         const alongOffset = (hash(seed, 16) - 0.5) * 0.08;
-        const radialOffset = row * localCourseDepth + localCourseDepth * 0.5 - 0.19 + (hash(seed, 18) - 0.5) * 0.34;
+        const radialOffset = row * localCourseDepth + localCourseDepth * 0.5 + (hash(seed, 18) - 0.5) * 0.12;
 
         const geometry = new THREE.ExtrudeGeometry(makeBrokenFootprint(width, depth, seed), {
           depth: height,
