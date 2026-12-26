@@ -538,6 +538,8 @@ try {
       v.camera.lookAt(0, 14, 66);
       v.controls.update();
       v.camera.updateProjectionMatrix();
+      // Explicitly redraw even when OrbitControls sees no camera delta.
+      v.controls.dispatchEvent({ type: "change" });
     });
     await desktop.waitForTimeout(300);
     await capture(desktop, "159-reference-northern-interior",
@@ -554,7 +556,8 @@ try {
       // group, not the ordinary seating group. Hide that upper tier for this
       // diagnostic frame so the lower radial supports and vault junctions are
       // unobstructed; the full-scene north view above retains all architecture.
-      if (v.upperStoreys) v.upperStoreys.visible = false;
+      if (!v.upperStoreys) throw new Error("Upper-storey structural group is unavailable for north inspection");
+      v.upperStoreys.visible = false;
       v.outerFacade.visible = false;
       for (const group of [
         v.structuralVaults, v.radialSupports, v.southernInterior,
@@ -569,6 +572,9 @@ try {
       v.camera.lookAt(0, 14, 66);
       v.controls.update();
       v.camera.updateProjectionMatrix();
+      // Visibility changes do not emit OrbitControls events. Force the
+      // renderer to paint the isolated structural scene before screenshot.
+      v.controls.dispatchEvent({ type: "change" });
     });
     await desktop.waitForTimeout(300);
     await capture(desktop, "160-reference-northern-structure-only",
