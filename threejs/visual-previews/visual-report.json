@@ -1,6 +1,6 @@
 {
   "url": "http://127.0.0.1:4173/?visual-capture=1",
-  "capturedAt": "2026-12-26T16:43:41.358Z",
+  "capturedAt": "2026-12-26T16:52:49.561Z",
   "screenshots": [
     {
       "file": "146-reference-exterior-overview.png",
@@ -26,13 +26,24 @@
       "file": "150-reference-southern-terminal-side.png",
       "description": "Reference view 5: close side elevation isolating the middle and outer walls at the southern terminal",
       "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
+    },
+    {
+      "file": "155-southern-interwall-ground-patches.png",
+      "description": "Southern oblique close-up showing the low broken ground masonry bridging the surviving middle and outer wall ends",
+      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
+    },
+    {
+      "file": "156-southern-interwall-ground-patches-plan.png",
+      "description": "Top-down isolated view of the southern ground patches between the middle and outer wall footprints",
+      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
     }
   ],
   "errors": [],
   "requestedGroups": [
-    "reference-views"
+    "reference-views",
+    "interwall-remnants"
   ],
-  "expectedScreenshots": 5,
+  "expectedScreenshots": 7,
   "capture_complete": true,
   "visual_acceptance": "manual screenshot inspection required"
 }
