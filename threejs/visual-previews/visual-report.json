@@ -1,6 +1,6 @@
 {
   "url": "http://127.0.0.1:4173/?visual-capture=1",
-  "capturedAt": "2026-12-26T22:24:37.410Z",
+  "capturedAt": "2026-12-26T21:37:38.993Z",
   "screenshots": [
     {
       "file": "146-reference-exterior-overview.png",
@@ -18,16 +18,6 @@
       "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
     },
     {
-      "file": "159-reference-northern-interior.png",
-      "description": "Reference view 4: close oblique inspection of the complete northern interior and radial supports",
-      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
-    },
-    {
-      "file": "160-reference-northern-structure-only.png",
-      "description": "Reference view 5: northern annular walls, radial supports and vaults isolated from seating",
-      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
-    },
-    {
       "file": "149-reference-southern-terminal.png",
       "description": "Reference view 4: close-up of the isolated middle wall and southern terminal",
       "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
@@ -42,7 +32,7 @@
   "requestedGroups": [
     "reference-views"
   ],
-  "expectedScreenshots": 7,
+  "expectedScreenshots": 5,
   "capture_complete": true,
   "visual_acceptance": "manual screenshot inspection required"
 }
