@@ -3033,10 +3033,10 @@ try {
       v.renderer.shadowMap.enabled = true;
       v.camera.up.set(0, 1, 0);
       v.camera.fov = 34;
-      v.camera.position.set(55, 82, -150);
-      v.controls.target.set(0, 0, -88);
+      v.camera.position.set(55, 82, -92);
+      v.controls.target.set(0, 2, -26);
       v.controls.update();
-      v.camera.lookAt(0, 0, -88);
+      v.camera.lookAt(0, 2, -26);
       v.camera.updateProjectionMatrix();
       v.controls.dispatchEvent({ type: "change" });
     });
@@ -3059,7 +3059,7 @@ try {
     });
     await desktop.waitForTimeout(350);
     await capture(desktop, "156-southern-interwall-ground-patches-plan",
-      "Top-down view of the top-down close view of connected terminal masonry patches at the surviving southern wall ends");
+      "Top-down close view of connected terminal masonry patches at the surviving southern wall ends");
   }
 
   if (requestedGroups.includes("three-wall-plan")) {
