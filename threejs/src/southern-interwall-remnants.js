@@ -147,13 +147,13 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
         const baseSize = 2.55 + hash(seed, 23) * 0.22;
         const wallBaseLocations = [
           // The middle-wall square is centred on its curved wall line.
-          { label: "middle-wall", rx: middleRx, ry: middleRy },
-          // Keep the outer square fully inside the trapezoid, immediately
-          // inside the inner face of the outer wall rather than outside it.
-          { label: "outer-wall", rx: outerRx - wallDepth / 2 - baseSize / 2, ry: outerRy - wallDepth / 2 - baseSize / 2 }
+          { label: "middle-wall", rx: middleRx, ry: middleRy, inwardOffset: 0 },
+          // Offset the outer square inward along the true ellipse normal so
+          // it stays inside the trapezoid, not outside the outer wall.
+          { label: "outer-wall", rx: outerRx, ry: outerRy, inwardOffset: wallDepth / 2 + baseSize / 2 }
         ];
         for (const [baseIndex, wallBase] of wallBaseLocations.entries()) {
-          const basePoint = new THREE.Vector3(
+          const wallPoint = new THREE.Vector3(
             wallBase.rx * Math.cos(clampedAngle), 0,
             wallBase.ry * Math.sin(clampedAngle)
           );
@@ -161,8 +161,11 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
             -wallBase.rx * Math.sin(clampedAngle), 0,
             wallBase.ry * Math.cos(clampedAngle)
           ).normalize();
-          const baseOutward = outward.clone()
-            .addScaledVector(localTangent, -outward.dot(localTangent)).normalize();
+          const baseOutward = new THREE.Vector3(
+            Math.cos(clampedAngle) / wallBase.rx, 0,
+            Math.sin(clampedAngle) / wallBase.ry
+          ).normalize();
+          const basePoint = wallPoint.addScaledVector(baseOutward, -wallBase.inwardOffset);
           const localBaseQuaternion = new THREE.Quaternion().setFromRotationMatrix(
             new THREE.Matrix4().makeBasis(localTangent, baseOutward, up)
           );
@@ -181,7 +184,7 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
             wall: wallBase.label,
             followsWallOutline: true,
             supports: "large single trapezoidal ground-masonry unit",
-            footprint: "square, aligned to the local tangent of the wall ellipse"
+            footprint: "square, aligned to the local tangent and true normal of the wall ellipse"
           };
           corridor.add(base);
         }
