@@ -3032,9 +3032,9 @@ try {
       v.controls.enabled = false;
       v.renderer.shadowMap.enabled = true;
       v.camera.up.set(0, 1, 0);
-      v.camera.fov = 34;
-      v.camera.position.set(55, 82, -92);
-      v.controls.target.set(0, 2, -26);
+      v.camera.fov = 58;
+      v.camera.position.set(0, 150, -210);
+      v.controls.target.set(0, 1, -34);
       v.controls.update();
       v.camera.lookAt(0, 2, -26);
       v.camera.updateProjectionMatrix();
@@ -3049,8 +3049,8 @@ try {
       v.renderer.shadowMap.enabled = false;
       v.groundMesh.visible = true;
       v.camera.up.set(0, 0, -1);
-      v.camera.fov = 38;
-      v.camera.position.set(0, 260, -26);
+      v.camera.fov = 68;
+      v.camera.position.set(0, 260, -34);
       v.controls.target.set(0, 0, -26);
       v.controls.update();
       v.camera.lookAt(0, 0, -26);
