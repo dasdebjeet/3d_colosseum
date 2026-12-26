@@ -39,10 +39,17 @@ const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 1400);
 camera.position.set(0, 180, 440);
 const isMobileViewport = window.innerWidth < 700;
 const idlePixelRatio = isMobileViewport
-  ? Math.min(window.devicePixelRatio || 1, 1.15)
+  ? Math.min(window.devicePixelRatio || 1, 1.0)
   : Math.min(window.devicePixelRatio || 1, 1.8);
-const gesturePixelRatio = isMobileViewport ? 0.85 : Math.min(idlePixelRatio, 1.25);
-const renderer = new THREE.WebGLRenderer({ antialias: !visualCapture, powerPreference: "high-performance", preserveDrawingBuffer: true });
+const gesturePixelRatio = isMobileViewport ? 0.65 : Math.min(idlePixelRatio, 1.25);
+// Mobile GPUs pay a significant multisample cost on this dense architectural
+// scene. At phone pixel densities, a 1x framebuffer remains crisp while
+// avoiding the extra antialiasing pass; desktop and capture quality are unchanged.
+const renderer = new THREE.WebGLRenderer({
+  antialias: !visualCapture && !isMobileViewport,
+  powerPreference: "high-performance",
+  preserveDrawingBuffer: true
+});
 renderer.localClippingEnabled = true;
 renderer.setPixelRatio(visualCapture ? 1 : idlePixelRatio);
 renderer.shadowMap.enabled = !quickCapture;
@@ -62,7 +69,9 @@ viewport.appendChild(renderer.domElement);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = !visualCapture;
-controls.dampingFactor = 0.085;
+// A stronger damping factor lets touch-driven camera movement catch up sooner
+// on mobile GPUs without changing the desktop orbit feel.
+controls.dampingFactor = isMobileViewport ? 0.16 : 0.085;
 controls.target.set(0, 18, 0);
 controls.minDistance = 14;
 controls.maxDistance = 800;
@@ -84,7 +93,7 @@ scene.add(new THREE.HemisphereLight(0xf4e7cf, 0x4c4030, 2.0));
 const sun = new THREE.DirectionalLight(0xffe2b4, 3.1);
 sun.position.set(-150, 230, 120);
 sun.castShadow = !quickCapture;
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.set(isMobileViewport ? 1024 : 2048, isMobileViewport ? 1024 : 2048);
 sun.shadow.camera.left = -180; sun.shadow.camera.right = 180;
 sun.shadow.camera.top = 180; sun.shadow.camera.bottom = -180;
 scene.add(sun);
