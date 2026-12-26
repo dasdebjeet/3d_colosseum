@@ -4,7 +4,7 @@ import { buildInnerStructure } from "./inner-structure.js";
 import { buildRadialSupports } from "./radial-supports.js";
 import { buildSouthernInterior } from "./southern-interior.js";
 import { buildArenaSystem } from "./arena-system.js";
-import { buildInnerWallFoundation } from "./inner-wall-foundation.js";
+import { buildInnerWallFoundation, createArchitecturalGreyMaterial } from "./inner-wall-foundation.js";
 import { OUTER_RECEIVING_DATUM, WALL_REGISTER } from "./wall-geometry-register.js";
 import { buildIntermediateArcade, buildIntermediateArcadeSecondStorey, buildIntermediateArcadeThirdStorey, buildNorthernThirdStoreyPaving } from "./intermediate-arcade.js";
 import { buildFirstStoreyRadialVaultWebs } from "./first-storey-radial-vault-webs.js";
@@ -263,6 +263,11 @@ function annularWall(group, name, rx, ry, thickness, z0, z1, material, segments=
   return mesh;
 }
 function buildOuterWallBase(group, materials) {
+  // This is the live outer-wall footing builder. Give its annular wall a real
+  // masonry color/bump map; the custom annularWall geometry has UVs for the map.
+  const outerWallBaseMaterial = createArchitecturalGreyMaterial(
+    materials.pale, 0x9da19d, 71, 0.052, 0.94
+  );
   // Match the existing inner receiving-wall base: 3.0 m radial width,
   // 1.2 m height, and the same site datum. Keep a 15.0 m clear gap
   // between the two continuous elliptical bearing rings.
@@ -285,7 +290,7 @@ function buildOuterWallBase(group, materials) {
     baseWidth,
     baseBottom,
     baseTop,
-    materials.pale,
+    outerWallBaseMaterial,
     640
   );
   base.userData = {
