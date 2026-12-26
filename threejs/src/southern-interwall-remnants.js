@@ -10,6 +10,8 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
   remnants.name = "Southern collapse | continuous broken ground masonry between inner, middle and outer walls";
 
   const wallDepth = 2.8;
+  // Match the bottom and top of the continuous wall bearing course exactly.
+  const wallBaseBottomY = -0.2;
   const innerRx = receivingDatum.rx + 1.5;
   const innerRy = receivingDatum.ry + 1.5;
   const middleRx = receivingDatum.rx + 10.5;
@@ -125,7 +127,8 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
         const stone = new THREE.Mesh(geometry, palette[stoneCount % palette.length]);
         stone.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(tangent, localOutward, up));
         stone.position.copy(localOrigin);
-        stone.position.y = 0.012 + hash(seed, 17) * 0.035;
+        // No random lift: the trapezoid starts at the wall-foundation bottom datum.
+        stone.position.y = wallBaseBottomY;
         stone.name = "Southern large trapezoidal ground masonry | " + label + " | unit " + (column + 1);
         stone.castShadow = true;
         stone.receiveShadow = true;
