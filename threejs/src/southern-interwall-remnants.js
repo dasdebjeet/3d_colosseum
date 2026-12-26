@@ -62,15 +62,15 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
       (innerBoundaryRx + outerBoundaryRx) * 0.5 +
       (innerBoundaryRy + outerBoundaryRy) * 0.5
     ) * 0.5;
-    const targetBlockLength = 2.4;
+    const targetBlockLength = 2.8;
     const angularStep = targetBlockLength / meanRadius;
     // The aerial references show a mostly open southern forecourt with only
     // short surviving ground-level masonry runs near the ends of the lost
     // ambulatory. Keep each run internally connected, but leave the centre
     // of the collapse sector open instead of drawing two continuous rings.
     const patchRanges = [
-      [start, start + THREE.MathUtils.degToRad(9)],
-      [end - THREE.MathUtils.degToRad(9), end]
+      [start, start + THREE.MathUtils.degToRad(18)],
+      [end - THREE.MathUtils.degToRad(18), end]
     ];
     let stoneCount = 0;
 
@@ -110,10 +110,10 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
         const seed = seedOffset * 100000 + patchIndex * 1000 + row * 10000 + column + 500;
         // Keep the narrow end wider than the angular placement interval so
         // neighbouring trapezoids overlap and the patch reads as connected masonry.
-        const width = targetBlockLength * (1.60 + hash(seed, 13) * 0.12);
+        const width = targetBlockLength * (1.72 + hash(seed, 13) * 0.12);
         // Extra radial overlap makes adjacent courses physically meet instead
         // of reading as three separate strips of neatly laid paving.
-        const depth = localCourseDepth + 0.28 + hash(seed, 14) * 0.18;
+        const depth = localCourseDepth + 0.34 + hash(seed, 14) * 0.20;
         const height = 0.28 + hash(seed, 15) * 0.78;
         const alongOffset = (hash(seed, 16) - 0.5) * 0.08;
         const radialOffset = row * localCourseDepth + localCourseDepth * 0.5 + (hash(seed, 18) - 0.5) * 0.12;
@@ -160,8 +160,8 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
       radialCourses: 3,
       stoneCount,
       sectorDegrees: [195, 345],
-      patchRangesDegrees: [[195, 204], [336, 345]],
-      construction: "two short connected terminal patches of predominantly trapezoidal masonry blocks, with narrower and wider ends, staggered joints and uneven heights; central southern collapse forecourt remains open, with no continuous ring, paving or rebuilt wall"
+      patchRangesDegrees: [[195, 213], [327, 345]],
+      construction: "two extended connected terminal patches of predominantly trapezoidal masonry blocks, with narrower and wider ends, staggered joints and uneven heights; central southern collapse forecourt remains open, with no continuous ring, paving or rebuilt wall"
     };
     remnants.add(corridor);
   }
