@@ -25,7 +25,7 @@ const captureGroups = {
   "southern-terminal-side": ["150-reference-southern-terminal-side"],
   "integration": ["01-exterior-front", "02-section-cut", "03-section-oblique"],
   "inner-wall": ["153-southern-inner-wall-remnants", "154-southern-inner-wall-remnants-plan"],
-  "interwall-remnants": ["155-southern-interwall-ground-patches", "156-southern-interwall-ground-patches-plan"],
+  "interwall-remnants": ["155-southern-interwall-ground-patches-west", "156-southern-interwall-ground-patches-west-plan", "157-southern-interwall-ground-patches-east", "158-southern-interwall-ground-patches-east-plan"],
   "arena": ["27-hypogeum-plan", "28-hypogeum-side-section", "29-hypogeum-oblique",
     "30-arena-hypogeum-section", "31-arena-interior-view", "32-arena-interior-top",
     "33-arena-interior-side-section", "34-arena-axial-access-plan", "35-arena-ambulatory-cutaway"],
@@ -3006,8 +3006,9 @@ try {
   }
 
   if (requestedGroups.includes("interwall-remnants")) {
-    // Isolate both southern inter-wall corridors: inner-to-middle and
-    // middle-to-outer. Keep all three wall systems visible as their context.
+    // The terminal patches are on opposite sides of the southern arc. A
+    // single wide camera centred between them made both patches too small
+    // to inspect, so capture each terminal independently.
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;
       const remnants = v.architecture.getObjectByName(
@@ -3032,40 +3033,65 @@ try {
       v.controls.enabled = false;
       v.renderer.shadowMap.enabled = true;
       v.camera.up.set(0, 1, 0);
-      // Frame the actual terminal patches, not the empty centre of the
-      // forecourt. The two patch clusters sit far apart along the broken
-      // southern arc, so use a closer elevated oblique view with enough
-      // horizontal coverage to retain both surviving wall ends.
-      v.camera.fov = 48;
-      v.camera.position.set(0, 112, -150);
-      v.controls.target.set(0, 0, -30);
+      v.camera.fov = 38;
+      v.camera.position.set(-92, 65, -115);
+      v.controls.target.set(-92, 0, -30);
       v.controls.update();
-      v.camera.lookAt(0, 0, -30);
+      v.camera.lookAt(-92, 0, -30);
       v.camera.updateProjectionMatrix();
       v.controls.dispatchEvent({ type: "change" });
     });
     await desktop.waitForTimeout(450);
-    await capture(desktop, "155-southern-interwall-ground-patches",
-      "Southern oblique close-up showing close view of the connected terminal masonry patches beside the surviving southern wall ends in both inter-wall corridors");
+    await capture(desktop, "155-southern-interwall-ground-patches-west",
+      "Oblique close-up of the western southern terminal, showing both inter-wall ground masonry patches against the surviving wall footings");
 
     await desktop.evaluate(() => {
       const v = window.__colosseumVisualCapture;
       v.renderer.shadowMap.enabled = false;
-      v.groundMesh.visible = true;
       v.camera.up.set(0, 0, -1);
-      // Overhead acceptance view: keep the full left-to-right terminal
-      // footprint in frame while excluding most of the open forecourt.
-      v.camera.fov = 44;
-      v.camera.position.set(0, 205, -30.01);
-      v.controls.target.set(0, 0, -30);
+      v.camera.fov = 36;
+      v.camera.position.set(-92, 70, -30.01);
+      v.controls.target.set(-92, 0, -30);
       v.controls.update();
-      v.camera.lookAt(0, 0, -30);
+      v.camera.lookAt(-92, 0, -30);
       v.camera.updateProjectionMatrix();
       v.controls.dispatchEvent({ type: "change" });
     });
     await desktop.waitForTimeout(350);
-    await capture(desktop, "156-southern-interwall-ground-patches-plan",
-      "Top-down close view of connected terminal masonry patches at the surviving southern wall ends");
+    await capture(desktop, "156-southern-interwall-ground-patches-west-plan",
+      "Overhead close-up of the western southern terminal, showing the connected inner-to-middle and middle-to-outer ground masonry patches");
+
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.renderer.shadowMap.enabled = true;
+      v.camera.up.set(0, 1, 0);
+      v.camera.fov = 38;
+      v.camera.position.set(92, 65, -115);
+      v.controls.target.set(92, 0, -30);
+      v.controls.update();
+      v.camera.lookAt(92, 0, -30);
+      v.camera.updateProjectionMatrix();
+      v.controls.dispatchEvent({ type: "change" });
+    });
+    await desktop.waitForTimeout(450);
+    await capture(desktop, "157-southern-interwall-ground-patches-east",
+      "Oblique close-up of the eastern southern terminal, showing both inter-wall ground masonry patches against the surviving wall footings");
+
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.renderer.shadowMap.enabled = false;
+      v.camera.up.set(0, 0, -1);
+      v.camera.fov = 36;
+      v.camera.position.set(92, 70, -30.01);
+      v.controls.target.set(92, 0, -30);
+      v.controls.update();
+      v.camera.lookAt(92, 0, -30);
+      v.camera.updateProjectionMatrix();
+      v.controls.dispatchEvent({ type: "change" });
+    });
+    await desktop.waitForTimeout(350);
+    await capture(desktop, "158-southern-interwall-ground-patches-east-plan",
+      "Overhead close-up of the eastern southern terminal, showing the connected inner-to-middle and middle-to-outer ground masonry patches");
   }
 
   if (requestedGroups.includes("three-wall-plan")) {
