@@ -226,6 +226,11 @@ function getOuterPassageVaultCoverage(vaultStorey) {
     regularAxes: new Set(northernAxes
       .filter(axis => !omittedAxes.some(omitted => isSameAxis(axis, omitted)))
       .map(axis => Math.round(axis / WALL_BAY_ANGLE))),
+    // Preserve the exact one-bay no-vault intervals as well as the axis set.
+    // The floor's three-block bond is offset from the 4.5-degree wall grid;
+    // checking only a rounded tile-centre index can leave a boundary tile
+    // behind in an omitted bay.
+    omittedAxes,
     wideAxes: []
   };
 }
@@ -282,6 +287,11 @@ function buildAnnularStonePavers(group, name, innerRx, innerRy, outerRx, outerRy
         const a1 = bayStart + (bayEnd - bayStart) * (block + 1) / angularSubdivisions;
         const angle = (a0 + a1) * 0.5;
         if (vaultCoverage) {
+          const belongsToOmittedBay = (vaultCoverage.omittedAxes || []).some(axis =>
+            Math.abs(Math.atan2(Math.sin(angle - axis), Math.cos(angle - axis))) <=
+              WALL_BAY_ANGLE * 0.5 + 1e-6
+          );
+          if (belongsToOmittedBay) continue;
           const bayIndex = Math.round(angle / WALL_BAY_ANGLE);
           const hasRegularVault = vaultCoverage.regularAxes.has(
             THREE.MathUtils.euclideanModulo(bayIndex, WALL_REGISTER.bays)
