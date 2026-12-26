@@ -467,7 +467,17 @@ function buildVaultTier(group,tier,mats){
           const p=surfacePoint(u,t);
           const du=surfacePoint(Math.min(1,u+.001),t).sub(surfacePoint(Math.max(0,u-.001),t));
           const dt=surfacePoint(u,Math.min(1,t+.001)).sub(surfacePoint(u,Math.max(0,t-.001)));
-          const normal=du.cross(dt).normalize();
+          // The max-envelope groin surface has degenerate derivatives at
+          // its springing corners. Guard the raw cross product before
+          // normalizing so zero/invalid normals cannot collapse the shell
+          // thickness or create spikes at the vault bearings.
+          const normal=du.cross(dt);
+          if(!Number.isFinite(normal.x)||!Number.isFinite(normal.y)||
+            !Number.isFinite(normal.z)||normal.lengthSq()<1e-8){
+            normal.set(0,1,0);
+          }else{
+            normal.normalize();
+          }
           if(normal.y<0)normal.negate();
           p.addScaledVector(normal,layer===0?.36:-.36);
           vertices.push(p.x,p.y,p.z);
