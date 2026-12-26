@@ -55,23 +55,10 @@ function buildCaveaRadialMasonry(group,material){
    const inSouthernSector=angle>THREE.MathUtils.degToRad(195)&&angle<THREE.MathUtils.degToRad(345);
    if(inSouthernSector&&(register===0||register===2))continue;
    // Keep the fourth radial partition register through the southern
-   // collapse sector: Reference 23 shows the inner radial bay system
-   // surviving even where the outer perimeter arcade is lost.
-   // Use the exact row-dependent collapse envelope and wear variation used
-   // by the seating courses. A partition is omitted if any row it supports
-   // is absent at this angle.
-   let collapsed=false;
-   for(let row=firstRow;row<=lastRow;row++){
-    const damageT=row/Math.max(1,ROWS-1);
-    const wear=2.6*Math.sin(row*1.71)+1.4*Math.sin(row*.63+1.2);
-    const collapseStart=THREE.MathUtils.degToRad(195);
-    const collapseEnd=THREE.MathUtils.degToRad(345);
-    // Reference 23 shows the radial bay system continuing through the
-    // southern half. The perimeter arcade is absent there, but the inner
-    // radial partitions remain exposed as the primary structural fabric.
-    if(false && angle>collapseStart&&angle<collapseEnd){collapsed=true;break;}
-   }
-   if(collapsed)continue;
+   // collapse sector: the outer perimeter arcade is absent there, but the
+   // inner radial bay system remains as exposed structural fabric. The
+   // first and third registers were already filtered above; no further
+   // row-by-row collapse test applies to the retained registers.
    // The lowest cavea register opens into the fourteen hypogeum routes.
    // Each portal is aligned to the inner elliptical face of the radial
    // masonry (46 x 30 m); upper registers remain continuous to carry seating.
