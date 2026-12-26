@@ -594,6 +594,10 @@ function buildLevel5Portico(group,mats){
     const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.56,.68,shaftHeight,16,1,false,0,Math.PI),mats.tufa);
     shaft.name=`Level 5 portico | outward-facing half-round pier ${i+1} | flat back embedded in masonry`;
     shaft.position.set(p.x,baseY+.38+shaftHeight/2,p.z);
+    // Rotate each half-round shaft so its flat back faces radially inward,
+    // matching the plinth and capital instead of leaving every cut face
+    // parallel to the global X/Z axes around the northern portico.
+    shaft.rotation.y=-angle;
     shaft.castShadow=true;shaft.receiveShadow=true;group.add(shaft);
     const capital=new THREE.Mesh(new THREE.BoxGeometry(1.62,.42,1.62),mats.pale);
     capital.name=`Level 5 portico | column capital ${i+1}`;
