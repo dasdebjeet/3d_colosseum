@@ -29,8 +29,12 @@ function yaw(a) {
   return Math.atan2(-OUTER_RECEIVING_DATUM.ry * Math.cos(a), -OUTER_RECEIVING_DATUM.rx * Math.sin(a));
 }
 function southLoss(a) {
+  // This wall is built directly in project coordinates and is not a child
+  // of the 180°-rotated outerFacade group. WALL_REGISTER's 15°–165° loss
+  // interval is a source-coordinate interval for those rotated wall builders;
+  // using it here removed the two northern secondary vomitorium portals.
   const d = (THREE.MathUtils.radToDeg(a) % 360 + 360) % 360;
-  return d > WALL_REGISTER.southernLossStartDeg && d < WALL_REGISTER.southernLossEndDeg;
+  return d > 195 && d < 345;
 }
 const openings = [
   ...MAIN_STAIRS.map(angle => ({ angle, width: MAIN_CLEAR_WIDTH })),
