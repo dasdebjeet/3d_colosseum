@@ -58,8 +58,9 @@ function southernBay(i, level) {
 // Carry the northern bearing course 15 degrees into each side junction.
 // The overlap meets the first/last southern remnant footings at 195/345
 // degrees, while the central southern collapse sector remains open.
-// The intact north piers and annular walls are already built by
-// inner-structure.js; this module must not duplicate those load-bearing parts.
+// The intact north bearing piers are built by inner-structure.js.
+// This module supplies the registered annular wall infill that its
+// annularWall() helper deliberately leaves open for the north sector.
 const NORTH_BASE_START = DEG(-15);
 const NORTH_BASE_END = DEG(195);
 const NORTH_START = DEG(15);
