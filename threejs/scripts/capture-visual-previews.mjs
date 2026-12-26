@@ -3016,7 +3016,7 @@ try {
       v.architecture.visible = true;
       v.seating.visible = false;
       v.structural.visible = false;
-      v.innerWall.visible = false;
+      v.innerWall.visible = true;
       v.outerFacade.visible = true;
       v.groundMesh.visible = true;
       if (v.arena) v.arena.visible = false;
