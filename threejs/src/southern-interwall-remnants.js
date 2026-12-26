@@ -31,7 +31,7 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
   const end = THREE.MathUtils.degToRad(345);
   const averageRadius = (middleRx + outerRx + middleRy + outerRy) / 4;
   const sectorLength = (end - start) * averageRadius;
-  const patchCount = 15;
+  const patchCount = 24;
   const up = new THREE.Vector3(0, 1, 0);
 
   const hash = (index, salt = 0) => {
@@ -63,18 +63,18 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
       (outerInnerRy - middleOuterRy) * Math.sin(centreAngle)
     );
     const rowDepth = radialGap / 3 + 0.12;
-    const patchWidth = 14.8 + hash(patchIndex, 1) * 3.0;
-    const stoneWidth = patchWidth / 3 + 0.18;
+    const patchWidth = 8.6 + hash(patchIndex, 1) * 2.0;
+    const stoneWidth = patchWidth / 4 + 0.16;
 
     // Three shallow radial courses, each made from three offset stones.
     // Their small overlaps keep the broken patch connected to both surviving
     // wall footprints while leaving visible joints between individual blocks.
     for (let row = 0; row < 3; row += 1) {
-      for (let column = 0; column < 3; column += 1) {
-        const stoneIndex = patchIndex * 9 + row * 3 + column;
-        const height = 0.24 + hash(stoneIndex, 2) * 0.44;
+      for (let column = 0; column < 4; column += 1) {
+        const stoneIndex = patchIndex * 12 + row * 4 + column;
+        const height = 0.32 + hash(stoneIndex, 2) * 0.48;
         const tangentOffset =
-          (column - 1) * patchWidth * 0.315 +
+          (column - 1.5) * patchWidth * 0.245 +
           (hash(stoneIndex, 3) - 0.5) * 0.72 +
           (hash(patchIndex, 14) - 0.5) * 0.42 +
           (row % 2 === 0 ? -0.12 : 0.12);
@@ -104,7 +104,7 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
           .addScaledVector(tangent, tangentOffset)
           .addScaledVector(outward, row * (radialGap / 3) - 0.06);
         stone.position.y = 0.015 + hash(stoneIndex, 13) * 0.025;
-        stone.name = "Southern ground remnant | patch " + (patchIndex + 1) + " | stone " + (row * 3 + column + 1);
+        stone.name = "Southern ground remnant | patch " + (patchIndex + 1) + " | stone " + (row * 4 + column + 1);
         stone.castShadow = true;
         stone.receiveShadow = true;
         stone.userData = {
@@ -125,7 +125,7 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
     location: "southern corridor between the middle and outer wall footprints",
     sectorDegrees: [195, 345],
     patchCount,
-    construction: "15 broad, irregularly overlapping low rubble patches made from individual fractured stones; the connected broken mass bridges the surviving middle- and outer-wall footprints with uneven fractured edges; no standing wall arc reconstructed"
+    construction: "24 connected irregular ground patches built from smaller fractured masonry blocks; each patch spans the gap between the surviving middle- and outer-wall footprints; varied stone joints and broken crowns keep the remains from reading as paving or a standing wall"
   };
   parent.add(remnants);
   return remnants;
