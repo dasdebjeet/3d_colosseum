@@ -223,7 +223,7 @@ function ellipseFrame(rx, ry, angle) {
 }
 
 function buildSouthernGroundWallRemnants(group, materials, rx, ry) {
-  // southern ground-level broken masonry remnant: low broken masonry projects from the OUTER face of the inner-wall
+  // southern ground-level broken masonry remnant: strengthen the attached, fractured wall patches on the OUTER face of the inner-wall
   // foundation. This is confined to the southern collapse sector.
   const start = THREE.MathUtils.degToRad(195);
   const end = THREE.MathUtils.degToRad(345);
@@ -247,14 +247,14 @@ function buildSouthernGroundWallRemnants(group, materials, rx, ry) {
     if (Math.abs(entranceDelta) < THREE.MathUtils.degToRad(9.5)) continue;
 
     // Uneven breaks separate short connected runs rather than a complete ring.
-    if (bay % 13 === 5 || bay % 17 === 9) continue;
+    if (bay % 9 === 3 || bay % 9 === 4) continue;
 
     const frame = ellipseFrame(rx, ry, angle);
     const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
     const baySpan = tangentRadius * bayAngle;
     const width = baySpan * (1.04 + variation(bay, 3) * 0.08);
-    const depth = 0.88 + variation(bay, 2) * 0.62;
-    const height = 1.18 + variation(bay, 1) * 0.88;
+    const depth = 1.35 + variation(bay, 2) * 0.80;
+    const height = 1.48 + variation(bay, 1) * 1.02;
 
     // Extruded, uneven wall crown: the top steps and fractures instead of
     // reading as a row of identical rectangular blocks.
