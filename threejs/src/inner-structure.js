@@ -26,7 +26,7 @@ const SOUTHERN_COLLAPSE=[THREE.MathUtils.degToRad(195),THREE.MathUtils.degToRad(
 // The two continuous attic end triangles are at inner-wall bays 24 and 32.
 // Remove only the intervening Ring 3 arcade span (bays 25–31), leaving
 // both triangular end walls and every neighbouring ring bay intact.
-const SOUTHERN_TRIANGLE_OPENING=[THREE.MathUtils.degToRad(112.5),THREE.MathUtils.degToRad(139.5)];
+const NORTHERN_TRIANGLE_OPENING=[THREE.MathUtils.degToRad(112.5),THREE.MathUtils.degToRad(139.5)];
 function isAngleInSector(angle,sector){
   const a=(angle%(Math.PI*2)+Math.PI*2)%(Math.PI*2);
   return a>=sector[0]&&a<=sector[1];
@@ -256,7 +256,7 @@ function buildArcadeStory(group,level,offsetY,mats){
   const row=level*12, [rx,ry]=ringRadii(row);
   // Clear every annular level across the southern sector for a clean rebuild.
   const openSector=SOUTHERN_COLLAPSE;
-  const removeRing3FrontSpan=level===3&&offsetY<.01?[SOUTHERN_TRIANGLE_OPENING]:[];
+  const removeRing3FrontSpan=level===3&&offsetY<.01?[NORTHERN_TRIANGLE_OPENING]:[];
   // Each arcade storey is tied to its own 12-row structural datum.
   // Keep the independent stacked-story offset separate and apply it once.
   const storeyBase=(level-1)*12*RISE+offsetY;
