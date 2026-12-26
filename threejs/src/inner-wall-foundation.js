@@ -2067,7 +2067,10 @@ function buildThirdStoreyBay(group, materials, rx, ry, bay, options = {}) {
 
 function buildInnerWallAttic(group, materials, rx, ry) {
   // Keep the seven-bay third-storey break open on the north side.
-  const northernOpeningStart = 65;
+  // Match the north-facing Ring 3 opening at 112.5°–139.5° (bays 25–31).
+  // Bay 65–71 lies on the negative-Z southern side and displaced the two
+  // triangular end walls away from the receiving opening they must frame.
+  const northernOpeningStart = 25;
   const northernOpeningBayCount = 7;
   const omittedNorthernOpeningBays = new Set(
     Array.from({ length: northernOpeningBayCount }, (_, index) => northernOpeningStart + index)
