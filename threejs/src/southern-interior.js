@@ -64,13 +64,18 @@ const NORTH_BASE_START = DEG(-15);
 const NORTH_BASE_END = DEG(195);
 const NORTH_START = DEG(15);
 const NORTH_END = DEG(165);
+const NORTHERN_RING3_OPENING = [DEG(112.5), DEG(139.5)];
 
 function northernBay(i, level) {
   const center = (i + .5) * BAY_STEP;
   if (center < NORTH_START || center > NORTH_END) return null;
-  // The north is the intact side: retain every registered wall bay and
-  // leave only the measured stair/vomitorium throats open. Randomly dropping
-  // bays here produced isolated holes in an otherwise continuous bearing ring.
+  // Ring 3 deliberately omits the seven-bay northern opening framed by the
+  // two attic end triangles. Match inner-structure.js exactly; otherwise
+  // this infill closes the opening that the annular arcade leaves clear.
+  if (level === 3 && center >= NORTHERN_RING3_OPENING[0] &&
+    center <= NORTHERN_RING3_OPENING[1]) return null;
+  // The north is the intact side: retain every other registered wall bay and
+  // leave only the measured stair/vomitorium throats open.
   const n = noise(i, level, 1);
   const a0 = center - BAY_STEP * (.5 - .08 * noise(i, level, 2));
   const a1 = center + BAY_STEP * (.5 - .10 * noise(i, level, 3));
