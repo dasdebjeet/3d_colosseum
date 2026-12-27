@@ -16,9 +16,14 @@ export function buildNorthernUpperDeckPlatform(parent, materials, receivingDatum
   const outerWallFace = outerWallCentre - WALL_REGISTER.wallDepth / 2;
   const roomDepth = 9.0 - WALL_REGISTER.wallDepth;
   const roomInnerFace = outerWallFace - roomDepth;
+  // Keep a narrow open reveal between the room floor and the corbel-supported
+  // deck. The two floor systems previously met on the same edge/elevation,
+  // making their paving read as one overlapping surface in the top view.
+  const roomFloorClearance = 0.45;
+  const deckRoomEdge = roomInnerFace - roomFloorClearance;
   const innerWallCentre = receivingDatum.rx + 1.5;
   const innerWallOuterFace = innerWallCentre + WALL_REGISTER.wallDepth / 2;
-  const radialDepth = roomInnerFace - innerWallOuterFace;
+  const radialDepth = deckRoomEdge - innerWallOuterFace;
   if (!(radialDepth > 1)) throw new Error("Upper-deck platform has an invalid radial span");
 
   const firstEdge = (FIRST_NORTH_BAY - 0.5) * WALL_BAY_ANGLE;
@@ -33,7 +38,7 @@ export function buildNorthernUpperDeckPlatform(parent, materials, receivingDatum
   const segments = BAY_COUNT * 24;
   for (let i = 0; i <= segments; i++) {
     const a = firstEdge + span * i / segments;
-    const p = point(roomInnerFace, radialY(roomInnerFace), a);
+    const p = point(deckRoomEdge, radialY(deckRoomEdge), a);
     if (i === 0) slabShape.moveTo(p.x, p.z); else slabShape.lineTo(p.x, p.z);
   }
   for (let i = segments; i >= 0; i--) {
@@ -53,13 +58,13 @@ export function buildNorthernUpperDeckPlatform(parent, materials, receivingDatum
   slab.position.y = FLOOR_TOP_Y;
   slab.castShadow = true;
   slab.receiveShadow = true;
-  slab.userData = { construction: "closed solid annular-sector stone slab", thickness: SLAB_THICKNESS, topY: FLOOR_TOP_Y, joinsRoomOneFloor: true };
+  slab.userData = { construction: "closed solid annular-sector stone slab", thickness: SLAB_THICKNESS, topY: FLOOR_TOP_Y, joinsRoomOneFloor: false, roomFloorClearance };
   group.add(slab);
 
   const ribMaterial = materials.tufa.clone();
   ribMaterial.color.set(0x99958b);
   ribMaterial.roughness = 0.98;
-  const innerRx = innerWallOuterFace + 0.12, outerRx = roomInnerFace - 0.12;
+  const innerRx = innerWallOuterFace + 0.12, outerRx = deckRoomEdge - 0.12;
   const innerRy = radialY(innerRx), outerRy = radialY(outerRx);
   const ribCount = BAY_COUNT + 1;
   for (let i = 0; i < ribCount; i++) {
@@ -146,9 +151,9 @@ export function buildNorthernUpperDeckPlatform(parent, materials, receivingDatum
   group.add(pavers);
 
   group.userData = {
-    system: "northern corbel-supported upper-level stone platform",
+    system: "northern corbel-supported upper-level stone platform with a clear reveal beside the rooms",
     floorDatum: FLOOR_TOP_Y, slabThickness: SLAB_THICKNESS,
-    innerBearingRadius: innerWallOuterFace, roomJunctionRadius: roomInnerFace,
+    innerBearingRadius: innerWallOuterFace, roomJunctionRadius: roomInnerFace, roomFloorClearance, deckOuterEdgeRadius: deckRoomEdge,
     radialSpan: radialDepth, baySpan: BAY_COUNT, radialRibs: ribCount,
     corbelCoursesPerBearing: 3, stoneFinish: "staggered ashlar blocks",
     southernGeometryChanged: false
