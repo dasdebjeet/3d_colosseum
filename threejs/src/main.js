@@ -86,15 +86,15 @@ controls.maxPolarAngle = Math.PI * 0.49;
 // reallocating the WebGL drawing buffer and changing apparent model sharpness
 // during OrbitControls gestures.
 
-scene.add(new THREE.HemisphereLight(0xf7ead4, 0x565044, 1.75));
-const sun = new THREE.DirectionalLight(0xffe4bf, 3.35);
+scene.add(new THREE.HemisphereLight(0xe2e5df, 0x454b43, 1.65));
+const sun = new THREE.DirectionalLight(0xfff0dc, 3.05);
 sun.position.set(-150, 230, 120);
 sun.castShadow = !quickCapture;
 sun.shadow.mapSize.set(isMobileViewport ? 1024 : 2048, isMobileViewport ? 1024 : 2048);
 sun.shadow.camera.left = -180; sun.shadow.camera.right = 180;
 sun.shadow.camera.top = 180; sun.shadow.camera.bottom = -180;
 scene.add(sun);
-const fill = new THREE.DirectionalLight(0xb7c8db, 0.85);
+const fill = new THREE.DirectionalLight(0xaab7ad, 0.95);
 fill.position.set(140, 90, -160); scene.add(fill);
 
 const architecture = new THREE.Group(); architecture.name = "Colosseum architecture";
@@ -1206,7 +1206,10 @@ scene.traverse(object => {
 // Dark remains the default; white mode uses a cool neutral studio background and
 // lighter stone values so the architecture stays legible on phone screens.
 const themePalettes = {
-  dark: { background:"#282c2b", ground:0x817b65, travertine:0xcbb995, pale:0xe0cfad, tufa:0x9b896f, concrete:0x897b67, brick:0xa75f43, wood:0x74543a, sand:0xc5a36b, dark:0x342b23 },
+  // Cinematic archaeological: neutral limestone, desaturated olive-grey,
+  // restrained bronze masonry and deep charcoal recesses. Avoid a uniformly
+  // yellow/golden wash while retaining warm sunlight on the stone.
+  dark: { background:"#252a28", ground:0x696e60, travertine:0xb9b9aa, pale:0xd0cec0, tufa:0x85877d, concrete:0x686c64, brick:0x8a6554, wood:0x51463a, sand:0xb5a27f, dark:0x292b28 },
   light:{ background:"#e8e1d5", ground:0xb8ad96, travertine:0xd8c6a4, pale:0xeadcc1, tufa:0xb09c80, concrete:0xa0927d, brick:0xb86e50, wood:0x896746, sand:0xd1b37e, dark:0x62584d }
 };
 function applyTheme(theme) {
