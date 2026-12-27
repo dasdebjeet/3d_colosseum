@@ -173,6 +173,19 @@ document.querySelectorAll("[data-compass-direction]").forEach(button => {
   });
 });
 controls.enableDamping = !visualCapture;
+controls.autoRotate = false; // Enabled after the loading veil is removed.
+controls.autoRotateSpeed = 1.0; // A calm, one-minute cinematic orbit.
+const autoRotateButton = document.querySelector("#toggle-auto-rotate");
+function setAutoRotate(enabled){
+  controls.autoRotate = Boolean(enabled) && !visualCapture;
+  autoRotateButton.setAttribute("aria-pressed",String(Boolean(enabled)));
+  autoRotateButton.setAttribute("aria-label",enabled?"Turn auto-rotate off":"Turn auto-rotate on");
+  autoRotateButton.title=enabled?"Auto-rotate on":"Auto-rotate off";
+  if(!visualCapture)requestRender();
+}
+autoRotateButton.addEventListener("click",()=>{
+  setAutoRotate(!controls.autoRotate);
+});
 // A stronger damping factor lets touch-driven camera movement catch up sooner
 // on mobile GPUs without changing the desktop orbit feel.
 controls.dampingFactor = isMobileViewport ? 0.10 : 0.075;
@@ -1483,8 +1496,8 @@ function timePlaybackTick(timestamp){
   applyTimeOfDay(playbackMinutes,refreshShadows);
   timePlaybackFrame=requestAnimationFrame(timePlaybackTick);
 }
-playbackButton.addEventListener("click",()=>{
-  if(timePlaybackFrame){stopTimePlayback();requestRender();return;}
+function startTimePlayback(){
+  if(timePlaybackFrame||visualCapture)return;
   playbackButton.setAttribute("aria-pressed","true");
   playbackButton.setAttribute("aria-label","Pause time of day");
   playbackButton.title="Pause time of day";
@@ -1492,6 +1505,10 @@ playbackButton.addEventListener("click",()=>{
   playbackMinutes=Number(dayTimeInput.value);
   lastShadowRefresh=0;
   timePlaybackFrame=requestAnimationFrame(timePlaybackTick);
+}
+playbackButton.addEventListener("click",()=>{
+  if(timePlaybackFrame){stopTimePlayback();requestRender();return;}
+  startTimePlayback();
 });
 dayTimeInput.addEventListener("input",()=>{
   if(timePlaybackFrame)stopTimePlayback();
@@ -1668,6 +1685,8 @@ function renderFrame() {
       "Pixel ratio: " + renderer.getPixelRatio().toFixed(2)
     ].join("\\n");
   }
+  // Auto-rotation keeps the demand-driven renderer active only while requested.
+  if (controls.autoRotate) renderFrameId = requestAnimationFrame(renderFrame);
 }
 
 function requestRender() {
@@ -1723,6 +1742,9 @@ if(visualCapture){
   controls.addEventListener("end", () => {
     requestRender();
   });
+  // Start both ambient presentation motions only after the scene is ready.
+  setAutoRotate(true);
+  startTimePlayback();
   // Scene visibility, section, theme, and toolbar actions all mutate the scene
   // from UI events. Delegate invalidation rather than adding render calls to
   // every existing button handler.
