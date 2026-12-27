@@ -136,11 +136,14 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #fff;
 .compass-face:before{content:"";position:absolute;inset:6px;border:1px solid rgba(255,255,255,.22);border-radius:50%;pointer-events:none}
 .compass-face{pointer-events:auto}
 .compass-cardinal{
-  position:absolute;z-index:5;display:grid;place-items:center;width:15px;height:15px;
-  padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;
-  font:800 7px/1 "Manrope",sans-serif;color:rgba(255,255,255,.94);
-  text-shadow:0 1px 4px rgba(5,14,18,.65);touch-action:manipulation;
-  transition:background .15s ease,color .15s ease,transform .15s ease;
+  position:absolute;z-index:5;display:grid;place-items:center;
+  box-sizing:border-box;width:17px;height:17px;min-width:17px;min-height:17px;
+  max-width:17px;max-height:17px;aspect-ratio:1;padding:0!important;margin:0;
+  border:0;border-radius:50%;background:transparent;cursor:pointer;
+  font:800 8px/17px "Manrope",sans-serif;color:rgba(255,255,255,.94);
+  text-align:center;white-space:nowrap;text-shadow:0 1px 4px rgba(5,14,18,.65);
+  touch-action:manipulation;transform-origin:center;
+  transition:background .15s ease,color .15s ease;
 }
 .compass-cardinal:hover,.compass-cardinal:focus-visible{
   outline:none;background:rgba(255,255,255,.22);color:#fff;
