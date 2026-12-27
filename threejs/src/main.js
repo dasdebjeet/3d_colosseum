@@ -84,8 +84,58 @@ function updateCompassHeading() {
   const degrees = (Math.round((heading + 360) % 360) + 360) % 360;
   document.querySelector("#orientation-compass")?.setAttribute("aria-label", `Camera heading ${degrees} degrees; arrow shows viewing direction`);
 }
-controls.addEventListener("change", updateCompassHeading);
+let lastOrbitShadowRefresh = 0;
+controls.addEventListener("change", () => {
+  updateCompassHeading();
+  // The sun's shadow map is cached for performance. Invalidate it as the
+  // camera orbits so the full directional shadow projection stays current
+  // throughout rotation, with a 20 Hz cap to protect mobile frame time.
+  const now = performance.now();
+  if (renderer.shadowMap.enabled && now - lastOrbitShadowRefresh >= 50) {
+    renderer.shadowMap.needsUpdate = true;
+    lastOrbitShadowRefresh = now;
+  }
+});
 updateCompassHeading();
+
+// Cardinal compass controls move the camera to a true N/S/E/W viewpoint
+// around the current orbit target while preserving distance and elevation.
+let compassTurnFrame = 0;
+function rotateCameraToCardinal(direction) {
+  if (compassTurnFrame) cancelAnimationFrame(compassTurnFrame);
+  const start = camera.position.clone();
+  const offset = start.clone().sub(controls.target);
+  const horizontalDistance = Math.max(controls.minDistance, Math.hypot(offset.x, offset.z));
+  const destination = controls.target.clone().add(new THREE.Vector3(
+    direction.x * horizontalDistance,
+    offset.y,
+    direction.z * horizontalDistance
+  ));
+  const began = performance.now();
+  const duration = 420;
+  function animateCompassTurn(now) {
+    const t = THREE.MathUtils.clamp((now - began) / duration, 0, 1);
+    const eased = t * t * (3 - 2 * t);
+    camera.position.lerpVectors(start, destination, eased);
+    camera.lookAt(controls.target);
+    controls.update();
+    if (t < 1) compassTurnFrame = requestAnimationFrame(animateCompassTurn);
+    else compassTurnFrame = 0;
+  }
+  compassTurnFrame = requestAnimationFrame(animateCompassTurn);
+}
+document.querySelectorAll("[data-compass-direction]").forEach(button => {
+  button.addEventListener("click", () => {
+    const directions = {
+      N: new THREE.Vector3(0, 0, 1),
+      S: new THREE.Vector3(0, 0, -1),
+      E: new THREE.Vector3(1, 0, 0),
+      W: new THREE.Vector3(-1, 0, 0)
+    };
+    const direction = directions[button.dataset.compassDirection];
+    if (direction) rotateCameraToCardinal(direction);
+  });
+});
 controls.enableDamping = !visualCapture;
 // A stronger damping factor lets touch-driven camera movement catch up sooner
 // on mobile GPUs without changing the desktop orbit feel.
