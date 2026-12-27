@@ -1612,6 +1612,11 @@ function initializeLiquidGlassUI() {
       reveal: "fade"
     });
     if (sceneCanvas) liquidGL.registerDynamic(sceneCanvas);
+    // liquidGL paints its shared lens canvas above the page. It is visual-only:
+    // let pointer and touch events pass through to the actual dock controls.
+    document.querySelectorAll("canvas").forEach(canvas => {
+      if (canvas !== sceneCanvas) canvas.style.pointerEvents = "none";
+    });
     window.__colosseumLiquidGlassUI = lens;
   } catch (error) {
     console.warn("liquidGL could not initialise; using the lightweight CSS glass fallback.", error);
