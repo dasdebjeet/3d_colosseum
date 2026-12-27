@@ -187,7 +187,7 @@ function addOuterFirstStoreyTerminalTriangle(wall, materials, rx, ry, storey = 1
   flatGeometry.computeBoundingSphere();
 
   const material = createArchitecturalGreyMaterial(
-    materials.tufa, 0x9b8b72, 241, 0.078, 0.995
+    materials.tufa, 0x99958b, 241, 0.078, 0.995
   );
   material.side = THREE.DoubleSide;
   const triangle = new THREE.Mesh(flatGeometry, material);
@@ -433,10 +433,10 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
   // The attic uses the same architectural-grey family as the lower outer
   // arcade, but retains a clear hierarchy of dressed trim, ashlar fields and
   // darker reveals. Fine stone grain and bump relief keep the finish tactile.
-  const stone = createArchitecturalGreyMaterial(materials.pale, 0xd5c29f, 171, 0.046, 0.94);
-  const wall = createArchitecturalGreyMaterial(materials.travertine, 0xc4ad86, 183, 0.060, 0.97);
-  const trim = createArchitecturalGreyMaterial(materials.pale, 0xe0cda8, 195, 0.050, 0.95);
-  const corniceMaterial = createArchitecturalGreyMaterial(materials.pale, 0xd1bd98, 207, 0.045, 0.95);
+  const stone = createArchitecturalGreyMaterial(materials.pale, 0xd6d2c8, 171, 0.046, 0.94);
+  const wall = createArchitecturalGreyMaterial(materials.travertine, 0xc5c1b7, 183, 0.060, 0.97);
+  const trim = createArchitecturalGreyMaterial(materials.pale, 0xe2ded5, 195, 0.050, 0.95);
+  const corniceMaterial = createArchitecturalGreyMaterial(materials.pale, 0xd0ccc2, 207, 0.045, 0.95);
   const recess = new THREE.MeshStandardMaterial({ color: 0x40372b, roughness: 1 });
 
   const makeFrame = angle => {
@@ -720,7 +720,7 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
     // Fine recessed ashlar joints break the attic's broad wall fields into
     // readable masonry courses. Bed joints remain clear of the window reveals;
     // staggered perpends stay outside each opening.
-    const jointMaterial = createArchitecturalGreyMaterial(materials.tufa, 0x82735d, 219 + i, 0.022, 1);
+    const jointMaterial = createArchitecturalGreyMaterial(materials.tufa, 0x817d73, 219 + i, 0.022, 1);
     // Fine recessed joints stay close to the stone family, but their darker
     // value and physical recess make every ashlar course legible.
     const faceZ = -depth / 2 - 0.018;
@@ -1038,7 +1038,7 @@ export function buildOuterFacadeFourthStorey(parent, materials, receivingDatum) 
 
   // Small, irregularly spaced clamp-extraction scars in the exposed
   // travertine faces. These are shallow dark pockmarks, not through-holes.
-  const scarMaterial = new THREE.MeshStandardMaterial({ color: 0x6c5b43, roughness: 1 });
+  const scarMaterial = new THREE.MeshStandardMaterial({ color: 0x625e55, roughness: 1 });
   for (let i = 0; i < moduleAngles.length; i++) {
     const angle = moduleAngles[i];
     const frame = makeFrame(angle);
@@ -1150,7 +1150,7 @@ function addSouthernOuterTriangleJunctionClosure(group, materials, rx, rz, start
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
   geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
   geometry.setIndex(indices); geometry.computeVertexNormals();
-  const material = createArchitecturalGreyMaterial(materials.travertine, 0xb7a27e, 241, 0.055, 0.98);
+  const material = createArchitecturalGreyMaterial(materials.travertine, 0xbab6ac, 241, 0.055, 0.98);
   material.side = THREE.DoubleSide;
   const closure = new THREE.Mesh(geometry, material);
   closure.name = "Outer wall | triangular-return exact two-face terminal junction closure";
@@ -1182,7 +1182,7 @@ function buildSouthernOuterTriangleReturn(parent, materials, receivingDatum) {
   const meanRadius = (rx + rz) / 2;
   const endAngle = startAngle + fullExtension / meanRadius;
   const sampleCount = 128;
-  const masonry = createArchitecturalGreyMaterial(materials.travertine, 0xb7a27e, 241, 0.055, 0.98);
+  const masonry = createArchitecturalGreyMaterial(materials.travertine, 0xbab6ac, 241, 0.055, 0.98);
 
   const radialPoint = (angle, offset, y) => {
     const normal = new THREE.Vector3(Math.cos(angle) / rx, 0, Math.sin(angle) / rz).normalize();
