@@ -3300,8 +3300,8 @@ try {
         if (object.isMesh && object.name.includes("roof slab")) object.visible = false;
       });
       v.architecture.updateMatrixWorld(true);
-      const bounds = new window.THREE.Box3().setFromObject(roomOne);
-      const centre = bounds.getCenter(new window.THREE.Vector3());
+      const bounds = new v.THREE.Box3().setFromObject(roomOne);
+      const centre = bounds.getCenter(new v.THREE.Vector3());
       const floorY = roomOne.userData.floorDatum ?? 25;
       v.camera.up.set(0, 0, -1);
       v.camera.fov = 42;
@@ -3326,8 +3326,8 @@ try {
         if (object.isMesh && object.name.includes("roof slab")) object.visible = false;
       });
       v.architecture.updateMatrixWorld(true);
-      const bounds = new window.THREE.Box3().setFromObject(roomTwo);
-      const centre = bounds.getCenter(new window.THREE.Vector3());
+      const bounds = new v.THREE.Box3().setFromObject(roomTwo);
+      const centre = bounds.getCenter(new v.THREE.Vector3());
       const floorY = 37;
       v.camera.up.set(0, 0, -1);
       v.camera.fov = 36;
