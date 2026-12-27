@@ -54,8 +54,10 @@ export function batchStaticMasonryMeshes(roots) {
       if (!BATCHABLE_STATIC_TYPES.has(type) || object.visible === false) return;
       if (!object.material || Array.isArray(object.material) || object.material.visible === false) return;
       if (object.children.length || object.isSkinnedMesh || object.morphTargetInfluences) return;
-      if (object.customDepthMaterial || object.customDistanceMaterial ||
-          object.onBeforeRender || object.onAfterRender) return;
+      // Object3D supplies default no-op render hooks, so testing these
+      // properties for truthiness would reject every ordinary Mesh.
+      // These two masonry categories have no custom per-object render hooks.
+      if (object.customDepthMaterial || object.customDistanceMaterial) return;
       if (Object.values(object.geometry.morphAttributes || {}).some(attributes => attributes?.length)) return;
       if (Object.values(object.geometry.attributes).some(attribute => attribute.isInterleavedBufferAttribute)) return;
       if (!object.geometry.getAttribute("position") || !isFullGeometryDrawRange(object.geometry)) return;
