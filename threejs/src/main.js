@@ -1484,17 +1484,6 @@ if (captureParams.has("perf")) {
   viewport.appendChild(perfHud);
 }
 
-const orientationCompass = document.querySelector("#orientation-compass .compass-needle");
-function updateOrientationCompass() {
-  if (!orientationCompass) return;
-  const dx = camera.position.x - controls.target.x;
-  const dz = camera.position.z - controls.target.z;
-  const heading = Math.atan2(dx, dz);
-  orientationCompass.style.transform = `rotate(${-THREE.MathUtils.radToDeg(heading)}deg)`;
-}
-controls.addEventListener("change", updateOrientationCompass);
-updateOrientationCompass();
-
 function renderFrame() {
   renderFrameId = 0;
   const startedAt = performance.now();
