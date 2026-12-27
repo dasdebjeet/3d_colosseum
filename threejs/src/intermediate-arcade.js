@@ -1093,6 +1093,13 @@ export function buildNorthernThirdStoreyPaving(parent, materials, receivingDatum
     innerWallRx + halfBearingDepth, innerWallRy + halfBearingDepth,
     pavingMaterial, verticalOffset, innerCorridorArc, innerWallTerminalAngle
   );
+  buildAnnularStonePavers(
+    parent,
+    "Middle wall | third-storey inner corridor | staggered ashlar floor tiles",
+    innerWallRx + halfBearingDepth, innerWallRy + halfBearingDepth,
+    rx - halfMiddleDepth, ry - halfMiddleDepth,
+    pavingMaterial, verticalOffset, innerCorridorArc, innerWallTerminalAngle
+  );
   // The north-side upper rooms occupy the former third-storey outer
   // corridor footprint. Do not generate a second annular floor or paving
   // band beneath/alongside those rooms: it creates overlapping coplanar
