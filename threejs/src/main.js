@@ -1234,10 +1234,11 @@ scene.traverse(object => {
 // Dark remains the default; white mode uses a cool neutral studio background and
 // lighter stone values so the architecture stays legible on phone screens.
 const themePalettes = {
-  // Stable neutral stone identity in both viewer themes. The daily sky and
-  // physically coloured sunlight provide the changing atmosphere, not a global tint.
-  dark: { background:"#aebbc1", ground:0x777873, travertine:0xc2c2bd, pale:0xd5d5d0, tufa:0x92938f, concrete:0x81837f, brick:0x927a72, wood:0x625a53, sand:0xb4ad9c, dark:0x393a39 },
-  light:{ background:"#e3e5e4", ground:0x858681, travertine:0xcacac4, pale:0xdededa, tufa:0x9a9b96, concrete:0x898b86, brick:0x9b8179, wood:0x6d625a, sand:0xbdb5a4, dark:0x494a48 }
+  // Natural Roman mineral colours: warm ivory travertine, cream limestone,
+  // taupe-grey tufa, muted terracotta brick and earthy timber. Colourful but
+  // never mustard-yellow or monochrome.
+  dark: { background:"#aebbc1", ground:0x777267, travertine:0xcbbda8, pale:0xe1d4bf, tufa:0x958a7b, concrete:0x82796e, brick:0xa77b65, wood:0x665044, sand:0xc3ad86, dark:0x393632 },
+  light:{ background:"#e3e5e4", ground:0x858075, travertine:0xd5c7b2, pale:0xe9ddca, tufa:0xa09586, concrete:0x8e857a, brick:0xb28770, wood:0x766052, sand:0xcfb991, dark:0x49443e }
 };
 // Many architectural builders create their own material instances from the
 // shared palette. Keep their original colours so both themes can be switched
@@ -1254,12 +1255,12 @@ function applyTheme(theme) {
     for (const [material, originalColor] of themedMaterials) {
       if (paletteMaterials.has(material)) continue;
       material.color.copy(originalColor);
-      // Gently reduce excessive saturation in builder-owned stone colours.
-      // This retains material-to-material variation while removing the yellow
-      // cast that made the monument read as uniformly sulphur-stained.
+      // Preserve natural mineral hues authored by each builder. Strong global
+      // desaturation made the entire monument read as black-and-white.
+      // Trim only artificial excess while keeping travertine, tufa and brick distinct.
       const hsl = {};
       material.color.getHSL(hsl);
-      material.color.setHSL(hsl.h, hsl.s * 0.42, hsl.l);
+      material.color.setHSL(hsl.h, Math.min(0.82, hsl.s * 0.88), hsl.l);
     }
   }
   const toggle = document.querySelector("#toggle-theme");
