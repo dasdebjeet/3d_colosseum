@@ -508,8 +508,10 @@ export function buildNorthernRoomOne(parent, materials, receivingDatum) {
     brickMaterial.roughness = 0.96;
     const bricks = new THREE.InstancedMesh(brickGeometry, brickMaterial, 13 * 18 * 18);
     bricks.name = "Room 1 | opus spicatum brick wearing course";
-    bricks.castShadow = true;
-    bricks.receiveShadow = true;
+    // Keep the tightly packed floor pavers out of the shadow pass. Their
+    // shallow joints provide the relief; self-shadowing only adds blotches.
+    bricks.castShadow = false;
+    bricks.receiveShadow = false;
     bricks.instanceMatrix.setUsage(THREE.StaticDrawUsage);
     const dummy = new THREE.Object3D();
     const tones = [0x9da8aa, 0xb7bbb5, 0x89999e, 0xc6c4ba, 0xaab1b0];
