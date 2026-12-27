@@ -3387,12 +3387,14 @@ try {
       v.controls.enabled = false;
       v.camera.up.set(0, 1, 0);
       v.camera.fov = 58;
-      // Stand inside the northern arena-side inter-wall bay and look toward
-      // the deck's underside and the inner-wall bearing line.
-      v.camera.position.set(0, 22.5, 54);
-      v.controls.target.set(0, 24.8, 82);
+      // Place the camera directly below the platform's central radial span.
+      // Looking upward reveals the slab, full-depth ribs and both corbel lines;
+      // a horizontal view is occluded by the inner-wall arcade.
+      v.camera.position.set(0, 22.0, 58);
+      v.controls.target.set(0, 25.1, 58);
+      v.camera.up.set(0, 0, -1);
       v.controls.update();
-      v.camera.lookAt(0, 24.8, 82);
+      v.camera.lookAt(0, 25.1, 58);
       v.camera.updateProjectionMatrix();
       v.controls.dispatchEvent({ type: "change" });
     });
