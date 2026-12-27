@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import liquidGL from "liquid-gl";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { buildInnerStructure } from "./inner-structure.js";
 import { buildRadialSupports } from "./radial-supports.js";
@@ -1582,6 +1583,39 @@ if(visualCapture){
   renderer.domElement.addEventListener("pointerdown", requestRender, { passive: true });
   requestRender();
 }
+
+// One restrained liquidGL lens for the complete bottom control dock.
+// Keep the scene canvas registered as dynamic content so the glass refracts the
+// live Colosseum view rather than a stale page snapshot.
+function initializeLiquidGlassDock() {
+  const dock = document.querySelector(".bottom-dock");
+  const sceneCanvas = viewport.querySelector("canvas");
+  if (!dock || typeof liquidGL !== "function") return;
+  try {
+    const lens = liquidGL({
+      engine: "auto",
+      target: ".bottom-dock",
+      snapshot: "#viewer",
+      resolution: isMobileViewport ? 0.85 : 1.15,
+      refraction: 0.014,
+      aberration: 0,
+      bevelDepth: 0.11,
+      bevelWidth: 0.16,
+      frost: 0.35,
+      shadow: true,
+      specular: false,
+      tilt: false,
+      interaction: "none",
+      tint: "rgba(205, 226, 235, 0.10)",
+      reveal: "fade"
+    });
+    if (sceneCanvas) liquidGL.registerDynamic(sceneCanvas);
+    window.__colosseumLiquidGlassDock = lens;
+  } catch (error) {
+    console.warn("liquidGL could not initialise; retaining the CSS glass fallback.", error);
+  }
+}
+initializeLiquidGlassDock();
 
 // Preview rebuild trigger: geometry unchanged.
 
