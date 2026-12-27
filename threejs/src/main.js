@@ -1265,15 +1265,9 @@ function applyTheme(theme) {
       if (hsl.s < 0.12) material.color.lerp(new THREE.Color(activeTheme === "light" ? 0xc7d1d5 : 0xb8c5cb), 0.075);
     }
   }
-  const toggle = document.querySelector("#toggle-theme");
-  toggle.textContent = activeTheme === "dark" ? "☼ White theme" : "☾ Dark theme";
-  toggle.setAttribute("aria-pressed", String(activeTheme === "light"));
-  toggle.setAttribute("aria-label", activeTheme === "dark" ? "Switch to white theme" : "Switch to dark theme");
   // Do not render here: applyTheme("dark") runs before the scene bounds and
   // capture setup are normalised. The first frame is rendered after setup.
 }
-const themeToggle = document.querySelector("#toggle-theme");
-themeToggle.addEventListener("click", () => applyTheme(activeTheme === "dark" ? "light" : "dark"));
 applyTheme("dark");
 
 // Declare the demand-render scheduler before the initial time-of-day update
@@ -1281,8 +1275,7 @@ applyTheme("dark");
 let renderFrameId = 0;
 const dayTimeInput=document.querySelector("#day-time");
 const dayTimeLabel=document.querySelector("#day-time-label");
-const dayCycleButton=document.querySelector("#toggle-day-cycle");
-let dayCycleFrame=0,dayCycleStart=0,dayCycleStartMinute=510,lastAnimatedShadowRefresh=0;
+
 const formatClock=n=>String(Math.floor(n/60)%24).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
 function applyTimeOfDay(minutes,refreshShadows=true){
   const minuteOfDay=((Math.round(minutes)%1440)+1440)%1440,hour=minuteOfDay/60;
@@ -1310,19 +1303,7 @@ function applyTimeOfDay(minutes,refreshShadows=true){
   if(refreshShadows&&renderer.shadowMap.enabled)renderer.shadowMap.needsUpdate=true;
   requestRender();
 }
-function stopDayCycle(){if(dayCycleFrame)cancelAnimationFrame(dayCycleFrame);dayCycleFrame=0;dayCycleButton.textContent="Play day cycle";dayCycleButton.setAttribute("aria-pressed","false");}
-function animateDayCycle(now){
-  const minutes=(dayCycleStartMinute+(now-dayCycleStart)/240000*1440)%1440;
-  const refresh=now-lastAnimatedShadowRefresh>1800;if(refresh)lastAnimatedShadowRefresh=now;
-  applyTimeOfDay(minutes,refresh);dayCycleFrame=requestAnimationFrame(animateDayCycle);
-}
-dayTimeInput.addEventListener("input",()=>{stopDayCycle();applyTimeOfDay(Number(dayTimeInput.value));});
-dayCycleButton.addEventListener("click",()=>{
-  if(dayCycleFrame){stopDayCycle();return;}
-  dayCycleStart=performance.now();dayCycleStartMinute=Number(dayTimeInput.value);lastAnimatedShadowRefresh=0;
-  dayCycleButton.textContent="Pause day cycle";dayCycleButton.setAttribute("aria-pressed","true");
-  dayCycleFrame=requestAnimationFrame(animateDayCycle);
-});
+dayTimeInput.addEventListener("input",()=>applyTimeOfDay(Number(dayTimeInput.value)));
 applyTimeOfDay(510);
 
 const allMaterials=[];
@@ -1410,9 +1391,6 @@ function applyCameraPose(position, target) {
 }
 function setInteriorView(active) {
   if (active) {
-    if (document.querySelector("#toggle-section").getAttribute("aria-pressed") === "true") {
-      document.querySelector("#toggle-section").click();
-    }
     savedInteriorGroundVisibility = groundMesh ? groundMesh.visible : true;
     savedInteriorArenaVisibility = arenaMesh ? arenaMesh.visible : true;
     savedInteriorCameraPosition = camera.position.clone();
@@ -1437,228 +1415,32 @@ function setInteriorView(active) {
 }
 interiorButton.addEventListener("click", () => setInteriorView(!interiorViewActive));
 const structuralInspectionButton = document.querySelector("#view-structural-inspection");
+let structuralInspectionActive = false;
+let inspectionRestore = null;
 structuralInspectionButton.addEventListener("click", () => {
-  if (document.querySelector("#toggle-section").getAttribute("aria-pressed") === "true") {
-    document.querySelector("#toggle-section").click();
-  }
   if (interiorViewActive) setInteriorView(false);
-  const view = structuralInspectionView();
-  applyCameraPose(view.position, view.target);
-  status.textContent = "Structural inspection · elevated south-east oblique view";
-});
-// Dedicated wall-inspection capture modes. Each mode isolates one wall,
-// provides repeatable compass/elevation views, and saves the current WebGL frame.
-const wallCaptureViews = {
-  north:        { direction: [0, 1], radius: 190, height: 12, targetY: 18 },
-  "north-east": { direction: [0.707, 0.707], radius: 205, height: 92, targetY: 18 },
-  east:         { direction: [1, 0], radius: 205, height: 92, targetY: 18 },
-  "south-east": { direction: [0.707, -0.707], radius: 205, height: 92, targetY: 18 },
-  south:        { direction: [0, -1], radius: 190, height: 12, targetY: 18 },
-  "south-west": { direction: [-0.707, -0.707], radius: 205, height: 92, targetY: 18 },
-  west:         { direction: [-1, 0], radius: 205, height: 92, targetY: 18 },
-  "north-west": { direction: [-0.707, 0.707], radius: 205, height: 92, targetY: 18 },
-  aerial:       { direction: [0.35, -0.45], radius: 245, height: 190, targetY: 10 },
-  low:          { direction: [0, 1], radius: 190, height: 28, targetY: 18 },
-  top:          { direction: [0.001, -0.001], radius: 12, height: 390, targetY: 0 }
-};
-const wallCaptureModes = {
-  inner: {
-    button: document.querySelector("#inner-wall-capture"),
-    panel: document.querySelector("#inner-wall-capture-panel"),
-    exit: document.querySelector("#exit-inner-wall-capture"),
-    save: document.querySelector("#capture-inner-wall-image"),
-    label: "Inner wall",
-    filePrefix: "colosseum-inner-wall"
-  },
-  middle: {
-    button: document.querySelector("#middle-wall-capture"),
-    panel: document.querySelector("#middle-wall-capture-panel"),
-    exit: document.querySelector("#exit-middle-wall-capture"),
-    save: document.querySelector("#capture-middle-wall-image"),
-    label: "Middle wall",
-    filePrefix: "colosseum-middle-wall"
-  },
-  outer: {
-    button: document.querySelector("#outer-wall-capture"),
-    panel: document.querySelector("#outer-wall-capture-panel"),
-    exit: document.querySelector("#exit-outer-wall-capture"),
-    save: document.querySelector("#capture-outer-wall-image"),
-    label: "Outer wall",
-    filePrefix: "colosseum-outer-wall"
-  }
-};
-let activeWallCapture = null;
-let wallCaptureRestore = null;
-
-function setWallCaptureView(kind, name) {
-  const view = wallCaptureViews[name];
-  if (!view) return;
-
-  // The middle-wall north view is deliberately a close inspection of the
-  // northern outer-face base haunch, not a whole-building compass elevation.
-  // The wall's registered north radius is 85.5 m after the shared 180° parent
-  // rotation; approach from the outer-corridor side so the triangular profile
-  // and its bearing on the paving are visible.
-  if (kind === "middle" && name === "north") {
-    camera.fov = 30;
-    camera.updateProjectionMatrix();
-    const target = new THREE.Vector3(0, 2.2, 85.5);
-    const position = new THREE.Vector3(22, 7.2, 121);
-    applyCameraPose(position, target);
+  structuralInspectionActive = !structuralInspectionActive;
+  structuralInspectionButton.setAttribute("aria-pressed", String(structuralInspectionActive));
+  if (structuralInspectionActive) {
+    inspectionRestore = { position: camera.position.clone(), target: controls.target.clone() };
+    allMaterials.forEach(material => { material.clippingPlanes = [sectionPlane]; material.clipShadows = true; });
+    if (groundMesh) groundMesh.visible = false;
+    const view = structuralInspectionView();
+    applyCameraPose(view.position, view.target);
+    status.textContent = "Structural inspection · cutaway enabled";
   } else {
-    camera.fov = 42;
-    camera.updateProjectionMatrix();
-    const target = new THREE.Vector3(0, view.targetY, 0);
-    const position = new THREE.Vector3(
-      view.direction[0] * view.radius,
-      view.targetY + view.height,
-      view.direction[1] * view.radius
-    );
-    applyCameraPose(position, target);
+    allMaterials.forEach(material => { material.clippingPlanes = []; material.clipShadows = false; });
+    if (groundMesh) groundMesh.visible = true;
+    if (inspectionRestore) applyCameraPose(inspectionRestore.position, inspectionRestore.target);
+    inspectionRestore = null;
+    status.textContent = "Structural inspection · cutaway disabled";
   }
-  status.textContent = wallCaptureModes[kind].label + " capture · " + name.replaceAll("-", " ") + " view";
-}
-
-function enterWallCaptureMode(kind) {
-  if (activeWallCapture === kind) return;
-  if (activeWallCapture) exitWallCaptureMode();
-  if (document.querySelector("#toggle-section").getAttribute("aria-pressed") === "true") {
-    document.querySelector("#toggle-section").click();
-  }
-  if (interiorViewActive) setInteriorView(false);
-
-  const visibility = [];
-  scene.traverse(object => visibility.push({ object, visible: object.visible }));
-  wallCaptureRestore = {
-    visibility,
-    camera: camera.position.clone(),
-    target: controls.target.clone(),
-    fov: camera.fov
-  };
-
-  // Keep the site ground and lighting, but hide every other architectural
-  // system. The middle arcade is nested inside the outer-wall assembly.
-  seating.visible = false;
-  structural.visible = false;
-  innerWall.visible = kind === "inner";
-  architecture.visible = true;
-  for (const child of architecture.children) {
-    child.visible = child === groundMesh || (child === outerFacade && kind !== "inner");
-  }
-  outerFacade.visible = kind !== "inner";
-  if (kind !== "inner") {
-    for (const child of outerFacade.children) {
-      child.visible = kind === "middle" ? child === middleWall : child === outerWall;
-    }
-  }
-  if (groundMesh) groundMesh.visible = true;
-
-  activeWallCapture = kind;
-  const config = wallCaptureModes[kind];
-  config.panel.hidden = false;
-  config.button.setAttribute("aria-pressed", "true");
-  status.textContent = config.label + " capture · isolated wall";
-  setWallCaptureView(kind, "north");
-  if (visualCapture) renderer.render(scene, camera);
-}
-
-function exitWallCaptureMode() {
-  if (!activeWallCapture || !wallCaptureRestore) return;
-  const kind = activeWallCapture;
-  const config = wallCaptureModes[kind];
-  for (const item of wallCaptureRestore.visibility) item.object.visible = item.visible;
-  camera.fov = wallCaptureRestore.fov;
-  camera.updateProjectionMatrix();
-  applyCameraPose(wallCaptureRestore.camera, wallCaptureRestore.target);
-  wallCaptureRestore = null;
-  activeWallCapture = null;
-  config.panel.hidden = true;
-  config.button.setAttribute("aria-pressed", "false");
-  status.textContent = config.label + " capture closed";
-  if (visualCapture) renderer.render(scene, camera);
-}
-
-for (const [kind, config] of Object.entries(wallCaptureModes)) {
-  config.button.addEventListener("click", () => enterWallCaptureMode(kind));
-  config.exit.addEventListener("click", exitWallCaptureMode);
-  config.panel.querySelectorAll("[data-wall-capture-view]").forEach(button => {
-    button.addEventListener("click", () => setWallCaptureView(kind, button.dataset.wallCaptureView));
-  });
-  config.save.addEventListener("click", () => {
-    renderer.render(scene, camera);
-    renderer.domElement.toBlob(blob => {
-      if (!blob) {
-        status.textContent = config.label + " PNG capture failed · try another view";
-        return;
-      }
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = config.filePrefix + "-" +
-        new Date().toISOString().replace(/[:.]/g, "-") + ".png";
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      status.textContent = config.label + " view saved as PNG";
-    }, "image/png");
-  });
-}
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && activeWallCapture) exitWallCaptureMode();
+  renderer.shadowMap.needsUpdate = true;
 });
-
 const initial=exteriorView();
 camera.position.copy(initial.position);
 controls.target.copy(initial.target);
 controls.update();
-document.querySelector("#toggle-section").addEventListener("click",e=>{
-  const active=e.currentTarget.getAttribute("aria-pressed")!=="true";
-  e.currentTarget.setAttribute("aria-pressed",String(active));
-  if(active){
-    if(interiorViewActive){
-      // Section view takes over without inheriting the interior layer
-      // overrides. Restore ground, deck and foundation before applying the cut.
-      restoreInteriorLayers();
-    }
-    savedSectionView={position:camera.position.clone(),target:controls.target.clone()};
-    allMaterials.forEach(m=>{m.clippingPlanes=[sectionPlane];m.clipShadows=true;});
-    if(groundMesh)groundMesh.visible=false;
-    const view=sectionView();
-    camera.position.copy(view.position);controls.target.copy(view.target);
-    controls.minDistance=14;controls.maxDistance=850;
-    status.textContent="Architectural section · façade / cavea / hypogeum";
-  }else{
-    allMaterials.forEach(m=>{m.clippingPlanes=[];m.clipShadows=false;});
-    if(groundMesh)groundMesh.visible=true;
-    if(savedSectionView){camera.position.copy(savedSectionView.position);controls.target.copy(savedSectionView.target);}
-    status.textContent="Blender-derived architecture · section view off";
-  }
-  controls.update();
-  if(visualCapture)renderer.render(scene,camera);
-});
-function zoomBy(factor){
-  const offset=camera.position.clone().sub(controls.target);
-  const distance=THREE.MathUtils.clamp(offset.length()*factor,14,850);
-  offset.setLength(distance);
-  camera.position.copy(controls.target).add(offset);
-  controls.update();
-  if(visualCapture)renderer.render(scene,camera);
-}
-document.querySelector("#zoom-in").addEventListener("click",()=>zoomBy(.72));
-document.querySelector("#zoom-out").addEventListener("click",()=>zoomBy(1.38));
-document.querySelector("#reset-view").addEventListener("click",()=>{
-  if(interiorViewActive){
-    restoreInteriorLayers();
-  }
-  const sectionActive=document.querySelector("#toggle-section").getAttribute("aria-pressed")==="true";
-  if(sectionActive){const view=sectionView();applyCameraPose(view.position,view.target);}
-  else{const view=exteriorView();applyCameraPose(view.position,view.target);}
-});
-const full=document.querySelector("#fullscreen");
-full.addEventListener("click",async()=>{
-  try{if(document.fullscreenElement)await document.exitFullscreen();else await viewport.requestFullscreen();}
-  catch(error){status.textContent="Full-screen unavailable in this browser";}
-});
-document.addEventListener("fullscreenchange",()=>{full.textContent=document.fullscreenElement?"Exit full screen":"Full screen";resize();});
 // Demand-driven rendering: the complete scene is rendered at full quality when
 // the camera, viewport, or UI state changes, but idle devices do not redraw it
 // continuously. OrbitControls' change event schedules the next frame while
@@ -1748,10 +1530,8 @@ if(visualCapture){
   // every existing button handler.
   const shadowChangingControls = [
     "#toggle-seating", "#toggle-structure", "#toggle-inner-wall",
-    "#toggle-middle-wall", "#toggle-outer-wall", "#toggle-section",
-    "#view-arena-interior", "#inner-wall-capture", "#middle-wall-capture",
-    "#outer-wall-capture", "#exit-inner-wall-capture",
-    "#exit-middle-wall-capture", "#exit-outer-wall-capture"
+    "#toggle-middle-wall", "#toggle-outer-wall",
+    "#view-arena-interior", "#view-structural-inspection"
   ].join(",");
   document.addEventListener("click", event => {
     // Refresh cached shadows only when scene visibility or clipping changes.
