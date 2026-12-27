@@ -2348,6 +2348,9 @@ export function buildInnerWallFoundation(parent, materials) {
   // Both window rows and the northern triangular break belong to this wall.
   const attic = new THREE.Group();
   attic.name = "Inner wall | continuous third storey with two window rows and triangular end walls";
+  // Rotate only the top third-storey attic wall; the first and second storeys
+  // remain in their original orientation.
+  attic.rotation.y = Math.PI;
   buildInnerWallAttic(attic, atticMaterials, rx, ry);
   foundation.add(attic);
 
