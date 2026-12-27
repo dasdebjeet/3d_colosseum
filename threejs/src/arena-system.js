@@ -160,7 +160,17 @@ function buildDeck(parent,mats){
   const deck=new THREE.Mesh(geometry,mats.wood);
   deck.name="Arena | rebuilt elliptical timber deck | eight lift openings";
   deck.position.y=1.56;deck.castShadow=true;deck.receiveShadow=true;parent.add(deck);
-  deck.userData={arenaFootprint:[ARENA_RX,ARENA_RZ],walkingSurfaceY:1.80,liftOpenings:LIFT_XS.length};
+  // The arena's timber deck is covered by a thin, removable-looking layer of
+  // ochre sand. The eight hoist openings remain clear and aligned below.
+  const sandGeometry=new THREE.ShapeGeometry(shape,256);
+  sandGeometry.rotateX(-Math.PI/2);
+  const sandSurface=new THREE.Mesh(sandGeometry,mats.sand);
+  sandSurface.name="Arena | fine ochre sand wearing surface | eight lift openings";
+  sandSurface.position.y=1.805;
+  sandSurface.receiveShadow=true;
+  parent.add(sandSurface);
+  deck.userData={arenaFootprint:[ARENA_RX,ARENA_RZ],walkingSurfaceY:1.80,liftOpenings:LIFT_XS.length,
+    finish:"timber sub-deck with a thin ochre sand wearing surface"};
   return deck;
 }
 function buildUnderstructure(parent,mats){
