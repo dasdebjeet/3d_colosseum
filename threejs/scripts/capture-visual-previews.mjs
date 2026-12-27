@@ -3252,6 +3252,77 @@ try {
       "180-degree rotated overhead close-up of the broken southern side wall, showing the inner, middle and outer wall systems only");
   }
 
+  // Geometry-topology triage for the active scene. This deliberately reports
+  // open edges rather than failing the capture: passages, arch mouths and
+  // decorative surface overlays can be intentionally open and require review.
+  function auditMeshTopology(root, rootName) {
+    const findings = [];
+    const totals = { meshes: 0, triangles: 0, degenerateTriangles: 0, boundaryEdges: 0, nonManifoldEdges: 0 };
+    root.traverse(object => {
+      if (!object.isMesh || !object.geometry?.getAttribute("position")) return;
+      const position = object.geometry.getAttribute("position");
+      const index = object.geometry.index;
+      const vertexCount = index ? index.count : position.count;
+      const edgeUse = new Map();
+      let triangles = 0, degenerateTriangles = 0;
+      const vertexKey = i => {
+        const x = Math.round(position.getX(i) * 10000);
+        const y = Math.round(position.getY(i) * 10000);
+        const z = Math.round(position.getZ(i) * 10000);
+        return x + "," + y + "," + z;
+      };
+      const addEdge = (a, b) => {
+        if (a === b) return;
+        const key = a < b ? a + "|" + b : b + "|" + a;
+        edgeUse.set(key, (edgeUse.get(key) || 0) + 1);
+      };
+      for (let i = 0; i + 2 < vertexCount; i += 3) {
+        const ia = index ? index.getX(i) : i;
+        const ib = index ? index.getX(i + 1) : i + 1;
+        const ic = index ? index.getX(i + 2) : i + 2;
+        const ax = position.getX(ia), ay = position.getY(ia), az = position.getZ(ia);
+        const bx = position.getX(ib), by = position.getY(ib), bz = position.getZ(ib);
+        const cx = position.getX(ic), cy = position.getY(ic), cz = position.getZ(ic);
+        const abx = bx - ax, aby = by - ay, abz = bz - az;
+        const acx = cx - ax, acy = cy - ay, acz = cz - az;
+        const area2 = (aby * acz - abz * acy) ** 2 +
+          (abz * acx - abx * acz) ** 2 + (abx * acy - aby * acx) ** 2;
+        if (area2 < 1e-16) degenerateTriangles++;
+        addEdge(vertexKey(ia), vertexKey(ib));
+        addEdge(vertexKey(ib), vertexKey(ic));
+        addEdge(vertexKey(ic), vertexKey(ia));
+        triangles++;
+      }
+      let boundaryEdges = 0, nonManifoldEdges = 0;
+      for (const uses of edgeUse.values()) {
+        if (uses === 1) boundaryEdges++;
+        else if (uses > 2) nonManifoldEdges++;
+      }
+      totals.meshes++;
+      totals.triangles += triangles;
+      totals.degenerateTriangles += degenerateTriangles;
+      totals.boundaryEdges += boundaryEdges;
+      totals.nonManifoldEdges += nonManifoldEdges;
+      if (degenerateTriangles || boundaryEdges || nonManifoldEdges) {
+        findings.push({
+          name: object.name || "(unnamed mesh)", triangles, degenerateTriangles,
+          boundaryEdges, nonManifoldEdges, indexed: Boolean(index)
+        });
+      }
+    });
+    findings.sort((a, b) =>
+      (b.degenerateTriangles - a.degenerateTriangles) ||
+      (b.nonManifoldEdges - a.nonManifoldEdges) ||
+      (b.boundaryEdges - a.boundaryEdges)
+    );
+    return { root: rootName, totals, flaggedMeshCount: findings.length, findings: findings.slice(0, 150) };
+  }
+  const topologyAudit = [
+    auditMeshTopology(v.structural, "structural"),
+    auditMeshTopology(v.innerWall, "innerWall"),
+    auditMeshTopology(v.outerFacade, "outerFacade"),
+    auditMeshTopology(v.seating, "seating")
+  ];
   const report = {
     url: baseURL,
     capturedAt: new Date().toISOString(),
