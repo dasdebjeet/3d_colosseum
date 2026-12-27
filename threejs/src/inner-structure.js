@@ -94,9 +94,19 @@ function annularFloor(group,name,rx0,ry0,rx1,ry1,y,thickness,material,segments=6
   // option is used only for the vault springing courses, never for the
   // annular gallery walking floors that must remain continuous.
   // Use the local transverse ellipse radius: ry east/west, rx north/south.
-  const cardinalAxes=[0,Math.PI/2,Math.PI,3*Math.PI/2];
-  const throatHalfEW=Math.asin(3.10/Math.min(ry0,ry1));
-  const throatHalfNS=Math.asin(3.10/Math.min(rx0,rx1));
+  // Match the radial-vault web exclusions exactly: both the four cardinal
+  // stairways and the secondary vomitoria need an uninterrupted 6.2 m
+  // springing-course throat. Use each axis's local transverse ellipse radius
+  // so oblique passages receive the same measured clear width.
+  const passageAxes=[0,Math.PI/2,Math.PI,3*Math.PI/2,...SMALL_VOMITORIA_ANGLES];
+  const passageHalfAngleAt=axis=>{
+    const innerRadius=Math.hypot(rx0*Math.sin(axis),ry0*Math.cos(axis));
+    const outerRadius=Math.hypot(rx1*Math.sin(axis),ry1*Math.cos(axis));
+    return Math.asin(Math.min(.99,3.10/Math.min(innerRadius,outerRadius)));
+  };
+  const passageCuts=radialThroat?passageAxes.map(axis=>({
+    axis,halfAngle:passageHalfAngleAt(axis)
+  })):[];
   const blockedSegments=Array(segments).fill(false);
   for(let i=0;i<segments;i++){
     const a=(i+.5)/segments*Math.PI*2;
@@ -104,10 +114,9 @@ function annularFloor(group,name,rx0,ry0,rx1,ry1,y,thickness,material,segments=6
     const outsideIncludedSector=includeSector&&(a<includeSector[0]||a>includeSector[1]);
     const inExcludedSector=excludeSectors.some(([start,end])=>a>=start&&a<=end);
     if(inOpenSector||outsideIncludedSector||inExcludedSector)continue;
-    const blocked=radialThroat&&cardinalAxes.some(axis=>{
+    const blocked=passageCuts.some(({axis,halfAngle})=>{
       const delta=Math.atan2(Math.sin(a-axis),Math.cos(a-axis));
-      const half=(axis===0||axis===Math.PI)?throatHalfEW:throatHalfNS;
-      return Math.abs(delta)<half;
+      return Math.abs(delta)<halfAngle;
     });
     blockedSegments[i]=!!blocked;
     if(blocked)continue;
