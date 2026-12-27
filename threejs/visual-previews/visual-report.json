@@ -1,6 +1,6 @@
 {
   "url": "http://127.0.0.1:4173/?visual-capture=1",
-  "capturedAt": "2026-12-27T06:16:48.369Z",
+  "capturedAt": "2026-12-27T06:26:30.882Z",
   "screenshots": [
     {
       "file": "146-reference-exterior-overview.png",
@@ -36,13 +36,3892 @@
       "file": "150-reference-southern-terminal-side.png",
       "description": "Reference view 5: close side elevation isolating the middle and outer walls at the southern terminal",
       "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
+    },
+    {
+      "file": "155-southern-interwall-ground-patches-west.png",
+      "description": "Oblique close-up of the western southern terminal, showing both inter-wall ground masonry patches against the surviving wall footings",
+      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
+    },
+    {
+      "file": "156-southern-interwall-ground-patches-west-plan.png",
+      "description": "Overhead close-up of the western southern terminal, showing the connected inner-to-middle and middle-to-outer ground masonry patches",
+      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
+    },
+    {
+      "file": "157-southern-interwall-ground-patches-east.png",
+      "description": "Oblique close-up of the eastern southern terminal, showing both inter-wall ground masonry patches against the surviving wall footings",
+      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
+    },
+    {
+      "file": "158-southern-interwall-ground-patches-east-plan.png",
+      "description": "Overhead close-up of the eastern southern terminal, showing the connected inner-to-middle and middle-to-outer ground masonry patches",
+      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
+    },
+    {
+      "file": "151-three-wall-plan.png",
+      "description": "Directly overhead plan showing only the inner, middle and outer wall systems; all ground, seating, arena and radial structure hidden",
+      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
+    },
+    {
+      "file": "152-broken-side-wall-closeup.png",
+      "description": "180-degree rotated overhead close-up of the broken southern side wall, showing the inner, middle and outer wall systems only",
+      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
+    }
+  ],
+  "topologyAudit": [
+    {
+      "root": "structural",
+      "totals": {
+        "meshes": 3187,
+        "triangles": 9528736,
+        "degenerateTriangles": 2158,
+        "boundaryEdges": 124376,
+        "nonManifoldEdges": 64619
+      },
+      "flaggedMeshCount": 532,
+      "findings": [
+        {
+          "name": "Ambulacrum L1 | bay 3 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L1 | bay 4 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L1 | bay 5 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L1 | bay 6 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L1 | bay 10 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L1 | bay 11 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L1 | bay 12 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L1 | bay 13 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L1 | bay 14 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L1 | bay 15 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L1 | bay 16 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L1 | bay 17 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L1 | bay 18 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L1 | bay 19 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L1 | bay 22 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L1 | bay 23 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L1 | bay 24 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L1 | bay 25 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L1 | bay 26 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L1 | bay 27 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L1 | bay 28 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L1 | bay 29 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L1 | bay 30 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L1 | bay 34 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L1 | bay 35 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L1 | bay 36 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L1 | bay 37 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L1 | bay 38 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L1 | bay 43 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L1 | bay 78 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 2 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 3 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 4 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 5 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 6 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 10 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 11 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 12 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 13 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 14 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 15 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 16 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 17 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 18 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 19 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 22 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 23 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 24 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 25 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 26 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 27 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 28 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 29 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 30 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 34 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 35 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 36 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 37 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 38 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 39 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 42 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 43 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 78 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 79 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 2 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 3 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 4 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 5 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 6 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 7 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 10 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 11 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 12 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 13 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 14 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 15 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 16 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 17 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 18 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 19 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 22 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 23 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 24 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 25 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 34 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 35 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 36 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 37 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 38 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 39 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 42 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 43 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 78 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 79 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 2 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 3 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 4 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 5 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 6 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 10 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 11 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 12 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 13 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 14 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 15 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 16 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 17 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 18 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 19 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 22 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 23 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 24 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 25 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 26 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 27 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 28 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 29 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 30 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 34 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 35 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 36 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 37 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 38 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 39 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 42 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 43 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 78 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L2 | bay 79 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 2 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 3 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 4 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 5 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 6 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 7 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 10 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 11 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 12 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 13 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 14 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 15 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 16 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 17 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 18 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 19 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 22 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 23 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 24 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 25 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 26 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        },
+        {
+          "name": "Ambulacrum L3 | bay 27 | 2.6 m deep voussoir arch",
+          "triangles": 196,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 6,
+          "indexed": true
+        }
+      ]
+    },
+    {
+      "root": "innerWall",
+      "totals": {
+        "meshes": 8940,
+        "triangles": 147924,
+        "degenerateTriangles": 0,
+        "boundaryEdges": 48752,
+        "nonManifoldEdges": 0
+      },
+      "flaggedMeshCount": 5156,
+      "findings": [
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 20 | inner face",
+          "triangles": 88,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 176,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 20 | outer face",
+          "triangles": 88,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 176,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 22 | inner face",
+          "triangles": 88,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 176,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 22 | outer face",
+          "triangles": 88,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 176,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 60 | inner face",
+          "triangles": 88,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 176,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 60 | outer face",
+          "triangles": 88,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 176,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 62 | inner face",
+          "triangles": 88,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 176,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 62 | outer face",
+          "triangles": 88,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 176,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 16 | inner face",
+          "triangles": 86,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 172,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 16 | outer face",
+          "triangles": 86,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 172,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 18 | inner face",
+          "triangles": 86,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 172,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 18 | outer face",
+          "triangles": 86,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 172,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 24 | inner face",
+          "triangles": 86,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 172,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 24 | outer face",
+          "triangles": 86,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 172,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 56 | inner face",
+          "triangles": 86,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 172,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 56 | outer face",
+          "triangles": 86,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 172,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 58 | inner face",
+          "triangles": 86,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 172,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 58 | outer face",
+          "triangles": 86,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 172,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 64 | inner face",
+          "triangles": 86,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 172,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 64 | outer face",
+          "triangles": 86,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 172,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 66 | inner face",
+          "triangles": 86,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 172,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 66 | outer face",
+          "triangles": 86,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 172,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 8 | inner face",
+          "triangles": 78,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 156,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 8 | outer face",
+          "triangles": 78,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 156,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 34 | inner face",
+          "triangles": 78,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 156,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 34 | outer face",
+          "triangles": 78,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 156,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 48 | inner face",
+          "triangles": 78,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 156,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 48 | outer face",
+          "triangles": 78,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 156,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 74 | inner face",
+          "triangles": 78,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 156,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 74 | outer face",
+          "triangles": 78,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 156,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 10 | inner face",
+          "triangles": 76,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 152,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 10 | outer face",
+          "triangles": 76,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 152,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 12 | inner face",
+          "triangles": 76,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 152,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 12 | outer face",
+          "triangles": 76,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 152,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 14 | inner face",
+          "triangles": 76,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 152,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 14 | outer face",
+          "triangles": 76,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 152,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 50 | inner face",
+          "triangles": 76,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 152,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 50 | outer face",
+          "triangles": 76,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 152,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 52 | inner face",
+          "triangles": 76,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 152,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 52 | outer face",
+          "triangles": 76,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 152,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 54 | inner face",
+          "triangles": 76,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 152,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 54 | outer face",
+          "triangles": 76,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 152,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 68 | inner face",
+          "triangles": 76,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 152,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 68 | outer face",
+          "triangles": 76,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 152,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 70 | inner face",
+          "triangles": 76,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 152,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 70 | outer face",
+          "triangles": 76,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 152,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 72 | inner face",
+          "triangles": 76,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 152,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 72 | outer face",
+          "triangles": 76,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 152,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 19 | inner face",
+          "triangles": 74,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 148,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 19 | outer face",
+          "triangles": 74,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 148,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 21 | inner face",
+          "triangles": 74,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 148,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 21 | outer face",
+          "triangles": 74,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 148,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 23 | inner face",
+          "triangles": 74,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 148,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 23 | outer face",
+          "triangles": 74,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 148,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 59 | inner face",
+          "triangles": 74,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 148,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 59 | outer face",
+          "triangles": 74,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 148,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 61 | inner face",
+          "triangles": 74,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 148,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 61 | outer face",
+          "triangles": 74,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 148,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 63 | inner face",
+          "triangles": 74,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 148,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 63 | outer face",
+          "triangles": 74,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 148,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 17 | inner face",
+          "triangles": 72,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 144,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 17 | outer face",
+          "triangles": 72,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 144,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 57 | inner face",
+          "triangles": 72,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 144,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 57 | outer face",
+          "triangles": 72,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 144,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 65 | inner face",
+          "triangles": 72,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 144,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 65 | outer face",
+          "triangles": 72,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 144,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 15 | inner face",
+          "triangles": 70,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 140,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 15 | outer face",
+          "triangles": 70,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 140,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 55 | inner face",
+          "triangles": 70,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 140,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 55 | outer face",
+          "triangles": 70,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 140,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 67 | inner face",
+          "triangles": 70,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 140,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 67 | outer face",
+          "triangles": 70,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 140,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 2 | inner face",
+          "triangles": 68,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 136,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 2 | outer face",
+          "triangles": 68,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 136,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 4 | inner face",
+          "triangles": 68,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 136,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 4 | outer face",
+          "triangles": 68,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 136,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 6 | inner face",
+          "triangles": 68,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 136,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 6 | outer face",
+          "triangles": 68,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 136,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 36 | inner face",
+          "triangles": 68,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 136,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 36 | outer face",
+          "triangles": 68,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 136,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 38 | inner face",
+          "triangles": 68,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 136,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 38 | outer face",
+          "triangles": 68,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 136,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 40 | inner face",
+          "triangles": 68,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 136,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 40 | outer face",
+          "triangles": 68,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 136,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 42 | inner face",
+          "triangles": 68,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 136,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 42 | outer face",
+          "triangles": 68,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 136,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 44 | inner face",
+          "triangles": 68,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 136,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 44 | outer face",
+          "triangles": 68,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 136,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 46 | inner face",
+          "triangles": 68,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 136,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 46 | outer face",
+          "triangles": 68,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 136,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 76 | inner face",
+          "triangles": 68,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 136,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 76 | outer face",
+          "triangles": 68,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 136,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 78 | inner face",
+          "triangles": 68,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 136,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 78 | outer face",
+          "triangles": 68,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 136,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 80 | inner face",
+          "triangles": 68,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 136,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 80 | outer face",
+          "triangles": 68,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 136,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 9 | inner face",
+          "triangles": 62,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 124,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 9 | outer face",
+          "triangles": 62,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 124,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 49 | inner face",
+          "triangles": 62,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 124,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 49 | outer face",
+          "triangles": 62,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 124,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 73 | inner face",
+          "triangles": 62,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 124,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 73 | outer face",
+          "triangles": 62,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 124,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 11 | inner face",
+          "triangles": 60,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 120,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 11 | outer face",
+          "triangles": 60,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 120,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 13 | inner face",
+          "triangles": 60,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 120,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 13 | outer face",
+          "triangles": 60,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 120,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 51 | inner face",
+          "triangles": 60,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 120,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 51 | outer face",
+          "triangles": 60,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 120,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 53 | inner face",
+          "triangles": 60,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 120,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 53 | outer face",
+          "triangles": 60,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 120,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 69 | inner face",
+          "triangles": 60,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 120,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 69 | outer face",
+          "triangles": 60,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 120,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 71 | inner face",
+          "triangles": 60,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 120,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 71 | outer face",
+          "triangles": 60,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 120,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 1 | inner face",
+          "triangles": 54,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 108,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 1 | outer face",
+          "triangles": 54,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 108,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 3 | inner face",
+          "triangles": 54,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 108,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 3 | outer face",
+          "triangles": 54,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 108,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 5 | inner face",
+          "triangles": 54,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 108,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 5 | outer face",
+          "triangles": 54,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 108,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 7 | inner face",
+          "triangles": 54,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 108,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 7 | outer face",
+          "triangles": 54,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 108,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 35 | inner face",
+          "triangles": 54,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 108,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 35 | outer face",
+          "triangles": 54,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 108,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 37 | inner face",
+          "triangles": 54,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 108,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 37 | outer face",
+          "triangles": 54,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 108,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 39 | inner face",
+          "triangles": 54,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 108,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 39 | outer face",
+          "triangles": 54,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 108,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 41 | inner face",
+          "triangles": 54,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 108,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 41 | outer face",
+          "triangles": 54,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 108,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 43 | inner face",
+          "triangles": 54,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 108,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 43 | outer face",
+          "triangles": 54,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 108,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 45 | inner face",
+          "triangles": 54,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 108,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 45 | outer face",
+          "triangles": 54,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 108,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 47 | inner face",
+          "triangles": 54,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 108,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 47 | outer face",
+          "triangles": 54,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 108,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 75 | inner face",
+          "triangles": 54,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 108,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 75 | outer face",
+          "triangles": 54,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 108,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 77 | inner face",
+          "triangles": 54,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 108,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 77 | outer face",
+          "triangles": 54,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 108,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 79 | inner face",
+          "triangles": 54,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 108,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 79 | outer face",
+          "triangles": 54,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 108,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 33 | inner face",
+          "triangles": 40,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 80,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar perpend joints | bay 33 | outer face",
+          "triangles": 40,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 80,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar bed joints | bay 1 | inner face",
+          "triangles": 36,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 68,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar bed joints | bay 1 | outer face",
+          "triangles": 36,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 68,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar bed joints | bay 3 | inner face",
+          "triangles": 36,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 68,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar bed joints | bay 3 | outer face",
+          "triangles": 36,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 68,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar bed joints | bay 5 | inner face",
+          "triangles": 36,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 68,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Inner wall | attic ashlar bed joints | bay 5 | outer face",
+          "triangles": 36,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 68,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        }
+      ]
+    },
+    {
+      "root": "outerFacade",
+      "totals": {
+        "meshes": 16691,
+        "triangles": 1429655,
+        "degenerateTriangles": 15,
+        "boundaryEdges": 51384,
+        "nonManifoldEdges": 15
+      },
+      "flaggedMeshCount": 7304,
+      "findings": [
+        {
+          "name": "Outer wall | southern triangular return | continuous full-height curved masonry",
+          "triangles": 1027,
+          "degenerateTriangles": 3,
+          "boundaryEdges": 2,
+          "nonManifoldEdges": 3,
+          "indexed": false
+        },
+        {
+          "name": "Outer wall | southern Storey 1 beginning | right-angled triangular return",
+          "triangles": 234,
+          "degenerateTriangles": 2,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 2,
+          "indexed": false
+        },
+        {
+          "name": "Outer wall | southern Storey 2 beginning | right-angled triangular return",
+          "triangles": 234,
+          "degenerateTriangles": 2,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 2,
+          "indexed": false
+        },
+        {
+          "name": "Outer wall | southern Storey 3 beginning | right-angled triangular return",
+          "triangles": 234,
+          "degenerateTriangles": 2,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 2,
+          "indexed": false
+        },
+        {
+          "name": "Outer wall | southern Storey 4 beginning | right-angled triangular return",
+          "triangles": 234,
+          "degenerateTriangles": 2,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 2,
+          "indexed": false
+        },
+        {
+          "name": "Middle wall | southern right-side terminal | solid full-height right-triangle return",
+          "triangles": 226,
+          "degenerateTriangles": 2,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 2,
+          "indexed": false
+        },
+        {
+          "name": "Middle wall | southern right-side terminal | solid full-height right-triangle return",
+          "triangles": 226,
+          "degenerateTriangles": 2,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 2,
+          "indexed": false
+        },
+        {
+          "name": "Outer attic | continuous Corinthian pier-top cap slab | upper continuous face",
+          "triangles": 560,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 562,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous Corinthian pier-top cap slab | lower continuous face",
+          "triangles": 560,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 562,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous Corinthian pier-top cap slab | outer continuous face",
+          "triangles": 560,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 562,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous Corinthian pier-top cap slab | inner continuous face",
+          "triangles": 560,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 562,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous pier-cap lower fillet | upper continuous face",
+          "triangles": 560,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 562,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous pier-cap lower fillet | lower continuous face",
+          "triangles": 560,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 562,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous pier-cap lower fillet | outer continuous face",
+          "triangles": 560,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 562,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous pier-cap lower fillet | inner continuous face",
+          "triangles": 560,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 562,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous pier-cap upper fillet | upper continuous face",
+          "triangles": 560,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 562,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous pier-cap upper fillet | lower continuous face",
+          "triangles": 560,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 562,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous pier-cap upper fillet | outer continuous face",
+          "triangles": 560,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 562,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous pier-cap upper fillet | inner continuous face",
+          "triangles": 560,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 562,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous molded cornice lower fascia | upper continuous face",
+          "triangles": 560,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 562,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous molded cornice lower fascia | lower continuous face",
+          "triangles": 560,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 562,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous molded cornice lower fascia | outer continuous face",
+          "triangles": 560,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 562,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous molded cornice lower fascia | inner continuous face",
+          "triangles": 560,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 562,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous molded cornice transition | upper continuous face",
+          "triangles": 560,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 562,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous molded cornice transition | lower continuous face",
+          "triangles": 560,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 562,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous molded cornice transition | outer continuous face",
+          "triangles": 560,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 562,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous molded cornice transition | inner continuous face",
+          "triangles": 560,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 562,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous cornice lower astragal bead | upper continuous face",
+          "triangles": 560,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 562,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous cornice lower astragal bead | lower continuous face",
+          "triangles": 560,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 562,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous cornice lower astragal bead | outer continuous face",
+          "triangles": 560,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 562,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous cornice lower astragal bead | inner continuous face",
+          "triangles": 560,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 562,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous cornice fascia upper fillet | upper continuous face",
+          "triangles": 560,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 562,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous cornice fascia upper fillet | lower continuous face",
+          "triangles": 560,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 562,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous cornice fascia upper fillet | outer continuous face",
+          "triangles": 560,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 562,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous cornice fascia upper fillet | inner continuous face",
+          "triangles": 560,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 562,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous cornice crown projecting bead | upper continuous face",
+          "triangles": 560,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 562,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous cornice crown projecting bead | lower continuous face",
+          "triangles": 560,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 562,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous cornice crown projecting bead | outer continuous face",
+          "triangles": 560,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 562,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous cornice crown projecting bead | inner continuous face",
+          "triangles": 560,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 562,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous solid upper coping | upper continuous face",
+          "triangles": 560,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 562,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous solid upper coping | lower continuous face",
+          "triangles": 560,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 562,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous solid upper coping | outer continuous face",
+          "triangles": 560,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 562,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous solid upper coping | inner continuous face",
+          "triangles": 560,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 562,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous smooth inner ashlar face",
+          "triangles": 50,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 52,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous smooth inner ashlar face",
+          "triangles": 50,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 52,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous smooth inner ashlar face",
+          "triangles": 50,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 52,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous smooth inner ashlar face",
+          "triangles": 50,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 52,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous smooth inner ashlar face",
+          "triangles": 50,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 52,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous smooth inner ashlar face",
+          "triangles": 50,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 52,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous smooth inner ashlar face",
+          "triangles": 50,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 52,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous smooth inner ashlar face",
+          "triangles": 50,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 52,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous smooth inner ashlar face",
+          "triangles": 50,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 52,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous smooth inner ashlar face",
+          "triangles": 50,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 52,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous smooth inner ashlar face",
+          "triangles": 50,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 52,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous smooth inner ashlar face",
+          "triangles": 50,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 52,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous smooth inner ashlar face",
+          "triangles": 50,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 52,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous smooth inner ashlar face",
+          "triangles": 50,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 52,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous smooth inner ashlar face",
+          "triangles": 50,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 52,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous smooth inner ashlar face",
+          "triangles": 48,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 50,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous smooth inner ashlar face",
+          "triangles": 48,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 50,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous smooth inner ashlar face",
+          "triangles": 48,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 50,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous smooth inner ashlar face",
+          "triangles": 48,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 50,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | continuous smooth inner ashlar face",
+          "triangles": 48,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 50,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay left return",
+          "triangles": 20,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 22,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay right return",
+          "triangles": 20,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 22,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay left return",
+          "triangles": 20,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 22,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay right return",
+          "triangles": 20,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 22,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay left return",
+          "triangles": 20,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 22,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay right return",
+          "triangles": 20,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 22,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay left return",
+          "triangles": 20,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 22,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay right return",
+          "triangles": 20,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 22,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay left return",
+          "triangles": 20,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 22,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay right return",
+          "triangles": 20,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 22,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay left return",
+          "triangles": 20,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 22,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay right return",
+          "triangles": 20,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 22,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay left return",
+          "triangles": 20,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 22,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay right return",
+          "triangles": 20,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 22,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay left return",
+          "triangles": 20,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 22,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay right return",
+          "triangles": 20,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 22,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay left return",
+          "triangles": 20,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 22,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay right return",
+          "triangles": 20,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 22,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay left return",
+          "triangles": 20,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 22,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay right return",
+          "triangles": 20,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 22,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay left return",
+          "triangles": 20,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 22,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay right return",
+          "triangles": 20,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 22,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay left return",
+          "triangles": 20,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 22,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay right return",
+          "triangles": 20,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 22,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay left return",
+          "triangles": 20,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 22,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay right return",
+          "triangles": 20,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 22,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay left return",
+          "triangles": 20,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 22,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay right return",
+          "triangles": 20,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 22,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay left return",
+          "triangles": 20,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 22,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay right return",
+          "triangles": 20,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 22,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay left return",
+          "triangles": 20,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 22,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay right return",
+          "triangles": 20,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 22,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay left return",
+          "triangles": 20,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 22,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay right return",
+          "triangles": 20,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 22,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay left return",
+          "triangles": 20,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 22,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay right return",
+          "triangles": 20,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 22,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay left return",
+          "triangles": 20,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 22,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay right return",
+          "triangles": 20,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 22,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay left return",
+          "triangles": 20,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 22,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay right return",
+          "triangles": 20,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 22,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay right return",
+          "triangles": 20,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 22,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay right return",
+          "triangles": 20,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 22,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay lower return",
+          "triangles": 12,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 14,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay upper return",
+          "triangles": 12,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 14,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay lower return",
+          "triangles": 12,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 14,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay upper return",
+          "triangles": 12,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 14,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay lower return",
+          "triangles": 12,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 14,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay upper return",
+          "triangles": 12,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 14,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay lower return",
+          "triangles": 12,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 14,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay upper return",
+          "triangles": 12,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 14,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay lower return",
+          "triangles": 12,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 14,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay upper return",
+          "triangles": 12,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 14,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay lower return",
+          "triangles": 12,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 14,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay upper return",
+          "triangles": 12,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 14,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay lower return",
+          "triangles": 12,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 14,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay upper return",
+          "triangles": 12,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 14,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay lower return",
+          "triangles": 12,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 14,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay upper return",
+          "triangles": 12,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 14,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay lower return",
+          "triangles": 12,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 14,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay upper return",
+          "triangles": 12,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 14,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay lower return",
+          "triangles": 12,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 14,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay upper return",
+          "triangles": 12,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 14,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay lower return",
+          "triangles": 12,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 14,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay upper return",
+          "triangles": 12,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 14,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay lower return",
+          "triangles": 10,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 12,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay upper return",
+          "triangles": 10,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 12,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay lower return",
+          "triangles": 10,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 12,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay upper return",
+          "triangles": 10,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 12,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay lower return",
+          "triangles": 10,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 12,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay upper return",
+          "triangles": 10,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 12,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay lower return",
+          "triangles": 10,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 12,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay upper return",
+          "triangles": 10,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 12,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay lower return",
+          "triangles": 10,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 12,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay upper return",
+          "triangles": 10,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 12,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay lower return",
+          "triangles": 10,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 12,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay upper return",
+          "triangles": 10,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 12,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay lower return",
+          "triangles": 10,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 12,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay upper return",
+          "triangles": 10,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 12,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay lower return",
+          "triangles": 10,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 12,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay upper return",
+          "triangles": 10,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 12,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay lower return",
+          "triangles": 10,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 12,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay upper return",
+          "triangles": 10,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 12,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay lower return",
+          "triangles": 10,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 12,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay upper return",
+          "triangles": 10,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 12,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay lower return",
+          "triangles": 10,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 12,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer attic | inner window-bay upper return",
+          "triangles": 10,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 12,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Outer wall | triangular-return exact two-face terminal junction closure",
+          "triangles": 8,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 8,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        }
+      ]
+    },
+    {
+      "root": "seating",
+      "totals": {
+        "meshes": 229,
+        "triangles": 146680,
+        "degenerateTriangles": 48,
+        "boundaryEdges": 1344,
+        "nonManifoldEdges": 0
+      },
+      "flaggedMeshCount": 24,
+      "findings": [
+        {
+          "name": "Primary radial stair | lane 1 | left continuous stepped retaining wall | register 1",
+          "triangles": 52,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Primary radial stair | lane 1 | right continuous stepped retaining wall | register 1",
+          "triangles": 52,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Primary radial stair | lane 2 | left continuous stepped retaining wall | register 1",
+          "triangles": 52,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Primary radial stair | lane 2 | right continuous stepped retaining wall | register 1",
+          "triangles": 52,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Primary radial stair | lane 3 | left continuous stepped retaining wall | register 1",
+          "triangles": 52,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Primary radial stair | lane 3 | right continuous stepped retaining wall | register 1",
+          "triangles": 52,
+          "degenerateTriangles": 8,
+          "boundaryEdges": 0,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Cavea | small vomitoria doorway 1 | register 1 | continuous barrel-vault roof",
+          "triangles": 1920,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 208,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Cavea | small vomitoria doorway 2 | register 1 | continuous barrel-vault roof",
+          "triangles": 1920,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 208,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Cavea | small vomitoria doorway 3 | register 2 | continuous barrel-vault roof",
+          "triangles": 1920,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 208,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Cavea | small vomitoria doorway 4 | register 2 | continuous barrel-vault roof",
+          "triangles": 1920,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 208,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Cavea | small vomitoria doorway 5 | register 3 | continuous barrel-vault roof",
+          "triangles": 1920,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 208,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Cavea | small vomitoria doorway 6 | register 3 | continuous barrel-vault roof",
+          "triangles": 1920,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 208,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Cavea | small vomitoria doorway 1 | register 1 | open arched portal to annular aisle",
+          "triangles": 184,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 8,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Cavea | small vomitoria doorway 1 | register 1 | open arched portal into seating",
+          "triangles": 184,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 8,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Cavea | small vomitoria doorway 2 | register 1 | open arched portal to annular aisle",
+          "triangles": 184,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 8,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Cavea | small vomitoria doorway 2 | register 1 | open arched portal into seating",
+          "triangles": 184,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 8,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Cavea | small vomitoria doorway 3 | register 2 | open arched portal to annular aisle",
+          "triangles": 184,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 8,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Cavea | small vomitoria doorway 3 | register 2 | open arched portal into seating",
+          "triangles": 184,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 8,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Cavea | small vomitoria doorway 4 | register 2 | open arched portal to annular aisle",
+          "triangles": 184,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 8,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Cavea | small vomitoria doorway 4 | register 2 | open arched portal into seating",
+          "triangles": 184,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 8,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Cavea | small vomitoria doorway 5 | register 3 | open arched portal to annular aisle",
+          "triangles": 184,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 8,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Cavea | small vomitoria doorway 5 | register 3 | open arched portal into seating",
+          "triangles": 184,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 8,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Cavea | small vomitoria doorway 6 | register 3 | open arched portal to annular aisle",
+          "triangles": 184,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 8,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Cavea | small vomitoria doorway 6 | register 3 | open arched portal into seating",
+          "triangles": 184,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 8,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        }
+      ]
     }
   ],
   "errors": [],
   "requestedGroups": [
-    "reference-views"
+    "reference-views",
+    "interwall-remnants",
+    "three-wall-plan",
+    "broken-side-closeup"
   ],
-  "expectedScreenshots": 7,
+  "expectedScreenshots": 13,
   "capture_complete": true,
   "visual_acceptance": "manual screenshot inspection required"
 }
