@@ -1,6 +1,6 @@
 {
-  "url": "http://127.0.0.1:4173/",
-  "capturedAt": "2026-12-27T22:22:29.941Z",
+  "url": "http://127.0.0.1:4173/?visual-capture=1",
+  "capturedAt": "2026-12-27T22:50:06.835Z",
   "screenshots": [
     {
       "file": "146-reference-exterior-overview.png",
@@ -35,6 +35,36 @@
     {
       "file": "150-reference-southern-terminal-side.png",
       "description": "Reference view 5: close side elevation isolating the middle and outer walls at the southern terminal",
+      "status": "Colosseum model ready"
+    },
+    {
+      "file": "155-southern-interwall-ground-patches-west.png",
+      "description": "Oblique close-up of the western southern terminal, showing both inter-wall ground masonry patches against the surviving wall footings",
+      "status": "Colosseum model ready"
+    },
+    {
+      "file": "156-southern-interwall-ground-patches-west-plan.png",
+      "description": "Overhead close-up of the western southern terminal, showing the connected inner-to-middle and middle-to-outer ground masonry patches",
+      "status": "Colosseum model ready"
+    },
+    {
+      "file": "157-southern-interwall-ground-patches-east.png",
+      "description": "Oblique close-up of the eastern southern terminal, showing both inter-wall ground masonry patches against the surviving wall footings",
+      "status": "Colosseum model ready"
+    },
+    {
+      "file": "158-southern-interwall-ground-patches-east-plan.png",
+      "description": "Overhead close-up of the eastern southern terminal, showing the connected inner-to-middle and middle-to-outer ground masonry patches",
+      "status": "Colosseum model ready"
+    },
+    {
+      "file": "151-three-wall-plan.png",
+      "description": "Directly overhead plan showing only the inner, middle and outer wall systems; all ground, seating, arena and radial structure hidden",
+      "status": "Colosseum model ready"
+    },
+    {
+      "file": "152-broken-side-wall-closeup.png",
+      "description": "180-degree rotated overhead close-up of the broken southern side wall, showing the inner, middle and outer wall systems only",
       "status": "Colosseum model ready"
     },
     {
@@ -3911,9 +3941,13 @@
   ],
   "errors": [],
   "requestedGroups": [
-    "reference-views"
+    "reference-views",
+    "interwall-remnants",
+    "three-wall-plan",
+    "broken-side-closeup",
+    "upper-deck"
   ],
-  "expectedScreenshots": 12,
+  "expectedScreenshots": 18,
   "capture_complete": true,
   "visual_acceptance": "manual screenshot inspection required"
 }
