@@ -86,6 +86,13 @@ function buildCaveaRadialMasonry(group,material){
    if(secondaryRoute)continue;
    const pA=point(rxA,ryA,angle),pB=point(rxB,ryB,angle);
    const span=Math.hypot(pB[0]-pA[0],pB[1]-pA[1]);
+   // The arched relief opens through the lower edge of the partition. Model
+   // it as a true concave notch in the outline rather than a Shape hole that
+   // crosses the outline by 5 cm; the intersecting contours create degenerate
+   // triangles in ExtrudeGeometry even though the visible opening looks right.
+   const half=register===0?1.75:2.45;
+   const openingSpring=register===0?baseY+.32:baseY+2.45;
+   const openingRise=register===0?.62:2.40;
    const shape=new THREE.Shape();
    shape.moveTo(-span/2,baseY);
    shape.lineTo(-span/2,seatBottom(firstRow)-.035);
@@ -99,17 +106,11 @@ function buildCaveaRadialMasonry(group,material){
     shape.lineTo(x1,seatBottom(row)-.035);
    }
    shape.lineTo(span/2,baseY);
+   shape.lineTo(half,baseY);
+   shape.lineTo(half,openingSpring);
+   shape.quadraticCurveTo(0,openingSpring+openingRise,-half,openingSpring);
+   shape.lineTo(-half,baseY);
    shape.closePath();
-   // Relief opening remains below the stepped bearing ledges. The lowest
-   // register retains a shallow relief; upper registers retain arched reliefs.
-   const opening=new THREE.Path(),half=register===0?1.75:2.45;
-   const openingSpring=register===0?baseY+.32:baseY+2.45;
-   const openingRise=register===0?.62:2.40;
-   opening.moveTo(-half,baseY-.05);
-   opening.lineTo(-half,openingSpring);
-   opening.quadraticCurveTo(0,openingSpring+openingRise,half,openingSpring);
-   opening.lineTo(half,baseY-.05);
-   opening.closePath();shape.holes.push(opening);
    const geometry=new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:false,curveSegments:24});
    geometry.translate(0,0,-depth/2);
    const mesh=new THREE.Mesh(geometry,material);

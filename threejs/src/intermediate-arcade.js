@@ -700,8 +700,16 @@ function addMiddleWallTerminalTriangle(group, wall, materials, terminal, rx, ry,
     for (let i = 0; i < segmentCount; i++) {
       const current = sections[i];
       const next = sections[i + 1];
-      addQuad(current.innerBase, next.innerBase, next.innerTop, current.innerTop);
-      addQuad(current.outerBase, current.outerTop, next.outerTop, next.outerBase);
+      if (i === segmentCount - 1) {
+        // The terminal section tapers to the base datum, so the inner and
+        // outer side quads each become one triangle. Skip their collapsed
+        // halves instead of emitting two zero-area faces at the apex.
+        addTriangle(current.innerBase, next.innerBase, current.innerTop);
+        addTriangle(current.outerBase, current.outerTop, next.outerTop);
+      } else {
+        addQuad(current.innerBase, next.innerBase, next.innerTop, current.innerTop);
+        addQuad(current.outerBase, current.outerTop, next.outerTop, next.outerBase);
+      }
       addQuad(current.innerTop, current.outerTop, next.outerTop, next.innerTop);
       addQuad(current.innerBase, current.outerBase, next.outerBase, next.innerBase);
     }

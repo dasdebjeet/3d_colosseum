@@ -1245,8 +1245,15 @@ function buildSouthernOuterTriangleReturn(parent, materials, receivingDatum) {
     const it1 = radialPoint(a1, depth / 2, h1);
 
     // Continuous exterior and interior skins, curved base and sloping top.
-    tri(ob0, ob1, ot1); tri(ob0, ot1, ot0);
-    tri(ib0, it1, ib1); tri(ib0, it0, it1);
+    // At the tapered final sample, each skin quad collapses to one triangle.
+    // Emit only its non-zero-area half instead of retaining a degenerate face.
+    if (i === sampleCount - 1) {
+      tri(ob0, ot1, ot0);
+      tri(ib0, it0, it1);
+    } else {
+      tri(ob0, ob1, ot1); tri(ob0, ot1, ot0);
+      tri(ib0, it1, ib1); tri(ib0, it0, it1);
+    }
     tri(ob0, ib1, ob1); tri(ob0, ib0, ib1);
     tri(ot0, ot1, it1); tri(ot0, it1, it0);
   }
@@ -1258,9 +1265,7 @@ function buildSouthernOuterTriangleReturn(parent, materials, receivingDatum) {
   const jit = radialPoint(startAngle, depth / 2, totalHeight);
   tri(jo, jt, jit); tri(jo, jit, ji);
 
-  const tipO = radialPoint(endAngle, -depth / 2, 0);
-  const tipI = radialPoint(endAngle, depth / 2, 0);
-  tri(tipO, tipI, radialPoint(endAngle, 0, 0));
+  // The two curved skins converge to a shared tip line; no cap has area there.
 
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
