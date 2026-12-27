@@ -1,107 +1,7 @@
 {
   "url": "http://127.0.0.1:4173/?visual-capture=1",
-  "capturedAt": "2026-12-27T23:43:22.664Z",
+  "capturedAt": "2026-12-27T23:54:02.121Z",
   "screenshots": [
-    {
-      "file": "46-outer-wall-north.png",
-      "description": "Isolated outer wall capture · north view",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "47-outer-wall-north-east.png",
-      "description": "Isolated outer wall capture · north east view",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "48-outer-wall-east.png",
-      "description": "Isolated outer wall capture · east view",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "49-outer-wall-south-east.png",
-      "description": "Isolated outer wall capture · south east view",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "50-outer-wall-south.png",
-      "description": "Isolated outer wall capture · south view",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "51-outer-wall-south-west.png",
-      "description": "Isolated outer wall capture · south west view",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "52-outer-wall-west.png",
-      "description": "Isolated outer wall capture · west view",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "53-outer-wall-north-west.png",
-      "description": "Isolated outer wall capture · north west view",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "54-outer-wall-aerial.png",
-      "description": "Isolated outer wall capture · aerial view",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "55-outer-wall-low.png",
-      "description": "Isolated outer wall capture · low view",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "56-outer-wall-top.png",
-      "description": "Isolated outer wall capture · top view",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "82-outer-wall-pier-bases-north.png",
-      "description": "Close north-east elevation of the isolated outer wall stepped pier plinths",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "83-outer-wall-pier-base-oblique.png",
-      "description": "Oblique close-up of the outer wall pier base transition from plinth to shaft",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "84-outer-wall-pier-base-ground-closeup.png",
-      "description": "Ground-level close-up verifying the outer pier shaft and engaged column bases meet the stepped plinth with no visible gap",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "85-outer-wall-full-pier-plinth-front.png",
-      "description": "Wider straight-on ground-level view showing the full outer structural pier, its engaged column, and the complete stepped plinth connection",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "86-outer-wall-pier-plinth-side-junction.png",
-      "description": "Side elevation close-up checking the masonry pier shaft overlaps the top plinth course without a gap",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "87-outer-wall-pier-plinth-oblique-junction.png",
-      "description": "Oblique detail verifying the wider four-course travertine plinth remains visible around the full structural pier and engaged column",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "88-fourth-storey-attic-north.png",
-      "description": "North elevation of the new solid fourth-storey attic above the three exterior arcades",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "89-fourth-storey-attic-oblique.png",
-      "description": "North-east oblique close-up of the solid attic, flat pilasters, alternating rectangular windows and shield panels",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "90-fourth-storey-attic-cornice.png",
-      "description": "Close-up of the attic projecting cornice and regularly spaced velarium mast sockets",
-      "status": "Colosseum model ready"
-    },
     {
       "file": "146-reference-exterior-overview.png",
       "description": "Reference view 1: complete exterior and open arena overview",
@@ -135,206 +35,6 @@
     {
       "file": "150-reference-southern-terminal-side.png",
       "description": "Reference view 5: close side elevation isolating the middle and outer walls at the southern terminal",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "57-middle-wall-north.png",
-      "description": "Isolated middle wall capture · north view",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "58-middle-wall-north-east.png",
-      "description": "Isolated middle wall capture · north east view",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "59-middle-wall-east.png",
-      "description": "Isolated middle wall capture · east view",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "60-middle-wall-south-east.png",
-      "description": "Isolated middle wall capture · south east view",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "61-middle-wall-south.png",
-      "description": "Isolated middle wall capture · south view",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "62-middle-wall-south-west.png",
-      "description": "Isolated middle wall capture · south west view",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "63-middle-wall-west.png",
-      "description": "Isolated middle wall capture · west view",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "64-middle-wall-north-west.png",
-      "description": "Isolated middle wall capture · north west view",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "65-middle-wall-aerial.png",
-      "description": "Isolated middle wall capture · aerial view",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "66-middle-wall-low.png",
-      "description": "Isolated middle wall capture · low view",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "67-middle-wall-top.png",
-      "description": "Isolated middle wall capture · top view",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "68-middle-wall-circulation.png",
-      "description": "Middle wall with both annular corridor floors and keyed radial vault ribs visible, viewed from the south-east",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "69-outer-middle-wall-junction.png",
-      "description": "Both concentric arcades with the two annular floors and radial through-passages visible together",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "70-outer-middle-wall-passage.png",
-      "description": "Lower close view through both first-storey arcades showing radial passage arches and continuous annular paving",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "71-outer-middle-wall-oblique.png",
-      "description": "South-east oblique close inspection of both first-storey arcades, annular paving and radial passage arches",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "72-middle-wall-pier-bases-north.png",
-      "description": "Close ground-level inspection of middle-wall pier bases on the north side; outer wall hidden",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "73-middle-wall-pier-bases-east.png",
-      "description": "Close ground-level inspection of middle-wall pier bases on the east side; outer wall hidden",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "74-middle-wall-pier-bases-south.png",
-      "description": "Close ground-level inspection of middle-wall pier bases on the south side; outer wall hidden",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "75-middle-wall-pier-bases-west.png",
-      "description": "Close ground-level inspection of middle-wall pier bases on the west side; outer wall hidden",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "76-middle-wall-pier-base-oblique.png",
-      "description": "Tight low oblique inspection across a middle-wall pier foot, showing its full radial depth and floor junction; outer wall hidden",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "77-middle-wall-only-side.png",
-      "description": "Exact UI workflow: only the Middle wall toggle is on; all other model layers off; east side elevation to inspect the first-storey middle arcade with the annular corridors open",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "78-middle-wall-first-storey-plan.png",
-      "description": "Top-down isolated first-storey middle wall showing open annular corridors, wall spacing and clear stair-route sectors",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "79-outer-middle-first-storey-web-junction.png",
-      "description": "Isolated outer and middle first-storey walls with corridor floors; seating and radial structure hidden so wall junctions and crown bearings are visible without duplicated cavea geometry",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "104-middle-wall-open-annular-corridors.png",
-      "description": "Middle-wall annular corridors shown open overhead; no circumferential vault shells are present",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "113-small-vomitorium-east-top.png",
-      "description": "True overhead plan of the isolated small vomitorium vault, aligned to its passage axis and framed to the complete shell footprint",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "115-small-vomitorium-east-side.png",
-      "description": "True side elevation across the passage, showing the full vault rise, springing line and bearing against both annular walls",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "114-small-vomitorium-west-top.png",
-      "description": "True overhead plan of the isolated small vomitorium vault, aligned to its passage axis and framed to the complete shell footprint",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "116-small-vomitorium-west-side.png",
-      "description": "True side elevation across the passage, showing the full vault rise, springing line and bearing against both annular walls",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "111-small-vomitorium-east-end-on-underside.png",
-      "description": "End-on underside inspection looking along the small vomitorium passage axis, with vertical camera-up to reveal the cross-vault webs",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "112-small-vomitorium-west-end-on-underside.png",
-      "description": "End-on underside inspection looking along the small vomitorium passage axis, with vertical camera-up to reveal the cross-vault webs",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "80-middle-wall-pier-foot-no-plinths.png",
-      "description": "Close oblique middle-wall pier-foot inspection; verify flush shafts and no projecting base plinths",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "81-outer-middle-first-storey-entablature.png",
-      "description": "Close upper oblique inspection of the outer-wall and paired middle-wall first-storey entablatures, with other structural layers hidden",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "130-second-storey-middle-wall-north-close.png",
-      "description": "Close north elevation isolating the second-storey middle arcade, its paired faces, arch openings and continuous upper bearing course",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "131-second-storey-pier-bearing-base.png",
-      "description": "Close oblique detail of a second-storey pier foot, checking its travertine bearing pad, shaft contact and junction with the Storey 2 base paving",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "132-second-storey-corridor-paving.png",
-      "description": "Elevated north view of the second-storey annular corridor paving at the base datum, with the upper arcade visible for alignment",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "137-third-storey-middle-wall-north-close.png",
-      "description": "Close north elevation isolating the third-storey middle arcade at its +24 m base datum and continuous upper bearing course",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "138-third-storey-corridor-paving.png",
-      "description": "Elevated north view checking Storey 3 annular corridor paving at world Y=25 m, below the arcade rather than on its top",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "139-third-storey-cross-vault-underpass.png",
-      "description": "North-only oblique underside inspection of the Storey 3 groin vaults, showing the +37 m springing and bearing engagement against the upper arcade",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "153-southern-inner-wall-remnants.png",
-      "description": "Southern exterior oblique isolating the inner wall and showing the low broken masonry patches attached to its outer face",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "154-southern-inner-wall-remnants-plan.png",
-      "description": "Top-down isolated inner-wall plan showing the southern broken patch locations and the clear southern entrance",
       "status": "Colosseum model ready"
     },
     {
@@ -385,144 +85,146 @@
   ],
   "initialRenderMetrics": {
     "batchStats": {
-      "candidateMeshes": 0,
-      "meshesBatched": 0,
-      "batchesCreated": 0,
-      "batchesByType": {},
-      "estimatedDrawCallsSaved": 0,
-      "geometriesDisposed": 0,
+      "candidateMeshes": 12000,
+      "meshesBatched": 12000,
+      "batchesCreated": 7,
+      "batchesByType": {
+        "ashlar mortar joint": 7
+      },
+      "estimatedDrawCallsSaved": 11993,
+      "geometriesDisposed": 12000,
       "failedBuckets": 0,
-      "angularSectors": 12
+      "durationMs": 317
     },
-    "drawCalls": 41086,
+    "drawCalls": 17100,
     "triangles": 8055803,
-    "geometries": 24835,
+    "geometries": 12842,
     "textures": 153,
-    "meshCount": 28752,
+    "meshCount": 16759,
     "instancedMeshCount": 146,
     "instanceCount": 22059,
     "uniqueMaterials": 1190,
-    "uniqueGeometries": 24799,
+    "uniqueGeometries": 12806,
     "topMaterials": [
       {
-        "key": "d7236a0c-2083-40db-9da1-c05997f095ce",
-        "label": "MeshStandardMaterial",
-        "count": 2560
-      },
-      {
-        "key": "5bf63788-0591-47f8-9dc9-b39e6361f5d4",
+        "key": "34065bc9-a326-412d-af01-637c642382e3",
         "label": "MeshStandardMaterial",
         "count": 2432
       },
       {
-        "key": "bfcb36fc-51f8-4f30-bf67-146ce5ee802e",
-        "label": "MeshStandardMaterial",
-        "count": 2304
-      },
-      {
-        "key": "398bbeff-586b-4f5c-818f-6c03eeaa4b28",
-        "label": "MeshStandardMaterial",
-        "count": 1536
-      },
-      {
-        "key": "1e204f6f-6b52-47ba-9104-48dc2233a7f7",
-        "label": "MeshStandardMaterial",
-        "count": 1472
-      },
-      {
-        "key": "3e6b53d2-285f-4e79-9e3c-e3e4a9f89ec8",
+        "key": "b729b11f-2f32-427b-a766-d030ae32fa1c",
         "label": "MeshStandardMaterial",
         "count": 1452
       },
       {
-        "key": "f12c6295-fda7-4bf6-a886-361791d82fa8",
-        "label": "MeshStandardMaterial",
-        "count": 1440
-      },
-      {
-        "key": "1fc9030a-effd-4fee-a82a-b2f0e829bcea",
-        "label": "MeshStandardMaterial",
-        "count": 1376
-      },
-      {
-        "key": "cb2cdcf4-85a1-425b-96ac-89842f9a8fc7",
-        "label": "MeshStandardMaterial",
-        "count": 1312
-      },
-      {
-        "key": "1eb045f2-44b8-4f81-84d2-26114a1bf835",
+        "key": "b0d6ae3a-8349-4187-84cd-b83f8f4dd77f",
         "label": "MeshStandardMaterial",
         "count": 1305
       },
       {
-        "key": "3fcf00e9-8889-44d4-9081-4cf51dcb44af",
+        "key": "00cf4786-ddda-4e2b-bbe7-7530d727d3f7",
         "label": "MeshStandardMaterial",
         "count": 929
       },
       {
-        "key": "fe37757f-6df5-4cc5-a0de-a9ca59845623",
+        "key": "ca0f6508-3600-4ec1-96dc-7ea251752dcb",
         "label": "MeshStandardMaterial",
         "count": 908
       },
       {
-        "key": "19ea28af-f307-4c15-8c4a-159c925424c0",
+        "key": "d902d6d7-a5fb-42df-b0f8-d2308b48acaa",
         "label": "MeshStandardMaterial",
         "count": 841
       },
       {
-        "key": "1e45034f-2679-488e-b346-82dbd4766c3f",
+        "key": "cbfd98a7-beef-4782-97a6-1d496f198273",
         "label": "MeshStandardMaterial",
         "count": 823
       },
       {
-        "key": "bac0bc38-89f5-46c8-8c28-2096420f8eff",
+        "key": "7eb04cb9-5065-430b-844e-6fb0faefa646",
         "label": "MeshStandardMaterial",
         "count": 768
       },
       {
-        "key": "a4dc3f7c-58d8-4bc0-9b7a-dbd1ca224e74",
+        "key": "c803816d-24d8-4152-85fd-28dc768418b5",
         "label": "MeshStandardMaterial",
         "count": 749
       },
       {
-        "key": "18d42599-5a36-4e06-b5ff-0d64b1fb27bb",
+        "key": "be91335f-b846-45bc-975e-66af77f514af",
         "label": "MeshStandardMaterial",
         "count": 688
       },
       {
-        "key": "13625a7d-39f0-4b47-afb4-de6d7646d011",
+        "key": "18e16438-3f80-4d74-937d-bfa651cc48fb",
         "label": "MeshStandardMaterial",
         "count": 579
       },
       {
-        "key": "bd857509-4e27-4722-8d8e-fe6c5aedb7e3",
+        "key": "cc7d9f51-b406-4df0-95c5-b44bb845c967",
         "label": "MeshStandardMaterial",
         "count": 459
       },
       {
-        "key": "42af32ff-a852-4608-9993-9a1b97379fdf",
+        "key": "eadec8f1-d210-40fa-a8dc-ed1f0061c965",
         "label": "MeshStandardMaterial",
         "count": 334
       },
       {
-        "key": "a043a029-b807-41cb-a393-f4704842de9f",
+        "key": "74906069-50e0-4e1b-89a3-cfd744fef0ee",
         "label": "MeshStandardMaterial",
         "count": 296
       },
       {
-        "key": "6ba72f4b-0822-42d6-81df-e15cbe288ed5",
+        "key": "648c6dee-f380-449c-9dd7-3e9db398d158",
         "label": "MeshStandardMaterial",
         "count": 232
       },
       {
-        "key": "ed08f524-896e-43fa-a8c3-8f0adcb06d9e",
+        "key": "64147c88-c592-468c-9a61-56e9937d19ac",
         "label": "MeshStandardMaterial",
         "count": 192
       },
       {
-        "key": "494f98d2-097b-4693-a3bb-9ff37442ba5a",
+        "key": "a7a08b44-e548-4bf3-a7bd-8504ee344880",
         "label": "MeshStandardMaterial",
         "count": 160
+      },
+      {
+        "key": "e5529a80-453e-4d43-a5b7-ab709f69fbe3",
+        "label": "MeshStandardMaterial",
+        "count": 155
+      },
+      {
+        "key": "f3c4e1fd-254b-4a47-86fe-def95c569d90",
+        "label": "MeshStandardMaterial",
+        "count": 140
+      },
+      {
+        "key": "9dbf061a-0ec0-4dfc-b249-1d5ff1c7745b",
+        "label": "MeshStandardMaterial",
+        "count": 110
+      },
+      {
+        "key": "e654f92d-3771-44b3-b216-5d876cda7b02",
+        "label": "MeshStandardMaterial",
+        "count": 106
+      },
+      {
+        "key": "eeb21d3b-8f4a-4522-8a0c-925c24f5d0ec",
+        "label": "MeshStandardMaterial",
+        "count": 93
+      },
+      {
+        "key": "8552ec9b-a4fd-47f1-91ad-8c82cd83e695",
+        "label": "MeshStandardMaterial",
+        "count": 88
+      },
+      {
+        "key": "0444bf84-de85-4b0b-8266-aece3193d25c",
+        "label": "MeshStandardMaterial",
+        "count": 85
       }
     ],
     "topGeometryReuse": [
@@ -674,59 +376,10 @@
     "topBatchBuckets": [
       {
         "material": "MeshStandardMaterial",
-        "attributes": "normal,position",
-        "indexed": true,
-        "count": 2560,
-        "vertices": 10240
-      },
-      {
-        "material": "MeshStandardMaterial",
         "attributes": "normal,position,uv",
         "indexed": false,
         "count": 2432,
         "vertices": 204288
-      },
-      {
-        "material": "MeshStandardMaterial",
-        "attributes": "normal,position",
-        "indexed": true,
-        "count": 2304,
-        "vertices": 9216
-      },
-      {
-        "material": "MeshStandardMaterial",
-        "attributes": "normal,position",
-        "indexed": true,
-        "count": 1536,
-        "vertices": 6144
-      },
-      {
-        "material": "MeshStandardMaterial",
-        "attributes": "normal,position",
-        "indexed": true,
-        "count": 1472,
-        "vertices": 5888
-      },
-      {
-        "material": "MeshStandardMaterial",
-        "attributes": "normal,position",
-        "indexed": true,
-        "count": 1440,
-        "vertices": 5760
-      },
-      {
-        "material": "MeshStandardMaterial",
-        "attributes": "normal,position",
-        "indexed": true,
-        "count": 1376,
-        "vertices": 5504
-      },
-      {
-        "material": "MeshStandardMaterial",
-        "attributes": "normal,position",
-        "indexed": true,
-        "count": 1312,
-        "vertices": 5248
       },
       {
         "material": "MeshStandardMaterial",
@@ -839,13 +492,58 @@
         "indexed": false,
         "count": 196,
         "vertices": 120630
+      },
+      {
+        "material": "MeshStandardMaterial",
+        "attributes": "normal,position,uv",
+        "indexed": true,
+        "count": 179,
+        "vertices": 4296
+      },
+      {
+        "material": "MeshStandardMaterial",
+        "attributes": "normal,position,uv",
+        "indexed": true,
+        "count": 152,
+        "vertices": 3648
+      },
+      {
+        "material": "MeshStandardMaterial",
+        "attributes": "normal,position,uv",
+        "indexed": true,
+        "count": 127,
+        "vertices": 3048
+      },
+      {
+        "material": "MeshStandardMaterial",
+        "attributes": "normal,position,uv",
+        "indexed": true,
+        "count": 110,
+        "vertices": 2640
+      },
+      {
+        "material": "MeshStandardMaterial",
+        "attributes": "normal,position,uv",
+        "indexed": true,
+        "count": 110,
+        "vertices": 2640
+      },
+      {
+        "material": "MeshStandardMaterial",
+        "attributes": "normal,position,uv",
+        "indexed": true,
+        "count": 110,
+        "vertices": 2640
+      },
+      {
+        "material": "MeshStandardMaterial",
+        "attributes": "normal,position,uv",
+        "indexed": false,
+        "count": 96,
+        "vertices": 8064
       }
     ],
     "topUserDataTypes": [
-      [
-        "ashlar mortar joint",
-        12000
-      ],
       [
         "(no userData.type)",
         8177
@@ -919,6 +617,10 @@
         7
       ],
       [
+        "ashlar mortar joint",
+        7
+      ],
+      [
         "staggered dressed-stone annular corridor paving",
         6
       ],
@@ -942,7 +644,7 @@
     "topNamePrefixes": [
       [
         "Inner wall base",
-        19125
+        7125
       ],
       [
         "Outer attic",
@@ -1073,57 +775,57 @@
       },
       {
         "root": "architecture",
-        "name": "Inner wall base | first storey | standard open arch | bay 3 | ashlar mortar joint | bed course 1 left | inner face",
+        "name": "Inner wall base | first storey | standard open arch | bay 3 | brick voussoir 1",
         "parent": "Outer wall | monumental first arcade | north-aligned",
-        "type": "ashlar mortar joint",
+        "type": "radial brick arch voussoir",
         "material": "MeshStandardMaterial",
-        "vertices": 4,
-        "indexed": true,
-        "castShadow": false,
+        "vertices": 84,
+        "indexed": false,
+        "castShadow": true,
         "receiveShadow": true
       },
       {
         "root": "architecture",
-        "name": "Inner wall base | first storey | standard open arch | bay 3 | ashlar mortar joint | bed course 1 right | inner face",
+        "name": "Inner wall base | first storey | standard open arch | bay 3 | brick voussoir 2",
         "parent": "Outer wall | monumental first arcade | north-aligned",
-        "type": "ashlar mortar joint",
+        "type": "radial brick arch voussoir",
         "material": "MeshStandardMaterial",
-        "vertices": 4,
-        "indexed": true,
-        "castShadow": false,
+        "vertices": 84,
+        "indexed": false,
+        "castShadow": true,
         "receiveShadow": true
       },
       {
         "root": "architecture",
-        "name": "Inner wall base | first storey | standard open arch | bay 3 | ashlar mortar joint | bed course 2 left | inner face",
+        "name": "Inner wall base | first storey | standard open arch | bay 3 | brick voussoir 3",
         "parent": "Outer wall | monumental first arcade | north-aligned",
-        "type": "ashlar mortar joint",
+        "type": "radial brick arch voussoir",
         "material": "MeshStandardMaterial",
-        "vertices": 4,
-        "indexed": true,
-        "castShadow": false,
+        "vertices": 84,
+        "indexed": false,
+        "castShadow": true,
         "receiveShadow": true
       },
       {
         "root": "architecture",
-        "name": "Inner wall base | first storey | standard open arch | bay 3 | ashlar mortar joint | bed course 2 right | inner face",
+        "name": "Inner wall base | first storey | standard open arch | bay 3 | brick voussoir 4",
         "parent": "Outer wall | monumental first arcade | north-aligned",
-        "type": "ashlar mortar joint",
+        "type": "radial brick arch voussoir",
         "material": "MeshStandardMaterial",
-        "vertices": 4,
-        "indexed": true,
-        "castShadow": false,
+        "vertices": 84,
+        "indexed": false,
+        "castShadow": true,
         "receiveShadow": true
       },
       {
         "root": "architecture",
-        "name": "Inner wall base | first storey | standard open arch | bay 3 | ashlar mortar joint | bed course 3 left | inner face",
+        "name": "Inner wall base | first storey | standard open arch | bay 3 | brick voussoir 5",
         "parent": "Outer wall | monumental first arcade | north-aligned",
-        "type": "ashlar mortar joint",
+        "type": "radial brick arch voussoir",
         "material": "MeshStandardMaterial",
-        "vertices": 4,
-        "indexed": true,
-        "castShadow": false,
+        "vertices": 84,
+        "indexed": false,
+        "castShadow": true,
         "receiveShadow": true
       },
       {
@@ -1326,68 +1028,68 @@
       },
       {
         "root": "innerWall",
-        "name": "Inner wall base | first storey | standard open arch | bay 3 | ashlar mortar joint | bed course 1 left | inner face",
+        "name": "Inner wall base | first storey | standard open arch | bay 3 | brick voussoir 1",
         "parent": "Inner wall | raised first-storey base and open arches",
-        "type": "ashlar mortar joint",
+        "type": "radial brick arch voussoir",
         "material": "MeshStandardMaterial",
-        "vertices": 4,
-        "indexed": true,
-        "castShadow": false,
+        "vertices": 84,
+        "indexed": false,
+        "castShadow": true,
         "receiveShadow": true
       },
       {
         "root": "innerWall",
-        "name": "Inner wall base | first storey | standard open arch | bay 3 | ashlar mortar joint | bed course 1 right | inner face",
+        "name": "Inner wall base | first storey | standard open arch | bay 3 | brick voussoir 2",
         "parent": "Inner wall | raised first-storey base and open arches",
-        "type": "ashlar mortar joint",
+        "type": "radial brick arch voussoir",
         "material": "MeshStandardMaterial",
-        "vertices": 4,
-        "indexed": true,
-        "castShadow": false,
+        "vertices": 84,
+        "indexed": false,
+        "castShadow": true,
         "receiveShadow": true
       },
       {
         "root": "innerWall",
-        "name": "Inner wall base | first storey | standard open arch | bay 3 | ashlar mortar joint | bed course 2 left | inner face",
+        "name": "Inner wall base | first storey | standard open arch | bay 3 | brick voussoir 3",
         "parent": "Inner wall | raised first-storey base and open arches",
-        "type": "ashlar mortar joint",
+        "type": "radial brick arch voussoir",
         "material": "MeshStandardMaterial",
-        "vertices": 4,
-        "indexed": true,
-        "castShadow": false,
+        "vertices": 84,
+        "indexed": false,
+        "castShadow": true,
         "receiveShadow": true
       },
       {
         "root": "innerWall",
-        "name": "Inner wall base | first storey | standard open arch | bay 3 | ashlar mortar joint | bed course 2 right | inner face",
+        "name": "Inner wall base | first storey | standard open arch | bay 3 | brick voussoir 4",
         "parent": "Inner wall | raised first-storey base and open arches",
-        "type": "ashlar mortar joint",
+        "type": "radial brick arch voussoir",
         "material": "MeshStandardMaterial",
-        "vertices": 4,
-        "indexed": true,
-        "castShadow": false,
+        "vertices": 84,
+        "indexed": false,
+        "castShadow": true,
         "receiveShadow": true
       },
       {
         "root": "innerWall",
-        "name": "Inner wall base | first storey | standard open arch | bay 3 | ashlar mortar joint | bed course 3 left | inner face",
+        "name": "Inner wall base | first storey | standard open arch | bay 3 | brick voussoir 5",
         "parent": "Inner wall | raised first-storey base and open arches",
-        "type": "ashlar mortar joint",
+        "type": "radial brick arch voussoir",
         "material": "MeshStandardMaterial",
-        "vertices": 4,
-        "indexed": true,
-        "castShadow": false,
+        "vertices": 84,
+        "indexed": false,
+        "castShadow": true,
         "receiveShadow": true
       },
       {
         "root": "innerWall",
-        "name": "Inner wall base | first storey | standard open arch | bay 3 | ashlar mortar joint | bed course 3 right | inner face",
+        "name": "Inner wall base | first storey | standard open arch | bay 3 | brick voussoir 6",
         "parent": "Inner wall | raised first-storey base and open arches",
-        "type": "ashlar mortar joint",
+        "type": "radial brick arch voussoir",
         "material": "MeshStandardMaterial",
-        "vertices": 4,
-        "indexed": true,
-        "castShadow": false,
+        "vertices": 84,
+        "indexed": false,
+        "castShadow": true,
         "receiveShadow": true
       }
     ],
@@ -3006,14 +2708,30 @@
     {
       "root": "innerWall",
       "totals": {
-        "meshes": 8490,
+        "meshes": 3628,
         "triangles": 142524,
         "degenerateTriangles": 0,
-        "boundaryEdges": 48752,
+        "boundaryEdges": 46952,
         "nonManifoldEdges": 0
       },
-      "flaggedMeshCount": 5156,
+      "flaggedMeshCount": 294,
       "findings": [
+        {
+          "name": "Batched ashlar mortar joint | 2560 pieces",
+          "triangles": 5120,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 9280,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Batched ashlar mortar joint | 2304 pieces",
+          "triangles": 4608,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 8376,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
         {
           "name": "Inner wall | attic ashlar perpend joints | bay 20 | inner face",
           "triangles": 88,
@@ -4197,36 +3915,60 @@
           "boundaryEdges": 68,
           "nonManifoldEdges": 0,
           "indexed": false
-        },
-        {
-          "name": "Inner wall | attic ashlar bed joints | bay 5 | inner face",
-          "triangles": 36,
-          "degenerateTriangles": 0,
-          "boundaryEdges": 68,
-          "nonManifoldEdges": 0,
-          "indexed": false
-        },
-        {
-          "name": "Inner wall | attic ashlar bed joints | bay 5 | outer face",
-          "triangles": 36,
-          "degenerateTriangles": 0,
-          "boundaryEdges": 68,
-          "nonManifoldEdges": 0,
-          "indexed": false
         }
       ]
     },
     {
       "root": "outerFacade",
       "totals": {
-        "meshes": 16037,
+        "meshes": 8906,
         "triangles": 1421792,
         "degenerateTriangles": 0,
-        "boundaryEdges": 51382,
+        "boundaryEdges": 48770,
         "nonManifoldEdges": 0
       },
-      "flaggedMeshCount": 7297,
+      "flaggedMeshCount": 166,
       "findings": [
+        {
+          "name": "Batched ashlar mortar joint | 1536 pieces",
+          "triangles": 3072,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 5568,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Batched ashlar mortar joint | 1472 pieces",
+          "triangles": 2944,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 5336,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Batched ashlar mortar joint | 1440 pieces",
+          "triangles": 2880,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 5220,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Batched ashlar mortar joint | 1376 pieces",
+          "triangles": 2752,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 5016,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Batched ashlar mortar joint | 1312 pieces",
+          "triangles": 2624,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 4792,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
         {
           "name": "Outer attic | continuous Corinthian pier-top cap slab | upper continuous face",
           "triangles": 560,
@@ -5372,7 +5114,7 @@
           "indexed": true
         },
         {
-          "name": "Inner wall base | first storey | standard open arch | bay 3 | ashlar mortar joint | bed course 1 left | inner face",
+          "name": "Outer attic | continuous Corinthian pier-top cap slab | closed segment end",
           "triangles": 2,
           "degenerateTriangles": 0,
           "boundaryEdges": 4,
@@ -5380,47 +5122,7 @@
           "indexed": true
         },
         {
-          "name": "Inner wall base | first storey | standard open arch | bay 3 | ashlar mortar joint | bed course 1 right | inner face",
-          "triangles": 2,
-          "degenerateTriangles": 0,
-          "boundaryEdges": 4,
-          "nonManifoldEdges": 0,
-          "indexed": true
-        },
-        {
-          "name": "Inner wall base | first storey | standard open arch | bay 3 | ashlar mortar joint | bed course 2 left | inner face",
-          "triangles": 2,
-          "degenerateTriangles": 0,
-          "boundaryEdges": 4,
-          "nonManifoldEdges": 0,
-          "indexed": true
-        },
-        {
-          "name": "Inner wall base | first storey | standard open arch | bay 3 | ashlar mortar joint | bed course 2 right | inner face",
-          "triangles": 2,
-          "degenerateTriangles": 0,
-          "boundaryEdges": 4,
-          "nonManifoldEdges": 0,
-          "indexed": true
-        },
-        {
-          "name": "Inner wall base | first storey | standard open arch | bay 3 | ashlar mortar joint | bed course 3 left | inner face",
-          "triangles": 2,
-          "degenerateTriangles": 0,
-          "boundaryEdges": 4,
-          "nonManifoldEdges": 0,
-          "indexed": true
-        },
-        {
-          "name": "Inner wall base | first storey | standard open arch | bay 3 | ashlar mortar joint | bed course 3 right | inner face",
-          "triangles": 2,
-          "degenerateTriangles": 0,
-          "boundaryEdges": 4,
-          "nonManifoldEdges": 0,
-          "indexed": true
-        },
-        {
-          "name": "Inner wall base | first storey | standard open arch | bay 3 | ashlar mortar joint | bed course 4 left | inner face",
+          "name": "Outer attic | continuous Corinthian pier-top cap slab | closed segment end",
           "triangles": 2,
           "degenerateTriangles": 0,
           "boundaryEdges": 4,
@@ -5589,12 +5291,9 @@
   ],
   "errors": [],
   "requestedGroups": [
-    "reference-views",
-    "inner-wall",
-    "middle-wall",
-    "outer-wall"
+    "reference-views"
   ],
-  "expectedScreenshots": 76,
+  "expectedScreenshots": 16,
   "capture_complete": true,
   "visual_acceptance": "manual screenshot inspection required"
 }
