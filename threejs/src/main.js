@@ -69,7 +69,7 @@ if (!visualCapture) {
 }
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.12;
+renderer.toneMappingExposure = 1.0;
 viewport.appendChild(renderer.domElement);
 
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -86,9 +86,9 @@ controls.maxPolarAngle = Math.PI * 0.49;
 // reallocating the WebGL drawing buffer and changing apparent model sharpness
 // during OrbitControls gestures.
 
-const daylight = new THREE.HemisphereLight(0xe7eff4, 0x625746, 1.35);
+const daylight = new THREE.HemisphereLight(0xe9eef2, 0x77736d, 1.05);
 scene.add(daylight);
-const sun = new THREE.DirectionalLight(0xffe0b4, 2.8);
+const sun = new THREE.DirectionalLight(0xfffaf2, 2.15);
 sun.position.set(180, 190, 80);
 sun.castShadow = !quickCapture;
 sun.shadow.mapSize.set(isMobileViewport ? 1024 : 2048, isMobileViewport ? 1024 : 2048);
@@ -98,7 +98,7 @@ scene.add(sun);
 const moon = new THREE.DirectionalLight(0x9bb8e8, 0.0);
 moon.position.set(-180, 150, -80);
 scene.add(moon);
-const fill = new THREE.DirectionalLight(0xffe2c2, 0.42);
+const fill = new THREE.DirectionalLight(0xdfe7ee, 0.20);
 fill.position.set(-140, 90, -160); scene.add(fill);
 const skyUniforms = {
   uZenith:{value:new THREE.Color(0x3977a4)}, uHorizon:{value:new THREE.Color(0xb8cbd2)},
@@ -1236,8 +1236,8 @@ scene.traverse(object => {
 const themePalettes = {
   // Stable neutral stone identity in both viewer themes. The daily sky and
   // physically coloured sunlight provide the changing atmosphere, not a global tint.
-  dark: { background:"#aebdc2", ground:0x77766f, travertine:0xc8c2b5, pale:0xd9d3c7, tufa:0x918c82, concrete:0x817e77, brick:0x987565, wood:0x68594b, sand:0xb9aa88, dark:0x393733 },
-  light:{ background:"#e4e2dc", ground:0x85837b, travertine:0xd0cabd, pale:0xe0dbd0, tufa:0x9a958b, concrete:0x89867f, brick:0xa17d6e, wood:0x736455, sand:0xc2b392, dark:0x4a4742 }
+  dark: { background:"#aebbc1", ground:0x777873, travertine:0xc2c2bd, pale:0xd5d5d0, tufa:0x92938f, concrete:0x81837f, brick:0x927a72, wood:0x625a53, sand:0xb4ad9c, dark:0x393a39 },
+  light:{ background:"#e3e5e4", ground:0x858681, travertine:0xcacac4, pale:0xdededa, tufa:0x9a9b96, concrete:0x898b86, brick:0x9b8179, wood:0x6d625a, sand:0xbdb5a4, dark:0x494a48 }
 };
 // Many architectural builders create their own material instances from the
 // shared palette. Keep their original colours so both themes can be switched
@@ -1254,8 +1254,12 @@ function applyTheme(theme) {
     for (const [material, originalColor] of themedMaterials) {
       if (paletteMaterials.has(material)) continue;
       material.color.copy(originalColor);
-      // Preserve authored mineral colour; the atmosphere, not a global tint,
-      // creates the changing mood across the daily lighting cycle.
+      // Gently reduce excessive saturation in builder-owned stone colours.
+      // This retains material-to-material variation while removing the yellow
+      // cast that made the monument read as uniformly sulphur-stained.
+      const hsl = {};
+      material.color.getHSL(hsl);
+      material.color.setHSL(hsl.h, hsl.s * 0.42, hsl.l);
     }
   }
   const toggle = document.querySelector("#toggle-theme");
@@ -1283,16 +1287,16 @@ function applyTimeOfDay(minutes,refreshShadows=true){
   const twilight=Math.max(Math.exp(-Math.pow((hour-6.25)/1.65,2)),Math.exp(-Math.pow((hour-17.75)/1.65,2)));
   const angle=(hour-6)/12*Math.PI,pos=new THREE.Vector3(Math.cos(angle)*260,Math.max(7,Math.sin(angle)*270),90);
   sun.position.copy(pos);moon.position.copy(pos).negate();
-  const sunColor=new THREE.Color(0xfff1d9).lerp(new THREE.Color(0xffa15f),twilight*.88);
-  if(hour>15&&hour<20)sunColor.lerp(new THREE.Color(0xff844f),THREE.MathUtils.smoothstep(hour,15,19)*.42);
-  sun.color.copy(sunColor);sun.intensity=3.05*Math.pow(day,.72)+.55*twilight;
-  daylight.intensity=.24+day*1.42;
+  const sunColor=new THREE.Color(0xfffaf2).lerp(new THREE.Color(0xffd0ad),twilight*.34);
+  if(hour>15&&hour<20)sunColor.lerp(new THREE.Color(0xffc5a2),THREE.MathUtils.smoothstep(hour,15,19)*.16);
+  sun.color.copy(sunColor);sun.intensity=2.35*Math.pow(day,.72)+.20*twilight;
+  daylight.intensity=.28+day*1.08;
   daylight.color.set(0xffffff).lerp(new THREE.Color(0x9db8e0),night*.62);
-  daylight.groundColor.set(0x51483c).lerp(new THREE.Color(0x17243c),night*.72);
-  fill.color.set(0xffdfbd).lerp(new THREE.Color(0x879cc7),night);fill.intensity=.22+day*.30;
+  daylight.groundColor.set(0x77736d).lerp(new THREE.Color(0x343b49),night*.72);
+  fill.color.set(0xe4e9ed).lerp(new THREE.Color(0x879cc7),night);fill.intensity=.10+day*.14;
   moon.intensity=.34*Math.pow(night,1.4);
-  const zenith=new THREE.Color(0x3979aa).lerp(new THREE.Color(0x081326),night*.94).lerp(new THREE.Color(0x35466e),twilight*.8);
-  const horizon=new THREE.Color(0xb9d0d8).lerp(new THREE.Color(0x26364b),night*.86).lerp(new THREE.Color(0xf0a06e),twilight);
+  const zenith=new THREE.Color(0x66869a).lerp(new THREE.Color(0x081326),night*.94).lerp(new THREE.Color(0x596b7a),twilight*.55);
+  const horizon=new THREE.Color(0xc5ced0).lerp(new THREE.Color(0x26364b),night*.86).lerp(new THREE.Color(0xd8b7a3),twilight*.42);
   skyUniforms.uZenith.value.copy(zenith);skyUniforms.uHorizon.value.copy(horizon);
   skyUniforms.uSunDirection.value.copy(pos).normalize();skyUniforms.uSunColor.value.copy(sunColor);
   skyUniforms.uSunGlow.value=day+twilight*.65;stars.material.opacity=THREE.MathUtils.smoothstep(night,.18,.88)*.92;
