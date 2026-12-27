@@ -1141,13 +1141,18 @@ function cavea() {
     for(let register=0;register<4;register++){
       if(lane===3&&register===3)continue;
       const firstRow=register*12,lastRow=firstRow+11;
-      const profile=[];
-      for(let row=firstRow;row<=lastRow;row++){
-        const seatT=(seatRowDepth*(row+.5)+aisleDepth*Math.floor(row/12))/P.seatRadialSpan;
-        const radial=radialStart+(radialEnd-radialStart)*seatT;
-        const treadTop=2.10+row*.48;
-        profile.push([radial,treadTop+.20]);
-      }
+      // Within one seating register, both radial tread centres and their
+      // top elevations advance at a constant pitch. The intermediate profile
+      // samples therefore lie on one straight line; feeding all twelve to
+      // ShapeUtils creates zero-area triangles without changing the outline.
+      // Keep only the exact first and last profile points so the extruded
+      // retaining wall has the same silhouette and a clean triangulation.
+      const firstProfileT=(seatRowDepth*(firstRow+.5)+aisleDepth*register)/P.seatRadialSpan;
+      const lastProfileT=(seatRowDepth*(lastRow+.5)+aisleDepth*register)/P.seatRadialSpan;
+      const firstProfileRadial=radialStart+(radialEnd-radialStart)*firstProfileT;
+      const lastProfileRadial=radialStart+(radialEnd-radialStart)*lastProfileT;
+      const firstProfileTop=2.10+firstRow*.48+.20;
+      const lastProfileTop=2.10+lastRow*.48+.20;
       const firstT=(seatRowDepth*firstRow+aisleDepth*register)/P.seatRadialSpan;
       const lastT=(seatRowDepth*(lastRow+1)+aisleDepth*register)/P.seatRadialSpan;
       const x0=radialStart+(radialEnd-radialStart)*firstT;
@@ -1156,8 +1161,8 @@ function cavea() {
         const shape=new THREE.Shape();
         shape.moveTo(x0,1.84);
         shape.lineTo(x1,1.84);
-        shape.lineTo(profile[profile.length-1][0],profile[profile.length-1][1]);
-        for(let i=profile.length-2;i>=0;i--)shape.lineTo(profile[i][0],profile[i][1]);
+        shape.lineTo(lastProfileRadial,lastProfileTop);
+        shape.lineTo(firstProfileRadial,firstProfileTop);
         shape.lineTo(x0,1.84);
         const geometry=new THREE.ExtrudeGeometry(shape,{depth:wallThickness,bevelEnabled:false,curveSegments:1});
         geometry.translate(0,0,-wallThickness/2);
