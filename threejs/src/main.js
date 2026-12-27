@@ -467,12 +467,15 @@ function makeSmallSeatingDoorway(group,name,center,tangent,radial,material){
   group.add(tunnel);
 
   // Five solid stepped blocks create four real risers across the five-course opening.
-  // Each block is filled down to a common sub-floor: no floating treads or voids.
+  // Keep a 120 mm reveal beside both passage cheeks, matching the visible
+  // side separation used on the main northern radial stairway.
   const treadCount=5, treadDepth=length/treadCount, treadRise=.48, baseThickness=.18;
+  const treadSideGap=.12;
+  const treadWidth=2*(halfWidth-wallThickness-treadSideGap);
   for(let i=0;i<treadCount;i++){
     const top=baseThickness+i*treadRise;
     const blockHeight=baseThickness+i*treadRise;
-    const tread=new THREE.Mesh(getSharedBoxGeometry(2*halfWidth,blockHeight,treadDepth+.025),mats.concrete);
+    const tread=new THREE.Mesh(getSharedBoxGeometry(treadWidth,blockHeight,treadDepth+.025),mats.concrete);
     tread.name=name+" | solid stair step "+(i+1)+" of 5";
     tread.position.set(0,top-blockHeight/2,length/2-(i+.5)*treadDepth);
     tread.castShadow=true;tread.receiveShadow=true;tunnel.add(tread);
