@@ -118,14 +118,7 @@ function createMasonrySurfaceMap(seed) {
       data[index + 3] = 255;
     }
   }
-  // A restrained limestone warmth in the albedo prevents the procedural grain
-  // from reading as flat monochrome noise; the bump source remains neutral.
   const colorData = data.slice();
-  for (let i = 0; i < colorData.length; i += 4) {
-    colorData[i] = Math.min(255, colorData[i] + 5);
-    colorData[i + 1] = Math.max(0, colorData[i + 1] + 1);
-    colorData[i + 2] = Math.max(0, colorData[i + 2] - 5);
-  }
   const colorMap = new THREE.DataTexture(colorData, size, size, THREE.RGBAFormat);
   colorMap.colorSpace = THREE.SRGBColorSpace;
   const bumpMap = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
@@ -162,9 +155,9 @@ function createInnerWallMaterials(materials) {
   // One warm architectural-grey family unifies every inner-wall component.
   // Subtle value shifts distinguish structural roles without introducing
   // separate travertine, tufa or red-brick colors.
-  wallMaterials.pale.color.set(0xa4a69e);  // lighter dressed stone: piers, bases and imposts
-  wallMaterials.tufa.color.set(0x92958d);  // mid-value ashlar wall fields
-  wallMaterials.brick.color.set(0x838780); // darker archivolts and upper masonry
+  wallMaterials.pale.color.set(0x969995);  // lighter dressed stone: piers, bases and imposts
+  wallMaterials.tufa.color.set(0x898d89);  // mid-value ashlar wall fields
+  wallMaterials.brick.color.set(0x7f8481); // darker archivolts and upper masonry
   wallMaterials.pale.roughness = 0.94;
   wallMaterials.tufa.roughness = 0.96;
   wallMaterials.brick.roughness = 0.97;
@@ -190,14 +183,14 @@ function createOuterFacadeMaterials(materials) {
   // bump relief keep the masonry legible rather than looking spray-painted.
   return {
     ...materials,
-    pale: createArchitecturalGreyMaterial(materials.pale, 0xc9b792, 71, 0.046, 0.94),
-    tufa: createArchitecturalGreyMaterial(materials.tufa, 0x9d8c72, 83, 0.066, 0.97),
-    brick: createArchitecturalGreyMaterial(materials.brick, 0xa86146, 97, 0.058, 0.98)
+    pale: createArchitecturalGreyMaterial(materials.pale, 0x9da19d, 71, 0.052, 0.94),
+    tufa: createArchitecturalGreyMaterial(materials.tufa, 0x898e89, 83, 0.066, 0.97),
+    brick: createArchitecturalGreyMaterial(materials.brick, 0x777d79, 97, 0.058, 0.98)
   };
 }
 
 export function createMiddleWallFootingMaterial(materials) {
-  return createArchitecturalGreyMaterial(materials.pale, 0xb9a681, 109, 0.045, 0.96);
+  return createArchitecturalGreyMaterial(materials.pale, 0x909590, 109, 0.052, 0.96);
 }
 
 export function createMiddleWallPavingMaterial(materials) {
@@ -205,7 +198,7 @@ export function createMiddleWallPavingMaterial(materials) {
   // concrete. A fine travertine grain and restrained mid-value tone keep both
   // corridor bands legible beside the pale wall bases without competing with
   // the dressed arch surrounds.
-  return createArchitecturalGreyMaterial(materials.concrete, 0x92836c, 127, 0.034, 0.99);
+  return createArchitecturalGreyMaterial(materials.concrete, 0x777d79, 127, 0.034, 0.99);
 }
 
 function createMiddleWallMaterials(materials) {
@@ -214,9 +207,9 @@ function createMiddleWallMaterials(materials) {
   // voussoirs/archivolts. Each role keeps its own grain and bump response.
   return {
     ...materials,
-    pale: createArchitecturalGreyMaterial(materials.pale, 0xc2af8b, 109, 0.052, 0.95),
-    tufa: createArchitecturalGreyMaterial(materials.tufa, 0x98866d, 127, 0.068, 0.98),
-    brick: createArchitecturalGreyMaterial(materials.brick, 0xa26047, 149, 0.062, 0.98)
+    pale: createArchitecturalGreyMaterial(materials.pale, 0x969b96, 109, 0.056, 0.95),
+    tufa: createArchitecturalGreyMaterial(materials.tufa, 0x858b86, 127, 0.072, 0.98),
+    brick: createArchitecturalGreyMaterial(materials.brick, 0x747a76, 149, 0.062, 0.98)
   };
 }
 

@@ -13,7 +13,6 @@ import { buildFirstStoreyAnnularVaults } from "./first-storey-annular-vaults.js"
 import { buildOuterFacadeFirstStorey, buildOuterFacadeSecondStorey, buildOuterFacadeThirdStorey, buildOuterFacadeFourthStorey, buildSouthernOuterTriangleFirstStorey, buildSouthernOuterTriangleSecondStorey, buildSouthernOuterTriangleThirdStorey, buildSouthernOuterTriangleFourthStorey } from "./outer-facade.js";
 import { buildNorthernRoomOne } from "./northern-room-one.js";
 import { buildNorthernRoomTwo } from "./northern-room-two.js";
-import { buildNorthernUpperDeckPlatform } from "./northern-upper-deck.js";
 
 // Three.js expects every BufferGeometry to expose a morphAttributes map.
 // Some procedural geometry paths supply null; these meshes have no morph
@@ -33,8 +32,8 @@ const viewport = document.querySelector("#viewport");
 const status = document.querySelector("#model-status");
 const loading = document.querySelector("#loading");
 const scene = new THREE.Scene();
-scene.background = new THREE.Color("#282c2b");
-scene.fog = new THREE.Fog("#282c2b", 300, 760);
+scene.background = new THREE.Color("#24231f");
+scene.fog = new THREE.Fog("#24231f", 260, 620);
 let activeTheme = "dark";
 
 const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 1400);
@@ -85,15 +84,15 @@ controls.maxPolarAngle = Math.PI * 0.49;
 // reallocating the WebGL drawing buffer and changing apparent model sharpness
 // during OrbitControls gestures.
 
-scene.add(new THREE.HemisphereLight(0xf7ead4, 0x565044, 1.75));
-const sun = new THREE.DirectionalLight(0xffe4bf, 3.35);
+scene.add(new THREE.HemisphereLight(0xf4e7cf, 0x4c4030, 2.0));
+const sun = new THREE.DirectionalLight(0xffe2b4, 3.1);
 sun.position.set(-150, 230, 120);
 sun.castShadow = !quickCapture;
 sun.shadow.mapSize.set(isMobileViewport ? 1024 : 2048, isMobileViewport ? 1024 : 2048);
 sun.shadow.camera.left = -180; sun.shadow.camera.right = 180;
 sun.shadow.camera.top = 180; sun.shadow.camera.bottom = -180;
 scene.add(sun);
-const fill = new THREE.DirectionalLight(0xb7c8db, 0.85);
+const fill = new THREE.DirectionalLight(0xb5c6e0, 0.75);
 fill.position.set(140, 90, -160); scene.add(fill);
 
 const architecture = new THREE.Group(); architecture.name = "Colosseum architecture";
@@ -144,23 +143,15 @@ if (visualCapture) {
   };
 }
 
-const texturedMasonry = (color, seed, bumpScale, roughness) =>
-  createArchitecturalGreyMaterial(
-    new THREE.MeshStandardMaterial({ color, roughness }),
-    color, seed, bumpScale, roughness
-  );
 const mats = {
-  // Bone-white Tivoli travertine for the monumental exterior and dressed work.
-  travertine: texturedMasonry(0xcbb995, 5, 0.034, 0.9),
-  pale: texturedMasonry(0xe0cfad, 13, 0.028, 0.86),
-  // Muted warm volcanic tufa and lime-pozzolana concrete for the core.
-  tufa: texturedMasonry(0x9b896f, 29, 0.058, 0.97),
-  concrete: texturedMasonry(0x897b67, 43, 0.045, 0.98),
-  // Fired-clay brick, intentionally separate from the stone palette.
-  brick: texturedMasonry(0xa75f43, 59, 0.052, 0.96),
-  wood: texturedMasonry(0x74543a, 71, 0.026, 0.92),
-  dark: new THREE.MeshStandardMaterial({ color: 0x342b23, roughness: 1 }),
-  ground: texturedMasonry(0x817b65, 89, 0.018, 1)
+  travertine: new THREE.MeshStandardMaterial({ color: 0xb89a6b, roughness: 0.88 }),
+  pale: new THREE.MeshStandardMaterial({ color: 0xd0b68a, roughness: 0.82 }),
+  tufa: new THREE.MeshStandardMaterial({ color: 0x766653, roughness: 0.96 }),
+  concrete: new THREE.MeshStandardMaterial({ color: 0x655744, roughness: 0.94 }),
+  brick: new THREE.MeshStandardMaterial({ color: 0x98583c, roughness: 0.94 }),
+  wood: new THREE.MeshStandardMaterial({ color: 0x65452b, roughness: 0.9 }),
+  dark: new THREE.MeshStandardMaterial({ color: 0x30271d, roughness: 1 }),
+  ground: new THREE.MeshStandardMaterial({ color: 0x625039, roughness: 1 })
 };
 
 const P = {
@@ -1087,7 +1078,7 @@ async function yieldBuildStage(message) {
 }
 
 async function site() {
-  groundMesh=new THREE.Mesh(new THREE.CircleGeometry(240,192),mats.ground);
+  groundMesh=new THREE.Mesh(new THREE.CircleGeometry(132,160),mats.ground);
   groundMesh.name="Site | ground plane";
   groundMesh.rotation.x=-Math.PI/2; groundMesh.position.y=-.2; groundMesh.receiveShadow=true; architecture.add(groundMesh);
   await yieldBuildStage("Preparing inner galleries…");
@@ -1118,7 +1109,6 @@ async function site() {
   if (!quickCapture) {
     buildIntermediateArcadeSecondStorey(middleWall, mats, OUTER_RECEIVING_DATUM);
     buildNorthernThirdStoreyPaving(middleWall, mats, OUTER_RECEIVING_DATUM);
-    buildNorthernUpperDeckPlatform(architecture, mats, OUTER_RECEIVING_DATUM);
     buildNorthernRoomOne(architecture, mats, OUTER_RECEIVING_DATUM);
     buildNorthernRoomTwo(architecture, mats, OUTER_RECEIVING_DATUM);
   await yieldBuildStage("Building annular corridors and radial vaults…");
@@ -1195,8 +1185,8 @@ scene.traverse(object => {
 // Dark remains the default; white mode uses a cool neutral studio background and
 // lighter stone values so the architecture stays legible on phone screens.
 const themePalettes = {
-  dark: { background:"#282c2b", ground:0x817b65, travertine:0xcbb995, pale:0xe0cfad, tufa:0x9b896f, concrete:0x897b67, brick:0xa75f43, wood:0x74543a, dark:0x342b23 },
-  light:{ background:"#e8e1d5", ground:0xb8ad96, travertine:0xd8c6a4, pale:0xeadcc1, tufa:0xb09c80, concrete:0xa0927d, brick:0xb86e50, wood:0x896746, dark:0x62584d }
+  dark: { background:"#24231f", ground:0x625039, travertine:0xb89a6b, pale:0xd0b68a, tufa:0x766653, concrete:0x655744, brick:0x98583c, wood:0x65452b, dark:0x30271d },
+  light:{ background:"#e8edf1", ground:0xc9c4b9, travertine:0xc9b38e, pale:0xe2d2b5, tufa:0x93816a, concrete:0x8d806e, brick:0xb9785a, wood:0x896746, dark:0x62584d }
 };
 function applyTheme(theme) {
   activeTheme = theme === "light" ? "light" : "dark";

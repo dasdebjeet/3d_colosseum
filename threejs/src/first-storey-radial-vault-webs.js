@@ -370,7 +370,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   ];
   // Keep the cross-vaults in the same grey stone family, with a slightly
   // darker, textured intrados so the groins and shell depth remain readable.
-  const webMaterial = createArchitecturalGreyMaterial(materials.tufa, 0x858b86, 241, 0.078, 0.98);
+  const webMaterial = createArchitecturalGreyMaterial(materials.tufa, 0x89785f, 241, 0.072, 0.98);
   webMaterial.side = THREE.DoubleSide;
 
   // Populate both surviving northern annular passages with the same

@@ -17,12 +17,12 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
   const outerRx = receivingDatum.rx + 19.5;
   const outerRy = receivingDatum.ry + 19.5;
 
-  const baseMaterial = createArchitecturalGreyMaterial(materials.pale, 0x92958f, 73, 0.095, 0.99);
+  const baseMaterial = createArchitecturalGreyMaterial(materials.pale, 0xb4a487, 73, 0.095, 0.99);
   const palette = [baseMaterial, baseMaterial.clone(), baseMaterial.clone(), baseMaterial.clone(), baseMaterial.clone()];
-  palette[1].color.set(0x858b86);
-  palette[2].color.set(0xa1a197);
-  palette[3].color.set(0x777e7a);
-  palette[4].color.set(0x99968b);
+  palette[1].color.set(0x918875);
+  palette[2].color.set(0xc1b394);
+  palette[3].color.set(0x827966);
+  palette[4].color.set(0xa99a7e);
 
   const start = THREE.MathUtils.degToRad(195);
   const end = THREE.MathUtils.degToRad(345);

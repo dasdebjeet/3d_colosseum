@@ -486,7 +486,7 @@ function buildRadialPassageThresholds(middleWallGroup, materials, receivingDatum
   const thresholdTop = 1.08;
   const thresholdCentreY = thresholdTop - thresholdHeight / 2;
   const up = new THREE.Vector3(0, 1, 0);
-  const stoneTones = [0xc4b18e, 0xb6a27f, 0xcbb995, 0xa99573, 0xbca985];
+  const stoneTones = [0xa0a49f, 0x929792, 0xa7aaa5, 0x858b86, 0x989d98];
   const addThreshold = (targetGroup, wallLabel, rx, ry, axis, openingWidth, corridorSide, passageLabel) => {
     // Use the ellipse's exact local tangent and surface normal. The sill is
     // centred on the registered wall centreline and spans the full wall depth.

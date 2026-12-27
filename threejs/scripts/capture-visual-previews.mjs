@@ -3261,13 +3261,9 @@ try {
       const v = window.__colosseumVisualCapture;
       const rooms = v.architecture.children.filter(child =>
         child.name.startsWith("Northern upper deck | Room "));
-      const platform = v.architecture.children.find(child =>
-        child.name === "Northern upper deck | continuous corbel-supported stone platform");
       if (rooms.length !== 2) throw new Error(`Expected two upper-deck rooms; found ${rooms.length}`);
-      if (!platform) throw new Error("Northern corbel-supported platform is missing");
-      const deckItems = [platform, ...rooms];
       v.architecture.visible = true;
-      for (const child of v.architecture.children) child.visible = deckItems.includes(child);
+      for (const child of v.architecture.children) child.visible = rooms.includes(child);
       v.innerWall.visible = false;
       v.seating.visible = false;
       v.structural.visible = false;
@@ -3298,18 +3294,13 @@ try {
       const roomOne = v.architecture.children.find(child => child.name.startsWith("Northern upper deck | Room 1 |"));
       const roomTwo = v.architecture.children.find(child => child.name.startsWith("Northern upper deck | Room 2 |"));
       if (!roomOne || !roomTwo) throw new Error("Northern upper-deck room groups are missing");
-      const platform = v.architecture.children.find(child =>
-        child.name === "Northern upper deck | continuous corbel-supported stone platform");
-      if (!platform) throw new Error("Northern corbel-supported platform is missing");
-      platform.visible = true;
       roomTwo.visible = false;
       // Remove only the roof cap so the room's real floor surface is visible.
       roomOne.traverse(object => {
         if (object.isMesh && object.name.includes("roof slab")) object.visible = false;
       });
       v.architecture.updateMatrixWorld(true);
-      const bounds = new v.THREE.Box3().setFromObject(platform);
-      bounds.expandByObject(roomOne);
+      const bounds = new v.THREE.Box3().setFromObject(roomOne);
       const centre = bounds.getCenter(new v.THREE.Vector3());
       const floorY = roomOne.userData.floorDatum ?? 25;
       v.camera.up.set(0, 0, -1);
@@ -3329,9 +3320,6 @@ try {
       const v = window.__colosseumVisualCapture;
       const roomOne = v.architecture.children.find(child => child.name.startsWith("Northern upper deck | Room 1 |"));
       const roomTwo = v.architecture.children.find(child => child.name.startsWith("Northern upper deck | Room 2 |"));
-      const platform = v.architecture.children.find(child =>
-        child.name === "Northern upper deck | continuous corbel-supported stone platform");
-      if (platform) platform.visible = false;
       // Room 2's floor is the continuous roof slab of Room 1. Keep that
       // structural slab visible as its shared subfloor while hiding Room 1's
       // walls, stairs, relief and separate roof-independent details.
