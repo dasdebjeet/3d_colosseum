@@ -97,6 +97,7 @@ function annularFloor(group,name,rx0,ry0,rx1,ry1,y,thickness,material,segments=6
   const cardinalAxes=[0,Math.PI/2,Math.PI,3*Math.PI/2];
   const throatHalfEW=Math.asin(3.10/Math.min(ry0,ry1));
   const throatHalfNS=Math.asin(3.10/Math.min(rx0,rx1));
+  const blockedSegments=Array(segments).fill(false);
   for(let i=0;i<segments;i++){
     const a=(i+.5)/segments*Math.PI*2;
     const inOpenSector=openSector&&a>=openSector[0]&&a<=openSector[1];
@@ -108,10 +109,28 @@ function annularFloor(group,name,rx0,ry0,rx1,ry1,y,thickness,material,segments=6
       const half=(axis===0||axis===Math.PI)?throatHalfEW:throatHalfNS;
       return Math.abs(delta)<half;
     });
+    blockedSegments[i]=!!blocked;
     if(blocked)continue;
     const j=i+1;
     f(i,j,stride+j,stride+i);f(2*stride+i,2*stride+j,3*stride+j,3*stride+i);
     f(i,2*stride+i,2*stride+j,j);f(stride+j,3*stride+j,3*stride+i,stride+i);
+  }
+  // A skipped throat segment leaves a real radial cut through the springing
+  // course. Cap each transition so its four exposed masonry layers terminate
+  // cleanly instead of leaving open, flickering cross-sections at the passage.
+  if(radialThroat){
+    for(let i=0;i<segments;i++){
+      const previous=blockedSegments[(i-1+segments)%segments];
+      const current=blockedSegments[i];
+      if(previous===current)continue;
+      const innerBottom=i,outerBottom=stride+i;
+      const innerTop=2*stride+i,outerTop=3*stride+i;
+      if(previous&&!current){
+        f(innerBottom,innerTop,outerTop,outerBottom);
+      }else{
+        f(innerBottom,outerBottom,outerTop,innerTop);
+      }
+    }
   }
   if(includeSector){
     const first=Math.max(0,Math.ceil(includeSector[0]/(Math.PI*2)*segments));
