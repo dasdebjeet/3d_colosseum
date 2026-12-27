@@ -11,8 +11,19 @@ export function buildColosseumSetting(parent, materials, receivingDatum) {
   site.name = "Site | textured ground and travertine perimeter apron";
   parent.add(site);
 
-  const ground = new THREE.Mesh(new THREE.CircleGeometry(260, 192), materials.ground);
-  ground.name = "Site | textured Roman ground plane";
+  // Repeat the fine-grained soil texture at site scale; a single 256px field
+  // stretched over a 520m disk reads as a flat colour in the overview.
+  const groundMaterial = materials.ground.clone();
+  for (const key of ["map", "bumpMap"]) {
+    if (groundMaterial[key]) {
+      groundMaterial[key] = groundMaterial[key].clone();
+      groundMaterial[key].repeat.set(46, 46);
+      groundMaterial[key].needsUpdate = true;
+    }
+  }
+  groundMaterial.bumpScale = Math.max(groundMaterial.bumpScale || 0, 0.035);
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(260, 192), groundMaterial);
+  ground.name = "Site | finely grained Roman earth ground plane";
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = -0.22;
   ground.receiveShadow = true;
