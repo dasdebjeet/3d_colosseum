@@ -112,7 +112,7 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(1100,48,24),new THREE.Shader
   void main(){vec3 d=normalize(vSkyDirection);float e=clamp(d.y*.5+.5,0.0,1.0);
   vec3 c=mix(uHorizon,uZenith,pow(e,.72));float s=max(dot(d,normalize(uSunDirection)),0.0);
   c=mix(c,uSunColor,clamp(smoothstep(.99935,.99982,s)*uSunGlow+pow(s,18.0)*.34*uSunGlow,0.0,1.0));
-  gl_FragColor=vec4(c,1.0);#include <tonemapping_fragment>
+  gl_FragColor=vec4(c,1.0);\n  #include <tonemapping_fragment>
   #include <colorspace_fragment>}`,
   side:THREE.BackSide,depthWrite:false,depthTest:false,fog:false
 }));
