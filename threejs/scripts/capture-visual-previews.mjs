@@ -3259,7 +3259,7 @@ try {
       "180-degree rotated overhead close-up of the broken southern side wall, showing the inner, middle and outer wall systems only");
   }
 
-  if (requestedGroups.includes("upper-deck")) {
+  if (requestedGroups.includes("upper-deck") || requestedGroups.includes("reference-views")) {
     // The two upper rooms are siblings of the outer façade under architecture.
     const prepareUpperDeck = () => {
       const v = window.__colosseumVisualCapture;
