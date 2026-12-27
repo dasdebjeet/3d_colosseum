@@ -127,9 +127,16 @@ body.is-loading .bottom-dock{display:none!important}
   pointer-events:none;background:transparent;border:0;box-shadow:none;
 }
 .info-content h1{margin:7px 0 4px;font:600 clamp(21px,2.15vw,29px)/1.12 "Cinzel",Georgia,serif;letter-spacing:.045em;color:#fff;text-shadow:0 2px 12px rgba(12,24,28,.24)}
-.info-eyebrow{font:800 8px "Manrope",sans-serif;letter-spacing:.24em;color:var(--glass-muted)}
+.info-eyebrow{display:flex;align-items:center;gap:8px;font:800 8px "Manrope",sans-serif;letter-spacing:.24em;color:var(--glass-muted)}
+.italian-flag{display:inline-flex;width:24px;height:15px;overflow:hidden;border-radius:2px;box-shadow:0 1px 4px rgba(0,0,0,.24);flex:0 0 auto}
+.italian-flag i{display:block;flex:1;height:100%}
+.italian-flag i:nth-child(1){background:#009246}
+.italian-flag i:nth-child(2){background:#fff}
+.italian-flag i:nth-child(3){background:#ce2b37}
 .info-content p{margin:0;font:700 8px "Manrope",sans-serif;letter-spacing:.16em;color:var(--glass-muted)}
 .info-rule{display:block;width:34px;height:1px;margin:11px 0 8px;background:rgba(255,255,255,.68)}
+.info-description{display:flex;flex-direction:column;gap:3px;margin:0 0 8px;font:500 9px/1.45 "Manrope",sans-serif;color:rgba(255,255,255,.88);text-shadow:0 1px 8px rgba(12,24,28,.25)}
+.info-description span{display:block}
 .info-content small{font:500 10px/1.5 "Manrope",sans-serif;color:var(--glass-muted)}
 .bottom-dock{
   position:fixed;z-index:7;
