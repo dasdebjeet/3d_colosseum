@@ -22,9 +22,27 @@ export function buildColosseumSetting(parent, materials, receivingDatum) {
     }
   }
   groundMaterial.bumpScale = Math.max(groundMaterial.bumpScale || 0, 0.035);
-  const ground = new THREE.Mesh(new THREE.CircleGeometry(260, 192), groundMaterial);
-  ground.name = "Site | finely grained Roman earth ground plane";
-  ground.rotation.x = -Math.PI / 2;
+  // Treat the site as a small patch of the real Earth rather than an
+  // infinitely flat disk. The radius is in the same metre-like scene units
+  // as the architecture; the spherical sag is therefore subtle near the
+  // monument and reaches only about 5.3 m at the 260 m terrain boundary.
+  const earthRadius = 6_371_000;
+  const terrainRadius = 260;
+  const earthSag = radius => earthRadius - Math.sqrt(
+    Math.max(0, earthRadius * earthRadius - radius * radius)
+  );
+  const terrainGeometry = new THREE.CircleGeometry(terrainRadius, 256, 0, Math.PI * 2);
+  const terrainPositions = terrainGeometry.getAttribute("position");
+  for (let i = 0; i < terrainPositions.count; i += 1) {
+    const x = terrainPositions.getX(i);
+    const y = terrainPositions.getY(i);
+    terrainPositions.setZ(i, -earthSag(Math.hypot(x, y)));
+  }
+  terrainPositions.needsUpdate = true;
+  terrainGeometry.rotateX(-Math.PI / 2);
+  terrainGeometry.computeVertexNormals();
+  const ground = new THREE.Mesh(terrainGeometry, groundMaterial);
+  ground.name = "Site | spherical Earth-curvature terrain surface";
   ground.position.y = -0.22;
   ground.receiveShadow = true;
   site.add(ground);
@@ -55,6 +73,13 @@ export function buildColosseumSetting(parent, materials, receivingDatum) {
     depth: 0.18, bevelEnabled: false, curveSegments: 256
   });
   baseGeometry.rotateX(-Math.PI / 2);
+  const basePositions = baseGeometry.getAttribute("position");
+  for (let i = 0; i < basePositions.count; i += 1) {
+    const radius = Math.hypot(basePositions.getX(i), basePositions.getZ(i));
+    basePositions.setY(i, basePositions.getY(i) - earthSag(radius));
+  }
+  basePositions.needsUpdate = true;
+  baseGeometry.computeVertexNormals();
   const base = new THREE.Mesh(baseGeometry, materials.concrete);
   base.name = "Site | continuous bedding beneath the travertine apron";
   base.position.y = -0.10;
@@ -81,6 +106,8 @@ export function buildColosseumSetting(parent, materials, receivingDatum) {
     tangent.set(-apronRx * Math.sin(a), 0, apronRz * Math.cos(a)).normalize();
     position.set(apronRx * Math.cos(a), 0.10, apronRz * Math.sin(a))
       .addScaledVector(normal, -5.6);
+    // Keep the paving seated on the same spherical ground datum.
+    position.y -= earthSag(Math.hypot(position.x, position.z));
     quaternion.setFromUnitVectors(tangentAxis, tangent);
     matrix.compose(position, quaternion, scale);
     slabs.setMatrixAt(i, matrix);
@@ -94,7 +121,9 @@ export function buildColosseumSetting(parent, materials, receivingDatum) {
   site.add(slabs);
 
   site.userData = {
-    groundRadius: 260,
+    groundRadius: terrainRadius,
+    earthRadius,
+    edgeDrop: earthSag(terrainRadius),
     apronEllipse: [apronRx, apronRz],
     pavingSlabs: slabCount,
     southernCollapsePreserved: true,
