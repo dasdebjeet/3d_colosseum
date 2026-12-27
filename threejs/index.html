@@ -47,6 +47,11 @@
           <button id="toggle-section" type="button" aria-pressed="false">Section view</button>
         </div>
       </div>
+      <div class="day-cycle-controls" aria-label="Time of day controls">
+        <div class="day-cycle-readout"><span>WORLD TIME</span><strong id="day-time-label">Morning · 08:30</strong></div>
+        <input id="day-time" type="range" min="0" max="1439" step="5" value="510" aria-label="Set time of day">
+        <button id="toggle-day-cycle" type="button" aria-pressed="false">Play day cycle</button>
+      </div>
       <div id="inner-wall-capture-panel" class="capture-panel" hidden aria-label="Inner wall capture views">
         <div class="capture-panel-heading">
           <div><strong>Inner wall · capture views</strong><span>Isolated wall · choose an angle, then save the current view as a PNG.</span></div>
