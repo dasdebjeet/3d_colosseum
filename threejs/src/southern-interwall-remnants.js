@@ -17,12 +17,16 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
   const outerRx = receivingDatum.rx + 19.5;
   const outerRy = receivingDatum.ry + 19.5;
 
-  const baseMaterial = createArchitecturalGreyMaterial(materials.pale, 0xb4a487, 73, 0.095, 0.99);
-  const palette = [baseMaterial, baseMaterial.clone(), baseMaterial.clone(), baseMaterial.clone(), baseMaterial.clone()];
-  palette[1].color.set(0x918875);
-  palette[2].color.set(0xc1b394);
-  palette[3].color.set(0x827966);
-  palette[4].color.set(0xa99a7e);
+  // Individually weathered stone lots keep the collapse field varied:
+  // pale fractured limestone, ochre tufa, soot-darkened core stone and
+  // muted brown-grey ashlar. Each lot has its own fine grain and bump relief.
+  const palette = [
+    createArchitecturalGreyMaterial(materials.pale, 0xb9a783, 73, 0.105, 1.0),
+    createArchitecturalGreyMaterial(materials.tufa, 0x887d69, 89, 0.118, 1.0),
+    createArchitecturalGreyMaterial(materials.pale, 0xc8b48e, 101, 0.092, 0.99),
+    createArchitecturalGreyMaterial(materials.concrete, 0x777164, 113, 0.125, 1.0),
+    createArchitecturalGreyMaterial(materials.tufa, 0xa39273, 127, 0.108, 1.0)
+  ];
 
   const start = THREE.MathUtils.degToRad(195);
   const end = THREE.MathUtils.degToRad(345);
