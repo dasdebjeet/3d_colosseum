@@ -122,7 +122,9 @@ export function buildNorthernUpperDeckPlatform(parent, materials, receivingDatum
   const maxPerRow = Math.ceil((Math.hypot((innerRx + outerRx) / 2, (innerRy + outerRy) / 2) * span) / 0.88) + 4;
   const pavers = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), paverMaterial, radialRows * maxPerRow);
   pavers.name = "Northern upper deck | staggered ashlar stone floor blocks";
-  pavers.castShadow = true; pavers.receiveShadow = true;
+  // Paving blocks are coplanar wearing surfaces; self-shadowing between
+  // adjacent blocks creates speckled shadow acne and wastes shadow-map detail.
+  pavers.castShadow = false; pavers.receiveShadow = false;
   const dummy = new THREE.Object3D(), color = new THREE.Color();
   let index = 0;
   for (let row = 0; row < radialRows; row++) {
