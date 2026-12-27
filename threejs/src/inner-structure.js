@@ -387,8 +387,11 @@ function buildArcadeStory(group,level,offsetY,mats){
     wallBottom,wallTop,mats.tufa,Math.max(640,BAYS*8),openSector,removeRing3FrontSpan);
   const passageAngles=[0,Math.PI/2,Math.PI,3*Math.PI/2,...SMALL_VOMITORIA_ANGLES];
   const throatHalfAngleAt=(angle)=>{
-    const tangentRadius=Math.hypot(rx*Math.sin(angle),ry*Math.cos(angle));
-    return Math.asin(Math.min(.99,3.10/tangentRadius));
+    // Use the radial passage's perpendicular clearance, consistent with
+    // the annular wall, parapet and springing-course openings.
+    const radialRadius=Math.hypot(rx*Math.cos(angle),ry*Math.sin(angle));
+    const transverseRadius=rx*ry/radialRadius;
+    return Math.asin(Math.min(.99,3.10/transverseRadius));
   };
   for(let i=0;i<BAYS;i++){
     const a=2*Math.PI*i/BAYS;
