@@ -125,7 +125,9 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
         const stone = new THREE.Mesh(geometry, palette[stoneCount % palette.length]);
         stone.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(tangent, localOutward, up));
         stone.position.copy(localOrigin);
-        stone.position.y = 0.012 + hash(seed, 17) * 0.035;
+        // Match the wall bearing bases exactly: their shared base datum is -0.20 m
+        // and their crown is +1.00 m. Do not jitter this structural ground course.
+        stone.position.y = -0.20;
         stone.name = "Southern large trapezoidal ground masonry | " + label + " | unit " + (column + 1);
         stone.castShadow = true;
         stone.receiveShadow = true;
