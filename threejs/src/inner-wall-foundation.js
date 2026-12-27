@@ -98,6 +98,7 @@ function createMasonrySurfaceMap(seed) {
   // weathered masonry at close range without relying on expensive geometry.
   const size = 256;
   const data = new Uint8Array(size * size * 4);
+  const colorData = new Uint8Array(size * size * 4);
   const hash = (x, y, offset) => {
     const value = Math.sin(x * 127.1 + y * 311.7 + (seed + offset) * 74.7) * 43758.5453;
     return value - Math.floor(value);
@@ -129,9 +130,16 @@ function createMasonrySurfaceMap(seed) {
       data[index + 1] = grain;
       data[index + 2] = grain;
       data[index + 3] = 255;
+      // Keep the bump map neutral, but give the albedo map a barely perceptible
+      // mineral colour drift. This breaks the synthetic flat-grey finish
+      // without pushing travertine toward yellow or orange.
+      const mineralTint = (broad - 0.5) * 2.4 + (middle - 0.5) * 1.6 + (mineral - 0.5) * 1.2;
+      colorData[index] = THREE.MathUtils.clamp(grain + mineralTint * 0.65 + 1.2, 0, 255);
+      colorData[index + 1] = THREE.MathUtils.clamp(grain + mineralTint * 0.15 + 0.6, 0, 255);
+      colorData[index + 2] = THREE.MathUtils.clamp(grain - mineralTint * 0.45 - 0.4, 0, 255);
+      colorData[index + 3] = 255;
     }
   }
-  const colorData = data.slice();
   const colorMap = new THREE.DataTexture(colorData, size, size, THREE.RGBAFormat);
   colorMap.colorSpace = THREE.SRGBColorSpace;
   const bumpMap = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
