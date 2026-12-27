@@ -1276,7 +1276,7 @@ let renderFrameId = 0;
 const dayTimeInput=document.querySelector("#day-time");
 const dayTimeLabel=document.querySelector("#day-time-label");
 
-const formatClock=n=>String(Math.floor(n/60)%24).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
+const formatClock=n=>{const wholeMinutes=Math.floor(n);return String(Math.floor(wholeMinutes/60)%24).padStart(2,"0")+":"+String(wholeMinutes%60).padStart(2,"0");};
 function applyTimeOfDay(minutes,refreshShadows=true){
   const minuteOfDay=((minutes%1440)+1440)%1440,hour=minuteOfDay/60;
   const day=THREE.MathUtils.clamp(Math.sin((hour-6)/12*Math.PI),0,1),night=1-day;
