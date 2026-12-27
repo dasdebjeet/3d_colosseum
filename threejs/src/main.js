@@ -73,6 +73,19 @@ renderer.toneMappingExposure = 1.0;
 viewport.appendChild(renderer.domElement);
 
 const controls = new OrbitControls(camera, renderer.domElement);
+const compassNeedle = document.querySelector("#compass-needle");
+function updateCompassHeading() {
+  if (!compassNeedle) return;
+  // The needle points toward the camera's viewing direction; north is +Z.
+  const dx = controls.target.x - camera.position.x;
+  const dz = controls.target.z - camera.position.z;
+  const heading = Math.atan2(dx, dz) * 180 / Math.PI;
+  compassNeedle.style.transform = `translate(-50%,-50%) rotate(${heading}deg)`;
+  const degrees = (Math.round((heading + 360) % 360) + 360) % 360;
+  document.querySelector("#orientation-compass")?.setAttribute("aria-label", `Camera heading ${degrees} degrees; arrow shows viewing direction`);
+}
+controls.addEventListener("change", updateCompassHeading);
+updateCompassHeading();
 controls.enableDamping = !visualCapture;
 // A stronger damping factor lets touch-driven camera movement catch up sooner
 // on mobile GPUs without changing the desktop orbit feel.
