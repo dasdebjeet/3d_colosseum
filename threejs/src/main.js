@@ -174,7 +174,7 @@ document.querySelectorAll("[data-compass-direction]").forEach(button => {
 });
 controls.enableDamping = !visualCapture;
 controls.autoRotate = false; // Enabled after the loading veil is removed.
-controls.autoRotateSpeed = 1.0; // A calm, one-minute cinematic orbit.
+controls.autoRotateSpeed = 2.0; // Double the previous orbit speed.
 const autoRotateButton = document.querySelector("#toggle-auto-rotate");
 function setAutoRotate(enabled){
   controls.autoRotate = Boolean(enabled) && !visualCapture;
