@@ -1093,110 +1093,11 @@ export function buildNorthernThirdStoreyPaving(parent, materials, receivingDatum
     innerWallRx + halfBearingDepth, innerWallRy + halfBearingDepth,
     pavingMaterial, verticalOffset, innerCorridorArc, innerWallTerminalAngle
   );
-  annularCorridorFloor(
-    parent,
-    "Middle wall | third-storey outer annular corridor | stone bed",
-    outerWallRx - halfBearingDepth, outerWallRy - halfBearingDepth,
-    rx + halfMiddleDepth, ry + halfMiddleDepth,
-    pavingMaterial, verticalOffset, SURVIVING_ARC, SURVIVING_ARC[0],
-    getSingleUnsupportedThirdStoreyBayCoverage().omittedAxes
-  );
-  buildAnnularStonePavers(
-    parent,
-    "Middle wall | third-storey inner corridor | staggered ashlar floor tiles",
-    innerWallRx + halfBearingDepth, innerWallRy + halfBearingDepth,
-    rx - halfMiddleDepth, ry - halfMiddleDepth,
-    pavingMaterial, verticalOffset, innerCorridorArc, innerWallTerminalAngle
-  );
-  buildAnnularStonePavers(
-    parent,
-    "Middle wall | third-storey outer corridor | staggered ashlar floor tiles",
-    rx + halfMiddleDepth, ry + halfMiddleDepth,
-    outerWallRx - halfBearingDepth, outerWallRy - halfBearingDepth,
-    pavingMaterial, verticalOffset, SURVIVING_ARC, SURVIVING_ARC[0], getSingleUnsupportedThirdStoreyBayCoverage()
-  );
-
-  // A continuous curved pale-stone band, finished as staggered ashlar
-  // tiles like the Storey 1/2 corridor paving. The joints articulate the
-  // surface, while the full band remains uninterrupted along the north arc.
-  const stripTop = 1.08 + verticalOffset;
-  const stripThickness = 0.12;
-  const stripInnerRx = rx - WALL_REGISTER.wallDepth / 2 - 0.04;
-  const stripInnerRy = ry - WALL_REGISTER.wallDepth / 2 - 0.04;
-  const stripOuterRx = rx + WALL_REGISTER.wallDepth / 2 + 0.04;
-  const stripOuterRy = ry + WALL_REGISTER.wallDepth / 2 + 0.04;
-  const startAngle = THREE.MathUtils.degToRad(innerCorridorArc[0]);
-  const endAngle = THREE.MathUtils.degToRad(innerCorridorArc[1]);
-  const bayCount = Math.ceil((endAngle - startAngle) / WALL_BAY_ANGLE);
-  const blocksPerBay = 3;
-  const radialCourses = 2;
-  const joint = 0.035;
-  const bandWidth = (stripOuterRx - stripInnerRx + stripOuterRy - stripInnerRy) * 0.5;
-  const courseWidth = bandWidth / radialCourses;
-  const capacity = bayCount * blocksPerBay * radialCourses;
-  const tileGeometry = new THREE.BoxGeometry(1, 1, 1);
-  const paleTiles = new THREE.InstancedMesh(tileGeometry, pavingMaterial.clone(), capacity);
-  paleTiles.name = "Middle wall | third-storey | continuous pale-stone band | staggered ashlar tiles";
-  // Flat wearing tiles use their physical joints for definition, not shadows.
-  paleTiles.castShadow = false;
-  paleTiles.receiveShadow = false;
-  paleTiles.instanceMatrix.setUsage(THREE.StaticDrawUsage);
-  const dummy = new THREE.Object3D();
-  const up = new THREE.Vector3(0, 1, 0);
-  const tileTones = [
-    new THREE.Color(0xa0a49f),
-    new THREE.Color(0x929792),
-    new THREE.Color(0xa7aaa5),
-    new THREE.Color(0x858b86),
-    new THREE.Color(0x989d98)
-  ];
-  let tileCount = 0;
-  for (let bay = 0; bay < bayCount; bay++) {
-    const bayStart = startAngle + bay * WALL_BAY_ANGLE;
-    const bayEnd = Math.min(endAngle, bayStart + WALL_BAY_ANGLE);
-    for (let course = 0; course < radialCourses; course++) {
-      for (let block = 0; block < blocksPerBay; block++) {
-        const a0 = bayStart + (bayEnd - bayStart) * block / blocksPerBay;
-        const a1 = bayStart + (bayEnd - bayStart) * (block + 1) / blocksPerBay;
-        const angle = (a0 + a1) * 0.5;
-        const midRx = (stripInnerRx + stripOuterRx) * 0.5;
-        const midRy = (stripInnerRy + stripOuterRy) * 0.5;
-        const tangentRadius = Math.hypot(midRx * Math.sin(angle), midRy * Math.cos(angle));
-        const tangent = new THREE.Vector3(-midRx * Math.sin(angle), 0, midRy * Math.cos(angle)).normalize();
-        const inward = tangent.clone().cross(up).normalize();
-        const basis = new THREE.Matrix4().makeBasis(tangent, up, inward);
-        const rotation = new THREE.Quaternion().setFromRotationMatrix(basis);
-        const arcLength = tangentRadius * (a1 - a0);
-        const tileLength = Math.max(0.16, arcLength - joint);
-        const radialCentre = (course + 0.5) * courseWidth;
-        const centre = new THREE.Vector3(
-          stripOuterRx * Math.cos(angle), stripTop - stripThickness / 2,
-          stripOuterRy * Math.sin(angle)
-        ).addScaledVector(inward, radialCentre);
-        dummy.position.copy(centre).addScaledVector(tangent, course % 2 ? arcLength * 0.5 : 0);
-        dummy.quaternion.copy(rotation);
-        dummy.scale.set(tileLength, stripThickness, courseWidth - joint);
-        dummy.updateMatrix();
-        paleTiles.setMatrixAt(tileCount, dummy.matrix);
-        paleTiles.setColorAt(tileCount, tileTones[(bay * 3 + block + course * 2) % tileTones.length]);
-        tileCount++;
-      }
-    }
-  }
-  paleTiles.count = tileCount;
-  paleTiles.instanceMatrix.needsUpdate = true;
-  if (paleTiles.instanceColor) paleTiles.instanceColor.needsUpdate = true;
-  paleTiles.userData = {
-    type: "continuous pale-stone annular band with staggered ashlar tile joints",
-    storey: 3,
-    topY: stripTop,
-    thickness: stripThickness,
-    construction: "uninterrupted curved northern band, dressed as two staggered courses of individually jointed pale-stone tiles",
-    tileCount,
-    jointWidth: joint,
-    survivingArcDegrees: innerCorridorArc
-  };
-  parent.add(paleTiles);
+  // The north-side upper rooms occupy the former third-storey outer
+  // corridor footprint. Do not generate a second annular floor or paving
+  // band beneath/alongside those rooms: it creates overlapping coplanar
+  // surfaces and the broad grey floor visible beside the room structures.
+  // The inner corridor remains intact; Room 1/2 provide the outer-side floors.
 }
  
 export function buildIntermediateArcadeThirdStorey(parent, materials, receivingDatum) {
