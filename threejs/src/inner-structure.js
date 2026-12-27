@@ -557,10 +557,12 @@ function buildVaultTier(group,tier,mats){
   // Previously only the outer edge had one, leaving the inner radial-vault
   // springing without a receiving ring. The course overlaps the web shell by
   // design so the load path closes into both annular walls.
+  const seatingRingBaseMaterial = mats.pale.clone();
+  seatingRingBaseMaterial.color.setHex(0xf4f1e9);
   annularFloor(group,`Radial vault T${tier} | inner annular springing course`,
-    rx0-1.1,ry0-1.1,rx0+1.1,ry0+1.1,galleryDatum-.34,.74,mats.tufa,640,true,SOUTHERN_COLLAPSE);
+    rx0-1.1,ry0-1.1,rx0+1.1,ry0+1.1,galleryDatum-.34,.74,seatingRingBaseMaterial,640,true,SOUTHERN_COLLAPSE);
   annularFloor(group,`Radial vault T${tier} | outer annular springing course`,
-    rx1-1.1,ry1-1.1,rx1+1.1,ry1+1.1,galleryDatum-.34,.74,mats.tufa,640,true,SOUTHERN_COLLAPSE);
+    rx1-1.1,ry1-1.1,rx1+1.1,ry1+1.1,galleryDatum-.34,.74,seatingRingBaseMaterial,640,true,SOUTHERN_COLLAPSE);
 }
 function buildUpperTimberCavea(group,mats){
   // The historical summa cavea was the upper wooden seating register,
