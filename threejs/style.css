@@ -242,3 +242,58 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #fff;
   .compass-tick{transform-origin:50% 34px}
   .compass-n{top:7px}.compass-s{bottom:7px}
 }
+
+
+/* Compact compass: red/blue directional triangles, dock-aligned at the lower edge. */
+.orientation-compass{
+  right:clamp(18px,2.4vw,34px);
+  bottom:max(16px,env(safe-area-inset-bottom));
+  width:60px;height:60px;padding:0;gap:0;
+  display:grid;place-items:center;
+}
+.compass-face{
+  width:60px;height:60px;flex:0 0 60px;
+  border:1px solid rgba(255,255,255,.58);
+  background:radial-gradient(circle,rgba(16,31,39,.08) 0 48%,transparent 49%),
+    repeating-conic-gradient(from 0deg,rgba(255,255,255,.56) 0deg 1deg,transparent 1deg 15deg);
+  box-shadow:0 1px 7px rgba(7,17,22,.25),inset 0 0 0 3px rgba(255,255,255,.045);
+}
+.compass-face:before{inset:4px;border-color:rgba(255,255,255,.22)}
+.compass-cardinal{font-size:6px}
+.compass-n{top:5px;color:#fff}
+.compass-s{bottom:5px}
+.compass-e{right:5px}
+.compass-w{left:5px}
+.compass-tick{top:2px;height:3px;transform-origin:50% 28px}
+.compass-tick-e{transform:rotate(90deg)}
+.compass-tick-s{transform:rotate(180deg)}
+.compass-tick-w{transform:rotate(270deg)}
+.compass-needle{
+  width:0;height:0;border:0;border-radius:0;background:transparent;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.62));
+}
+.compass-needle:before{
+  content:"";position:absolute;left:50%;top:-21px;transform:translateX(-50%);
+  border-left:7px solid transparent;border-right:7px solid transparent;
+  border-bottom:20px solid #e34b4b;
+  border-top:0;
+}
+.compass-needle:after{
+  content:"";position:absolute;left:50%;top:1px;transform:translateX(-50%);
+  border-left:7px solid transparent;border-right:7px solid transparent;
+  border-top:20px solid #4d91df;
+  border-bottom:0;
+}
+.compass-hub{
+  width:6px;height:6px;z-index:3;
+  background:#f5f5f1;border:1px solid rgba(36,48,55,.85);
+}
+@media(max-width:900px){
+  .orientation-compass{right:14px;bottom:max(16px,env(safe-area-inset-bottom));width:60px;height:60px}
+  .compass-face{width:60px;height:60px;flex-basis:60px}
+  .compass-tick{transform-origin:50% 28px}
+}
+@media(max-width:620px){
+  .orientation-compass{right:12px;bottom:max(8px,env(safe-area-inset-bottom));width:60px;height:60px}
+  .compass-face{width:60px;height:60px;flex-basis:60px}
+}
