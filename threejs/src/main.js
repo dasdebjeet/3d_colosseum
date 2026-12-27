@@ -1092,7 +1092,18 @@ async function site() {
   groundMesh = buildColosseumSetting(architecture, mats, OUTER_RECEIVING_DATUM);
   await yieldBuildStage("Preparing inner galleries…");
   if (!quickCapture) {
-    buildInnerStructure(structuralVaults, mats);
+    const innerStructureMaterials = {
+      ...mats,
+      // The annular arcades and upper rings are a separate masonry system
+      // from the receiving wall. Give their stone roles independent mineral
+      // grain and warm limestone/tufa values without touching cavea timber,
+      // seating, arena or the rest of the scene palette.
+      pale: createArchitecturalGreyMaterial(mats.pale, 0xc8b58f, 263, 0.056, 0.96),
+      tufa: createArchitecturalGreyMaterial(mats.tufa, 0x9d8b70, 277, 0.070, 0.985),
+      brick: createArchitecturalGreyMaterial(mats.brick, 0x806f5c, 293, 0.074, 0.99),
+      concrete: createArchitecturalGreyMaterial(mats.concrete, 0x98886e, 307, 0.044, 0.99)
+    };
+    buildInnerStructure(structuralVaults, innerStructureMaterials);
   await yieldBuildStage("Building radial support masonry…");
     // Keep the full radial-support and southern fragment systems in normal
     // previews; the quick evidence build only needs the concentric wall rings.
