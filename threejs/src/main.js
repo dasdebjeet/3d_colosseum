@@ -1596,18 +1596,19 @@ function initializeLiquidGlassUI() {
     const lens = liquidGL({
       engine: "auto",
       target: ".liquidGL-surface",
+      content: ".liquidGL-content",
       snapshot: "#viewport",
       resolution: isMobileViewport ? 0.7 : 1.0,
-      refraction: 0.018,
-      aberration: 0.006,
-      bevelDepth: 0.14,
-      bevelWidth: 0.13,
-      frost: 0.28,
+      refraction: 0.035,
+      aberration: 0.004,
+      bevelDepth: 0.20,
+      bevelWidth: 0.16,
+      frost: 0.55,
       shadow: true,
       specular: true,
       tilt: false,
       interaction: "none",
-      tint: "rgba(205, 226, 235, 0.08)",
+      tint: "rgba(187, 214, 226, 0.12)",
       reveal: "fade"
     });
     if (sceneCanvas) liquidGL.registerDynamic(sceneCanvas);
