@@ -3295,12 +3295,20 @@ try {
       const roomTwo = v.architecture.children.find(child => child.name.startsWith("Northern upper deck | Room 2 |"));
       if (!roomOne || !roomTwo) throw new Error("Northern upper-deck room groups are missing");
       roomTwo.visible = false;
+      // Remove only the roof cap so the room's real floor surface is visible.
+      roomOne.traverse(object => {
+        if (object.isMesh && object.name.includes("roof slab")) object.visible = false;
+      });
+      v.architecture.updateMatrixWorld(true);
+      const bounds = new window.THREE.Box3().setFromObject(roomOne);
+      const centre = bounds.getCenter(new window.THREE.Vector3());
+      const floorY = roomOne.userData.floorDatum ?? 25;
       v.camera.up.set(0, 0, -1);
-      v.camera.fov = 30;
-      v.camera.position.set(0, 112, 58);
-      v.controls.target.set(0, 31, 58);
+      v.camera.fov = 42;
+      v.camera.position.set(centre.x, floorY + 85, centre.z);
+      v.controls.target.set(centre.x, floorY, centre.z);
       v.controls.update();
-      v.camera.lookAt(0, 31, 58);
+      v.camera.lookAt(centre.x, floorY, centre.z);
       v.camera.updateProjectionMatrix();
       v.controls.dispatchEvent({ type: "change" });
     });
@@ -3314,12 +3322,19 @@ try {
       const roomTwo = v.architecture.children.find(child => child.name.startsWith("Northern upper deck | Room 2 |"));
       roomOne.visible = false;
       roomTwo.visible = true;
+      roomTwo.traverse(object => {
+        if (object.isMesh && object.name.includes("roof slab")) object.visible = false;
+      });
+      v.architecture.updateMatrixWorld(true);
+      const bounds = new window.THREE.Box3().setFromObject(roomTwo);
+      const centre = bounds.getCenter(new window.THREE.Vector3());
+      const floorY = 37;
       v.camera.up.set(0, 0, -1);
-      v.camera.fov = 28;
-      v.camera.position.set(0, 112, 58);
-      v.controls.target.set(0, 40, 58);
+      v.camera.fov = 36;
+      v.camera.position.set(centre.x, floorY + 85, centre.z);
+      v.controls.target.set(centre.x, floorY, centre.z);
       v.controls.update();
-      v.camera.lookAt(0, 40, 58);
+      v.camera.lookAt(centre.x, floorY, centre.z);
       v.camera.updateProjectionMatrix();
       v.controls.dispatchEvent({ type: "change" });
     });
