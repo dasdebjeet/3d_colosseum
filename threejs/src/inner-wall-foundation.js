@@ -203,7 +203,7 @@ export function createMiddleWallPavingMaterial(materials) {
   // concrete. A fine travertine grain and restrained mid-value tone keep both
   // corridor bands legible beside the pale wall bases without competing with
   // the dressed arch surrounds.
-  return createArchitecturalGreyMaterial(materials.concrete, 0x777d79, 127, 0.034, 0.99);
+  return createArchitecturalGreyMaterial(materials.concrete, 0xd8d9d3, 127, 0.034, 0.99);
 }
 
 function createMiddleWallMaterials(materials) {
