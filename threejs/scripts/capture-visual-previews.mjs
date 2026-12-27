@@ -3390,15 +3390,16 @@ try {
       v.architecture.updateMatrixWorld(true);
       const deckBounds = new v.THREE.Box3().setFromObject(platform);
       const deckCentre = deckBounds.getCenter(new v.THREE.Vector3());
-      // Approach from the arena side below the real deck bounds. A low
-      // oblique view exposes the radial ribs and both stepped bearing lines;
-      // a vertical underside view hid their depth behind the slab silhouette.
-      const undersideY = deckBounds.min.y + 0.22;
+      // Aim steeply upward from beneath the platform. The previous camera
+      // was only ~9 degrees below the slab plane, reducing all supports to
+      // an edge-on strip. This 50+ degree elevation exposes the soffit,
+      // radial ribs and the stepped bearings on both long edges.
+      const undersideY = deckBounds.min.y + 0.16;
       const target = new v.THREE.Vector3(deckCentre.x, undersideY, deckCentre.z);
-      v.camera.position.set(deckCentre.x + 10, deckBounds.min.y - 3.8, deckCentre.z - 22);
+      v.camera.position.set(deckCentre.x + 7, deckBounds.min.y - 18, deckCentre.z - 9);
       v.controls.target.copy(target);
       v.camera.up.set(0, 1, 0);
-      v.camera.fov = 50;
+      v.camera.fov = 52;
       v.controls.update();
       v.camera.lookAt(target);
       v.camera.updateProjectionMatrix();
