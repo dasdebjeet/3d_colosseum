@@ -15,7 +15,16 @@
 </head>
 <body>
   <main id="viewer">
-    <div id="viewport" aria-label="Interactive full-window Colosseum model"><div id="loading">Building the Colosseum geometry…</div></div>
+    <div id="viewport" aria-label="Interactive full-window Colosseum model">
+      <div id="loading" role="status" aria-live="polite">
+        <div class="loading-card">
+          <span class="loading-eyebrow">ROMA · THE FLAVIAN AMPHITHEATRE</span>
+          <strong id="loading-title">Raising the foundations…</strong>
+          <div class="loading-track" aria-hidden="true"><span id="loading-progress"></span></div>
+          <small>Stone by stone · level by level</small>
+        </div>
+      </div>
+    </div>
     <aside class="info-panel" aria-label="Monument information">
       <div class="info-content">
         <span class="info-eyebrow">ROMA · ITALIA</span>
