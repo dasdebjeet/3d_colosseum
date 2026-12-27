@@ -148,20 +148,6 @@ document.querySelectorAll("[data-compass-direction]").forEach(button => {
     if (direction) rotateCameraToCardinal(direction);
   });
 });
-controls.enableDamping = wasDamping;
-      controls.update();
-      updateCompassHeading();
-    }
-  }
-  compassTurnFrame = requestAnimationFrame(animateCompassTurn);
-}
-document.querySelectorAll("[data-compass-direction]").forEach(button => {
-  button.addEventListener("click", () => {
-    const directions = {N:new THREE.Vector3(0,0,-1),S:new THREE.Vector3(0,0,1),E:new THREE.Vector3(-1,0,0),W:new THREE.Vector3(1,0,0)};
-    const direction = directions[button.dataset.compassDirection];
-    if (direction) rotateCameraToCardinal(direction);
-  });
-});
 controls.enableDamping = !visualCapture;
 // A stronger damping factor lets touch-driven camera movement catch up sooner
 // on mobile GPUs without changing the desktop orbit feel.
