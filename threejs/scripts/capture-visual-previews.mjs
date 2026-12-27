@@ -3370,10 +3370,12 @@ try {
       const v = window.__colosseumVisualCapture;
       const platform = v.architecture.children.find(child =>
         child.name === "Northern upper deck | continuous corbel-supported stone platform");
-      if (!platform) throw new Error("Northern corbel-supported platform is missing");
-      for (const child of v.architecture.children) child.visible = child === platform;
+      const roomOne = v.architecture.children.find(child =>
+        child.name.startsWith("Northern upper deck | Room 1 |"));
+      if (!platform || !roomOne) throw new Error("Northern platform or Room 1 support wall is missing");
+      for (const child of v.architecture.children) child.visible = child === platform || child === roomOne;
       v.architecture.visible = true;
-      v.innerWall.visible = false;
+      v.innerWall.visible = true;
       v.seating.visible = false;
       v.structural.visible = false;
       if (v.arena) v.arena.visible = false;
@@ -3382,11 +3384,11 @@ try {
       if (v.hypogeum) v.hypogeum.visible = false;
       v.controls.enabled = false;
       v.camera.up.set(0, 1, 0);
-      v.camera.fov = 48;
-      v.camera.position.set(0, 18.5, 56);
-      v.controls.target.set(0, 24.45, 88);
+      v.camera.fov = 52;
+      v.camera.position.set(0, 9, 42);
+      v.controls.target.set(0, 25, 88);
       v.controls.update();
-      v.camera.lookAt(0, 24.45, 88);
+      v.camera.lookAt(0, 25, 88);
       v.camera.updateProjectionMatrix();
       v.controls.dispatchEvent({ type: "change" });
     });
