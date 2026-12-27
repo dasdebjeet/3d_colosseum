@@ -121,16 +121,6 @@ outerFacade.userData = {
 const outerWall = new THREE.Group(); outerWall.name = "Monumental outer wall and bearing base";
 outerFacade.add(outerWall);
 const innerWall = new THREE.Group(); innerWall.name = "Inner receiving wall";
-// The inner-wall builder's broken seven-bay attic opening is authored on +Z.
-// Turn the complete inner receiving wall so that this broken terminal faces
-// south (-Z), aligned with the southern broken trapezoidal returns of the
-// outer/middle wall assembly. Keep the transform on this parent only.
-innerWall.rotation.y = Math.PI;
-innerWall.userData = {
-  northSide: "complete inner-wall infrastructure (+Z)",
-  southSide: "broken inner-wall terminal aligned with outer-wall collapse (-Z)",
-  brokenArcCorrection: "180-degree parent rotation"
-};
 architecture.add(outerFacade);
 scene.add(innerWall);
 let groundMesh, hypogeum, arenaMesh, podiumMesh, middleWall, middleOuterCrossVault;
