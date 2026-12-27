@@ -121,7 +121,7 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(1100,48,24),new THREE.Shader
   float moonDot=dot(d,normalize(uMoonDirection));
   float lunarDisc=smoothstep(.999985,.999997,moonDot)*uMoonOpacity;
   c=mix(c,vec3(.88,.91,.94),lunarDisc);
-  gl_FragColor=vec4(c,1.0);`\n  #include <tonemapping_fragment>
+  gl_FragColor=vec4(c,1.0);\n  #include <tonemapping_fragment>
   #include <colorspace_fragment>}`,
   side:THREE.BackSide,depthWrite:false,depthTest:false,fog:false
 }));
