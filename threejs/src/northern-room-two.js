@@ -289,30 +289,6 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
   const reliefMaterial = materials.tufa.clone();
   reliefMaterial.color.set(0xb0b3ad);
   reliefMaterial.roughness = 0.94;
-  const panelMaterial = materials.pale.clone();
-  panelMaterial.color.set(0x858b86);
-  panelMaterial.roughness = 0.98;
-
-  function reliefBox(name, rx, ry, angle, faceSign, width, height, depth, y, xOffset = 0, material = reliefMaterial) {
-    const tangent = new THREE.Vector3(-rx * Math.sin(angle), 0, ry * Math.cos(angle)).normalize();
-    const inward = new THREE.Vector3(
-      -Math.cos(angle) / rx, 0, -Math.sin(angle) / ry
-    ).normalize();
-    const geometry = new THREE.BoxGeometry(width, height, depth);
-    geometry.applyMatrix4(new THREE.Matrix4().makeBasis(tangent, up, inward));
-    const centre = point(rx, ry, angle)
-      .addScaledVector(tangent, xOffset)
-      .addScaledVector(inward, faceSign * (WALL_DEPTH / 2 + depth / 2 - 0.018));
-    geometry.translate(centre.x, y, centre.z);
-    geometry.computeVertexNormals();
-    geometry.computeBoundingSphere();
-    const mesh = new THREE.Mesh(geometry, material);
-    mesh.name = name;
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    group.add(mesh);
-  }
-
   function endArchivolt(name, centre, xAxis, faceAxis, faceSign, openingWidth, spring, rise) {
     const outerHalf = openingWidth / 2 + 0.20;
     const outerSpring = spring + 0.16;
@@ -384,7 +360,10 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
     group.add(joints);
   }
 
-  // Each solid long-wall bay gets a framed recessed panel on both faces.
+  // Keep both long-wall faces as uninterrupted solid masonry.
+  // The former inset fields and four-sided mouldings read as wired rectangular
+  // windows; omit them entirely while retaining the structural piers and
+  // restrained base and crown courses.
   for (const [faceName, rx, ry, faceSign] of [
     ["outer", outerFaceRx, outerFaceRy, -1],
     ["arena", innerFaceRx, innerFaceRy, 1]
@@ -396,57 +375,6 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
       const p0 = point(rx, ry, angleAt(start));
       const p1 = point(rx, ry, angleAt(end));
       const arcWidth = p0.distanceTo(p1) + 0.08;
-      const panelWidth = arcWidth * 0.56;
-      const panelBottom = BASE_Y + 1.25;
-      const panelTop = BASE_Y + WALL_HEIGHT - 1.15;
-      const panelHeight = panelTop - panelBottom;
-      const panelMid = (panelTop + panelBottom) / 2;
-
-      // The dark field sits behind the projecting four-sided stone frame.
-      reliefBox(`Room 2 | ${faceName} face | recessed panel field ${section + 1}`,
-        rx, ry, angle, faceSign, panelWidth - 0.16, panelHeight - 0.16, 0.035,
-        panelMid, 0, panelMaterial);
-      reliefBox(`Room 2 | ${faceName} face | panel left moulding ${section + 1}`,
-        rx, ry, angle, faceSign, 0.14, panelHeight, 0.12,
-        panelMid, -panelWidth / 2, reliefMaterial);
-      reliefBox(`Room 2 | ${faceName} face | panel right moulding ${section + 1}`,
-        rx, ry, angle, faceSign, 0.14, panelHeight, 0.12,
-        panelMid, panelWidth / 2, reliefMaterial);
-      reliefBox(`Room 2 | ${faceName} face | panel lower moulding ${section + 1}`,
-        rx, ry, angle, faceSign, panelWidth + 0.14, 0.14, 0.12,
-        panelBottom, 0, reliefMaterial);
-      reliefBox(`Room 2 | ${faceName} face | panel upper moulding ${section + 1}`,
-        rx, ry, angle, faceSign, panelWidth + 0.14, 0.14, 0.12,
-        panelTop, 0, reliefMaterial);
-
-      // Fine recessed joints break the panel field into individual ashlar courses.
-      const tangent = new THREE.Vector3(-rx * Math.sin(angle), 0, ry * Math.cos(angle)).normalize();
-      const inward = new THREE.Vector3(
-        -Math.cos(angle) / rx, 0, -Math.sin(angle) / ry
-      ).normalize();
-      const panelCentre = point(rx, ry, angle).addScaledVector(
-        inward, faceSign * (WALL_DEPTH / 2 + 0.035 / 2 - 0.018)
-      );
-      const jointPositions = [];
-      for (const fraction of [1 / 3, 2 / 3]) {
-        const y = panelBottom + panelHeight * fraction;
-        const left = panelCentre.clone()
-          .addScaledVector(tangent, -panelWidth / 2 + 0.10)
-          .addScaledVector(up, y)
-          .addScaledVector(inward, faceSign * (0.035 / 2 + 0.002));
-        const right = panelCentre.clone()
-          .addScaledVector(tangent, panelWidth / 2 - 0.10)
-          .addScaledVector(up, y)
-          .addScaledVector(inward, faceSign * (0.035 / 2 + 0.002));
-        jointPositions.push(left.x, left.y, left.z, right.x, right.y, right.z);
-      }
-      const jointGeometry = new THREE.BufferGeometry();
-      jointGeometry.setAttribute("position", new THREE.Float32BufferAttribute(jointPositions, 3));
-      const panelJoints = new THREE.LineSegments(jointGeometry, new THREE.LineBasicMaterial({
-        color: 0x646a66, transparent: true, opacity: 0.48
-      }));
-      panelJoints.name = `Room 2 | ${faceName} face | ashlar panel joints ${section + 1}`;
-      group.add(panelJoints);
 
       reliefBox(`Room 2 | ${faceName} face | lower string course ${section + 1}`,
         rx, ry, angle, faceSign, arcWidth + 0.10, 0.24, 0.16,
