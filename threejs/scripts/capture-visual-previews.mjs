@@ -3375,9 +3375,11 @@ try {
       const roomOne = v.architecture.children.find(child =>
         child.name.startsWith("Northern upper deck | Room 1 |"));
       if (!platform || !roomOne) throw new Error("Northern platform or Room 1 support wall is missing");
-      for (const child of v.architecture.children) child.visible = child === platform || child === roomOne;
+      // Isolate the platform itself: the independent inner-wall scene group
+      // otherwise masks the underside from this low inspection position.
+      for (const child of v.architecture.children) child.visible = child === platform;
       v.architecture.visible = true;
-      v.innerWall.visible = true;
+      v.innerWall.visible = false;
       v.seating.visible = false;
       v.structural.visible = false;
       if (v.arena) v.arena.visible = false;
@@ -3385,16 +3387,18 @@ try {
       if (v.podium) v.podium.visible = false;
       if (v.hypogeum) v.hypogeum.visible = false;
       v.controls.enabled = false;
-      v.camera.up.set(0, 1, 0);
-      v.camera.fov = 58;
-      // Place the camera directly below the platform's central radial span.
-      // Looking upward reveals the slab, full-depth ribs and both corbel lines;
-      // a horizontal view is occluded by the inner-wall arcade.
-      v.camera.position.set(0, 22.0, 58);
-      v.controls.target.set(0, 25.1, 58);
+      v.architecture.updateMatrixWorld(true);
+      const deckBounds = new v.THREE.Box3().setFromObject(platform);
+      const deckCentre = deckBounds.getCenter(new v.THREE.Vector3());
+      // Position below the real world-space deck bounds, not at a guessed
+      // arena coordinate. Aim at the underside so the ribs and corbels fill
+      // the frame without any wall façade in front of them.
+      v.camera.position.set(deckCentre.x, deckBounds.min.y - 2.2, deckCentre.z);
+      v.controls.target.set(deckCentre.x, deckBounds.max.y + 0.05, deckCentre.z);
       v.camera.up.set(0, 0, -1);
+      v.camera.fov = 48;
       v.controls.update();
-      v.camera.lookAt(0, 25.1, 58);
+      v.camera.lookAt(deckCentre.x, deckBounds.max.y + 0.05, deckCentre.z);
       v.camera.updateProjectionMatrix();
       v.controls.dispatchEvent({ type: "change" });
     });
