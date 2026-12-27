@@ -59,8 +59,11 @@ function ellipsePoint(rx, ry, angle, y, normalOffset = 0) {
   return point;
 }
 
-function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerArch, openingBayCount, resolution = 1) {
-  const angularSteps = Math.max(24, Math.round(ANGULAR_STEPS * resolution));
+function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerArch, openingBayCount, resolution = 1, capStart = true, capEnd = true) {
+  // Sample in proportion to the module's angular width. A one-bay vault
+  // needs one third of the three-bay stair vault's angular segments; the
+  // minimum still exceeds the 28-segment doorway arch register.
+  const angularSteps = Math.max(36, Math.round(ANGULAR_STEPS * resolution * openingBayCount / 3));
   const radialSteps = Math.max(24, Math.round(RADIAL_STEPS * resolution));
   const vertices = [];
   const indices = [];
@@ -259,9 +262,16 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
       index(1, u, radialSteps), index(0, u, radialSteps));
   }
   for (let t = 0; t < radialSteps; t++) {
-    quad(index(0, 0, t + 1), index(1, 0, t + 1), index(1, 0, t), index(0, 0, t));
-    quad(index(0, angularSteps, t), index(1, angularSteps, t),
-      index(1, angularSteps, t + 1), index(0, angularSteps, t + 1));
+    // End caps are retained only at genuine passage boundaries. Adjacent
+    // modules share this exact angular edge, so paired internal caps would
+    // overlap and create non-manifold faces along every bay junction.
+    if (capStart) {
+      quad(index(0, 0, t + 1), index(1, 0, t + 1), index(1, 0, t), index(0, 0, t));
+    }
+    if (capEnd) {
+      quad(index(0, angularSteps, t), index(1, angularSteps, t),
+        index(1, angularSteps, t + 1), index(0, angularSteps, t + 1));
+    }
   }
 
   const geometry = new THREE.BufferGeometry();
@@ -325,14 +335,20 @@ function createCrossVaultGeometry(innerFace, outerFace, axis, innerArch, outerAr
     );
   }
   for (let t = 0; t < radialSteps; t++) {
-    infillIndices.push(
-      infillIndex(0, 0, t + 1), infillIndex(1, 0, t + 1), infillIndex(1, 0, t),
-      infillIndex(0, 0, t + 1), infillIndex(1, 0, t), infillIndex(0, 0, t),
-      infillIndex(0, angularSteps, t), infillIndex(1, angularSteps, t),
-      infillIndex(1, angularSteps, t + 1),
-      infillIndex(0, angularSteps, t), infillIndex(1, angularSteps, t + 1),
-      infillIndex(0, angularSteps, t + 1)
-    );
+    if (capStart) {
+      infillIndices.push(
+        infillIndex(0, 0, t + 1), infillIndex(1, 0, t + 1), infillIndex(1, 0, t),
+        infillIndex(0, 0, t + 1), infillIndex(1, 0, t), infillIndex(0, 0, t)
+      );
+    }
+    if (capEnd) {
+      infillIndices.push(
+        infillIndex(0, angularSteps, t), infillIndex(1, angularSteps, t),
+        infillIndex(1, angularSteps, t + 1),
+        infillIndex(0, angularSteps, t), infillIndex(1, angularSteps, t + 1),
+        infillIndex(0, angularSteps, t + 1)
+      );
+    }
   }
   const topInfillGeometry = new THREE.BufferGeometry();
   topInfillGeometry.setAttribute("position", new THREE.Float32BufferAttribute(infillVertices, 3));
@@ -384,25 +400,33 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
   // Keep both passages intact; only the two terminal one-bay modules
   // in the middle-to-outer passage may be omitted on Storey 1.
   const activeStairSpans = stairSpans;
-  const shellGeometries = [];
-  const infillGeometries = [];
-  const moduleMetadata = [];
-  const addVault = (span, axis, innerArch, outerArch, label, passageType, openingBayCount) => {
-    const built = createCrossVaultGeometry(span.inner, span.outer, axis, innerArch, outerArch, openingBayCount, isSecondStorey ? 0.5 : 1);
-    shellGeometries.push(built.geometry);
-    infillGeometries.push(built.topInfillGeometry);
-    moduleMetadata.push({
-      label,
-      passageType,
-      passageAxisRadians: axis,
-      passageWidthBays: openingBayCount,
-      doorwayOpeningWidths: { nearWall: innerArch.openingWidth, farWall: outerArch.openingWidth },
-      doorwayArchRises: { middle: innerArch.rise, outer: outerArch.rise },
-      springY: innerArch.springY,
-      longitudinalRise: built.longitudinalRise
+  const upperStoreyBayAxes = Array.from({ length: WALL_REGISTER.bays }, (_, bay) => bay * WALL_BAY_ANGLE)
+    .filter(axis => {
+      const arcAxis = axis < NORTHERN_ARC_START ? axis + Math.PI * 2 : axis;
+      return arcAxis >= NORTHERN_ARC_START - 1e-6 && arcAxis <= NORTHERN_ARC_END + 1e-6;
     });
-    return built;
-  };
+  const cutawayVaultAxes = [157.5, 162, 18, 22.5]
+    .map(degrees => THREE.MathUtils.degToRad(degrees));
+  const requestedNorthernAxesBySpan = spans.map((_, spanIndex) =>
+    spanIndex === 0
+      ? (isSecondStorey ? [162] : [157.5, 162]).map(degrees => THREE.MathUtils.degToRad(degrees))
+      : []
+  );
+  const outerStartTerminalAxis = THREE.MathUtils.degToRad(166.5);
+  const sameAngle = (a, b) =>
+    Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) < 1e-6;
+  const smallAxisDataBySpan = spans.map((span, spanIndex) => {
+    const axes = isSecondStorey ? upperStoreyBayAxes : SMALL_PASSAGE_AXES;
+    const requestedNorthernAxes = requestedNorthernAxesBySpan[spanIndex]
+      .filter(axis => axes.some(candidate => sameAngle(candidate, axis)));
+    const passageAxes = axes.filter(axis =>
+      !cutawayVaultAxes.some(cutawayAxis => sameAngle(axis, cutawayAxis)) &&
+      !requestedNorthernAxes.some(requestedAxis => sameAngle(axis, requestedAxis)) &&
+      !(isSecondStorey && spanIndex === 1 && sameAngle(axis, outerStartTerminalAxis))
+    );
+    return { axes, passageAxes, requestedNorthernAxes };
+  });
+
   // The source axis is rotated by the group's half-turn into project space.
   // Exclude the south-facing cardinal portal (source 90 degrees): it lies in
   // the collapsed southern sector and must not receive a floating vault.
@@ -411,61 +435,77 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
     const normalized = (degrees % 360 + 360) % 360;
     return normalized >= 156 || normalized <= 24;
   });
-  const stairVaults = isSecondStorey ? [] : activeStairSpans.flatMap(({ span, innerRing, outerRing, label }) =>
-    survivingStairAxes.map((axis, index) => {
-      const innerArch = getFirstStoreyCardinalEntranceArchProfile(
-        rings[innerRing].rx, rings[innerRing].ry, axis, { continuousBearingCourse: true }
-      );
-      const outerArch = getFirstStoreyCardinalEntranceArchProfile(
-        rings[outerRing].rx, rings[outerRing].ry, axis, { continuousBearingCourse: true }
-      );
-      const cardinalLabel = ["east", "north", "west"][index];
-      return addVault(span, axis, innerArch, outerArch,
-        cardinalLabel + " " + label + " three-bay stair passage",
-        "stair", 3);
-    })
-  );
-  const upperStoreyBayAxes = Array.from({ length: WALL_REGISTER.bays }, (_, bay) => bay * WALL_BAY_ANGLE)
-    .filter(axis => {
-      const arcAxis = axis < NORTHERN_ARC_START ? axis + Math.PI * 2 : axis;
-      return arcAxis >= NORTHERN_ARC_START - 1e-6 && arcAxis <= NORTHERN_ARC_END + 1e-6;
+  const moduleDescriptorsBySpan = spans.map((_, spanIndex) => {
+    const { passageAxes, requestedNorthernAxes } = smallAxisDataBySpan[spanIndex];
+    const modules = [
+      ...passageAxes.map(axis => ({ axis, openingBayCount: 1 })),
+      ...requestedNorthernAxes.map(axis => ({ axis, openingBayCount: 1 }))
+    ];
+    if (!isSecondStorey) {
+      modules.push(...survivingStairAxes.map(axis => ({ axis, openingBayCount: 3 })));
+    }
+    return modules;
+  });
+  const getModuleCapFlags = (spanIndex, axis, openingBayCount) => {
+    const halfAngle = WALL_BAY_ANGLE * openingBayCount * 0.5;
+    const startAngle = axis - halfAngle;
+    const endAngle = axis + halfAngle;
+    const modules = moduleDescriptorsBySpan[spanIndex];
+    const capStart = !modules.some(module =>
+      sameAngle(module.axis + WALL_BAY_ANGLE * module.openingBayCount * 0.5, startAngle)
+    );
+    const capEnd = !modules.some(module =>
+      sameAngle(module.axis - WALL_BAY_ANGLE * module.openingBayCount * 0.5, endAngle)
+    );
+    return { capStart, capEnd };
+  };
+
+  const shellGeometries = [];
+  const infillGeometries = [];
+  const moduleMetadata = [];
+  const addVault = (span, spanIndex, axis, innerArch, outerArch, label, passageType, openingBayCount) => {
+    const { capStart, capEnd } = getModuleCapFlags(spanIndex, axis, openingBayCount);
+    const built = createCrossVaultGeometry(
+      span.inner, span.outer, axis, innerArch, outerArch, openingBayCount,
+      isSecondStorey ? 0.5 : 1, capStart, capEnd
+    );
+    shellGeometries.push(built.geometry);
+    infillGeometries.push(built.topInfillGeometry);
+    moduleMetadata.push({
+      label,
+      passageType,
+      passageAxisRadians: axis,
+      passageWidthBays: openingBayCount,
+      capStart,
+      capEnd,
+      doorwayOpeningWidths: { nearWall: innerArch.openingWidth, farWall: outerArch.openingWidth },
+      doorwayArchRises: { middle: innerArch.rise, outer: outerArch.rise },
+      springY: innerArch.springY,
+      longitudinalRise: built.longitudinalRise
     });
+    return built;
+  };
+
+  const stairVaults = isSecondStorey ? [] : activeStairSpans.flatMap(
+    ({ span, innerRing, outerRing, label }, spanIndex) =>
+      survivingStairAxes.map((axis, index) => {
+        const innerArch = getFirstStoreyCardinalEntranceArchProfile(
+          rings[innerRing].rx, rings[innerRing].ry, axis, { continuousBearingCourse: true }
+        );
+        const outerArch = getFirstStoreyCardinalEntranceArchProfile(
+          rings[outerRing].rx, rings[outerRing].ry, axis, { continuousBearingCourse: true }
+        );
+        const cardinalLabel = ["east", "north", "west"][index];
+        return addVault(span, spanIndex, axis, innerArch, outerArch,
+          cardinalLabel + " " + label + " three-bay stair passage", "stair", 3);
+      })
+  );
+
   const smallVaults = spans.flatMap((span, spanIndex) => {
     const innerRing = spanIndex;
     const outerRing = spanIndex + 1;
     const openingRatios = [0.74, 0.64, 0.52];
-    const axes = isSecondStorey ? upperStoreyBayAxes : SMALL_PASSAGE_AXES;
-    // Remove the four terminal cross-vault modules at both ends of the
-    // surviving northern arc from BOTH annular passages on BOTH storeys.
-    // These are the same four terminal bay axes in each passage; all other
-    // bays and the separate triangular wall extensions remain unchanged.
-    const cutawayVaultAxes = [157.5, 162, 18, 22.5]
-      .map(degrees => THREE.MathUtils.degToRad(degrees));
-    // The large triangular return occupies the source 13.5° terminal.
-    // The opposite, flat terminal is the 156° end of the surviving arc.
-    // The two added one-bay modules beside that flat end are 157.5° and
-    // 162°. After the group's half-turn these land at the opposite terminal.
-    // Storey 1 keeps both; Storey 2 keeps only the second (162°) module.
-    // Build them ONLY inner-to-middle.
-    const requestedNorthernAxes = spanIndex === 0
-      ? (isSecondStorey ? [162] : [157.5, 162])
-        .map(degrees => THREE.MathUtils.degToRad(degrees))
-      : [];
-    // The Storey 1 outer-wall triangular return is keyed to the start
-    // terminal panel (source bay 14, centred at 175.5°). Remove only the
-    // matching Storey 2 middle-to-outer cross-vault module and its receiving
-    // outer-wall arch; every neighbouring module and other passage is kept.
-    const outerStartTerminalAxis = THREE.MathUtils.degToRad(166.5);
-    const passageAxes = axes.filter(axis =>
-      !cutawayVaultAxes.some(cutawayAxis =>
-        Math.abs(Math.atan2(Math.sin(axis - cutawayAxis), Math.cos(axis - cutawayAxis))) < 1e-6) &&
-      !requestedNorthernAxes.some(requestedAxis =>
-        Math.abs(Math.atan2(Math.sin(axis - requestedAxis), Math.cos(axis - requestedAxis))) < 1e-6) &&
-      !(isSecondStorey && spanIndex === 1 &&
-        Math.abs(Math.atan2(
-          Math.sin(axis - outerStartTerminalAxis),
-          Math.cos(axis - outerStartTerminalAxis)
-        )) < 1e-6));
+    const { axes, passageAxes, requestedNorthernAxes } = smallAxisDataBySpan[spanIndex];
     const buildOneBayVault = (axis, label, passageType) => {
       const innerArch = getFirstStoreySmallPassageArchProfile(
         rings[innerRing].rx, rings[innerRing].ry, axis,
@@ -475,7 +515,7 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
         rings[outerRing].rx, rings[outerRing].ry, axis,
         { standardOpeningRatio: openingRatios[outerRing], continuousBearingCourse: true }
       );
-      return addVault(span, axis, innerArch, outerArch, label, passageType, 1);
+      return addVault(span, spanIndex, axis, innerArch, outerArch, label, passageType, 1);
     };
     const regularVaults = passageAxes.map((axis, index) => {
       const isStairPortalBay = isSecondStorey && survivingStairAxes.some(stairAxis => {
@@ -488,18 +528,13 @@ export function buildFirstStoreyRadialVaultWebs(parent, materials, receivingDatu
       return buildOneBayVault(axis, label,
         isStairPortalBay ? "stair-portal-bay" : "small-vomitorium");
     });
-
-    // Rebuild the four requested modules explicitly as inner-to-middle
-    // vaults on both Storeys 1 and 2. The equivalent regular modules above
-    // were filtered out first, so this does not duplicate any geometry.
-    const requestedNorthernVaults = requestedNorthernAxes
-      .filter(axis => axes.some(candidate =>
-        Math.abs(Math.atan2(Math.sin(candidate - axis), Math.cos(candidate - axis))) < 1e-6))
-      .map((axis, index) => buildOneBayVault(
+    const requestedNorthernVaults = requestedNorthernAxes.map((axis, index) =>
+      buildOneBayVault(
         axis,
         `requested northern inner-to-middle cross-vault ${index + 1}`,
         "small-vomitorium"
-      ));
+      )
+    );
     return [...regularVaults, ...requestedNorthernVaults];
   });
 

@@ -266,16 +266,80 @@ try {
   const initialRenderMetrics = await desktop.evaluate(() => {
     const v = window.__colosseumVisualCapture;
     const info = v.renderer.info;
-    const roots = [v.architecture, v.seating, v.structural, v.innerWall];
+    const roots = [
+      ["architecture", v.architecture], ["seating", v.seating],
+      ["structural", v.structural], ["innerWall", v.innerWall]
+    ];
     let meshCount = 0, instancedMeshCount = 0, instanceCount = 0;
-    for (const root of roots) root.traverse(object => {
-      if (!object.isMesh) return;
-      meshCount++;
-      if (object.isInstancedMesh) {
-        instancedMeshCount++;
-        instanceCount += object.count;
-      }
-    });
+    const materialUsage = new Map();
+    const geometryUsage = new Map();
+    const batchBuckets = new Map();
+    const typeUsage = new Map();
+    const prefixUsage = new Map();
+    const meshSamples = [];
+    for (const [rootName, root] of roots) {
+      let rootSamples = 0;
+      root.traverse(object => {
+        if (!object.isMesh) return;
+        meshCount++;
+        if (object.isInstancedMesh) {
+          instancedMeshCount++;
+          instanceCount += object.count;
+        }
+        const materials = Array.isArray(object.material) ? object.material : [object.material];
+        const materialKey = materials.map(material => material?.uuid || "none").join(",");
+        const materialLabel = materials.map(material => material?.name || material?.type || "none").join(", ");
+        const materialEntry = materialUsage.get(materialKey) || {
+          key: materialKey, label: materialLabel, count: 0
+        };
+        materialEntry.count++;
+        materialUsage.set(materialKey, materialEntry);
+
+        const geometry = object.geometry;
+        const attributeSignature = Object.keys(geometry.attributes).sort().join(",");
+        const indexed = Boolean(geometry.index);
+        const geometryEntry = geometryUsage.get(geometry.uuid) || {
+          name: geometry.name || "(unnamed geometry)",
+          vertexCount: geometry.getAttribute("position")?.count || 0,
+          indexed,
+          count: 0
+        };
+        geometryEntry.count++;
+        geometryUsage.set(geometry.uuid, geometryEntry);
+
+        const bucketKey = `${materialKey}|${attributeSignature}|${indexed ? "indexed" : "non-indexed"}`;
+        const bucket = batchBuckets.get(bucketKey) || {
+          material: materialLabel,
+          attributes: attributeSignature,
+          indexed,
+          count: 0,
+          vertices: 0
+        };
+        bucket.count++;
+        bucket.vertices += geometry.getAttribute("position")?.count || 0;
+        batchBuckets.set(bucketKey, bucket);
+
+        const type = object.userData?.type || "(no userData.type)";
+        typeUsage.set(type, (typeUsage.get(type) || 0) + 1);
+        const prefix = object.name?.split(" | ")[0] || "(unnamed)";
+        prefixUsage.set(prefix, (prefixUsage.get(prefix) || 0) + 1);
+        if (rootSamples < 8) {
+          meshSamples.push({
+            root: rootName,
+            name: object.name || "(unnamed)",
+            parent: object.parent?.name || "(unnamed parent)",
+            type,
+            material: materialLabel,
+            vertices: geometry.getAttribute("position")?.count || 0,
+            indexed,
+            castShadow: object.castShadow,
+            receiveShadow: object.receiveShadow
+          });
+          rootSamples++;
+        }
+      });
+    }
+    const top = map => [...map.values()].sort((a, b) => b.count - a.count).slice(0, 24);
     return {
       drawCalls: info.render.calls,
       triangles: info.render.triangles,
@@ -284,6 +348,14 @@ try {
       meshCount,
       instancedMeshCount,
       instanceCount,
+      uniqueMaterials: materialUsage.size,
+      uniqueGeometries: geometryUsage.size,
+      topMaterials: top(materialUsage),
+      topGeometryReuse: top(geometryUsage),
+      topBatchBuckets: top(batchBuckets),
+      topUserDataTypes: [...typeUsage].sort((a, b) => b[1] - a[1]).slice(0, 24),
+      topNamePrefixes: [...prefixUsage].sort((a, b) => b[1] - a[1]).slice(0, 24),
+      meshSamples,
       pixelRatio: v.renderer.getPixelRatio(),
       canvasWidth: v.renderer.domElement.width,
       canvasHeight: v.renderer.domElement.height

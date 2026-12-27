@@ -11,6 +11,49 @@ function box(group,name,x,y,z,sx,sy,sz,angle,material){
  m.position.set(x,z,y);m.rotation.y=-angle;m.castShadow=true;m.receiveShadow=true;group.add(m);return m;
 }
 function point(rx,ry,a){return [rx*Math.cos(a),ry*Math.sin(a)];}
+function removeDegenerateTriangles(geometry){
+ const position=geometry.getAttribute("position");
+ if(!position||geometry.index||position.count%3!==0)return geometry;
+ const retainedVertices=[];
+ let removed=0;
+ for(let i=0;i<position.count;i+=3){
+  const ax=position.getX(i),ay=position.getY(i),az=position.getZ(i);
+  const bx=position.getX(i+1),by=position.getY(i+1),bz=position.getZ(i+1);
+  const cx=position.getX(i+2),cy=position.getY(i+2),cz=position.getZ(i+2);
+  const abx=bx-ax,aby=by-ay,abz=bz-az;
+  const acx=cx-ax,acy=cy-ay,acz=cz-az;
+  const nx=aby*acz-abz*acy,ny=abz*acx-abx*acz,nz=abx*acy-aby*acx;
+  const area2=nx*nx+ny*ny+nz*nz;
+  if(area2<1e-16){removed++;continue;}
+  retainedVertices.push(i,i+1,i+2);
+ }
+ if(!removed)return geometry;
+ const cleaned=new THREE.BufferGeometry();
+ for(const [name,attribute] of Object.entries(geometry.attributes)){
+  const itemSize=attribute.itemSize;
+  const source=attribute.array;
+  const values=new source.constructor(retainedVertices.length*itemSize);
+  for(let out=0;out<retainedVertices.length;out++){
+   const sourceOffset=retainedVertices[out]*itemSize;
+   const targetOffset=out*itemSize;
+   for(let component=0;component<itemSize;component++){
+    values[targetOffset+component]=source[sourceOffset+component];
+   }
+  }
+  const next=new THREE.BufferAttribute(values,itemSize,attribute.normalized);
+  next.name=attribute.name;
+  if(attribute.usage!==undefined)next.setUsage(attribute.usage);
+  cleaned.setAttribute(name,next);
+ }
+ cleaned.userData={...geometry.userData,removedDegenerateTriangles:removed};
+ // This builder uses one material for both extrusion groups, so the filtered
+ // geometry can safely use one draw range. Keep UVs and all other attributes.
+ geometry.dispose();
+ cleaned.computeVertexNormals();
+ cleaned.computeBoundingBox();
+ cleaned.computeBoundingSphere();
+ return cleaned;
+}
 function structuralBand(group,name,a,side,halfWidth,yBottom,yTop,material){
  const rx0=ARENA[0]+3,ry0=ARENA[1]+3,rx1=OUTER[0]-8,ry1=OUTER[1]-8;
  const segments=72,verts=[],faces=[],tangent=[-Math.sin(a),Math.cos(a)];
@@ -111,12 +154,20 @@ function buildCaveaRadialMasonry(group,material){
    shape.quadraticCurveTo(0,openingSpring+openingRise,-half,openingSpring);
    shape.lineTo(-half,baseY);
    shape.closePath();
-   const geometry=new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:false,curveSegments:24});
-   geometry.translate(0,0,-depth/2);
+   const rawGeometry=new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:false,curveSegments:24});
+   rawGeometry.translate(0,0,-depth/2);
+   // Earcut can emit zero-area cap triangles where the stepped bearing
+   // profile's collinear tread corners meet. They have no visible surface;
+   // remove them while retaining every UV/normal attribute and the exact outline.
+   const geometry=removeDegenerateTriangles(rawGeometry);
    const mesh=new THREE.Mesh(geometry,material);
    mesh.name='Cavea | radial masonry partition | register '+(register+1)+' | stepped seat-soffit bearing | arched relief';
    mesh.position.set((pA[0]+pB[0])/2,0,(pA[1]+pB[1])/2);
-   mesh.rotation.y=-angle;mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
+   mesh.rotation.y=-angle;mesh.castShadow=true;mesh.receiveShadow=true;
+   if(geometry.userData.removedDegenerateTriangles){
+    mesh.userData.removedDegenerateTriangles=geometry.userData.removedDegenerateTriangles;
+   }
+   group.add(mesh);
   }
  }
 }
