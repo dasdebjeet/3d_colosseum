@@ -105,6 +105,12 @@ const sun = new THREE.DirectionalLight(0xfffaf2, 2.15);
 sun.position.set(180, 190, 80);
 sun.castShadow = !quickCapture;
 sun.shadow.mapSize.set(isMobileViewport ? 1024 : 2048, isMobileViewport ? 1024 : 2048);
+// A modest PCF kernel softens contact edges without switching to the much
+// heavier multi-pass VSM blur path. Normal bias reduces self-shadow acne on
+// the Colosseum's closely layered stone courses and vaults.
+sun.shadow.radius = isMobileViewport ? 2.5 : 3.5;
+sun.shadow.bias = -0.00008;
+sun.shadow.normalBias = 0.035;
 sun.shadow.camera.left = -180; sun.shadow.camera.right = 180;
 sun.shadow.camera.top = 180; sun.shadow.camera.bottom = -180;
 scene.add(sun);
@@ -1372,7 +1378,10 @@ function timePlaybackTick(timestamp){
   const elapsed=Math.min((timestamp-lastPlaybackTimestamp)/1000,.1);
   lastPlaybackTimestamp=timestamp;
   playbackMinutes=(playbackMinutes+elapsed*12)%1440; // Continuous twelve-minute-per-second simulation.
-  const refreshShadows=timestamp-lastShadowRefresh>=100;
+  // Refresh the cached sun shadow at 20 Hz while the sun moves. This
+  // keeps animated shadow edges fluid without forcing a costly shadow render
+  // on every display frame, especially on mobile GPUs.
+  const refreshShadows=timestamp-lastShadowRefresh>=50;
   if(refreshShadows)lastShadowRefresh=timestamp;
   applyTimeOfDay(playbackMinutes,refreshShadows);
   timePlaybackFrame=requestAnimationFrame(timePlaybackTick);
