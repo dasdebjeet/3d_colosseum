@@ -56,7 +56,7 @@ export function buildColosseumSetting(parent, materials, receivingDatum) {
       const b = ring * angularSegments + next;
       const c = (ring + 1) * angularSegments + segment;
       const d = (ring + 1) * angularSegments + next;
-      terrainIndices.push(a, c, b, b, c, d);
+      terrainIndices.push(a, b, c, b, d, c);
     }
   }
   const terrainGeometry = new THREE.BufferGeometry();
