@@ -90,13 +90,13 @@ function annularFloor(group,name,rx0,ry0,rx1,ry1,y,thickness,material,segments=6
     }
   }
   const f=(a,b,c,d)=>idx.push(a,b,c,a,c,d);
-  // Keep a 5.7 m clear radial throat at each cardinal stair axis. This
+  // Keep a 6.2 m clear radial throat at each cardinal stair axis. This
   // option is used only for the vault springing courses, never for the
   // annular gallery walking floors that must remain continuous.
   // Use the local transverse ellipse radius: ry east/west, rx north/south.
   const cardinalAxes=[0,Math.PI/2,Math.PI,3*Math.PI/2];
-  const throatHalfEW=Math.asin(2.85/Math.min(ry0,ry1));
-  const throatHalfNS=Math.asin(2.85/Math.min(rx0,rx1));
+  const throatHalfEW=Math.asin(3.10/Math.min(ry0,ry1));
+  const throatHalfNS=Math.asin(3.10/Math.min(rx0,rx1));
   for(let i=0;i<segments;i++){
     const a=(i+.5)/segments*Math.PI*2;
     const inOpenSector=openSector&&a>=openSector[0]&&a<=openSector[1];
@@ -435,7 +435,7 @@ function buildVaultTier(group,tier,mats){
     const passageAxes=[0,Math.PI/2,Math.PI,3*Math.PI/2,...SMALL_VOMITORIA_ANGLES];
     // Clear the complete web bay wherever it overlaps the required throat;
     // testing only its centre leaves the adjacent panel corners in the route.
-    const passageHalfAngle=(a)=>Math.asin(Math.min(.99,2.85/
+    const passageHalfAngle=(a)=>Math.asin(Math.min(.99,3.10/
       Math.hypot(rx0*Math.sin(a),ry0*Math.cos(a))));
     const halfBay=(a1-a0)/2;
     const passageBay=passageAxes.some(a=>
