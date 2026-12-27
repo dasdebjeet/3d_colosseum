@@ -107,7 +107,7 @@ export function buildNorthernUpperDeckPlatform(parent, materials, receivingDatum
   }
 
   const paverMaterial = materials.pale.clone();
-  paverMaterial.color.set(0xd0ccc2);
+  paverMaterial.color.set(0xffffff);
   paverMaterial.roughness = 0.98;
   const radialRows = Math.ceil(radialDepth / 0.72);
   const radialPitch = radialDepth / radialRows;
@@ -133,7 +133,9 @@ export function buildNorthernUpperDeckPlatform(parent, materials, receivingDatum
       dummy.scale.set(Math.max(0.35, tileWidth), 0.11, radialPitch - 0.035);
       dummy.updateMatrix();
       pavers.setMatrixAt(index, dummy.matrix);
-      color.setHSL(0.105 + ((row + column) % 3) * 0.006, 0.15 + ((row * 2 + column) % 4) * 0.012, 0.57 + ((row * 7 + column * 3) % 5) * 0.014);
+      const tone = (row * 7 + column * 3) % 6;
+      if (tone === 0) color.setHSL(0.12, 0.10, 0.73);
+      else color.setHSL(0.55 + (tone % 3) * 0.012, 0.07 + (tone % 2) * 0.025, 0.64 + (tone % 3) * 0.025);
       pavers.setColorAt(index, color);
       index++;
     }
