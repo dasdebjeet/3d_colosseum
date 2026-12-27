@@ -136,9 +136,10 @@ function rotateCameraToCardinal(direction) {
     camera.lookAt(controls.target);
     updateCompassHeading();
     refreshShadowsForCameraMotion(now);
-    // Direct camera transforms bypass OrbitControls' change event, so schedule
-    // a render explicitly on every animation frame for fluid 60 Hz motion.
-    requestRender();
+    // This compass handler is outside initializeScene(), where the
+    // demand-render requestRender() helper is scoped. Render this animation
+    // frame directly so every camera step is visible without a missing symbol.
+    renderer.render(scene, camera);
     if (t < 1) compassTurnFrame = requestAnimationFrame(animateCompassTurn);
     else {
       compassTurnFrame = 0;
@@ -155,7 +156,7 @@ function rotateCameraToCardinal(direction) {
       compassControlsState = null;
       updateCompassHeading();
       refreshShadowsForCameraMotion(now);
-      requestRender();
+      renderer.render(scene, camera);
     }
   }
   compassTurnFrame = requestAnimationFrame(animateCompassTurn);
