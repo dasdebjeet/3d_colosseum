@@ -1296,7 +1296,40 @@ function applyTimeOfDay(minutes,refreshShadows=true){
   if(refreshShadows&&renderer.shadowMap.enabled)renderer.shadowMap.needsUpdate=true;
   requestRender();
 }
-dayTimeInput.addEventListener("input",()=>applyTimeOfDay(Number(dayTimeInput.value)));
+const playbackButton=document.querySelector("#toggle-time-playback");
+let timePlaybackFrame=0,lastPlaybackTimestamp=0,playbackRemainder=0;
+function stopTimePlayback(){
+  if(timePlaybackFrame)cancelAnimationFrame(timePlaybackFrame);
+  timePlaybackFrame=0;lastPlaybackTimestamp=0;playbackRemainder=0;
+  playbackButton.setAttribute("aria-pressed","false");
+  playbackButton.setAttribute("aria-label","Play time of day");
+  playbackButton.title="Play time of day";
+}
+function timePlaybackTick(timestamp){
+  if(!timePlaybackFrame)return;
+  if(!lastPlaybackTimestamp)lastPlaybackTimestamp=timestamp;
+  const elapsed=Math.min((timestamp-lastPlaybackTimestamp)/1000,.1);
+  lastPlaybackTimestamp=timestamp;
+  playbackRemainder+=elapsed*12; // Twelve simulated minutes per real second.
+  const step=Math.floor(playbackRemainder/5)*5;
+  if(step>=5){
+    playbackRemainder-=step;
+    applyTimeOfDay((Number(dayTimeInput.value)+step)%1440,true);
+  }
+  timePlaybackFrame=requestAnimationFrame(timePlaybackTick);
+}
+playbackButton.addEventListener("click",()=>{
+  if(timePlaybackFrame){stopTimePlayback();requestRender();return;}
+  playbackButton.setAttribute("aria-pressed","true");
+  playbackButton.setAttribute("aria-label","Pause time of day");
+  playbackButton.title="Pause time of day";
+  lastPlaybackTimestamp=0;
+  timePlaybackFrame=requestAnimationFrame(timePlaybackTick);
+});
+dayTimeInput.addEventListener("input",()=>{
+  if(timePlaybackFrame)stopTimePlayback();
+  applyTimeOfDay(Number(dayTimeInput.value));
+});
 applyTimeOfDay(510);
 
 const allMaterials=[];
