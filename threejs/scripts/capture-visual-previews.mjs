@@ -92,7 +92,9 @@ const responsiveViewports = [
   { label: "small-phone-320x640", width: 320, height: 640, file: "166-responsive-small-phone-320x640.png" },
   { label: "phone-390x844", width: 390, height: 844, file: "167-responsive-phone-390x844.png" },
   { label: "tablet-portrait-768x1024", width: 768, height: 1024, file: "168-responsive-tablet-portrait-768x1024.png" },
-  { label: "tablet-landscape-1024x768", width: 1024, height: 768, file: "169-responsive-tablet-landscape-1024x768.png" }
+  { label: "tablet-landscape-1024x768", width: 1024, height: 768, file: "169-responsive-tablet-landscape-1024x768.png" },
+  { label: "small-laptop-1280x720", width: 1280, height: 720, file: "170-responsive-small-laptop-1280x720.png" },
+  { label: "laptop-1440x900", width: 1440, height: 900, file: "171-responsive-laptop-1440x900.png" }
 ];
 const responsivePreviewCount = includeResponsiveChecks ? responsiveViewports.length : 0;
 const expectedCaptureNames = fullCapture ? null : [...new Set([
@@ -3545,6 +3547,37 @@ try {
 
   const responsiveAudit = [];
   if (includeResponsiveChecks) {
+    // Restore the complete default model after the final isolated reference
+    // view (the site-apron capture intentionally hides the monument). Without
+    // this reset, responsive screenshots would validate the UI over an empty
+    // scene rather than the actual Colosseum.
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      for (const root of [v.architecture, v.seating, v.structural, v.innerWall]) {
+        if (!root) continue;
+        root.visible = true;
+        root.traverse(object => { object.visible = true; });
+      }
+      for (const object of [
+        v.outerFacade, v.outerWall, v.middleWall, v.middleOuterCrossVault,
+        v.groundMesh, v.arena, v.podium, v.hypogeum, v.sky
+      ]) {
+        if (object) object.visible = true;
+      }
+      v.renderer.shadowMap.enabled = true;
+      v.renderer.shadowMap.needsUpdate = true;
+      v.controls.enabled = true;
+      v.controls.autoRotate = false;
+      v.camera.position.set(0, 180, -440);
+      v.controls.target.set(0, 18, 0);
+      v.camera.up.set(0, 1, 0);
+      v.camera.fov = 42;
+      v.camera.zoom = 1;
+      v.camera.updateProjectionMatrix();
+      v.controls.update();
+      v.controls.dispatchEvent({ type: "change" });
+    });
+    await desktop.waitForTimeout(500);
     for (const spec of responsiveViewports) {
       await desktop.setViewportSize({ width: spec.width, height: spec.height });
       await desktop.waitForTimeout(120);
@@ -3561,6 +3594,14 @@ try {
           r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1);
         const overlaps = (a, b) => Boolean(a && b && a.left < b.right &&
           a.right > b.left && a.top < b.bottom && a.bottom > b.top);
+        const v = window.__colosseumVisualCapture;
+        let visibleMeshCount = 0;
+        for (const root of [v.architecture, v.seating, v.structural, v.innerWall]) {
+          root?.traverse(object => {
+            if (object.isMesh && object.visible) visibleMeshCount++;
+          });
+        }
+        const renderCalls = v.renderer.info.render.calls;
         const dock = rect(document.querySelector(".bottom-dock"));
         const compass = rect(document.querySelector(".orientation-compass"));
         const info = rect(document.querySelector(".info-panel"));
@@ -3581,6 +3622,9 @@ try {
         const dockInfoOverlap = overlaps(dock, info);
         const compassInfoOverlap = overlaps(compass, info);
         const issues = [];
+        if (visibleMeshCount < 1000 || renderCalls < 1000) {
+          issues.push("3D model did not render fully");
+        }
         if (horizontalOverflow) issues.push("horizontal page overflow");
         if (!inside(dock)) issues.push("bottom dock outside viewport");
         if (!inside(compass)) issues.push("compass outside viewport");
@@ -3594,6 +3638,7 @@ try {
         }
         return {
           viewport: { width: innerWidth, height: innerHeight },
+          visibleMeshCount, renderCalls,
           horizontalOverflow,
           dock, compass, info,
           dockCompassOverlap, dockInfoOverlap, compassInfoOverlap,
