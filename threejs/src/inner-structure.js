@@ -582,8 +582,9 @@ function buildUpperTimberCavea(group,mats){
       if(isSouthernCollapseAngle(angle))continue;
       const blocked=passages.some(passage=>{
         const delta=Math.atan2(Math.sin(angle-passage),Math.cos(angle-passage));
-        const tangentRadius=Math.hypot(innerRx*Math.sin(passage),innerRy*Math.cos(passage));
-        return Math.abs(delta)<Math.asin(Math.min(.99,3.35/tangentRadius))+.012;
+        const radialRadius=Math.hypot(innerRx*Math.cos(passage),innerRy*Math.sin(passage));
+        const transverseRadius=innerRx*innerRy/radialRadius;
+        return Math.abs(delta)<Math.asin(Math.min(.99,3.35/transverseRadius))+.012;
       })||aisleAngles.some(aisle=>{
         const delta=Math.atan2(Math.sin(angle-aisle),Math.cos(angle-aisle));
         const tangentRadius=Math.hypot(innerRx*Math.sin(aisle),innerRy*Math.cos(aisle));
@@ -634,8 +635,9 @@ function buildLevel5Portico(group,mats){
     if(isSouthernCollapseAngle(angle))continue;
     const blocked=passages.some(passage=>{
       const delta=Math.atan2(Math.sin(angle-passage),Math.cos(angle-passage));
-      const passageRadius=Math.hypot(rx*Math.sin(passage),ry*Math.cos(passage));
-      return Math.abs(delta)<Math.asin(Math.min(.99,3.10/passageRadius))+.035;
+      const radialRadius=Math.hypot(rx*Math.cos(passage),ry*Math.sin(passage));
+      const transverseRadius=rx*ry/radialRadius;
+      return Math.abs(delta)<Math.asin(Math.min(.99,3.10/transverseRadius))+.035;
     });
     if(blocked)continue;
     const normal=normalAt(rx,ry,angle);
