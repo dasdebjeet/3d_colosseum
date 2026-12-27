@@ -1419,58 +1419,9 @@ const dayTimeInput=document.querySelector("#day-time");
 const dayTimeLabel=document.querySelector("#day-time-label");
 
 const formatClock=n=>{const wholeMinutes=Math.floor(n);return String(Math.floor(wholeMinutes/60)%24).padStart(2,"0")+":"+String(wholeMinutes%60).padStart(2,"0");};
-
-// Warm interior light is placed just behind every genuine outer-façade arcade
-// opening. The arch silhouette follows the doorway's own measured opening,
-// so the masonry, archivolts and pier geometry remain completely untouched.
-const outerDoorwayGlowMaterial = new THREE.MeshBasicMaterial({
-  color: 0xffbd58,
-  transparent: true,
-  opacity: 0,
-  depthWrite: false,
-  side: THREE.DoubleSide,
-  toneMapped: false
-});
-const outerDoorwayGlowMeshes = [];
-function buildOuterDoorwayNightLighting() {
-  outerWall.updateMatrixWorld(true);
-  outerWall.traverse(panel => {
-    const data = panel.userData;
-    if (!panel.isMesh || data.type !== "first-storey open arcade panel" ||
-        !Number.isFinite(data.openingWidth) || !Number.isFinite(data.archRise) ||
-        !Number.isFinite(data.springY) || data.openingFilledWithMasonry === true) return;
-    const spring = data.springY - panel.position.y;
-    const rise = data.archRise;
-    const half = data.openingWidth * 0.455;
-    const shape = new THREE.Shape();
-    shape.moveTo(-half, 0);
-    shape.lineTo(-half, spring);
-    for (let step = 0; step <= 32; step++) {
-      const theta = Math.PI - Math.PI * step / 32;
-      shape.lineTo(half * Math.cos(theta), spring + rise * Math.sin(theta));
-    }
-    shape.lineTo(half, 0);
-    shape.closePath();
-    const glow = new THREE.Mesh(new THREE.ShapeGeometry(shape, 32), outerDoorwayGlowMaterial);
-    glow.name = "Outer arcade | warm golden doorway light";
-    // ExtrudeGeometry occupies local z=0..wallDepth; this luminous surface
-    // sits just beyond the inner face, visible through the open portal.
-    glow.position.z = WALL_REGISTER.wallDepth + 0.14;
-    glow.renderOrder = 3;
-    panel.add(glow);
-    outerDoorwayGlowMeshes.push(glow);
-  });
-}
-buildOuterDoorwayNightLighting();
-
 function applyTimeOfDay(minutes,refreshShadows=true){
   const minuteOfDay=((minutes%1440)+1440)%1440,hour=minuteOfDay/60;
   const day=THREE.MathUtils.clamp(Math.sin((hour-6)/12*Math.PI),0,1),night=1-day;
-  // Golden doorway illumination fades in after sunset, remains present
-  // throughout the night, and fades away after sunrise.
-  const eveningDoorwayGlow = THREE.MathUtils.smoothstep(hour, 17.2, 19.1);
-  const morningDoorwayFade = 1 - THREE.MathUtils.smoothstep(hour, 5.0, 7.0);
-  outerDoorwayGlowMaterial.opacity = Math.max(eveningDoorwayGlow, morningDoorwayFade) * 0.84;
   const sunriseGlow=Math.exp(-Math.pow((hour-6.65)/1.35,2));
   const sunsetGlow=Math.exp(-Math.pow((hour-17.15)/1.55,2));
   const twilight=Math.max(sunriseGlow,sunsetGlow);
