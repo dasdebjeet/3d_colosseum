@@ -225,7 +225,12 @@ function archRing(group,name,center,tangent,normal,width,rise,spring,depth,mater
     // Keep the extrados within the same span as the intrados. The former
     // 820 mm widening at each end created short radial beam-like projections
     // beyond the annular boundary in the northern top view.
-    const hw=half,h=rise+r*.82;
+    // Retain a modest springing bearing at both ends. With identical
+    // intrados/extrados half-spans, the two curves collapse onto the same
+    // points at the spring line, creating zero-area triangles and a
+    // mathematically zero-thickness arch tip. A 180 mm radial bearing keeps
+    // the voussoir ring closed without restoring the former 820 mm overhang.
+    const hw=half+r*.18,h=rise+r*.82;
     for(let i=0;i<=steps;i++){
       const a=Math.PI*i/steps,u=hw*Math.cos(a),z=spring+h*Math.sin(a);
       v.push(center.x+tangent.x*u+normal.x*side*depth/2,z,center.z+tangent.z*u+normal.z*side*depth/2);
