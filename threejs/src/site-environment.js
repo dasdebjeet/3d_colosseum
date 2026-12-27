@@ -142,19 +142,19 @@ export function buildColosseumSetting(parent, materials, receivingDatum) {
   slabs.receiveShadow = true;
   site.add(slabs);
 
-  // Dense, low-poly grass tufts cover the surrounding earth while the
-  // monument and its complete travertine apron remain clear. Each tuft is
-  // one instanced mesh (several crossed blades), keeping draw calls low.
+  // An exceptionally dense, overlapping grass carpet covers the surrounding earth while the
+  // monument and its complete travertine apron remain clear. 520,000 broad, multi-blade tufts are
+  // rendered in one instanced mesh; broad crossed blades overlap to hide bare soil.
   const grassBladeGeometry = new THREE.BufferGeometry();
   const grassVertices = [];
-  const bladeCount = 5;
+  const bladeCount = 7;
   for (let blade = 0; blade < bladeCount; blade += 1) {
     const angle = blade / bladeCount * Math.PI;
-    const dx = Math.cos(angle) * 0.105;
-    const dz = Math.sin(angle) * 0.105;
-    const tipX = Math.cos(angle + 0.34) * 0.045;
-    const tipZ = Math.sin(angle + 0.34) * 0.045;
-    const height = 0.42 + (blade % 3) * 0.075;
+    const dx = Math.cos(angle) * 0.245;
+    const dz = Math.sin(angle) * 0.245;
+    const tipX = Math.cos(angle + 0.34) * 0.095;
+    const tipZ = Math.sin(angle + 0.34) * 0.095;
+    const height = 0.58 + (blade % 3) * 0.09;
     grassVertices.push(
       -dx, 0, -dz, dx, 0, dz, tipX, height, tipZ
     );
@@ -167,7 +167,7 @@ export function buildColosseumSetting(parent, materials, receivingDatum) {
     metalness: 0,
     side: THREE.DoubleSide
   });
-  const grassCount = 52000;
+  const grassCount = 520000;
   const grass = new THREE.InstancedMesh(grassBladeGeometry, grassMaterial, grassCount);
   grass.name = "Site | dense natural green grass beyond the monument apron";
   grass.frustumCulled = true;
@@ -206,8 +206,8 @@ export function buildColosseumSetting(parent, materials, receivingDatum) {
     const terrainY = -0.22 - earthSag(radius);
     grassPosition.set(x, terrainY + 0.012, z);
     grassQuaternion.setFromAxisAngle(grassUp, random() * Math.PI * 2);
-    const heightScale = 0.62 + random() * 0.78;
-    const widthScale = 0.72 + random() * 0.62;
+    const heightScale = 0.88 + random() * 0.72;
+    const widthScale = 0.92 + random() * 0.58;
     grassScale.set(widthScale, heightScale, widthScale);
     grassMatrix.compose(grassPosition, grassQuaternion, grassScale);
     grass.setMatrixAt(placedGrass, grassMatrix);
