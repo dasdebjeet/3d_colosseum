@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { createArchitecturalGreyMaterial } from "./inner-wall-foundation.js";
 
 const DEG = THREE.MathUtils.degToRad;
 const SOUTH_START = DEG(195);
@@ -251,6 +252,15 @@ function addBrokenAnnularWall(group, mats, level, row, yBottom, yTop, bayForInde
 
 
 export function buildSouthernInterior(group, mats) {
+  // The surviving southern interior exposes a broader range of aged masonry:
+  // pale fractured limestone at bearing edges, ochre tufa in wall fields and
+  // darker weathered stone in recessed/archivolt-like surfaces.
+  const southernMats = {
+    ...mats,
+    pale: createArchitecturalGreyMaterial(mats.pale, 0xc1ad88, 181, 0.082, 0.99),
+    tufa: createArchitecturalGreyMaterial(mats.tufa, 0x97866c, 197, 0.096, 0.995),
+    brick: createArchitecturalGreyMaterial(mats.brick, 0x786d5e, 211, 0.10, 1.0)
+  };
   // These are the same bearing-ring radii and elevations used by
   // inner-structure.js. The fragments fill only the southern collapse sector;
   // they do not create a second, offset set of galleries or block vomitoria.
@@ -260,13 +270,13 @@ export function buildSouthernInterior(group, mats) {
     { level: 3, row: 36, bottom: 19.24, top: 19.98 }
   ];
   for (const item of levels) {
-    addContinuousWhiteBearingBase(group, mats, item.level, item.row, item.bottom, NORTH_BASE_START, NORTH_BASE_END, "North");
+    addContinuousWhiteBearingBase(group, southernMats, item.level, item.row, item.bottom, NORTH_BASE_START, NORTH_BASE_END, "North");
     // inner-structure.js owns the full-height northern bearing piers.
     // Its annularWall() intentionally leaves the north sector open for these
     // registered masonry fragments, which complete the ring above the arches.
     // Restore the wall infill only; never duplicate the northern pier shafts.
-    addBrokenAnnularWall(group, mats, item.level, item.row, item.bottom, item.top, northernBay, "North", false);
-    addLoadBearingPiers(group, mats, item.level, item.row, item.bottom);
-    addBrokenAnnularWall(group, mats, item.level, item.row, item.bottom, item.top);
+    addBrokenAnnularWall(group, southernMats, item.level, item.row, item.bottom, item.top, northernBay, "North", false);
+    addLoadBearingPiers(group, southernMats, item.level, item.row, item.bottom);
+    addBrokenAnnularWall(group, southernMats, item.level, item.row, item.bottom, item.top);
   }
 }
