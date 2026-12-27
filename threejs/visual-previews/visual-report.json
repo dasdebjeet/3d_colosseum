@@ -1,7 +1,107 @@
 {
   "url": "http://127.0.0.1:4173/?visual-capture=1",
-  "capturedAt": "2026-12-27T23:06:51.062Z",
+  "capturedAt": "2026-12-27T23:13:26.390Z",
   "screenshots": [
+    {
+      "file": "46-outer-wall-north.png",
+      "description": "Isolated outer wall capture · north view",
+      "status": "Colosseum model ready"
+    },
+    {
+      "file": "47-outer-wall-north-east.png",
+      "description": "Isolated outer wall capture · north east view",
+      "status": "Colosseum model ready"
+    },
+    {
+      "file": "48-outer-wall-east.png",
+      "description": "Isolated outer wall capture · east view",
+      "status": "Colosseum model ready"
+    },
+    {
+      "file": "49-outer-wall-south-east.png",
+      "description": "Isolated outer wall capture · south east view",
+      "status": "Colosseum model ready"
+    },
+    {
+      "file": "50-outer-wall-south.png",
+      "description": "Isolated outer wall capture · south view",
+      "status": "Colosseum model ready"
+    },
+    {
+      "file": "51-outer-wall-south-west.png",
+      "description": "Isolated outer wall capture · south west view",
+      "status": "Colosseum model ready"
+    },
+    {
+      "file": "52-outer-wall-west.png",
+      "description": "Isolated outer wall capture · west view",
+      "status": "Colosseum model ready"
+    },
+    {
+      "file": "53-outer-wall-north-west.png",
+      "description": "Isolated outer wall capture · north west view",
+      "status": "Colosseum model ready"
+    },
+    {
+      "file": "54-outer-wall-aerial.png",
+      "description": "Isolated outer wall capture · aerial view",
+      "status": "Colosseum model ready"
+    },
+    {
+      "file": "55-outer-wall-low.png",
+      "description": "Isolated outer wall capture · low view",
+      "status": "Colosseum model ready"
+    },
+    {
+      "file": "56-outer-wall-top.png",
+      "description": "Isolated outer wall capture · top view",
+      "status": "Colosseum model ready"
+    },
+    {
+      "file": "82-outer-wall-pier-bases-north.png",
+      "description": "Close north-east elevation of the isolated outer wall stepped pier plinths",
+      "status": "Colosseum model ready"
+    },
+    {
+      "file": "83-outer-wall-pier-base-oblique.png",
+      "description": "Oblique close-up of the outer wall pier base transition from plinth to shaft",
+      "status": "Colosseum model ready"
+    },
+    {
+      "file": "84-outer-wall-pier-base-ground-closeup.png",
+      "description": "Ground-level close-up verifying the outer pier shaft and engaged column bases meet the stepped plinth with no visible gap",
+      "status": "Colosseum model ready"
+    },
+    {
+      "file": "85-outer-wall-full-pier-plinth-front.png",
+      "description": "Wider straight-on ground-level view showing the full outer structural pier, its engaged column, and the complete stepped plinth connection",
+      "status": "Colosseum model ready"
+    },
+    {
+      "file": "86-outer-wall-pier-plinth-side-junction.png",
+      "description": "Side elevation close-up checking the masonry pier shaft overlaps the top plinth course without a gap",
+      "status": "Colosseum model ready"
+    },
+    {
+      "file": "87-outer-wall-pier-plinth-oblique-junction.png",
+      "description": "Oblique detail verifying the wider four-course travertine plinth remains visible around the full structural pier and engaged column",
+      "status": "Colosseum model ready"
+    },
+    {
+      "file": "88-fourth-storey-attic-north.png",
+      "description": "North elevation of the new solid fourth-storey attic above the three exterior arcades",
+      "status": "Colosseum model ready"
+    },
+    {
+      "file": "89-fourth-storey-attic-oblique.png",
+      "description": "North-east oblique close-up of the solid attic, flat pilasters, alternating rectangular windows and shield panels",
+      "status": "Colosseum model ready"
+    },
+    {
+      "file": "90-fourth-storey-attic-cornice.png",
+      "description": "Close-up of the attic projecting cornice and regularly spaced velarium mast sockets",
+      "status": "Colosseum model ready"
+    },
     {
       "file": "146-reference-exterior-overview.png",
       "description": "Reference view 1: complete exterior and open arena overview",
@@ -68,1034 +168,1034 @@
       "root": "structural",
       "totals": {
         "meshes": 3187,
-        "triangles": 9528736,
+        "triangles": 9539320,
         "degenerateTriangles": 558,
-        "boundaryEdges": 124376,
+        "boundaryEdges": 113792,
         "nonManifoldEdges": 63419
       },
-      "flaggedMeshCount": 332,
+      "flaggedMeshCount": 264,
       "findings": [
         {
           "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 6,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 6,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 6,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 6,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 6,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 6,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 6,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 6,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 6,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 6,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 6,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 6,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 6,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 6,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 6,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 6,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 6,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 6,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 6,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 6,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 6,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 6,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 6,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
         {
           "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
-          "triangles": 154,
+          "triangles": 208,
           "degenerateTriangles": 4,
-          "boundaryEdges": 54,
+          "boundaryEdges": 0,
           "nonManifoldEdges": 0,
           "indexed": false
         },
@@ -2494,37 +2594,13 @@
       "root": "outerFacade",
       "totals": {
         "meshes": 16691,
-        "triangles": 1429647,
-        "degenerateTriangles": 7,
-        "boundaryEdges": 51384,
-        "nonManifoldEdges": 7
+        "triangles": 1429640,
+        "degenerateTriangles": 0,
+        "boundaryEdges": 51382,
+        "nonManifoldEdges": 0
       },
-      "flaggedMeshCount": 7300,
+      "flaggedMeshCount": 7297,
       "findings": [
-        {
-          "name": "Outer wall | southern triangular return | continuous full-height curved masonry",
-          "triangles": 1027,
-          "degenerateTriangles": 3,
-          "boundaryEdges": 2,
-          "nonManifoldEdges": 3,
-          "indexed": false
-        },
-        {
-          "name": "Middle wall | southern right-side terminal | solid full-height right-triangle return",
-          "triangles": 226,
-          "degenerateTriangles": 2,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 2,
-          "indexed": false
-        },
-        {
-          "name": "Middle wall | southern right-side terminal | solid full-height right-triangle return",
-          "triangles": 226,
-          "degenerateTriangles": 2,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 2,
-          "indexed": false
-        },
         {
           "name": "Outer attic | continuous Corinthian pier-top cap slab | upper continuous face",
           "triangles": 560,
@@ -3700,6 +3776,30 @@
           "boundaryEdges": 4,
           "nonManifoldEdges": 0,
           "indexed": true
+        },
+        {
+          "name": "Inner wall base | first storey | standard open arch | bay 3 | ashlar mortar joint | bed course 3 left | inner face",
+          "triangles": 2,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 4,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Inner wall base | first storey | standard open arch | bay 3 | ashlar mortar joint | bed course 3 right | inner face",
+          "triangles": 2,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 4,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Inner wall base | first storey | standard open arch | bay 3 | ashlar mortar joint | bed course 4 left | inner face",
+          "triangles": 2,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 4,
+          "nonManifoldEdges": 0,
+          "indexed": true
         }
       ]
     },
@@ -3863,9 +3963,10 @@
   ],
   "errors": [],
   "requestedGroups": [
-    "reference-views"
+    "reference-views",
+    "outer-wall"
   ],
-  "expectedScreenshots": 12,
+  "expectedScreenshots": 32,
   "capture_complete": true,
   "visual_acceptance": "manual screenshot inspection required"
 }
