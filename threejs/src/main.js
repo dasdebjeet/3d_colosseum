@@ -98,34 +98,30 @@ scene.add(sun);
 const moon = new THREE.DirectionalLight(0x9bb8e8, 0.0);
 moon.position.set(-180, 150, -80);
 scene.add(moon);
-// A separate, correctly scaled celestial disc is needed: a DirectionalLight
-// illuminates the scene but is not itself visible to the camera.
-const moonDisc = new THREE.Mesh(
-  new THREE.SphereGeometry(5.2, 32, 20),
-  new THREE.MeshBasicMaterial({ color: 0xe5e9e7, transparent: true, opacity: 0, depthWrite: false, fog: false })
-);
-moonDisc.name = "Environment | visible moon disc";
-moonDisc.renderOrder = -850;
-scene.add(moonDisc);
 const fill = new THREE.DirectionalLight(0xeaf0f3, 0.30);
 fill.position.set(-140, 90, -160); scene.add(fill);
 const skyUniforms = {
   uZenith:{value:new THREE.Color(0x3977a4)}, uHorizon:{value:new THREE.Color(0xb8cbd2)},
   uSunDirection:{value:new THREE.Vector3(1,.5,.2).normalize()},
-  uSunColor:{value:new THREE.Color(0xffd39b)}, uSunGlow:{value:1}
+  uMoonDirection:{value:new THREE.Vector3(-1,-.5,-.2).normalize()},
+  uSunColor:{value:new THREE.Color(0xffd39b)}, uSunGlow:{value:1}, uMoonOpacity:{value:0}
 };
 const sky = new THREE.Mesh(new THREE.SphereGeometry(1100,48,24),new THREE.ShaderMaterial({
   uniforms:skyUniforms,
   vertexShader:`varying vec3 vSkyDirection; void main(){vSkyDirection=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
-  fragmentShader:`uniform vec3 uZenith,uHorizon,uSunDirection,uSunColor;uniform float uSunGlow;varying vec3 vSkyDirection;
+  fragmentShader:`uniform vec3 uZenith,uHorizon,uSunDirection,uMoonDirection,uSunColor;uniform float uSunGlow,uMoonOpacity;varying vec3 vSkyDirection;
   void main(){vec3 d=normalize(vSkyDirection);float e=clamp(d.y*.5+.5,0.0,1.0);
-  vec3 c=mix(uHorizon,uZenith,pow(e,.72));float s=max(dot(d,normalize(uSunDirection)),0.0);
-  // Keep the solar disc close to its real apparent diameter (~0.5°).
-  // A broad power-based highlight made the sun look like an oversized orb.
-  float solarDisc=smoothstep(.999985,.999997,s)*uSunGlow;
-  float solarHalo=pow(s,420.0)*.12*uSunGlow;
-  c=mix(c,uSunColor,clamp(solarDisc+solarHalo,0.0,1.0));
-  gl_FragColor=vec4(c,1.0);\n  #include <tonemapping_fragment>
+  vec3 c=mix(uHorizon,uZenith,pow(e,.72));
+  // Render one camera-independent solar disc (~0.53° apparent diameter).
+  float sunDot=dot(d,normalize(uSunDirection));
+  float solarDisc=smoothstep(.999985,.999997,sunDot)*uSunGlow;
+  c=mix(c,uSunColor,solarDisc);
+  // The moon uses the same sky-direction projection and angular diameter,
+  // so neither celestial body grows or shrinks as the camera zooms.
+  float moonDot=dot(d,normalize(uMoonDirection));
+  float lunarDisc=smoothstep(.999985,.999997,moonDot)*uMoonOpacity;
+  c=mix(c,vec3(.88,.91,.94),lunarDisc);
+  gl_FragColor=vec4(c,1.0);`\n  #include <tonemapping_fragment>
   #include <colorspace_fragment>}`,
   side:THREE.BackSide,depthWrite:false,depthTest:false,fog:false
 }));
@@ -1276,10 +1272,7 @@ function applyTimeOfDay(minutes,refreshShadows=true){
   const angle=(hour-6)/12*Math.PI,pos=new THREE.Vector3(Math.cos(angle)*260,Math.max(7,Math.sin(angle)*270),90);
   sun.position.copy(pos);
   moon.position.copy(pos).negate();
-  moonDisc.position.copy(pos).normalize().multiplyScalar(980);
-  moonDisc.quaternion.copy(camera.quaternion);
-  moonDisc.material.opacity = THREE.MathUtils.smoothstep(night, 0.12, 0.82) * 0.96;
-  moonDisc.visible = moonDisc.material.opacity > 0.01;
+  const moonDirection = pos.clone().negate().normalize();
   const sunColor=new THREE.Color(0xfffaf2).lerp(new THREE.Color(0xffd0ad),twilight*.34);
   if(hour>15&&hour<20)sunColor.lerp(new THREE.Color(0xffc5a2),THREE.MathUtils.smoothstep(hour,15,19)*.16);
   sun.color.copy(sunColor);sun.intensity=2.15*Math.pow(day,.72)+.20*twilight;
@@ -1291,8 +1284,12 @@ function applyTimeOfDay(minutes,refreshShadows=true){
   const zenith=new THREE.Color(0x66869a).lerp(new THREE.Color(0x081326),night*.94).lerp(new THREE.Color(0x596b7a),twilight*.55);
   const horizon=new THREE.Color(0xc5ced0).lerp(new THREE.Color(0x26364b),night*.86).lerp(new THREE.Color(0xd8b7a3),twilight*.42);
   skyUniforms.uZenith.value.copy(zenith);skyUniforms.uHorizon.value.copy(horizon);
-  skyUniforms.uSunDirection.value.copy(pos).normalize();skyUniforms.uSunColor.value.copy(sunColor);
-  skyUniforms.uSunGlow.value=day+twilight*.65;stars.material.opacity=THREE.MathUtils.smoothstep(night,.18,.88)*.92;
+  skyUniforms.uSunDirection.value.copy(pos).normalize();
+  skyUniforms.uMoonDirection.value.copy(moonDirection);
+  skyUniforms.uSunColor.value.copy(sunColor);
+  skyUniforms.uSunGlow.value=day+twilight*.65;
+  skyUniforms.uMoonOpacity.value=THREE.MathUtils.smoothstep(night,0.12,0.82)*0.96;
+  stars.material.opacity=THREE.MathUtils.smoothstep(night,.18,.88)*.92;
   scene.background.copy(horizon);scene.fog.color.copy(horizon);
   dayTimeInput.value=String(minuteOfDay);
   const period=hour<5||hour>=20?"Night":hour<7.5?"Sunrise":hour<11?"Morning":hour<15.5?"Midday":hour<18.5?"Golden hour":"Sunset";
