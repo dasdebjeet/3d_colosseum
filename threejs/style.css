@@ -50,3 +50,5 @@ p{color:#b9b5aa;line-height:1.7}.viewport-wrap{border:1px solid #ffffff2a;border
 #day-time{width:100%;accent-color:#e5ae72;cursor:pointer}
 #toggle-day-cycle{white-space:nowrap;border-color:#9eaa9a;background:#303b38}
 @media(max-width:700px){.day-cycle-controls{grid-template-columns:1fr auto;gap:8px 12px}.day-cycle-readout{grid-column:1/-1}#day-time{grid-column:1}#toggle-day-cycle{grid-column:2;grid-row:2;padding:8px 10px;font-size:12px}}
+
+/* Sky and lighting are driven by the viewer's world-time control. */
