@@ -557,8 +557,11 @@ function buildVaultTier(group,tier,mats){
   // Previously only the outer edge had one, leaving the inner radial-vault
   // springing without a receiving ring. The course overlaps the web shell by
   // design so the load path closes into both annular walls.
+  // Keep the ring bases above the seating distinctly ivory-white, with the
+  // existing pale limestone map supplying restrained natural stone variation.
+  // This finish is isolated to the two annular springing courses in each tier.
   const seatingRingBaseMaterial = mats.pale.clone();
-  seatingRingBaseMaterial.color.setHex(0xf4f1e9);
+  seatingRingBaseMaterial.color.setHex(0xe5e3da);
   annularFloor(group,`Radial vault T${tier} | inner annular springing course`,
     rx0-1.1,ry0-1.1,rx0+1.1,ry0+1.1,galleryDatum-.34,.74,seatingRingBaseMaterial,640,true,SOUTHERN_COLLAPSE);
   annularFloor(group,`Radial vault T${tier} | outer annular springing course`,
