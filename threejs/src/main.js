@@ -1686,7 +1686,7 @@ function renderFrame() {
     ].join("\\n");
   }
   // Auto-rotation keeps the demand-driven renderer active only while requested.
-  if (controls.autoRotate) renderFrameId = requestAnimationFrame(renderFrame);
+  if (controls.autoRotate && !renderFrameId) renderFrameId = requestAnimationFrame(renderFrame);
 }
 
 function requestRender() {
