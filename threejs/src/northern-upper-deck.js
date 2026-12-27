@@ -69,10 +69,14 @@ export function buildNorthernUpperDeckPlatform(parent, materials, receivingDatum
     const radial = new THREE.Vector3(Math.cos(a) / midRx, 0, Math.sin(a) / midRy).normalize();
     const basis = new THREE.Matrix4().makeBasis(tangent, up, radial);
     const ribLength = Math.abs((outerRx - innerRx) * Math.cos(a) * radial.x + (outerRy - innerRy) * Math.sin(a) * radial.z);
-    const ribGeometry = new THREE.BoxGeometry(0.58, 0.62, ribLength);
+    // Let the radial rib sit directly beneath the slab instead of being
+    // almost completely buried inside it. Its top face meets the slab soffit
+    // at 24.58 m, leaving a clear 0.72 m deep bearing rib below the deck.
+    const ribDepth = 0.72;
+    const ribGeometry = new THREE.BoxGeometry(0.58, ribDepth, ribLength);
     ribGeometry.applyMatrix4(basis);
     const centre = point(midRx, midRy, a);
-    ribGeometry.translate(centre.x, FLOOR_TOP_Y - SLAB_THICKNESS + 0.62 / 2 - 0.08, centre.z);
+    ribGeometry.translate(centre.x, FLOOR_TOP_Y - SLAB_THICKNESS - ribDepth / 2, centre.z);
     ribGeometry.computeVertexNormals();
     const rib = new THREE.Mesh(ribGeometry, ribMaterial);
     rib.name = "Northern upper deck | full-depth radial stone rib " + (i + 1);
@@ -80,7 +84,7 @@ export function buildNorthernUpperDeckPlatform(parent, materials, receivingDatum
 
     for (const bearing of [
       { side: "inner", rx: innerWallOuterFace, ry: radialY(innerWallOuterFace), direction: 1, baseY: 23.88 },
-      { side: "room", rx: roomInnerFace, ry: radialY(roomInnerFace), direction: -1, baseY: 24.34 }
+      { side: "room", rx: roomInnerFace, ry: radialY(roomInnerFace), direction: -1, baseY: 23.89 }
     ]) {
       const faceRadial = new THREE.Vector3(
         bearing.direction * Math.cos(a) / bearing.rx, 0,
