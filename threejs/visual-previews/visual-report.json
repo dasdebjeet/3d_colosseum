@@ -1,66 +1,66 @@
 {
-  "url": "http://127.0.0.1:4173/?visual-capture=1",
-  "capturedAt": "2026-12-27T21:48:28.456Z",
+  "url": "http://127.0.0.1:4173/",
+  "capturedAt": "2026-12-27T22:22:29.941Z",
   "screenshots": [
     {
       "file": "146-reference-exterior-overview.png",
       "description": "Reference view 1: complete exterior and open arena overview",
-      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
+      "status": "Colosseum model ready"
     },
     {
       "file": "147-reference-high-angle-detail.png",
       "description": "Reference view 2: high-angle close view across the seating and outer rings",
-      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
+      "status": "Colosseum model ready"
     },
     {
       "file": "148-reference-interior-oblique.png",
       "description": "Reference view 3: close oblique view into the open arena and southern structure",
-      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
+      "status": "Colosseum model ready"
     },
     {
       "file": "159-reference-northern-interior.png",
       "description": "Reference view 4: close oblique inspection of the complete northern interior and radial supports",
-      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
+      "status": "Colosseum model ready"
     },
     {
       "file": "160-reference-northern-structure-only.png",
       "description": "Reference view 5: northern annular walls, radial supports and vaults isolated from seating",
-      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
+      "status": "Colosseum model ready"
     },
     {
       "file": "149-reference-southern-terminal.png",
       "description": "Reference view 4: close-up of the isolated middle wall and southern terminal",
-      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
+      "status": "Colosseum model ready"
     },
     {
       "file": "150-reference-southern-terminal-side.png",
       "description": "Reference view 5: close side elevation isolating the middle and outer walls at the southern terminal",
-      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
+      "status": "Colosseum model ready"
     },
     {
       "file": "161-northern-upper-deck-rooms.png",
       "description": "Oblique arena-side inspection of both northern upper-deck rooms, openings, masonry and shared floor/roof relationship",
-      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
+      "status": "Colosseum model ready"
     },
     {
       "file": "162-northern-room-one-floor.png",
       "description": "High-angle isolated inspection of Room 1's thirteen-bay floor finish, slab perimeter and arched enclosure",
-      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
+      "status": "Colosseum model ready"
     },
     {
       "file": "163-northern-room-two-floor.png",
       "description": "High-angle isolated inspection of Room 2's seven-bay floor/roof surface, wall joints and arched end entrances",
-      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
+      "status": "Colosseum model ready"
     },
     {
       "file": "164-northern-corbel-stone-supports.png",
       "description": "Low interior-side inspection of the solid platform underside, radial stone ribs and stepped corbel bearings",
-      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
+      "status": "Colosseum model ready"
     },
     {
       "file": "165-site-travertine-apron.png",
       "description": "Close exterior view of the individually jointed travertine site apron and textured archaeological ground",
-      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
+      "status": "Colosseum model ready"
     }
   ],
   "topologyAudit": [
@@ -2493,13 +2493,13 @@
     {
       "root": "outerFacade",
       "totals": {
-        "meshes": 16823,
-        "triangles": 1434006,
-        "degenerateTriangles": 10,
-        "boundaryEdges": 56001,
-        "nonManifoldEdges": 10
+        "meshes": 16691,
+        "triangles": 1429647,
+        "degenerateTriangles": 7,
+        "boundaryEdges": 51384,
+        "nonManifoldEdges": 7
       },
-      "flaggedMeshCount": 7432,
+      "flaggedMeshCount": 7300,
       "findings": [
         {
           "name": "Outer wall | southern triangular return | continuous full-height curved masonry",
@@ -2524,30 +2524,6 @@
           "boundaryEdges": 0,
           "nonManifoldEdges": 2,
           "indexed": false
-        },
-        {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 34,
-          "degenerateTriangles": 1,
-          "boundaryEdges": 34,
-          "nonManifoldEdges": 1,
-          "indexed": true
-        },
-        {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 34,
-          "degenerateTriangles": 1,
-          "boundaryEdges": 34,
-          "nonManifoldEdges": 1,
-          "indexed": true
-        },
-        {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 34,
-          "degenerateTriangles": 1,
-          "boundaryEdges": 34,
-          "nonManifoldEdges": 1,
-          "indexed": true
         },
         {
           "name": "Outer attic | continuous Corinthian pier-top cap slab | upper continuous face",
@@ -2998,706 +2974,730 @@
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay left return",
+          "triangles": 20,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 22,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay right return",
+          "triangles": 20,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 22,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay left return",
+          "triangles": 20,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 22,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay right return",
+          "triangles": 20,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 22,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay left return",
+          "triangles": 20,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 22,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay right return",
+          "triangles": 20,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 22,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay left return",
+          "triangles": 20,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 22,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay right return",
+          "triangles": 20,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 22,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay left return",
+          "triangles": 20,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 22,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay right return",
+          "triangles": 20,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 22,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay left return",
+          "triangles": 20,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 22,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay right return",
+          "triangles": 20,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 22,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay left return",
+          "triangles": 20,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 22,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay right return",
+          "triangles": 20,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 22,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay left return",
+          "triangles": 20,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 22,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay right return",
+          "triangles": 20,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 22,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay left return",
+          "triangles": 20,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 22,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay right return",
+          "triangles": 20,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 22,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay left return",
+          "triangles": 20,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 22,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay right return",
+          "triangles": 20,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 22,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay left return",
+          "triangles": 20,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 22,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay right return",
+          "triangles": 20,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 22,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay left return",
+          "triangles": 20,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 22,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay right return",
+          "triangles": 20,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 22,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay left return",
+          "triangles": 20,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 22,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay right return",
+          "triangles": 20,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 22,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay left return",
+          "triangles": 20,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 22,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay right return",
+          "triangles": 20,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 22,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay left return",
+          "triangles": 20,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 22,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay right return",
+          "triangles": 20,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 22,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay left return",
+          "triangles": 20,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 22,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay right return",
+          "triangles": 20,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 22,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay left return",
+          "triangles": 20,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 22,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay right return",
+          "triangles": 20,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 22,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay left return",
+          "triangles": 20,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 22,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay right return",
+          "triangles": 20,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 22,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay left return",
+          "triangles": 20,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 22,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay right return",
+          "triangles": 20,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 22,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay left return",
+          "triangles": 20,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 22,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay right return",
+          "triangles": 20,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 22,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay right return",
+          "triangles": 20,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 22,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay right return",
+          "triangles": 20,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 22,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay lower return",
+          "triangles": 12,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 14,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay upper return",
+          "triangles": 12,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 14,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay lower return",
+          "triangles": 12,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 14,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay upper return",
+          "triangles": 12,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 14,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay lower return",
+          "triangles": 12,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 14,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay upper return",
+          "triangles": 12,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 14,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay lower return",
+          "triangles": 12,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 14,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay upper return",
+          "triangles": 12,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 14,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay lower return",
+          "triangles": 12,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 14,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay upper return",
+          "triangles": 12,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 14,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay lower return",
+          "triangles": 12,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 14,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay upper return",
+          "triangles": 12,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 14,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay lower return",
+          "triangles": 12,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 14,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay upper return",
+          "triangles": 12,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 14,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay lower return",
+          "triangles": 12,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 14,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay upper return",
+          "triangles": 12,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 14,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay lower return",
+          "triangles": 12,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 14,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay upper return",
+          "triangles": 12,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 14,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay lower return",
+          "triangles": 12,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 14,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay upper return",
+          "triangles": 12,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 14,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay lower return",
+          "triangles": 12,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 14,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay upper return",
+          "triangles": 12,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 14,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay lower return",
+          "triangles": 10,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 12,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay upper return",
+          "triangles": 10,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 12,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay lower return",
+          "triangles": 10,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 12,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay upper return",
+          "triangles": 10,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 12,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay lower return",
+          "triangles": 10,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 12,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay upper return",
+          "triangles": 10,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 12,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay lower return",
+          "triangles": 10,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 12,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay upper return",
+          "triangles": 10,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 12,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay lower return",
+          "triangles": 10,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 12,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay upper return",
+          "triangles": 10,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 12,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay lower return",
+          "triangles": 10,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 12,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay upper return",
+          "triangles": 10,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 12,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay lower return",
+          "triangles": 10,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 12,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay upper return",
+          "triangles": 10,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 12,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay lower return",
+          "triangles": 10,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 12,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay upper return",
+          "triangles": 10,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 12,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay lower return",
+          "triangles": 10,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 12,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay upper return",
+          "triangles": 10,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 12,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay lower return",
+          "triangles": 10,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 12,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay upper return",
+          "triangles": 10,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 12,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay lower return",
+          "triangles": 10,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 12,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer attic | inner window-bay upper return",
+          "triangles": 10,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 12,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Outer wall | triangular-return exact two-face terminal junction closure",
+          "triangles": 8,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 8,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
-          "name": "Outer arcade | warm golden doorway light",
-          "triangles": 33,
+          "name": "Inner wall base | first storey | standard open arch | bay 3 | ashlar mortar joint | bed course 1 left | inner face",
+          "triangles": 2,
           "degenerateTriangles": 0,
-          "boundaryEdges": 35,
+          "boundaryEdges": 4,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Inner wall base | first storey | standard open arch | bay 3 | ashlar mortar joint | bed course 1 right | inner face",
+          "triangles": 2,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 4,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Inner wall base | first storey | standard open arch | bay 3 | ashlar mortar joint | bed course 2 left | inner face",
+          "triangles": 2,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 4,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Inner wall base | first storey | standard open arch | bay 3 | ashlar mortar joint | bed course 2 right | inner face",
+          "triangles": 2,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 4,
           "nonManifoldEdges": 0,
           "indexed": true
         }
