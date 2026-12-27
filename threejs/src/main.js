@@ -686,11 +686,12 @@ function cavea() {
     const collapseStart=THREE.MathUtils.degToRad(195);
     const collapseEnd=THREE.MathUtils.degToRad(345);
     const bayAngle=Math.PI*2/P.bays,jointGap=.0018,intervals=[];
-    // Keep the three surviving radial vomitoria open through every seating
-    // course. Clear 5.7 m around the full corridor envelope: the 4.1 m
-    // passage, wall thickness and foundation shoes must not be buried by seats.
+    // Keep the three primary radial stair corridors open through every seating
+    // course. Their doubled 8.64 m tread width and retaining-wall envelope
+    // require a 9.8 m clear seating cut; compact secondary vomitoria retain
+    // their independent 2.30 m width and geometry.
     const meanRadius=Math.sqrt(((innerRx+outerRx)*.5)*((innerRy+outerRy)*.5));
-    const openingHalfAngle=Math.asin(2.85/meanRadius);
+    const openingHalfAngle=Math.asin(4.90/meanRadius);
     // Each radial vomitorium must remain open through every seating course,
     // not merely at the three praecinctio bands. The same clear width is
     // maintained from the lower to upper cavea so the passage is continuous.
@@ -961,7 +962,7 @@ function cavea() {
     if (lane === 3) return null;
     const count = rows;
     const flight = new THREE.InstancedMesh(
-      getSharedBoxGeometry(4.32, .48, .98),
+      getSharedBoxGeometry(8.64, .48, .98),
       stairMaterials.tread,
       count
     );
@@ -1005,10 +1006,10 @@ function cavea() {
   // each pair stops at the praecinctiones so the annular landings stay open.
   for(let lane=0;lane<4;lane++){
     if (lane === 3) continue; // remove the southern primary stairway entirely
-    // 4.32 m tread + 0.05 m clearance each side inside 4.42 m clear width.
-    // The 5.26 m outside wall envelope leaves a small margin within the
-    // approximately 5.7 m praecinctio throat.
-    const stairAngle=lane*Math.PI/2,wallThickness=.42,wallOffset=2.42;
+    // 8.64 m tread with 0.05 m clearance each side; retaining walls sit
+    // beyond the tread edges. The full 9.58 m wall envelope is matched by
+    // the widened seating and praecinctio openings above and below.
+    const stairAngle=lane*Math.PI/2,wallThickness=.42,wallOffset=4.58;
     const stairWalls=new THREE.Group();
     stairWalls.name='Primary radial stair | lane '+(lane+1)+' | stepped retaining-wall pair';
     stairWalls.rotation.y=-stairAngle;
@@ -1070,7 +1071,7 @@ function cavea() {
       if (lane === 3) continue;
       const angle = lane * Math.PI / 2;
       const landing = new THREE.Mesh(
-        getSharedBoxGeometry(4.32, .52, aisleDepth + .18), stairMaterials.landing
+        getSharedBoxGeometry(8.64, .52, aisleDepth + .18), stairMaterials.landing
       );
       landing.name = 'Primary radial stair | lane ' + (lane + 1)
         + ' | praecinctio ' + registerIndex + ' continuous landing deck';
@@ -1079,7 +1080,7 @@ function cavea() {
         landingTop - .26,
         landingRy * Math.sin(angle)
       );
-      // Match the stair-tread basis: the 4.32 m side runs across the
+      // Match the doubled stair-tread basis: the 8.64 m side runs across the
       // stair (tangent), while the 3.18 m aisle depth runs radially.
       landing.rotation.y = -(angle + Math.PI / 2);
       landing.castShadow = true;
@@ -1087,7 +1088,7 @@ function cavea() {
       landing.userData = {
         primaryStair: true, radialLanding: true,
         register: registerIndex + 1, walkingSurfaceY: landingTop,
-        clearWidth: 4.32, bridgesPraecinctio: true
+        clearWidth: 8.64, bridgesPraecinctio: true
       };
       caveaAisles.add(landing);
     }
@@ -1104,7 +1105,7 @@ function cavea() {
     const rxo=rx0+(rx1-rx0)*t1,ryo=ry0+(ry1-ry0)*t1;
     const y=1.84+.26+row*.48;
     const meanRadius=Math.sqrt(((rxi+rxo)*.5)*((ryi+ryo)*.5));
-    const halfOpen=Math.asin(2.85/meanRadius);
+    const halfOpen=Math.asin(4.90/meanRadius);
     const collapseStart=THREE.MathUtils.degToRad(200-22*(row/rows));
     const collapseEnd=THREE.MathUtils.degToRad(340+22*(row/rows));
     let arcs=[[0.035,collapseStart],[collapseEnd,Math.PI*2-0.035]];
