@@ -1170,7 +1170,7 @@ function buildSouthernOuterTriangleReturn(parent, materials, receivingDatum) {
   const meanRadius = (rx + rz) / 2;
   const endAngle = startAngle + fullExtension / meanRadius;
   const sampleCount = 128;
-  const masonry = createArchitecturalGreyMaterial(materials.travertine, 0x858b86, 241, 0.055, 0.98);
+  const masonry = createArchitecturalGreyMaterial(materials.travertine, 0xb7a27e, 241, 0.055, 0.98);
 
   const radialPoint = (angle, offset, y) => {
     const normal = new THREE.Vector3(Math.cos(angle) / rx, 0, Math.sin(angle) / rz).normalize();

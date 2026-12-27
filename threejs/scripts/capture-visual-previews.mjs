@@ -23,7 +23,9 @@ const captureGroups = {
   "reference-views": ["146-reference-exterior-overview", "147-reference-high-angle-detail",
     "148-reference-interior-oblique", "149-reference-southern-terminal",
     "150-reference-southern-terminal-side", "159-reference-northern-interior",
-    "160-reference-northern-structure-only"],
+    "160-reference-northern-structure-only", "161-northern-upper-deck-rooms",
+    "162-northern-room-one-floor", "163-northern-room-two-floor",
+    "164-northern-corbel-stone-supports", "165-site-travertine-apron"],
   "southern-terminal-side": ["150-reference-southern-terminal-side"],
   "integration": ["01-exterior-front", "02-section-cut", "03-section-oblique"],
   "inner-wall": ["153-southern-inner-wall-remnants", "154-southern-inner-wall-remnants-plan"],
@@ -192,7 +194,7 @@ async function capture(page, name, description) {
     name.startsWith("148-reference-") || name.startsWith("149-reference-") ||
     name.startsWith("150-reference-") || name.startsWith("159-reference-") ||
     name.startsWith("160-reference-") || name.startsWith("161-northern-upper-deck-") ||
-    name.startsWith("162-northern-room-one-") || name.startsWith("163-northern-room-two-") || name.startsWith("164-northern-corbel-") ||
+    name.startsWith("162-northern-room-one-") || name.startsWith("163-northern-room-two-") || name.startsWith("164-northern-corbel-") || name.startsWith("165-site-travertine-") ||
     name === "151-three-wall-plan" ||
     name === "153-southern-inner-wall-remnants" || name === "154-southern-inner-wall-remnants-plan" ||
     name === "155-southern-interwall-ground-patches" || name === "156-southern-interwall-ground-patches-plan" ||
@@ -3261,9 +3263,13 @@ try {
       const v = window.__colosseumVisualCapture;
       const rooms = v.architecture.children.filter(child =>
         child.name.startsWith("Northern upper deck | Room "));
+      const platform = v.architecture.children.find(child =>
+        child.name === "Northern upper deck | continuous corbel-supported stone platform");
       if (rooms.length !== 2) throw new Error(`Expected two upper-deck rooms; found ${rooms.length}`);
+      if (!platform) throw new Error("Northern corbel-supported platform is missing");
+      const deckItems = [platform, ...rooms];
       v.architecture.visible = true;
-      for (const child of v.architecture.children) child.visible = rooms.includes(child);
+      for (const child of v.architecture.children) child.visible = deckItems.includes(child);
       v.innerWall.visible = false;
       v.seating.visible = false;
       v.structural.visible = false;
@@ -3293,14 +3299,18 @@ try {
       const v = window.__colosseumVisualCapture;
       const roomOne = v.architecture.children.find(child => child.name.startsWith("Northern upper deck | Room 1 |"));
       const roomTwo = v.architecture.children.find(child => child.name.startsWith("Northern upper deck | Room 2 |"));
-      if (!roomOne || !roomTwo) throw new Error("Northern upper-deck room groups are missing");
+      const platform = v.architecture.children.find(child =>
+        child.name === "Northern upper deck | continuous corbel-supported stone platform");
+      if (!roomOne || !roomTwo || !platform) throw new Error("Northern upper-deck groups are missing");
+      platform.visible = true;
       roomTwo.visible = false;
       // Remove only the roof cap so the room's real floor surface is visible.
       roomOne.traverse(object => {
         if (object.isMesh && object.name.includes("roof slab")) object.visible = false;
       });
       v.architecture.updateMatrixWorld(true);
-      const bounds = new v.THREE.Box3().setFromObject(roomOne);
+      const bounds = new v.THREE.Box3().setFromObject(platform);
+      bounds.expandByObject(roomOne);
       const centre = bounds.getCenter(new v.THREE.Vector3());
       const floorY = roomOne.userData.floorDatum ?? 25;
       v.camera.up.set(0, 0, -1);
@@ -3320,6 +3330,9 @@ try {
       const v = window.__colosseumVisualCapture;
       const roomOne = v.architecture.children.find(child => child.name.startsWith("Northern upper deck | Room 1 |"));
       const roomTwo = v.architecture.children.find(child => child.name.startsWith("Northern upper deck | Room 2 |"));
+      const platform = v.architecture.children.find(child =>
+        child.name === "Northern upper deck | continuous corbel-supported stone platform");
+      if (platform) platform.visible = false;
       // Room 2's floor is the continuous roof slab of Room 1. Keep that
       // structural slab visible as its shared subfloor while hiding Room 1's
       // walls, stairs, relief and separate roof-independent details.
@@ -3378,6 +3391,30 @@ try {
     await desktop.waitForTimeout(450);
     await capture(desktop, "164-northern-corbel-stone-supports",
       "Low interior-side inspection of the solid platform underside, radial stone ribs and stepped corbel bearings");
+
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      v.architecture.visible = true;
+      for (const child of v.architecture.children) child.visible = child === v.groundMesh;
+      v.innerWall.visible = false;
+      v.seating.visible = false;
+      v.structural.visible = false;
+      if (v.arena) v.arena.visible = false;
+      if (v.podium) v.podium.visible = false;
+      if (v.hypogeum) v.hypogeum.visible = false;
+      v.renderer.shadowMap.enabled = false;
+      v.controls.enabled = false;
+      v.camera.up.set(0, 1, 0);
+      v.camera.fov = 44;
+      v.camera.position.set(0, 22, -166);
+      v.controls.target.set(0, 0, -112);
+      v.camera.lookAt(0, 0, -112);
+      v.camera.updateProjectionMatrix();
+      v.controls.dispatchEvent({ type: "change" });
+    });
+    await desktop.waitForTimeout(350);
+    await capture(desktop, "165-site-travertine-apron",
+      "Close exterior view of the individually jointed travertine site apron and textured archaeological ground");
   }
 
   const topologyAudit = await desktop.evaluate(() => {
