@@ -1,11 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
-const BATCHABLE_STATIC_TYPES = new Set([
-  "ashlar mortar joint",
-  "radial brick arch voussoir"
-]);
-const ANGULAR_SECTORS = 12;
+const BATCHABLE_STATIC_TYPES = new Set(["ashlar mortar joint"]);
 
 function geometryAttributeSignature(geometry) {
   return Object.entries(geometry.attributes)
@@ -16,16 +12,17 @@ function geometryAttributeSignature(geometry) {
     .join("|");
 }
 
-function getAngularSector(mesh) {
-  const geometry = mesh.geometry;
-  if (!geometry.boundingSphere) geometry.computeBoundingSphere();
-  const center = geometry.boundingSphere?.center?.clone() ?? new THREE.Vector3();
-  center.applyMatrix4(mesh.matrixWorld);
-  const angle = Math.atan2(center.z, center.x);
-  return Math.max(0, Math.min(
-    ANGULAR_SECTORS - 1,
-    Math.floor(((angle + Math.PI) / (Math.PI * 2)) * ANGULAR_SECTORS)
-  ));
+function isIdentityMatrix(matrix) {
+  const e = matrix.elements;
+  const epsilon = 1e-10;
+  return Math.abs(e[0] - 1) < epsilon && Math.abs(e[1]) < epsilon &&
+    Math.abs(e[2]) < epsilon && Math.abs(e[3]) < epsilon &&
+    Math.abs(e[4]) < epsilon && Math.abs(e[5] - 1) < epsilon &&
+    Math.abs(e[6]) < epsilon && Math.abs(e[7]) < epsilon &&
+    Math.abs(e[8]) < epsilon && Math.abs(e[9]) < epsilon &&
+    Math.abs(e[10] - 1) < epsilon && Math.abs(e[11]) < epsilon &&
+    Math.abs(e[12]) < epsilon && Math.abs(e[13]) < epsilon &&
+    Math.abs(e[14]) < epsilon && Math.abs(e[15] - 1) < epsilon;
 }
 
 function isFullGeometryDrawRange(geometry) {
@@ -36,7 +33,9 @@ function isFullGeometryDrawRange(geometry) {
 }
 
 export function batchStaticMasonryMeshes(roots) {
+  const startedAt = performance.now();
   const geometryReferenceCounts = new Map();
+  const parentInverses = new Map();
   const buckets = new Map();
   let candidateMeshes = 0;
 
@@ -54,33 +53,30 @@ export function batchStaticMasonryMeshes(roots) {
       if (!BATCHABLE_STATIC_TYPES.has(type) || object.visible === false) return;
       if (!object.material || Array.isArray(object.material) || object.material.visible === false) return;
       if (object.children.length || object.isSkinnedMesh || object.morphTargetInfluences) return;
-      // Object3D supplies default no-op render hooks, so testing these
-      // properties for truthiness would reject every ordinary Mesh.
-      // These two masonry categories have no custom per-object render hooks.
       if (object.customDepthMaterial || object.customDistanceMaterial) return;
       if (Object.values(object.geometry.morphAttributes || {}).some(attributes => attributes?.length)) return;
       if (Object.values(object.geometry.attributes).some(attribute => attribute.isInterleavedBufferAttribute)) return;
       if (!object.geometry.getAttribute("position") || !isFullGeometryDrawRange(object.geometry)) return;
 
       const parent = object.parent;
-      const parentInverse = new THREE.Matrix4().copy(parent.matrixWorld).invert();
+      let parentInverse = parentInverses.get(parent);
+      if (!parentInverse) {
+        parentInverse = new THREE.Matrix4().copy(parent.matrixWorld).invert();
+        parentInverses.set(parent, parentInverse);
+      }
       const localMatrix = new THREE.Matrix4().multiplyMatrices(parentInverse, object.matrixWorld);
-      if (localMatrix.determinant() < 0) return;
-
-      const sector = getAngularSector(object);
+      const identityTransform = isIdentityMatrix(localMatrix);
       const attributeSignature = geometryAttributeSignature(object.geometry);
-      const indexed = Boolean(object.geometry.index);
       const key = [
         parent.uuid, type, object.material.uuid, attributeSignature,
-        indexed ? "indexed" : "non-indexed",
+        object.geometry.index ? "indexed" : "non-indexed",
         object.castShadow ? 1 : 0, object.receiveShadow ? 1 : 0,
-        object.renderOrder, object.layers.mask, object.frustumCulled ? 1 : 0,
-        sector
+        object.renderOrder, object.layers.mask, object.frustumCulled ? 1 : 0
       ].join("::");
       let bucket = buckets.get(key);
       if (!bucket) {
         bucket = {
-          parent, type, material: object.material, sector,
+          parent, type, material: object.material,
           castShadow: object.castShadow,
           receiveShadow: object.receiveShadow,
           renderOrder: object.renderOrder,
@@ -90,7 +86,7 @@ export function batchStaticMasonryMeshes(roots) {
         };
         buckets.set(key, bucket);
       }
-      bucket.sources.push({ mesh: object, matrix: localMatrix });
+      bucket.sources.push({ mesh: object, matrix: identityTransform ? null : localMatrix });
       candidateMeshes++;
     });
   }
@@ -103,28 +99,38 @@ export function batchStaticMasonryMeshes(roots) {
 
   for (const bucket of buckets.values()) {
     if (bucket.sources.length < 2) continue;
-    const transformedGeometries = [];
+    const mergeInputs = [];
+    const temporaryGeometries = [];
     let merged = null;
     try {
       for (const source of bucket.sources) {
-        const geometry = source.mesh.geometry.clone();
-        geometry.applyMatrix4(source.matrix);
-        transformedGeometries.push(geometry);
+        if (!source.matrix) {
+          // Most decorative mortar strips are authored directly in their
+          // parent group's coordinates. Pass those geometries straight to
+          // mergeGeometries instead of cloning and transforming them.
+          mergeInputs.push(source.mesh.geometry);
+        } else {
+          const geometry = source.mesh.geometry.clone();
+          geometry.applyMatrix4(source.matrix);
+          temporaryGeometries.push(geometry);
+          mergeInputs.push(geometry);
+        }
       }
-      merged = mergeGeometries(transformedGeometries, false);
+      merged = mergeGeometries(mergeInputs, false);
     } catch (error) {
-      console.warn("Static masonry batch skipped:", bucket.type, error);
+      console.warn("Static mortar batch skipped:", error);
     } finally {
-      for (const geometry of transformedGeometries) geometry.dispose();
+      for (const geometry of temporaryGeometries) geometry.dispose();
     }
     if (!merged) {
       failedBuckets++;
       continue;
     }
+
     merged.computeBoundingBox();
     merged.computeBoundingSphere();
     const batch = new THREE.Mesh(merged, bucket.material);
-    batch.name = `Batched ${bucket.type} | sector ${bucket.sector + 1} | ${bucket.sources.length} pieces`;
+    batch.name = `Batched ${bucket.type} | ${bucket.sources.length} pieces`;
     batch.castShadow = bucket.castShadow;
     batch.receiveShadow = bucket.receiveShadow;
     batch.renderOrder = bucket.renderOrder;
@@ -134,7 +140,6 @@ export function batchStaticMasonryMeshes(roots) {
       type: bucket.type,
       staticBatch: true,
       sourceMeshCount: bucket.sources.length,
-      angularSector: bucket.sector + 1,
       sourceNameSamples: bucket.sources.slice(0, 12).map(source => source.mesh.name || "(unnamed)")
     };
     bucket.parent.add(batch);
@@ -168,6 +173,6 @@ export function batchStaticMasonryMeshes(roots) {
     estimatedDrawCallsSaved,
     geometriesDisposed,
     failedBuckets,
-    angularSectors: ANGULAR_SECTORS
+    durationMs: Math.round(performance.now() - startedAt)
   };
 }
