@@ -44,7 +44,7 @@ export function buildNorthernUpperDeckPlatform(parent, materials, receivingDatum
   slabShape.closePath();
 
   const stone = materials.pale.clone();
-  stone.color.set(0xc8b58f);
+  stone.color.set(0xcac6bc);
   stone.roughness = 0.97;
   const slabGeometry = new THREE.ExtrudeGeometry(slabShape, { depth: SLAB_THICKNESS, bevelEnabled: false, curveSegments: segments });
   slabGeometry.rotateX(Math.PI / 2);
@@ -57,7 +57,7 @@ export function buildNorthernUpperDeckPlatform(parent, materials, receivingDatum
   group.add(slab);
 
   const ribMaterial = materials.tufa.clone();
-  ribMaterial.color.set(0xa38f70);
+  ribMaterial.color.set(0x99958b);
   ribMaterial.roughness = 0.98;
   const innerRx = innerWallOuterFace + 0.12, outerRx = roomInnerFace - 0.12;
   const innerRy = radialY(innerRx), outerRy = radialY(outerRx);
@@ -107,7 +107,7 @@ export function buildNorthernUpperDeckPlatform(parent, materials, receivingDatum
   }
 
   const paverMaterial = materials.pale.clone();
-  paverMaterial.color.set(0xcbb995);
+  paverMaterial.color.set(0xd0ccc2);
   paverMaterial.roughness = 0.98;
   const radialRows = Math.ceil(radialDepth / 0.72);
   const radialPitch = radialDepth / radialRows;
