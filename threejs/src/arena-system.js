@@ -179,10 +179,10 @@ function buildDeck(parent,mats){
   sandMaterial.bumpScale=Math.max(sandMaterial.bumpScale||0,0.018);
   const sandSurface=new THREE.Mesh(sandGeometry,sandMaterial);
   sandSurface.name="Arena | pale ivory-beige granular sand wearing surface | eight lift openings";
-  sandSurface.position.y=1.805;
+  sandSurface.position.y=1.84-deck.position.y;
   sandSurface.receiveShadow=true;
-  parent.add(sandSurface);
-  deck.userData={arenaFootprint:[ARENA_RX,ARENA_RZ],walkingSurfaceY:1.80,liftOpenings:LIFT_XS.length,
+  deck.add(sandSurface);
+  deck.userData={arenaFootprint:[ARENA_RX,ARENA_RZ],walkingSurfaceY:1.84,liftOpenings:LIFT_XS.length,
     finish:"timber sub-deck with a thin warm-ivory sand wearing surface"};
   return deck;
 }

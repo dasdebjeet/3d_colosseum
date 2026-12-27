@@ -57,7 +57,7 @@ const idlePixelRatio = isMobileViewport
 const renderer = new THREE.WebGLRenderer({
   antialias: !visualCapture && !isMobileViewport,
   powerPreference: "high-performance",
-  preserveDrawingBuffer: true
+  preserveDrawingBuffer: visualCapture
 });
 renderer.localClippingEnabled = true;
 renderer.setPixelRatio(visualCapture ? 1 : idlePixelRatio);
@@ -302,7 +302,8 @@ if (visualCapture) {
     get groundMesh() { return groundMesh; },
     get hypogeum() { return hypogeum; },
     get arena() { return arenaMesh; },
-    get podium() { return podiumMesh; }
+    get podium() { return podiumMesh; },
+    get sky() { return sky; }
   };
 }
 
@@ -1370,23 +1371,26 @@ async function site() {
 async function initializeScene() {
   await site();
 
-// Procedural meshes from the imported structural builders must have finite
-// bounds before the first render. Three.js frustum culling copies the geometry
-// bounding sphere; an absent sphere otherwise aborts the entire renderer.
+// Compute bounds before the first render, then cull only meshes with finite
+// spheres. Invalid custom geometry remains drawable without breaking rendering.
 scene.traverse(object => {
   if (!object.isMesh) return;
   const geometry = object.geometry;
-  // The procedural scene contains custom and dynamically assembled geometry.
-  // Disable frustum culling for these meshes: renderer-side bounds inspection
-  // was still dereferencing a missing sphere before the first frame.
-  object.frustumCulled = quickCapture;
+  object.frustumCulled = false;
   if (!geometry || typeof geometry.computeBoundingSphere !== "function") {
-    object.frustumCulled = false;
     return;
   }
   if (!geometry.boundingBox && typeof geometry.computeBoundingBox === "function") geometry.computeBoundingBox();
   if (!geometry.boundingSphere) geometry.computeBoundingSphere();
-  if (!geometry.boundingSphere) object.frustumCulled = false;
+  const bounds = geometry.boundingSphere;
+  if (bounds
+    && Number.isFinite(bounds.radius)
+    && bounds.radius >= 0
+    && Number.isFinite(bounds.center.x)
+    && Number.isFinite(bounds.center.y)
+    && Number.isFinite(bounds.center.z)) {
+    object.frustumCulled = true;
+  }
 });
 
 // Theme changes affect both the surrounding workspace and the rendered model.
@@ -1417,6 +1421,28 @@ applyTheme("dark");
 let renderFrameId = 0;
 const dayTimeInput=document.querySelector("#day-time");
 const dayTimeLabel=document.querySelector("#day-time-label");
+const timeInputStep = Number(dayTimeInput.step) || 1;
+const timeLightingScratch = {
+  sunPosition: new THREE.Vector3(),
+  moonDirection: new THREE.Vector3(),
+  sunColor: new THREE.Color(),
+  warmSun: new THREE.Color(0xffd0ad),
+  goldenSun: new THREE.Color(0xffad59),
+  daylightNight: new THREE.Color(0x9db8e0),
+  daylightGolden: new THREE.Color(0xffd4a1),
+  groundNight: new THREE.Color(0x46505d),
+  groundGolden: new THREE.Color(0xb98d69),
+  fillNight: new THREE.Color(0x9aaccd),
+  fillGolden: new THREE.Color(0xffc98c),
+  zenith: new THREE.Color(),
+  horizon: new THREE.Color(),
+  zenithNight: new THREE.Color(0x081326),
+  zenithTwilight: new THREE.Color(0x596b7a),
+  zenithGolden: new THREE.Color(0x9a806d),
+  horizonNight: new THREE.Color(0x26364b),
+  horizonTwilight: new THREE.Color(0xd8b7a3),
+  horizonGolden: new THREE.Color(0xf2b77f)
+};
 
 const formatClock=n=>{const wholeMinutes=Math.floor(n);return String(Math.floor(wholeMinutes/60)%24).padStart(2,"0")+":"+String(wholeMinutes%60).padStart(2,"0");};
 function applyTimeOfDay(minutes,refreshShadows=true){
@@ -1431,45 +1457,53 @@ function applyTimeOfDay(minutes,refreshShadows=true){
     THREE.MathUtils.smoothstep(hour,15.0,16.4)*(1-THREE.MathUtils.smoothstep(hour,18.0,19.15)),
     THREE.MathUtils.smoothstep(hour,5.0,6.15)*(1-THREE.MathUtils.smoothstep(hour,7.35,8.5))
   );
-  const angle=(hour-6)/12*Math.PI,pos=new THREE.Vector3(Math.cos(angle)*260,Math.sin(angle)*270,90);
-  sun.position.copy(pos);
-  moon.position.copy(pos).negate();
-  const moonDirection = pos.clone().negate().normalize();
-  const sunColor=new THREE.Color(0xfffaf2)
-    .lerp(new THREE.Color(0xffd0ad),twilight*.42)
-    .lerp(new THREE.Color(0xffad59),goldenHour*.72);
+  const angle=(hour-6)/12*Math.PI;
+  const { sunPosition, moonDirection, sunColor } = timeLightingScratch;
+  sunPosition.set(Math.cos(angle)*260,Math.sin(angle)*270,90);
+  sun.position.copy(sunPosition);
+  moon.position.copy(sunPosition).negate();
+  moonDirection.copy(sunPosition).negate().normalize();
+  sunColor.set(0xfffaf2)
+    .lerp(timeLightingScratch.warmSun,twilight*.42)
+    .lerp(timeLightingScratch.goldenSun,goldenHour*.72);
   sun.color.copy(sunColor);
   sun.intensity=2.15*Math.pow(day,.72)+.20*twilight;
   daylight.intensity=.42+day*1.18-goldenHour*.22;
   daylight.color.set(0xffffff)
-    .lerp(new THREE.Color(0x9db8e0),night*.62)
-    .lerp(new THREE.Color(0xffd4a1),goldenHour*.38);
+    .lerp(timeLightingScratch.daylightNight,night*.62)
+    .lerp(timeLightingScratch.daylightGolden,goldenHour*.38);
   daylight.groundColor.set(0x858b8e)
-    .lerp(new THREE.Color(0x46505d),night*.72)
-    .lerp(new THREE.Color(0xb98d69),goldenHour*.30);
-  fill.color.set(0xeaf0f3).lerp(new THREE.Color(0x9aaccd),night)
-    .lerp(new THREE.Color(0xffc98c),goldenHour*.42);
+    .lerp(timeLightingScratch.groundNight,night*.72)
+    .lerp(timeLightingScratch.groundGolden,goldenHour*.30);
+  fill.color.set(0xeaf0f3).lerp(timeLightingScratch.fillNight,night)
+    .lerp(timeLightingScratch.fillGolden,goldenHour*.42);
   fill.intensity=.18+day*.22;
   moon.intensity=.34*Math.pow(night,1.4);
-  const zenith=new THREE.Color(0x66869a)
-    .lerp(new THREE.Color(0x081326),night*.94)
-    .lerp(new THREE.Color(0x596b7a),twilight*.55)
-    .lerp(new THREE.Color(0x9a806d),goldenHour*.28);
-  const horizon=new THREE.Color(0xc5ced0)
-    .lerp(new THREE.Color(0x26364b),night*.86)
-    .lerp(new THREE.Color(0xd8b7a3),twilight*.42)
-    .lerp(new THREE.Color(0xf2b77f),goldenHour*.66);
+  const { zenith, horizon } = timeLightingScratch;
+  zenith.set(0x66869a)
+    .lerp(timeLightingScratch.zenithNight,night*.94)
+    .lerp(timeLightingScratch.zenithTwilight,twilight*.55)
+    .lerp(timeLightingScratch.zenithGolden,goldenHour*.28);
+  horizon.set(0xc5ced0)
+    .lerp(timeLightingScratch.horizonNight,night*.86)
+    .lerp(timeLightingScratch.horizonTwilight,twilight*.42)
+    .lerp(timeLightingScratch.horizonGolden,goldenHour*.66);
   skyUniforms.uZenith.value.copy(zenith);skyUniforms.uHorizon.value.copy(horizon);
-  skyUniforms.uSunDirection.value.copy(pos).normalize();
+  skyUniforms.uSunDirection.value.copy(sunPosition).normalize();
   skyUniforms.uMoonDirection.value.copy(moonDirection);
   skyUniforms.uSunColor.value.copy(sunColor);
-  // Keep the solar disc strictly within daylight; twilight colours remain, but the sun disappears at/below the horizon.\n  skyUniforms.uSunGlow.value=day;
+  // Keep the solar disc strictly within daylight; twilight colours remain, but the sun disappears at/below the horizon.
+  skyUniforms.uSunGlow.value=day;
   skyUniforms.uMoonOpacity.value=THREE.MathUtils.smoothstep(night,0.12,0.82)*0.96;
   stars.material.opacity=THREE.MathUtils.smoothstep(night,.18,.88)*.92;
   scene.background.copy(horizon);scene.fog.color.copy(horizon);
-  dayTimeInput.value=String(Math.round(minuteOfDay)%1440);
+  const sliderMinutes = String(
+    Math.round(minuteOfDay / timeInputStep) * timeInputStep % 1440
+  );
+  if (dayTimeInput.value !== sliderMinutes) dayTimeInput.value = sliderMinutes;
   const period=hour<5||hour>=20?"Night":hour<7.5?"Sunrise":hour<11?"Morning":hour<15.5?"Midday":hour<18.5?"Golden hour":"Sunset";
-  dayTimeLabel.textContent=period+" · "+formatClock(minuteOfDay);
+  const label = period+" · "+formatClock(minuteOfDay);
+  if (dayTimeLabel.textContent !== label) dayTimeLabel.textContent = label;
   if(refreshShadows&&renderer.shadowMap.enabled)renderer.shadowMap.needsUpdate=true;
   requestRender();
 }
@@ -1516,9 +1550,10 @@ dayTimeInput.addEventListener("input",()=>{
 });
 applyTimeOfDay(510);
 
-const allMaterials=[];
-scene.traverse(o=>{if(o.isMesh){const ms=Array.isArray(o.material)?o.material:[o.material];allMaterials.push(...ms);}});
-themedMaterials = [...new Set(allMaterials)]
+const allMaterialSet = new Set();
+scene.traverse(o=>{if(o.isMesh){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(material=>allMaterialSet.add(material));}});
+const allMaterials = [...allMaterialSet];
+themedMaterials = allMaterials
   .filter(material => material.color && !paletteMaterials.has(material))
   .map(material => [material, material.color.clone()]);
 // Re-apply the selected theme now that every builder-owned material is known.
@@ -1683,7 +1718,7 @@ function renderFrame() {
       "Geometries: " + info.memory.geometries.toLocaleString(),
       "Textures: " + info.memory.textures.toLocaleString(),
       "Pixel ratio: " + renderer.getPixelRatio().toFixed(2)
-    ].join("\\n");
+    ].join("\n");
   }
   // Auto-rotation keeps the demand-driven renderer active only while requested.
   if (controls.autoRotate && !renderFrameId) renderFrameId = requestAnimationFrame(renderFrame);
@@ -1699,11 +1734,20 @@ function requestRender() {
 }
 
 function resize(){
+  const dock = document.querySelector(".bottom-dock");
+  const layerControls = document.querySelector(".layer-controls");
+  if (dock?.scrollLeft) dock.scrollLeft = 0;
+  if (layerControls?.scrollLeft) layerControls.scrollLeft = 0;
   const w=viewport.clientWidth,h=viewport.clientHeight;
   if(!w||!h)return;
   camera.aspect=w/h;
   camera.fov=w<700?52:42;
-  camera.updateProjectionMatrix();renderer.setSize(w,h,false);
+  camera.updateProjectionMatrix();
+  const pixelRatio = visualCapture
+    ? 1
+    : Math.min(window.devicePixelRatio || 1, w < 700 ? 1.0 : 1.8);
+  if (renderer.getPixelRatio() !== pixelRatio) renderer.setPixelRatio(pixelRatio);
+  renderer.setSize(w,h,false);
   requestRender();
 }
 new ResizeObserver(resize).observe(viewport);resize();
@@ -1727,7 +1771,7 @@ loading.classList.add("is-complete");
 document.body.classList.remove("is-loading");
 await new Promise(resolve => setTimeout(resolve, 820));
 loading.remove();
-status.textContent="Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress";
+status.textContent="Colosseum model ready";
 if(visualCapture){
   // Static screenshots do not need a permanent software-rendered animation loop.
   controls.addEventListener("change",()=>renderer.render(scene,camera));
@@ -1777,4 +1821,10 @@ if(visualCapture){
 initializeScene().catch(error => {
   console.error("Colosseum scene initialization failed:", error);
   status.textContent = "The Colosseum could not finish loading. Reload the page to try again.";
+  loadingTitle.textContent = "The Colosseum could not finish loading";
+  loading.querySelector(".loading-subtitle").textContent = "Reload the page to try again.";
+  loading.querySelector(".loading-footnote").textContent = "SCENE INITIALISATION FAILED";
+  loading.classList.add("has-error");
+  loading.setAttribute("role", "alert");
+  loading.setAttribute("aria-live", "assertive");
 });
