@@ -119,8 +119,12 @@ function buildCaveaRadialMasonry(group,material){
   }
  }
 }
-function radialPier(group,name,angle,t,rx0,ry0,rx1,ry1,side,lift,material){
- const rx=rx0+(rx1-rx0)*t,ry=ry0+(ry1-ry0)*t;
+function radialPier(group,name,angle,t,rx0,ry0,rx1,ry1,side,lift,material,bearingOffset=0){
+ // Match the corresponding annular bearing ring's radial offset. The
+ // ringRadii() register shifts rows 12/24/36 by -1.25/0/+1.25 m;
+ // leaving the piers on the unshifted seat interpolation moves their heads
+ // off the centreline of the masonry course they are meant to support.
+ const rx=rx0+(rx1-rx0)*t+bearingOffset,ry=ry0+(ry1-ry0)*t+bearingOffset;
  const x=rx*Math.cos(angle),z=ry*Math.sin(angle);
  const tx=-rx*Math.sin(angle),tz=ry*Math.cos(angle),len=Math.hypot(tx,tz);
  const ux=tx/len,uz=tz/len;
@@ -172,10 +176,11 @@ export function buildRadialSupports(group,mats){
   for(const side of [-1,1]){
    const piers=[];
    for(let i=0;i<bearingRows.length;i++){
-    const t=bearingRows[i]/ROWS;
+    const row=bearingRows[i],t=row/ROWS;
+    const bearingOffset=row===12?-1.25:row===24?0:1.25;
     piers.push(radialPier(group,
      `Radial stair support | lane ${lane+1} | ${side<0?"left":"right"} | masonry pier ${i+1}`,
-     a,t,rx0,ry0,rx1,ry1,side,lift,mats.tufa));
+     a,t,rx0,ry0,rx1,ry1,side,lift,mats.tufa,bearingOffset));
    }
    for(let i=0;i<piers.length-1;i++){
     if(lane===3){
@@ -204,7 +209,8 @@ export function buildRadialSupports(group,mats){
     cap.castShadow=true;cap.receiveShadow=true;group.add(cap);
    }
    for(const row of [12,24,36]){
-    const t=row/ROWS,rx=rx0+(rx1-rx0)*t,ry=ry0+(ry1-ry0)*t,[x,z]=point(rx,ry,a);
+    const t=row/ROWS,bearingOffset=row===12?-1.25:row===24?0:1.25;
+    const rx=rx0+(rx1-rx0)*t+bearingOffset,ry=ry0+(ry1-ry0)*t+bearingOffset,[x,z]=point(rx,ry,a);
     const cx=x+tangent[0]*side*halfWidth,cz=z+tangent[1]*side*halfWidth;
     const gallery=1.8+row*.48+.04+lift,webTop=1.8+t*(ROWS*RISE)+lift-.02;
     const bottom=webTop-.20,top=gallery+.25;
