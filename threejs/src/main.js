@@ -1584,38 +1584,39 @@ if(visualCapture){
   requestRender();
 }
 
-// One restrained liquidGL lens for the complete bottom control dock.
-// Keep the scene canvas registered as dynamic content so the glass refracts the
-// live Colosseum view rather than a stale page snapshot.
-function initializeLiquidGlassDock() {
-  const dock = document.querySelector(".bottom-dock");
+// Apply the liquidGL lens system to every visible UI surface: monument
+// identity, navigation compass and the complete control dock. The scene
+// canvas is registered as dynamic content so the refraction tracks camera
+// movement instead of freezing the initial snapshot.
+function initializeLiquidGlassUI() {
+  const surfaces = document.querySelectorAll(".liquidGL-surface");
   const sceneCanvas = viewport.querySelector("canvas");
-  if (!dock || typeof liquidGL !== "function") return;
+  if (!surfaces.length || typeof liquidGL !== "function") return;
   try {
     const lens = liquidGL({
       engine: "auto",
-      target: ".bottom-dock",
-      snapshot: "#viewer",
-      resolution: isMobileViewport ? 0.85 : 1.15,
-      refraction: 0.014,
-      aberration: 0,
-      bevelDepth: 0.11,
-      bevelWidth: 0.16,
-      frost: 0.35,
+      target: ".liquidGL-surface",
+      snapshot: "#viewport",
+      resolution: isMobileViewport ? 0.7 : 1.0,
+      refraction: 0.018,
+      aberration: 0.006,
+      bevelDepth: 0.14,
+      bevelWidth: 0.13,
+      frost: 0.28,
       shadow: true,
-      specular: false,
+      specular: true,
       tilt: false,
       interaction: "none",
-      tint: "rgba(205, 226, 235, 0.10)",
+      tint: "rgba(205, 226, 235, 0.08)",
       reveal: "fade"
     });
     if (sceneCanvas) liquidGL.registerDynamic(sceneCanvas);
-    window.__colosseumLiquidGlassDock = lens;
+    window.__colosseumLiquidGlassUI = lens;
   } catch (error) {
-    console.warn("liquidGL could not initialise; retaining the CSS glass fallback.", error);
+    console.warn("liquidGL could not initialise; using the lightweight CSS glass fallback.", error);
   }
 }
-initializeLiquidGlassDock();
+initializeLiquidGlassUI();
 
 // Preview rebuild trigger: geometry unchanged.
 
