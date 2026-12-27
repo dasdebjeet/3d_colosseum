@@ -190,8 +190,27 @@ function buildUnderstructure(parent,mats){
   const vaults=new THREE.Group();
   vaults.name="Hypogeum | barrel vaults";
   group.add(vaults);
-  // The bearing collar sits directly below the arena edge and meets the inner
-  // annular structure. It replaces the isolated oversized basement raft.
+  // A continuous solid elliptical foundation raft supports the complete
+  // arena and hypogeum footprint. It sits below all service floors and vaults,
+  // so the underground circulation remains open and readable above it.
+  const foundationShape=new THREE.Shape();
+  for(let i=0;i<=256;i++){
+    const a=i/256*Math.PI*2,x=47.2*Math.cos(a),z=31.2*Math.sin(a);
+    if(i===0)foundationShape.moveTo(x,z);else foundationShape.lineTo(x,z);
+  }
+  foundationShape.closePath();
+  const foundationGeometry=new THREE.ExtrudeGeometry(foundationShape,{
+    depth:1.05,bevelEnabled:false,curveSegments:256
+  });
+  foundationGeometry.rotateX(-Math.PI/2);
+  const foundation=new THREE.Mesh(foundationGeometry,mats.concrete);
+  foundation.name="Arena foundation | full solid elliptical substructure raft";
+  foundation.position.y=-6.78;
+  foundation.castShadow=true;foundation.receiveShadow=true;
+  group.add(foundation);
+
+  // The perimeter bearing collar above the raft meets the inner annular
+  // structure and carries the arena edge continuously.
   ellipseRing(group,"Arena foundation | continuous elliptical bearing collar",
     45.5,29.5,39.8,23.8,-5.72,.82,mats.concrete);
   ellipseRing(group,"Hypogeum | perimeter service ambulatory floor",
