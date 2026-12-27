@@ -647,8 +647,11 @@ function buildLevel5Portico(group,mats){
     plinth.position.set(p.x,baseY+.19,p.z);plinth.rotation.y=-angle;
     plinth.castShadow=true;plinth.receiveShadow=true;group.add(plinth);
     const shaftHeight=2.85;
-    const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.56,.68,shaftHeight,16,1,false,0,Math.PI),mats.tufa);
-    shaft.name=`Level 5 portico | outward-facing half-round pier ${i+1} | flat back embedded in masonry`;
+    // Use a complete, capped cylinder and bury its inner half in the
+    // annular bearing wall. A partial-theta CylinderGeometry leaves the
+    // radial cut faces open, creating a hollow half-shell at exposed joints.
+    const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.56,.68,shaftHeight,16,1,false),mats.tufa);
+    shaft.name=`Level 5 portico | solid outward-facing half-round pier ${i+1} | inner half embedded in masonry`;
     shaft.position.set(p.x,baseY+.38+shaftHeight/2,p.z);
     // Rotate each half-round shaft so its flat back faces radially inward,
     // matching the plinth and capital instead of leaving every cut face
