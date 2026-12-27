@@ -1141,28 +1141,9 @@ export function buildIntermediateArcadeThirdStorey(parent, materials, receivingD
     innerWallRx + halfBearingDepth, innerWallRy + halfBearingDepth,
     pavingMaterial
   );
-  annularCorridorFloor(
-    level,
-    "Middle wall | third-storey outer annular corridor | stone bed",
-    outerWallRx - halfBearingDepth, outerWallRy - halfBearingDepth,
-    rx + halfMiddleDepth, ry + halfMiddleDepth,
-    pavingMaterial, 0, SURVIVING_ARC, SURVIVING_ARC[0],
-    getSingleUnsupportedThirdStoreyBayCoverage().omittedAxes
-  );
-  buildAnnularStonePavers(
-    level,
-    "Middle wall | third-storey inner corridor | staggered ashlar floor tiles",
-    innerWallRx + halfBearingDepth, innerWallRy + halfBearingDepth,
-    rx - halfMiddleDepth, ry - halfMiddleDepth,
-    pavingMaterial
-  );
-  buildAnnularStonePavers(
-    level,
-    "Middle wall | third-storey outer corridor | staggered ashlar floor tiles",
-    rx + halfMiddleDepth, ry + halfMiddleDepth,
-    outerWallRx - halfBearingDepth, outerWallRy - halfBearingDepth,
-    pavingMaterial, 0, SURVIVING_ARC, SURVIVING_ARC[0], getSingleUnsupportedThirdStoreyBayCoverage()
-  );
+  // The northern rooms replace the third-storey outer corridor along
+  // this arc. Keep only the inner circulation floor here so no second
+  // annular floor is laid through the Room 1/Room 2 footprint.
 
   // Dress every upper doorway threshold flush with the corridor paving.
   buildRadialPassageThresholds(level, materials, receivingDatum, { storey: 3 });
