@@ -93,24 +93,37 @@ const masonrySurfaceMapCache = new Map();
 function createMasonrySurfaceMap(seed) {
   const cached = masonrySurfaceMapCache.get(seed);
   if (cached) return cached;
-  // Deterministic fine-grain stone variation. The color map supplies subtle
-  // travertine/tufa grain; a linear copy drives shallow physical bump relief.
-  const size = 128;
+  // A seamless, multi-scale stone surface: broad mineral clouds, finer
+  // granular variation and sparse elongated pores. This reads as cut and
+  // weathered masonry at close range without relying on expensive geometry.
+  const size = 256;
   const data = new Uint8Array(size * size * 4);
   const hash = (x, y, offset) => {
     const value = Math.sin(x * 127.1 + y * 311.7 + (seed + offset) * 74.7) * 43758.5453;
     return value - Math.floor(value);
   };
+  const smooth = value => value * value * (3 - 2 * value);
+  const valueNoise = (x, y, period, offset) => {
+    const gx = x / period, gy = y / period;
+    const x0 = Math.floor(gx), y0 = Math.floor(gy);
+    const tx = smooth(gx - x0), ty = smooth(gy - y0);
+    const a = hash(x0, y0, offset), b = hash(x0 + 1, y0, offset);
+    const c = hash(x0, y0 + 1, offset), d = hash(x0 + 1, y0 + 1, offset);
+    const top = a + (b - a) * tx;
+    const bottom = c + (d - c) * tx;
+    return top + (bottom - top) * ty;
+  };
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
-      const broad = hash(Math.floor(x / 16), Math.floor(y / 16), 0);
-      const middle = hash(Math.floor(x / 4), Math.floor(y / 4), 1);
+      const broad = valueNoise(x, y, 40, 0);
+      const middle = valueNoise(x, y, 11, 1);
       const fine = hash(x, y, 2);
-      const grain = THREE.MathUtils.clamp(
-        226 + (broad - 0.5) * 18 + (middle - 0.5) * 14 + (fine - 0.5) * 18,
-        176,
-        250
-      );
+      const pore = hash(Math.floor(x / 2), Math.floor(y / 18), 3);
+      const mineral = hash(x, y, 4);
+      let grain = 228 + (broad - 0.5) * 20 + (middle - 0.5) * 15 + (fine - 0.5) * 10;
+      if (pore > 0.988) grain -= 15 + mineral * 13;
+      else if (mineral > 0.997) grain += 7;
+      grain = THREE.MathUtils.clamp(grain, 178, 250);
       const index = (y * size + x) * 4;
       data[index] = grain;
       data[index + 1] = grain;
