@@ -168,8 +168,11 @@ function annularWall(group,name,rx,ry,innerOffset,outerOffset,z0,z1,material,seg
   // for the collapsed-sector fragments; cardinal and secondary passages stay clear.
   const northSector=[THREE.MathUtils.degToRad(15),THREE.MathUtils.degToRad(165)];
   const cuts=passageAngles.map(a=>{
-    const tangentRadius=Math.hypot(rx*Math.sin(a),ry*Math.cos(a));
-    const halfAngle=Math.asin(Math.min(.99,3.10/tangentRadius));
+    // Measure the clear width perpendicular to each radial passage axis.
+    // The ellipse's transverse radius is rx*ry divided by its radial radius.
+    const radialRadius=Math.hypot(rx*Math.cos(a),ry*Math.sin(a));
+    const transverseRadius=rx*ry/radialRadius;
+    const halfAngle=Math.asin(Math.min(.99,3.10/transverseRadius));
     return [a-halfAngle,a+halfAngle];
   });
   const bayAngle=2*Math.PI/BAYS;
@@ -248,8 +251,11 @@ function buildAnnularGalleryEdge(group,name,rx,ry,offset,y,mats,openSector=null,
   const height=1.12,thickness=.62,bayAngle=2*Math.PI/BAYS;
   const passageAngles=[0,Math.PI/2,Math.PI,3*Math.PI/2,...SMALL_VOMITORIA_ANGLES];
   const openingHalfAngle=(angle)=>{
-    const tangentRadius=Math.hypot(rx*Math.sin(angle),ry*Math.cos(angle));
-    return Math.asin(Math.min(.99,3.10/tangentRadius));
+    // Keep parapet openings measured across the radial passage centreline,
+    // matching the bearing-wall and springing-course throat calculations.
+    const radialRadius=Math.hypot(rx*Math.cos(angle),ry*Math.sin(angle));
+    const transverseRadius=rx*ry/radialRadius;
+    return Math.asin(Math.min(.99,3.10/transverseRadius));
   };
   for(let i=0;i<BAYS;i++){
     const bayStart=i*bayAngle+.0018,bayEnd=(i+1)*bayAngle-.0018;
