@@ -190,9 +190,31 @@ function buildUnderstructure(parent,mats){
   const vaults=new THREE.Group();
   vaults.name="Hypogeum | barrel vaults";
   group.add(vaults);
-  // A continuous solid elliptical foundation raft supports the complete
-  // arena and hypogeum footprint. It sits below all service floors and vaults,
-  // so the underground circulation remains open and readable above it.
+  // A distinct, slightly wider earth-bearing plinth sits beneath the
+  // structural raft. Its exposed perimeter makes the two foundation layers
+  // legible as separate elements in section/inspection views.
+  const earthBaseShape=new THREE.Shape();
+  for(let i=0;i<=256;i++){
+    const a=i/256*Math.PI*2,x=49.0*Math.cos(a),z=33.0*Math.sin(a);
+    if(i===0)earthBaseShape.moveTo(x,z);else earthBaseShape.lineTo(x,z);
+  }
+  earthBaseShape.closePath();
+  const earthBaseGeometry=new THREE.ExtrudeGeometry(earthBaseShape,{
+    depth:.52,bevelEnabled:false,curveSegments:256
+  });
+  earthBaseGeometry.rotateX(-Math.PI/2);
+  const earthBaseMaterial=mats.ground.clone();
+  earthBaseMaterial.color.multiplyScalar(.82);
+  earthBaseMaterial.roughness=.96;
+  const earthBase=new THREE.Mesh(earthBaseGeometry,earthBaseMaterial);
+  earthBase.name="Arena foundation | separate compacted earth bearing base";
+  earthBase.position.y=-7.38;
+  earthBase.castShadow=true;earthBase.receiveShadow=true;
+  group.add(earthBase);
+
+  // The structural raft is a separate stone/concrete layer above the wider
+  // compacted-earth bearing plinth, with a narrow shadow reveal between them.
+  // It remains below all service floors and vaults, preserving open circulation.
   const foundationShape=new THREE.Shape();
   for(let i=0;i<=256;i++){
     const a=i/256*Math.PI*2,x=47.2*Math.cos(a),z=31.2*Math.sin(a);
