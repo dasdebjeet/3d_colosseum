@@ -897,12 +897,12 @@ function cavea() {
     // preserving every block's exact position, dimensions and shadow casting.
     const treadInstances = new THREE.InstancedMesh(
       getSharedBoxGeometry(stairWidth, rise + .06, treadDepth + .06),
-      stairMaterials.tread,
+      mats.pale,
       stepCount
     );
     const cheekInstances = new THREE.InstancedMesh(
       getSharedBoxGeometry(.18, rise + .42, treadDepth + .06),
-      stairMaterials.edge,
+      mats.tufa,
       stepCount * 2
     );
     const stairDummy = new THREE.Object3D();
