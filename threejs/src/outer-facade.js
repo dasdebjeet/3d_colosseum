@@ -1137,14 +1137,18 @@ function addSouthernOuterTriangleJunctionClosure(group, materials, rx, rz, start
     const b = targetFaces[i].clone();
     b.y = heights[i]; target.push(b);
   }
-  const positions = [], indices = [];
+  const positions = [], uvs = [], indices = [];
   for (let i = 0; i < 4; i++) {
     const j = (i + 1) % 4, base = positions.length / 3;
-    for (const p of [source[i], source[j], target[j], target[i]]) positions.push(p.x, p.y, p.z);
+    for (const p of [source[i], source[j], target[j], target[i]]) {
+      positions.push(p.x, p.y, p.z);
+      uvs.push((p.x + p.z) * 0.34, p.y * 0.34);
+    }
     indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
   geometry.setIndex(indices); geometry.computeVertexNormals();
   const material = createArchitecturalGreyMaterial(materials.travertine, 0xb7a27e, 241, 0.055, 0.98);
   material.side = THREE.DoubleSide;
@@ -1207,10 +1211,15 @@ function buildSouthernOuterTriangleReturn(parent, materials, receivingDatum) {
     bearingCoursesChanged: false
   };
 
-  const positions = [];
-  const tri = (a, b, c) => positions.push(
-    a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z
-  );
+  const positions = [], uvs = [];
+  const tri = (a, b, c) => {
+    for (const point of [a, b, c]) {
+      positions.push(point.x, point.y, point.z);
+      // The continuous terminal shell is custom BufferGeometry; project
+      // stable world-space UVs so the travertine grain spans every face.
+      uvs.push((point.x + point.z) * 0.34, point.y * 0.34);
+    }
+  };
 
   for (let i = 0; i < sampleCount; i++) {
     const t0 = i / sampleCount;
@@ -1249,6 +1258,7 @@ function buildSouthernOuterTriangleReturn(parent, materials, receivingDatum) {
 
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
   geometry.computeVertexNormals();
   geometry.computeBoundingSphere();
 
