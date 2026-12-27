@@ -16,10 +16,10 @@ export function buildNorthernUpperDeckPlatform(parent, materials, receivingDatum
   const outerWallFace = outerWallCentre - WALL_REGISTER.wallDepth / 2;
   const roomDepth = 9.0 - WALL_REGISTER.wallDepth;
   const roomInnerFace = outerWallFace - roomDepth;
-  // Keep a narrow open reveal between the room floor and the corbel-supported
+  // Keep a clear open gap between the Room 1 floor and the corbel-supported
   // deck. The two floor systems previously met on the same edge/elevation,
-  // making their paving read as one overlapping surface in the top view.
-  const roomFloorClearance = 0.45;
+  // so no upper-deck slab or paving bridges into Room 1.
+  const roomFloorClearance = 1.2;
   const deckRoomEdge = roomInnerFace - roomFloorClearance;
   const innerWallCentre = receivingDatum.rx + 1.5;
   const innerWallOuterFace = innerWallCentre + WALL_REGISTER.wallDepth / 2;
@@ -153,7 +153,7 @@ export function buildNorthernUpperDeckPlatform(parent, materials, receivingDatum
   group.userData = {
     system: "northern corbel-supported upper-level stone platform with a clear reveal beside the rooms",
     floorDatum: FLOOR_TOP_Y, slabThickness: SLAB_THICKNESS,
-    innerBearingRadius: innerWallOuterFace, roomJunctionRadius: roomInnerFace, roomFloorClearance, deckOuterEdgeRadius: deckRoomEdge,
+    innerBearingRadius: innerWallOuterFace, roomJunctionRadius: roomInnerFace, roomFloorClearance, deckOuterEdgeRadius: deckRoomEdge, roomConnectionFloorRemoved: true,
     radialSpan: radialDepth, baySpan: BAY_COUNT, radialRibs: ribCount,
     corbelCoursesPerBearing: 3, stoneFinish: "staggered ashlar blocks",
     southernGeometryChanged: false
