@@ -23,6 +23,21 @@
       <span class="info-rule" aria-hidden="true"></span>
       <small>An interactive architectural reconstruction</small>
     </aside>
+    <aside id="orientation-compass" class="orientation-compass" aria-label="Camera compass; arrow shows viewing direction">
+      <span class="compass-caption">ORIENTATION</span>
+      <div class="compass-face">
+        <span class="compass-cardinal compass-n">N</span>
+        <span class="compass-cardinal compass-e">E</span>
+        <span class="compass-cardinal compass-s">S</span>
+        <span class="compass-cardinal compass-w">W</span>
+        <span class="compass-tick compass-tick-n"></span>
+        <span class="compass-tick compass-tick-e"></span>
+        <span class="compass-tick compass-tick-s"></span>
+        <span class="compass-tick compass-tick-w"></span>
+        <span id="compass-needle" class="compass-needle" aria-hidden="true"></span>
+        <span class="compass-hub" aria-hidden="true"></span>
+      </div>
+    </aside>
     <div class="bottom-dock">
     <nav class="layer-controls glass-panel" aria-label="Model visibility and inspection">
       <span class="control-kicker">THE MONUMENT</span>
@@ -36,16 +51,12 @@
       <button id="view-structural-inspection" type="button" aria-pressed="false">Inspection</button>
     </nav>
     <section class="world-time glass-panel" aria-label="World time controls">
-      <div class="time-heading">
-        <span class="time-emblem" aria-hidden="true">✧</span>
-        <div class="time-readout"><span>TEMPVS · WORLD CLOCK</span><strong id="day-time-label">Morning · 08:30</strong></div>
-        <button id="toggle-time-playback" class="playback-button" type="button" aria-pressed="false" aria-label="Play time of day" title="Play time of day">
-          <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.8v12.4a.8.8 0 0 0 1.2.7l9.2-6.2a.85.85 0 0 0 0-1.4L9.2 5.1A.8.8 0 0 0 8 5.8Z"/></svg>
-          <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z"/></svg>
-        </button>
-      </div>
+      <div class="time-readout"><span>TEMPVS · WORLD CLOCK</span><strong id="day-time-label">Morning · 08:30</strong></div>
       <input id="day-time" type="range" min="0" max="1439" step="5" value="510" aria-label="World time">
-      <div class="time-ends"><span>00:00</span><span>24:00</span></div>
+      <button id="toggle-time-playback" class="playback-button" type="button" aria-pressed="false" aria-label="Play time of day" title="Play time of day">
+        <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.8v12.4a.8.8 0 0 0 1.2.7l9.2-6.2a.85.85 0 0 0 0-1.4L9.2 5.1A.8.8 0 0 0 8 5.8Z"/></svg>
+        <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z"/></svg>
+      </button>
     </section>
     <div id="model-status" class="model-status" role="status">Initialising renderer</div>
     </div>
