@@ -1332,18 +1332,12 @@ themedMaterials = [...new Set(allMaterials)]
   .map(material => [material, material.color.clone()]);
 // Re-apply the selected theme now that every builder-owned material is known.
 applyTheme(activeTheme);
-const defaults=allMaterials.map(m=>m.wireframe);
 const sectionPlane = new THREE.Plane(new THREE.Vector3(1, 0, 0), 0);
 let savedSectionView = null;
 // Complete the capture API after the scene and clipping materials are built.
 if (visualCapture) {
   Object.assign(window.__colosseumVisualCapture, { sectionPlane, allMaterials });
 }
-document.querySelector("#toggle-wireframe").addEventListener("click",e=>{
-  const active=e.currentTarget.getAttribute("aria-pressed")!=="true";
-  e.currentTarget.setAttribute("aria-pressed",String(active));
-  allMaterials.forEach(m=>m.wireframe=active); if(visualCapture)renderer.render(scene,camera);
-});
 document.querySelector("#toggle-seating").addEventListener("click",e=>{
   const active=e.currentTarget.getAttribute("aria-pressed")!=="true";
   e.currentTarget.setAttribute("aria-pressed",String(active)); seating.visible=active; if(visualCapture)renderer.render(scene,camera);
