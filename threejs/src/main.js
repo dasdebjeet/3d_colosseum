@@ -1377,7 +1377,6 @@ function restoreInteriorLayers() {
   savedInteriorFoundationVisibility = true;
   interiorViewActive = false;
   interiorButton.setAttribute("aria-pressed", "false");
-  interiorButton.textContent = "Inside arena";
 }
 // Used only by explicit view transitions; the Inside arena visibility
 // toggle itself never changes the camera.
@@ -1402,7 +1401,6 @@ function setInteriorView(active) {
     if (foundation) foundation.visible = false;
     interiorViewActive = true;
     interiorButton.setAttribute("aria-pressed", "true");
-    interiorButton.textContent = "Exit arena view";
   } else {
     const restorePosition = savedInteriorCameraPosition?.clone() || null;
     const restoreTarget = savedInteriorCameraTarget?.clone() || null;
