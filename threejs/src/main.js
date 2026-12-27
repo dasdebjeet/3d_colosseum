@@ -1269,6 +1269,9 @@ const themeToggle = document.querySelector("#toggle-theme");
 themeToggle.addEventListener("click", () => applyTheme(activeTheme === "dark" ? "light" : "dark"));
 applyTheme("dark");
 
+// Declare the demand-render scheduler before the initial time-of-day update
+// calls requestRender(); keeping this above that call avoids the let TDZ.
+let renderFrameId = 0;
 const dayTimeInput=document.querySelector("#day-time");
 const dayTimeLabel=document.querySelector("#day-time-label");
 const dayCycleButton=document.querySelector("#toggle-day-cycle");
@@ -1659,7 +1662,6 @@ document.addEventListener("fullscreenchange",()=>{full.textContent=document.full
 // the camera, viewport, or UI state changes, but idle devices do not redraw it
 // continuously. OrbitControls' change event schedules the next frame while
 // damping is still moving, then the render loop naturally goes idle.
-let renderFrameId = 0;
 let perfHud = null;
 if (captureParams.has("perf")) {
   perfHud = document.createElement("output");
