@@ -99,10 +99,17 @@ function annularFloor(group,name,rx0,ry0,rx1,ry1,y,thickness,material,segments=6
   // springing-course throat. Use each axis's local transverse ellipse radius
   // so oblique passages receive the same measured clear width.
   const passageAxes=[0,Math.PI/2,Math.PI,3*Math.PI/2,...SMALL_VOMITORIA_ANGLES];
+  // The opening width is measured perpendicular to the radial passage
+  // centreline, not along the ellipse tangent. For an ellipse point
+  // (rx*cos(a), ry*sin(a)), that transverse radius is rx*ry divided by
+  // the centreline's radial distance. This also reproduces the cardinal
+  // rule (ry east/west, rx north/south) without an oblique-axis shortcut.
   const passageHalfAngleAt=axis=>{
-    const innerRadius=Math.hypot(rx0*Math.sin(axis),ry0*Math.cos(axis));
-    const outerRadius=Math.hypot(rx1*Math.sin(axis),ry1*Math.cos(axis));
-    return Math.asin(Math.min(.99,3.10/Math.min(innerRadius,outerRadius)));
+    const innerRadial=Math.hypot(rx0*Math.cos(axis),ry0*Math.sin(axis));
+    const outerRadial=Math.hypot(rx1*Math.cos(axis),ry1*Math.sin(axis));
+    const innerTransverse=rx0*ry0/innerRadial;
+    const outerTransverse=rx1*ry1/outerRadial;
+    return Math.asin(Math.min(.99,3.10/Math.min(innerTransverse,outerTransverse)));
   };
   const passageCuts=radialThroat?passageAxes.map(axis=>({
     axis,halfAngle:passageHalfAngleAt(axis)
