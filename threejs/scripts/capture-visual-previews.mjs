@@ -19,6 +19,7 @@ const captureGroups = {
   "quick": ["01-exterior-front", "92-inner-middle-vault-oblique", "93-middle-outer-vault-oblique"],
   "three-wall-plan": ["151-three-wall-plan"],
   "broken-side-closeup": ["152-broken-side-wall-closeup"],
+  "upper-deck": ["161-northern-upper-deck-rooms", "162-northern-room-one-floor", "163-northern-room-two-floor"],
   "reference-views": ["146-reference-exterior-overview", "147-reference-high-angle-detail",
     "148-reference-interior-oblique", "149-reference-southern-terminal",
     "150-reference-southern-terminal-side", "159-reference-northern-interior",
@@ -190,7 +191,9 @@ async function capture(page, name, description) {
   const viewportOnly = name.startsWith("146-reference-") || name.startsWith("147-reference-") ||
     name.startsWith("148-reference-") || name.startsWith("149-reference-") ||
     name.startsWith("150-reference-") || name.startsWith("159-reference-") ||
-    name.startsWith("160-reference-") || name === "151-three-wall-plan" ||
+    name.startsWith("160-reference-") || name.startsWith("161-northern-upper-deck-") ||
+    name.startsWith("162-northern-room-one-") || name.startsWith("163-northern-room-two-") ||
+    name === "151-three-wall-plan" ||
     name === "153-southern-inner-wall-remnants" || name === "154-southern-inner-wall-remnants-plan" ||
     name === "155-southern-interwall-ground-patches" || name === "156-southern-interwall-ground-patches-plan" ||
     /^(02-section-cut|03-section-oblique|36-south-interior-structure|39-south-structural-inspection|40-north-structure-only|41-south-structure-only|07-cavea-tiers|08-radial-vaults-circulation|09-seating-substructure-detail|12-reference14-annular-circulation|13-reference14-seating-load|14-reference12-northern-vomitorium-seating|15-secondary-vomitoria-seating-exit|16-secondary-vomitoria-gallery-junction|17-secondary-vomitorium-inward-stair|10-plan-reference20|11-elevation-reference20|19-top-cardinal-stairs-both-layers|20-top-cardinal-stairs-seating-only|21-top-cardinal-stairs-structure-only|22-top-cardinal-stairs-both-hidden|23-cardinal-east-stair-junction|24-cardinal-north-stair-junction|25-cardinal-west-stair-junction|26-cardinal-south-stair-junction|27-hypogeum-plan|42-top-ring-base-junctions-structure-only|28-hypogeum-side-section|29-hypogeum-oblique|30-arena-hypogeum-section|31-arena-interior-view|43-inner-wall-north-elevation|44-inner-wall-interior-oblique|45-inner-wall-plan|5[7-9]-middle-wall-[a-z-]+|6[0-7]-middle-wall-[a-z-]+|78-middle-wall-first-storey-plan|79-outer-middle-first-storey-web-junction|80-middle-wall-pier-foot-no-plinths|81-outer-middle-first-storey-entablature|130-second-storey-middle-wall-north-close|131-second-storey-pier-bearing-base|132-second-storey-corridor-paving|137-third-storey-middle-wall-north-close|138-third-storey-corridor-paving|139-third-storey-cross-vault-underpass|69-outer-middle-wall-junction|70-outer-middle-wall-passage|71-outer-middle-wall-oblique|72-middle-wall-pier-bases-north|73-middle-wall-pier-bases-east|74-middle-wall-pier-bases-south|75-middle-wall-pier-bases-west|76-middle-wall-pier-base-oblique|77-middle-wall-only-side|82-outer-wall-pier-bases-north|83-outer-wall-pier-base-oblique|84-outer-wall-pier-base-ground-closeup|85-outer-wall-full-pier-plinth-front|86-outer-wall-pier-plinth-side-junction|87-outer-wall-pier-base-oblique-junction|88-three-ring-radial-vault-junction|89-annular-radial-circulation-plan|90-inner-middle-radial-vault-cutaway|91-middle-outer-radial-vault-cutaway|92-inner-middle-vault-oblique|93-middle-outer-vault-oblique|94-radial-vault-webs-only|95-radial-supports-only|96-three-ring-structural-overlay|97-inner-middle-radial-stair-section|98-middle-outer-radial-stair-section|99-three-ring-radial-circulation-plan|100-middle-outer-cross-vault-isolated|101-middle-outer-cross-vault-integrated|102-middle-outer-cross-vault-plan|103-middle-outer-cross-vault-oblique|104-middle-wall-open-annular-corridors|105-small-vomitorium-vault-west-north|106-small-vomitorium-vault-west-south|107-small-vomitorium-east-underside|108-small-vomitorium-west-underside|109-small-vomitorium-east-integrated-underside|110-small-vomitorium-west-integrated-underside|111-small-vomitorium-east-end-on-underside|112-small-vomitorium-west-end-on-underside|113-small-vomitorium-east-top|114-small-vomitorium-west-top|115-small-vomitorium-east-side|116-small-vomitorium-west-side|117-first-storey-cross-vaults-plan|118-inner-middle-cross-vault-oblique|119-middle-outer-cross-vault-oblique|120-cross-vaults-integrated-oblique|133-second-storey-cross-vaults-plan|135-second-storey-inner-middle-vault-underpass|136-second-storey-middle-outer-vault-underpass|142-north-terminal-east-bearing|143-north-terminal-west-bearing|144-south-terminal-east-ruin|145-south-terminal-west-ruin|140-southern-terminal-triangle-isolated|141-southern-terminal-triangle-integrated)$/.test(name);
@@ -3250,6 +3253,79 @@ try {
     await desktop.waitForTimeout(450);
     await capture(desktop, "152-broken-side-wall-closeup",
       "180-degree rotated overhead close-up of the broken southern side wall, showing the inner, middle and outer wall systems only");
+  }
+
+  if (requestedGroups.includes("upper-deck")) {
+    // The two upper rooms are siblings of the outer façade under architecture.
+    const prepareUpperDeck = () => {
+      const v = window.__colosseumVisualCapture;
+      const rooms = v.architecture.children.filter(child =>
+        child.name.startsWith("Northern upper deck | Room "));
+      if (rooms.length !== 2) throw new Error(`Expected two upper-deck rooms; found ${rooms.length}`);
+      v.architecture.visible = true;
+      for (const child of v.architecture.children) child.visible = rooms.includes(child);
+      v.innerWall.visible = false;
+      v.seating.visible = false;
+      v.structural.visible = false;
+      if (v.arena) v.arena.visible = false;
+      if (v.groundMesh) v.groundMesh.visible = false;
+      if (v.podium) v.podium.visible = false;
+      if (v.hypogeum) v.hypogeum.visible = false;
+      v.controls.enabled = false;
+      v.renderer.shadowMap.enabled = true;
+      v.renderer.toneMappingExposure = 1.35;
+      v.camera.up.set(0, 1, 0);
+      v.camera.fov = 38;
+      v.camera.far = 1400;
+      v.controls.target.set(0, 34, 58);
+      v.camera.position.set(0, 58, 8);
+      v.controls.update();
+      v.camera.lookAt(0, 34, 58);
+      v.camera.updateProjectionMatrix();
+      v.controls.dispatchEvent({ type: "change" });
+    };
+    await desktop.evaluate(prepareUpperDeck);
+    await desktop.waitForTimeout(450);
+    await capture(desktop, "161-northern-upper-deck-rooms",
+      "Oblique arena-side inspection of both northern upper-deck rooms, openings, masonry and shared floor/roof relationship");
+
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      const roomOne = v.architecture.children.find(child => child.name.startsWith("Northern upper deck | Room 1 |"));
+      const roomTwo = v.architecture.children.find(child => child.name.startsWith("Northern upper deck | Room 2 |"));
+      if (!roomOne || !roomTwo) throw new Error("Northern upper-deck room groups are missing");
+      roomTwo.visible = false;
+      v.camera.up.set(0, 0, -1);
+      v.camera.fov = 30;
+      v.camera.position.set(0, 112, 58);
+      v.controls.target.set(0, 31, 58);
+      v.controls.update();
+      v.camera.lookAt(0, 31, 58);
+      v.camera.updateProjectionMatrix();
+      v.controls.dispatchEvent({ type: "change" });
+    });
+    await desktop.waitForTimeout(450);
+    await capture(desktop, "162-northern-room-one-floor",
+      "High-angle isolated inspection of Room 1's thirteen-bay floor finish, slab perimeter and arched enclosure");
+
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      const roomOne = v.architecture.children.find(child => child.name.startsWith("Northern upper deck | Room 1 |"));
+      const roomTwo = v.architecture.children.find(child => child.name.startsWith("Northern upper deck | Room 2 |"));
+      roomOne.visible = false;
+      roomTwo.visible = true;
+      v.camera.up.set(0, 0, -1);
+      v.camera.fov = 28;
+      v.camera.position.set(0, 112, 58);
+      v.controls.target.set(0, 40, 58);
+      v.controls.update();
+      v.camera.lookAt(0, 40, 58);
+      v.camera.updateProjectionMatrix();
+      v.controls.dispatchEvent({ type: "change" });
+    });
+    await desktop.waitForTimeout(450);
+    await capture(desktop, "163-northern-room-two-floor",
+      "High-angle isolated inspection of Room 2's seven-bay floor/roof surface, wall joints and arched end entrances");
   }
 
   const topologyAudit = await desktop.evaluate(() => {
