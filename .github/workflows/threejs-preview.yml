@@ -68,6 +68,10 @@ jobs:
                 echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
                 echo "Shared wall-foundation push: run reference views plus all three wall inspections."
               fi
+            elif grep -Eq "^threejs/src/northern-room-(one|two)\\.js$" <<< "$changed"; then
+              echo "capture_groups=reference-views,upper-deck" >> "$GITHUB_OUTPUT"
+              echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
+              echo "Northern upper-deck geometry push: run reference views plus focused upper-deck inspection."
             elif grep -Eq "^(threejs/scripts/capture-visual-previews.mjs|\\.github/workflows/threejs-preview\\.yml)$" <<< "$changed"; then
               echo "capture_groups=reference-views,interwall-remnants,three-wall-plan,broken-side-closeup,upper-deck" >> "$GITHUB_OUTPUT"
               echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
