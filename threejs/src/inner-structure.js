@@ -314,11 +314,15 @@ function buildArcadeStory(group,level,offsetY,mats){
   const centralBearingOpenSector=(level===2&&offsetY<.01)||ring3LevelOneBase?null:openSector;
   const centralBearingOuterRx=ring3LevelOneBase?INNER_WALL_INNER_RX:rx+BEARING+1.55;
   const centralBearingOuterRy=ring3LevelOneBase?INNER_WALL_INNER_RY:ry+BEARING+1.55;
+  // Ring Wall 3 has three stacked base courses (Levels 1–3). Keep their
+  // finish consistently pure white without recolouring the surrounding walls.
+  const ringWall3BaseMaterial=mats.pale.clone();
+  ringWall3BaseMaterial.color.setHex(0xffffff);
   annularFloor(group,ring3LevelOneBase
-    ? "Ring Wall 3 | level 1 pale base to inner-wall inner face"
-    : `Ambulacrum L${level} | central annular bearing floor`,
+    ? "Ring Wall 3 | level 1 pure-white base to inner-wall inner face"
+    : `Ring Wall ${level} | level base | central annular bearing floor`,
     rx+BEARING-1.55,ry+BEARING-1.55,centralBearingOuterRx,centralBearingOuterRy,
-    floorTop,1.06,ring3LevelOneBase?mats.pale:mats.tufa,Math.max(640,BAYS*8),false,centralBearingOpenSector);
+    floorTop,1.06,level===3?ringWall3BaseMaterial:mats.tufa,Math.max(640,BAYS*8),false,centralBearingOpenSector);
   // The radial vomitoria rise with the cavea. Set each annular walking
   // surface from the same radial/elevation profile so the corridor junction
   // meets the radial passage at its actual height rather than the lower
@@ -557,11 +561,10 @@ function buildVaultTier(group,tier,mats){
   // Previously only the outer edge had one, leaving the inner radial-vault
   // springing without a receiving ring. The course overlaps the web shell by
   // design so the load path closes into both annular walls.
-  // Keep the ring bases above the seating distinctly ivory-white, with the
-  // existing pale limestone map supplying restrained natural stone variation.
-  // This finish is isolated to the two annular springing courses in each tier.
+  // Ring Wall 1 and Ring Wall 2 bases: pure white, isolated from the
+  // seating rows and from the surrounding radial-vault masonry.
   const seatingRingBaseMaterial = mats.pale.clone();
-  seatingRingBaseMaterial.color.setHex(0xe5e3da);
+  seatingRingBaseMaterial.color.setHex(0xffffff);
   annularFloor(group,`Radial vault T${tier} | inner annular springing course`,
     rx0-1.1,ry0-1.1,rx0+1.1,ry0+1.1,galleryDatum-.34,.74,seatingRingBaseMaterial,640,true,SOUTHERN_COLLAPSE);
   annularFloor(group,`Radial vault T${tier} | outer annular springing course`,
