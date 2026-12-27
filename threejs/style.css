@@ -297,3 +297,140 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #fff;
   .orientation-compass{right:12px;bottom:max(8px,env(safe-area-inset-bottom));width:60px;height:60px}
   .compass-face{width:60px;height:60px;flex-basis:60px}
 }
+
+
+/* Liquid-glass dock refinement: CSS-only refraction cues, bevels and soft specular light.
+   Keep the existing 60px dock geometry and avoid a second GPU rendering surface. */
+.bottom-dock{
+  gap:9px;
+  filter:drop-shadow(0 12px 24px rgba(5,14,19,.18));
+}
+.bottom-dock .model-status,
+.bottom-dock .layer-controls,
+.bottom-dock .world-time{
+  position:relative;
+  isolation:isolate;
+  border:1px solid rgba(239,248,251,.3);
+  background:
+    radial-gradient(120% 160% at 8% -30%,rgba(255,255,255,.34),transparent 52%),
+    radial-gradient(100% 140% at 100% 120%,rgba(143,184,200,.17),transparent 58%),
+    linear-gradient(155deg,rgba(232,244,248,.2),rgba(190,215,224,.095) 46%,rgba(34,57,68,.28));
+  -webkit-backdrop-filter:blur(28px) saturate(190%);
+  backdrop-filter:blur(28px) saturate(190%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.38),
+    inset 0 -1px 0 rgba(255,255,255,.075),
+    0 5px 18px rgba(4,15,21,.13);
+}
+.bottom-dock .model-status:before,
+.bottom-dock .layer-controls:before,
+.bottom-dock .world-time:before{
+  content:"";
+  position:absolute;inset:1px;
+  border-radius:inherit;
+  border-top:1px solid rgba(255,255,255,.23);
+  background:linear-gradient(180deg,rgba(255,255,255,.075),transparent 42%);
+  pointer-events:none;z-index:0;
+}
+.bottom-dock .model-status,
+.bottom-dock .layer-controls,
+.bottom-dock .world-time{border-radius:20px}
+.bottom-dock .model-status{
+  color:rgba(247,251,252,.92);
+  font-size:9px;letter-spacing:.025em;
+  text-shadow:0 1px 5px rgba(7,19,25,.28);
+}
+.bottom-dock .layer-controls{
+  padding:0 10px;
+  gap:6px;
+  overflow-x:auto;
+}
+.bottom-dock .layer-controls button{
+  position:relative;z-index:1;
+  min-height:36px;
+  padding:0 13px;
+  border:1px solid rgba(242,249,251,.18);
+  border-radius:12px;
+  background:linear-gradient(180deg,rgba(255,255,255,.105),rgba(255,255,255,.035));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.17),0 1px 3px rgba(5,16,22,.08);
+  color:rgba(247,250,251,.86);
+  font-size:9px;font-weight:700;letter-spacing:.012em;
+  transition:background .2s ease,border-color .2s ease,box-shadow .2s ease,transform .2s ease;
+}
+.bottom-dock .layer-controls button:hover{
+  transform:translateY(-1px);
+  border-color:rgba(255,255,255,.43);
+  background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(221,239,245,.09));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 3px 9px rgba(5,16,22,.14);
+}
+.bottom-dock .layer-controls button[aria-pressed=true]{
+  border-color:rgba(218,239,247,.55);
+  background:
+    radial-gradient(120% 130% at 50% 0%,rgba(255,255,255,.3),transparent 72%),
+    linear-gradient(180deg,rgba(174,211,225,.28),rgba(115,161,180,.16));
+  color:#fff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(255,255,255,.08),0 2px 8px rgba(4,18,25,.12);
+}
+.bottom-dock .control-divider{
+  background:linear-gradient(180deg,transparent,rgba(255,255,255,.38),transparent);
+  height:25px;margin:0 4px;
+}
+.bottom-dock .world-time{
+  gap:12px;padding:0 11px 0 15px;
+}
+.world-time .time-readout span{
+  color:rgba(237,246,249,.72);
+  font-size:7px;letter-spacing:.14em;
+}
+.world-time .time-readout strong{
+  color:#fff;
+  text-shadow:0 1px 6px rgba(4,14,20,.22);
+}
+.world-time #day-time{
+  height:3px;
+  background:linear-gradient(90deg,rgba(178,211,222,.82),rgba(245,239,220,.95) 52%,rgba(137,170,190,.86));
+  box-shadow:0 1px 3px rgba(4,14,20,.2);
+}
+#day-time::-webkit-slider-thumb{
+  width:13px;height:13px;
+  border:2px solid rgba(255,255,255,.98);
+  background:linear-gradient(145deg,#f7f5ed,#a9c8d5);
+  box-shadow:0 1px 7px rgba(4,14,20,.42),0 0 0 3px rgba(228,243,248,.12);
+}
+#day-time::-moz-range-thumb{
+  width:10px;height:10px;
+  border:2px solid rgba(255,255,255,.98);
+  background:linear-gradient(145deg,#f7f5ed,#a9c8d5);
+  box-shadow:0 1px 7px rgba(4,14,20,.42),0 0 0 3px rgba(228,243,248,.12);
+}
+.world-time .playback-button{
+  position:relative;z-index:1;
+  width:36px;height:36px;min-height:36px;flex-basis:36px;
+  border:1px solid rgba(255,255,255,.48);
+  border-radius:13px;
+  background:
+    radial-gradient(100% 100% at 30% 0%,rgba(255,255,255,.4),transparent 72%),
+    linear-gradient(145deg,rgba(225,241,247,.26),rgba(138,180,197,.12));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.46),0 2px 8px rgba(4,15,21,.18);
+}
+.world-time .playback-button:hover{
+  transform:translateY(-1px) scale(1.035);
+  background:linear-gradient(145deg,rgba(255,255,255,.42),rgba(166,207,222,.22));
+}
+.world-time .playback-button svg{width:15px;height:15px}
+@media(max-width:900px){
+  .bottom-dock{gap:6px}
+  .bottom-dock .layer-controls{gap:4px;padding:0 7px}
+  .bottom-dock .layer-controls button{padding:0 10px;font-size:8px}
+  .bottom-dock .world-time{gap:8px}
+}
+@media(max-width:620px){
+  .bottom-dock{gap:5px}
+  .bottom-dock .layer-controls{border-radius:17px}
+  .bottom-dock .layer-controls button{min-height:34px;padding:0 9px;border-radius:10px;font-size:8px}
+  .bottom-dock .world-time{border-radius:17px}
+  .bottom-dock .world-time .playback-button{border-radius:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  .bottom-dock .layer-controls button,.world-time .playback-button{transition:none}
+}
