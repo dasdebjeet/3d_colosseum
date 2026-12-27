@@ -186,10 +186,18 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(1100,48,24),new THREE.Shader
   // Fixed angular discs: moon is 2x its former diameter; sun is 4x the moon.
   // Angular bounds keep both discs independent of camera zoom.
   float sunDot=dot(d,normalize(uSunDirection));
-  float solarDisc=smoothstep(cos(0.0437),cos(0.0391),sunDot)*uSunGlow;
+  // Use angular distance on the unit sky sphere and a narrow derivative-
+  // aware antialias band. This produces true circular silhouettes at every
+  // camera angle/resolution instead of faceted polygon-like disc edges.
+  float sunAngle=acos(clamp(dot(d,normalize(uSunDirection)),-1.0,1.0));
+  float sunRadius=0.0437;
+  float sunEdge=max(fwidth(sunAngle)*1.35,0.00018);
+  float solarDisc=(1.0-smoothstep(sunRadius-sunEdge,sunRadius+sunEdge,sunAngle))*uSunGlow;
   c=mix(c,uSunColor,solarDisc);
-  float moonDot=dot(d,normalize(uMoonDirection));
-  float lunarDisc=smoothstep(cos(0.01094),cos(0.00977),moonDot)*uMoonOpacity;
+  float moonAngle=acos(clamp(dot(d,normalize(uMoonDirection)),-1.0,1.0));
+  float moonRadius=0.01094;
+  float moonEdge=max(fwidth(moonAngle)*1.5,0.00012);
+  float lunarDisc=(1.0-smoothstep(moonRadius-moonEdge,moonRadius+moonEdge,moonAngle))*uMoonOpacity;
   c=mix(c,vec3(.88,.91,.94),lunarDisc);
   gl_FragColor=vec4(c,1.0);\n  #include <tonemapping_fragment>
   #include <colorspace_fragment>}`,
