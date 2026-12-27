@@ -1,6 +1,6 @@
 {
   "url": "http://127.0.0.1:4173/?visual-capture=1",
-  "capturedAt": "2026-12-27T22:50:06.835Z",
+  "capturedAt": "2026-12-27T23:06:51.062Z",
   "screenshots": [
     {
       "file": "146-reference-exterior-overview.png",
@@ -35,36 +35,6 @@
     {
       "file": "150-reference-southern-terminal-side.png",
       "description": "Reference view 5: close side elevation isolating the middle and outer walls at the southern terminal",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "155-southern-interwall-ground-patches-west.png",
-      "description": "Oblique close-up of the western southern terminal, showing both inter-wall ground masonry patches against the surviving wall footings",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "156-southern-interwall-ground-patches-west-plan.png",
-      "description": "Overhead close-up of the western southern terminal, showing the connected inner-to-middle and middle-to-outer ground masonry patches",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "157-southern-interwall-ground-patches-east.png",
-      "description": "Oblique close-up of the eastern southern terminal, showing both inter-wall ground masonry patches against the surviving wall footings",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "158-southern-interwall-ground-patches-east-plan.png",
-      "description": "Overhead close-up of the eastern southern terminal, showing the connected inner-to-middle and middle-to-outer ground masonry patches",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "151-three-wall-plan.png",
-      "description": "Directly overhead plan showing only the inner, middle and outer wall systems; all ground, seating, arena and radial structure hidden",
-      "status": "Colosseum model ready"
-    },
-    {
-      "file": "152-broken-side-wall-closeup.png",
-      "description": "180-degree rotated overhead close-up of the broken southern side wall, showing the inner, middle and outer wall systems only",
       "status": "Colosseum model ready"
     },
     {
@@ -3737,61 +3707,13 @@
       "root": "seating",
       "totals": {
         "meshes": 228,
-        "triangles": 137156,
-        "degenerateTriangles": 48,
+        "triangles": 136196,
+        "degenerateTriangles": 0,
         "boundaryEdges": 1080,
         "nonManifoldEdges": 0
       },
-      "flaggedMeshCount": 24,
+      "flaggedMeshCount": 18,
       "findings": [
-        {
-          "name": "Primary radial stair | lane 1 | left continuous stepped retaining wall | register 1",
-          "triangles": 52,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 0,
-          "indexed": false
-        },
-        {
-          "name": "Primary radial stair | lane 1 | right continuous stepped retaining wall | register 1",
-          "triangles": 52,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 0,
-          "indexed": false
-        },
-        {
-          "name": "Primary radial stair | lane 2 | left continuous stepped retaining wall | register 1",
-          "triangles": 52,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 0,
-          "indexed": false
-        },
-        {
-          "name": "Primary radial stair | lane 2 | right continuous stepped retaining wall | register 1",
-          "triangles": 52,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 0,
-          "indexed": false
-        },
-        {
-          "name": "Primary radial stair | lane 3 | left continuous stepped retaining wall | register 1",
-          "triangles": 52,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 0,
-          "indexed": false
-        },
-        {
-          "name": "Primary radial stair | lane 3 | right continuous stepped retaining wall | register 1",
-          "triangles": 52,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 0,
-          "indexed": false
-        },
         {
           "name": "Cavea | small vomitoria doorway 1 | register 1 | continuous barrel-vault roof",
           "triangles": 1968,
@@ -3941,13 +3863,9 @@
   ],
   "errors": [],
   "requestedGroups": [
-    "reference-views",
-    "interwall-remnants",
-    "three-wall-plan",
-    "broken-side-closeup",
-    "upper-deck"
+    "reference-views"
   ],
-  "expectedScreenshots": 18,
+  "expectedScreenshots": 12,
   "capture_complete": true,
   "visual_acceptance": "manual screenshot inspection required"
 }
