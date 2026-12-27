@@ -37,28 +37,18 @@
     </nav>
     <section class="world-time glass-panel" aria-label="World time controls">
       <div class="time-heading">
+        <span class="time-emblem" aria-hidden="true">✧</span>
         <div class="time-readout"><span>TEMPVS · WORLD CLOCK</span><strong id="day-time-label">Morning · 08:30</strong></div>
+        <button id="toggle-time-playback" class="playback-button" type="button" aria-pressed="false" aria-label="Play time of day" title="Play time of day">
+          <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.8v12.4a.8.8 0 0 0 1.2.7l9.2-6.2a.85.85 0 0 0 0-1.4L9.2 5.1A.8.8 0 0 0 8 5.8Z"/></svg>
+          <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z"/></svg>
+        </button>
       </div>
       <input id="day-time" type="range" min="0" max="1439" step="5" value="510" aria-label="World time">
       <div class="time-ends"><span>00:00</span><span>24:00</span></div>
-      <button id="toggle-time-playback" class="playback-button" type="button" aria-pressed="false" aria-label="Play time of day" title="Play time of day">
-        <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.8v12.4a.8.8 0 0 0 1.2.7l9.2-6.2a.85.85 0 0 0 0-1.4L9.2 5.1A.8.8 0 0 0 8 5.8Z"/></svg>
-        <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z"/></svg>
-      </button>
     </section>
     <div id="model-status" class="model-status" role="status">Initialising renderer</div>
     </div>
-    <aside id="orientation-compass" class="orientation-compass" aria-label="Orientation compass: north, east, south and west">
-      <span class="compass-cardinal compass-north">N</span>
-      <span class="compass-cardinal compass-east">E</span>
-      <span class="compass-cardinal compass-south">S</span>
-      <span class="compass-cardinal compass-west">W</span>
-      <svg class="compass-needle" viewBox="0 0 48 48" aria-hidden="true">
-        <path class="needle-north" d="M24 5 29 24 24 21 19 24Z"/>
-        <path class="needle-south" d="M24 43 19 24 24 27 29 24Z"/>
-        <circle cx="24" cy="24" r="3.2"/>
-      </svg>
-    </aside>
   </main>
   <script type="module" src="./src/main.js"></script>
 </body>
