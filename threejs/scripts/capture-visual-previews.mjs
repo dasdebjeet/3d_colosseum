@@ -3327,6 +3327,7 @@ try {
     url: baseURL,
     capturedAt: new Date().toISOString(),
     screenshots: results,
+    topologyAudit,
     errors,
     requestedGroups,
     expectedScreenshots: fullCapture ? 54 : expectedCaptureNames.length,
