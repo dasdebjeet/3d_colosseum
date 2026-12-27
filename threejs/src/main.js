@@ -44,16 +44,24 @@ let activeTheme = "dark";
 
 const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 1400);
 camera.position.set(0, 180, -440);
-const isMobileViewport = window.innerWidth < 700;
-const idlePixelRatio = isMobileViewport
-  ? Math.min(window.devicePixelRatio || 1, 1.0)
-  : Math.min(window.devicePixelRatio || 1, 1.8);
+const hasCoarsePointer = window.matchMedia?.("(pointer: coarse)")?.matches ||
+  (navigator.maxTouchPoints || 0) > 0;
+const isPhoneViewport = (width = window.innerWidth, height = window.innerHeight) =>
+  width < 700 || (hasCoarsePointer && Math.min(width, height) < 600);
+const isTabletViewport = (width = window.innerWidth) =>
+  hasCoarsePointer && width <= 1100;
+const isMobileViewport = isPhoneViewport();
+const isTabletViewportAtLoad = !isMobileViewport && isTabletViewport();
+const idlePixelRatio = Math.min(
+  window.devicePixelRatio || 1,
+  isMobileViewport ? 1.0 : isTabletViewportAtLoad ? 1.6 : 1.8
+);
 // Keep the same framebuffer resolution throughout camera movement. Changing
 // pixel ratio mid-gesture caused visible softness and a drawing-buffer resize
 // exactly while OrbitControls was processing pointer input.
-// Mobile GPUs pay a significant multisample cost on this dense architectural
-// scene. At phone pixel densities, a 1x framebuffer remains crisp while
-// avoiding the extra antialiasing pass; desktop and capture quality are unchanged.
+// Phones use a 1x framebuffer and disable multisampling; touch tablets retain
+// antialiasing with a modest 1.6x cap. Desktop and deterministic capture quality
+// remain unchanged, including after portrait/landscape orientation changes.
 const renderer = new THREE.WebGLRenderer({
   antialias: !visualCapture && !isMobileViewport,
   powerPreference: "high-performance",
@@ -63,10 +71,10 @@ renderer.localClippingEnabled = true;
 renderer.setPixelRatio(visualCapture ? 1 : idlePixelRatio);
 renderer.shadowMap.enabled = !quickCapture;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-// The architectural scene and sun are static during normal interaction.
-// Cache the directional shadow map while orbiting; invalidate it only when a
-// UI action changes scene visibility or section clipping. Automated visual
-// captures retain Three.js' default per-render shadow updates.
+// Directional shadows are calculated in light space, so camera-only movement
+// cannot change them. Cache the map during orbit/auto-rotation and invalidate
+// it only when sunlight or scene visibility changes. Visual captures retain
+// Three.js' default per-render shadow updates.
 if (!visualCapture) {
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
@@ -87,20 +95,9 @@ function updateCompassHeading() {
   const degrees = (Math.round((heading + 360) % 360) + 360) % 360;
   document.querySelector("#orientation-compass")?.setAttribute("aria-label", `Camera heading ${degrees} degrees; arrow shows viewing direction`);
 }
-let lastCameraShadowRefresh = 0;
-function refreshShadowsForCameraMotion(timestamp = performance.now()) {
-  if (visualCapture || !renderer.shadowMap.enabled) return;
-  // Re-render the cached directional shadow map at up to 30 Hz while the
-  // camera moves. Throttling avoids paying for a full shadow pass every frame.
-  if (timestamp - lastCameraShadowRefresh >= 1000 / 30) {
-    renderer.shadowMap.needsUpdate = true;
-    lastCameraShadowRefresh = timestamp;
-  }
-}
-controls.addEventListener("change", () => {
-  updateCompassHeading();
-  refreshShadowsForCameraMotion();
-});
+// Camera motion updates only the compass; the directional shadow map is
+// unchanged because neither the sun nor the scene geometry moved.
+controls.addEventListener("change", updateCompassHeading);
 controls.target.set(0, 18, 0);
 updateCompassHeading();
 
@@ -139,7 +136,6 @@ function rotateCameraToCardinal(direction) {
     );
     camera.lookAt(controls.target);
     updateCompassHeading();
-    refreshShadowsForCameraMotion(now);
     // This compass handler is outside initializeScene(), where the
     // demand-render requestRender() helper is scoped. Render this animation
     // frame directly so every camera step is visible without a missing symbol.
@@ -159,8 +155,7 @@ function rotateCameraToCardinal(direction) {
       controls.enableDamping = compassControlsState?.damping ?? true;
       compassControlsState = null;
       updateCompassHeading();
-      refreshShadowsForCameraMotion(now);
-      renderer.render(scene, camera);
+        renderer.render(scene, camera);
     }
   }
   compassTurnFrame = requestAnimationFrame(animateCompassTurn);
@@ -1746,11 +1741,13 @@ function resize(){
   const w=viewport.clientWidth,h=viewport.clientHeight;
   if(!w||!h)return;
   camera.aspect=w/h;
-  camera.fov=w<700?52:42;
+  const phoneViewport = isPhoneViewport(w, h);
+  const tabletViewport = !phoneViewport && isTabletViewport(w);
+  camera.fov=phoneViewport?52:42;
   camera.updateProjectionMatrix();
   const pixelRatio = visualCapture
     ? 1
-    : Math.min(window.devicePixelRatio || 1, w < 700 ? 1.0 : 1.8);
+    : Math.min(window.devicePixelRatio || 1, phoneViewport ? 1.0 : tabletViewport ? 1.6 : 1.8);
   if (renderer.getPixelRatio() !== pixelRatio) renderer.setPixelRatio(pixelRatio);
   renderer.setSize(w,h,false);
   requestRender();
