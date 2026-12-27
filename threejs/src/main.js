@@ -1243,8 +1243,8 @@ scene.traverse(object => {
 // Dark remains the default; white mode uses a cool neutral studio background and
 // lighter stone values so the architecture stays legible on phone screens.
 const themePalettes = {
-  dark: { background:"#282c2b", ground:0x625039, travertine:0xb89a6b, pale:0xd0b68a, tufa:0x766653, concrete:0x655744, brick:0x98583c, wood:0x65452b, sand:0xd0b68a, dark:0x30271d },
-  light:{ background:"#e8edf1", ground:0xc9c4b9, travertine:0xc9b38e, pale:0xe2d2b5, tufa:0x93816a, concrete:0x8d806e, brick:0xb9785a, wood:0x896746, sand:0xe2d2b5, dark:0x62584d }
+  dark: { background:"#aebbc1", ground:0x625039, travertine:0xb89a6b, pale:0xd0b68a, tufa:0x766653, concrete:0x655744, brick:0x98583c, wood:0x65452b, sand:0xd0b68a, dark:0x30271d },
+  light:{ background:"#e3e8e9", ground:0xc9c4b9, travertine:0xc9b38e, pale:0xe2d2b5, tufa:0x93816a, concrete:0x8d806e, brick:0xb9785a, wood:0x896746, sand:0xe2d2b5, dark:0x62584d }
 };
 // Many architectural builders create their own material instances from the
 // shared palette. Keep their original colours so both themes can be switched
