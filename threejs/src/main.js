@@ -1306,21 +1306,43 @@ const formatClock=n=>{const wholeMinutes=Math.floor(n);return String(Math.floor(
 function applyTimeOfDay(minutes,refreshShadows=true){
   const minuteOfDay=((minutes%1440)+1440)%1440,hour=minuteOfDay/60;
   const day=THREE.MathUtils.clamp(Math.sin((hour-6)/12*Math.PI),0,1),night=1-day;
-  const twilight=Math.max(Math.exp(-Math.pow((hour-6.25)/1.65,2)),Math.exp(-Math.pow((hour-17.75)/1.65,2)));
+  const sunriseGlow=Math.exp(-Math.pow((hour-6.65)/1.35,2));
+  const sunsetGlow=Math.exp(-Math.pow((hour-17.15)/1.55,2));
+  const twilight=Math.max(sunriseGlow,sunsetGlow);
+  // A broad, continuous golden-hour envelope keeps the warm light gradual
+  // instead of switching colour abruptly at a clock-time boundary.
+  const goldenHour=Math.max(
+    THREE.MathUtils.smoothstep(hour,15.0,16.4)*(1-THREE.MathUtils.smoothstep(hour,18.0,19.15)),
+    THREE.MathUtils.smoothstep(hour,5.0,6.15)*(1-THREE.MathUtils.smoothstep(hour,7.35,8.5))
+  );
   const angle=(hour-6)/12*Math.PI,pos=new THREE.Vector3(Math.cos(angle)*260,Math.sin(angle)*270,90);
   sun.position.copy(pos);
   moon.position.copy(pos).negate();
   const moonDirection = pos.clone().negate().normalize();
-  const sunColor=new THREE.Color(0xfffaf2).lerp(new THREE.Color(0xffd0ad),twilight*.34);
-  if(hour>15&&hour<20)sunColor.lerp(new THREE.Color(0xffc5a2),THREE.MathUtils.smoothstep(hour,15,19)*.16);
-  sun.color.copy(sunColor);sun.intensity=2.15*Math.pow(day,.72)+.20*twilight;
-  daylight.intensity=.42+day*1.18;
-  daylight.color.set(0xffffff).lerp(new THREE.Color(0x9db8e0),night*.62);
-  daylight.groundColor.set(0x858b8e).lerp(new THREE.Color(0x46505d),night*.72);
-  fill.color.set(0xeaf0f3).lerp(new THREE.Color(0x9aaccd),night);fill.intensity=.18+day*.22;
+  const sunColor=new THREE.Color(0xfffaf2)
+    .lerp(new THREE.Color(0xffd0ad),twilight*.42)
+    .lerp(new THREE.Color(0xffad59),goldenHour*.72);
+  sun.color.copy(sunColor);
+  sun.intensity=2.15*Math.pow(day,.72)+.20*twilight;
+  daylight.intensity=.42+day*1.18-goldenHour*.22;
+  daylight.color.set(0xffffff)
+    .lerp(new THREE.Color(0x9db8e0),night*.62)
+    .lerp(new THREE.Color(0xffd4a1),goldenHour*.38);
+  daylight.groundColor.set(0x858b8e)
+    .lerp(new THREE.Color(0x46505d),night*.72)
+    .lerp(new THREE.Color(0xb98d69),goldenHour*.30);
+  fill.color.set(0xeaf0f3).lerp(new THREE.Color(0x9aaccd),night)
+    .lerp(new THREE.Color(0xffc98c),goldenHour*.42);
+  fill.intensity=.18+day*.22;
   moon.intensity=.34*Math.pow(night,1.4);
-  const zenith=new THREE.Color(0x66869a).lerp(new THREE.Color(0x081326),night*.94).lerp(new THREE.Color(0x596b7a),twilight*.55);
-  const horizon=new THREE.Color(0xc5ced0).lerp(new THREE.Color(0x26364b),night*.86).lerp(new THREE.Color(0xd8b7a3),twilight*.42);
+  const zenith=new THREE.Color(0x66869a)
+    .lerp(new THREE.Color(0x081326),night*.94)
+    .lerp(new THREE.Color(0x596b7a),twilight*.55)
+    .lerp(new THREE.Color(0x9a806d),goldenHour*.28);
+  const horizon=new THREE.Color(0xc5ced0)
+    .lerp(new THREE.Color(0x26364b),night*.86)
+    .lerp(new THREE.Color(0xd8b7a3),twilight*.42)
+    .lerp(new THREE.Color(0xf2b77f),goldenHour*.66);
   skyUniforms.uZenith.value.copy(zenith);skyUniforms.uHorizon.value.copy(horizon);
   skyUniforms.uSunDirection.value.copy(pos).normalize();
   skyUniforms.uMoonDirection.value.copy(moonDirection);
@@ -1350,7 +1372,7 @@ function timePlaybackTick(timestamp){
   const elapsed=Math.min((timestamp-lastPlaybackTimestamp)/1000,.1);
   lastPlaybackTimestamp=timestamp;
   playbackMinutes=(playbackMinutes+elapsed*12)%1440; // Continuous twelve-minute-per-second simulation.
-  const refreshShadows=timestamp-lastShadowRefresh>=200;
+  const refreshShadows=timestamp-lastShadowRefresh>=100;
   if(refreshShadows)lastShadowRefresh=timestamp;
   applyTimeOfDay(playbackMinutes,refreshShadows);
   timePlaybackFrame=requestAnimationFrame(timePlaybackTick);
