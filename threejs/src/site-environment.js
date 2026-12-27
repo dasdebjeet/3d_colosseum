@@ -142,92 +142,7 @@ export function buildColosseumSetting(parent, materials, receivingDatum) {
   slabs.receiveShadow = true;
   site.add(slabs);
 
-  // Fine lawn grass: each instance is a compact carpet of many narrow, tapered,
-  // paper-thin blades. Their bases are distributed across the tuft so adjacent
-  // instances overlap visually instead of reading as separate broad leaf clumps.
-  const grassBladeGeometry = new THREE.BufferGeometry();
-  const grassVertices = [];
-  const bladeCount = 130;
-  for (let blade = 0; blade < bladeCount; blade += 1) {
-    const angle = blade * 2.399963229728653 + (blade % 7) * 0.017;
-    // Golden-angle distribution fills the tuft footprint evenly, avoiding a
-    // visible hollow centre or spoke-like clumps at close inspection.
-    const baseRadius = 0.34 * Math.sqrt((blade + 0.5) / bladeCount);
-    const baseX = Math.cos(angle) * baseRadius;
-    const baseZ = Math.sin(angle) * baseRadius;
-    const sideX = -Math.sin(angle) * 0.0045;
-    const sideZ = Math.cos(angle) * 0.0045;
-    const lean = 0.025 + (blade % 9) * 0.006;
-    const height = 0.34 + (blade % 11) * 0.035;
-    const tipX = baseX + Math.cos(angle + 0.34) * lean;
-    const tipZ = baseZ + Math.sin(angle + 0.34) * lean;
-    grassVertices.push(
-      baseX - sideX, 0, baseZ - sideZ,
-      baseX + sideX, 0, baseZ + sideZ,
-      tipX, height, tipZ
-    );
-  }
-  grassBladeGeometry.setAttribute("position", new THREE.Float32BufferAttribute(grassVertices, 3));
-  grassBladeGeometry.computeVertexNormals();
-  const grassMaterial = new THREE.MeshStandardMaterial({
-    color: 0xffffff,
-    roughness: 0.92,
-    metalness: 0,
-    side: THREE.DoubleSide
-  });
-  const grassCount = 520000;
-  const grass = new THREE.InstancedMesh(grassBladeGeometry, grassMaterial, grassCount);
-  grass.name = "Site | dense natural green grass beyond the monument apron";
-  grass.frustumCulled = true;
-  grass.castShadow = false;
-  grass.receiveShadow = false;
-  let randomSeed = 0x51a7e;
-  const random = () => {
-    randomSeed = (randomSeed * 1664525 + 1013904223) >>> 0;
-    return randomSeed / 4294967296;
-  };
-  const grassPosition = new THREE.Vector3();
-  const grassQuaternion = new THREE.Quaternion();
-  const grassScale = new THREE.Vector3();
-  const grassMatrix = new THREE.Matrix4();
-  const grassUp = new THREE.Vector3(0, 1, 0);
-  const grassColors = [
-    new THREE.Color("#315d32"),
-    new THREE.Color("#3d7138"),
-    new THREE.Color("#4c803d"),
-    new THREE.Color("#5b8744"),
-    new THREE.Color("#6b914b"),
-    new THREE.Color("#47703a")
-  ];
-  let placedGrass = 0;
-  let attempts = 0;
-  while (placedGrass < grassCount && attempts < grassCount * 5) {
-    attempts += 1;
-    const radius = Math.sqrt(random()) * (terrainRadius - 1.5);
-    const angle = random() * Math.PI * 2;
-    const x = radius * Math.cos(angle);
-    const z = radius * Math.sin(angle);
-    // Preserve the entire oval stone apron as a clean archaeological edge.
-    const apronDistance = Math.sqrt((x / (apronRx + 1.8)) ** 2 + (z / (apronRz + 1.8)) ** 2);
-    if (apronDistance < 1) continue;
 
-    const terrainY = -0.22 - earthSag(radius);
-    grassPosition.set(x, terrainY + 0.012, z);
-    grassQuaternion.setFromAxisAngle(grassUp, random() * Math.PI * 2);
-    const heightScale = 0.82 + random() * 0.62;
-    const widthScale = 0.92 + random() * 0.72;
-    grassScale.set(widthScale, heightScale, widthScale);
-    grassMatrix.compose(grassPosition, grassQuaternion, grassScale);
-    grass.setMatrixAt(placedGrass, grassMatrix);
-    const color = grassColors[Math.floor(random() * grassColors.length)].clone();
-    color.multiplyScalar(0.88 + random() * 0.22);
-    grass.setColorAt(placedGrass, color);
-    placedGrass += 1;
-  }
-  grass.count = placedGrass;
-  grass.instanceMatrix.needsUpdate = true;
-  if (grass.instanceColor) grass.instanceColor.needsUpdate = true;
-  site.add(grass);
 
   site.userData = {
     groundRadius: terrainRadius,
@@ -235,7 +150,6 @@ export function buildColosseumSetting(parent, materials, receivingDatum) {
     edgeDrop: earthSag(terrainRadius),
     apronEllipse: [apronRx, apronRz],
     pavingSlabs: slabCount,
-    grassTufts: placedGrass,
     southernCollapsePreserved: true,
     description: "Low travertine perimeter apron on textured site ground; not ancient wall reconstruction"
   };
