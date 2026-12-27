@@ -13,15 +13,21 @@
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
   </script>
 </head>
-<body>
+<body class="is-loading">
   <main id="viewer">
     <div id="viewport" aria-label="Interactive full-window Colosseum model">
       <div id="loading" role="status" aria-live="polite">
-        <div class="loading-card">
-          <span class="loading-eyebrow">ROMA · THE FLAVIAN AMPHITHEATRE</span>
+        <div class="loading-content">
+          <div class="loading-emblem" aria-hidden="true">
+            <span class="loading-orbit loading-orbit-one"></span>
+            <span class="loading-orbit loading-orbit-two"></span>
+            <span class="loading-core"></span>
+          </div>
+          <span class="loading-eyebrow">ROMA <i></i> THE FLAVIAN AMPHITHEATRE</span>
           <strong id="loading-title">Raising the foundations…</strong>
+          <span class="loading-subtitle">Stone by stone · level by level</span>
           <div class="loading-track" aria-hidden="true"><span id="loading-progress"></span></div>
-          <small>Stone by stone · level by level</small>
+          <span class="loading-footnote">AN ARCHITECTURAL RECONSTRUCTION</span>
         </div>
       </div>
     </div>
