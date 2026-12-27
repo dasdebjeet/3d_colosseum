@@ -180,7 +180,13 @@ function annularCorridorFloor(group, name, outerRx, outerRy, innerRx, innerRy, m
     });
     // Preserve the original world X/Z outline and vertical extrusion datum.
     geometry.rotateX(Math.PI / 2);
-    const floor = new THREE.Mesh(geometry, material);
+    // Give the slab's exposed underside a softer ivory limestone finish,
+    // while keeping its edge courses in the cooler grey used by the walking
+    // surface. ExtrudeGeometry assigns cap faces to material 0 and sides to 1.
+    const ceilingMaterial = material.clone();
+    ceilingMaterial.color.set(0xecebe3);
+    ceilingMaterial.needsUpdate = true;
+    const floor = new THREE.Mesh(geometry, [ceilingMaterial, material]);
     floor.position.y = floorTop;
     floor.castShadow = true;
     floor.receiveShadow = true;
