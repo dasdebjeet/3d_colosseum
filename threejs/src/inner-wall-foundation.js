@@ -20,6 +20,9 @@ const ENTRANCE_SPRING = 4.26;
 const ENTRANCE_RISE = 4.21;
 const WALL_DEPTH = WALL_REGISTER.wallDepth;
 
+const ASHLAR_MORTAR_MATERIAL_CACHE = new WeakMap();
+const TRAVERTINE_IMPOST_BATCHES = new WeakMap();
+
 // Repeated springer blocks and window reveals share exact dimensions. Keep
 // separate meshes/transforms for architectural placement, but share immutable
 // BoxGeometry buffers to reduce CPU allocations and GPU geometry memory.
@@ -1116,31 +1119,56 @@ function addBrickArchRing(group, material, keystoneMaterial, rx, ry, angle, open
   }
 }
 
+const TRAVERTINE_IMPOST_COURSES = [
+  { name: "lower bearing", width: 1.00, height: 0.18, yOffset: -0.37 },
+  { name: "projecting springer", width: 1.14, height: 0.20, yOffset: -0.18 },
+  { name: "upper transition", width: 1.04, height: 0.16, yOffset: -0.01 }
+];
+
 function addTravertineImposts(group, material, rx, ry, angle, openingWidth, springY, label, springerReveal = 0.06) {
-  // Each opening has three stepped springer courses. Render the left/right
-  // blocks of each course as one two-instance draw call: all six pieces keep
-  // their exact dimensions, ellipse-following transforms, material and shadows.
+  // Collect all springer blocks for this wall group into three static
+  // InstancedMeshes (one per course), rather than creating three draw calls
+  // for every individual doorway.
+  let materialBatches = TRAVERTINE_IMPOST_BATCHES.get(group);
+  if (!materialBatches) {
+    materialBatches = new Map();
+    TRAVERTINE_IMPOST_BATCHES.set(group, materialBatches);
+  }
+  let courseBatches = materialBatches.get(material.uuid);
+  if (!courseBatches) {
+    courseBatches = new Map();
+    for (const course of TRAVERTINE_IMPOST_COURSES) {
+      const imposts = new THREE.InstancedMesh(
+        getSharedBoxGeometry(course.width, course.height, WALL_DEPTH + 0.12),
+        material,
+        WALL_REGISTER.bays * 2
+      );
+      imposts.name = "Paired stepped travertine arch springers | " + course.name + " | batched";
+      imposts.instanceMatrix.setUsage(THREE.StaticDrawUsage);
+      imposts.castShadow = true;
+      imposts.receiveShadow = true;
+      imposts.userData = {
+        type: "paired stepped travertine arch springers",
+        course: course.name,
+        count: 0,
+        instanceLabels: [],
+        construction: "paired full-depth dressed-stone bearing blocks, independently transformed to the curved wall at each arch springing"
+      };
+      group.add(imposts);
+      courseBatches.set(course.name, { mesh: imposts, count: 0, instanceLabels: [] });
+    }
+    materialBatches.set(material.uuid, courseBatches);
+  }
+
   const half = openingWidth / 2;
   const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
-  const courses = [
-    { name: "lower bearing", width: 1.00, height: 0.18, y: springY - 0.37 },
-    { name: "projecting springer", width: 1.14, height: 0.20, y: springY - 0.18 },
-    { name: "upper transition", width: 1.04, height: 0.16, y: springY - 0.01 }
-  ];
   const dummy = new THREE.Object3D();
-
-  for (const course of courses) {
-    const imposts = new THREE.InstancedMesh(
-      getSharedBoxGeometry(course.width, course.height, WALL_DEPTH + 0.12),
-      material,
-      2
-    );
-    imposts.name = label + " | paired travertine imposts | " + course.name;
-    const instanceLabels = [];
-
-    for (const [slot, side] of [-1, 1].entries()) {
-      // Follow the ellipse at each springer's actual bay position. This keeps
-      // both blocks normal to the curved wall, including broad cardinal portals.
+  for (const course of TRAVERTINE_IMPOST_COURSES) {
+    const batch = courseBatches.get(course.name);
+    for (const side of [-1, 1]) {
+      if (batch.count >= batch.mesh.instanceMatrix.count) {
+        throw new Error("Travertine impost instance capacity exceeded for " + course.name);
+      }
       const tangentOffset = side * (half + course.width / 2 + springerReveal);
       const blockAngle = angle + tangentOffset / tangentRadius;
       const blockFrame = ellipseFrame(rx, ry, blockAngle);
@@ -1149,28 +1177,33 @@ function addTravertineImposts(group, material, rx, ry, angle, openingWidth, spri
       );
       dummy.position.copy(blockFrame.point)
         .addScaledVector(blockFrame.normal, 0.055);
-      dummy.position.y = PANEL_BOTTOM + course.y;
+      dummy.position.y = PANEL_BOTTOM + springY + course.yOffset;
       dummy.quaternion.setFromRotationMatrix(basis);
       dummy.scale.set(1, 1, 1);
       dummy.updateMatrix();
-      imposts.setMatrixAt(slot, dummy.matrix);
-      instanceLabels.push(label + (side < 0 ? " | left " : " | right ")
+      batch.mesh.setMatrixAt(batch.count, dummy.matrix);
+      batch.instanceLabels.push(label + (side < 0 ? " | left " : " | right ")
         + "travertine impost | " + course.name);
+      batch.count++;
     }
-
-    imposts.instanceMatrix.needsUpdate = true;
-    imposts.castShadow = true;
-    imposts.receiveShadow = true;
-    imposts.userData = {
-      type: "paired stepped travertine arch springers",
-      course: course.name,
-      count: 2,
-      instanceLabels,
-      construction: "two full-depth dressed-stone bearing blocks, independently transformed to the curved wall at the arch springing"
-    };
-    group.add(imposts);
   }
 }
+
+function finalizeTravertineImpostBatches(group) {
+  const materialBatches = TRAVERTINE_IMPOST_BATCHES.get(group);
+  if (!materialBatches) return;
+  for (const courseBatches of materialBatches.values()) {
+    for (const batch of courseBatches.values()) {
+      batch.mesh.count = batch.count;
+      batch.mesh.instanceMatrix.needsUpdate = true;
+      batch.mesh.userData.count = batch.count;
+      batch.mesh.userData.instanceLabels = batch.instanceLabels;
+      batch.mesh.computeBoundingSphere();
+    }
+  }
+  TRAVERTINE_IMPOST_BATCHES.delete(group);
+}
+
 function buildUpperStringcourse(
   group,
   material,
@@ -1498,6 +1531,42 @@ function addAshlarFaceJoints(group, rx, ry, angle, span, openingWidth, springY, 
   }
 }
 
+function getAshlarMortarMaterial(group, sourceMaterial) {
+  let groupCache = ASHLAR_MORTAR_MATERIAL_CACHE.get(group);
+  if (!groupCache) {
+    groupCache = new Map();
+    ASHLAR_MORTAR_MATERIAL_CACHE.set(group, groupCache);
+  }
+  const signature = [
+    sourceMaterial.type,
+    sourceMaterial.map?.uuid,
+    sourceMaterial.bumpMap?.uuid,
+    sourceMaterial.normalMap?.uuid,
+    sourceMaterial.roughnessMap?.uuid,
+    sourceMaterial.metalnessMap?.uuid,
+    sourceMaterial.aoMap?.uuid,
+    sourceMaterial.alphaMap?.uuid,
+    sourceMaterial.roughness,
+    sourceMaterial.metalness,
+    sourceMaterial.side
+  ].join("|");
+  let mortar = groupCache.get(signature);
+  if (!mortar) {
+    mortar = sourceMaterial.clone();
+    if (mortar.color) mortar.color.set(0x756d61);
+    mortar.roughness = 1;
+    mortar.side = THREE.DoubleSide;
+    mortar.transparent = true;
+    mortar.opacity = 0.58;
+    mortar.depthWrite = false;
+    mortar.polygonOffset = true;
+    mortar.polygonOffsetFactor = -1;
+    mortar.polygonOffsetUnits = -1;
+    groupCache.set(signature, mortar);
+  }
+  return mortar;
+}
+
 function makeOpenArchPanel(group, material, brickMaterial, impostMaterial, rx, ry, angle, span, openingWidth, springY, rise, label, followEllipse = false, panelTopY = STORY_TOP, springerReveal = 0.06) {
   const panelBottom = PANEL_BOTTOM;
   const panelTop = panelTopY;
@@ -1578,16 +1647,7 @@ function makeOpenArchPanel(group, material, brickMaterial, impostMaterial, rx, r
     radialPartitionsVisibleThroughOpening: true
   };
   group.add(panel);
-  const mortar = material.clone();
-  if (mortar.color) mortar.color.set(0x756d61);
-  mortar.roughness = 1;
-  mortar.side = THREE.DoubleSide;
-  mortar.transparent = true;
-  mortar.opacity = 0.58;
-  mortar.depthWrite = false;
-  mortar.polygonOffset = true;
-  mortar.polygonOffsetFactor = -1;
-  mortar.polygonOffsetUnits = -1;
+  const mortar = getAshlarMortarMaterial(group, material);
   addAshlarFaceJoints(group, rx, ry, angle, span, openingWidth, springY, rise, label, followEllipse, mortar, panelTop);
   addBrickArchRing(group, brickMaterial, impostMaterial, rx, ry, angle, openingWidth, springY, rise, label, followEllipse);
   addTravertineImposts(group, impostMaterial, rx, ry, angle, openingWidth, springY, label, springerReveal);
@@ -1628,6 +1688,17 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
   const useStandardArchesAtEntrances = options.useStandardArchesAtEntrances === true;
   const archivoltMaterial = options.archivoltMaterial ?? materials.brick;
   const standardOpeningRatio = options.standardOpeningRatio ?? 0.74;
+  const bayTufaCache = new Map();
+  const getBayTufa = tone => {
+    const key = Number(tone.toFixed(3));
+    let tinted = bayTufaCache.get(key);
+    if (!tinted) {
+      tinted = materials.tufa.clone();
+      tinted.color.multiplyScalar(key);
+      bayTufaCache.set(key, tinted);
+    }
+    return tinted;
+  };
   // The shared doorway register keeps cardinal portals centred on the same
   // integer-bay axes used by the intermediate arcade and outer façade. The
   // jamb piers sit on the half-bay axes between adjacent openings.
@@ -1659,9 +1730,8 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
       : 0.10;
     const span = tangentRadius * BAY_ANGLE + terminalSpanExtra;
     const openingWidth = span * standardOpeningRatio + ARCH_OPENING_EXPANSION * 2;
-    const bayTufa = materials.tufa.clone();
     const bayTone = 0.965 + ((bay * 7 + 2) % 9) * 0.009;
-    bayTufa.color.multiplyScalar(bayTone);
+    const bayTufa = getBayTufa(bayTone);
     if (isExcludedArch && options.fillExcludedStandardArchWithMasonry === true) {
       makeSolidStandardPanel(
         group, bayTufa, rx, ry, angle, span, openingWidth,
@@ -1691,8 +1761,7 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
         ?? getFirstStoreyCardinalEntranceArchProfile(rx, ry, angle, options);
     const { span, openingWidth } = entranceProfile;
     const entranceArchRise = entranceProfile.rise;
-    const entranceTufa = materials.tufa.clone();
-    entranceTufa.color.multiplyScalar(0.985 + entrance.index * 0.012);
+    const entranceTufa = getBayTufa(0.985 + entrance.index * 0.012);
     makeOpenArchPanel(
       group, entranceTufa, archivoltMaterial, materials.pale, rx, ry, angle, span, openingWidth,
       ENTRANCE_SPRING, entranceArchRise,
@@ -1722,6 +1791,7 @@ function buildFirstStoreyArches(group, materials, rx, ry, options = {}) {
       options.bearingCourseProjectionReduction ?? 0
     );
   }
+  finalizeTravertineImpostBatches(group);
 }
 
 

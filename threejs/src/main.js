@@ -15,6 +15,7 @@ import { buildNorthernRoomOne } from "./northern-room-one.js";
 import { buildNorthernRoomTwo } from "./northern-room-two.js";
 import { buildNorthernUpperDeckPlatform } from "./northern-upper-deck.js";
 import { buildColosseumSetting } from "./site-environment.js";
+import { batchStaticMasonryMeshes } from "./static-mesh-batching.js";
 
 // Three.js expects every BufferGeometry to expose a morphAttributes map.
 // Some procedural geometry paths supply null; these meshes have no morph
@@ -1756,6 +1757,15 @@ new ResizeObserver(resize).observe(viewport);resize();
 // Compile the full-quality material/shader variants before handing interaction
 // to the user. Parallel shader compilation avoids first-orbit hitching on
 // devices that expose KHR_parallel_shader_compile; the scene itself is unchanged.
+loadingTitle.textContent = "Optimising masonry and arch details…";
+status.textContent = "Combining static stonework for efficient rendering…";
+await new Promise(resolve => requestAnimationFrame(resolve));
+const batchStats = batchStaticMasonryMeshes([architecture, seating, structural, innerWall]);
+if (visualCapture && window.__colosseumVisualCapture) {
+  window.__colosseumVisualCapture.batchStats = batchStats;
+} else {
+  window.__colosseumRenderOptimizationStats = batchStats;
+}
 if (!visualCapture && typeof renderer.compileAsync === "function") {
   loadingTitle.textContent = "Polishing stone, light and shadow…";
   loadingProgress.style.width = "100%";

@@ -341,6 +341,7 @@ try {
     }
     const top = map => [...map.values()].sort((a, b) => b.count - a.count).slice(0, 24);
     return {
+      batchStats: v.batchStats || null,
       drawCalls: info.render.calls,
       triangles: info.render.triangles,
       geometries: info.memory.geometries,
