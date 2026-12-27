@@ -161,11 +161,14 @@ function buildDeck(parent,mats){
   deck.name="Arena | rebuilt elliptical timber deck | eight lift openings";
   deck.position.y=1.56;deck.castShadow=true;deck.receiveShadow=true;parent.add(deck);
   // The arena's timber deck is covered by a thin, removable-looking layer of
-  // ochre sand. The eight hoist openings remain clear and aligned below.
+  // pale Roman sand: warm ivory limestone tones with quiet sandy variation.
+  // The eight hoist openings remain clear and aligned below.
   const sandGeometry=new THREE.ShapeGeometry(shape,256);
   sandGeometry.rotateX(-Math.PI/2);
-  // Repeat the granular sand map at human scale across the broad arena ellipse.
+  // Repeat the fine granular map at human scale across the broad arena ellipse.
   const sandMaterial=mats.sand.clone();
+  sandMaterial.color.set(0xd8ccb2);
+  sandMaterial.roughness=1.0;
   for(const key of ["map","bumpMap"]){
     if(sandMaterial[key]){
       sandMaterial[key]=sandMaterial[key].clone();
@@ -173,14 +176,14 @@ function buildDeck(parent,mats){
       sandMaterial[key].needsUpdate=true;
     }
   }
-  sandMaterial.bumpScale=Math.max(sandMaterial.bumpScale||0,0.026);
+  sandMaterial.bumpScale=Math.max(sandMaterial.bumpScale||0,0.018);
   const sandSurface=new THREE.Mesh(sandGeometry,sandMaterial);
-  sandSurface.name="Arena | finely grained ochre sand wearing surface | eight lift openings";
+  sandSurface.name="Arena | pale ivory-beige granular sand wearing surface | eight lift openings";
   sandSurface.position.y=1.805;
   sandSurface.receiveShadow=true;
   parent.add(sandSurface);
   deck.userData={arenaFootprint:[ARENA_RX,ARENA_RZ],walkingSurfaceY:1.80,liftOpenings:LIFT_XS.length,
-    finish:"timber sub-deck with a thin ochre sand wearing surface"};
+    finish:"timber sub-deck with a thin warm-ivory sand wearing surface"};
   return deck;
 }
 function buildUnderstructure(parent,mats){
