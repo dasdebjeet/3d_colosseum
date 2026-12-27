@@ -21,11 +21,11 @@ export function buildSouthernInterwallGroundRemnants(parent, materials, receivin
   // pale fractured limestone, ochre tufa, soot-darkened core stone and
   // muted brown-grey ashlar. Each lot has its own fine grain and bump relief.
   const palette = [
-    createArchitecturalGreyMaterial(materials.pale, 0xbdb9ae, 73, 0.105, 1.0),
-    createArchitecturalGreyMaterial(materials.tufa, 0x89867d, 89, 0.118, 1.0),
-    createArchitecturalGreyMaterial(materials.pale, 0xcac6bc, 101, 0.092, 0.99),
-    createArchitecturalGreyMaterial(materials.concrete, 0x7d7c75, 113, 0.125, 1.0),
-    createArchitecturalGreyMaterial(materials.tufa, 0x9c988e, 127, 0.108, 1.0)
+    createArchitecturalGreyMaterial(materials.pale, 0x92958f, 73, 0.095, 0.99),
+    createArchitecturalGreyMaterial(materials.tufa, 0x858b86, 89, 0.095, 0.99),
+    createArchitecturalGreyMaterial(materials.pale, 0xa1a197, 101, 0.092, 0.99),
+    createArchitecturalGreyMaterial(materials.concrete, 0x777e7a, 113, 0.095, 0.99),
+    createArchitecturalGreyMaterial(materials.tufa, 0x99968b, 127, 0.095, 0.99)
   ];
 
   const start = THREE.MathUtils.degToRad(195);
