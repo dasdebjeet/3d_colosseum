@@ -333,8 +333,10 @@ function buildAnnularStonePavers(group, name, innerRx, innerRy, outerRx, outerRy
   const geometry = new THREE.BoxGeometry(1, 1, 1);
   const pavers = new THREE.InstancedMesh(geometry, material.clone(), clipTilesToVaultCoverage ? capacity * 2 : capacity);
   pavers.name = name;
-  pavers.castShadow = true;
-  pavers.receiveShadow = true;
+  // Coplanar corridor pavers do not need to cast shadows onto one another.
+  // Disable their shadow participation to prevent repeated shadow-map acne.
+  pavers.castShadow = false;
+  pavers.receiveShadow = false;
   pavers.instanceMatrix.setUsage(THREE.StaticDrawUsage);
   const dummy = new THREE.Object3D();
   const up = new THREE.Vector3(0, 1, 0);
