@@ -37,11 +37,11 @@ export function buildNorthernRoomOne(parent, materials, receivingDatum) {
   const lastEdge = (FIRST_NORTH_BAY + BAY_COUNT - 0.5) * WALL_BAY_ANGLE;
 
   const masonry = materials.pale.clone();
-  masonry.color.set(0x969b96);
+  masonry.color.set(0xb9b09d);
   masonry.roughness = 0.96;
   masonry.side = THREE.DoubleSide;
   const roofMaterial = materials.tufa.clone();
-  roofMaterial.color.set(0x858b86);
+  roofMaterial.color.set(0x968a74);
   roofMaterial.roughness = 0.98;
 
   const point = (rx, ry, angle) => new THREE.Vector3(rx * Math.cos(angle), 0, ry * Math.sin(angle));
@@ -276,7 +276,7 @@ export function buildNorthernRoomOne(parent, materials, receivingDatum) {
   // Fine architectural relief: engaged piers, moulded capitals and deep archivolts.
   // These are surface details only; the existing openings and room footprint stay unchanged.
   const reliefMaterial = materials.tufa.clone();
-  reliefMaterial.color.set(0xb0b3ad);
+  reliefMaterial.color.set(0xc9b995);
   reliefMaterial.roughness = 0.94;
 
   function addRoomOneReliefBlock(name, rx, ry, angle, faceSign, width, height, depth, y, xOffset = 0) {
