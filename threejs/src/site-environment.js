@@ -147,18 +147,20 @@ export function buildColosseumSetting(parent, materials, receivingDatum) {
   // instances overlap visually instead of reading as separate broad leaf clumps.
   const grassBladeGeometry = new THREE.BufferGeometry();
   const grassVertices = [];
-  const bladeCount = 13;
+  const bladeCount = 130;
   for (let blade = 0; blade < bladeCount; blade += 1) {
-    const angle = blade / bladeCount * Math.PI * 2 + (blade % 3) * 0.13;
-    const baseRadius = 0.035 + (blade % 4) * 0.052;
+    const angle = blade * 2.399963229728653 + (blade % 7) * 0.017;
+    // Golden-angle distribution fills the tuft footprint evenly, avoiding a
+    // visible hollow centre or spoke-like clumps at close inspection.
+    const baseRadius = 0.34 * Math.sqrt((blade + 0.5) / bladeCount);
     const baseX = Math.cos(angle) * baseRadius;
     const baseZ = Math.sin(angle) * baseRadius;
-    const sideX = -Math.sin(angle) * 0.009;
-    const sideZ = Math.cos(angle) * 0.009;
-    const lean = 0.045 + (blade % 5) * 0.018;
-    const height = 0.38 + (blade % 4) * 0.085;
-    const tipX = baseX + Math.cos(angle + 0.42) * lean;
-    const tipZ = baseZ + Math.sin(angle + 0.42) * lean;
+    const sideX = -Math.sin(angle) * 0.0045;
+    const sideZ = Math.cos(angle) * 0.0045;
+    const lean = 0.025 + (blade % 9) * 0.006;
+    const height = 0.34 + (blade % 11) * 0.035;
+    const tipX = baseX + Math.cos(angle + 0.34) * lean;
+    const tipZ = baseZ + Math.sin(angle + 0.34) * lean;
     grassVertices.push(
       baseX - sideX, 0, baseZ - sideZ,
       baseX + sideX, 0, baseZ + sideZ,
