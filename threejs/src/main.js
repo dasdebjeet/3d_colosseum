@@ -126,11 +126,13 @@ function rotateCameraToCardinal(direction) {
 }
 document.querySelectorAll("[data-compass-direction]").forEach(button => {
   button.addEventListener("click", () => {
+    // Cardinal labels describe the direction the camera looks toward;
+    // therefore the camera itself moves to the opposite side of the target.
     const directions = {
-      N: new THREE.Vector3(0, 0, 1),
-      S: new THREE.Vector3(0, 0, -1),
-      E: new THREE.Vector3(1, 0, 0),
-      W: new THREE.Vector3(-1, 0, 0)
+      N: new THREE.Vector3(0, 0, -1),
+      S: new THREE.Vector3(0, 0, 1),
+      E: new THREE.Vector3(-1, 0, 0),
+      W: new THREE.Vector3(1, 0, 0)
     };
     const direction = directions[button.dataset.compassDirection];
     if (direction) rotateCameraToCardinal(direction);
