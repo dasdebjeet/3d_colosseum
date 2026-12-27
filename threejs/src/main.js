@@ -210,6 +210,15 @@ const mats = {
   ground: texturedMasonry(0x77766b, 97, 0.018, 1)
 };
 
+// Stair-specific mineral finishes remain isolated from shared masonry.
+// Muted blue-grey creates readable distance contrast while staying within
+// the Colosseum's limestone, silver-grey and pale blue-grey colour language.
+const stairMaterials = {
+  tread: texturedMasonry(0x91b9c8, 401, 0.030, 0.94),
+  edge: texturedMasonry(0x718f9d, 403, 0.038, 0.97),
+  landing: texturedMasonry(0xd5e5e9, 407, 0.024, 0.96)
+};
+
 const P = {
   outerRx: 99, outerRy: 83, arenaRx: 43, arenaRy: 27,
   bays: 80, facadeDepth: 4.2, facadeLevels: [0, 12, 24, 36],
@@ -888,12 +897,12 @@ function cavea() {
     // preserving every block's exact position, dimensions and shadow casting.
     const treadInstances = new THREE.InstancedMesh(
       getSharedBoxGeometry(stairWidth, rise + .06, treadDepth + .06),
-      mats.pale,
+      stairMaterials.tread,
       stepCount
     );
     const cheekInstances = new THREE.InstancedMesh(
       getSharedBoxGeometry(.18, rise + .42, treadDepth + .06),
-      mats.tufa,
+      stairMaterials.edge,
       stepCount * 2
     );
     const stairDummy = new THREE.Object3D();
@@ -953,7 +962,7 @@ function cavea() {
     const count = rows;
     const flight = new THREE.InstancedMesh(
       getSharedBoxGeometry(4.32, .48, .98),
-      mats.pale,
+      stairMaterials.tread,
       count
     );
     flight.name = "Primary radial stair | lane " + (lane + 1) + " | instanced full-rise treads";
@@ -1034,7 +1043,7 @@ function cavea() {
         shape.lineTo(x0,1.84);
         const geometry=new THREE.ExtrudeGeometry(shape,{depth:wallThickness,bevelEnabled:false,curveSegments:1});
         geometry.translate(0,0,-wallThickness/2);
-        const wall=new THREE.Mesh(geometry,mats.tufa);
+        const wall=new THREE.Mesh(geometry,stairMaterials.edge);
         wall.name='Primary radial stair | lane '+(lane+1)+' | '+(side<0?'left':'right')+' continuous stepped retaining wall | register '+(register+1);
         wall.position.z=side*wallOffset;
         wall.castShadow=true;wall.receiveShadow=true;
@@ -1061,7 +1070,7 @@ function cavea() {
       if (lane === 3) continue;
       const angle = lane * Math.PI / 2;
       const landing = new THREE.Mesh(
-        getSharedBoxGeometry(4.32, .52, aisleDepth + .18), mats.concrete
+        getSharedBoxGeometry(4.32, .52, aisleDepth + .18), stairMaterials.landing
       );
       landing.name = 'Primary radial stair | lane ' + (lane + 1)
         + ' | praecinctio ' + registerIndex + ' continuous landing deck';
