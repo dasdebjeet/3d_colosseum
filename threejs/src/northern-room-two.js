@@ -289,7 +289,7 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
   const reliefMaterial = materials.tufa.clone();
   reliefMaterial.color.set(0xb0b3ad);
   reliefMaterial.roughness = 0.94;
-  function reliefBox(name, rx, ry, angle, faceSign, width, height, depth, y, xOffset = 0) {
+  function addRoomTwoReliefBlock(name, rx, ry, angle, faceSign, width, height, depth, y, xOffset = 0) {
     const tangent = new THREE.Vector3(-rx * Math.sin(angle), 0, ry * Math.cos(angle)).normalize();
     const inward = new THREE.Vector3(
       -Math.cos(angle) / rx, 0, -Math.sin(angle) / ry
@@ -396,10 +396,10 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
       const p1 = point(rx, ry, angleAt(end));
       const arcWidth = p0.distanceTo(p1) + 0.08;
 
-      reliefBox(`Room 2 | ${faceName} face | lower string course ${section + 1}`,
+      addRoomTwoReliefBlock(`Room 2 | ${faceName} face | lower string course ${section + 1}`,
         rx, ry, angle, faceSign, arcWidth + 0.10, 0.24, 0.16,
         BASE_Y + 0.18, 0);
-      reliefBox(`Room 2 | ${faceName} face | upper cornice ${section + 1}`,
+      addRoomTwoReliefBlock(`Room 2 | ${faceName} face | upper cornice ${section + 1}`,
         rx, ry, angle, faceSign, arcWidth + 0.12, 0.30, 0.20,
         BASE_Y + WALL_HEIGHT - 0.20, 0);
     }
@@ -407,13 +407,13 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
     // Engaged piers sit exactly on the seven section joints.
     for (let boundary = 0; boundary <= SECTION_COUNT; boundary++) {
       const angle = angleAt(boundary / SECTION_COUNT);
-      reliefBox(`Room 2 | ${faceName} face | engaged pier ${boundary + 1}`,
+      addRoomTwoReliefBlock(`Room 2 | ${faceName} face | engaged pier ${boundary + 1}`,
         rx, ry, angle, faceSign, 0.34, WALL_HEIGHT - 0.62, 0.16,
         BASE_Y + WALL_HEIGHT / 2, 0);
-      reliefBox(`Room 2 | ${faceName} face | pier base ${boundary + 1}`,
+      addRoomTwoReliefBlock(`Room 2 | ${faceName} face | pier base ${boundary + 1}`,
         rx, ry, angle, faceSign, 0.52, 0.34, 0.22,
         BASE_Y + 0.22, 0);
-      reliefBox(`Room 2 | ${faceName} face | pier capital ${boundary + 1}`,
+      addRoomTwoReliefBlock(`Room 2 | ${faceName} face | pier capital ${boundary + 1}`,
         rx, ry, angle, faceSign, 0.56, 0.38, 0.24,
         BASE_Y + WALL_HEIGHT - 0.32, 0);
     }
