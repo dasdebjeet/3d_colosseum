@@ -112,14 +112,13 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(1100,48,24),new THREE.Shader
   fragmentShader:`uniform vec3 uZenith,uHorizon,uSunDirection,uMoonDirection,uSunColor;uniform float uSunGlow,uMoonOpacity;varying vec3 vSkyDirection;
   void main(){vec3 d=normalize(vSkyDirection);float e=clamp(d.y*.5+.5,0.0,1.0);
   vec3 c=mix(uHorizon,uZenith,pow(e,.72));
-  // Render one camera-independent solar disc (~0.53° apparent diameter).
+  // Fixed angular discs: moon is 2x its former diameter; sun is 4x the moon.
+  // Angular bounds keep both discs independent of camera zoom.
   float sunDot=dot(d,normalize(uSunDirection));
-  float solarDisc=smoothstep(.999985,.999997,sunDot)*uSunGlow;
+  float solarDisc=smoothstep(cos(0.0437),cos(0.0391),sunDot)*uSunGlow;
   c=mix(c,uSunColor,solarDisc);
-  // The moon uses the same sky-direction projection and angular diameter,
-  // so neither celestial body grows or shrinks as the camera zooms.
   float moonDot=dot(d,normalize(uMoonDirection));
-  float lunarDisc=smoothstep(.999985,.999997,moonDot)*uMoonOpacity;
+  float lunarDisc=smoothstep(cos(0.01094),cos(0.00977),moonDot)*uMoonOpacity;
   c=mix(c,vec3(.88,.91,.94),lunarDisc);
   gl_FragColor=vec4(c,1.0);\n  #include <tonemapping_fragment>
   #include <colorspace_fragment>}`,
