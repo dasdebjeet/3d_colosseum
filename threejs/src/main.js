@@ -191,19 +191,15 @@ const texturedMasonry = (color, seed, bumpScale, roughness) =>
     color, seed, bumpScale, roughness
   );
 const mats = {
-  // Cool natural limestone: stone grey, blue-grey, chalk white and soft cream.
-  // Distinct fired clay, timber and arena sand add restrained, believable warmth.
-  travertine: texturedMasonry(0xc9c9c3, 5, 0.034, 0.90),
-  pale: texturedMasonry(0xecebe5, 13, 0.028, 0.86),
-  // Volcanic tufa and lime-pozzolana concrete remain visibly darker and cooler.
-  tufa: texturedMasonry(0x929ba0, 29, 0.058, 0.97),
-  concrete: texturedMasonry(0x7e898f, 43, 0.045, 0.98),
-  // Muted fired clay, earthy timber, natural arena sand and neutral site soil.
-  brick: texturedMasonry(0xa77e72, 59, 0.052, 0.96),
-  wood: texturedMasonry(0x665b53, 71, 0.026, 0.92),
-  sand: texturedMasonry(0xc5b99f, 83, 0.012, 1.0),
-  dark: new THREE.MeshStandardMaterial({ color: 0x393b3c, roughness: 1 }),
-  ground: texturedMasonry(0x777e7e, 97, 0.018, 1)
+  travertine: texturedMasonry(0xb89a6b, 5, 0.034, 0.90),
+  pale: texturedMasonry(0xd0b68a, 13, 0.028, 0.86),
+  tufa: texturedMasonry(0x766653, 29, 0.058, 0.97),
+  concrete: texturedMasonry(0x655744, 43, 0.045, 0.98),
+  brick: texturedMasonry(0x98583c, 59, 0.052, 0.96),
+  wood: texturedMasonry(0x65452b, 71, 0.026, 0.92),
+  sand: texturedMasonry(0xd0b68a, 83, 0.012, 1.0),
+  dark: new THREE.MeshStandardMaterial({ color: 0x30271d, roughness: 1 }),
+  ground: texturedMasonry(0x625039, 97, 0.018, 1)
 };
 
 const P = {
@@ -1247,10 +1243,8 @@ scene.traverse(object => {
 // Dark remains the default; white mode uses a cool neutral studio background and
 // lighter stone values so the architecture stays legible on phone screens.
 const themePalettes = {
-  // Cool stone-grey and blue-grey foundations, lifted with chalk white and
-  // off-white cream. Warm accents stay local to brick, timber and arena sand.
-  dark: { background:"#aebbc1", ground:0x777e7e, travertine:0xc9c9c3, pale:0xecebe5, tufa:0x929ba0, concrete:0x7e898f, brick:0xa77e72, wood:0x665b53, sand:0xc5b99f, dark:0x393b3c },
-  light:{ background:"#e3e8e9", ground:0x858b8c, travertine:0xd5d5ce, pale:0xf3f1e9, tufa:0xa0a9ad, concrete:0x8d979b, brick:0xb18779, wood:0x75675e, sand:0xd0c3a8, dark:0x494b4b }
+  dark: { background:"#282c2b", ground:0x625039, travertine:0xb89a6b, pale:0xd0b68a, tufa:0x766653, concrete:0x655744, brick:0x98583c, wood:0x65452b, sand:0xd0b68a, dark:0x30271d },
+  light:{ background:"#e8edf1", ground:0xc9c4b9, travertine:0xc9b38e, pale:0xe2d2b5, tufa:0x93816a, concrete:0x8d806e, brick:0xb9785a, wood:0x896746, sand:0xe2d2b5, dark:0x62584d }
 };
 // Many architectural builders create their own material instances from the
 // shared palette. Keep their original colours so both themes can be switched
@@ -1263,21 +1257,6 @@ function applyTheme(theme) {
   scene.background.set(palette.background);
   scene.fog.color.set(palette.background);
   for (const key of ["ground","travertine","pale","tufa","concrete","brick","wood","sand","dark"]) mats[key].color.setHex(palette[key]);
-  if (themedMaterials) {
-    for (const [material, originalColor] of themedMaterials) {
-      if (paletteMaterials.has(material)) continue;
-      material.color.copy(originalColor);
-      // Preserve natural mineral hues authored by each builder. Strong global
-      // desaturation made the entire monument read as black-and-white.
-      // Trim only artificial excess while keeping travertine, tufa and brick distinct.
-      const hsl = {};
-      material.color.getHSL(hsl);
-      material.color.setHSL(hsl.h, Math.min(0.82, hsl.s * 0.88), hsl.l);
-      // Give otherwise-neutral builder stone a restrained blue-grey mineral
-      // undertone; keep authored brick, timber and other warm materials intact.
-      if (hsl.s < 0.12) material.color.lerp(new THREE.Color(activeTheme === "light" ? 0xc7d1d5 : 0xb8c5cb), 0.075);
-    }
-  }
   // Do not render here: applyTheme("dark") runs before the scene bounds and
   // capture setup are normalised. The first frame is rendered after setup.
 }
