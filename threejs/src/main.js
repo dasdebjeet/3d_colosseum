@@ -1212,12 +1212,31 @@ const themePalettes = {
   dark: { background:"#252a28", ground:0x696e60, travertine:0xb9b9aa, pale:0xd0cec0, tufa:0x85877d, concrete:0x686c64, brick:0x8a6554, wood:0x51463a, sand:0xb5a27f, dark:0x292b28 },
   light:{ background:"#e8e1d5", ground:0xb8ad96, travertine:0xd8c6a4, pale:0xeadcc1, tufa:0xb09c80, concrete:0xa0927d, brick:0xb86e50, wood:0x896746, sand:0xd1b37e, dark:0x62584d }
 };
+// Many architectural builders create their own material instances from the
+// shared palette. Keep their original colours so both themes can be switched
+// without flattening the material distinctions or permanently tinting them.
+let themedMaterials = null;
+const paletteMaterials = new Set(Object.values(mats));
 function applyTheme(theme) {
   activeTheme = theme === "light" ? "light" : "dark";
   const palette = themePalettes[activeTheme];
   scene.background.set(palette.background);
   scene.fog.color.set(palette.background);
   for (const key of ["ground","travertine","pale","tufa","concrete","brick","wood","sand","dark"]) mats[key].color.setHex(palette[key]);
+  if (themedMaterials) {
+    for (const [material, originalColor] of themedMaterials) {
+      if (paletteMaterials.has(material)) continue;
+      material.color.copy(originalColor);
+      if (activeTheme === "dark") {
+        const hsl = {};
+        material.color.getHSL(hsl);
+        // Desaturate yellow/ochre-heavy builder materials into limestone and
+        // weathered stone, while retaining restrained brick and timber hues.
+        const saturationScale = hsl.h > 0.075 && hsl.h < 0.19 ? 0.38 : 0.62;
+        material.color.setHSL(hsl.h, hsl.s * saturationScale, hsl.l);
+      }
+    }
+  }
   const toggle = document.querySelector("#toggle-theme");
   toggle.textContent = activeTheme === "dark" ? "☼ White theme" : "☾ Dark theme";
   toggle.setAttribute("aria-pressed", String(activeTheme === "light"));
@@ -1231,6 +1250,11 @@ applyTheme("dark");
 
 const allMaterials=[];
 scene.traverse(o=>{if(o.isMesh){const ms=Array.isArray(o.material)?o.material:[o.material];allMaterials.push(...ms);}});
+themedMaterials = [...new Set(allMaterials)]
+  .filter(material => material.color && !paletteMaterials.has(material))
+  .map(material => [material, material.color.clone()]);
+// Re-apply the selected theme now that every builder-owned material is known.
+applyTheme(activeTheme);
 const defaults=allMaterials.map(m=>m.wireframe);
 const sectionPlane = new THREE.Plane(new THREE.Vector3(1, 0, 0), 0);
 let savedSectionView = null;
