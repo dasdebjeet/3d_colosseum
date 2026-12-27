@@ -455,6 +455,17 @@ function makeSmallSeatingDoorway(group,name,center,tangent,radial,material){
       const c=layerSize+z*stride+i,d=layerSize+(z+1)*stride+i;
       quad(c,d,d+1,c+1);
     }
+    // Close both springing edges between the outer and inner vault skins.
+    // The longitudinal mouths remain open for circulation, but the two
+    // side edges must meet the passage cheeks as masonry rather than leave
+    // a visibly exposed 180 mm shell cross-section.
+    for(const edge of [0,steps]){
+      const outerStart=z*stride+edge;
+      const outerEnd=(z+1)*stride+edge;
+      const innerStart=layerSize+z*stride+edge;
+      const innerEnd=layerSize+(z+1)*stride+edge;
+      quad(outerStart,outerEnd,innerEnd,innerStart);
+    }
   }
   // Leave both longitudinal ends open: these are the actual vomitorium
   // mouths through the seating masonry. Capping the curved shell here turns
