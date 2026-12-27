@@ -150,32 +150,16 @@ function createMasonrySurfaceMap(seed) {
 }
 
 function createInnerWallMaterials(materials) {
-  const wallMaterials = { ...materials };
-  for (const [key, seed, bumpScale] of [
-    ["pale", 13, 0.035],
-    ["tufa", 29, 0.050],
-    ["brick", 47, 0.042]
-  ]) {
-    const material = materials[key].clone();
-    const maps = createMasonrySurfaceMap(seed);
-    material.map = maps.colorMap;
-    material.bumpMap = maps.bumpMap;
-    material.bumpScale = bumpScale;
-    material.roughness = 0.97;
-    material.needsUpdate = true;
-    wallMaterials[key] = material;
-  }
-  // One warm architectural-grey family unifies every inner-wall component.
-  // Subtle value shifts distinguish structural roles without introducing
-  // separate travertine, tufa or red-brick colors.
-  wallMaterials.pale.color.set(0x969995);  // lighter dressed stone: piers, bases and imposts
-  wallMaterials.tufa.color.set(0x898d89);  // mid-value ashlar wall fields
-  wallMaterials.brick.color.set(0x7f8481); // darker archivolts and upper masonry
-  wallMaterials.pale.roughness = 0.94;
-  wallMaterials.tufa.roughness = 0.96;
-  wallMaterials.brick.roughness = 0.97;
-  wallMaterials.tufa.bumpScale = 0.058;
-  return wallMaterials;
+  // The inner ring is a weathered mix of local limestone, tufa and darker
+  // volcanic masonry rather than a single grey-painted surface. Keep the
+  // structural roles legible: pale cut-stone supports, warm mid-tone ashlar,
+  // and deeper shadowed archivolts with their own grain and relief.
+  return {
+    ...materials,
+    pale: createArchitecturalGreyMaterial(materials.pale, 0xc0b18f, 13, 0.052, 0.94),
+    tufa: createArchitecturalGreyMaterial(materials.tufa, 0x9c907b, 29, 0.068, 0.97),
+    brick: createArchitecturalGreyMaterial(materials.brick, 0x827766, 47, 0.074, 0.98)
+  };
 }
 
 export function createArchitecturalGreyMaterial(source, color, seed, bumpScale = 0.045, roughness = 0.96) {
