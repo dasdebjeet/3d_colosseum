@@ -330,12 +330,26 @@ function makeArch(group, name, center, tangent, normal, width, rise, springY, de
     }
   }
   const n=steps+1, layer=n*2;
+  const ix=(side,ring,i)=>side*layer+ring*n+i;
   for(let side=0;side<2;side++){
-    const base=side*layer;
     for(let i=0;i<steps;i++){
-      const a=base+i,b=a+1,c=base+n+i+1,d=base+n+i;
+      const a=ix(side,0,i),b=ix(side,0,i+1),c=ix(side,1,i+1),d=ix(side,1,i);
       indices.push(a,b,c,a,c,d);
     }
+  }
+  // Close the intrados, extrados and both springing ends across the full
+  // depth. The two arch faces alone form a paper-thin open shell.
+  for(let i=0;i<steps;i++){
+    const inner0=ix(0,0,i),inner1=ix(1,0,i);
+    const innerNext0=ix(0,0,i+1),innerNext1=ix(1,0,i+1);
+    indices.push(inner0,inner1,innerNext1,inner0,innerNext1,innerNext0);
+    const outer0=ix(0,1,i),outer1=ix(1,1,i);
+    const outerNext0=ix(0,1,i+1),outerNext1=ix(1,1,i+1);
+    indices.push(outerNext0,outerNext1,outer1,outerNext0,outer1,outer0);
+  }
+  for(const i of [0,steps]){
+    const a=ix(0,0,i),b=ix(0,1,i),c=ix(1,1,i),d=ix(1,0,i);
+    indices.push(a,b,c,a,c,d);
   }
   const geometry=new THREE.BufferGeometry();
   geometry.setAttribute("position",new THREE.Float32BufferAttribute(verts,3));
