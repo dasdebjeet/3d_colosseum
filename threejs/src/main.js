@@ -1701,6 +1701,12 @@ if (!visualCapture && typeof renderer.compileAsync === "function") {
     console.warn("Asynchronous shader preparation was unavailable; rendering will compile on demand.", error);
   }
 }
+// Fade the full-screen veil away only after the final scene and shader
+// variants are ready. Keep the DOM overlay mounted during the fade to avoid
+// a one-frame flash of the controls or an unblurred intermediate frame.
+loading.classList.add("is-complete");
+document.body.classList.remove("is-loading");
+await new Promise(resolve => setTimeout(resolve, 820));
 loading.remove();
 status.textContent="Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress";
 if(visualCapture){
