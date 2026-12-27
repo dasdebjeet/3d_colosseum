@@ -614,19 +614,16 @@ function cavea() {
   // 12, 24 and 36. Every tread is a full-depth stone course.
   const rows=P.caveaRows, rx0=P.arenaRx+3, ry0=P.arenaRy+3;
   const rx1=P.outerRx-8, ry1=P.outerRy-8;
-  // Keep every cavea tread and riser on the same pure-white material.
-  // No per-course tinting or weathered colour variation: #fff throughout.
-  const seatingWhite = new THREE.MeshStandardMaterial({
-    color: 0xffffff,
-    roughness: 0.94,
-    metalness: 0
-  });
+  // Cavea seating uses weathered pale limestone rather than the warmer
+  // architectural travertine palette. A restrained per-course mix prevents
+  // the 48 rows from reading as one flat colour while retaining a coherent
+  // Roman stone appearance.
   const seatingStone = {
-    main: seatingWhite,
-    secondary: seatingWhite,
-    highlight: seatingWhite,
-    weathered: seatingWhite,
-    riser: seatingWhite
+    main: createArchitecturalGreyMaterial(mats.travertine, 0xc8c5b9, 311, 0.030, 0.97),
+    secondary: createArchitecturalGreyMaterial(mats.travertine, 0xb5b5ac, 313, 0.034, 0.98),
+    highlight: createArchitecturalGreyMaterial(mats.travertine, 0xd5d0c3, 317, 0.026, 0.96),
+    weathered: createArchitecturalGreyMaterial(mats.travertine, 0x92958f, 319, 0.042, 0.99),
+    riser: createArchitecturalGreyMaterial(mats.pale, 0xb5b5ac, 323, 0.032, 0.98)
   };
   const ellipse=(rx,rz,a,y)=>new THREE.Vector3(rx*Math.cos(a),y,rz*Math.sin(a));
   const addSectorSolid=(group,name,rx0,rz0,rx1,rz1,y0,y1,a0,a1,material,steps=20)=>{
