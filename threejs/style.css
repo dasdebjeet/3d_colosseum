@@ -96,11 +96,11 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #fff;
 .compass-w{left:6px;top:50%;transform:translateY(-50%)}
 .compass-tick{position:absolute;left:50%;top:3px;width:1px;height:4px;background:rgba(255,255,255,.72);transform-origin:50% 25px}
 .compass-tick-e{transform:rotate(90deg)}.compass-tick-s{transform:rotate(180deg)}.compass-tick-w{transform:rotate(270deg)}
-.compass-needle{position:absolute;left:50%;top:50%;width:0;height:0;transform:translate(-50%,-50%);transform-origin:50% 50%;transition:transform .12s linear;filter:drop-shadow(0 1px 3px rgba(0,0,0,.65)}
-.compass-needle:before,.compass-needle:after{content:"";position:absolute;left:50%;transform:translateX(-50%);width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent}
+.compass-needle{position:absolute;z-index:3;left:50%;top:50%;display:block;width:0;height:0;overflow:visible;transform:translate(-50%,-50%);transform-origin:50% 50%;transition:transform .12s linear;filter:drop-shadow(0 1px 3px rgba(0,0,0,.65))}
+.compass-needle:before,.compass-needle:after{content:"";display:block;position:absolute;left:50%;transform:translateX(-50%);width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent}
 .compass-needle:before{top:-17px;border-bottom:18px solid #e34f55}
 .compass-needle:after{top:-1px;border-top:18px solid #69a9df}
-.compass-hub{position:absolute;left:50%;top:50%;width:7px;height:7px;transform:translate(-50%,-50%);border-radius:50%;background:#f5f3ed;border:1px solid rgba(53,65,69,.6)}
+.compass-hub{position:absolute;z-index:4;left:50%;top:50%;width:7px;height:7px;transform:translate(-50%,-50%);border-radius:50%;background:#f5f3ed;border:1px solid rgba(53,65,69,.6)}
 @media(max-width:1200px){
   .bottom-dock{width:calc(100vw - 150px)}
   .bottom-dock-content{gap:8px}
