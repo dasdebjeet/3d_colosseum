@@ -17,29 +17,33 @@
   <main id="viewer">
     <div id="viewport" aria-label="Interactive full-window Colosseum model"><div id="loading">Building the Colosseum geometry…</div></div>
     <aside class="info-panel liquidGL-surface" aria-label="Monument information">
-      <span class="info-eyebrow">ROMA · ITALIA</span>
-      <h1>THE COLOSSEUM</h1>
-      <p>THE FLAVIAN AMPHITHEATRE</p>
-      <span class="info-rule" aria-hidden="true"></span>
-      <small>An interactive architectural reconstruction</small>
+      <div class="liquidGL-content info-content">
+        <span class="info-eyebrow">ROMA · ITALIA</span>
+        <h1>THE COLOSSEUM</h1>
+        <p>THE FLAVIAN AMPHITHEATRE</p>
+        <span class="info-rule" aria-hidden="true"></span>
+        <small>An interactive architectural reconstruction</small>
+      </div>
     </aside>
     <aside id="orientation-compass" class="orientation-compass liquidGL-surface" aria-label="Camera compass; arrow shows viewing direction">
-      <span class="compass-caption">ORIENTATION</span>
-      <div class="compass-face">
-        <span class="compass-cardinal compass-n">N</span>
-        <span class="compass-cardinal compass-e">E</span>
-        <span class="compass-cardinal compass-s">S</span>
-        <span class="compass-cardinal compass-w">W</span>
-        <span class="compass-tick compass-tick-n"></span>
-        <span class="compass-tick compass-tick-e"></span>
-        <span class="compass-tick compass-tick-s"></span>
-        <span class="compass-tick compass-tick-w"></span>
-        <span id="compass-needle" class="compass-needle" aria-hidden="true"></span>
-        <span class="compass-hub" aria-hidden="true"></span>
+      <div class="liquidGL-content compass-content">
+        <div class="compass-face">
+          <span class="compass-cardinal compass-n">N</span>
+          <span class="compass-cardinal compass-e">E</span>
+          <span class="compass-cardinal compass-s">S</span>
+          <span class="compass-cardinal compass-w">W</span>
+          <span class="compass-tick compass-tick-n"></span>
+          <span class="compass-tick compass-tick-e"></span>
+          <span class="compass-tick compass-tick-s"></span>
+          <span class="compass-tick compass-tick-w"></span>
+          <span id="compass-needle" class="compass-needle" aria-hidden="true"></span>
+          <span class="compass-hub" aria-hidden="true"></span>
+        </div>
       </div>
     </aside>
     <div class="bottom-dock liquidGL-surface">
-    <nav class="layer-controls glass-panel" aria-label="Model visibility and inspection">
+    <div class="liquidGL-content bottom-dock-content">
+    <nav class="layer-controls" aria-label="Model visibility and inspection">
       <span class="control-kicker">THE MONUMENT</span>
       <button id="toggle-seating" type="button" aria-pressed="true">Seating</button>
       <button id="toggle-structure" type="button" aria-pressed="true">Structure</button>
@@ -50,7 +54,7 @@
       <button id="view-arena-interior" type="button" aria-pressed="false">Inside arena</button>
       <button id="view-structural-inspection" type="button" aria-pressed="false">Inspection</button>
     </nav>
-    <section class="world-time glass-panel" aria-label="World time controls">
+    <section class="world-time" aria-label="World time controls">
       <div class="time-readout"><span>TEMPVS · WORLD CLOCK</span><strong id="day-time-label">Morning · 08:30</strong></div>
       <input id="day-time" type="range" min="0" max="1439" step="5" value="510" aria-label="World time">
       <button id="toggle-time-playback" class="playback-button" type="button" aria-pressed="false" aria-label="Play time of day" title="Play time of day">
@@ -59,6 +63,7 @@
       </button>
     </section>
     <div id="model-status" class="model-status" role="status">Initialising renderer</div>
+    </div>
     </div>
   </main>
   <script type="module" src="./src/main.js"></script>
