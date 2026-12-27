@@ -142,21 +142,27 @@ export function buildColosseumSetting(parent, materials, receivingDatum) {
   slabs.receiveShadow = true;
   site.add(slabs);
 
-  // An exceptionally dense, overlapping grass carpet covers the surrounding earth while the
-  // monument and its complete travertine apron remain clear. 520,000 broad, multi-blade tufts are
-  // rendered in one instanced mesh; broad crossed blades overlap to hide bare soil.
+  // Fine lawn grass: each instance is a compact carpet of many narrow, tapered,
+  // paper-thin blades. Their bases are distributed across the tuft so adjacent
+  // instances overlap visually instead of reading as separate broad leaf clumps.
   const grassBladeGeometry = new THREE.BufferGeometry();
   const grassVertices = [];
-  const bladeCount = 7;
+  const bladeCount = 13;
   for (let blade = 0; blade < bladeCount; blade += 1) {
-    const angle = blade / bladeCount * Math.PI;
-    const dx = Math.cos(angle) * 0.245;
-    const dz = Math.sin(angle) * 0.245;
-    const tipX = Math.cos(angle + 0.34) * 0.095;
-    const tipZ = Math.sin(angle + 0.34) * 0.095;
-    const height = 0.58 + (blade % 3) * 0.09;
+    const angle = blade / bladeCount * Math.PI * 2 + (blade % 3) * 0.13;
+    const baseRadius = 0.035 + (blade % 4) * 0.052;
+    const baseX = Math.cos(angle) * baseRadius;
+    const baseZ = Math.sin(angle) * baseRadius;
+    const sideX = -Math.sin(angle) * 0.009;
+    const sideZ = Math.cos(angle) * 0.009;
+    const lean = 0.045 + (blade % 5) * 0.018;
+    const height = 0.38 + (blade % 4) * 0.085;
+    const tipX = baseX + Math.cos(angle + 0.42) * lean;
+    const tipZ = baseZ + Math.sin(angle + 0.42) * lean;
     grassVertices.push(
-      -dx, 0, -dz, dx, 0, dz, tipX, height, tipZ
+      baseX - sideX, 0, baseZ - sideZ,
+      baseX + sideX, 0, baseZ + sideZ,
+      tipX, height, tipZ
     );
   }
   grassBladeGeometry.setAttribute("position", new THREE.Float32BufferAttribute(grassVertices, 3));
@@ -206,8 +212,8 @@ export function buildColosseumSetting(parent, materials, receivingDatum) {
     const terrainY = -0.22 - earthSag(radius);
     grassPosition.set(x, terrainY + 0.012, z);
     grassQuaternion.setFromAxisAngle(grassUp, random() * Math.PI * 2);
-    const heightScale = 0.88 + random() * 0.72;
-    const widthScale = 0.92 + random() * 0.58;
+    const heightScale = 0.82 + random() * 0.62;
+    const widthScale = 0.92 + random() * 0.72;
     grassScale.set(widthScale, heightScale, widthScale);
     grassMatrix.compose(grassPosition, grassQuaternion, grassScale);
     grass.setMatrixAt(placedGrass, grassMatrix);
