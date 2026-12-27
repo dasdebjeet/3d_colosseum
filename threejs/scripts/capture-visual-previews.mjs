@@ -106,7 +106,9 @@ async function openPreview(page) {
   // Add the flag here so local and CI capture commands do not need a special URL.
   const previewURL = new URL(baseURL);
   previewURL.searchParams.set("visual-capture", "1");
-  await page.goto(previewURL.toString(), { waitUntil: "domcontentloaded", timeout: 45000 });
+  // Do not make navigation wait for the heavy procedural module to finish evaluating.
+  // The explicit canvas, capture-API, and loading-overlay gates below provide readiness.
+  await page.goto(previewURL.toString(), { waitUntil: "commit", timeout: 45000 });
   try {
     await page.waitForFunction(() => {
       // The renderer may append its canvas before assigning its drawing
@@ -115,7 +117,7 @@ async function openPreview(page) {
       // overlay checks below are responsible for waiting for a ready scene.
       const canvas = document.querySelector("#viewport canvas");
       return Boolean(canvas);
-    }, null, { timeout: 60000 });
+    }, null, { timeout: 180000, polling: 250 });
   } catch (error) {
     const diagnostics = await page.evaluate(() => ({
       title: document.title,
@@ -145,7 +147,7 @@ async function openPreview(page) {
   // are fully initialized. Wait for the capture API rather than racing the
   // first camera/visibility operation against module initialization.
   await page.waitForFunction(() => Boolean(window.__colosseumVisualCapture?.camera &&
-    window.__colosseumVisualCapture?.controls), null, { timeout: 120000 });
+    window.__colosseumVisualCapture?.controls), null, { timeout: 180000, polling: 250 });
   // The capture API is exposed before all heavy scene geometry is built.
   // Wait for the actual loading overlay to be removed, otherwise screenshots
   // can silently capture only the "Building the Colosseum geometry" screen.
@@ -153,7 +155,7 @@ async function openPreview(page) {
     await page.waitForFunction(() => !document.querySelector("#loading") &&
       !/Initialising renderer|Building the Colosseum geometry/i.test(
         document.querySelector("#model-status")?.textContent || ""
-      ), null, { timeout: 90000 });
+      ), null, { timeout: 180000, polling: 250 });
   } catch (error) {
     const diagnostics = await page.evaluate(() => ({
       title: document.title,
