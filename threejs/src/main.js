@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import liquidGL from "liquid-gl";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { buildInnerStructure } from "./inner-structure.js";
 import { buildRadialSupports } from "./radial-supports.js";
@@ -1584,45 +1583,7 @@ if(visualCapture){
   requestRender();
 }
 
-// Apply the liquidGL lens system to every visible UI surface: monument
-// identity, navigation compass and the complete control dock. The scene
-// canvas is registered as dynamic content so the refraction tracks camera
-// movement instead of freezing the initial snapshot.
-function initializeLiquidGlassUI() {
-  const surfaces = document.querySelectorAll(".liquidGL-surface");
-  const sceneCanvas = viewport.querySelector("canvas");
-  if (!surfaces.length || typeof liquidGL !== "function") return;
-  try {
-    const lens = liquidGL({
-      engine: "auto",
-      target: ".liquidGL-surface",
-      content: ".liquidGL-content",
-      snapshot: "#viewport",
-      resolution: isMobileViewport ? 0.7 : 1.0,
-      refraction: 0.012,
-      aberration: 0.001,
-      bevelDepth: 0.10,
-      bevelWidth: 0.16,
-      frost: 0.08,
-      shadow: true,
-      specular: true,
-      tilt: false,
-      interaction: "none",
-      tint: "rgba(187, 214, 226, 0.035)",
-      reveal: "fade"
-    });
-    if (sceneCanvas) liquidGL.registerDynamic(sceneCanvas);
-    // liquidGL paints its shared lens canvas above the page. It is visual-only:
-    // let pointer and touch events pass through to the actual dock controls.
-    document.querySelectorAll("canvas").forEach(canvas => {
-      if (canvas !== sceneCanvas) canvas.style.pointerEvents = "none";
-    });
-    window.__colosseumLiquidGlassUI = lens;
-  } catch (error) {
-    console.warn("liquidGL could not initialise; using the lightweight CSS glass fallback.", error);
-  }
-}
-initializeLiquidGlassUI();
+// Native CSS interface; no external glass/lens renderer.
 
 // Preview rebuild trigger: geometry unchanged.
 
