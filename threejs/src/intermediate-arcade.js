@@ -1110,7 +1110,7 @@ export function buildIntermediateArcadeThirdStorey(parent, materials, receivingD
     datum: "24 m above the first-storey base datum",
     structuralAlignment: "same ellipse, 80-bay register and pier centrelines as the first storey",
     entranceTreatment: "each three-bay stair portal resolves into three regular one-bay arches with two aligned intermediate bearing piers",
-    circulationFloor: "two fully paved northern annular corridors with staggered ashlar slabs, raised to the third-storey datum",
+    circulationFloor: "inner northern annular corridor paved; outer corridor footprint reserved for Room 1 and Room 2",
     floorDatum: 25.0,
     architecturalOrder: "continues the first-storey middle-wall tufa, brick archivolt and paired engaged-shaft treatment",
     survivingArcDegrees: SURVIVING_ARC,
@@ -1139,6 +1139,13 @@ export function buildIntermediateArcadeThirdStorey(parent, materials, receivingD
     "Middle wall | third-storey inner annular corridor | stone bed",
     rx - halfMiddleDepth, ry - halfMiddleDepth,
     innerWallRx + halfBearingDepth, innerWallRy + halfBearingDepth,
+    pavingMaterial
+  );
+  buildAnnularStonePavers(
+    level,
+    "Middle wall | third-storey inner corridor | staggered ashlar floor tiles",
+    innerWallRx + halfBearingDepth, innerWallRy + halfBearingDepth,
+    rx - halfMiddleDepth, ry - halfMiddleDepth,
     pavingMaterial
   );
   // The northern rooms replace the third-storey outer corridor along
