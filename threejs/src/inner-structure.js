@@ -208,7 +208,7 @@ function buildAnnularGalleryEdge(group,name,rx,ry,offset,y,mats,openSector=null,
   // Low masonry parapets define the annular walking galleries. Their gaps
   // are cut around the exact radial-passage centre-lines, not approximated
   // by omitting whichever 80-bay block happens to be nearest a cardinal axis.
-  // Keep a clear 5.7 m throat so the passage floor, cheek walls and vault
+  // Keep a clear 6.2 m throat so the passage floor, cheek walls and vault
   // can meet the ambulatory without a parapet, pier or return blocking it.
   const height=1.12,thickness=.62,bayAngle=2*Math.PI/BAYS;
   const passageAngles=[0,Math.PI/2,Math.PI,3*Math.PI/2,...SMALL_VOMITORIA_ANGLES];
