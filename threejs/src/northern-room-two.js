@@ -289,6 +289,26 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
   const reliefMaterial = materials.tufa.clone();
   reliefMaterial.color.set(0xb0b3ad);
   reliefMaterial.roughness = 0.94;
+  function reliefBox(name, rx, ry, angle, faceSign, width, height, depth, y, xOffset = 0) {
+    const tangent = new THREE.Vector3(-rx * Math.sin(angle), 0, ry * Math.cos(angle)).normalize();
+    const inward = new THREE.Vector3(
+      -Math.cos(angle) / rx, 0, -Math.sin(angle) / ry
+    ).normalize();
+    const geometry = new THREE.BoxGeometry(width, height, depth);
+    geometry.applyMatrix4(new THREE.Matrix4().makeBasis(tangent, up, inward));
+    const centre = point(rx, ry, angle)
+      .addScaledVector(tangent, xOffset)
+      .addScaledVector(inward, faceSign * (WALL_DEPTH / 2 + depth / 2 - 0.018));
+    geometry.translate(centre.x, y, centre.z);
+    geometry.computeVertexNormals();
+    geometry.computeBoundingSphere();
+    const mesh = new THREE.Mesh(geometry, reliefMaterial);
+    mesh.name = name;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    group.add(mesh);
+  }
+
   function endArchivolt(name, centre, xAxis, faceAxis, faceSign, openingWidth, spring, rise) {
     const outerHalf = openingWidth / 2 + 0.20;
     const outerSpring = spring + 0.16;
