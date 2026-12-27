@@ -257,9 +257,9 @@ export function buildSouthernInterior(group, mats) {
   // darker weathered stone in recessed/archivolt-like surfaces.
   const southernMats = {
     ...mats,
-    pale: createArchitecturalGreyMaterial(mats.pale, 0xc6c2b7, 181, 0.082, 0.99),
-    tufa: createArchitecturalGreyMaterial(mats.tufa, 0x99958a, 197, 0.096, 0.995),
-    brick: createArchitecturalGreyMaterial(mats.brick, 0x827b72, 211, 0.10, 1.0)
+    pale: createArchitecturalGreyMaterial(mats.pale, 0x969995, 181, 0.082, 0.99),
+    tufa: createArchitecturalGreyMaterial(mats.tufa, 0x898d89, 197, 0.096, 0.995),
+    brick: createArchitecturalGreyMaterial(mats.brick, 0x7f8481, 211, 0.10, 1.0)
   };
   // These are the same bearing-ring radii and elevations used by
   // inner-structure.js. The fragments fill only the southern collapse sector;
