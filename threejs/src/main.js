@@ -83,7 +83,20 @@ function updateCompassHeading() {
   const degrees = (Math.round((heading + 360) % 360) + 360) % 360;
   document.querySelector("#orientation-compass")?.setAttribute("aria-label", `Camera heading ${degrees} degrees; arrow shows viewing direction`);
 }
-controls.addEventListener("change", updateCompassHeading);
+let lastCameraShadowRefresh = 0;
+function refreshShadowsForCameraMotion(timestamp = performance.now()) {
+  if (visualCapture || !renderer.shadowMap.enabled) return;
+  // Re-render the cached directional shadow map at up to 30 Hz while the
+  // camera moves. Throttling avoids paying for a full shadow pass every frame.
+  if (timestamp - lastCameraShadowRefresh >= 1000 / 30) {
+    renderer.shadowMap.needsUpdate = true;
+    lastCameraShadowRefresh = timestamp;
+  }
+}
+controls.addEventListener("change", () => {
+  updateCompassHeading();
+  refreshShadowsForCameraMotion();
+});
 controls.target.set(0, 18, 0);
 updateCompassHeading();
 
@@ -122,6 +135,10 @@ function rotateCameraToCardinal(direction) {
     );
     camera.lookAt(controls.target);
     updateCompassHeading();
+    refreshShadowsForCameraMotion(now);
+    // Direct camera transforms bypass OrbitControls' change event, so schedule
+    // a render explicitly on every animation frame for fluid 60 Hz motion.
+    requestRender();
     if (t < 1) compassTurnFrame = requestAnimationFrame(animateCompassTurn);
     else {
       compassTurnFrame = 0;
@@ -137,6 +154,8 @@ function rotateCameraToCardinal(direction) {
       controls.enableDamping = compassControlsState?.damping ?? true;
       compassControlsState = null;
       updateCompassHeading();
+      refreshShadowsForCameraMotion(now);
+      requestRender();
     }
   }
   compassTurnFrame = requestAnimationFrame(animateCompassTurn);
