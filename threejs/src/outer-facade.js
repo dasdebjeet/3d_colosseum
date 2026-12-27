@@ -148,10 +148,17 @@ function addOuterFirstStoreyTerminalTriangle(wall, materials, rx, ry, storey = 1
   );
 
   const vertices = [];
+  const uvs = [];
   const indices = [];
   const addTriangle = (a, b, c) => {
     const first = vertices.length / 3;
-    for (const point of [a, b, c]) vertices.push(point.x, point.y, point.z);
+    for (const point of [a, b, c]) {
+      vertices.push(point.x, point.y, point.z);
+      // The return is custom BufferGeometry, not a BoxGeometry. Give it
+      // continuous world-projected UVs so its stone colour and bump maps
+      // resolve as real masonry instead of a single flat sampled texel.
+      uvs.push((point.x + point.z) * 0.34, point.y * 0.34);
+    }
     indices.push(first, first + 1, first + 2);
   };
   const addQuad = (a, b, c, d) => {
@@ -171,6 +178,7 @@ function addOuterFirstStoreyTerminalTriangle(wall, materials, rx, ry, storey = 1
 
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
+  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
   geometry.setIndex(indices);
   const flatGeometry = geometry.toNonIndexed();
   geometry.dispose();
@@ -179,7 +187,7 @@ function addOuterFirstStoreyTerminalTriangle(wall, materials, rx, ry, storey = 1
   flatGeometry.computeBoundingSphere();
 
   const material = createArchitecturalGreyMaterial(
-    materials.travertine, 0x858b86, 241, 0.055, 0.98
+    materials.tufa, 0x9b8b72, 241, 0.078, 0.995
   );
   material.side = THREE.DoubleSide;
   const triangle = new THREE.Mesh(flatGeometry, material);
