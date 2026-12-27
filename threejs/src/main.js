@@ -1299,7 +1299,7 @@ function applyTimeOfDay(minutes,refreshShadows=true){
   skyUniforms.uSunDirection.value.copy(pos).normalize();
   skyUniforms.uMoonDirection.value.copy(moonDirection);
   skyUniforms.uSunColor.value.copy(sunColor);
-  skyUniforms.uSunGlow.value=day+twilight*.65;
+  // Keep the solar disc strictly within daylight; twilight colours remain, but the sun disappears at/below the horizon.\n  skyUniforms.uSunGlow.value=day;
   skyUniforms.uMoonOpacity.value=THREE.MathUtils.smoothstep(night,0.12,0.82)*0.96;
   stars.material.opacity=THREE.MathUtils.smoothstep(night,.18,.88)*.92;
   scene.background.copy(horizon);scene.fog.color.copy(horizon);
