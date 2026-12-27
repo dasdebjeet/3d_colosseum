@@ -266,9 +266,7 @@ function buildContinuousRingBase(group, material, rx, ry) {
   });
   geometry.rotateX(-Math.PI / 2);
 
-  const ringMaterial = material.clone();
-  ringMaterial.color.setHex(0xf2eee4);
-  const ring = new THREE.Mesh(geometry, ringMaterial);
+  const ring = new THREE.Mesh(geometry, material);
   ring.name = "Inner wall | continuous elliptical ring base";
   ring.position.y = RING_BASE_BOTTOM;
   ring.castShadow = true;
