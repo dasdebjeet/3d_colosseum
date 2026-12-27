@@ -472,11 +472,11 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
 
   // Upper-storey paving uses a restrained opus-spicatum-inspired diagonal bond.
   // Each course turns in the opposite direction to its neighbour and is
-  // half-brick staggered; generous joints keep the fired-clay units distinct.
+  // half-brick staggered; tight, even mortar joints keep the wearing course continuous.
   // The continuous structural slab remains untouched beneath this wearing course.
   {
     const floorY = 37 + 0.035;
-    const brickGeometry = new THREE.BoxGeometry(0.50, 0.065, 0.235);
+    const brickGeometry = new THREE.BoxGeometry(0.52, 0.065, 0.26);
     const brickMaterial = materials.brick.clone();
     brickMaterial.color.set(0x98765d);
     brickMaterial.roughness = 0.96;
@@ -494,8 +494,8 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
       const mid = (a0 + a1) * 0.5;
       const arcRadius = (outerFaceRx + innerFaceRx + outerFaceRy + innerFaceRy) * 0.25;
       const arcLength = arcRadius * (a1 - a0);
-      const alongCount = Math.max(2, Math.floor(arcLength / 0.58));
-      const acrossCount = Math.max(2, Math.floor(roomDepth / 0.58));
+      const alongCount = Math.max(2, Math.ceil(arcLength / 0.56));
+      const acrossCount = Math.max(2, Math.ceil(roomDepth / 0.56));
       for (let row = 0; row < acrossCount; row++) {
         const radialOffset = 0.28 + (row + 0.5) * (roomDepth - 0.56) / acrossCount;
         for (let col = 0; col < alongCount; col++) {
@@ -528,7 +528,7 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
     if (bricks.instanceColor) bricks.instanceColor.needsUpdate = true;
     bricks.userData = {
       floorFinish: "opus spicatum-inspired staggered diagonal brick bond",
-      construction: "individual fired-clay pavers in alternating 45-degree courses over a continuous structural slab",
+      construction: "individual fired-clay pavers in alternating 45-degree courses with close, consistent mortar joints over a continuous structural slab",
       topY: floorY + 0.0325,
       tileCount: count,
       retainedContinuousSubfloor: true
