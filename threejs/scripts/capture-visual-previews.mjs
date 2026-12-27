@@ -3252,9 +3252,8 @@ try {
       "180-degree rotated overhead close-up of the broken southern side wall, showing the inner, middle and outer wall systems only");
   }
 
-  // Geometry-topology triage for the active scene. This deliberately reports
-  // open edges rather than failing the capture: passages, arch mouths and
-  // decorative surface overlays can be intentionally open and require review.
+  const topologyAudit = await desktop.evaluate(() => {
+    const v = window.__colosseumVisualCapture;
   function auditMeshTopology(root, rootName) {
     const findings = [];
     const totals = { meshes: 0, triangles: 0, degenerateTriangles: 0, boundaryEdges: 0, nonManifoldEdges: 0 };
@@ -3317,12 +3316,13 @@ try {
     );
     return { root: rootName, totals, flaggedMeshCount: findings.length, findings: findings.slice(0, 150) };
   }
-  const topologyAudit = [
+    return [
     auditMeshTopology(v.structural, "structural"),
     auditMeshTopology(v.innerWall, "innerWall"),
     auditMeshTopology(v.outerFacade, "outerFacade"),
     auditMeshTopology(v.seating, "seating")
-  ];
+    ];
+  });
   const report = {
     url: baseURL,
     capturedAt: new Date().toISOString(),
