@@ -1137,8 +1137,9 @@ export function buildNorthernThirdStoreyPaving(parent, materials, receivingDatum
   const tileGeometry = new THREE.BoxGeometry(1, 1, 1);
   const paleTiles = new THREE.InstancedMesh(tileGeometry, pavingMaterial.clone(), capacity);
   paleTiles.name = "Middle wall | third-storey | continuous pale-stone band | staggered ashlar tiles";
-  paleTiles.castShadow = true;
-  paleTiles.receiveShadow = true;
+  // Flat wearing tiles use their physical joints for definition, not shadows.
+  paleTiles.castShadow = false;
+  paleTiles.receiveShadow = false;
   paleTiles.instanceMatrix.setUsage(THREE.StaticDrawUsage);
   const dummy = new THREE.Object3D();
   const up = new THREE.Vector3(0, 1, 0);
