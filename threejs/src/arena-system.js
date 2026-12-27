@@ -164,8 +164,18 @@ function buildDeck(parent,mats){
   // ochre sand. The eight hoist openings remain clear and aligned below.
   const sandGeometry=new THREE.ShapeGeometry(shape,256);
   sandGeometry.rotateX(-Math.PI/2);
-  const sandSurface=new THREE.Mesh(sandGeometry,mats.sand);
-  sandSurface.name="Arena | fine ochre sand wearing surface | eight lift openings";
+  // Repeat the granular sand map at human scale across the broad arena ellipse.
+  const sandMaterial=mats.sand.clone();
+  for(const key of ["map","bumpMap"]){
+    if(sandMaterial[key]){
+      sandMaterial[key]=sandMaterial[key].clone();
+      sandMaterial[key].repeat.set(24,16);
+      sandMaterial[key].needsUpdate=true;
+    }
+  }
+  sandMaterial.bumpScale=Math.max(sandMaterial.bumpScale||0,0.026);
+  const sandSurface=new THREE.Mesh(sandGeometry,sandMaterial);
+  sandSurface.name="Arena | finely grained ochre sand wearing surface | eight lift openings";
   sandSurface.position.y=1.805;
   sandSurface.receiveShadow=true;
   parent.add(sandSurface);
