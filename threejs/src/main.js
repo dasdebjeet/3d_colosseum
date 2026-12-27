@@ -312,7 +312,7 @@ function buildOuterWallBase(group, materials, terminalFootAngleDegrees, southern
   // This is the live outer-wall footing builder. Give its annular wall a real
   // masonry color/bump map; the custom partial geometry has UVs for the map.
   const outerWallBaseMaterial = createArchitecturalGreyMaterial(
-    materials.pale, 0x9da19d, 71, 0.052, 0.94
+    materials.pale, 0xf2eee4, 71, 0.052, 0.94
   );
   // Match the existing inner receiving-wall base dimensions and datum.
   // The footing follows the bay arc and the base of the southern triangular return.
