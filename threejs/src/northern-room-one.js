@@ -279,7 +279,7 @@ export function buildNorthernRoomOne(parent, materials, receivingDatum) {
   reliefMaterial.color.set(0xb0b3ad);
   reliefMaterial.roughness = 0.94;
 
-  function reliefBox(name, rx, ry, angle, faceSign, width, height, depth, y, xOffset = 0) {
+  function addRoomOneReliefBlock(name, rx, ry, angle, faceSign, width, height, depth, y, xOffset = 0) {
     const tangent = new THREE.Vector3(-rx * Math.sin(angle), 0, ry * Math.cos(angle)).normalize();
     const inward = new THREE.Vector3(
       -Math.cos(angle) / rx, 0, -Math.sin(angle) / ry
@@ -424,19 +424,19 @@ export function buildNorthernRoomOne(parent, materials, receivingDatum) {
   ]) {
     for (let boundary = 0; boundary <= BAY_COUNT; boundary++) {
       const angle = firstEdge + (lastEdge - firstEdge) * boundary / BAY_COUNT;
-      reliefBox(`Room 1 | ${faceName} face | engaged pier ${boundary + 1}`,
+      addRoomOneReliefBlock(`Room 1 | ${faceName} face | engaged pier ${boundary + 1}`,
         rx, ry, angle, faceSign, 0.42, WALL_HEIGHT - 0.62, 0.16,
         BASE_Y + WALL_HEIGHT / 2, 0);
-      reliefBox(`Room 1 | ${faceName} face | pier base ${boundary + 1}`,
+      addRoomOneReliefBlock(`Room 1 | ${faceName} face | pier base ${boundary + 1}`,
         rx, ry, angle, faceSign, 0.62, 0.34, 0.22, BASE_Y + 0.22, 0);
-      reliefBox(`Room 1 | ${faceName} face | pier capital ${boundary + 1}`,
+      addRoomOneReliefBlock(`Room 1 | ${faceName} face | pier capital ${boundary + 1}`,
         rx, ry, angle, faceSign, 0.66, 0.42, 0.24, BASE_Y + WALL_HEIGHT - 0.34, 0);
     }
     for (let bay = 0; bay < BAY_COUNT; bay++) {
       const angle = angles[bay];
       const p0 = point(rx, ry, firstEdge + (lastEdge - firstEdge) * bay / BAY_COUNT);
       const p1 = point(rx, ry, firstEdge + (lastEdge - firstEdge) * (bay + 1) / BAY_COUNT);
-      reliefBox(`Room 1 | ${faceName} face | upper cornice course ${bay + 1}`,
+      addRoomOneReliefBlock(`Room 1 | ${faceName} face | upper cornice course ${bay + 1}`,
         rx, ry, angle, faceSign, p0.distanceTo(p1) + 0.12, 0.34, 0.18,
         BASE_Y + WALL_HEIGHT - 0.22, 0);
     }
