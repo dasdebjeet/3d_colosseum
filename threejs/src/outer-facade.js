@@ -193,7 +193,7 @@ function addOuterFirstStoreyTerminalTriangle(wall, materials, rx, ry, storey = 1
   flatGeometry.computeBoundingSphere();
 
   const material = createArchitecturalGreyMaterial(
-    materials.tufa, 0x99958b, 241, 0.078, 0.995
+    materials.travertine, 0x858b86, 241, 0.055, 0.98
   );
   material.side = THREE.DoubleSide;
   const triangle = new THREE.Mesh(flatGeometry, material);
@@ -1188,7 +1188,7 @@ function buildSouthernOuterTriangleReturn(parent, materials, receivingDatum) {
   const meanRadius = (rx + rz) / 2;
   const endAngle = startAngle + fullExtension / meanRadius;
   const sampleCount = 128;
-  const masonry = createArchitecturalGreyMaterial(materials.travertine, 0xbab6ac, 241, 0.055, 0.98);
+  const masonry = createArchitecturalGreyMaterial(materials.travertine, 0x858b86, 241, 0.055, 0.98);
 
   const radialPoint = (angle, offset, y) => {
     const normal = new THREE.Vector3(Math.cos(angle) / rx, 0, Math.sin(angle) / rz).normalize();
