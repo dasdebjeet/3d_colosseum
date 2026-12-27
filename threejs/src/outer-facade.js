@@ -151,6 +151,12 @@ function addOuterFirstStoreyTerminalTriangle(wall, materials, rx, ry, storey = 1
   const uvs = [];
   const indices = [];
   const addTriangle = (a, b, c) => {
+    // The sloped return tapers to zero height at its terminal foot. The final
+    // side quads therefore contain one zero-area triangle; omit it rather than
+    // sending degenerate faces to the renderer and topology audit.
+    const ab = b.clone().sub(a);
+    const ac = c.clone().sub(a);
+    if (ab.cross(ac).lengthSq() < 1e-16) return;
     const first = vertices.length / 3;
     for (const point of [a, b, c]) {
       vertices.push(point.x, point.y, point.z);
