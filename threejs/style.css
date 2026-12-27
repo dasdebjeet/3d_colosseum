@@ -11,14 +11,14 @@ button{
   appearance:none;font:700 10px/1 "Manrope",sans-serif;letter-spacing:.012em;color:var(--glass-ink);
   background:rgba(229,241,246,.075);border:1px solid rgba(245,251,253,.19);border-radius:999px;
   padding:0 13px;min-height:36px;white-space:nowrap;cursor:pointer;
-  transition:background .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease;
+  transition:background-color .26s cubic-bezier(.22,.61,.36,1),border-color .26s cubic-bezier(.22,.61,.36,1),color .26s cubic-bezier(.22,.61,.36,1),transform .32s cubic-bezier(.22,.61,.36,1),box-shadow .32s cubic-bezier(.22,.61,.36,1),opacity .26s ease;
 }
-button:hover{background:rgba(235,247,251,.19);border-color:rgba(255,255,255,.48);transform:translateY(-1px)}
+button:hover{background:rgba(235,247,251,.19);border-color:rgba(255,255,255,.48);transform:translateY(-1px)}\nbutton:active{transform:translateY(0) scale(.97)}
 button[aria-pressed=true]{background:rgba(235,247,251,.24);border-color:rgba(255,255,255,.62);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.32)}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:3px}
 #viewer{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;overflow:hidden;background:#263338}
 #viewport{position:absolute;inset:0;width:100%;height:100%;background:linear-gradient(180deg,#7996a4 0%,#b9c9c9 48%,#777e7c 100%)}
-#viewport canvas{display:block;width:100%;height:100%;touch-action:none}
+#viewport canvas{display:block;width:100%;height:100%;touch-action:none;will-change:contents}
 #loading{position:absolute;inset:0;display:grid;place-items:center;color:#f0f3ef;font:600 12px "Manrope",sans-serif;letter-spacing:.14em;text-shadow:0 2px 12px #172326;pointer-events:none}
 
 /* Clean native interface surfaces; no shader or faux-glass overlay. */
@@ -63,7 +63,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #fff;
   appearance:none;-webkit-appearance:none;flex:1 1 60px;min-width:42px;width:auto;height:3px;margin:0;
   border-radius:99px;background:linear-gradient(90deg,#a9c1ca,#f0e4ca 50%,#8796aa);cursor:pointer;
 }
-#day-time::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border:2px solid #fff;border-radius:50%;background:#d8e5e9;box-shadow:0 1px 8px rgba(9,17,18,.4);cursor:grab}
+#day-time::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border:2px solid #fff;border-radius:50%;background:#d8e5e9;box-shadow:0 1px 8px rgba(9,17,18,.4);cursor:grab;transition:box-shadow .2s ease,transform .2s ease}
 #day-time::-moz-range-thumb{width:11px;height:11px;border:2px solid #fff;border-radius:50%;background:#d8e5e9;box-shadow:0 1px 8px rgba(9,17,18,.4);cursor:grab}
 .playback-button{
   width:38px;height:38px;min-height:38px;flex:0 0 38px;padding:0;display:grid;place-items:center;
@@ -96,7 +96,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #fff;
 .compass-w{left:6px;top:50%;transform:translateY(-50%)}
 .compass-tick{position:absolute;left:50%;top:3px;width:1px;height:4px;background:rgba(255,255,255,.72);transform-origin:50% 25px}
 .compass-tick-e{transform:rotate(90deg)}.compass-tick-s{transform:rotate(180deg)}.compass-tick-w{transform:rotate(270deg)}
-.compass-needle{position:absolute;left:50%;top:50%;width:0;height:0;transform:translate(-50%,-50%);transform-origin:50% 50%;filter:drop-shadow(0 1px 3px rgba(0,0,0,.65))}
+.compass-needle{position:absolute;left:50%;top:50%;width:0;height:0;transform:translate(-50%,-50%);transform-origin:50% 50%;transition:transform .12s linear;filter:drop-shadow(0 1px 3px rgba(0,0,0,.65)}
 .compass-needle:before,.compass-needle:after{content:"";position:absolute;left:50%;transform:translateX(-50%);width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent}
 .compass-needle:before{top:-17px;border-bottom:18px solid #e34f55}
 .compass-needle:after{top:-1px;border-top:18px solid #69a9df}
@@ -137,4 +137,4 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #fff;
   .layer-controls button{padding:0 5px;font-size:6.5px}
 }
 @media(max-height:560px) and (min-width:621px){.bottom-dock{bottom:8px}.info-panel{top:12px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
