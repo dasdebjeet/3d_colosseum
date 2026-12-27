@@ -1006,10 +1006,10 @@ function cavea() {
   // each pair stops at the praecinctiones so the annular landings stay open.
   for(let lane=0;lane<4;lane++){
     if (lane === 3) continue; // remove the southern primary stairway entirely
-    // 8.64 m tread with 0.05 m clearance each side; retaining walls sit
-    // beyond the tread edges. The full 9.58 m wall envelope is matched by
-    // the widened seating and praecinctio openings above and below.
-    const stairAngle=lane*Math.PI/2,wallThickness=.42,wallOffset=4.58;
+    // Keep a clearly visible 0.20 m reveal between each 8.64 m tread
+    // edge and its retaining wall. The side gap is continuous through every
+    // flight register and remains open across the praecinctio landings.
+    const stairAngle=lane*Math.PI/2,wallThickness=.42,wallOffset=4.73;
     const stairWalls=new THREE.Group();
     stairWalls.name='Primary radial stair | lane '+(lane+1)+' | stepped retaining-wall pair';
     stairWalls.rotation.y=-stairAngle;
