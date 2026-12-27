@@ -162,9 +162,7 @@ function addContinuousWhiteBearingBase(group, mats, level, row, baseY, start, en
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
   geometry.computeBoundingSphere();
-  const baseMaterial = mats.pale.clone();
-  baseMaterial.color.setHex(0xf2eee4);
-  const base = new THREE.Mesh(geometry, baseMaterial);
+  const base = new THREE.Mesh(geometry, mats.pale);
   base.name = `${label} interior | Level ${level} | continuous white bearing base | ${BEARING_BASE_WIDTH.toFixed(2)} m wide`;
   base.castShadow = true;
   base.receiveShadow = true;
