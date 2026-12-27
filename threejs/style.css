@@ -32,11 +32,15 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #fff;
   box-shadow:0 12px 36px rgba(7,17,23,.16),inset 0 1px 0 rgba(255,255,255,.34);
   isolation:isolate;
 }
-.liquidGL-content{position:relative;z-index:2;min-width:0}
+.liquidGL-content{position:relative;z-index:20;min-width:0}
+.bottom-dock{pointer-events:auto}
+.bottom-dock-content{pointer-events:auto;z-index:20}
+.bottom-dock button,.bottom-dock input{position:relative;z-index:21;pointer-events:auto;touch-action:manipulation}
 .info-panel{
   left:clamp(18px,3vw,42px);top:clamp(18px,3.4vh,34px);
   width:min(326px,calc(100vw - 36px));padding:17px 20px 16px;border-radius:22px;
-  pointer-events:none;
+  pointer-events:none;background:transparent!important;border:0!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
 }
 .info-content h1{margin:7px 0 4px;font:600 clamp(21px,2.15vw,29px)/1.12 "Cinzel",Georgia,serif;letter-spacing:.045em;color:#fff;text-shadow:0 2px 12px rgba(12,24,28,.24)}
 .info-eyebrow{font:800 8px "Manrope",sans-serif;letter-spacing:.24em;color:var(--glass-muted)}
@@ -88,7 +92,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #fff;
 .time-ends{display:none}
 .orientation-compass{
   right:clamp(18px,2.4vw,32px);bottom:max(18px,env(safe-area-inset-bottom));
-  width:64px;height:64px;padding:3px;display:grid;place-items:center;border-radius:50%;
+  width:72px;height:72px;padding:3px;display:grid;place-items:center;border-radius:50%;
   pointer-events:none;
 }
 .compass-content{width:100%;height:100%;display:grid;place-items:center}
@@ -105,8 +109,10 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #fff;
 .compass-w{left:6px;top:50%;transform:translateY(-50%)}
 .compass-tick{position:absolute;left:50%;top:3px;width:1px;height:4px;background:rgba(255,255,255,.72);transform-origin:50% 25px}
 .compass-tick-e{transform:rotate(90deg)}.compass-tick-s{transform:rotate(180deg)}.compass-tick-w{transform:rotate(270deg)}
-.compass-needle{position:absolute;left:50%;top:50%;width:3px;height:30px;transform:translate(-50%,-50%);transform-origin:50% 50%;border-radius:4px;background:linear-gradient(180deg,#e45f5b 0 49%,#72a9d2 50% 100%);filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
-.compass-needle:before{content:"";position:absolute;left:50%;top:-5px;transform:translateX(-50%);border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:9px solid #e45f5b}
+.compass-needle{position:absolute;left:50%;top:50%;width:0;height:0;transform:translate(-50%,-50%);transform-origin:50% 50%;filter:drop-shadow(0 1px 3px rgba(0,0,0,.65))}
+.compass-needle:before,.compass-needle:after{content:"";position:absolute;left:50%;transform:translateX(-50%);width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent}
+.compass-needle:before{top:-17px;border-bottom:18px solid #e34f55}
+.compass-needle:after{top:-1px;border-top:18px solid #69a9df}
 .compass-hub{position:absolute;left:50%;top:50%;width:7px;height:7px;transform:translate(-50%,-50%);border-radius:50%;background:#f5f3ed;border:1px solid rgba(53,65,69,.6)}
 @media(max-width:1200px){
   .bottom-dock{width:calc(100vw - 150px)}
@@ -121,7 +127,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #fff;
   .layer-controls{justify-content:flex-start;gap:4px}
   .layer-controls button{padding:0 9px;font-size:8px;min-height:35px}
   .world-time{flex:0 0 224px;gap:7px;padding-left:8px}
-  .orientation-compass{right:14px;bottom:88px;width:60px;height:60px}
+  .orientation-compass{right:14px;bottom:max(8px,env(safe-area-inset-bottom));width:64px;height:64px}
 }
 @media(max-width:620px){
   .info-panel{left:12px;top:12px;width:min(286px,calc(100vw - 24px));padding:12px 15px;border-radius:18px}
@@ -136,7 +142,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #fff;
   .world-time{flex:0 0 40px;width:40px;justify-content:center;padding:0;border-radius:50%}
   .time-readout,.world-time #day-time{display:none}
   .playback-button{width:34px;height:34px;min-height:34px;flex-basis:34px}
-  .orientation-compass{right:10px;bottom:72px;width:52px;height:52px;padding:1px}
+  .orientation-compass{right:10px;bottom:max(8px,env(safe-area-inset-bottom));width:56px;height:56px;padding:1px}
   .compass-face{width:46px;height:46px;flex-basis:46px}
   .compass-tick{transform-origin:50% 20px}
   .compass-n{top:4px}.compass-s{bottom:4px}
