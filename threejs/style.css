@@ -88,21 +88,6 @@ body.is-loading .bottom-dock{display:none!important}
   .loading-emblem{width:68px;height:68px;margin-bottom:24px}
   .loading-content{padding:18px 12px 20px}
 }
-@media(min-width:441px) and (max-width:620px){
-  .layer-controls{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden}
-  .orientation-compass{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 122px)}
-}
-@media(min-width:621px) and (max-width:1200px){
-  .world-time{gap:7px}
-  .time-readout{min-width:90px;flex:0 0 90px}
-  .world-time #day-time{height:44px;padding:16px 0;min-width:26px}
-  .world-time .playback-button{width:44px;height:44px;min-height:44px;flex-basis:44px}
-}
-@media(min-width:621px) and (max-width:850px){
-  .world-time{gap:4px;padding:0 2px}
-  .time-readout{min-width:84px;flex:0 0 84px}
-  .world-time #day-time{min-width:22px}
-}
 @media(prefers-reduced-motion:reduce){
   .loading-orbit-one,.loading-orbit-two,.loading-core{animation:none}
   .loading-track span,#loading{transition:none}
@@ -302,7 +287,7 @@ body.is-loading .bottom-dock{display:none!important}
 @media(max-width:390px){
   .layer-controls button{padding:0 8px;font-size:7.5px}
 }
-@media(max-width:440px){
+@media(max-width:399px){
   .orientation-compass{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 154px)}
 }
 @media(max-height:560px) and (min-width:621px){.bottom-dock{bottom:8px}.info-panel{top:12px}}
@@ -311,3 +296,23 @@ body.is-loading .bottom-dock{display:none!important}
   .info-rule{margin:8px 0 0}
 }
 @media(prefers-reduced-motion:reduce){.bottom-dock{animation:none!important}.bottom-dock::before{animation:none!important}*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+/* Final responsive overrides: keep the compass clear of the dock and preserve
+   comfortable touch targets on phones and tablets. */
+@media(min-width:400px) and (max-width:620px){
+  .layer-controls{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden}
+  .orientation-compass{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 122px)}
+}
+@media(min-width:621px) and (max-width:1200px){
+  .world-time{gap:7px}
+  .time-readout{min-width:90px;flex:0 0 90px}
+  .world-time #day-time{height:44px;padding:16px 0;min-width:26px}
+  .world-time .playback-button{width:44px;height:44px;min-height:44px;flex-basis:44px}
+}
+@media(min-width:621px) and (max-width:850px){
+  .world-time{gap:4px;padding:0 2px}
+  .time-readout{min-width:84px;flex:0 0 84px}
+  .world-time #day-time{min-width:22px}
+}
+@media(min-width:851px) and (max-width:1200px){
+  .layer-controls button{min-height:44px}
+}

@@ -87,6 +87,14 @@ const captureGroups = {
   ]
 };
 const fullCapture = requestedGroups.includes("full");
+const includeResponsiveChecks = !requestedGroups.includes("none");
+const responsiveViewports = [
+  { label: "small-phone-320x640", width: 320, height: 640, file: "166-responsive-small-phone-320x640.png" },
+  { label: "phone-390x844", width: 390, height: 844, file: "167-responsive-phone-390x844.png" },
+  { label: "tablet-portrait-768x1024", width: 768, height: 1024, file: "168-responsive-tablet-portrait-768x1024.png" },
+  { label: "tablet-landscape-1024x768", width: 1024, height: 768, file: "169-responsive-tablet-landscape-1024x768.png" }
+];
+const responsivePreviewCount = includeResponsiveChecks ? responsiveViewports.length : 0;
 const expectedCaptureNames = fullCapture ? null : [...new Set([
   ...(!requestedGroups.includes("outer-wall") && !requestedGroups.includes("reference-views") &&
     !requestedGroups.includes("none") ? ["01-exterior-front"] : []),
@@ -255,6 +263,32 @@ desktop.on("requestfailed", request => {
 
 try {
   await openPreview(desktop);
+  const initialRenderMetrics = await desktop.evaluate(() => {
+    const v = window.__colosseumVisualCapture;
+    const info = v.renderer.info;
+    const roots = [v.architecture, v.seating, v.structural, v.innerWall];
+    let meshCount = 0, instancedMeshCount = 0, instanceCount = 0;
+    for (const root of roots) root.traverse(object => {
+      if (!object.isMesh) return;
+      meshCount++;
+      if (object.isInstancedMesh) {
+        instancedMeshCount++;
+        instanceCount += object.count;
+      }
+    });
+    return {
+      drawCalls: info.render.calls,
+      triangles: info.render.triangles,
+      geometries: info.memory.geometries,
+      textures: info.memory.textures,
+      meshCount,
+      instancedMeshCount,
+      instanceCount,
+      pixelRatio: v.renderer.getPixelRatio(),
+      canvasWidth: v.renderer.domElement.width,
+      canvasHeight: v.renderer.domElement.height
+    };
+  });
 
   if (requestedGroups.includes("quick")) {
     await capture(desktop, "01-exterior-front", "Quick capture: complete northern exterior overview");
@@ -3436,6 +3470,90 @@ try {
       "Close exterior view of the individually jointed travertine site apron and textured archaeological ground");
   }
 
+  const responsiveAudit = [];
+  if (includeResponsiveChecks) {
+    for (const spec of responsiveViewports) {
+      await desktop.setViewportSize({ width: spec.width, height: spec.height });
+      await desktop.waitForTimeout(120);
+      const metrics = await desktop.evaluate(() => {
+        const rect = element => {
+          if (!element) return null;
+          const r = element.getBoundingClientRect();
+          return {
+            left: r.left, top: r.top, right: r.right, bottom: r.bottom,
+            width: r.width, height: r.height
+          };
+        };
+        const inside = r => Boolean(r && r.left >= -1 && r.top >= -1 &&
+          r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1);
+        const overlaps = (a, b) => Boolean(a && b && a.left < b.right &&
+          a.right > b.left && a.top < b.bottom && a.bottom > b.top);
+        const dock = rect(document.querySelector(".bottom-dock"));
+        const compass = rect(document.querySelector(".orientation-compass"));
+        const info = rect(document.querySelector(".info-panel"));
+        const layerControls = document.querySelector(".layer-controls");
+        const touchButtons = [...document.querySelectorAll(".layer-controls button,.world-time button")]
+          .map(button => {
+            const r = rect(button);
+            return { label: button.id || button.textContent.trim(),
+              width: Math.round(r?.width || 0), height: Math.round(r?.height || 0) };
+          });
+        const touchTargetFailures = innerWidth <= 1200
+          ? touchButtons.filter(button => button.width < 40 || button.height < 44)
+          : [];
+        const timeSlider = rect(document.querySelector("#day-time"));
+        const horizontalOverflow = document.documentElement.scrollWidth > innerWidth + 1 ||
+          document.body.scrollWidth > innerWidth + 1;
+        const dockCompassOverlap = overlaps(dock, compass);
+        const dockInfoOverlap = overlaps(dock, info);
+        const compassInfoOverlap = overlaps(compass, info);
+        const issues = [];
+        if (horizontalOverflow) issues.push("horizontal page overflow");
+        if (!inside(dock)) issues.push("bottom dock outside viewport");
+        if (!inside(compass)) issues.push("compass outside viewport");
+        if (!inside(info)) issues.push("information panel outside viewport");
+        if (dockCompassOverlap) issues.push("compass overlaps bottom dock");
+        if (dockInfoOverlap) issues.push("information panel overlaps bottom dock");
+        if (compassInfoOverlap) issues.push("compass overlaps information panel");
+        if (touchTargetFailures.length) issues.push("undersized touch targets");
+        if (innerWidth <= 1200 && (!timeSlider || timeSlider.height < 40)) {
+          issues.push("time slider hit area is too small");
+        }
+        return {
+          viewport: { width: innerWidth, height: innerHeight },
+          horizontalOverflow,
+          dock, compass, info,
+          dockCompassOverlap, dockInfoOverlap, compassInfoOverlap,
+          layerControls: {
+            clientWidth: layerControls?.clientWidth || 0,
+            scrollWidth: layerControls?.scrollWidth || 0,
+            scrollable: Boolean(layerControls && layerControls.scrollWidth > layerControls.clientWidth + 1)
+          },
+          touchButtons, touchTargetFailures, timeSlider,
+          passed: issues.length === 0,
+          issues
+        };
+      });
+      responsiveAudit.push({ label: spec.label, ...metrics });
+      await desktop.screenshot({
+        path: `${out}/${spec.file}`,
+        fullPage: false,
+        animations: "disabled",
+        timeout: 30000
+      });
+      results.push({
+        file: spec.file,
+        description: `Responsive layout verification at ${spec.width}×${spec.height}`,
+        status: metrics.passed ? "responsive layout passed" : "responsive layout issues found"
+      });
+      if (!metrics.passed) {
+        errors.push({ type: "responsive-layout", viewport: spec.label, issues: metrics.issues });
+      }
+    }
+    await desktop.setViewportSize({ width: 1920, height: 1080 });
+    await desktop.waitForTimeout(120);
+  }
+
   const topologyAudit = await desktop.evaluate(() => {
     const v = window.__colosseumVisualCapture;
   function auditMeshTopology(root, rootName) {
@@ -3448,6 +3566,7 @@ try {
       const vertexCount = index ? index.count : position.count;
       const edgeUse = new Map();
       let triangles = 0, degenerateTriangles = 0;
+      const degenerateSamples = [];
       const vertexKey = i => {
         const x = Math.round(position.getX(i) * 10000);
         const y = Math.round(position.getY(i) * 10000);
@@ -3470,7 +3589,17 @@ try {
         const acx = cx - ax, acy = cy - ay, acz = cz - az;
         const area2 = (aby * acz - abz * acy) ** 2 +
           (abz * acx - abx * acz) ** 2 + (abx * acy - aby * acx) ** 2;
-        if (area2 < 1e-16) degenerateTriangles++;
+        if (area2 < 1e-16) {
+          degenerateTriangles++;
+          if (degenerateSamples.length < 3) {
+            const point = (x, y, z) => [Number(x.toFixed(5)), Number(y.toFixed(5)), Number(z.toFixed(5))];
+            degenerateSamples.push({
+              triangle: triangles,
+              vertices: [point(ax, ay, az), point(bx, by, bz), point(cx, cy, cz)],
+              area2: Number(area2.toExponential(3))
+            });
+          }
+        }
         addEdge(vertexKey(ia), vertexKey(ib));
         addEdge(vertexKey(ib), vertexKey(ic));
         addEdge(vertexKey(ic), vertexKey(ia));
@@ -3487,10 +3616,12 @@ try {
       totals.boundaryEdges += boundaryEdges;
       totals.nonManifoldEdges += nonManifoldEdges;
       if (degenerateTriangles || boundaryEdges || nonManifoldEdges) {
-        findings.push({
+        const finding = {
           name: object.name || "(unnamed mesh)", triangles, degenerateTriangles,
           boundaryEdges, nonManifoldEdges, indexed: Boolean(index)
-        });
+        };
+        if (degenerateSamples.length) finding.degenerateSamples = degenerateSamples;
+        findings.push(finding);
       }
     });
     findings.sort((a, b) =>
@@ -3507,15 +3638,21 @@ try {
     auditMeshTopology(v.seating, "seating")
     ];
   });
+  const expectedScreenshotCount = (fullCapture ? 54 : expectedCaptureNames.length) + responsivePreviewCount;
+  const responsiveChecksPassed = responsiveAudit.length === responsivePreviewCount &&
+    responsiveAudit.every(check => check.passed);
   const report = {
     url: baseURL,
     capturedAt: new Date().toISOString(),
     screenshots: results,
+    initialRenderMetrics,
+    responsiveAudit,
     topologyAudit,
     errors,
     requestedGroups,
-    expectedScreenshots: fullCapture ? 54 : expectedCaptureNames.length,
-    capture_complete: results.length === (fullCapture ? 54 : expectedCaptureNames.length) && !errors.some(e => e.type.endsWith("pageerror")),
+    expectedScreenshots: expectedScreenshotCount,
+    capture_complete: results.length === expectedScreenshotCount && responsiveChecksPassed &&
+      !errors.some(e => e.type.endsWith("pageerror") || e.type === "responsive-layout"),
     visual_acceptance: "manual screenshot inspection required"
   };
   await writeFile(`${out}/visual-report.json`, JSON.stringify(report, null, 2));
