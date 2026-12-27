@@ -3320,7 +3320,16 @@ try {
       const v = window.__colosseumVisualCapture;
       const roomOne = v.architecture.children.find(child => child.name.startsWith("Northern upper deck | Room 1 |"));
       const roomTwo = v.architecture.children.find(child => child.name.startsWith("Northern upper deck | Room 2 |"));
-      roomOne.visible = false;
+      // Room 2's floor is the continuous roof slab of Room 1. Keep that
+      // structural slab visible as its shared subfloor while hiding Room 1's
+      // walls, stairs, relief and separate roof-independent details.
+      roomOne.visible = true;
+      roomOne.traverse(object => {
+        if (object === roomOne) return;
+        if (object.isMesh || object.isLine) {
+          object.visible = object.name === "Room 1 | one uninterrupted continuous roof slab";
+        }
+      });
       roomTwo.visible = true;
       roomTwo.traverse(object => {
         if (object.isMesh && object.name.includes("roof slab")) object.visible = false;
