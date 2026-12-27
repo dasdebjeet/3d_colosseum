@@ -1269,7 +1269,7 @@ function applyTimeOfDay(minutes,refreshShadows=true){
   const minuteOfDay=((Math.round(minutes)%1440)+1440)%1440,hour=minuteOfDay/60;
   const day=THREE.MathUtils.clamp(Math.sin((hour-6)/12*Math.PI),0,1),night=1-day;
   const twilight=Math.max(Math.exp(-Math.pow((hour-6.25)/1.65,2)),Math.exp(-Math.pow((hour-17.75)/1.65,2)));
-  const angle=(hour-6)/12*Math.PI,pos=new THREE.Vector3(Math.cos(angle)*260,Math.max(7,Math.sin(angle)*270),90);
+  const angle=(hour-6)/12*Math.PI,pos=new THREE.Vector3(Math.cos(angle)*260,Math.sin(angle)*270,90);
   sun.position.copy(pos);
   moon.position.copy(pos).negate();
   const moonDirection = pos.clone().negate().normalize();
