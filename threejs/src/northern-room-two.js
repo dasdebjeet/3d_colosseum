@@ -478,7 +478,7 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
     const floorY = 37 + 0.035;
     const brickGeometry = new THREE.BoxGeometry(0.52, 0.065, 0.26);
     const brickMaterial = materials.brick.clone();
-    brickMaterial.color.set(0x987c70);
+    brickMaterial.color.set(0xffffff);
     brickMaterial.roughness = 0.96;
     const bricks = new THREE.InstancedMesh(brickGeometry, brickMaterial, 7 * 18 * 18);
     bricks.name = "Room 2 | opus spicatum brick wearing course";
@@ -486,7 +486,7 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
     bricks.receiveShadow = true;
     bricks.instanceMatrix.setUsage(THREE.StaticDrawUsage);
     const dummy = new THREE.Object3D();
-    const tones = [0x96745c, 0xa08066, 0x896a55, 0x9b795f, 0x8f705b];
+    const tones = [0x9da8aa, 0xb7bbb5, 0x89999e, 0xc6c4ba, 0xaab1b0];
     let count = 0;
     for (let bay = 0; bay < 7; bay++) {
       const a0 = firstEdge + (lastEdge - firstEdge) * bay / 7;
