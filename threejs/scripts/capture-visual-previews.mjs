@@ -19,7 +19,7 @@ const captureGroups = {
   "quick": ["01-exterior-front", "92-inner-middle-vault-oblique", "93-middle-outer-vault-oblique"],
   "three-wall-plan": ["151-three-wall-plan"],
   "broken-side-closeup": ["152-broken-side-wall-closeup"],
-  "upper-deck": ["161-northern-upper-deck-rooms", "162-northern-room-one-floor", "163-northern-room-two-floor"],
+  "upper-deck": ["161-northern-upper-deck-rooms", "162-northern-room-one-floor", "163-northern-room-two-floor", "164-northern-corbel-stone-supports"],
   "reference-views": ["146-reference-exterior-overview", "147-reference-high-angle-detail",
     "148-reference-interior-oblique", "149-reference-southern-terminal",
     "150-reference-southern-terminal-side", "159-reference-northern-interior",
@@ -192,7 +192,7 @@ async function capture(page, name, description) {
     name.startsWith("148-reference-") || name.startsWith("149-reference-") ||
     name.startsWith("150-reference-") || name.startsWith("159-reference-") ||
     name.startsWith("160-reference-") || name.startsWith("161-northern-upper-deck-") ||
-    name.startsWith("162-northern-room-one-") || name.startsWith("163-northern-room-two-") ||
+    name.startsWith("162-northern-room-one-") || name.startsWith("163-northern-room-two-") || name.startsWith("164-northern-corbel-") ||
     name === "151-three-wall-plan" ||
     name === "153-southern-inner-wall-remnants" || name === "154-southern-inner-wall-remnants-plan" ||
     name === "155-southern-interwall-ground-patches" || name === "156-southern-interwall-ground-patches-plan" ||
@@ -3350,6 +3350,34 @@ try {
     await desktop.waitForTimeout(450);
     await capture(desktop, "163-northern-room-two-floor",
       "High-angle isolated inspection of Room 2's seven-bay floor/roof surface, wall joints and arched end entrances");
+
+    await desktop.evaluate(() => {
+      const v = window.__colosseumVisualCapture;
+      const platform = v.architecture.children.find(child =>
+        child.name === "Northern upper deck | continuous corbel-supported stone platform");
+      if (!platform) throw new Error("Northern corbel-supported platform is missing");
+      for (const child of v.architecture.children) child.visible = child === platform;
+      v.architecture.visible = true;
+      v.innerWall.visible = false;
+      v.seating.visible = false;
+      v.structural.visible = false;
+      if (v.arena) v.arena.visible = false;
+      if (v.groundMesh) v.groundMesh.visible = false;
+      if (v.podium) v.podium.visible = false;
+      if (v.hypogeum) v.hypogeum.visible = false;
+      v.controls.enabled = false;
+      v.camera.up.set(0, 1, 0);
+      v.camera.fov = 48;
+      v.camera.position.set(0, 18.5, 56);
+      v.controls.target.set(0, 24.45, 88);
+      v.controls.update();
+      v.camera.lookAt(0, 24.45, 88);
+      v.camera.updateProjectionMatrix();
+      v.controls.dispatchEvent({ type: "change" });
+    });
+    await desktop.waitForTimeout(450);
+    await capture(desktop, "164-northern-corbel-stone-supports",
+      "Low interior-side inspection of the solid platform underside, radial stone ribs and stepped corbel bearings");
   }
 
   const topologyAudit = await desktop.evaluate(() => {
