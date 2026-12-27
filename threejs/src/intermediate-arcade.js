@@ -486,7 +486,7 @@ function buildRadialPassageThresholds(middleWallGroup, materials, receivingDatum
   const thresholdTop = 1.08;
   const thresholdCentreY = thresholdTop - thresholdHeight / 2;
   const up = new THREE.Vector3(0, 1, 0);
-  const stoneTones = [0xc4b18e, 0xb6a27f, 0xcbb995, 0xa99573, 0xbca985];
+  const stoneTones = [0xc9c6bc, 0xbdb9ae, 0xd2cec4, 0xa7a398, 0xc4c0b5];
   const addThreshold = (targetGroup, wallLabel, rx, ry, axis, openingWidth, corridorSide, passageLabel) => {
     // Use the ellipse's exact local tangent and surface normal. The sill is
     // centred on the registered wall centreline and spans the full wall depth.
@@ -738,7 +738,7 @@ function addMiddleWallTerminalTriangle(group, wall, materials, terminal, rx, ry,
   // Match the neighbouring middle-wall tufa ashlar, not the previous
   // cold grey tint. Reuse its palette seed for a continuous stone finish.
   const material = createArchitecturalGreyMaterial(
-    materials.tufa, 0xa38e70, 127, 0.068, 0.98
+    materials.tufa, 0x9e9a90, 127, 0.068, 0.98
   );
   material.side = THREE.DoubleSide;
   const triangle = new THREE.Mesh(flatGeometry, material);
