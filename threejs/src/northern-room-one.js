@@ -138,45 +138,7 @@ export function buildNorthernRoomOne(parent, materials, receivingDatum) {
       `${endName} end face`);
   }
 
-  // A continuous curved stone base closes the Room 1 footprint at the
-  // existing Storey 3 walking datum. The Storey 3 ashlar paving remains the
-  // visible finish above it; this is the structural base, not a second tile
-  // pattern or a new intermediate floor.
-  const floorShape = new THREE.Shape();
-  const floorSegments = BAY_COUNT * 16;
-  for (let i = 0; i <= floorSegments; i++) {
-    const angle = firstEdge + (lastEdge - firstEdge) * i / floorSegments;
-    const x = outerFaceRx * Math.cos(angle);
-    const z = outerFaceRy * Math.sin(angle);
-    if (i === 0) floorShape.moveTo(x, z);
-    else floorShape.lineTo(x, z);
-  }
-  for (let i = floorSegments; i >= 0; i--) {
-    const angle = firstEdge + (lastEdge - firstEdge) * i / floorSegments;
-    floorShape.lineTo(innerFaceRx * Math.cos(angle), innerFaceRy * Math.sin(angle));
-  }
-  floorShape.closePath();
-  const floorThickness = 0.28;
-  const floorGeometry = new THREE.ExtrudeGeometry(floorShape, {
-    depth: floorThickness,
-    bevelEnabled: false,
-    curveSegments: floorSegments,
-    steps: 1
-  });
-  floorGeometry.rotateX(Math.PI / 2);
-  const baseFloor = new THREE.Mesh(floorGeometry, roofMaterial);
-  baseFloor.name = "Room 1 | continuous curved stone base floor";
-  baseFloor.position.y = BASE_Y;
-  baseFloor.castShadow = true;
-  baseFloor.receiveShadow = true;
-  baseFloor.userData = {
-    construction: "one continuous curved annular-sector stone floor slab",
-    thickness: floorThickness,
-    topY: BASE_Y,
-    spansAllThirteenBays: true,
-    visibleFinish: "existing Storey 3 staggered ashlar paving"
-  };
-  group.add(baseFloor);
+  // Room 1 intentionally has no internal floor: retain the open structure.
 
   // Three broad-topped stair blocks stand in front of Room 1. The upper
   // three risers on each side are removed and replaced by a wider level top;
@@ -496,73 +458,7 @@ export function buildNorthernRoomOne(parent, materials, receivingDatum) {
   };
   group.add(roof);
 
-  // Upper-storey paving uses a restrained opus-spicatum-inspired diagonal bond.
-  // Each course turns in the opposite direction to its neighbour and is
-  // half-brick staggered; tight, even mortar joints keep the wearing course continuous.
-  // The continuous structural slab remains untouched beneath this wearing course.
-  {
-    const floorY = 25 + 0.035;
-    const brickGeometry = new THREE.BoxGeometry(0.52, 0.065, 0.26);
-    const brickMaterial = materials.brick.clone();
-    brickMaterial.color.set(0xffffff);
-    brickMaterial.roughness = 0.96;
-    const bricks = new THREE.InstancedMesh(brickGeometry, brickMaterial, 13 * 18 * 18);
-    bricks.name = "Room 1 | opus spicatum brick wearing course";
-    // Keep the tightly packed floor pavers out of the shadow pass. Their
-    // shallow joints provide the relief; self-shadowing only adds blotches.
-    bricks.castShadow = false;
-    bricks.receiveShadow = false;
-    bricks.instanceMatrix.setUsage(THREE.StaticDrawUsage);
-    const dummy = new THREE.Object3D();
-    const tones = [0x9da8aa, 0xb7bbb5, 0x89999e, 0xc6c4ba, 0xaab1b0];
-    let count = 0;
-    for (let bay = 0; bay < 13; bay++) {
-      const a0 = firstEdge + (lastEdge - firstEdge) * bay / 13;
-      const a1 = firstEdge + (lastEdge - firstEdge) * (bay + 1) / 13;
-      const mid = (a0 + a1) * 0.5;
-      const arcRadius = (outerFaceRx + innerFaceRx + outerFaceRy + innerFaceRy) * 0.25;
-      const arcLength = arcRadius * (a1 - a0);
-      const alongCount = Math.max(2, Math.ceil(arcLength / 0.56));
-      const acrossCount = Math.max(2, Math.ceil(roomDepth / 0.56));
-      for (let row = 0; row < acrossCount; row++) {
-        const radialOffset = 0.28 + (row + 0.5) * (roomDepth - 0.56) / acrossCount;
-        for (let col = 0; col < alongCount; col++) {
-          const stagger = (row % 2) * 0.5;
-          const fraction = Math.min(0.985, (col + 0.5 + stagger) / alongCount);
-          const angle = a0 + (a1 - a0) * fraction;
-          const rx = outerFaceRx - radialOffset;
-          const ry = outerFaceRy - radialOffset;
-          const tangent = new THREE.Vector3(-rx * Math.sin(angle), 0, ry * Math.cos(angle)).normalize();
-          const inward = new THREE.Vector3(-Math.cos(angle) / rx, 0, -Math.sin(angle) / ry).normalize();
-          const basis = new THREE.Matrix4().makeBasis(tangent, up, inward);
-          const rotation = new THREE.Quaternion().setFromRotationMatrix(basis);
-          // Adjacent courses alternate their 45-degree lay, with the
-          // half-brick offset above creating the diagonal fishbone rhythm.
-          const turn = (row % 2) ? -Math.PI / 4 : Math.PI / 4;
-          rotation.multiply(new THREE.Quaternion().setFromAxisAngle(up, turn));
-          const centre = point(rx, ry, angle);
-          dummy.position.set(centre.x, floorY, centre.z);
-          dummy.quaternion.copy(rotation);
-          dummy.scale.set(1, 1, 1);
-          dummy.updateMatrix();
-          bricks.setMatrixAt(count, dummy.matrix);
-          bricks.setColorAt(count, new THREE.Color(tones[(bay * 7 + row * 3 + col) % tones.length]));
-          count++;
-        }
-      }
-    }
-    bricks.count = count;
-    bricks.instanceMatrix.needsUpdate = true;
-    if (bricks.instanceColor) bricks.instanceColor.needsUpdate = true;
-    bricks.userData = {
-      floorFinish: "opus spicatum-inspired staggered diagonal brick bond",
-      construction: "individual fired-clay pavers in alternating 45-degree courses with close, consistent mortar joints over a continuous structural slab",
-      topY: floorY + 0.0325,
-      tileCount: count,
-      retainedContinuousSubfloor: true
-    };
-    group.add(bricks);
-  }
+  // The white Room 1 wearing course is intentionally omitted; walls, roof and stairs remain.
 
   group.userData = {
     side: "north only",
