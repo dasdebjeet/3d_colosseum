@@ -127,7 +127,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #fff;
   .layer-controls{justify-content:flex-start;gap:4px}
   .layer-controls button{padding:0 9px;font-size:8px;min-height:35px}
   .world-time{flex:0 0 224px;gap:7px;padding-left:8px}
-  .orientation-compass{right:14px;bottom:max(8px,env(safe-area-inset-bottom));width:64px;height:64px}
+  .orientation-compass{right:14px;bottom:max(18px,env(safe-area-inset-bottom));width:64px;height:64px}
 }
 @media(max-width:620px){
   .info-panel{left:12px;top:12px;width:min(286px,calc(100vw - 24px));padding:12px 15px;border-radius:18px}
