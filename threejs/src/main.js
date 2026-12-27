@@ -37,7 +37,7 @@ scene.fog = new THREE.Fog("#24231f", 260, 620);
 let activeTheme = "dark";
 
 const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 1400);
-camera.position.set(0, 180, 440);
+camera.position.set(0, 180, -440);
 const isMobileViewport = window.innerWidth < 700;
 const idlePixelRatio = isMobileViewport
   ? Math.min(window.devicePixelRatio || 1, 1.0)
@@ -1245,8 +1245,8 @@ document.querySelector("#toggle-outer-wall").addEventListener("click",e=>{
 });
 const narrowViewport = () => viewport.clientWidth < 700;
 const exteriorView = () => narrowViewport()
-  ? { position: new THREE.Vector3(0, 180, 440), target: new THREE.Vector3(0, 18, 0) }
-  : { position: new THREE.Vector3(0, 112, 245), target: new THREE.Vector3(0, 18, 0) };
+  ? { position: new THREE.Vector3(0, 180, -440), target: new THREE.Vector3(0, 18, 0) }
+  : { position: new THREE.Vector3(0, 112, -245), target: new THREE.Vector3(0, 18, 0) };
 const sectionView = () => narrowViewport()
   ? { position: new THREE.Vector3(205, 54, 0), target: new THREE.Vector3(0, 13, 0) }
   : { position: new THREE.Vector3(44, 42, -105), target: new THREE.Vector3(0, 13, 0) };
