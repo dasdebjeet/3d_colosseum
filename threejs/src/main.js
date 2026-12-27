@@ -98,6 +98,15 @@ scene.add(sun);
 const moon = new THREE.DirectionalLight(0x9bb8e8, 0.0);
 moon.position.set(-180, 150, -80);
 scene.add(moon);
+// A separate, correctly scaled celestial disc is needed: a DirectionalLight
+// illuminates the scene but is not itself visible to the camera.
+const moonDisc = new THREE.Mesh(
+  new THREE.SphereGeometry(5.2, 32, 20),
+  new THREE.MeshBasicMaterial({ color: 0xe5e9e7, transparent: true, opacity: 0, depthWrite: false, fog: false })
+);
+moonDisc.name = "Environment | visible moon disc";
+moonDisc.renderOrder = -850;
+scene.add(moonDisc);
 const fill = new THREE.DirectionalLight(0xeaf0f3, 0.30);
 fill.position.set(-140, 90, -160); scene.add(fill);
 const skyUniforms = {
@@ -111,7 +120,11 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(1100,48,24),new THREE.Shader
   fragmentShader:`uniform vec3 uZenith,uHorizon,uSunDirection,uSunColor;uniform float uSunGlow;varying vec3 vSkyDirection;
   void main(){vec3 d=normalize(vSkyDirection);float e=clamp(d.y*.5+.5,0.0,1.0);
   vec3 c=mix(uHorizon,uZenith,pow(e,.72));float s=max(dot(d,normalize(uSunDirection)),0.0);
-  c=mix(c,uSunColor,clamp(smoothstep(.99935,.99982,s)*uSunGlow+pow(s,18.0)*.34*uSunGlow,0.0,1.0));
+  // Keep the solar disc close to its real apparent diameter (~0.5°).
+  // A broad power-based highlight made the sun look like an oversized orb.
+  float solarDisc=smoothstep(.999985,.999997,s)*uSunGlow;
+  float solarHalo=pow(s,420.0)*.12*uSunGlow;
+  c=mix(c,uSunColor,clamp(solarDisc+solarHalo,0.0,1.0));
   gl_FragColor=vec4(c,1.0);\n  #include <tonemapping_fragment>
   #include <colorspace_fragment>}`,
   side:THREE.BackSide,depthWrite:false,depthTest:false,fog:false
@@ -1282,7 +1295,12 @@ function applyTimeOfDay(minutes,refreshShadows=true){
   const day=THREE.MathUtils.clamp(Math.sin((hour-6)/12*Math.PI),0,1),night=1-day;
   const twilight=Math.max(Math.exp(-Math.pow((hour-6.25)/1.65,2)),Math.exp(-Math.pow((hour-17.75)/1.65,2)));
   const angle=(hour-6)/12*Math.PI,pos=new THREE.Vector3(Math.cos(angle)*260,Math.max(7,Math.sin(angle)*270),90);
-  sun.position.copy(pos);moon.position.copy(pos).negate();
+  sun.position.copy(pos);
+  moon.position.copy(pos).negate();
+  moonDisc.position.copy(pos).normalize().multiplyScalar(980);
+  moonDisc.quaternion.copy(camera.quaternion);
+  moonDisc.material.opacity = THREE.MathUtils.smoothstep(night, 0.12, 0.82) * 0.96;
+  moonDisc.visible = moonDisc.material.opacity > 0.01;
   const sunColor=new THREE.Color(0xfffaf2).lerp(new THREE.Color(0xffd0ad),twilight*.34);
   if(hour>15&&hour<20)sunColor.lerp(new THREE.Color(0xffc5a2),THREE.MathUtils.smoothstep(hour,15,19)*.16);
   sun.color.copy(sunColor);sun.intensity=2.15*Math.pow(day,.72)+.20*twilight;
