@@ -129,7 +129,7 @@ scene.add(architecture, seating, structural);
 // The groups are populated in-place by site(), so references remain valid.
 if (visualCapture) {
   window.__colosseumVisualCapture = {
-    camera, controls, renderer, architecture, seating, caveaCourses, caveaAisles, structural, structuralVaults, radialSupports, southernInterior, outerFacade, outerWall, innerWall,
+    THREE, camera, controls, renderer, architecture, seating, caveaCourses, caveaAisles, structural, structuralVaults, radialSupports, southernInterior, outerFacade, outerWall, innerWall,
     get firstStoreyArcades() { return structuralVaults.userData.firstStoreyArcades; },
     get firstStoreyVaults() { return structuralVaults.userData.firstStoreyVaults; },
     get firstStoreyAnnularVaults() { return structuralVaults.getObjectByName("First storey | cross vaults between inner, middle and outer walls"); },
