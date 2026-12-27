@@ -105,8 +105,17 @@ const sun = new THREE.DirectionalLight(0xfffaf2, 2.15);
 sun.position.set(180, 190, 80);
 sun.castShadow = !quickCapture;
 sun.shadow.mapSize.set(isMobileViewport ? 1024 : 2048, isMobileViewport ? 1024 : 2048);
-sun.shadow.camera.left = -180; sun.shadow.camera.right = 180;
-sun.shadow.camera.top = 180; sun.shadow.camera.bottom = -180;
+// Keep the shadow frustum close to the monument. The previous 360 m square
+// spread a 2K map too thinly over the architecture, producing coarse, unstable
+// contact shadows and visible streaking on broad horizontal surfaces.
+sun.shadow.camera.left = -130; sun.shadow.camera.right = 130;
+sun.shadow.camera.top = 130; sun.shadow.camera.bottom = -130;
+sun.shadow.camera.near = 1;
+sun.shadow.camera.far = 520;
+// Small depth/normal offsets reduce self-shadow acne without visibly detaching
+// architectural contact shadows from the stone surfaces.
+sun.shadow.bias = -0.00012;
+sun.shadow.normalBias = 0.025;
 scene.add(sun);
 const moon = new THREE.DirectionalLight(0x9bb8e8, 0.0);
 moon.position.set(-180, 150, -80);
