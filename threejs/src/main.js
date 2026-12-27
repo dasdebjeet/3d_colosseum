@@ -89,7 +89,7 @@ updateCompassHeading();
 controls.enableDamping = !visualCapture;
 // A stronger damping factor lets touch-driven camera movement catch up sooner
 // on mobile GPUs without changing the desktop orbit feel.
-controls.dampingFactor = isMobileViewport ? 0.16 : 0.085;
+controls.dampingFactor = isMobileViewport ? 0.10 : 0.075;
 controls.target.set(0, 18, 0);
 controls.minDistance = 14;
 controls.maxDistance = 800;
@@ -1278,7 +1278,7 @@ const dayTimeLabel=document.querySelector("#day-time-label");
 
 const formatClock=n=>String(Math.floor(n/60)%24).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
 function applyTimeOfDay(minutes,refreshShadows=true){
-  const minuteOfDay=((Math.round(minutes)%1440)+1440)%1440,hour=minuteOfDay/60;
+  const minuteOfDay=((minutes%1440)+1440)%1440,hour=minuteOfDay/60;
   const day=THREE.MathUtils.clamp(Math.sin((hour-6)/12*Math.PI),0,1),night=1-day;
   const twilight=Math.max(Math.exp(-Math.pow((hour-6.25)/1.65,2)),Math.exp(-Math.pow((hour-17.75)/1.65,2)));
   const angle=(hour-6)/12*Math.PI,pos=new THREE.Vector3(Math.cos(angle)*260,Math.sin(angle)*270,90);
@@ -1303,17 +1303,17 @@ function applyTimeOfDay(minutes,refreshShadows=true){
   skyUniforms.uMoonOpacity.value=THREE.MathUtils.smoothstep(night,0.12,0.82)*0.96;
   stars.material.opacity=THREE.MathUtils.smoothstep(night,.18,.88)*.92;
   scene.background.copy(horizon);scene.fog.color.copy(horizon);
-  dayTimeInput.value=String(minuteOfDay);
+  dayTimeInput.value=String(Math.round(minuteOfDay)%1440);
   const period=hour<5||hour>=20?"Night":hour<7.5?"Sunrise":hour<11?"Morning":hour<15.5?"Midday":hour<18.5?"Golden hour":"Sunset";
   dayTimeLabel.textContent=period+" · "+formatClock(minuteOfDay);
   if(refreshShadows&&renderer.shadowMap.enabled)renderer.shadowMap.needsUpdate=true;
   requestRender();
 }
 const playbackButton=document.querySelector("#toggle-time-playback");
-let timePlaybackFrame=0,lastPlaybackTimestamp=0,playbackRemainder=0;
+let timePlaybackFrame=0,lastPlaybackTimestamp=0,playbackMinutes=0,lastShadowRefresh=0;
 function stopTimePlayback(){
   if(timePlaybackFrame)cancelAnimationFrame(timePlaybackFrame);
-  timePlaybackFrame=0;lastPlaybackTimestamp=0;playbackRemainder=0;
+  timePlaybackFrame=0;lastPlaybackTimestamp=0;playbackMinutes=0;lastShadowRefresh=0;
   playbackButton.setAttribute("aria-pressed","false");
   playbackButton.setAttribute("aria-label","Play time of day");
   playbackButton.title="Play time of day";
@@ -1323,12 +1323,10 @@ function timePlaybackTick(timestamp){
   if(!lastPlaybackTimestamp)lastPlaybackTimestamp=timestamp;
   const elapsed=Math.min((timestamp-lastPlaybackTimestamp)/1000,.1);
   lastPlaybackTimestamp=timestamp;
-  playbackRemainder+=elapsed*12; // Twelve simulated minutes per real second.
-  const step=Math.floor(playbackRemainder/5)*5;
-  if(step>=5){
-    playbackRemainder-=step;
-    applyTimeOfDay((Number(dayTimeInput.value)+step)%1440,true);
-  }
+  playbackMinutes=(playbackMinutes+elapsed*12)%1440; // Continuous twelve-minute-per-second simulation.
+  const refreshShadows=timestamp-lastShadowRefresh>=200;
+  if(refreshShadows)lastShadowRefresh=timestamp;
+  applyTimeOfDay(playbackMinutes,refreshShadows);
   timePlaybackFrame=requestAnimationFrame(timePlaybackTick);
 }
 playbackButton.addEventListener("click",()=>{
@@ -1337,6 +1335,8 @@ playbackButton.addEventListener("click",()=>{
   playbackButton.setAttribute("aria-label","Pause time of day");
   playbackButton.title="Pause time of day";
   lastPlaybackTimestamp=0;
+  playbackMinutes=Number(dayTimeInput.value);
+  lastShadowRefresh=0;
   timePlaybackFrame=requestAnimationFrame(timePlaybackTick);
 });
 dayTimeInput.addEventListener("input",()=>{
