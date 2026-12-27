@@ -602,6 +602,17 @@ function cavea() {
   // 12, 24 and 36. Every tread is a full-depth stone course.
   const rows=P.caveaRows, rx0=P.arenaRx+3, ry0=P.arenaRy+3;
   const rx1=P.outerRx-8, ry1=P.outerRy-8;
+  // Cavea seating uses weathered pale limestone rather than the warmer
+  // architectural travertine palette. A restrained per-course mix prevents
+  // the 48 rows from reading as one flat colour while retaining a coherent
+  // Roman stone appearance.
+  const seatingStone = {
+    main: createArchitecturalGreyMaterial(mats.travertine, 0xc8c5b9, 311, 0.030, 0.97),
+    secondary: createArchitecturalGreyMaterial(mats.travertine, 0xb5b5ac, 313, 0.034, 0.98),
+    highlight: createArchitecturalGreyMaterial(mats.travertine, 0xd5d0c3, 317, 0.026, 0.96),
+    weathered: createArchitecturalGreyMaterial(mats.travertine, 0x92958f, 319, 0.042, 0.99),
+    riser: createArchitecturalGreyMaterial(mats.pale, 0xb5b5ac, 323, 0.032, 0.98)
+  };
   const ellipse=(rx,rz,a,y)=>new THREE.Vector3(rx*Math.cos(a),y,rz*Math.sin(a));
   const addSectorSolid=(group,name,rx0,rz0,rx1,rz1,y0,y1,a0,a1,material,steps=20)=>{
     const verts=[],idx=[],stride=steps+1;
@@ -742,7 +753,9 @@ function cavea() {
     const seat=addBayCourse(
       'Cavea | row '+(row+1)+' | 80-bay dressed-stone tread course',
       innerRx,innerRy,outerRx,outerRy,bottom,top,intervals,
-      row>rows-7?mats.dark:mats.travertine
+      row>rows-7?seatingStone.weathered:
+        row%11===10?seatingStone.highlight:
+          row%5===3?seatingStone.secondary:seatingStone.main
     );
     seat.castShadow=false;seat.receiveShadow=false;
     seat.userData={rowIndex:row,bayModules:intervals.length,innerRx,innerRy,outerRx,outerRy,treadBottom:bottom,treadTop:top,vomitoriumPortalBand:true};
@@ -753,7 +766,7 @@ function cavea() {
       const riser=addBayCourse(
         'Cavea | row '+(row+1)+' | 80-bay vertical stone risers',
         innerRx-.025,innerRy-.025,innerRx+.105,innerRy+.105,
-        previousTop,top,intervals,mats.pale
+        previousTop,top,intervals,seatingStone.riser
       );
       riser.castShadow=false;riser.receiveShadow=false;
       riser.userData={rowIndex:row,bayModules:intervals.length,riserBottom:previousTop,riserTop:top,detail:"130 mm exposed stone riser faces with open bay joints"};
