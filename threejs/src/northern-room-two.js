@@ -522,6 +522,71 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
   roof.receiveShadow = true;
   group.add(roof);
 
+  // Upper-storey paving follows the documented opus-spicatum vocabulary:
+  // small rectangular fired-clay bricks laid in alternating directions,
+  // bounded by a restrained pale-stone perimeter course. The structural
+  // slab remains continuous beneath the individually modelled wearing tiles.
+  {
+    const floorY = 37 + 0.035;
+    const brickGeometry = new THREE.BoxGeometry(0.50, 0.065, 0.235);
+    const brickMaterial = materials.brick.clone();
+    brickMaterial.color.set(0x98765d);
+    brickMaterial.roughness = 0.96;
+    const bricks = new THREE.InstancedMesh(brickGeometry, brickMaterial, 7 * 18 * 18);
+    bricks.name = "Room 2 | opus spicatum brick wearing course";
+    bricks.castShadow = true;
+    bricks.receiveShadow = true;
+    bricks.instanceMatrix.setUsage(THREE.StaticDrawUsage);
+    const dummy = new THREE.Object3D();
+    const tones = [0x96745c, 0xa08066, 0x896a55, 0x9b795f, 0x8f705b];
+    let count = 0;
+    for (let bay = 0; bay < 7; bay++) {
+      const a0 = firstEdge + (lastEdge - firstEdge) * bay / 7;
+      const a1 = firstEdge + (lastEdge - firstEdge) * (bay + 1) / 7;
+      const mid = (a0 + a1) * 0.5;
+      const arcRadius = (outerFaceRx + innerFaceRx + outerFaceRy + innerFaceRy) * 0.25;
+      const arcLength = arcRadius * (a1 - a0);
+      const alongCount = Math.max(2, Math.floor(arcLength / 0.56));
+      const acrossCount = Math.max(2, Math.floor(roomDepth / 0.34));
+      for (let row = 0; row < acrossCount; row++) {
+        const radialOffset = 0.28 + (row + 0.5) * (roomDepth - 0.56) / acrossCount;
+        for (let col = 0; col < alongCount; col++) {
+          const fraction = (col + 0.5) / alongCount;
+          const angle = a0 + (a1 - a0) * fraction;
+          const rx = outerFaceRx - radialOffset;
+          const ry = outerFaceRy - radialOffset;
+          const tangent = new THREE.Vector3(-rx * Math.sin(angle), 0, ry * Math.cos(angle)).normalize();
+          const inward = new THREE.Vector3(-Math.cos(angle) / rx, 0, -Math.sin(angle) / ry).normalize();
+          const basis = new THREE.Matrix4().makeBasis(tangent, up, inward);
+          const rotation = new THREE.Quaternion().setFromRotationMatrix(basis);
+          // Alternating quarter-turns create the interlocking directional rhythm
+          // of a herringbone floor without changing the slab or wall geometry.
+          const turn = ((row + col) % 2) ? Math.PI / 2 : 0;
+          rotation.multiply(new THREE.Quaternion().setFromAxisAngle(up, turn));
+          const centre = point(rx, ry, angle);
+          dummy.position.set(centre.x, floorY, centre.z);
+          dummy.quaternion.copy(rotation);
+          dummy.scale.set(0.50, 1, 0.235);
+          dummy.updateMatrix();
+          bricks.setMatrixAt(count, dummy.matrix);
+          bricks.setColorAt(count, new THREE.Color(tones[(bay * 7 + row * 3 + col) % tones.length]));
+          count++;
+        }
+      }
+    }
+    bricks.count = count;
+    bricks.instanceMatrix.needsUpdate = true;
+    if (bricks.instanceColor) bricks.instanceColor.needsUpdate = true;
+    bricks.userData = {
+      floorFinish: "opus spicatum-inspired alternating brick pavers",
+      construction: "individual fired-clay wearing bricks over a continuous structural slab",
+      topY: floorY + 0.0325,
+      tileCount: count,
+      retainedContinuousSubfloor: true
+    };
+    group.add(bricks);
+  }
+
   group.userData = {
     side: "north only",
     footprint: "central 7 of Room 1's 13 bays; 3 bays remain uncovered at each end",
@@ -533,7 +598,7 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
     heightReference: "6 m, exactly half of Room 1's 12 m height",
     connectedSectionsPerLongWall: SECTION_COUNT,
     longWallSectionsAreNotPartitions: true,
-    interior: "one continuous open space",
+    interior: "one continuous open space with opus-spicatum-inspired brick floor finish",
     frontAndBackWalls: "solid, no openings",
     endEntrances: 2,
     endEntranceShape: "arched, matching Room 1",
