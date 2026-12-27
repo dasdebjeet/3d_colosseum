@@ -37,11 +37,11 @@ export function buildNorthernRoomOne(parent, materials, receivingDatum) {
   const lastEdge = (FIRST_NORTH_BAY + BAY_COUNT - 0.5) * WALL_BAY_ANGLE;
 
   const masonry = materials.pale.clone();
-  masonry.color.set(0xc7b58f);
+  masonry.color.set(0xc9c5ba);
   masonry.roughness = 0.96;
   masonry.side = THREE.DoubleSide;
   const roofMaterial = materials.tufa.clone();
-  roofMaterial.color.set(0xa18e70);
+  roofMaterial.color.set(0x969187);
   roofMaterial.roughness = 0.98;
 
   const point = (rx, ry, angle) => new THREE.Vector3(rx * Math.cos(angle), 0, ry * Math.sin(angle));
@@ -182,7 +182,7 @@ export function buildNorthernRoomOne(parent, materials, receivingDatum) {
   // three risers on each side are removed and replaced by a wider level top;
   // overall height, outer footprint, and placement remain unchanged.
   const stairMaterial = materials.tufa.clone();
-  stairMaterial.color.set(0xb7a27e);
+  stairMaterial.color.set(0xbcb8ad);
   stairMaterial.roughness = 0.98;
   const stairCount = 3;
   // Remove three upper steps from each side (11 -> 8). Their former
@@ -276,7 +276,7 @@ export function buildNorthernRoomOne(parent, materials, receivingDatum) {
   // Fine architectural relief: engaged piers, moulded capitals and deep archivolts.
   // These are surface details only; the existing openings and room footprint stay unchanged.
   const reliefMaterial = materials.tufa.clone();
-  reliefMaterial.color.set(0xd1c09e);
+  reliefMaterial.color.set(0xd4d0c6);
   reliefMaterial.roughness = 0.94;
 
   function addRoomOneReliefBlock(name, rx, ry, angle, faceSign, width, height, depth, y, xOffset = 0) {
@@ -504,7 +504,7 @@ export function buildNorthernRoomOne(parent, materials, receivingDatum) {
     const floorY = 25 + 0.035;
     const brickGeometry = new THREE.BoxGeometry(0.52, 0.065, 0.26);
     const brickMaterial = materials.brick.clone();
-    brickMaterial.color.set(0xa86146);
+    brickMaterial.color.set(0x987c70);
     brickMaterial.roughness = 0.96;
     const bricks = new THREE.InstancedMesh(brickGeometry, brickMaterial, 13 * 18 * 18);
     bricks.name = "Room 1 | opus spicatum brick wearing course";
