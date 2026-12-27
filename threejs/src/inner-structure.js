@@ -647,17 +647,27 @@ function buildLevel5Portico(group,mats){
     plinth.position.set(p.x,baseY+.19,p.z);plinth.rotation.y=-angle;
     plinth.castShadow=true;plinth.receiveShadow=true;group.add(plinth);
     const shaftHeight=2.85;
-    // Use a complete, capped cylinder and bury its inner half in the
-    // annular bearing wall. A partial-theta CylinderGeometry leaves the
-    // radial cut faces open, creating a hollow half-shell at exposed joints.
-    const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.56,.68,shaftHeight,16,1,false),mats.tufa);
-    shaft.name=`Level 5 portico | solid outward-facing half-round pier ${i+1} | inner half embedded in masonry`;
+    // Keep the intended outward-facing half-round profile, but close its
+    // radial cut with a fitted backing face. The partial cylinder supplies
+    // the curved intrados plus its top/bottom caps; this trapezoid closes the
+    // flat back so the pier is a solid half-cylinder rather than an open shell.
+    const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.56,.68,shaftHeight,16,1,false,0,Math.PI),mats.tufa);
+    shaft.name=`Level 5 portico | closed solid half-round pier ${i+1}`;
     shaft.position.set(p.x,baseY+.38+shaftHeight/2,p.z);
-    // Rotate each half-round shaft so its flat back faces radially inward,
-    // matching the plinth and capital instead of leaving every cut face
-    // parallel to the global X/Z axes around the northern portico.
+    // Keep the flat backing radial and aligned with the wall, plinth and capital.
     shaft.rotation.y=-angle;
     shaft.castShadow=true;shaft.receiveShadow=true;group.add(shaft);
+    const backGeometry=new THREE.BufferGeometry();
+    backGeometry.setAttribute("position",new THREE.Float32BufferAttribute([
+      0,-shaftHeight/2,-.68, 0,-shaftHeight/2,.68,
+      0,shaftHeight/2,.56, 0,shaftHeight/2,-.56
+    ],3));
+    backGeometry.setIndex([0,1,2,0,2,3]);
+    backGeometry.computeVertexNormals();
+    const back=new THREE.Mesh(backGeometry,mats.tufa);
+    back.name=`Level 5 portico | closed radial backing face ${i+1}`;
+    back.position.copy(shaft.position);back.rotation.y=-angle;
+    back.castShadow=true;back.receiveShadow=true;group.add(back);
     const capital=new THREE.Mesh(new THREE.BoxGeometry(1.62,.42,1.62),mats.pale);
     capital.name=`Level 5 portico | column capital ${i+1}`;
     capital.position.set(p.x,baseY+.38+shaftHeight+.21,p.z);capital.rotation.y=-angle;
