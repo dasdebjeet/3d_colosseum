@@ -128,6 +128,9 @@ export function buildNorthernUpperDeckPlatform(parent, materials, receivingDatum
   const dummy = new THREE.Object3D(), color = new THREE.Color();
   let index = 0;
   for (let row = 0; row < radialRows; row++) {
+    // Leave the outermost strip beside Room 1 unpaved. Keep the structural
+    // platform slab intact; only omit the white ashlar wearing-course blocks.
+    if (row === radialRows - 1) continue;
     const rx = innerWallOuterFace + (row + 0.5) * radialPitch, ry = radialY(rx);
     const aMid = (firstEdge + lastEdge) / 2;
     const arcLength = Math.hypot(rx * Math.sin(aMid), ry * Math.cos(aMid)) * span;
@@ -160,7 +163,7 @@ export function buildNorthernUpperDeckPlatform(parent, materials, receivingDatum
     floorDatum: FLOOR_TOP_Y, slabThickness: SLAB_THICKNESS,
     innerBearingRadius: innerWallOuterFace, roomJunctionRadius: roomInnerFace, roomFloorClearance, deckOuterEdgeRadius: deckRoomEdge, roomConnectionFloorRemoved: true,
     radialSpan: radialDepth, baySpan: BAY_COUNT, radialRibs: ribCount,
-    corbelCoursesPerBearing: 3, stoneFinish: "staggered ashlar blocks",
+    corbelCoursesPerBearing: 3, stoneFinish: "staggered ashlar blocks with the Room 1 edge strip left unpaved",
     southernGeometryChanged: false
   };
   return group;
