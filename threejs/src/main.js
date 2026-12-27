@@ -88,28 +88,67 @@ controls.target.set(0, 18, 0);
 updateCompassHeading();
 
 let compassTurnFrame = 0;
+let compassControlsState = null;
 function rotateCameraToCardinal(direction) {
-  if (compassTurnFrame) cancelAnimationFrame(compassTurnFrame);
-  const start = camera.position.clone();
-  const offset = start.clone().sub(controls.target);
-  const horizontalDistance = Math.max(controls.minDistance, Math.hypot(offset.x, offset.z));
-  const destination = controls.target.clone().add(new THREE.Vector3(direction.x * horizontalDistance, offset.y, direction.z * horizontalDistance));
-  const wasEnabled = controls.enabled;
-  const wasDamping = controls.enableDamping;
+  if (compassTurnFrame) {
+    cancelAnimationFrame(compassTurnFrame);
+    compassTurnFrame = 0;
+    if (compassControlsState) {
+      controls.enabled = compassControlsState.enabled;
+      controls.enableDamping = compassControlsState.damping;
+      compassControlsState = null;
+    }
+  }
+  const startOffset = camera.position.clone().sub(controls.target);
+  const horizontalRadius = Math.max(controls.minDistance, Math.hypot(startOffset.x, startOffset.z));
+  const startAzimuth = Math.atan2(startOffset.x, startOffset.z);
+  const targetAzimuth = Math.atan2(direction.x, direction.z);
+  const deltaAzimuth = Math.atan2(Math.sin(targetAzimuth - startAzimuth), Math.cos(targetAzimuth - startAzimuth));
+  const startHeight = startOffset.y;
+  compassControlsState = { enabled: controls.enabled, damping: controls.enableDamping };
   controls.enabled = false;
+  controls.enableDamping = false;
   const began = performance.now();
-  const duration = 700;
+  const duration = 950;
   function animateCompassTurn(now) {
     const t = THREE.MathUtils.clamp((now - began) / duration, 0, 1);
-    const eased = t < 0.5 ? 16 * t * t * t * t * t : 1 - Math.pow(-2 * t + 2, 5) / 2;
-    camera.position.lerpVectors(start, destination, eased);
+    // Quintic smoothstep has zero velocity and acceleration at both ends.
+    const eased = t * t * t * (t * (t * 6 - 15) + 10);
+    const azimuth = startAzimuth + deltaAzimuth * eased;
+    camera.position.set(
+      controls.target.x + Math.sin(azimuth) * horizontalRadius,
+      controls.target.y + startHeight,
+      controls.target.z + Math.cos(azimuth) * horizontalRadius
+    );
     camera.lookAt(controls.target);
     updateCompassHeading();
     if (t < 1) compassTurnFrame = requestAnimationFrame(animateCompassTurn);
     else {
       compassTurnFrame = 0;
-      controls.enabled = wasEnabled;
-      controls.enableDamping = wasDamping;
+      camera.position.set(
+        controls.target.x + Math.sin(targetAzimuth) * horizontalRadius,
+        controls.target.y + startHeight,
+        controls.target.z + Math.cos(targetAzimuth) * horizontalRadius
+      );
+      camera.lookAt(controls.target);
+      controls.enabled = compassControlsState?.enabled ?? true;
+      controls.enableDamping = false;
+      controls.update(); // synchronise OrbitControls' internal spherical state
+      controls.enableDamping = compassControlsState?.damping ?? true;
+      compassControlsState = null;
+      updateCompassHeading();
+    }
+  }
+  compassTurnFrame = requestAnimationFrame(animateCompassTurn);
+}
+document.querySelectorAll("[data-compass-direction]").forEach(button => {
+  button.addEventListener("click", () => {
+    const directions = {N:new THREE.Vector3(0,0,-1),S:new THREE.Vector3(0,0,1),E:new THREE.Vector3(-1,0,0),W:new THREE.Vector3(1,0,0)};
+    const direction = directions[button.dataset.compassDirection];
+    if (direction) rotateCameraToCardinal(direction);
+  });
+});
+controls.enableDamping = wasDamping;
       controls.update();
       updateCompassHeading();
     }
