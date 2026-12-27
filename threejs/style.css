@@ -21,10 +21,37 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #fff;
 #viewport canvas{display:block;width:100%;height:100%;touch-action:none;will-change:contents}
 #loading{position:absolute;inset:0;display:grid;place-items:center;color:#f0f3ef;font:600 12px "Manrope",sans-serif;letter-spacing:.14em;text-shadow:0 2px 12px #172326;pointer-events:none}
 
-/* Clean native interface surfaces; no shader or faux-glass overlay. */
-.bottom-dock{pointer-events:auto}
-.bottom-dock-content{pointer-events:auto;z-index:20}
+/* Native fluid-glass dock: restrained translucency and lightweight CSS motion. */
+.bottom-dock{
+  pointer-events:auto;isolation:isolate;overflow:hidden;
+  background:linear-gradient(125deg,rgba(226,239,244,.20),rgba(113,139,151,.16) 48%,rgba(235,243,245,.13));
+  border:1px solid rgba(245,251,253,.30);
+  box-shadow:0 14px 38px rgba(7,17,22,.22),inset 0 1px 0 rgba(255,255,255,.36),inset 0 -1px 0 rgba(255,255,255,.08);
+  -webkit-backdrop-filter:blur(18px) saturate(1.35);
+  backdrop-filter:blur(18px) saturate(1.35);
+  animation:dock-arrive .7s cubic-bezier(.2,.75,.25,1) both;
+}
+.bottom-dock::before{
+  content:"";position:absolute;inset:-60% -35%;z-index:0;pointer-events:none;
+  background:linear-gradient(112deg,transparent 36%,rgba(255,255,255,.13) 47%,rgba(255,255,255,.035) 53%,transparent 64%);
+  transform:translateX(-42%) rotate(-8deg);
+  animation:dock-sheen 12s ease-in-out infinite;
+}
+.bottom-dock::after{
+  content:"";position:absolute;inset:1px;z-index:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(180deg,rgba(255,255,255,.09),transparent 48%);
+}
+.bottom-dock-content{position:relative;pointer-events:auto;z-index:20}
 .bottom-dock button,.bottom-dock input{position:relative;z-index:21;pointer-events:auto;touch-action:manipulation}
+@keyframes dock-arrive{
+  from{opacity:0;transform:translate(-50%,14px) scale(.985)}
+  to{opacity:1;transform:translate(-50%,0) scale(1)}
+}
+@keyframes dock-sheen{
+  0%,18%{transform:translateX(-42%) rotate(-8deg);opacity:0}
+  35%{opacity:1}
+  62%,100%{transform:translateX(42%) rotate(-8deg);opacity:0}
+}
 .info-panel{
   position:fixed;z-index:6;
   left:clamp(18px,3vw,42px);top:clamp(18px,3.4vh,34px);
@@ -40,6 +67,11 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #fff;
   position:fixed;z-index:7;
   left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);
   width:min(1160px,calc(100vw - 180px));min-height:72px;padding:8px 10px;border-radius:26px;
+  transition:box-shadow .45s cubic-bezier(.2,.75,.25,1),border-color .45s ease,background-color .45s ease;
+}
+.bottom-dock:hover{
+  border-color:rgba(250,253,255,.42);
+  box-shadow:0 18px 44px rgba(7,17,22,.27),inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(255,255,255,.10);
 }
 .bottom-dock-content{width:100%;min-height:54px;display:flex;align-items:center;gap:10px}
 .sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
@@ -137,4 +169,4 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #fff;
   .layer-controls button{padding:0 5px;font-size:6.5px}
 }
 @media(max-height:560px) and (min-width:621px){.bottom-dock{bottom:8px}.info-panel{top:12px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+@media(prefers-reduced-motion:reduce){.bottom-dock{animation:none!important}.bottom-dock::before{animation:none!important}*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
