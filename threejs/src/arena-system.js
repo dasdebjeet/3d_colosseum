@@ -180,7 +180,10 @@ function buildDeck(parent,mats){
   const sandSurface=new THREE.Mesh(sandGeometry,sandMaterial);
   sandSurface.name="Arena | pale ivory-beige granular sand wearing surface | eight lift openings";
   sandSurface.position.y=1.805;
-  sandSurface.receiveShadow=true;
+  // The arena is an open-air surface: no overhead structure should cast
+  // long, coarse shadow-map patterns across the sand. Keep the sand softly
+  // lit and let the surrounding podium retain its normal contact shadows.
+  sandSurface.receiveShadow=false;
   parent.add(sandSurface);
   deck.userData={arenaFootprint:[ARENA_RX,ARENA_RZ],walkingSurfaceY:1.80,liftOpenings:LIFT_XS.length,
     finish:"timber sub-deck with a thin warm-ivory sand wearing surface"};
