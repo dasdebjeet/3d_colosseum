@@ -3285,10 +3285,12 @@ try {
       v.camera.up.set(0, 1, 0);
       v.camera.fov = 38;
       v.camera.far = 1400;
-      v.controls.target.set(0, 34, -58);
-      v.camera.position.set(0, 58, -8);
+      // The upper-deck sector is rotated 180 degrees into the northern (+Z) side.
+      // View from the arena toward the actual deck rather than out through the south.
+      v.controls.target.set(0, 34, 88);
+      v.camera.position.set(0, 58, 32);
       v.controls.update();
-      v.camera.lookAt(0, 34, -58);
+      v.camera.lookAt(0, 34, 88);
       v.camera.updateProjectionMatrix();
       v.controls.dispatchEvent({ type: "change" });
     };
@@ -3385,10 +3387,12 @@ try {
       v.controls.enabled = false;
       v.camera.up.set(0, 1, 0);
       v.camera.fov = 58;
-      v.camera.position.set(0, 23, -90);
-      v.controls.target.set(0, 25, -96);
+      // Stand inside the northern arena-side inter-wall bay and look toward
+      // the deck's underside and the inner-wall bearing line.
+      v.camera.position.set(0, 22.5, 54);
+      v.controls.target.set(0, 24.8, 82);
       v.controls.update();
-      v.camera.lookAt(0, 25, -96);
+      v.camera.lookAt(0, 24.8, 82);
       v.camera.updateProjectionMatrix();
       v.controls.dispatchEvent({ type: "change" });
     });
