@@ -3306,15 +3306,16 @@ try {
       const platform = v.architecture.children.find(child =>
         child.name === "Northern upper deck | continuous corbel-supported stone platform");
       if (!roomOne || !roomTwo || !platform) throw new Error("Northern upper-deck groups are missing");
-      platform.visible = true;
+      // Hide the adjacent upper-deck platform and its white ashlar paving:
+      // this capture must inspect Room 1 itself, not the circulation deck.
+      platform.visible = false;
       roomTwo.visible = false;
       // Remove only the roof cap so the room's real floor surface is visible.
       roomOne.traverse(object => {
         if (object.isMesh && object.name.includes("roof slab")) object.visible = false;
       });
       v.architecture.updateMatrixWorld(true);
-      const bounds = new v.THREE.Box3().setFromObject(platform);
-      bounds.expandByObject(roomOne);
+      const bounds = new v.THREE.Box3().setFromObject(roomOne);
       const centre = bounds.getCenter(new v.THREE.Vector3());
       const floorY = roomOne.userData.floorDatum ?? 25;
       v.camera.up.set(0, 0, -1);
