@@ -266,7 +266,7 @@ body.is-loading .bottom-dock{display:none!important}
   .layer-controls{gap:3px;padding:0 1px}
   .layer-controls button{min-height:33px;padding:0 7px;font-size:7px}
   .control-divider{display:none}
-  .world-time{flex:0 0 78px;width:78px;justify-content:center;padding:0;border-radius:50%}
+  .world-time{flex:0 0 88px;width:88px;justify-content:center;padding:0;border-radius:50%}
   .time-readout,.world-time #day-time{display:none}
   .world-time .playback-button{width:34px;height:34px;min-height:34px;flex-basis:34px}
   .orientation-compass{right:10px;bottom:max(8px,env(safe-area-inset-bottom));width:56px;height:56px;padding:1px}
