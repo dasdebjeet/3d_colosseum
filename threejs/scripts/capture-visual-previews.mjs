@@ -3390,15 +3390,17 @@ try {
       v.architecture.updateMatrixWorld(true);
       const deckBounds = new v.THREE.Box3().setFromObject(platform);
       const deckCentre = deckBounds.getCenter(new v.THREE.Vector3());
-      // Position below the real world-space deck bounds, not at a guessed
-      // arena coordinate. Aim at the underside so the ribs and corbels fill
-      // the frame without any wall façade in front of them.
-      v.camera.position.set(deckCentre.x, deckBounds.min.y - 2.2, deckCentre.z);
-      v.controls.target.set(deckCentre.x, deckBounds.max.y + 0.05, deckCentre.z);
-      v.camera.up.set(0, 0, -1);
-      v.camera.fov = 48;
+      // Approach from the arena side below the real deck bounds. A low
+      // oblique view exposes the radial ribs and both stepped bearing lines;
+      // a vertical underside view hid their depth behind the slab silhouette.
+      const undersideY = deckBounds.min.y + 0.22;
+      const target = new v.THREE.Vector3(deckCentre.x, undersideY, deckCentre.z);
+      v.camera.position.set(deckCentre.x + 10, deckBounds.min.y - 3.8, deckCentre.z - 22);
+      v.controls.target.copy(target);
+      v.camera.up.set(0, 1, 0);
+      v.camera.fov = 50;
       v.controls.update();
-      v.camera.lookAt(deckCentre.x, deckBounds.max.y + 0.05, deckCentre.z);
+      v.camera.lookAt(target);
       v.camera.updateProjectionMatrix();
       v.controls.dispatchEvent({ type: "change" });
     });
