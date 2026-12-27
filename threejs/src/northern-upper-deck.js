@@ -88,8 +88,11 @@ export function buildNorthernUpperDeckPlatform(parent, materials, receivingDatum
     rib.castShadow = true; rib.receiveShadow = true; group.add(rib);
 
     for (const bearing of [
-      { side: "inner", rx: innerWallOuterFace, ry: radialY(innerWallOuterFace), direction: 1, baseY: 23.88 },
-      { side: "room", rx: roomInnerFace, ry: radialY(roomInnerFace), direction: -1, baseY: 23.89 }
+      { side: "inner", rx: innerWallOuterFace, ry: radialY(innerWallOuterFace), direction: 1, baseY: 23.88, projections: [0.48, 0.74, 1.0] },
+      // Extend the room-side corbels exactly to the set-back deck edge. The
+      // 4 cm embed allowance below keeps the final course bearing beneath
+      // the slab edge without bridging the open floor gap to Room 1.
+      { side: "room", rx: roomInnerFace, ry: radialY(roomInnerFace), direction: -1, baseY: 23.89, projections: [0.48, 0.84, roomFloorClearance + 0.04] }
     ]) {
       const faceRadial = new THREE.Vector3(
         bearing.direction * Math.cos(a) / bearing.rx, 0,
@@ -97,7 +100,7 @@ export function buildNorthernUpperDeckPlatform(parent, materials, receivingDatum
       ).normalize();
       const faceTangent = tangentAt(bearing.rx, bearing.ry, a);
       const faceBasis = new THREE.Matrix4().makeBasis(faceTangent, up, faceRadial);
-      [0.48, 0.74, 1.0].forEach((projection, course) => {
+      bearing.projections.forEach((projection, course) => {
         const height = 0.23;
         const blockGeometry = new THREE.BoxGeometry(0.92, height, projection);
         blockGeometry.applyMatrix4(faceBasis);
