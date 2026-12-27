@@ -86,16 +86,43 @@ controls.maxPolarAngle = Math.PI * 0.49;
 // reallocating the WebGL drawing buffer and changing apparent model sharpness
 // during OrbitControls gestures.
 
-scene.add(new THREE.HemisphereLight(0xe2e5df, 0x454b43, 1.65));
-const sun = new THREE.DirectionalLight(0xfff0dc, 3.05);
-sun.position.set(-150, 230, 120);
+const daylight = new THREE.HemisphereLight(0xe7eff4, 0x625746, 1.35);
+scene.add(daylight);
+const sun = new THREE.DirectionalLight(0xffe0b4, 2.8);
+sun.position.set(180, 190, 80);
 sun.castShadow = !quickCapture;
 sun.shadow.mapSize.set(isMobileViewport ? 1024 : 2048, isMobileViewport ? 1024 : 2048);
 sun.shadow.camera.left = -180; sun.shadow.camera.right = 180;
 sun.shadow.camera.top = 180; sun.shadow.camera.bottom = -180;
 scene.add(sun);
-const fill = new THREE.DirectionalLight(0xaab7ad, 0.95);
-fill.position.set(140, 90, -160); scene.add(fill);
+const moon = new THREE.DirectionalLight(0x9bb8e8, 0.0);
+moon.position.set(-180, 150, -80);
+scene.add(moon);
+const fill = new THREE.DirectionalLight(0xffe2c2, 0.42);
+fill.position.set(-140, 90, -160); scene.add(fill);
+const skyUniforms = {
+  uZenith:{value:new THREE.Color(0x3977a4)}, uHorizon:{value:new THREE.Color(0xb8cbd2)},
+  uSunDirection:{value:new THREE.Vector3(1,.5,.2).normalize()},
+  uSunColor:{value:new THREE.Color(0xffd39b)}, uSunGlow:{value:1}
+};
+const sky = new THREE.Mesh(new THREE.SphereGeometry(1100,48,24),new THREE.ShaderMaterial({
+  uniforms:skyUniforms,
+  vertexShader:`varying vec3 vSkyDirection; void main(){vSkyDirection=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+  fragmentShader:`uniform vec3 uZenith,uHorizon,uSunDirection,uSunColor;uniform float uSunGlow;varying vec3 vSkyDirection;
+  void main(){vec3 d=normalize(vSkyDirection);float e=clamp(d.y*.5+.5,0.0,1.0);
+  vec3 c=mix(uHorizon,uZenith,pow(e,.72));float s=max(dot(d,normalize(uSunDirection)),0.0);
+  c=mix(c,uSunColor,clamp(smoothstep(.99935,.99982,s)*uSunGlow+pow(s,18.0)*.34*uSunGlow,0.0,1.0));
+  gl_FragColor=vec4(c,1.0);#include <tonemapping_fragment>
+  #include <colorspace_fragment>}`,
+  side:THREE.BackSide,depthWrite:false,depthTest:false,fog:false
+}));
+sky.name="Environment | dynamic atmospheric sky";sky.renderOrder=-1000;sky.frustumCulled=false;scene.add(sky);
+const starPositions=[];
+for(let i=0;i<900;i++){const y=.035+((i*73.17)% .965),a=i*2.399963,r=Math.sqrt(1-y*y)*1080;starPositions.push(Math.cos(a)*r,y*1080,Math.sin(a)*r);}
+const starGeometry=new THREE.BufferGeometry();
+starGeometry.setAttribute("position",new THREE.Float32BufferAttribute(starPositions,3));
+const stars=new THREE.Points(starGeometry,new THREE.PointsMaterial({color:0xe6efff,size:1.65,sizeAttenuation:false,transparent:true,opacity:0,depthWrite:false}));
+stars.name="Environment | night sky stars";stars.renderOrder=-900;scene.add(stars);
 
 const architecture = new THREE.Group(); architecture.name = "Colosseum architecture";
 const seating = new THREE.Group(); seating.name = "Cavea circulation and landings";
@@ -1209,7 +1236,7 @@ const themePalettes = {
   // Cinematic archaeological: neutral limestone, desaturated olive-grey,
   // restrained bronze masonry and deep charcoal recesses. Avoid a uniformly
   // yellow/golden wash while retaining warm sunlight on the stone.
-  dark: { background:"#252a28", ground:0x696e60, travertine:0xb9b9aa, pale:0xd0cec0, tufa:0x85877d, concrete:0x686c64, brick:0x8a6554, wood:0x51463a, sand:0xb5a27f, dark:0x292b28 },
+  dark: { background:"#a9c4d5", ground:0x817b65, travertine:0xcbb995, pale:0xe0cfad, tufa:0x9b896f, concrete:0x897b67, brick:0xa75f43, wood:0x74543a, sand:0xc5a36b, dark:0x342b23 },
   light:{ background:"#e8e1d5", ground:0xb8ad96, travertine:0xd8c6a4, pale:0xeadcc1, tufa:0xb09c80, concrete:0xa0927d, brick:0xb86e50, wood:0x896746, sand:0xd1b37e, dark:0x62584d }
 };
 // Many architectural builders create their own material instances from the
@@ -1227,14 +1254,8 @@ function applyTheme(theme) {
     for (const [material, originalColor] of themedMaterials) {
       if (paletteMaterials.has(material)) continue;
       material.color.copy(originalColor);
-      if (activeTheme === "dark") {
-        const hsl = {};
-        material.color.getHSL(hsl);
-        // Desaturate yellow/ochre-heavy builder materials into limestone and
-        // weathered stone, while retaining restrained brick and timber hues.
-        const saturationScale = hsl.h > 0.075 && hsl.h < 0.19 ? 0.38 : 0.62;
-        material.color.setHSL(hsl.h, hsl.s * saturationScale, hsl.l);
-      }
+      // Preserve authored mineral colour; the atmosphere, not a global tint,
+      // creates the changing mood across the daily lighting cycle.
     }
   }
   const toggle = document.querySelector("#toggle-theme");
@@ -1247,6 +1268,52 @@ function applyTheme(theme) {
 const themeToggle = document.querySelector("#toggle-theme");
 themeToggle.addEventListener("click", () => applyTheme(activeTheme === "dark" ? "light" : "dark"));
 applyTheme("dark");
+
+const dayTimeInput=document.querySelector("#day-time");
+const dayTimeLabel=document.querySelector("#day-time-label");
+const dayCycleButton=document.querySelector("#toggle-day-cycle");
+let dayCycleFrame=0,dayCycleStart=0,dayCycleStartMinute=510,lastAnimatedShadowRefresh=0;
+const formatClock=n=>String(Math.floor(n/60)%24).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
+function applyTimeOfDay(minutes,refreshShadows=true){
+  const minuteOfDay=((Math.round(minutes)%1440)+1440)%1440,hour=minuteOfDay/60;
+  const day=THREE.MathUtils.clamp(Math.sin((hour-6)/12*Math.PI),0,1),night=1-day;
+  const twilight=Math.max(Math.exp(-Math.pow((hour-6.25)/1.65,2)),Math.exp(-Math.pow((hour-17.75)/1.65,2)));
+  const angle=(hour-6)/12*Math.PI,pos=new THREE.Vector3(Math.cos(angle)*260,Math.max(7,Math.sin(angle)*270),90);
+  sun.position.copy(pos);moon.position.copy(pos).negate();
+  const sunColor=new THREE.Color(0xfff1d9).lerp(new THREE.Color(0xffa15f),twilight*.88);
+  if(hour>15&&hour<20)sunColor.lerp(new THREE.Color(0xff844f),THREE.MathUtils.smoothstep(hour,15,19)*.42);
+  sun.color.copy(sunColor);sun.intensity=3.05*Math.pow(day,.72)+.55*twilight;
+  daylight.intensity=.24+day*1.42;
+  daylight.color.set(0xffffff).lerp(new THREE.Color(0x9db8e0),night*.62);
+  daylight.groundColor.set(0x51483c).lerp(new THREE.Color(0x17243c),night*.72);
+  fill.color.set(0xffdfbd).lerp(new THREE.Color(0x879cc7),night);fill.intensity=.22+day*.30;
+  moon.intensity=.34*Math.pow(night,1.4);
+  const zenith=new THREE.Color(0x3979aa).lerp(new THREE.Color(0x081326),night*.94).lerp(new THREE.Color(0x35466e),twilight*.8);
+  const horizon=new THREE.Color(0xb9d0d8).lerp(new THREE.Color(0x26364b),night*.86).lerp(new THREE.Color(0xf0a06e),twilight);
+  skyUniforms.uZenith.value.copy(zenith);skyUniforms.uHorizon.value.copy(horizon);
+  skyUniforms.uSunDirection.value.copy(pos).normalize();skyUniforms.uSunColor.value.copy(sunColor);
+  skyUniforms.uSunGlow.value=day+twilight*.65;stars.material.opacity=THREE.MathUtils.smoothstep(night,.18,.88)*.92;
+  scene.background.copy(horizon);scene.fog.color.copy(horizon);
+  dayTimeInput.value=String(minuteOfDay);
+  const period=hour<5||hour>=20?"Night":hour<7.5?"Sunrise":hour<11?"Morning":hour<15.5?"Midday":hour<18.5?"Golden hour":"Sunset";
+  dayTimeLabel.textContent=period+" · "+formatClock(minuteOfDay);
+  if(refreshShadows&&renderer.shadowMap.enabled)renderer.shadowMap.needsUpdate=true;
+  requestRender();
+}
+function stopDayCycle(){if(dayCycleFrame)cancelAnimationFrame(dayCycleFrame);dayCycleFrame=0;dayCycleButton.textContent="Play day cycle";dayCycleButton.setAttribute("aria-pressed","false");}
+function animateDayCycle(now){
+  const minutes=(dayCycleStartMinute+(now-dayCycleStart)/240000*1440)%1440;
+  const refresh=now-lastAnimatedShadowRefresh>1800;if(refresh)lastAnimatedShadowRefresh=now;
+  applyTimeOfDay(minutes,refresh);dayCycleFrame=requestAnimationFrame(animateDayCycle);
+}
+dayTimeInput.addEventListener("input",()=>{stopDayCycle();applyTimeOfDay(Number(dayTimeInput.value));});
+dayCycleButton.addEventListener("click",()=>{
+  if(dayCycleFrame){stopDayCycle();return;}
+  dayCycleStart=performance.now();dayCycleStartMinute=Number(dayTimeInput.value);lastAnimatedShadowRefresh=0;
+  dayCycleButton.textContent="Pause day cycle";dayCycleButton.setAttribute("aria-pressed","true");
+  dayCycleFrame=requestAnimationFrame(animateDayCycle);
+});
+applyTimeOfDay(510);
 
 const allMaterials=[];
 scene.traverse(o=>{if(o.isMesh){const ms=Array.isArray(o.material)?o.material:[o.material];allMaterials.push(...ms);}});
