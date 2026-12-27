@@ -164,9 +164,9 @@ function createInnerWallMaterials(materials) {
   // and deeper shadowed archivolts with their own grain and relief.
   return {
     ...materials,
-    pale: createArchitecturalGreyMaterial(materials.pale, 0xc8c5bb, 13, 0.052, 0.94),
-    tufa: createArchitecturalGreyMaterial(materials.tufa, 0x96948b, 29, 0.068, 0.97),
-    brick: createArchitecturalGreyMaterial(materials.brick, 0x827d75, 47, 0.074, 0.98)
+    pale: createArchitecturalGreyMaterial(materials.pale, 0x969995, 13, 0.052, 0.94),
+    tufa: createArchitecturalGreyMaterial(materials.tufa, 0x898d89, 29, 0.068, 0.97),
+    brick: createArchitecturalGreyMaterial(materials.brick, 0x7f8481, 47, 0.074, 0.98)
   };
 }
 
@@ -188,14 +188,14 @@ function createOuterFacadeMaterials(materials) {
   // bump relief keep the masonry legible rather than looking spray-painted.
   return {
     ...materials,
-    pale: createArchitecturalGreyMaterial(materials.pale, 0xd4d0c5, 71, 0.046, 0.94),
-    tufa: createArchitecturalGreyMaterial(materials.tufa, 0xaaa69b, 83, 0.060, 0.97),
-    brick: createArchitecturalGreyMaterial(materials.brick, 0x9b8175, 97, 0.058, 0.98)
+    pale: createArchitecturalGreyMaterial(materials.pale, 0x969995, 71, 0.046, 0.94),
+    tufa: createArchitecturalGreyMaterial(materials.tufa, 0x898d89, 83, 0.060, 0.97),
+    brick: createArchitecturalGreyMaterial(materials.brick, 0x7f8481, 97, 0.058, 0.98)
   };
 }
 
 export function createMiddleWallFootingMaterial(materials) {
-  return createArchitecturalGreyMaterial(materials.pale, 0xbdb9ae, 109, 0.045, 0.96);
+  return createArchitecturalGreyMaterial(materials.pale, 0x909590, 109, 0.045, 0.96);
 }
 
 export function createMiddleWallPavingMaterial(materials) {
@@ -203,7 +203,7 @@ export function createMiddleWallPavingMaterial(materials) {
   // concrete. A fine travertine grain and restrained mid-value tone keep both
   // corridor bands legible beside the pale wall bases without competing with
   // the dressed arch surrounds.
-  return createArchitecturalGreyMaterial(materials.concrete, 0x89877f, 127, 0.034, 0.99);
+  return createArchitecturalGreyMaterial(materials.concrete, 0x777d79, 127, 0.034, 0.99);
 }
 
 function createMiddleWallMaterials(materials) {
@@ -212,9 +212,9 @@ function createMiddleWallMaterials(materials) {
   // voussoirs/archivolts. Each role keeps its own grain and bump response.
   return {
     ...materials,
-    pale: createArchitecturalGreyMaterial(materials.pale, 0xc9c5ba, 109, 0.052, 0.95),
-    tufa: createArchitecturalGreyMaterial(materials.tufa, 0xa19d92, 127, 0.068, 0.98),
-    brick: createArchitecturalGreyMaterial(materials.brick, 0x987d72, 149, 0.062, 0.98)
+    pale: createArchitecturalGreyMaterial(materials.pale, 0x969b96, 109, 0.052, 0.95),
+    tufa: createArchitecturalGreyMaterial(materials.tufa, 0x858b86, 127, 0.068, 0.98),
+    brick: createArchitecturalGreyMaterial(materials.brick, 0x747a76, 149, 0.062, 0.98)
   };
 }
 
