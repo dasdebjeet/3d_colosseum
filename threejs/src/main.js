@@ -33,6 +33,10 @@ const quickCapture = visualCapture && captureParams.get("capture-scope") === "qu
 const viewport = document.querySelector("#viewport");
 const status = document.querySelector("#model-status");
 const loading = document.querySelector("#loading");
+const loadingTitle = document.querySelector("#loading-title");
+const loadingProgress = document.querySelector("#loading-progress");
+let completedBuildStages = 0;
+const totalBuildStages = 14;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color("#282c2b");
 scene.fog = new THREE.Fog("#282c2b", 300, 760);
@@ -1242,16 +1246,19 @@ function cavea() {
 }
 async function yieldBuildStage(message) {
   if (visualCapture) return;
-  loading.textContent = message;
+  completedBuildStages = Math.min(completedBuildStages + 1, totalBuildStages);
+  loadingTitle.textContent = message;
+  loadingProgress.style.width = (completedBuildStages / totalBuildStages * 100) + "%";
   status.textContent = message;
   // Avoid culling custom procedural meshes until the final bounds pass.
   scene.traverse(object => {
     if (object.isMesh) object.frustumCulled = false;
   });
-  // The shadow map is cached during interaction, so refresh it as each
-  // architectural build stage adds new shadow-casting geometry.
+  // Render each newly completed construction phase, then hold it on screen
+  // long enough to read as a deliberate rise rather than a single flash.
   renderer.shadowMap.needsUpdate = true;
   renderer.render(scene, camera);
+  await new Promise(resolve => setTimeout(resolve, 560));
   await new Promise(resolve => requestAnimationFrame(resolve));
 }
 
@@ -1685,7 +1692,8 @@ new ResizeObserver(resize).observe(viewport);resize();
 // to the user. Parallel shader compilation avoids first-orbit hitching on
 // devices that expose KHR_parallel_shader_compile; the scene itself is unchanged.
 if (!visualCapture && typeof renderer.compileAsync === "function") {
-  loading.textContent = "Preparing full-quality stone materials and lighting…";
+  loadingTitle.textContent = "Polishing stone, light and shadow…";
+  loadingProgress.style.width = "100%";
   status.textContent = "Preparing full-quality shaders…";
   try {
     await renderer.compileAsync(scene, camera);
