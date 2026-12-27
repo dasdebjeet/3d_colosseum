@@ -86,7 +86,7 @@ controls.maxPolarAngle = Math.PI * 0.49;
 // reallocating the WebGL drawing buffer and changing apparent model sharpness
 // during OrbitControls gestures.
 
-const daylight = new THREE.HemisphereLight(0xe9eef2, 0x77736d, 1.05);
+const daylight = new THREE.HemisphereLight(0xf0f4f6, 0x858b8e, 1.22);
 scene.add(daylight);
 const sun = new THREE.DirectionalLight(0xfffaf2, 2.15);
 sun.position.set(180, 190, 80);
@@ -98,7 +98,7 @@ scene.add(sun);
 const moon = new THREE.DirectionalLight(0x9bb8e8, 0.0);
 moon.position.set(-180, 150, -80);
 scene.add(moon);
-const fill = new THREE.DirectionalLight(0xdfe7ee, 0.20);
+const fill = new THREE.DirectionalLight(0xeaf0f3, 0.30);
 fill.position.set(-140, 90, -160); scene.add(fill);
 const skyUniforms = {
   uZenith:{value:new THREE.Color(0x3977a4)}, uHorizon:{value:new THREE.Color(0xb8cbd2)},
@@ -1126,10 +1126,10 @@ async function site() {
       // from the receiving wall. Give their stone roles independent mineral
       // grain and warm limestone/tufa values without touching cavea timber,
       // seating, arena or the rest of the scene palette.
-      pale: createArchitecturalGreyMaterial(mats.pale, 0xc8b58f, 263, 0.056, 0.96),
-      tufa: createArchitecturalGreyMaterial(mats.tufa, 0x9d8b70, 277, 0.070, 0.985),
-      brick: createArchitecturalGreyMaterial(mats.brick, 0x806f5c, 293, 0.074, 0.99),
-      concrete: createArchitecturalGreyMaterial(mats.concrete, 0x98886e, 307, 0.044, 0.99)
+      pale: createArchitecturalGreyMaterial(mats.pale, 0xd0d7d8, 263, 0.056, 0.96),
+      tufa: createArchitecturalGreyMaterial(mats.tufa, 0xa1adb1, 277, 0.070, 0.985),
+      brick: createArchitecturalGreyMaterial(mats.brick, 0x907b76, 293, 0.074, 0.99),
+      concrete: createArchitecturalGreyMaterial(mats.concrete, 0x9aa6aa, 307, 0.044, 0.99)
     };
     buildInnerStructure(structuralVaults, innerStructureMaterials);
   await yieldBuildStage("Building radial support masonry…");
@@ -1292,11 +1292,11 @@ function applyTimeOfDay(minutes,refreshShadows=true){
   sun.position.copy(pos);moon.position.copy(pos).negate();
   const sunColor=new THREE.Color(0xfffaf2).lerp(new THREE.Color(0xffd0ad),twilight*.34);
   if(hour>15&&hour<20)sunColor.lerp(new THREE.Color(0xffc5a2),THREE.MathUtils.smoothstep(hour,15,19)*.16);
-  sun.color.copy(sunColor);sun.intensity=2.35*Math.pow(day,.72)+.20*twilight;
-  daylight.intensity=.28+day*1.08;
+  sun.color.copy(sunColor);sun.intensity=2.15*Math.pow(day,.72)+.20*twilight;
+  daylight.intensity=.42+day*1.18;
   daylight.color.set(0xffffff).lerp(new THREE.Color(0x9db8e0),night*.62);
-  daylight.groundColor.set(0x77736d).lerp(new THREE.Color(0x343b49),night*.72);
-  fill.color.set(0xe4e9ed).lerp(new THREE.Color(0x879cc7),night);fill.intensity=.10+day*.14;
+  daylight.groundColor.set(0x858b8e).lerp(new THREE.Color(0x46505d),night*.72);
+  fill.color.set(0xeaf0f3).lerp(new THREE.Color(0x9aaccd),night);fill.intensity=.18+day*.22;
   moon.intensity=.34*Math.pow(night,1.4);
   const zenith=new THREE.Color(0x66869a).lerp(new THREE.Color(0x081326),night*.94).lerp(new THREE.Color(0x596b7a),twilight*.55);
   const horizon=new THREE.Color(0xc5ced0).lerp(new THREE.Color(0x26364b),night*.86).lerp(new THREE.Color(0xd8b7a3),twilight*.42);
