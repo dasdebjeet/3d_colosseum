@@ -1,6 +1,6 @@
 {
   "url": "http://127.0.0.1:4173/?visual-capture=1",
-  "capturedAt": "2026-12-27T14:38:18.859Z",
+  "capturedAt": "2026-12-27T14:49:13.894Z",
   "screenshots": [
     {
       "file": "146-reference-exterior-overview.png",
@@ -2494,12 +2494,12 @@
       "root": "outerFacade",
       "totals": {
         "meshes": 16691,
-        "triangles": 1429655,
-        "degenerateTriangles": 15,
+        "triangles": 1429647,
+        "degenerateTriangles": 7,
         "boundaryEdges": 51384,
-        "nonManifoldEdges": 15
+        "nonManifoldEdges": 7
       },
-      "flaggedMeshCount": 7304,
+      "flaggedMeshCount": 7300,
       "findings": [
         {
           "name": "Outer wall | southern triangular return | continuous full-height curved masonry",
@@ -2507,38 +2507,6 @@
           "degenerateTriangles": 3,
           "boundaryEdges": 2,
           "nonManifoldEdges": 3,
-          "indexed": false
-        },
-        {
-          "name": "Outer wall | southern Storey 1 beginning | right-angled triangular return",
-          "triangles": 234,
-          "degenerateTriangles": 2,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 2,
-          "indexed": false
-        },
-        {
-          "name": "Outer wall | southern Storey 2 beginning | right-angled triangular return",
-          "triangles": 234,
-          "degenerateTriangles": 2,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 2,
-          "indexed": false
-        },
-        {
-          "name": "Outer wall | southern Storey 3 beginning | right-angled triangular return",
-          "triangles": 234,
-          "degenerateTriangles": 2,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 2,
-          "indexed": false
-        },
-        {
-          "name": "Outer wall | southern Storey 4 beginning | right-angled triangular return",
-          "triangles": 234,
-          "degenerateTriangles": 2,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 2,
           "indexed": false
         },
         {
@@ -3698,6 +3666,38 @@
           "triangles": 8,
           "degenerateTriangles": 0,
           "boundaryEdges": 8,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Inner wall base | first storey | standard open arch | bay 3 | ashlar mortar joint | bed course 1 left | inner face",
+          "triangles": 2,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 4,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Inner wall base | first storey | standard open arch | bay 3 | ashlar mortar joint | bed course 1 right | inner face",
+          "triangles": 2,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 4,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Inner wall base | first storey | standard open arch | bay 3 | ashlar mortar joint | bed course 2 left | inner face",
+          "triangles": 2,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 4,
+          "nonManifoldEdges": 0,
+          "indexed": true
+        },
+        {
+          "name": "Inner wall base | first storey | standard open arch | bay 3 | ashlar mortar joint | bed course 2 right | inner face",
+          "triangles": 2,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 4,
           "nonManifoldEdges": 0,
           "indexed": true
         }
