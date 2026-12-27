@@ -567,7 +567,7 @@ export function buildNorthernRoomTwo(parent, materials, receivingDatum) {
           const centre = point(rx, ry, angle);
           dummy.position.set(centre.x, floorY, centre.z);
           dummy.quaternion.copy(rotation);
-          dummy.scale.set(0.50, 1, 0.235);
+          dummy.scale.set(1, 1, 1);
           dummy.updateMatrix();
           bricks.setMatrixAt(count, dummy.matrix);
           bricks.setColorAt(count, new THREE.Color(tones[(bay * 7 + row * 3 + col) % tones.length]));
