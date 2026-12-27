@@ -22,24 +22,46 @@ export function buildColosseumSetting(parent, materials, receivingDatum) {
     }
   }
   groundMaterial.bumpScale = Math.max(groundMaterial.bumpScale || 0, 0.035);
-  // Treat the site as a small patch of the real Earth rather than an
-  // infinitely flat disk. The radius is in the same metre-like scene units
-  // as the architecture; the spherical sag is therefore subtle near the
-  // monument and reaches only about 5.3 m at the 260 m terrain boundary.
-  const earthRadius = 6_371_000;
+  // Keep the monument and its immediate travertine apron on a level datum.
+  // Beyond that flat archaeological platform, let the surrounding terrain
+  // fall away progressively so the site reads as a broad, shallow Earth dome.
   const terrainRadius = 260;
-  const earthSag = radius => earthRadius - Math.sqrt(
-    Math.max(0, earthRadius * earthRadius - radius * radius)
-  );
-  const terrainGeometry = new THREE.CircleGeometry(terrainRadius, 256, 0, Math.PI * 2);
-  const terrainPositions = terrainGeometry.getAttribute("position");
-  for (let i = 0; i < terrainPositions.count; i += 1) {
-    const x = terrainPositions.getX(i);
-    const y = terrainPositions.getY(i);
-    terrainPositions.setZ(i, -earthSag(Math.hypot(x, y)));
+  const flatRadius = Math.max(receivingDatum.rx, receivingDatum.ry) + 36;
+  const edgeDrop = 18;
+  const earthSag = radius => {
+    const t = THREE.MathUtils.clamp(
+      (radius - flatRadius) / (terrainRadius - flatRadius), 0, 1
+    );
+    // Zero slope at the platform edge, then an increasingly visible curve.
+    return edgeDrop * t * t;
+  };
+
+  // CircleGeometry has only one perimeter ring; a radial grid is needed so
+  // the curved profile is smooth rather than a single faceted cone.
+  const radialSegments = 96;
+  const angularSegments = 256;
+  const terrainVertices = [];
+  const terrainIndices = [];
+  for (let ring = 0; ring <= radialSegments; ring += 1) {
+    const radius = terrainRadius * ring / radialSegments;
+    for (let segment = 0; segment < angularSegments; segment += 1) {
+      const angle = segment / angularSegments * Math.PI * 2;
+      terrainVertices.push(radius * Math.cos(angle), -earthSag(radius), radius * Math.sin(angle));
+    }
   }
-  terrainPositions.needsUpdate = true;
-  terrainGeometry.rotateX(-Math.PI / 2);
+  for (let ring = 0; ring < radialSegments; ring += 1) {
+    for (let segment = 0; segment < angularSegments; segment += 1) {
+      const next = (segment + 1) % angularSegments;
+      const a = ring * angularSegments + segment;
+      const b = ring * angularSegments + next;
+      const c = (ring + 1) * angularSegments + segment;
+      const d = (ring + 1) * angularSegments + next;
+      terrainIndices.push(a, c, b, b, c, d);
+    }
+  }
+  const terrainGeometry = new THREE.BufferGeometry();
+  terrainGeometry.setAttribute("position", new THREE.Float32BufferAttribute(terrainVertices, 3));
+  terrainGeometry.setIndex(terrainIndices);
   terrainGeometry.computeVertexNormals();
   const ground = new THREE.Mesh(terrainGeometry, groundMaterial);
   ground.name = "Site | spherical Earth-curvature terrain surface";
@@ -122,7 +144,7 @@ export function buildColosseumSetting(parent, materials, receivingDatum) {
 
   site.userData = {
     groundRadius: terrainRadius,
-    earthRadius,
+    flatPlatformRadius: flatRadius,
     edgeDrop: earthSag(terrainRadius),
     apronEllipse: [apronRx, apronRz],
     pavingSlabs: slabCount,
