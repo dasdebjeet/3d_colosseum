@@ -178,18 +178,19 @@ const texturedMasonry = (color, seed, bumpScale, roughness) =>
     color, seed, bumpScale, roughness
   );
 const mats = {
-  // Monumental dressed stone: warm Tivoli travertine, with distinct trim values.
-  travertine: texturedMasonry(0xcbb995, 5, 0.034, 0.90),
-  pale: texturedMasonry(0xe0cfad, 13, 0.028, 0.86),
+  // A restrained mineral palette: neutral travertine, limestone, tufa and concrete.
+  // Keep brick, timber, arena sand and soil distinct without letting any one hue dominate.
+  travertine: texturedMasonry(0xc8c2b5, 5, 0.034, 0.90),
+  pale: texturedMasonry(0xd9d3c7, 13, 0.028, 0.86),
   // Volcanic tufa and lime-pozzolana concrete remain visibly darker and rougher.
-  tufa: texturedMasonry(0x9b896f, 29, 0.058, 0.97),
-  concrete: texturedMasonry(0x897b67, 43, 0.045, 0.98),
-  // Fired clay, exposed brick, timber, arena sand and site soil each read distinctly.
-  brick: texturedMasonry(0xa75f43, 59, 0.052, 0.96),
-  wood: texturedMasonry(0x74543a, 71, 0.026, 0.92),
-  sand: texturedMasonry(0xc5a36b, 83, 0.012, 1.0),
-  dark: new THREE.MeshStandardMaterial({ color: 0x342b23, roughness: 1 }),
-  ground: texturedMasonry(0x817b65, 97, 0.018, 1)
+  tufa: texturedMasonry(0x918c82, 29, 0.058, 0.97),
+  concrete: texturedMasonry(0x817e77, 43, 0.045, 0.98),
+  // Muted fired clay, natural timber, subdued arena sand and neutral site soil.
+  brick: texturedMasonry(0x987565, 59, 0.052, 0.96),
+  wood: texturedMasonry(0x68594b, 71, 0.026, 0.92),
+  sand: texturedMasonry(0xb9aa88, 83, 0.012, 1.0),
+  dark: new THREE.MeshStandardMaterial({ color: 0x393733, roughness: 1 }),
+  ground: texturedMasonry(0x77766f, 97, 0.018, 1)
 };
 
 const P = {
@@ -1233,11 +1234,10 @@ scene.traverse(object => {
 // Dark remains the default; white mode uses a cool neutral studio background and
 // lighter stone values so the architecture stays legible on phone screens.
 const themePalettes = {
-  // Cinematic archaeological: neutral limestone, desaturated olive-grey,
-  // restrained bronze masonry and deep charcoal recesses. Avoid a uniformly
-  // yellow/golden wash while retaining warm sunlight on the stone.
-  dark: { background:"#a9c4d5", ground:0x817b65, travertine:0xcbb995, pale:0xe0cfad, tufa:0x9b896f, concrete:0x897b67, brick:0xa75f43, wood:0x74543a, sand:0xc5a36b, dark:0x342b23 },
-  light:{ background:"#e8e1d5", ground:0xb8ad96, travertine:0xd8c6a4, pale:0xeadcc1, tufa:0xb09c80, concrete:0xa0927d, brick:0xb86e50, wood:0x896746, sand:0xd1b37e, dark:0x62584d }
+  // Stable neutral stone identity in both viewer themes. The daily sky and
+  // physically coloured sunlight provide the changing atmosphere, not a global tint.
+  dark: { background:"#aebdc2", ground:0x77766f, travertine:0xc8c2b5, pale:0xd9d3c7, tufa:0x918c82, concrete:0x817e77, brick:0x987565, wood:0x68594b, sand:0xb9aa88, dark:0x393733 },
+  light:{ background:"#e4e2dc", ground:0x85837b, travertine:0xd0cabd, pale:0xe0dbd0, tufa:0x9a958b, concrete:0x89867f, brick:0xa17d6e, wood:0x736455, sand:0xc2b392, dark:0x4a4742 }
 };
 // Many architectural builders create their own material instances from the
 // shared palette. Keep their original colours so both themes can be switched
