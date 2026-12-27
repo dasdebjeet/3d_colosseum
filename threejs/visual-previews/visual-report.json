@@ -1,6 +1,6 @@
 {
   "url": "http://127.0.0.1:4173/?visual-capture=1",
-  "capturedAt": "2026-12-27T06:26:30.882Z",
+  "capturedAt": "2026-12-27T06:38:26.536Z",
   "screenshots": [
     {
       "file": "146-reference-exterior-overview.png",
@@ -36,36 +36,6 @@
       "file": "150-reference-southern-terminal-side.png",
       "description": "Reference view 5: close side elevation isolating the middle and outer walls at the southern terminal",
       "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
-    },
-    {
-      "file": "155-southern-interwall-ground-patches-west.png",
-      "description": "Oblique close-up of the western southern terminal, showing both inter-wall ground masonry patches against the surviving wall footings",
-      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
-    },
-    {
-      "file": "156-southern-interwall-ground-patches-west-plan.png",
-      "description": "Overhead close-up of the western southern terminal, showing the connected inner-to-middle and middle-to-outer ground masonry patches",
-      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
-    },
-    {
-      "file": "157-southern-interwall-ground-patches-east.png",
-      "description": "Oblique close-up of the eastern southern terminal, showing both inter-wall ground masonry patches against the surviving wall footings",
-      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
-    },
-    {
-      "file": "158-southern-interwall-ground-patches-east-plan.png",
-      "description": "Overhead close-up of the eastern southern terminal, showing the connected inner-to-middle and middle-to-outer ground masonry patches",
-      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
-    },
-    {
-      "file": "151-three-wall-plan.png",
-      "description": "Directly overhead plan showing only the inner, middle and outer wall systems; all ground, seating, arena and radial structure hidden",
-      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
-    },
-    {
-      "file": "152-broken-side-wall-closeup.png",
-      "description": "180-degree rotated overhead close-up of the broken southern side wall, showing the inner, middle and outer wall systems only",
-      "status": "Blender-derived façade, arcades, cavea and hypogeum · structural refinement in progress"
     }
   ],
   "topologyAudit": [
@@ -74,1210 +44,1210 @@
       "totals": {
         "meshes": 3187,
         "triangles": 9528736,
-        "degenerateTriangles": 2158,
+        "degenerateTriangles": 558,
         "boundaryEdges": 124376,
-        "nonManifoldEdges": 64619
+        "nonManifoldEdges": 63419
       },
-      "flaggedMeshCount": 532,
+      "flaggedMeshCount": 332,
       "findings": [
         {
-          "name": "Ambulacrum L1 | bay 3 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
-        },
-        {
-          "name": "Ambulacrum L1 | bay 4 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
-        },
-        {
-          "name": "Ambulacrum L1 | bay 5 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
-        },
-        {
-          "name": "Ambulacrum L1 | bay 6 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
-        },
-        {
-          "name": "Ambulacrum L1 | bay 10 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
-        },
-        {
-          "name": "Ambulacrum L1 | bay 11 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
-        },
-        {
-          "name": "Ambulacrum L1 | bay 12 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
-        },
-        {
-          "name": "Ambulacrum L1 | bay 13 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
-        },
-        {
-          "name": "Ambulacrum L1 | bay 14 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
-        },
-        {
-          "name": "Ambulacrum L1 | bay 15 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
-        },
-        {
-          "name": "Ambulacrum L1 | bay 16 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
-        },
-        {
-          "name": "Ambulacrum L1 | bay 17 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 6,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 6,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 6,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 6,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 6,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 6,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 6,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 6,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 6,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 6,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 6,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 6,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
+        },
+        {
+          "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 6,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L1 | bay 18 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
-        },
-        {
-          "name": "Ambulacrum L1 | bay 19 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 6,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L1 | bay 22 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 6,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L1 | bay 23 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 6,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L1 | bay 24 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 6,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L1 | bay 25 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 6,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L1 | bay 26 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 6,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L1 | bay 27 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 6,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L1 | bay 28 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 6,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L1 | bay 29 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 6,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L1 | bay 30 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 6,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L1 | bay 34 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 1 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L1 | bay 35 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L1 | bay 36 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L1 | bay 37 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L1 | bay 38 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L1 | bay 43 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L1 | bay 78 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 2 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 3 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 4 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 5 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 6 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 10 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 11 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 12 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 13 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 14 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 15 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 16 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 17 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 18 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 19 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 22 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 23 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 24 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 25 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 26 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 27 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 28 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 29 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 30 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 34 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 35 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 36 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 37 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 38 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 39 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 3 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 42 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 43 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 78 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 79 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L3 | bay 2 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L3 | bay 3 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L3 | bay 4 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L3 | bay 5 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L3 | bay 6 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L3 | bay 7 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L3 | bay 10 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L3 | bay 11 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L3 | bay 12 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L3 | bay 13 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L3 | bay 14 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L3 | bay 15 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L3 | bay 16 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L3 | bay 17 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L3 | bay 18 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L3 | bay 19 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L3 | bay 22 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L3 | bay 23 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L3 | bay 24 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L3 | bay 25 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L3 | bay 34 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L3 | bay 35 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L3 | bay 36 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L3 | bay 37 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L3 | bay 38 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L3 | bay 39 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L3 | bay 42 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L3 | bay 43 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L3 | bay 78 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L3 | bay 79 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 2 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 3 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 4 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 5 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 6 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 10 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 11 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 12 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 13 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 14 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 15 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 16 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 17 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 18 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 19 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 22 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 23 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 24 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 25 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 26 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 27 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 28 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 29 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 30 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 34 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 35 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 36 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 37 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 38 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 39 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 42 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 43 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 78 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L2 | bay 79 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
-          "indexed": true
+          "name": "Cavea | radial masonry partition | register 4 | stepped seat-soffit bearing | arched relief",
+          "triangles": 154,
+          "degenerateTriangles": 4,
+          "boundaryEdges": 54,
+          "nonManifoldEdges": 0,
+          "indexed": false
         },
         {
-          "name": "Ambulacrum L3 | bay 2 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
+          "name": "Storey 1 | inner-to-middle and middle-to-outer | continuous northern cross-vault shell",
+          "triangles": 4725504,
+          "degenerateTriangles": 0,
           "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
+          "nonManifoldEdges": 23698,
           "indexed": true
         },
         {
-          "name": "Ambulacrum L3 | bay 3 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
+          "name": "Storey 1 | inner-to-middle and middle-to-outer | continuous northern masonry top",
+          "triangles": 2403072,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 24576,
+          "nonManifoldEdges": 15826,
           "indexed": true
         },
         {
-          "name": "Ambulacrum L3 | bay 4 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
+          "name": "Storey 2 | inner-to-middle and middle-to-outer | continuous northern cross-vault shell",
+          "triangles": 1344576,
+          "degenerateTriangles": 0,
           "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
+          "nonManifoldEdges": 13340,
           "indexed": true
         },
         {
-          "name": "Ambulacrum L3 | bay 5 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
+          "name": "Storey 2 | inner-to-middle and middle-to-outer | continuous northern masonry top",
+          "triangles": 694848,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 13728,
+          "nonManifoldEdges": 8924,
           "indexed": true
         },
         {
-          "name": "Ambulacrum L3 | bay 6 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
+          "name": "Radial vault T1 | bay 2 | double-curved masonry web",
+          "triangles": 1696,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 784,
+          "nonManifoldEdges": 16,
           "indexed": true
         },
         {
-          "name": "Ambulacrum L3 | bay 7 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
+          "name": "Radial vault T1 | bay 3 | double-curved masonry web",
+          "triangles": 1696,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 784,
+          "nonManifoldEdges": 16,
           "indexed": true
         },
         {
-          "name": "Ambulacrum L3 | bay 10 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
+          "name": "Radial vault T1 | bay 4 | double-curved masonry web",
+          "triangles": 1696,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 784,
+          "nonManifoldEdges": 16,
           "indexed": true
         },
         {
-          "name": "Ambulacrum L3 | bay 11 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
+          "name": "Radial vault T1 | bay 5 | double-curved masonry web",
+          "triangles": 1696,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 784,
+          "nonManifoldEdges": 16,
           "indexed": true
         },
         {
-          "name": "Ambulacrum L3 | bay 12 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
+          "name": "Radial vault T1 | bay 6 | double-curved masonry web",
+          "triangles": 1696,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 784,
+          "nonManifoldEdges": 16,
           "indexed": true
         },
         {
-          "name": "Ambulacrum L3 | bay 13 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
+          "name": "Radial vault T1 | bay 10 | double-curved masonry web",
+          "triangles": 1696,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 784,
+          "nonManifoldEdges": 16,
           "indexed": true
         },
         {
-          "name": "Ambulacrum L3 | bay 14 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
+          "name": "Radial vault T1 | bay 11 | double-curved masonry web",
+          "triangles": 1696,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 784,
+          "nonManifoldEdges": 16,
           "indexed": true
         },
         {
-          "name": "Ambulacrum L3 | bay 15 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
+          "name": "Radial vault T1 | bay 12 | double-curved masonry web",
+          "triangles": 1696,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 784,
+          "nonManifoldEdges": 16,
           "indexed": true
         },
         {
-          "name": "Ambulacrum L3 | bay 16 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
+          "name": "Radial vault T1 | bay 13 | double-curved masonry web",
+          "triangles": 1696,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 784,
+          "nonManifoldEdges": 16,
           "indexed": true
         },
         {
-          "name": "Ambulacrum L3 | bay 17 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
+          "name": "Radial vault T1 | bay 14 | double-curved masonry web",
+          "triangles": 1696,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 784,
+          "nonManifoldEdges": 16,
           "indexed": true
         },
         {
-          "name": "Ambulacrum L3 | bay 18 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
+          "name": "Radial vault T1 | bay 15 | double-curved masonry web",
+          "triangles": 1696,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 784,
+          "nonManifoldEdges": 16,
           "indexed": true
         },
         {
-          "name": "Ambulacrum L3 | bay 19 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
+          "name": "Radial vault T1 | bay 16 | double-curved masonry web",
+          "triangles": 1696,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 784,
+          "nonManifoldEdges": 16,
           "indexed": true
         },
         {
-          "name": "Ambulacrum L3 | bay 22 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
+          "name": "Radial vault T1 | bay 17 | double-curved masonry web",
+          "triangles": 1696,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 784,
+          "nonManifoldEdges": 16,
           "indexed": true
         },
         {
-          "name": "Ambulacrum L3 | bay 23 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
+          "name": "Radial vault T1 | bay 18 | double-curved masonry web",
+          "triangles": 1696,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 784,
+          "nonManifoldEdges": 16,
           "indexed": true
         },
         {
-          "name": "Ambulacrum L3 | bay 24 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
+          "name": "Radial vault T1 | bay 22 | double-curved masonry web",
+          "triangles": 1696,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 784,
+          "nonManifoldEdges": 16,
           "indexed": true
         },
         {
-          "name": "Ambulacrum L3 | bay 25 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
+          "name": "Radial vault T1 | bay 23 | double-curved masonry web",
+          "triangles": 1696,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 784,
+          "nonManifoldEdges": 16,
           "indexed": true
         },
         {
-          "name": "Ambulacrum L3 | bay 26 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
+          "name": "Radial vault T1 | bay 24 | double-curved masonry web",
+          "triangles": 1696,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 784,
+          "nonManifoldEdges": 16,
           "indexed": true
         },
         {
-          "name": "Ambulacrum L3 | bay 27 | 2.6 m deep voussoir arch",
-          "triangles": 196,
-          "degenerateTriangles": 8,
-          "boundaryEdges": 0,
-          "nonManifoldEdges": 6,
+          "name": "Radial vault T1 | bay 25 | double-curved masonry web",
+          "triangles": 1696,
+          "degenerateTriangles": 0,
+          "boundaryEdges": 784,
+          "nonManifoldEdges": 16,
           "indexed": true
         }
       ]
@@ -3712,9 +3682,9 @@
       "root": "seating",
       "totals": {
         "meshes": 229,
-        "triangles": 146680,
+        "triangles": 146968,
         "degenerateTriangles": 48,
-        "boundaryEdges": 1344,
+        "boundaryEdges": 1080,
         "nonManifoldEdges": 0
       },
       "flaggedMeshCount": 24,
@@ -3769,49 +3739,49 @@
         },
         {
           "name": "Cavea | small vomitoria doorway 1 | register 1 | continuous barrel-vault roof",
-          "triangles": 1920,
+          "triangles": 1968,
           "degenerateTriangles": 0,
-          "boundaryEdges": 208,
+          "boundaryEdges": 164,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
           "name": "Cavea | small vomitoria doorway 2 | register 1 | continuous barrel-vault roof",
-          "triangles": 1920,
+          "triangles": 1968,
           "degenerateTriangles": 0,
-          "boundaryEdges": 208,
+          "boundaryEdges": 164,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
           "name": "Cavea | small vomitoria doorway 3 | register 2 | continuous barrel-vault roof",
-          "triangles": 1920,
+          "triangles": 1968,
           "degenerateTriangles": 0,
-          "boundaryEdges": 208,
+          "boundaryEdges": 164,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
           "name": "Cavea | small vomitoria doorway 4 | register 2 | continuous barrel-vault roof",
-          "triangles": 1920,
+          "triangles": 1968,
           "degenerateTriangles": 0,
-          "boundaryEdges": 208,
+          "boundaryEdges": 164,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
           "name": "Cavea | small vomitoria doorway 5 | register 3 | continuous barrel-vault roof",
-          "triangles": 1920,
+          "triangles": 1968,
           "degenerateTriangles": 0,
-          "boundaryEdges": 208,
+          "boundaryEdges": 164,
           "nonManifoldEdges": 0,
           "indexed": true
         },
         {
           "name": "Cavea | small vomitoria doorway 6 | register 3 | continuous barrel-vault roof",
-          "triangles": 1920,
+          "triangles": 1968,
           "degenerateTriangles": 0,
-          "boundaryEdges": 208,
+          "boundaryEdges": 164,
           "nonManifoldEdges": 0,
           "indexed": true
         },
@@ -3916,12 +3886,9 @@
   ],
   "errors": [],
   "requestedGroups": [
-    "reference-views",
-    "interwall-remnants",
-    "three-wall-plan",
-    "broken-side-closeup"
+    "reference-views"
   ],
-  "expectedScreenshots": 13,
+  "expectedScreenshots": 7,
   "capture_complete": true,
   "visual_acceptance": "manual screenshot inspection required"
 }
