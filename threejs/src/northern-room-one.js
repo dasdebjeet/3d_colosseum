@@ -535,7 +535,7 @@ export function buildNorthernRoomOne(parent, materials, receivingDatum) {
           const rotation = new THREE.Quaternion().setFromRotationMatrix(basis);
           // Alternating quarter-turns create the interlocking directional rhythm
           // of a herringbone floor without changing the slab or wall geometry.
-          const turn = ((row + col) % 2) ? Math.PI / 2 : 0;
+          const turn = ((row + col) % 2) ? Math.PI / 4 : -Math.PI / 4;
           rotation.multiply(new THREE.Quaternion().setFromAxisAngle(up, turn));
           const centre = point(rx, ry, angle);
           dummy.position.set(centre.x, floorY, centre.z);
