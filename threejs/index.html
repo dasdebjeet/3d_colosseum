@@ -16,13 +16,14 @@
 <body>
   <main id="viewer">
     <div id="viewport" aria-label="Interactive full-window Colosseum model"><div id="loading">Building the Colosseum geometry…</div></div>
-    <header class="viewer-heading glass-panel">
-      <a class="brand-lockup" href="../" aria-label="3D Colosseum home">
-        <span class="brand-seal" aria-hidden="true">𐅃</span>
-        <span class="brand-copy"><span class="wordmark">COL·OSSEVM</span><span class="heading-caption">THE FLAVIAN AMPHITHEATRE · ROMA</span></span>
-      </a>
-      <span class="header-edition">DIGITAL RECONSTRUCTION <i></i> MMXXVI</span>
-    </header>
+    <aside class="info-panel" aria-label="Monument information">
+      <span class="info-eyebrow">ROMA · ITALIA</span>
+      <h1>THE COLOSSEUM</h1>
+      <p>THE FLAVIAN AMPHITHEATRE</p>
+      <span class="info-rule" aria-hidden="true"></span>
+      <small>An interactive architectural reconstruction</small>
+    </aside>
+    <div class="bottom-dock">
     <nav class="layer-controls glass-panel" aria-label="Model visibility and inspection">
       <span class="control-kicker">THE MONUMENT</span>
       <button id="toggle-seating" type="button" aria-pressed="true">Seating</button>
@@ -46,7 +47,8 @@
       <input id="day-time" type="range" min="0" max="1439" step="5" value="510" aria-label="World time">
       <div class="time-ends"><span>00:00</span><span>24:00</span></div>
     </section>
-    <div id="model-status" class="model-status glass-panel" role="status">Initialising renderer</div>
+    <div id="model-status" class="model-status" role="status">Initialising renderer</div>
+    </div>
   </main>
   <script type="module" src="./src/main.js"></script>
 </body>
