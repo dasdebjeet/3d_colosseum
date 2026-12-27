@@ -716,8 +716,16 @@ function addMiddleWallTerminalTriangle(group, wall, materials, terminal, rx, ry,
     ];
   }
 
+  const uvs = [];
+  for (let i = 0; i < vertices.length; i += 3) {
+    const x = vertices[i], y = vertices[i + 1], z = vertices[i + 2];
+    // This terminal is a custom BufferGeometry; give every face stable
+    // world-projected masonry coordinates so its colour and bump maps render.
+    uvs.push((x + z) * 0.34, y * 0.34);
+  }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
+  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
   geometry.setIndex(indices);
   // Match the outer return's faceted stone shading instead of blending
   // normals across the small triangle's shared vertices.
@@ -727,8 +735,10 @@ function addMiddleWallTerminalTriangle(group, wall, materials, terminal, rx, ry,
   flatGeometry.computeBoundingBox();
   flatGeometry.computeBoundingSphere();
 
+  // Match the neighbouring middle-wall tufa ashlar, not the previous
+  // cold grey tint. Reuse its palette seed for a continuous stone finish.
   const material = createArchitecturalGreyMaterial(
-    materials.travertine, 0x858b86, 241, 0.055, 0.98
+    materials.tufa, 0xa38e70, 127, 0.068, 0.98
   );
   material.side = THREE.DoubleSide;
   const triangle = new THREE.Mesh(flatGeometry, material);
