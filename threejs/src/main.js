@@ -76,7 +76,6 @@ const controls = new OrbitControls(camera, renderer.domElement);
 const compassNeedle = document.querySelector("#compass-needle");
 function updateCompassHeading() {
   if (!compassNeedle) return;
-  // The needle points toward the camera's viewing direction; north is +Z.
   const dx = controls.target.x - camera.position.x;
   const dz = controls.target.z - camera.position.z;
   const heading = Math.atan2(dx, dz) * 180 / Math.PI;
@@ -84,56 +83,42 @@ function updateCompassHeading() {
   const degrees = (Math.round((heading + 360) % 360) + 360) % 360;
   document.querySelector("#orientation-compass")?.setAttribute("aria-label", `Camera heading ${degrees} degrees; arrow shows viewing direction`);
 }
-let lastOrbitShadowRefresh = 0;
-controls.addEventListener("change", () => {
-  updateCompassHeading();
-  // The sun's shadow map is cached for performance. Invalidate it as the
-  // camera orbits so the full directional shadow projection stays current
-  // throughout rotation, with a 20 Hz cap to protect mobile frame time.
-  const now = performance.now();
-  if (renderer.shadowMap.enabled && now - lastOrbitShadowRefresh >= 50) {
-    renderer.shadowMap.needsUpdate = true;
-    lastOrbitShadowRefresh = now;
-  }
-});
+controls.addEventListener("change", updateCompassHeading);
+controls.target.set(0, 18, 0);
 updateCompassHeading();
 
-// Cardinal compass controls move the camera to a true N/S/E/W viewpoint
-// around the current orbit target while preserving distance and elevation.
 let compassTurnFrame = 0;
 function rotateCameraToCardinal(direction) {
   if (compassTurnFrame) cancelAnimationFrame(compassTurnFrame);
   const start = camera.position.clone();
   const offset = start.clone().sub(controls.target);
   const horizontalDistance = Math.max(controls.minDistance, Math.hypot(offset.x, offset.z));
-  const destination = controls.target.clone().add(new THREE.Vector3(
-    direction.x * horizontalDistance,
-    offset.y,
-    direction.z * horizontalDistance
-  ));
+  const destination = controls.target.clone().add(new THREE.Vector3(direction.x * horizontalDistance, offset.y, direction.z * horizontalDistance));
+  const wasEnabled = controls.enabled;
+  const wasDamping = controls.enableDamping;
+  controls.enabled = false;
   const began = performance.now();
-  const duration = 420;
+  const duration = 700;
   function animateCompassTurn(now) {
     const t = THREE.MathUtils.clamp((now - began) / duration, 0, 1);
-    const eased = t * t * (3 - 2 * t);
+    const eased = t < 0.5 ? 16 * t * t * t * t * t : 1 - Math.pow(-2 * t + 2, 5) / 2;
     camera.position.lerpVectors(start, destination, eased);
     camera.lookAt(controls.target);
-    controls.update();
+    updateCompassHeading();
     if (t < 1) compassTurnFrame = requestAnimationFrame(animateCompassTurn);
-    else compassTurnFrame = 0;
+    else {
+      compassTurnFrame = 0;
+      controls.enabled = wasEnabled;
+      controls.enableDamping = wasDamping;
+      controls.update();
+      updateCompassHeading();
+    }
   }
   compassTurnFrame = requestAnimationFrame(animateCompassTurn);
 }
 document.querySelectorAll("[data-compass-direction]").forEach(button => {
   button.addEventListener("click", () => {
-    // Cardinal labels describe the direction the camera looks toward;
-    // therefore the camera itself moves to the opposite side of the target.
-    const directions = {
-      N: new THREE.Vector3(0, 0, -1),
-      S: new THREE.Vector3(0, 0, 1),
-      E: new THREE.Vector3(-1, 0, 0),
-      W: new THREE.Vector3(1, 0, 0)
-    };
+    const directions = {N:new THREE.Vector3(0,0,-1),S:new THREE.Vector3(0,0,1),E:new THREE.Vector3(-1,0,0),W:new THREE.Vector3(1,0,0)};
     const direction = directions[button.dataset.compassDirection];
     if (direction) rotateCameraToCardinal(direction);
   });
