@@ -1599,16 +1599,16 @@ function initializeLiquidGlassUI() {
       content: ".liquidGL-content",
       snapshot: "#viewport",
       resolution: isMobileViewport ? 0.7 : 1.0,
-      refraction: 0.035,
-      aberration: 0.004,
-      bevelDepth: 0.20,
+      refraction: 0.012,
+      aberration: 0.001,
+      bevelDepth: 0.10,
       bevelWidth: 0.16,
-      frost: 0.55,
+      frost: 0.08,
       shadow: true,
       specular: true,
       tilt: false,
       interaction: "none",
-      tint: "rgba(187, 214, 226, 0.12)",
+      tint: "rgba(187, 214, 226, 0.035)",
       reveal: "fade"
     });
     if (sceneCanvas) liquidGL.registerDynamic(sceneCanvas);
