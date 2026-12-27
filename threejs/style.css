@@ -25,7 +25,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #fff;
 .bottom-dock{
   pointer-events:auto;isolation:isolate;overflow:hidden;
   background:linear-gradient(125deg,rgba(226,239,244,.20),rgba(113,139,151,.16) 48%,rgba(235,243,245,.13));
-  border:1px solid rgba(245,251,253,.30);
+  /* border:1px solid rgba(245,251,253,.30); */
   box-shadow:0 14px 38px rgba(7,17,22,.22),inset 0 1px 0 rgba(255,255,255,.36),inset 0 -1px 0 rgba(255,255,255,.08);
   -webkit-backdrop-filter:blur(18px) saturate(1.35);
   backdrop-filter:blur(18px) saturate(1.35);
@@ -66,7 +66,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #fff;
 .bottom-dock{
   position:fixed;z-index:7;
   left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);
-  width:min(1160px,calc(100vw - 180px));min-height:72px;padding:8px 10px;border-radius:26px;
+  width:min(1160px,calc(100vw - 180px));min-height:60px;padding:8px 10px;border-radius:50px;
   transition:box-shadow .45s cubic-bezier(.2,.75,.25,1),border-color .45s ease,background-color .45s ease;
 }
 .bottom-dock:hover{
