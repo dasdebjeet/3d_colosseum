@@ -120,14 +120,14 @@ async function openPreview(page) {
   // The explicit canvas, capture-API, and loading-overlay gates below provide readiness.
   await page.goto(previewURL.toString(), { waitUntil: "commit", timeout: 45000 });
   try {
-    await page.waitForFunction(() => {
-      // The renderer may append its canvas before assigning its drawing
-      // buffer size or before the viewport layout settles. This gate only
-      // confirms that the canvas element exists; the capture API and loading
-      // overlay checks below are responsible for waiting for a ready scene.
-      const canvas = document.querySelector("#viewport canvas");
-      return Boolean(canvas);
-    }, null, { timeout: 180000, polling: 250 });
+    // Use Playwright's locator-backed DOM wait here rather than polling from
+    // the page context. During the procedural build the main thread can be
+    // occupied for long stretches; a locator wait observes the attached
+    // canvas as soon as the browser can service the automation channel.
+    await page.locator("#viewport canvas").first().waitFor({
+      state: "attached",
+      timeout: 240000
+    });
   } catch (error) {
     const diagnostics = await page.evaluate(() => ({
       title: document.title,
