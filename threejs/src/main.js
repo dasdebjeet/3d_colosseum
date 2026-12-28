@@ -43,7 +43,9 @@ scene.background = new THREE.Color("#282c2b");
 scene.fog = new THREE.Fog("#282c2b", 300, 760);
 let activeTheme = "dark";
 
-const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 1400);
+// A 0.5 near plane materially improves depth-buffer precision across the
+// amphitheatre while remaining comfortably inside the 14-unit zoom limit.
+const camera = new THREE.PerspectiveCamera(42, 1, 0.5, 1400);
 camera.position.set(0, 180, -440);
 const hasCoarsePointer = window.matchMedia?.("(pointer: coarse)")?.matches ||
   (navigator.maxTouchPoints || 0) > 0;
@@ -1804,11 +1806,39 @@ if(visualCapture){
   // A control change schedules a frame. If damping is active, controls.update()
   // emits another change and schedules the next frame until motion settles.
   controls.addEventListener("change", requestRender);
+  // Suspend ambient camera rotation and animated sun-shadow refreshes while
+  // the user is actively navigating. Their competing motion and shadow-map
+  // work made manual orbit/zoom feel unstable on high-poly/mobile devices.
+  let cameraInteractionActive = false;
+  let cameraResumeTimer = 0;
+  let resumeAutoRotate = false;
+  let resumeTimePlayback = false;
   controls.addEventListener("start", () => {
+    if (!cameraInteractionActive) {
+      cameraInteractionActive = true;
+      resumeAutoRotate = controls.autoRotate;
+      resumeTimePlayback = Boolean(timePlaybackFrame);
+      if (resumeAutoRotate) setAutoRotate(false);
+      if (resumeTimePlayback) stopTimePlayback();
+    }
+    if (cameraResumeTimer) clearTimeout(cameraResumeTimer);
+    cameraResumeTimer = 0;
     requestRender();
   });
   controls.addEventListener("end", () => {
     requestRender();
+    if (cameraResumeTimer) clearTimeout(cameraResumeTimer);
+    // Let OrbitControls' damping finish before restoring automatic movement.
+    cameraResumeTimer = setTimeout(() => {
+      cameraResumeTimer = 0;
+      cameraInteractionActive = false;
+      if (resumeAutoRotate) setAutoRotate(true);
+      if (resumeTimePlayback) startTimePlayback();
+      resumeAutoRotate = false;
+      resumeTimePlayback = false;
+      renderer.shadowMap.needsUpdate = true;
+      requestRender();
+    }, 900);
   });
   // Start both ambient presentation motions only after the scene is ready.
   setAutoRotate(true);
