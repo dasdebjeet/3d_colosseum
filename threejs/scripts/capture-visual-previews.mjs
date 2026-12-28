@@ -161,17 +161,13 @@ async function openPreview(page) {
   // The capture API is exposed before all heavy scene geometry is built.
   // A few procedural stages can occupy the main thread for extended periods,
   // so allow the complete build/batching/fade sequence to finish before capture.
-  // Treat a removed or CSS-hidden loading veil as complete; the explicit ready
-  // status prevents screenshots from racing the final scene render.
+  // The model-status node is the app's authoritative completion signal.
+  // Do not gate capture on the decorative loading overlay: its CSS transition
+  // and visibility state can lag behind (or differ from) scene readiness.
   try {
-    await page.waitForFunction(() => {
-      const loading = document.querySelector("#loading");
-      const style = loading ? getComputedStyle(loading) : null;
-      const overlayHidden = !loading || loading.hidden || style?.display === "none" ||
-        style?.visibility === "hidden" || Number(style?.opacity ?? 1) === 0;
-      const status = document.querySelector("#model-status")?.textContent?.trim() || "";
-      return overlayHidden && status === "Colosseum model ready";
-    }, null, { timeout: 300000, polling: 250 });
+    await page.waitForFunction(() =>
+      document.querySelector("#model-status")?.textContent?.trim() === "Colosseum model ready",
+    null, { timeout: 300000, polling: 250 });
   } catch (error) {
     const diagnostics = await page.evaluate(() => ({
       title: document.title,
