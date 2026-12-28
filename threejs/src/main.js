@@ -1810,10 +1810,51 @@ if(visualCapture){
   // the user is actively navigating. Their competing motion and shadow-map
   // work made manual orbit/zoom feel unstable on high-poly/mobile devices.
   let cameraInteractionActive = false;
-  let cameraResumeTimer = 0;
+  let cameraSettleFrame = 0;
   let resumeAutoRotate = false;
   let resumeTimePlayback = false;
+  const finishCameraInteraction = () => {
+    cameraSettleFrame = 0;
+    cameraInteractionActive = false;
+    if (resumeAutoRotate) setAutoRotate(true);
+    if (resumeTimePlayback) startTimePlayback();
+    resumeAutoRotate = false;
+    resumeTimePlayback = false;
+    renderer.shadowMap.needsUpdate = true;
+    requestRender();
+  };
+  const waitForCameraToSettle = () => {
+    if (cameraSettleFrame) cancelAnimationFrame(cameraSettleFrame);
+    let previousPosition = camera.position.clone();
+    let previousTarget = controls.target.clone();
+    let stableFrames = 0;
+    let checkedFrames = 0;
+    const requiredStableFrames = 6;
+    const maximumSettleFrames = 180;
+    const check = () => {
+      cameraSettleFrame = 0;
+      // Advance OrbitControls damping before measuring. The next render is
+      // scheduled by its change event, so the check is tied to actual damping
+      // progress rather than a wall-clock delay that fails on low-FPS devices.
+      controls.update();
+      const positionDelta = camera.position.distanceTo(previousPosition);
+      const targetDelta = controls.target.distanceTo(previousTarget);
+      if (positionDelta < 0.0005 && targetDelta < 0.0005) stableFrames++;
+      else stableFrames = 0;
+      previousPosition.copy(camera.position);
+      previousTarget.copy(controls.target);
+      checkedFrames++;
+      if (stableFrames >= requiredStableFrames || checkedFrames >= maximumSettleFrames) {
+        finishCameraInteraction();
+        return;
+      }
+      cameraSettleFrame = requestAnimationFrame(check);
+    };
+    cameraSettleFrame = requestAnimationFrame(check);
+  };
   controls.addEventListener("start", () => {
+    if (cameraSettleFrame) cancelAnimationFrame(cameraSettleFrame);
+    cameraSettleFrame = 0;
     if (!cameraInteractionActive) {
       cameraInteractionActive = true;
       resumeAutoRotate = controls.autoRotate;
@@ -1821,24 +1862,13 @@ if(visualCapture){
       if (resumeAutoRotate) setAutoRotate(false);
       if (resumeTimePlayback) stopTimePlayback();
     }
-    if (cameraResumeTimer) clearTimeout(cameraResumeTimer);
-    cameraResumeTimer = 0;
     requestRender();
   });
   controls.addEventListener("end", () => {
     requestRender();
-    if (cameraResumeTimer) clearTimeout(cameraResumeTimer);
-    // Let OrbitControls' damping finish before restoring automatic movement.
-    cameraResumeTimer = setTimeout(() => {
-      cameraResumeTimer = 0;
-      cameraInteractionActive = false;
-      if (resumeAutoRotate) setAutoRotate(true);
-      if (resumeTimePlayback) startTimePlayback();
-      resumeAutoRotate = false;
-      resumeTimePlayback = false;
-      renderer.shadowMap.needsUpdate = true;
-      requestRender();
-    }, 900);
+    // Damping is frame-based, not time-based. Resume only after several
+    // consecutive stable camera frames, even on devices with uneven frame rates.
+    waitForCameraToSettle();
   });
   // Start both ambient presentation motions only after the scene is ready.
   setAutoRotate(true);
