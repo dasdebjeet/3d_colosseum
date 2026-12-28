@@ -159,7 +159,10 @@ async function openPreview(page) {
   // so it can time out even when the app becomes ready immediately afterward.
   // Poll from the Playwright process instead: each evaluate runs as soon as the
   // page can service it, and checks both prerequisites atomically.
-  const readinessDeadline = Date.now() + 15 * 60 * 1000;
+  const cameraOnlyMode = requestedGroups.includes("camera-stability");
+  // Camera-only captures still boot the lightweight quick scene, but must not
+  // spend the full-scene 15-minute allowance waiting on unrelated geometry.
+  const readinessDeadline = Date.now() + (cameraOnlyMode ? 5 : 15) * 60 * 1000;
   let readiness = null;
   let lastReadinessLog = Date.now();
   while (Date.now() < readinessDeadline) {
@@ -194,14 +197,15 @@ async function openPreview(page) {
     }, null, 2));
     throw new Error(`Preview did not become ready within 15 minutes: ${JSON.stringify(diagnostics)}`);
   }
-  // Cross-vault capture only needs the structural root and the completed
-  // combined vault assembly. Arena/podium/hypogeum are intentionally absent
-  // in quick-capture builds, so they must never be readiness requirements.
-  await page.waitForFunction(() => {
-    const v = window.__colosseumVisualCapture;
-    return Boolean(v?.structural && v?.structuralVaults && v?.middleOuterCrossVault &&
-      v?.middleOuterCrossVault.children.length > 0 && v?.allMaterials);
-  }, null, { timeout: 120000 });
+  // Structural/vault handles are irrelevant to camera-only validation. All
+  // other capture groups retain the full geometry readiness gate.
+  if (!cameraOnlyMode) {
+    await page.waitForFunction(() => {
+      const v = window.__colosseumVisualCapture;
+      return Boolean(v?.structural && v?.structuralVaults && v?.middleOuterCrossVault &&
+        v?.middleOuterCrossVault.children.length > 0 && v?.allMaterials);
+    }, null, { timeout: 120000 });
+  }
   await page.waitForTimeout(200);
 }
 
@@ -328,12 +332,22 @@ try {
     }
     await desktop.mouse.up({ button: "left" });
     samples.push(await measure("orbit"));
+    const orbitDelta = Math.hypot(
+      samples[1].position[0] - samples[0].position[0],
+      samples[1].position[1] - samples[0].position[1],
+      samples[1].position[2] - samples[0].position[2]
+    );
     await desktop.mouse.move(centre.x, centre.y);
     await desktop.mouse.down({ button: "right" });
     await desktop.mouse.move(centre.x + 150, centre.y + 90, { steps: 12 });
     await desktop.mouse.move(centre.x - 110, centre.y - 70, { steps: 12 });
     await desktop.mouse.up({ button: "right" });
     samples.push(await measure("pan"));
+    const panDelta = Math.hypot(
+      samples[2].target[0] - samples[1].target[0],
+      samples[2].target[1] - samples[1].target[1],
+      samples[2].target[2] - samples[1].target[2]
+    );
     await desktop.mouse.move(centre.x, centre.y);
     for (const deltaY of [-480, -360, 240, 360, 480, -240]) {
       await desktop.mouse.wheel(0, deltaY);
@@ -382,14 +396,25 @@ try {
       };
     });
     const invalid = samples.filter(sample => !sample.finite || !sample.withinZoomLimits);
+    const zoomDistances = samples.slice(3, 9).map(sample => sample.distance);
+    const zoomRange = zoomDistances.length
+      ? Math.max(...zoomDistances) - Math.min(...zoomDistances) : 0;
+    const failedAssertions = [];
+    if (orbitDelta < 0.5) failedAssertions.push("orbit did not materially change camera position");
+    if (panDelta < 0.1) failedAssertions.push("pan did not materially change controls target");
+    if (zoomRange < 0.5) failedAssertions.push("wheel zoom did not materially change camera distance");
+    if (invalid.length) failedAssertions.push("camera produced non-finite values or exceeded zoom limits");
+    if (!recordingStarted || !recordingSaved) failedAssertions.push("camera interaction recording was not saved");
     return {
       recording: "camera-navigation.webm",
+      interactionDeltas: { orbitWorldUnits: orbitDelta, panWorldUnits: panDelta, zoomDistanceRange: zoomRange },
+      failedAssertions,
       recordingStarted,
       recordingSaved,
       recordingBytes: recordingSaved?.bytes || 0,
       sequence: ["six-direction orbit", "bidirectional pan", "six zoom steps", "rapid orbit reversal", "zoom pullback"],
       samples, frameStats, invalidSamples: invalid.length,
-      passed: invalid.length === 0 && recordingStarted && Boolean(recordingSaved)
+      passed: failedAssertions.length === 0
     };
   })();
   console.log("Camera navigation test result:", JSON.stringify(cameraNavigationAudit));
