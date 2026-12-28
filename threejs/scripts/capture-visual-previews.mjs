@@ -153,26 +153,26 @@ async function openPreview(page) {
     }));
     throw error;
   }
-  // The canvas is created before the model and deterministic capture controls
-  // are fully initialized. Wait for the capture API rather than racing the
-  // first camera/visibility operation against module initialization.
-  await page.waitForFunction(() => Boolean(window.__colosseumVisualCapture?.camera &&
-    window.__colosseumVisualCapture?.controls), null, { timeout: 300000, polling: 250 });
-  // The capture API is exposed before all heavy scene geometry is built.
-  // A few procedural stages can occupy the main thread for extended periods,
-  // so allow the complete build/batching/fade sequence to finish before capture.
-  // The model-status node is the app's authoritative completion signal.
-  // Do not gate capture on the decorative loading overlay: its CSS transition
-  // and visibility state can lag behind (or differ from) scene readiness.
-  try {
-    await page.waitForFunction(() =>
-      document.querySelector("#model-status")?.textContent?.trim() === "Colosseum model ready",
-    null, { timeout: 300000, polling: 250 });
-  } catch (error) {
+  // Heavy procedural geometry and static-mesh batching can temporarily occupy
+  // Chromium's main thread. page.waitForFunction polls inside that same thread,
+  // so it can time out even when the app becomes ready immediately afterward.
+  // Poll from the Playwright process instead: each evaluate runs as soon as the
+  // page can service it, and checks both prerequisites atomically.
+  const readinessDeadline = Date.now() + 15 * 60 * 1000;
+  let readiness = null;
+  while (Date.now() < readinessDeadline) {
+    readiness = await page.evaluate(() => ({
+      ready: document.querySelector("#model-status")?.textContent?.trim() === "Colosseum model ready",
+      captureApi: Boolean(window.__colosseumVisualCapture?.camera &&
+        window.__colosseumVisualCapture?.controls)
+    }));
+    if (readiness.ready && readiness.captureApi) break;
+    await page.waitForTimeout(500);
+  }
+  if (!readiness?.ready || !readiness?.captureApi) {
     const diagnostics = await page.evaluate(() => ({
       title: document.title,
       status: document.querySelector("#model-status")?.textContent || null,
-      loadingVisible: Boolean(document.querySelector("#loading")),
       loadingText: document.querySelector("#loading")?.textContent || null,
       canvas: [...document.querySelectorAll("#viewport canvas")].map(canvas => ({
         width: canvas.width, height: canvas.height,
@@ -184,14 +184,9 @@ async function openPreview(page) {
     }));
     await page.screenshot({ path: `${out}/capture-initialization-failure.png`, fullPage: false }).catch(() => {});
     await writeFile(`${out}/capture-initialization-diagnostics.json`, JSON.stringify({
-      ...diagnostics,
-      error: error.message,
-      pageErrors: errors
+      ...diagnostics, readiness, pageErrors: errors
     }, null, 2));
-    console.error("VISUAL CAPTURE INITIALIZATION DIAGNOSTICS", JSON.stringify({
-      ...diagnostics, error: error.message, pageErrors: errors
-    }));
-    throw error;
+    throw new Error(`Preview did not become ready within 15 minutes: ${JSON.stringify(diagnostics)}`);
   }
   // Cross-vault capture only needs the structural root and the completed
   // combined vault assembly. Arena/podium/hypogeum are intentionally absent
