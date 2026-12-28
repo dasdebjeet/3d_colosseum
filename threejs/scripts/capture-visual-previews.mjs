@@ -251,14 +251,7 @@ async function capture(page, name, description) {
 }
 
 // Capture the entire desktop browser viewport at Full HD so the model is easy to inspect.
-const cameraVideoDir = `${out}/camera-tests`;
-await mkdir(cameraVideoDir, { recursive: true });
-const desktopContext = await browser.newContext({
-  viewport: { width: 1920, height: 1080 },
-  deviceScaleFactor: 1,
-  recordVideo: { dir: cameraVideoDir, size: { width: 1280, height: 720 } }
-});
-const desktop = await desktopContext.newPage();
+const desktop = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
 desktop.on("pageerror", error => errors.push({ type: "desktop-pageerror", message: error.message, stack: error.stack }));
 desktop.on("console", message => {
   if (message.type() === "error") errors.push({ type: "desktop-console", message: message.text() });
@@ -273,6 +266,9 @@ try {
   // Record a repeatable interaction sequence. Unlike still captures, this
   // exercises the actual OrbitControls pointer and wheel handlers while
   // collecting camera invariants and frame pacing from the running page.
+  await desktop.exposeFunction("__saveCameraRecording", async base64 => {
+    await writeFile(`${out}/camera-navigation.webm`, Buffer.from(base64, "base64"));
+  });
   const cameraNavigationAudit = await (async () => {
     const canvas = desktop.locator("#viewport canvas").first();
     const bounds = await canvas.boundingBox();
@@ -292,6 +288,36 @@ try {
         viewport: { width: innerWidth, height: innerHeight }
       };
     }, label);
+    const recordingStarted = await desktop.evaluate(() => {
+      const canvas = document.querySelector("#viewport canvas");
+      if (!canvas?.captureStream || typeof MediaRecorder === "undefined") return false;
+      const stream = canvas.captureStream(30);
+      const mimeType = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"]
+        .find(type => MediaRecorder.isTypeSupported(type));
+      if (!mimeType) return false;
+      const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 2500000 });
+      const chunks = [];
+      recorder.addEventListener("dataavailable", event => {
+        if (event.data?.size) chunks.push(event.data);
+      });
+      window.__cameraTestRecorder = { recorder, stream, chunks };
+      recorder.start(250);
+      return true;
+    });
+    const frameTimes = [];
+    let frameSampling = true;
+    const sampleFrames = () => {
+      if (!frameSampling) return;
+      frameTimes.push(performance.now());
+      requestAnimationFrame(sampleFrames);
+    };
+    await desktop.evaluate(() => { window.__cameraFrameSamplingStart = performance.now(); });
+    await desktop.evaluate(() => requestAnimationFrame(function sample() {
+      if (!window.__cameraFrameSamplingStop) {
+        (window.__cameraFrameTimes ||= []).push(performance.now());
+        requestAnimationFrame(sample);
+      }
+    }));
     const samples = [];
     samples.push(await measure("initial"));
     await desktop.mouse.move(centre.x, centre.y);
@@ -323,12 +349,46 @@ try {
     await desktop.mouse.wheel(0, 900);
     await desktop.waitForTimeout(350);
     samples.push(await measure("rapid-reversal-and-pullback"));
+    const recordingSaved = await desktop.evaluate(async () => {
+      const state = window.__cameraTestRecorder;
+      if (!state) return false;
+      const { recorder, stream, chunks } = state;
+      const stopped = new Promise(resolve => recorder.addEventListener("stop", resolve, { once: true }));
+      recorder.stop();
+      await stopped;
+      stream.getTracks().forEach(track => track.stop());
+      const blob = new Blob(chunks, { type: recorder.mimeType });
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      let binary = "";
+      for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+        binary += String.fromCharCode(...bytes.subarray(offset, Math.min(offset + 0x8000, bytes.length)));
+      }
+      const base64 = btoa(binary);
+      await window.__saveCameraRecording(base64);
+      return { bytes: blob.size, mimeType: blob.type };
+    });
+    const frameStats = await desktop.evaluate(() => {
+      window.__cameraFrameSamplingStop = true;
+      const times = window.__cameraFrameTimes || [];
+      const deltas = times.slice(1).map((time, index) => time - times[index]).filter(Number.isFinite).sort((a,b) => a-b);
+      const percentile = p => deltas.length ? deltas[Math.min(deltas.length - 1, Math.floor((deltas.length - 1) * p))] : null;
+      return {
+        samples: deltas.length,
+        averageFrameMs: deltas.length ? deltas.reduce((sum, value) => sum + value, 0) / deltas.length : null,
+        p95FrameMs: percentile(0.95),
+        framesOver50ms: deltas.filter(value => value > 50).length,
+        framesOver100ms: deltas.filter(value => value > 100).length,
+        maximumFrameMs: deltas.length ? deltas[deltas.length - 1] : null
+      };
+    });
     const invalid = samples.filter(sample => !sample.finite || !sample.withinZoomLimits);
     return {
       recording: "camera-navigation.webm",
+      recordingSaved,
+      recordingBytes: recordingSaved?.bytes || 0,
       sequence: ["six-direction orbit", "bidirectional pan", "six zoom steps", "rapid orbit reversal", "zoom pullback"],
-      samples, invalidSamples: invalid.length,
-      passed: invalid.length === 0
+      samples, frameStats, invalidSamples: invalid.length,
+      passed: invalid.length === 0 && Boolean(recordingSaved)
     };
   })();
   await desktop.evaluate(() => {
@@ -3855,7 +3915,6 @@ try {
     auditMeshTopology(v.seating, "seating")
     ];
   });
-  await desktop.video().saveAs(`${out}/camera-navigation.webm`);
   if (!cameraNavigationAudit.passed) {
     errors.push({ type: "camera-navigation", invalidSamples: cameraNavigationAudit.invalidSamples });
   }
@@ -3882,6 +3941,5 @@ try {
   console.log(JSON.stringify(report, null, 2));
   if (!report.capture_complete) process.exitCode = 1;
 } finally {
-  await desktopContext.close();
   await browser.close();
 }
