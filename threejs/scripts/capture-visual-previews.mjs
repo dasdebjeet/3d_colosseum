@@ -251,7 +251,14 @@ async function capture(page, name, description) {
 }
 
 // Capture the entire desktop browser viewport at Full HD so the model is easy to inspect.
-const desktop = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
+const cameraVideoDir = `${out}/camera-tests`;
+await mkdir(cameraVideoDir, { recursive: true });
+const desktopContext = await browser.newContext({
+  viewport: { width: 1920, height: 1080 },
+  deviceScaleFactor: 1,
+  recordVideo: { dir: cameraVideoDir, size: { width: 1280, height: 720 } }
+});
+const desktop = await desktopContext.newPage();
 desktop.on("pageerror", error => errors.push({ type: "desktop-pageerror", message: error.message, stack: error.stack }));
 desktop.on("console", message => {
   if (message.type() === "error") errors.push({ type: "desktop-console", message: message.text() });
@@ -262,6 +269,79 @@ desktop.on("requestfailed", request => {
 
 try {
   await openPreview(desktop);
+
+  // Record a repeatable interaction sequence. Unlike still captures, this
+  // exercises the actual OrbitControls pointer and wheel handlers while
+  // collecting camera invariants and frame pacing from the running page.
+  const cameraNavigationAudit = await (async () => {
+    const canvas = desktop.locator("#viewport canvas").first();
+    const bounds = await canvas.boundingBox();
+    if (!bounds) throw new Error("Camera test cannot locate the WebGL canvas");
+    const centre = { x: bounds.x + bounds.width * 0.5, y: bounds.y + bounds.height * 0.5 };
+    const measure = async label => desktop.evaluate(label => {
+      const v = window.__colosseumVisualCapture;
+      const camera = v.camera;
+      const target = v.controls.target;
+      const distance = camera.position.distanceTo(target);
+      const values = [...camera.position.toArray(), ...target.toArray(), distance];
+      return {
+        label, position: camera.position.toArray(), target: target.toArray(),
+        distance, finite: values.every(Number.isFinite),
+        withinZoomLimits: distance >= v.controls.minDistance - 0.01 &&
+          distance <= v.controls.maxDistance + 0.01,
+        viewport: { width: innerWidth, height: innerHeight }
+      };
+    }, label);
+    const samples = [];
+    samples.push(await measure("initial"));
+    await desktop.mouse.move(centre.x, centre.y);
+    await desktop.mouse.down({ button: "left" });
+    for (const [dx, dy] of [[260,0],[260,80],[0,170],[-260,100],[-260,-80],[0,-170]]) {
+      await desktop.mouse.move(centre.x + dx, centre.y + dy, { steps: 12 });
+      await desktop.waitForTimeout(80);
+    }
+    await desktop.mouse.up({ button: "left" });
+    samples.push(await measure("orbit"));
+    await desktop.mouse.move(centre.x, centre.y);
+    await desktop.mouse.down({ button: "right" });
+    await desktop.mouse.move(centre.x + 150, centre.y + 90, { steps: 12 });
+    await desktop.mouse.move(centre.x - 110, centre.y - 70, { steps: 12 });
+    await desktop.mouse.up({ button: "right" });
+    samples.push(await measure("pan"));
+    await desktop.mouse.move(centre.x, centre.y);
+    for (const deltaY of [-480, -360, 240, 360, 480, -240]) {
+      await desktop.mouse.wheel(0, deltaY);
+      await desktop.waitForTimeout(100);
+      samples.push(await measure(`zoom-${deltaY}`));
+    }
+    // Exercise a rapid reversal at close range, then pull back to the overview.
+    await desktop.mouse.move(centre.x, centre.y);
+    await desktop.mouse.down({ button: "left" });
+    await desktop.mouse.move(centre.x + 190, centre.y - 95, { steps: 5 });
+    await desktop.mouse.move(centre.x - 190, centre.y + 95, { steps: 5 });
+    await desktop.mouse.up({ button: "left" });
+    await desktop.mouse.wheel(0, 900);
+    await desktop.waitForTimeout(350);
+    samples.push(await measure("rapid-reversal-and-pullback"));
+    const invalid = samples.filter(sample => !sample.finite || !sample.withinZoomLimits);
+    return {
+      recording: "camera-navigation.webm",
+      sequence: ["six-direction orbit", "bidirectional pan", "six zoom steps", "rapid orbit reversal", "zoom pullback"],
+      samples, invalidSamples: invalid.length,
+      passed: invalid.length === 0
+    };
+  })();
+  await desktop.evaluate(() => {
+    const v = window.__colosseumVisualCapture;
+    v.camera.position.set(0, 180, -440);
+    v.controls.target.set(0, 18, 0);
+    v.camera.up.set(0, 1, 0);
+    v.camera.zoom = 1;
+    v.camera.updateProjectionMatrix();
+    v.controls.update();
+    v.controls.dispatchEvent({ type: "change" });
+  });
+  await desktop.waitForTimeout(350);
   const initialRenderMetrics = await desktop.evaluate(() => {
     const v = window.__colosseumVisualCapture;
     const info = v.renderer.info;
@@ -3783,6 +3863,7 @@ try {
     capturedAt: new Date().toISOString(),
     screenshots: results,
     initialRenderMetrics,
+    cameraNavigationAudit,
     responsiveAudit,
     topologyAudit,
     errors,
@@ -3796,5 +3877,6 @@ try {
   console.log(JSON.stringify(report, null, 2));
   if (!report.capture_complete) process.exitCode = 1;
 } finally {
+  await desktopContext.close();
   await browser.close();
 }
