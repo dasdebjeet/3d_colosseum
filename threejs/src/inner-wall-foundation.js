@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { DOORWAY_AXES, OUTER_RECEIVING_DATUM, WALL_BAY_ANGLE, WALL_REGISTER } from "./wall-geometry-register.js";
 
 // First-storey inner receiving wall, built independently from the dormant
@@ -1022,15 +1023,31 @@ function buildProjectingTravertinePiers(group, material, rx, ry, options = {}) {
 }
 
 function addBrickArchRing(group, material, keystoneMaterial, rx, ry, angle, openingWidth, springY, rise, label, followEllipse = false) {
-  // Build the archivolt as individual wedge-shaped Roman brick voussoirs.
-  // Small mortar joints separate the radial blocks while the ring remains
-  // structurally continuous in silhouette and follows the curved wall face.
+  // Keep the 18 wedge-shaped voussoirs and their mortar gaps as separate
+  // geometry islands, but submit each material as one mesh per arch ring.
+  // This preserves every block's shape and placement while avoiding 18 draw
+  // calls (and 18 scene objects) for each individual opening.
   const half = openingWidth / 2;
   const band = ARCH_RING_BAND;
   const segments = 18;
   const angularGap = 0.012;
   const frame = ellipseFrame(rx, ry, angle);
   const tangentRadius = Math.hypot(rx * Math.sin(angle), ry * Math.cos(angle));
+  const buckets = new Map();
+
+  let placementMatrix = null;
+  if (!followEllipse) {
+    const basis = new THREE.Matrix4().makeBasis(
+      frame.tangent, new THREE.Vector3(0, 1, 0), frame.inward
+    );
+    const rotation = new THREE.Quaternion().setFromRotationMatrix(basis);
+    const position = frame.point.clone()
+      .addScaledVector(frame.normal, WALL_DEPTH / 2 + 0.025);
+    position.y = PANEL_BOTTOM;
+    placementMatrix = new THREE.Matrix4().compose(
+      position, rotation, new THREE.Vector3(1, 1, 1)
+    );
+  }
 
   const archPoint = (theta, offset) => new THREE.Vector2(
     (half + offset) * Math.cos(theta),
@@ -1087,38 +1104,78 @@ function addBrickArchRing(group, material, keystoneMaterial, rx, ry, angle, open
       }
       positions.needsUpdate = true;
       geometry.computeVertexNormals();
-      geometry.computeBoundingBox();
-      geometry.computeBoundingSphere();
+      geometry.translate(0, PANEL_BOTTOM, 0);
     } else {
       geometry.computeVertexNormals();
+      geometry.applyMatrix4(placementMatrix);
     }
 
     // A centered pair of pale travertine crown voussoirs marks the arch crown,
     // while the surrounding ring remains individual Roman brick voussoirs.
     const firstCrownIndex = segments / 2 - 1;
-    const voussoirMaterial = i === firstCrownIndex || i === firstCrownIndex + 1 ? keystoneMaterial : material;
-    const voussoir = new THREE.Mesh(geometry, voussoirMaterial);
-    voussoir.name = label + ` | brick voussoir ${i + 1}`;
-    if (!followEllipse) {
-      const basis = new THREE.Matrix4().makeBasis(
-        frame.tangent, new THREE.Vector3(0, 1, 0), frame.inward
-      );
-      voussoir.quaternion.setFromRotationMatrix(basis);
-      voussoir.position.copy(frame.point).addScaledVector(frame.normal, WALL_DEPTH / 2 + 0.025);
+    const voussoirMaterial = i === firstCrownIndex || i === firstCrownIndex + 1
+      ? keystoneMaterial : material;
+    let bucket = buckets.get(voussoirMaterial);
+    if (!bucket) {
+      bucket = { material: voussoirMaterial, geometries: [], segmentLabels: [], segmentNumbers: [] };
+      buckets.set(voussoirMaterial, bucket);
     }
-    voussoir.position.y = PANEL_BOTTOM;
-    voussoir.castShadow = true;
-    voussoir.receiveShadow = true;
-    voussoir.userData = {
+    bucket.geometries.push(geometry);
+    bucket.segmentLabels.push(label + ` | brick voussoir ${i + 1}`);
+    bucket.segmentNumbers.push(i + 1);
+  }
+
+  for (const bucket of buckets.values()) {
+    let merged = null;
+    try {
+      merged = bucket.geometries.length > 1
+        ? mergeGeometries(bucket.geometries, false)
+        : bucket.geometries[0];
+    } catch (error) {
+      console.warn("Arch voussoir batch skipped; preserving individual blocks:", error);
+    }
+
+    if (!merged) {
+      // A geometry-attribute mismatch must never remove architectural blocks.
+      // Fall back to the original individual-mesh representation.
+      bucket.geometries.forEach((geometry, index) => {
+        geometry.computeBoundingBox();
+        geometry.computeBoundingSphere();
+        const voussoir = new THREE.Mesh(geometry, bucket.material);
+        voussoir.name = bucket.segmentLabels[index];
+        voussoir.castShadow = true;
+        voussoir.receiveShadow = true;
+        voussoir.userData = {
+          type: "radial brick arch voussoir",
+          construction: "individual wedge-shaped Roman brick block in full-depth load-bearing archivolt spanning the inner receiving wall",
+          segment: bucket.segmentNumbers[index],
+          segmentCount: segments
+        };
+        group.add(voussoir);
+      });
+      continue;
+    }
+
+    if (merged !== bucket.geometries[0]) {
+      for (const geometry of bucket.geometries) geometry.dispose();
+    }
+    merged.computeBoundingBox();
+    merged.computeBoundingSphere();
+    const voussoirBatch = new THREE.Mesh(merged, bucket.material);
+    voussoirBatch.name = label + ` | radial brick archivolt | ${bucket.segmentLabels.length} voussoirs`;
+    voussoirBatch.castShadow = true;
+    voussoirBatch.receiveShadow = true;
+    voussoirBatch.userData = {
       type: "radial brick arch voussoir",
-      construction: "individual wedge-shaped brick block in full-depth load-bearing archivolt spanning the inner receiving wall",
-      segment: i + 1,
-      segmentCount: segments
+      construction: "individually shaped wedge voussoirs merged as disconnected geometry islands; original mortar gaps and pale crown stones retained",
+      segmentCount: bucket.segmentLabels.length,
+      segmentLabels: bucket.segmentLabels,
+      segments: bucket.segmentNumbers,
+      staticBatch: true
     };
-    group.add(voussoir);
+    group.add(voussoirBatch);
   }
 }
-
 const TRAVERTINE_IMPOST_COURSES = [
   { name: "lower bearing", width: 1.00, height: 0.18, yOffset: -0.37 },
   { name: "projecting springer", width: 1.14, height: 0.20, yOffset: -0.18 },
