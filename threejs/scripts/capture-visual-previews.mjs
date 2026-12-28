@@ -3682,11 +3682,16 @@ try {
       const edgeUse = new Map();
       let triangles = 0, degenerateTriangles = 0;
       const degenerateSamples = [];
+      // Indexed geometry already defines vertex identity. Preserve that identity:
+      // coordinate welding here incorrectly joins UV/normal seam vertices and can
+      // manufacture false non-manifold edges. Non-indexed geometry has no shared
+      // indices, so use quantized positions to recover its triangle adjacency.
       const vertexKey = i => {
+        if (index) return "i:" + i;
         const x = Math.round(position.getX(i) * 10000);
         const y = Math.round(position.getY(i) * 10000);
         const z = Math.round(position.getZ(i) * 10000);
-        return x + "," + y + "," + z;
+        return "p:" + x + "," + y + "," + z;
       };
       const addEdge = (a, b) => {
         if (a === b) return;
@@ -3727,9 +3732,14 @@ try {
         else if (uses > 2) {
           nonManifoldEdges++;
           if (nonManifoldSamples.length < 6) {
-            const vertices = edge.split("|").map(key =>
-              key.split(",").map(value => Number(value) / 10000)
-            );
+            const vertices = edge.split("|").map(key => {
+              if (key.startsWith("i:")) {
+                const vertex = Number(key.slice(2));
+                return [position.getX(vertex), position.getY(vertex), position.getZ(vertex)]
+                  .map(value => Number(value.toFixed(5)));
+              }
+              return key.slice(2).split(",").map(value => Number(value) / 10000);
+            });
             nonManifoldSamples.push({ vertices, uses });
           }
         }
