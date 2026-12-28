@@ -19,6 +19,7 @@ const requestedGroups = (process.env.CAPTURE_GROUPS || "reference-views")
 const captureGroups = {
   // Focused capture groups include a shared exterior view where applicable.
   "quick": ["01-exterior-front", "92-inner-middle-vault-oblique", "93-middle-outer-vault-oblique"],
+  "camera-stability": [],
   "three-wall-plan": ["151-three-wall-plan"],
   "broken-side-closeup": ["152-broken-side-wall-closeup"],
   "upper-deck": ["161-northern-upper-deck-rooms", "162-northern-room-one-floor", "163-northern-room-two-floor", "164-northern-corbel-stone-supports"],
@@ -87,7 +88,7 @@ const captureGroups = {
   ]
 };
 const fullCapture = requestedGroups.includes("full");
-const includeResponsiveChecks = !requestedGroups.includes("none");
+const includeResponsiveChecks = !requestedGroups.includes("none") && !requestedGroups.includes("camera-stability");
 const responsiveViewports = [
   { label: "small-phone-320x640", width: 320, height: 640, file: "166-responsive-small-phone-320x640.png" },
   { label: "phone-390x844", width: 390, height: 844, file: "167-responsive-phone-390x844.png" },
@@ -99,7 +100,7 @@ const responsiveViewports = [
 const responsivePreviewCount = includeResponsiveChecks ? responsiveViewports.length : 0;
 const expectedCaptureNames = fullCapture ? null : [...new Set([
   ...(!requestedGroups.includes("outer-wall") && !requestedGroups.includes("reference-views") &&
-    !requestedGroups.includes("none") ? ["01-exterior-front"] : []),
+    !requestedGroups.includes("none") && !requestedGroups.includes("camera-stability") ? ["01-exterior-front"] : []),
   ...requestedGroups.flatMap(group => captureGroups[group] || [])
 ])];
 if (!fullCapture && requestedGroups.some(group => !captureGroups[group] && group !== "none")) {
@@ -160,6 +161,7 @@ async function openPreview(page) {
   // page can service it, and checks both prerequisites atomically.
   const readinessDeadline = Date.now() + 15 * 60 * 1000;
   let readiness = null;
+  let lastReadinessLog = Date.now();
   while (Date.now() < readinessDeadline) {
     readiness = await page.evaluate(() => ({
       ready: document.querySelector("#model-status")?.textContent?.trim() === "Colosseum model ready",
@@ -167,6 +169,10 @@ async function openPreview(page) {
         window.__colosseumVisualCapture?.controls)
     }));
     if (readiness.ready && readiness.captureApi) break;
+    if (Date.now() - lastReadinessLog >= 30000) {
+      console.log("Waiting for Colosseum runtime readiness:", JSON.stringify(readiness));
+      lastReadinessLog = Date.now();
+    }
     await page.waitForTimeout(500);
   }
   if (!readiness?.ready || !readiness?.captureApi) {
@@ -263,6 +269,7 @@ desktop.on("requestfailed", request => {
 try {
   await openPreview(desktop);
 
+  console.log("Starting recorded camera navigation stress test");
   // Record a repeatable interaction sequence. Unlike still captures, this
   // exercises the actual OrbitControls pointer and wheel handlers while
   // collecting camera invariants and frame pacing from the running page.
@@ -304,13 +311,6 @@ try {
       recorder.start(250);
       return true;
     });
-    const frameTimes = [];
-    let frameSampling = true;
-    const sampleFrames = () => {
-      if (!frameSampling) return;
-      frameTimes.push(performance.now());
-      requestAnimationFrame(sampleFrames);
-    };
     await desktop.evaluate(() => { window.__cameraFrameSamplingStart = performance.now(); });
     await desktop.evaluate(() => requestAnimationFrame(function sample() {
       if (!window.__cameraFrameSamplingStop) {
@@ -384,13 +384,15 @@ try {
     const invalid = samples.filter(sample => !sample.finite || !sample.withinZoomLimits);
     return {
       recording: "camera-navigation.webm",
+      recordingStarted,
       recordingSaved,
       recordingBytes: recordingSaved?.bytes || 0,
       sequence: ["six-direction orbit", "bidirectional pan", "six zoom steps", "rapid orbit reversal", "zoom pullback"],
       samples, frameStats, invalidSamples: invalid.length,
-      passed: invalid.length === 0 && Boolean(recordingSaved)
+      passed: invalid.length === 0 && recordingStarted && Boolean(recordingSaved)
     };
   })();
+  console.log("Camera navigation test result:", JSON.stringify(cameraNavigationAudit));
   await desktop.evaluate(() => {
     const v = window.__colosseumVisualCapture;
     v.camera.position.set(0, 180, -440);
