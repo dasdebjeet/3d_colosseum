@@ -3724,9 +3724,18 @@ try {
         triangles++;
       }
       let boundaryEdges = 0, nonManifoldEdges = 0;
-      for (const uses of edgeUse.values()) {
+      const nonManifoldSamples = [];
+      for (const [edge, uses] of edgeUse) {
         if (uses === 1) boundaryEdges++;
-        else if (uses > 2) nonManifoldEdges++;
+        else if (uses > 2) {
+          nonManifoldEdges++;
+          if (nonManifoldSamples.length < 6) {
+            const vertices = edge.split("|").map(key =>
+              key.split(",").map(value => Number(value) / 10000)
+            );
+            nonManifoldSamples.push({ vertices, uses });
+          }
+        }
       }
       totals.meshes++;
       totals.triangles += triangles;
@@ -3735,10 +3744,13 @@ try {
       totals.nonManifoldEdges += nonManifoldEdges;
       if (degenerateTriangles || boundaryEdges || nonManifoldEdges) {
         const finding = {
-          name: object.name || "(unnamed mesh)", triangles, degenerateTriangles,
-          boundaryEdges, nonManifoldEdges, indexed: Boolean(index)
+          name: object.name || "(unnamed mesh)",
+          type: object.userData?.type || null,
+          triangles, degenerateTriangles, boundaryEdges, nonManifoldEdges,
+          indexed: Boolean(index)
         };
         if (degenerateSamples.length) finding.degenerateSamples = degenerateSamples;
+        if (nonManifoldSamples.length) finding.nonManifoldSamples = nonManifoldSamples;
         findings.push(finding);
       }
     });
