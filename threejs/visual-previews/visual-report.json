@@ -1,6 +1,6 @@
 {
   "url": "http://127.0.0.1:4173/?visual-capture=1",
-  "capturedAt": "2026-12-27T23:54:02.121Z",
+  "capturedAt": "2026-12-28T00:00:20.436Z",
   "screenshots": [
     {
       "file": "146-reference-exterior-overview.png",
@@ -35,6 +35,36 @@
     {
       "file": "150-reference-southern-terminal-side.png",
       "description": "Reference view 5: close side elevation isolating the middle and outer walls at the southern terminal",
+      "status": "Colosseum model ready"
+    },
+    {
+      "file": "155-southern-interwall-ground-patches-west.png",
+      "description": "Oblique close-up of the western southern terminal, showing both inter-wall ground masonry patches against the surviving wall footings",
+      "status": "Colosseum model ready"
+    },
+    {
+      "file": "156-southern-interwall-ground-patches-west-plan.png",
+      "description": "Overhead close-up of the western southern terminal, showing the connected inner-to-middle and middle-to-outer ground masonry patches",
+      "status": "Colosseum model ready"
+    },
+    {
+      "file": "157-southern-interwall-ground-patches-east.png",
+      "description": "Oblique close-up of the eastern southern terminal, showing both inter-wall ground masonry patches against the surviving wall footings",
+      "status": "Colosseum model ready"
+    },
+    {
+      "file": "158-southern-interwall-ground-patches-east-plan.png",
+      "description": "Overhead close-up of the eastern southern terminal, showing the connected inner-to-middle and middle-to-outer ground masonry patches",
+      "status": "Colosseum model ready"
+    },
+    {
+      "file": "151-three-wall-plan.png",
+      "description": "Directly overhead plan showing only the inner, middle and outer wall systems; all ground, seating, arena and radial structure hidden",
+      "status": "Colosseum model ready"
+    },
+    {
+      "file": "152-broken-side-wall-closeup.png",
+      "description": "180-degree rotated overhead close-up of the broken southern side wall, showing the inner, middle and outer wall systems only",
       "status": "Colosseum model ready"
     },
     {
@@ -81,6 +111,16 @@
       "file": "169-responsive-tablet-landscape-1024x768.png",
       "description": "Responsive layout verification at 1024×768",
       "status": "responsive layout passed"
+    },
+    {
+      "file": "170-responsive-small-laptop-1280x720.png",
+      "description": "Responsive layout verification at 1280×720",
+      "status": "responsive layout passed"
+    },
+    {
+      "file": "171-responsive-laptop-1440x900.png",
+      "description": "Responsive layout verification at 1440×900",
+      "status": "responsive layout passed"
     }
   ],
   "initialRenderMetrics": {
@@ -94,7 +134,7 @@
       "estimatedDrawCallsSaved": 11993,
       "geometriesDisposed": 12000,
       "failedBuckets": 0,
-      "durationMs": 317
+      "durationMs": 207
     },
     "drawCalls": 17100,
     "triangles": 8055803,
@@ -107,122 +147,122 @@
     "uniqueGeometries": 12806,
     "topMaterials": [
       {
-        "key": "34065bc9-a326-412d-af01-637c642382e3",
+        "key": "3091938d-f902-418c-a94e-7c158c82cddf",
         "label": "MeshStandardMaterial",
         "count": 2432
       },
       {
-        "key": "b729b11f-2f32-427b-a766-d030ae32fa1c",
+        "key": "f4788c09-c819-40b7-9d2b-68104e12c180",
         "label": "MeshStandardMaterial",
         "count": 1452
       },
       {
-        "key": "b0d6ae3a-8349-4187-84cd-b83f8f4dd77f",
+        "key": "479469de-b3f1-4df6-9976-ad041ffc93e2",
         "label": "MeshStandardMaterial",
         "count": 1305
       },
       {
-        "key": "00cf4786-ddda-4e2b-bbe7-7530d727d3f7",
+        "key": "57d75599-019b-4e26-8749-435cbd5c5624",
         "label": "MeshStandardMaterial",
         "count": 929
       },
       {
-        "key": "ca0f6508-3600-4ec1-96dc-7ea251752dcb",
+        "key": "be722cdd-22e8-4798-a233-a3b4aa021a79",
         "label": "MeshStandardMaterial",
         "count": 908
       },
       {
-        "key": "d902d6d7-a5fb-42df-b0f8-d2308b48acaa",
+        "key": "be19228a-0abb-4ac2-b886-377432ff752f",
         "label": "MeshStandardMaterial",
         "count": 841
       },
       {
-        "key": "cbfd98a7-beef-4782-97a6-1d496f198273",
+        "key": "51cfd63a-6cc0-4a42-b9b4-8e4446a931a5",
         "label": "MeshStandardMaterial",
         "count": 823
       },
       {
-        "key": "7eb04cb9-5065-430b-844e-6fb0faefa646",
+        "key": "6466d9a9-613c-4a20-ac44-b8bfab37084a",
         "label": "MeshStandardMaterial",
         "count": 768
       },
       {
-        "key": "c803816d-24d8-4152-85fd-28dc768418b5",
+        "key": "f99bd8a4-545f-419a-a143-f18f94877adf",
         "label": "MeshStandardMaterial",
         "count": 749
       },
       {
-        "key": "be91335f-b846-45bc-975e-66af77f514af",
+        "key": "f9703a1b-77d9-4635-a204-903f62da7c3b",
         "label": "MeshStandardMaterial",
         "count": 688
       },
       {
-        "key": "18e16438-3f80-4d74-937d-bfa651cc48fb",
+        "key": "b57f911b-f0f7-4cd8-a28c-43b27b453dd4",
         "label": "MeshStandardMaterial",
         "count": 579
       },
       {
-        "key": "cc7d9f51-b406-4df0-95c5-b44bb845c967",
+        "key": "243baecc-8563-48cc-b732-367cb9519b6d",
         "label": "MeshStandardMaterial",
         "count": 459
       },
       {
-        "key": "eadec8f1-d210-40fa-a8dc-ed1f0061c965",
+        "key": "de99826f-4f44-4b6b-9279-5aed88196242",
         "label": "MeshStandardMaterial",
         "count": 334
       },
       {
-        "key": "74906069-50e0-4e1b-89a3-cfd744fef0ee",
+        "key": "bc87f8c8-123e-46c7-948d-04e521e2f532",
         "label": "MeshStandardMaterial",
         "count": 296
       },
       {
-        "key": "648c6dee-f380-449c-9dd7-3e9db398d158",
+        "key": "aa694144-a67b-49b6-ae96-c5e5aca00105",
         "label": "MeshStandardMaterial",
         "count": 232
       },
       {
-        "key": "64147c88-c592-468c-9a61-56e9937d19ac",
+        "key": "32782b79-a553-4567-b248-55475a3a770d",
         "label": "MeshStandardMaterial",
         "count": 192
       },
       {
-        "key": "a7a08b44-e548-4bf3-a7bd-8504ee344880",
+        "key": "bff76e00-463d-4802-a656-0d11e444ec61",
         "label": "MeshStandardMaterial",
         "count": 160
       },
       {
-        "key": "e5529a80-453e-4d43-a5b7-ab709f69fbe3",
+        "key": "adfec33c-a849-4a3c-9fb3-16b006482f8f",
         "label": "MeshStandardMaterial",
         "count": 155
       },
       {
-        "key": "f3c4e1fd-254b-4a47-86fe-def95c569d90",
+        "key": "ee1a0c68-8ebf-4ed3-9bcf-7a16c95252a1",
         "label": "MeshStandardMaterial",
         "count": 140
       },
       {
-        "key": "9dbf061a-0ec0-4dfc-b249-1d5ff1c7745b",
+        "key": "fb5dd3c6-5211-4bbb-85a9-f2bf4a6748a1",
         "label": "MeshStandardMaterial",
         "count": 110
       },
       {
-        "key": "e654f92d-3771-44b3-b216-5d876cda7b02",
+        "key": "c7195eb4-998f-45ba-af81-1bb6870ca94f",
         "label": "MeshStandardMaterial",
         "count": 106
       },
       {
-        "key": "eeb21d3b-8f4a-4522-8a0c-925c24f5d0ec",
+        "key": "ddd26200-20d7-4b64-a816-fa70ec908962",
         "label": "MeshStandardMaterial",
         "count": 93
       },
       {
-        "key": "8552ec9b-a4fd-47f1-91ad-8c82cd83e695",
+        "key": "05bd65d1-7f31-4299-af4d-21f09c041327",
         "label": "MeshStandardMaterial",
         "count": 88
       },
       {
-        "key": "0444bf84-de85-4b0b-8266-aece3193d25c",
+        "key": "2e138b5f-ffe3-436e-9163-ae9826478f65",
         "label": "MeshStandardMaterial",
         "count": 85
       }
@@ -1104,6 +1144,8 @@
         "width": 320,
         "height": 640
       },
+      "visibleMeshCount": 16759,
+      "renderCalls": 16840,
       "horizontalOverflow": false,
       "dock": {
         "left": 6,
@@ -1202,6 +1244,8 @@
         "width": 390,
         "height": 844
       },
+      "visibleMeshCount": 16759,
+      "renderCalls": 15844,
       "horizontalOverflow": false,
       "dock": {
         "left": 6,
@@ -1300,6 +1344,8 @@
         "width": 768,
         "height": 1024
       },
+      "visibleMeshCount": 16759,
+      "renderCalls": 17100,
       "horizontalOverflow": false,
       "dock": {
         "left": 12,
@@ -1398,6 +1444,8 @@
         "width": 1024,
         "height": 768
       },
+      "visibleMeshCount": 16759,
+      "renderCalls": 17100,
       "horizontalOverflow": false,
       "dock": {
         "left": 75,
@@ -1486,6 +1534,206 @@
         "bottom": 737,
         "width": 42,
         "height": 44
+      },
+      "passed": true,
+      "issues": []
+    },
+    {
+      "label": "small-laptop-1280x720",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "visibleMeshCount": 16759,
+      "renderCalls": 17100,
+      "horizontalOverflow": false,
+      "dock": {
+        "left": 194.234375,
+        "top": 632,
+        "right": 1085.765625,
+        "bottom": 702,
+        "width": 891.53125,
+        "height": 70
+      },
+      "compass": {
+        "left": 1177.28125,
+        "top": 630,
+        "right": 1249.28125,
+        "bottom": 702,
+        "width": 72,
+        "height": 72
+      },
+      "info": {
+        "left": 38.390625,
+        "top": 24.46875,
+        "right": 408.390625,
+        "bottom": 295.96875,
+        "width": 370,
+        "height": 271.5
+      },
+      "dockCompassOverlap": false,
+      "dockInfoOverlap": false,
+      "compassInfoOverlap": false,
+      "layerControls": {
+        "clientWidth": 556,
+        "scrollWidth": 556,
+        "scrollable": false
+      },
+      "touchButtons": [
+        {
+          "label": "toggle-seating",
+          "width": 62,
+          "height": 37
+        },
+        {
+          "label": "toggle-structure",
+          "width": 71,
+          "height": 37
+        },
+        {
+          "label": "toggle-inner-wall",
+          "width": 71,
+          "height": 37
+        },
+        {
+          "label": "toggle-middle-wall",
+          "width": 78,
+          "height": 37
+        },
+        {
+          "label": "toggle-outer-wall",
+          "width": 73,
+          "height": 37
+        },
+        {
+          "label": "view-arena-interior",
+          "width": 82,
+          "height": 37
+        },
+        {
+          "label": "view-structural-inspection",
+          "width": 76,
+          "height": 37
+        },
+        {
+          "label": "toggle-time-playback",
+          "width": 38,
+          "height": 38
+        },
+        {
+          "label": "toggle-auto-rotate",
+          "width": 38,
+          "height": 38
+        }
+      ],
+      "touchTargetFailures": [],
+      "timeSlider": {
+        "left": 905.765625,
+        "top": 665.5,
+        "right": 962.765625,
+        "bottom": 668.5,
+        "width": 57,
+        "height": 3
+      },
+      "passed": true,
+      "issues": []
+    },
+    {
+      "label": "laptop-1440x900",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "visibleMeshCount": 16759,
+      "renderCalls": 17100,
+      "horizontalOverflow": false,
+      "dock": {
+        "left": 274.234375,
+        "top": 812,
+        "right": 1165.765625,
+        "bottom": 882,
+        "width": 891.53125,
+        "height": 70
+      },
+      "compass": {
+        "left": 1336,
+        "top": 810,
+        "right": 1408,
+        "bottom": 882,
+        "width": 72,
+        "height": 72
+      },
+      "info": {
+        "left": 42,
+        "top": 30.59375,
+        "right": 412,
+        "bottom": 302.3125,
+        "width": 370,
+        "height": 271.71875
+      },
+      "dockCompassOverlap": false,
+      "dockInfoOverlap": false,
+      "compassInfoOverlap": false,
+      "layerControls": {
+        "clientWidth": 556,
+        "scrollWidth": 556,
+        "scrollable": false
+      },
+      "touchButtons": [
+        {
+          "label": "toggle-seating",
+          "width": 62,
+          "height": 37
+        },
+        {
+          "label": "toggle-structure",
+          "width": 71,
+          "height": 37
+        },
+        {
+          "label": "toggle-inner-wall",
+          "width": 71,
+          "height": 37
+        },
+        {
+          "label": "toggle-middle-wall",
+          "width": 78,
+          "height": 37
+        },
+        {
+          "label": "toggle-outer-wall",
+          "width": 73,
+          "height": 37
+        },
+        {
+          "label": "view-arena-interior",
+          "width": 82,
+          "height": 37
+        },
+        {
+          "label": "view-structural-inspection",
+          "width": 76,
+          "height": 37
+        },
+        {
+          "label": "toggle-time-playback",
+          "width": 38,
+          "height": 38
+        },
+        {
+          "label": "toggle-auto-rotate",
+          "width": 38,
+          "height": 38
+        }
+      ],
+      "touchTargetFailures": [],
+      "timeSlider": {
+        "left": 985.765625,
+        "top": 845.5,
+        "right": 1042.765625,
+        "bottom": 848.5,
+        "width": 57,
+        "height": 3
       },
       "passed": true,
       "issues": []
@@ -5291,9 +5539,13 @@
   ],
   "errors": [],
   "requestedGroups": [
-    "reference-views"
+    "reference-views",
+    "interwall-remnants",
+    "three-wall-plan",
+    "broken-side-closeup",
+    "upper-deck"
   ],
-  "expectedScreenshots": 16,
+  "expectedScreenshots": 24,
   "capture_complete": true,
   "visual_acceptance": "manual screenshot inspection required"
 }
