@@ -157,15 +157,21 @@ async function openPreview(page) {
   // are fully initialized. Wait for the capture API rather than racing the
   // first camera/visibility operation against module initialization.
   await page.waitForFunction(() => Boolean(window.__colosseumVisualCapture?.camera &&
-    window.__colosseumVisualCapture?.controls), null, { timeout: 180000, polling: 250 });
+    window.__colosseumVisualCapture?.controls), null, { timeout: 300000, polling: 250 });
   // The capture API is exposed before all heavy scene geometry is built.
-  // Wait for the actual loading overlay to be removed, otherwise screenshots
-  // can silently capture only the "Building the Colosseum geometry" screen.
+  // A few procedural stages can occupy the main thread for extended periods,
+  // so allow the complete build/batching/fade sequence to finish before capture.
+  // Treat a removed or CSS-hidden loading veil as complete; the explicit ready
+  // status prevents screenshots from racing the final scene render.
   try {
-    await page.waitForFunction(() => !document.querySelector("#loading") &&
-      !/Initialising renderer|Building the Colosseum geometry/i.test(
-        document.querySelector("#model-status")?.textContent || ""
-      ), null, { timeout: 180000, polling: 250 });
+    await page.waitForFunction(() => {
+      const loading = document.querySelector("#loading");
+      const style = loading ? getComputedStyle(loading) : null;
+      const overlayHidden = !loading || loading.hidden || style?.display === "none" ||
+        style?.visibility === "hidden" || Number(style?.opacity ?? 1) === 0;
+      const status = document.querySelector("#model-status")?.textContent?.trim() || "";
+      return overlayHidden && status === "Colosseum model ready";
+    }, null, { timeout: 300000, polling: 250 });
   } catch (error) {
     const diagnostics = await page.evaluate(() => ({
       title: document.title,
