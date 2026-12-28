@@ -1260,7 +1260,14 @@ function cavea() {
 
 }
 async function yieldBuildStage(message) {
-  if (visualCapture) return;
+  if (visualCapture) {
+    // Keep the browser event loop responsive between procedural build stages.
+    // Skipping every yield makes the entire scene build one long task, so
+    // Playwright cannot observe the canvas or readiness signals until the
+    // complete monument has finished constructing.
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    return;
+  }
   completedBuildStages = Math.min(completedBuildStages + 1, totalBuildStages);
   loadingTitle.textContent = message;
   loadingProgress.style.width = (completedBuildStages / totalBuildStages * 100) + "%";
