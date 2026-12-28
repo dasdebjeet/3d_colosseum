@@ -3855,6 +3855,10 @@ try {
     auditMeshTopology(v.seating, "seating")
     ];
   });
+  await desktop.video().saveAs(`${out}/camera-navigation.webm`);
+  if (!cameraNavigationAudit.passed) {
+    errors.push({ type: "camera-navigation", invalidSamples: cameraNavigationAudit.invalidSamples });
+  }
   const expectedScreenshotCount = (fullCapture ? 54 : expectedCaptureNames.length) + responsivePreviewCount;
   const responsiveChecksPassed = responsiveAudit.length === responsivePreviewCount &&
     responsiveAudit.every(check => check.passed);
@@ -3870,7 +3874,8 @@ try {
     requestedGroups,
     expectedScreenshots: expectedScreenshotCount,
     capture_complete: results.length === expectedScreenshotCount && responsiveChecksPassed &&
-      !errors.some(e => e.type.endsWith("pageerror") || e.type === "responsive-layout"),
+      cameraNavigationAudit.passed &&
+      !errors.some(e => e.type.endsWith("pageerror") || e.type === "responsive-layout" || e.type === "camera-navigation"),
     visual_acceptance: "manual screenshot inspection required"
   };
   await writeFile(`${out}/visual-report.json`, JSON.stringify(report, null, 2));
