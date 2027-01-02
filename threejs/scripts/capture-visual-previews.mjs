@@ -88,7 +88,8 @@ const captureGroups = {
   ]
 };
 const fullCapture = requestedGroups.includes("full");
-const includeResponsiveChecks = !requestedGroups.includes("none") && !requestedGroups.includes("camera-stability");
+const cameraStabilityOnly = requestedGroups.length === 1 && requestedGroups[0] === "camera-stability";
+const includeResponsiveChecks = !requestedGroups.includes("none") && !cameraStabilityOnly;
 const responsiveViewports = [
   { label: "small-phone-320x640", width: 320, height: 640, file: "166-responsive-small-phone-320x640.png" },
   { label: "phone-390x844", width: 390, height: 844, file: "167-responsive-phone-390x844.png" },
