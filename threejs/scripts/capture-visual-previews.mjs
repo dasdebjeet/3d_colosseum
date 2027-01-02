@@ -324,6 +324,11 @@ try {
       }
     }));
     const stabilityInitial = await desktop.evaluate(() => window.__colosseumVisualCapture.cameraStability);
+    // Confirm the simulated clock advances after startup; an active flag alone
+    // can remain true even if the animation loop is stalled.
+    await desktop.waitForTimeout(1200);
+    const stabilityAfterClockAdvance = await desktop.evaluate(() => window.__colosseumVisualCapture.cameraStability);
+    const timeProgressionMinutes = stabilityAfterClockAdvance.timePlaybackMinutes - stabilityInitial.timePlaybackMinutes;
     const samples = [];
     samples.push(await measure("initial"));
     await desktop.mouse.move(centre.x, centre.y);
@@ -412,6 +417,9 @@ try {
     if (!stabilityInitial?.dampingEnabled || !stabilityInitial?.autoRotate || !stabilityInitial?.timePlaybackActive) {
       failedAssertions.push("live damping, auto-rotation, and time-lapse were not all active before interaction");
     }
+    if (!Number.isFinite(timeProgressionMinutes) || timeProgressionMinutes < 0.5) {
+      failedAssertions.push("time-lapse reported active but the simulated clock did not advance after startup");
+    }
     if (!stabilityDuringOrbit?.interactionActive || stabilityDuringOrbit.autoRotate || stabilityDuringOrbit.timePlaybackActive) {
       failedAssertions.push("auto-rotation and time-lapse did not pause while the pointer gesture was active");
     }
@@ -426,6 +434,7 @@ try {
     return {
       recording: "camera-navigation.webm",
       interactionDeltas: { orbitWorldUnits: orbitDelta, panWorldUnits: panDelta, zoomDistanceRange: zoomRange },
+      timeProgressionMinutes,
       failedAssertions,
       recordingStarted,
       recordingSaved,
