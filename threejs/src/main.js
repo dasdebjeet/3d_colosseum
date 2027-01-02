@@ -1885,7 +1885,8 @@ if(visualCapture && !cameraStabilityCapture){
         interactionActive: cameraInteractionActive,
         settling: Boolean(cameraSettleFrame),
         autoRotate: controls.autoRotate,
-        timePlaybackActive: Boolean(timePlaybackFrame)
+        timePlaybackActive: Boolean(timePlaybackFrame),
+        timePlaybackMinutes: playbackMinutes
       })
     });
   }
