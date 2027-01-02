@@ -30,6 +30,8 @@ THREE.Mesh.prototype.updateMorphTargets = function () {
 
 const captureParams = new URLSearchParams(window.location.search);
 const visualCapture = captureParams.has("visual-capture");
+// Camera-stability capture keeps the real damping and interaction lifecycle active.
+const cameraStabilityCapture = visualCapture && captureParams.has("camera-stability");
 const quickCapture = visualCapture && captureParams.get("capture-scope") === "quick";
 const viewport = document.querySelector("#viewport");
 const status = document.querySelector("#model-status");
@@ -170,16 +172,16 @@ document.querySelectorAll("[data-compass-direction]").forEach(button => {
     if (direction) rotateCameraToCardinal(direction);
   });
 });
-controls.enableDamping = !visualCapture;
+controls.enableDamping = !visualCapture || cameraStabilityCapture;
 controls.autoRotate = false; // Enabled after the loading veil is removed.
 controls.autoRotateSpeed = 2.0; // Double the previous orbit speed.
 const autoRotateButton = document.querySelector("#toggle-auto-rotate");
 function setAutoRotate(enabled){
-  controls.autoRotate = Boolean(enabled) && !visualCapture;
+  controls.autoRotate = Boolean(enabled) && (!visualCapture || cameraStabilityCapture);
   autoRotateButton.setAttribute("aria-pressed",String(Boolean(enabled)));
   autoRotateButton.setAttribute("aria-label",enabled?"Turn auto-rotate off":"Turn auto-rotate on");
   autoRotateButton.title=enabled?"Auto-rotate on":"Auto-rotate off";
-  if(!visualCapture)requestRender();
+  if(!visualCapture || cameraStabilityCapture)requestRender();
 }
 autoRotateButton.addEventListener("click",()=>{
   setAutoRotate(!controls.autoRotate);
@@ -1546,7 +1548,7 @@ function timePlaybackTick(timestamp){
   timePlaybackFrame=requestAnimationFrame(timePlaybackTick);
 }
 function startTimePlayback(){
-  if(timePlaybackFrame||visualCapture)return;
+  if(timePlaybackFrame||(visualCapture && !cameraStabilityCapture))return;
   playbackButton.setAttribute("aria-pressed","true");
   playbackButton.setAttribute("aria-label","Pause time of day");
   playbackButton.title="Pause time of day";
@@ -1740,7 +1742,7 @@ function renderFrame() {
 }
 
 function requestRender() {
-  if (visualCapture) {
+  if (visualCapture && !cameraStabilityCapture) {
     renderer.render(scene, camera);
     return;
   }
@@ -1798,7 +1800,7 @@ document.body.classList.remove("is-loading");
 await new Promise(resolve => setTimeout(resolve, 820));
 loading.remove();
 status.textContent="Colosseum model ready";
-if(visualCapture){
+if(visualCapture && !cameraStabilityCapture){
   // Static screenshots do not need a permanent software-rendered animation loop.
   controls.addEventListener("change",()=>renderer.render(scene,camera));
   renderer.render(scene,camera);
