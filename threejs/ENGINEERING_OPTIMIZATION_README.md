@@ -74,7 +74,7 @@ Give particular attention to outer/middle/inner wall interfaces, radial vaults, 
 
 Verify all existing features and their state transitions:
 
-- Day/night time-lapse and evening/night lighting.
+- Day/night time-lapse and evening/night lighting. **Time-of-day playback must start enabled by default** once the scene is ready; the control must therefore initially expose the active/“Pause time of day” state. Manual time-slider input may pause playback, and camera interaction may pause it temporarily, but playback resumes after the camera settles if it was active before the gesture.
 - Automatic camera rotation, its default state, speed, and toggle.
 - Orbit, pan, zoom, touch gestures, and damping.
 - Compass and cardinal-direction controls.
@@ -112,7 +112,7 @@ Do not rely solely on source inspection.
 
 - Production build succeeds without new warnings/errors attributable to the changes.
 - Browser checks complete and fresh reference captures are reviewed.
-- Real camera interaction tests verify movement and the expected pause/settle/resume lifecycle.
+- Real camera interaction tests verify movement and the expected pause/settle/resume lifecycle, including preservation of the default-on time-of-day playback state.
 - Responsive checks show no clipped/overlapping controls or unusable touch targets at tested sizes.
 - No unintended changes to northern/southern architectural orientation or geometry.
 - Existing UI features and GitHub Pages packaging/deployment remain operational.
