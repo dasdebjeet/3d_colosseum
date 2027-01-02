@@ -75,7 +75,7 @@ jobs:
               echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
               echo "Northern upper-deck geometry push: run reference views plus focused upper-deck inspection."
             elif grep -Eq "^(threejs/scripts/capture-visual-previews.mjs|\\.github/workflows/threejs-preview\\.yml)$" <<< "$changed"; then
-              echo "capture_groups=reference-views,interwall-remnants,three-wall-plan,broken-side-closeup,upper-deck" >> "$GITHUB_OUTPUT"
+              echo "capture_groups=reference-views,interwall-remnants,three-wall-plan,broken-side-closeup,upper-deck,camera-stability" >> "$GITHUB_OUTPUT"
               echo "capture_mode=selective" >> "$GITHUB_OUTPUT"
               echo "Capture/workflow push: run reference views and the combined top-down three-wall inspection."
             else
@@ -161,6 +161,12 @@ jobs:
               threejs/src/outer-facade.js)
                 groups[outer-wall]=1 ;;
               threejs/src/main.js)
+                main_diff="$(git diff -U0 "$base" "$GITHUB_SHA" -- "$file")"
+                if grep -Eq "timePlayback|startTimePlayback|stopTimePlayback|cameraStability|waitForCameraToSettle|finishCameraInteraction" <<< "$main_diff"; then
+                  groups[camera-stability]=1
+                  groups[reference-views]=1
+                  continue
+                fi
                 # main.js is a composition root; classify its changed builder
                 # calls/imports rather than forcing every focused wall edit to full.
                 main_diff="$(git diff -U0 "$base" "$GITHUB_SHA" -- "$file")"
