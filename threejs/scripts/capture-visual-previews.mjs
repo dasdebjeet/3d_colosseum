@@ -113,6 +113,7 @@ function shouldCapture(name) {
 }
 
 async function openPreview(page) {
+  const cameraOnlyMode = requestedGroups.includes("camera-stability");
   // The app exposes its deterministic capture API only in visual-capture mode.
   // Add the flag here so local and CI capture commands do not need a special URL.
   const previewURL = new URL(baseURL);
@@ -160,8 +161,7 @@ async function openPreview(page) {
   // so it can time out even when the app becomes ready immediately afterward.
   // Poll from the Playwright process instead: each evaluate runs as soon as the
   // page can service it, and checks both prerequisites atomically.
-  const cameraOnlyMode = requestedGroups.includes("camera-stability");
-  // Camera-only captures still boot the lightweight quick scene, but must not
+  // Camera-only captures must not
   // spend the full-scene 15-minute allowance waiting on unrelated geometry.
   const readinessDeadline = Date.now() + (cameraOnlyMode ? 5 : 15) * 60 * 1000;
   let readiness = null;
