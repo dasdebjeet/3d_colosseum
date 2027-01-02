@@ -323,15 +323,23 @@ try {
         requestAnimationFrame(sample);
       }
     }));
+    const stabilityInitial = await desktop.evaluate(() => window.__colosseumVisualCapture.cameraStability);
     const samples = [];
     samples.push(await measure("initial"));
     await desktop.mouse.move(centre.x, centre.y);
     await desktop.mouse.down({ button: "left" });
+    await desktop.waitForTimeout(50);
+    const stabilityDuringOrbit = await desktop.evaluate(() => window.__colosseumVisualCapture.cameraStability);
     for (const [dx, dy] of [[260,0],[260,80],[0,170],[-260,100],[-260,-80],[0,-170]]) {
       await desktop.mouse.move(centre.x + dx, centre.y + dy, { steps: 12 });
       await desktop.waitForTimeout(80);
     }
     await desktop.mouse.up({ button: "left" });
+    await desktop.waitForFunction(() => {
+      const state = window.__colosseumVisualCapture?.cameraStability;
+      return state && !state.interactionActive && !state.settling && state.autoRotate && state.timePlaybackActive;
+    }, { timeout: 12000 });
+    const stabilityAfterSettle = await desktop.evaluate(() => window.__colosseumVisualCapture.cameraStability);
     samples.push(await measure("orbit"));
     const orbitDelta = Math.hypot(
       samples[1].position[0] - samples[0].position[0],
@@ -401,6 +409,15 @@ try {
     const zoomRange = zoomDistances.length
       ? Math.max(...zoomDistances) - Math.min(...zoomDistances) : 0;
     const failedAssertions = [];
+    if (!stabilityInitial?.dampingEnabled || !stabilityInitial?.autoRotate || !stabilityInitial?.timePlaybackActive) {
+      failedAssertions.push("live damping, auto-rotation, and time-lapse were not all active before interaction");
+    }
+    if (!stabilityDuringOrbit?.interactionActive || stabilityDuringOrbit.autoRotate || stabilityDuringOrbit.timePlaybackActive) {
+      failedAssertions.push("auto-rotation and time-lapse did not pause while the pointer gesture was active");
+    }
+    if (stabilityAfterSettle?.interactionActive || stabilityAfterSettle?.settling || !stabilityAfterSettle?.autoRotate || !stabilityAfterSettle?.timePlaybackActive) {
+      failedAssertions.push("ambient motion did not resume after the camera settled");
+    }
     if (orbitDelta < 0.5) failedAssertions.push("orbit did not materially change camera position");
     if (panDelta < 0.1) failedAssertions.push("pan did not materially change controls target");
     if (zoomRange < 0.5) failedAssertions.push("wheel zoom did not materially change camera distance");

@@ -1875,6 +1875,20 @@ if(visualCapture && !cameraStabilityCapture){
   // Start both ambient presentation motions only after the scene is ready.
   setAutoRotate(true);
   startTimePlayback();
+  // Expose read-only lifecycle state only in the dedicated browser test mode.
+  // Automation can then verify pause/settle/resume behaviour, not just camera deltas.
+  if (cameraStabilityCapture && window.__colosseumVisualCapture) {
+    Object.defineProperty(window.__colosseumVisualCapture, "cameraStability", {
+      configurable: true,
+      get: () => ({
+        dampingEnabled: controls.enableDamping,
+        interactionActive: cameraInteractionActive,
+        settling: Boolean(cameraSettleFrame),
+        autoRotate: controls.autoRotate,
+        timePlaybackActive: Boolean(timePlaybackFrame)
+      })
+    });
+  }
   // Scene visibility, section, theme, and toolbar actions all mutate the scene
   // from UI events. Delegate invalidation rather than adding render calls to
   // every existing button handler.
