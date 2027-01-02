@@ -117,6 +117,7 @@ async function openPreview(page) {
   // Add the flag here so local and CI capture commands do not need a special URL.
   const previewURL = new URL(baseURL);
   previewURL.searchParams.set("visual-capture", "1");
+  if (cameraOnlyMode) previewURL.searchParams.set("camera-stability", "1");
   // Do not make navigation wait for the heavy procedural module to finish evaluating.
   // The explicit canvas, capture-API, and loading-overlay gates below provide readiness.
   await page.goto(previewURL.toString(), { waitUntil: "commit", timeout: 45000 });
