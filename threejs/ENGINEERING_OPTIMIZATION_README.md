@@ -144,22 +144,22 @@ This section records evidence, not aspirations. Update it as work progresses; do
 - Camera-stability capture mode keeps real damping and the regular interaction lifecycle enabled instead of relying on static screenshot mode.
 - The capture script initializes camera-only mode before using it and adds the `camera-stability=1` query parameter for that target.
 
-### Latest recorded workflow state at roadmap creation
+### Latest implementation stage — 3 January 2027
 
-- Branch: `feature/threejs-colosseum`
-- Head: `bf97a3d5c418bd8ec476bb491ee9592a8f72985a` — `Fix camera capture mode initialization order`
-- Workflow run: [#2119](https://github.com/dasdebjeet/3d_colosseum/actions/runs/53340074587)
-- Production build step: **passed**.
-- Visual capture step: **in progress** at last inspection.
-- This run selected the reference/architectural capture groups, not the dedicated `camera-stability` group. It therefore does **not** yet prove live damping and camera pause/resume stability.
-- No claim is made here that the overall camera glitches, cross-device responsiveness, or full application audit are complete.
+- Branch: `feature/threejs-colosseum`.
+- [`5f940251`](https://github.com/dasdebjeet/3d_colosseum/commit/5f940251) changes preview concurrency to `cancel-in-progress: false`. An active run is no longer killed by a newer push; GitHub still retains only one pending run per concurrency group, so a newer pending run may replace an older pending run.
+- [`f3fc33ce`](https://github.com/dasdebjeet/3d_colosseum/commit/f3fc33ce) exposes the simulated clock value in the dedicated camera-stability diagnostic.
+- [`5c6a441b`](https://github.com/dasdebjeet/3d_colosseum/commit/5c6a441b) adds a browser assertion that the clock advances after startup, rather than checking only the playback-active flag.
+- [`b4d305ea`](https://github.com/dasdebjeet/3d_colosseum/commit/b4d305ea) routes camera/time-lapse lifecycle changes to `camera-stability` plus reference views.
+- [`427f4e20`](https://github.com/dasdebjeet/3d_colosseum/commit/427f4e20) preserves responsive viewport checks when the camera-stability mode is combined with reference captures.
+- The production build passed in workflow #2122. Its capture step remained in progress at last inspection; the dedicated new assertions have **not** yet been reported as passing.
+- The latest camera-stability capture is queued behind the active workflow. No claim is made that the full application audit or responsive/visual acceptance criteria are complete.
 
 ### Remaining priority work
 
-- [ ] Complete and inspect workflow #2119; verify the fresh reference captures replace the preview folder contents.
-- [ ] Run the dedicated `camera-stability` target against live damping and real pointer interactions.
-- [ ] Assert auto-rotate/time-lapse pause on interaction and resume only after damping settles.
-- [ ] Audit the camera/animation/render scheduling lifecycle for further race conditions and camera-dependent visual defects.
+- [ ] Complete the active reference capture and inspect the fresh screenshots; verify the preview folder contains only the new captures.
+- [ ] Run and inspect the dedicated camera-stability browser test, including measured time progression and pause/settle/resume.
+- [ ] Audit camera/animation/render scheduling for further race conditions and camera-dependent visual defects.
 - [ ] Audit responsive CSS and controls across desktop/tablet/phone, portrait/landscape, and fullscreen.
 - [ ] Audit geometry/material/texture/resource ownership across application modules.
 - [ ] Run broader interaction, visual, loading, and deployment checks; record evidence and focused commits.
