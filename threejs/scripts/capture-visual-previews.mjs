@@ -23,12 +23,9 @@ const captureGroups = {
   "three-wall-plan": ["151-three-wall-plan"],
   "broken-side-closeup": ["152-broken-side-wall-closeup"],
   "upper-deck": ["161-northern-upper-deck-rooms", "162-northern-room-one-floor", "163-northern-room-two-floor", "164-northern-corbel-stone-supports"],
-  "reference-views": ["146-reference-exterior-overview", "147-reference-high-angle-detail",
-    "148-reference-interior-oblique", "149-reference-southern-terminal",
-    "150-reference-southern-terminal-side", "159-reference-northern-interior",
-    "160-reference-northern-structure-only", "161-northern-upper-deck-rooms",
-    "162-northern-room-one-floor", "163-northern-room-two-floor",
-    "164-northern-corbel-stone-supports", "165-site-travertine-apron"],
+  "reference-views": ["146-reference-exterior-overview", "148-reference-interior-oblique",
+    "149-reference-southern-terminal", "150-reference-southern-terminal-side",
+    "159-reference-northern-interior"],
   "southern-terminal-side": ["150-reference-southern-terminal-side"],
   "integration": ["01-exterior-front", "02-section-cut", "03-section-oblique"],
   "inner-wall": ["153-southern-inner-wall-remnants", "154-southern-inner-wall-remnants-plan"],
@@ -130,7 +127,7 @@ async function openPreview(page) {
     // canvas as soon as the browser can service the automation channel.
     await page.locator("#viewport canvas").first().waitFor({
       state: "attached",
-      timeout: 240000
+      timeout: 90000
     });
   } catch (error) {
     const diagnostics = await page.evaluate(() => ({
@@ -164,7 +161,7 @@ async function openPreview(page) {
   // page can service it, and checks both prerequisites atomically.
   // Camera-only captures must not
   // spend the full-scene 15-minute allowance waiting on unrelated geometry.
-  const readinessDeadline = Date.now() + (cameraOnlyMode ? 5 : 15) * 60 * 1000;
+  const readinessDeadline = Date.now() + (cameraOnlyMode ? 3 : 6) * 60 * 1000;
   let readiness = null;
   let lastReadinessLog = Date.now();
   while (Date.now() < readinessDeadline) {
@@ -206,7 +203,7 @@ async function openPreview(page) {
       const v = window.__colosseumVisualCapture;
       return Boolean(v?.structural && v?.structuralVaults && v?.middleOuterCrossVault &&
         v?.middleOuterCrossVault.children.length > 0 && v?.allMaterials);
-    }, null, { timeout: 120000 });
+    }, null, { timeout: 90000 });
   }
   await page.waitForTimeout(200);
 }
@@ -3864,7 +3861,8 @@ try {
     await desktop.waitForTimeout(120);
   }
 
-  const topologyAudit = await desktop.evaluate(() => {
+  const runTopologyAudit = fullCapture || requestedGroups.some(group => ["inner-wall", "middle-wall", "outer-wall", "cross-vaults", "arena", "seating"].includes(group));
+  const topologyAudit = runTopologyAudit ? await desktop.evaluate(() => {
     const v = window.__colosseumVisualCapture;
   function auditMeshTopology(root, rootName) {
     const findings = [];
@@ -3969,7 +3967,7 @@ try {
     auditMeshTopology(v.outerFacade, "outerFacade"),
     auditMeshTopology(v.seating, "seating")
     ];
-  });
+  }) : [];
   if (!cameraNavigationAudit.passed) {
     errors.push({ type: "camera-navigation", invalidSamples: cameraNavigationAudit.invalidSamples });
   }
