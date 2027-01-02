@@ -20,10 +20,12 @@ on:
 permissions:
   contents: write
 
-# Keep only the newest preview run; obsolete captures should not queue.
+# Do not terminate an active build/capture/deploy when another push arrives.
+# GitHub Actions retains one pending run per group; a newer pending run may replace
+# an older pending run, but the in-progress run is allowed to finish.
 concurrency:
   group: colosseum-threejs-preview
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   select-captures:
