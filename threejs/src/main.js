@@ -1833,10 +1833,10 @@ if(visualCapture){
     const maximumSettleFrames = 180;
     const check = () => {
       cameraSettleFrame = 0;
-      // Advance OrbitControls damping before measuring. The next render is
-      // scheduled by its change event, so the check is tied to actual damping
-      // progress rather than a wall-clock delay that fails on low-FPS devices.
-      controls.update();
+      // renderFrame() is the single owner of controls.update(). Calling it
+      // here as well would advance OrbitControls damping twice per display
+      // frame, making inertia diverge from the camera motion actually rendered.
+      // This observer samples the camera after the render loop has advanced it.
       const positionDelta = camera.position.distanceTo(previousPosition);
       const targetDelta = controls.target.distanceTo(previousTarget);
       if (positionDelta < 0.0005 && targetDelta < 0.0005) stableFrames++;
